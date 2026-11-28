@@ -31,7 +31,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Opticonversion">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<link rel="stylesheet" href="style.css?v=bc221b7e">
+<link rel="stylesheet" href="style.css?v=4bc6844b">
 </head>
 <body>
 <header class="entete">
@@ -143,7 +143,7 @@
 <script src="specificites-U43.js?v=d64dab99"></script>
 <script src="specificites-U5.js?v=5c9dc658"></script>
 <script src="specificites-U3.js?v=719774fd"></script>
-<script src="coffre.js?v=80fe33f0"></script>
+<script src="coffre.js?v=bdbc9469"></script>
 <script src="essentiel.js?v=7e8432f5"></script>
 <script src="rythme.js?v=80383e6b"></script>
 <!-- Examen blanc chronométré (#U5/examen) : avant le script de la page, qui l'ouvre dès le chargement -->
@@ -2698,6 +2698,14 @@
       }));
     }
 
+    // Guide à 7 € (lettre.js) : en Vision seulement, sous « Partager », une fois par visite, jamais aux premiers pas
+    // ni quand une autre demande peut s'afficher (créer un compte, Mes amis) : une seule demande à la fois.
+    const amisPossible = window.compteUid && window.Amis && !premiers && !casFini && pourcent >= SEUIL_BIEN_REUSSI * 100;
+    if (epreuveChoisie === "U5" && !premiers && !amisPossible && !zone.querySelector(".invitation-compte") && typeof window.ligneGuideBilan === "function") {
+      const guide = window.ligneGuideBilan();
+      if (guide) (zone.querySelector(".bilan-partage") || actions).after(guide);
+    }
+
     // Mes amis : après une série réussie, une ligne pour inviter un ami de sa classe. Seulement connecté, avec
     // moins de 3 amis, une fois par visite, jamais avec la proposition de créer un compte, ni en premiers pas ni dans un cas.
     if (window.compteUid && window.Amis && !premiers && !casFini && pourcent >= SEUIL_BIEN_REUSSI * 100 && !zone.querySelector(".invitation-compte")) {
@@ -2823,7 +2831,7 @@
   repriseAuChargement = false;
   pageChargee = true;
 </script>
-<script src="lettre.js?v=00233957" defer></script>
+<script src="lettre.js?v=19f9a41a" defer></script>
 <script src="compter.js?v=234d3f31" defer></script>
 <script src="vivant.js?v=0b03b85f" defer></script>
 <script src="appli.js?v=0724163c" defer></script>

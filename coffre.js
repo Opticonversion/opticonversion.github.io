@@ -54,6 +54,7 @@ const Coffre = (() => {
     "vue":                  { efface: false, quoi: "affichage du QCM (questions, Shorts ou les deux)" },
     "lettre":               { efface: false, quoi: "ce navigateur est inscrit à la lettre" },
     "lettre-envois":        { efface: false, quoi: "garde-fou : inscriptions à la lettre du jour" },
+    "guide-inscrit":        { efface: false, quoi: "ce navigateur a demandé à être prévenu de la sortie du guide" },
     "signalements-envoyes": { efface: false, quoi: "garde-fou : signalements envoyés du jour" },
     "amis-demandes":        { efface: false, quoi: "garde-fou : demandes d'ami envoyées du jour" },
     "appli-comptee":        { efface: false, quoi: "appli installée déjà comptée" },
