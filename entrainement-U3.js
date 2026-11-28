@@ -131,7 +131,7 @@ QUESTIONS.push(
   {
     id: "U3-079", difficulte: "difficile", epreuve: "U3", theme: "Seuil de rentabilité", session: "2023", entrainement: true,
     question: "Un nouveau rayon prévoit 50 000 € HT de CA, un taux de marge sur coût variable de 40 % et 24 000 € de charges fixes. Que conclure ?",
-    choix: ["SR = 60 000 € : il manque 10 000 € de CA pour ne plus perdre d'argent", "Le SR ne se calcule pas car le résultat est négatif", "SR = 9 600 € : le rayon est très rentable", "SR = 20 000 € : le rayon est rentable"],
+    choix: ["SR = 60 000 € : il manque 10 000 € de CA pour ne plus perdre d'argent", "Le SR ne se calcule pas car le résultat est négatif ici", "SR = 9 600 € : le rayon est très rentable", "SR = 20 000 € : le rayon est rentable"],
     bonne: 0,
     explication: "MCV = 50 000 × 0,40 = 20 000 €\nRésultat = 20 000 − 24 000 = −4 000 € : une perte.\nSR = [[24 000|0,40]] = 60 000 €\nIl est au-dessus du CA prévu : il manque 10 000 € de ventes.\n9 600 € = 24 000 × 0,40 multiplie au lieu de diviser ; 20 000 € est la MCV, pas le seuil.",
     indice: "La formule du seuil marche même quand le rayon perd de l'argent. Compare ensuite le résultat au CA prévu."
@@ -157,7 +157,7 @@ QUESTIONS.push(
   {
     id: "U3-082", difficulte: "moyen", epreuve: "U3", theme: "Analyse financière", session: "2024", entrainement: true,
     question: "Un magasin a un FRNG de 18 000 € et un BFR de 30 000 €. Que vaut sa trésorerie nette et que signifie-t-elle ?",
-    choix: ["−12 000 € : le magasin finance une partie de son exploitation par du découvert", "+12 000 € : le magasin a de la trésorerie disponible", "48 000 € : le magasin est très solide", "−12 000 € : très bonne situation, le BFR est élevé"],
+    choix: ["−12 000 € : le magasin finance une partie de son exploitation par du découvert", "+12 000 € : le magasin a de la trésorerie disponible pour investir", "48 000 € : le magasin est très solide", "−12 000 € : très bonne situation, le BFR est élevé"],
     bonne: 0,
     explication: "TN = FRNG − BFR = 18 000 − 30 000 = −12 000 €. Les ressources durables ne suffisent pas à financer le cycle d'exploitation : le manque est couvert par des concours bancaires (découvert), qui coûtent des agios. Pour corriger : renforcer les ressources stables ou réduire le BFR (stock, délais clients).",
     indice: "La trésorerie nette est l'écart entre le FRNG et le BFR, avec son signe. Que signifie un résultat négatif ?"
@@ -228,7 +228,7 @@ QUESTIONS.push(
   {
     id: "U3-090", difficulte: "facile", epreuve: "U3", theme: "Droit du travail", session: "2024", entrainement: true,
     question: "Un magasin veut remplacer une opticienne en congé maternité pendant 4 mois. Peut-il recruter en CDD ?",
-    choix: ["Oui, le remplacement d'un salarié absent est un motif légal de CDD", "Non, un CDD n'est jamais possible dans le commerce", "Oui, mais seulement pour 1 mois", "Non, il faut obligatoirement un CDI"],
+    choix: ["Oui, le remplacement d'un salarié absent est un motif légal de CDD", "Non, un CDD n'est jamais possible dans le commerce de détail", "Oui, mais seulement pour 1 mois", "Non, il faut obligatoirement un CDI"],
     bonne: 0,
     explication: "Le CDD est interdit pour pourvoir durablement un emploi lié à l'activité normale du magasin, mais il est permis dans des cas précis : remplacement d'un salarié absent, accroissement temporaire d'activité, emploi saisonnier. Un congé maternité est une absence temporaire : le CDD de remplacement est légal pour toute la durée de l'absence.",
     indice: "Le CDD n'est possible que pour des motifs précis et temporaires. Remplacer une personne absente en fait-il partie ?"
@@ -369,7 +369,7 @@ QUESTIONS.push(
   {
     id: "U3-106", difficulte: "moyen", epreuve: "U3", theme: "Mercatique et communication", session: "complément", entrainement: true,
     question: "En merchandising, que désigne une « zone froide » du magasin ?",
-    choix: ["Une zone peu fréquentée spontanément par les clients, qu'il faut animer", "La vitrine exposée à la lumière du soleil", "La zone proche de la caisse, très fréquentée", "Le rayon des produits réfrigérés ou fragiles"],
+    choix: ["Une zone peu fréquentée spontanément par les clients, qu'il faut animer", "La vitrine exposée à la lumière du soleil", "La zone proche de la caisse, très fréquentée, où les clients passent presque tous", "Le rayon des produits réfrigérés ou fragiles"],
     bonne: 0,
     explication: "Une zone chaude est une zone où la circulation des clients est naturellement forte (entrée, caisse, allées principales). Une zone froide est peu visitée spontanément : fond du magasin, angles. Pour la rendre efficace, on y place un produit d'appel, une promotion ou une animation (par exemple l'espace de mesure).",
     indice: "Chaud et froid décrivent la fréquentation, pas la température."
@@ -377,7 +377,7 @@ QUESTIONS.push(
   {
     id: "U3-107", difficulte: "moyen", epreuve: "U3", theme: "Mercatique et communication", session: "complément", entrainement: true,
     question: "Un magasin envoie à ses clients, deux ans après leur achat, un rappel pour un contrôle de vue offert. Quel est l'objectif principal de cette action ?",
-    choix: ["Fidéliser la clientèle et préparer le renouvellement de l'équipement", "Conquérir des clients qui ne sont jamais venus", "Lancer un nouveau produit sur le marché", "Faire baisser les prix pratiqués"],
+    choix: ["Fidéliser la clientèle et préparer le renouvellement de l'équipement", "Conquérir des clients qui ne sont jamais venus dans le magasin", "Lancer un nouveau produit sur le marché", "Faire baisser les prix pratiqués"],
     bonne: 0,
     explication: "Le message s'adresse aux clients déjà dans le fichier du magasin : c'est du marketing relationnel qui entretient le lien et prépare le prochain achat. Conquérir de nouveaux clients coûte en général plus cher que fidéliser ceux qu'on a. Attention : utiliser le fichier clients suppose de respecter le RGPD (information et possibilité de refuser).",
     indice: "Le message ne touche que les personnes déjà clientes."
@@ -440,7 +440,7 @@ QUESTIONS.push(
   {
     id: "U3-114", difficulte: "moyen", epreuve: "U3", theme: "Réglementation de l'opticien", session: "complément", entrainement: true,
     question: "Les ordonnances et les fiches clients d'un magasin contiennent des informations de santé. Quelle est la conséquence pour l'opticien ?",
-    choix: ["Ce sont des données sensibles : il doit informer le client, ne collecter que le nécessaire et les protéger", "Aucune, car seuls les médecins sont soumis à ces règles", "Il peut les transmettre librement à ses fournisseurs publicitaires", "Il doit les détruire à la fin de chaque vente"],
+    choix: ["Ce sont des données sensibles : il doit informer le client, ne collecter que le nécessaire et les protéger", "Aucune, car seuls les médecins sont soumis à ces règles", "Il peut les transmettre librement à ses fournisseurs publicitaires et à ses partenaires commerciaux", "Il doit les détruire à la fin de chaque vente"],
     bonne: 0,
     explication: "Le RGPD s'applique à tout professionnel qui garde des données personnelles. Celles qui touchent à la santé (ordonnance, correction) sont des données sensibles : on informe le client de l'usage, on limite la collecte, on sécurise l'accès et on limite la durée de conservation. On ne les utilise pas pour autre chose sans accord. Il n'est pas obligatoire de les détruire à la vente, puisqu'elles servent au suivi et au renouvellement.",
     indice: "Une ordonnance révèle l'état de santé d'une personne : le RGPD la classe parmi les données les plus protégées."
@@ -598,7 +598,7 @@ QUESTIONS.push(
   {
     id: "U3-132", difficulte: "moyen", epreuve: "U3", theme: "Droit du travail", session: "complément", entrainement: true,
     question: "Dans quel ordre se déroule un licenciement pour motif personnel d'un salarié en CDI ?",
-    choix: ["Convocation à un entretien préalable, entretien, puis lettre de licenciement motivée", "Lettre de licenciement, puis entretien préalable", "Entretien oral suivi d'un simple SMS d'information", "Avertissement oral, puis rupture immédiate sans lettre"],
+    choix: ["Convocation à un entretien préalable, entretien, puis lettre de licenciement motivée", "Lettre de licenciement envoyée aussitôt, puis entretien préalable après coup", "Entretien oral suivi d'un simple SMS d'information", "Avertissement oral, puis rupture immédiate sans lettre"],
     bonne: 0,
     explication: "L'employeur convoque d'abord le salarié à un entretien préalable (lettre remise en main propre contre décharge ou recommandée), le reçoit, puis notifie le licenciement par une lettre recommandée qui énonce les motifs, au moins 2 jours ouvrables après l'entretien. Une rupture sans cette procédure peut être jugée irrégulière.",
     indice: "Le salarié doit pouvoir s'expliquer avant que la décision ne soit prise."
@@ -632,7 +632,7 @@ QUESTIONS.push(
   {
     id: "U3-136", difficulte: "moyen", epreuve: "U3", theme: "Droit des entreprises", session: "complément", entrainement: true,
     question: "Dans une SARL, quelle affirmation est juste ?",
-    choix: ["Les associés répondent des dettes à hauteur de leurs apports ; le capital est fixé librement par les statuts", "Les associés répondent indéfiniment de toutes les dettes de la société", "Le capital minimum légal est de 37 000 €", "Une SARL doit compter au moins 7 associés"],
+    choix: ["Les associés répondent des dettes à hauteur de leurs apports ; le capital est fixé librement par les statuts", "Les associés répondent indéfiniment de toutes les dettes de la société", "Le capital minimum légal est de 37 000 €, comme pour toute société à responsabilité limitée", "Une SARL doit compter au moins 7 associés"],
     bonne: 0,
     explication: "Dans une SARL, la responsabilité des associés est limitée à leurs apports, sauf faute de gestion du gérant ou garantie personnelle accordée à la banque. Il n'y a pas de capital minimum légal (1 € suffit). La SARL peut avoir un seul associé (EURL) et au plus 100. Les 37 000 € sont le capital minimum d'une société anonyme ; une SA compte au moins 2 actionnaires (7 si elle est cotée en bourse).",
     indice: "La lettre L de SARL signifie « à responsabilité limitée »."

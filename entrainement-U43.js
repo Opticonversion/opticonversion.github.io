@@ -182,12 +182,7 @@ QUESTIONS.push(
   "entrainement": true,
     "difficulte": "moyen",
   "question": "Trois diaphragmes sont déjà ramenés dans l'espace d'étude. Vus depuis A, centre du plan des champs : [D₁] de rayon 8 mm à 50 mm, [D₂] de rayon 10 mm à 125 mm, [D₃] de rayon 24 mm à 200 mm. Lequel est la pupille ?",
-  "choix": [
-    "[D₁], le plus petit",
-    "[D₂]",
-    "[D₃], le plus grand",
-    "On ne peut pas le savoir sans connaître le champ"
-  ],
+  "choix": ["[D₁], le plus petit des trois","[D₂], celui vu sous le plus petit angle","[D₃], le plus grand des trois","On ne peut pas le savoir sans connaître le champ"],
   "bonne": 1,
   "explication": "On compare les angles depuis A : tan = [[rayon|distance]].\n[D₁] : [[8|50]] = 0,16\n[D₂] : [[10|125]] = 0,08\n[D₃] : [[24|200]] = 0,12\n[D₂] est vu sous le plus petit angle : c'est la pupille, même si ce n'est ni le plus petit ni le plus grand.",
   "indice": "Ne regarde pas seulement la taille : compare l'angle sous lequel on voit chaque diaphragme depuis A (rayon ÷ distance)."
@@ -666,12 +661,7 @@ QUESTIONS.push(
   "entrainement": true,
   "difficulte": "difficile",
   "question": "Un œil myope astigmate a son remotum à 500 mm pour le méridien horizontal et à 250 mm pour le méridien vertical. Il regarde sans accommoder un point situé à 350 mm. Que se passe-t-il ?",
-  "choix": [
-    "Les deux méridiens forment leur image devant la rétine",
-    "Les deux méridiens forment leur image derrière la rétine",
-    "Le point est net : 350 mm est entre les deux remotums",
-    "L'image du méridien horizontal se forme derrière la rétine, celle du méridien vertical devant : les deux focales encadrent la rétine : le point reste flou"
-  ],
+  "choix": ["Les deux méridiens forment leur image devant la rétine, et le point est donc flou","Les deux méridiens forment leur image derrière la rétine, et le point est donc flou","Le point est net : 350 mm est entre les deux remotums, donc chaque méridien est mis au point","Une focale se forme devant la rétine, l'autre derrière : le point reste flou"],
   "bonne": 3,
   "explication": "Le méridien horizontal verrait net à 500 mm : le point à 350 mm est plus près, son image passe derrière la rétine. Le méridien vertical verrait net à 250 mm : le point à 350 mm est plus loin, son image est devant la rétine. Un point situé entre les deux remotums donne donc une image de part et d'autre de la rétine, et reste flou.",
   "indice": "Un point plus près que le remotum d'un méridien donne une image derrière la rétine pour ce méridien. Applique-le à chaque méridien."
@@ -790,12 +780,7 @@ QUESTIONS.push(
   "entrainement": true,
   "difficulte": "moyen",
   "question": "On ferme le diaphragme d'un objectif photo pour réduire l'aberration sphérique. Quel est le prix à payer ?",
-  "choix": [
-    "Plus de distorsion",
-    "Une aberration chromatique plus forte",
-    "Moins de lumière sur le capteur, et à très petite ouverture une image floutée par la diffraction",
-    "Un champ plus petit"
-  ],
+  "choix": ["Plus de distorsion, car le faisceau devient plus étroit","Une aberration chromatique plus forte, car chaque faisceau traverse davantage de verre","Moins de lumière, et une image floutée par diffraction à très petite ouverture","Un champ plus petit, car la lucarne se ferme avec le diaphragme"],
   "bonne": 2,
   "explication": "Fermer le diaphragme n'utilise que le centre de la lentille, où l'aberration sphérique est faible. Mais la quantité de lumière diminue, et à très petite ouverture la diffraction agrandit la tache. D'où un compromis : une ouverture moyenne donne souvent la meilleure netteté.",
   "indice": "Fermer le diaphragme laisse passer moins de lumière. Que se passe-t-il aussi quand l'ouverture devient très petite ?"
@@ -898,12 +883,7 @@ QUESTIONS.push(
   "entrainement": true,
   "difficulte": "difficile",
   "question": "Le pignon d'une molette a 10 dents et engrène sur une roue de 40 dents solidaire de la vis de réglage. Quand on fait 4 tours de molette, la vis fait :",
-  "choix": [
-    "16 tours, dans le même sens",
-    "1 tour, dans le sens contraire de la molette",
-    "1 tour, dans le même sens",
-    "4 tours, dans le sens contraire"
-  ],
+  "choix": ["16 tours, dans le même sens que la molette","1 tour, dans le sens contraire de la molette","1 tour, dans le même sens que la molette","4 tours, dans le sens contraire de la molette"],
   "bonne": 1,
   "explication": "Rapport de réduction : [[10|40]] = [[1|4]]\nLa roue tourne 4 fois moins vite que le pignon : 4 tours de molette donnent 1 tour de vis. Deux roues dentées engrenées tournent en sens contraires. Un tel réducteur rend le réglage plus fin.",
   "indice": "Pendant que la petite roue fait un tour, combien de dents passent ? Et la grande roue avance de combien de tour ?"
@@ -1154,12 +1134,7 @@ QUESTIONS.push(
   "entrainement": true,
   "difficulte": "moyen",
   "question": "Un presbyte emmétrope (proximum à 50 cm), sans lunettes, regarde dans un microscope. Entre quelles positions l'image finale doit-elle se trouver pour qu'il la voie nette ?",
-  "choix": [
-    "Entre 50 cm devant l'œil et l'infini",
-    "Entre l'œil et 50 cm",
-    "Uniquement à 50 cm",
-    "Uniquement à l'infini"
-  ],
+  "choix": ["Entre 50 cm devant l'œil et l'infini","Entre l'œil et 50 cm devant lui","Uniquement à 50 cm devant l'œil","Uniquement à l'infini, sans aucune accommodation"],
   "bonne": 0,
   "explication": "L'œil voit net entre son remotum (ici l'infini, car emmétrope) et son proximum (50 cm). Il voit donc net toute image comprise entre 50 cm et l'infini, avec ou sans accommodation. Plus près que 50 cm, elle est floue.",
   "indice": "Un œil voit net entre son remotum et son proximum."
@@ -1203,12 +1178,7 @@ QUESTIONS.push(
   "entrainement": true,
   "difficulte": "difficile",
   "question": "Dans l'espace d'étude, un point du plan des champs voit une pupille circulaire de rayon 5 mm, à 200 mm du plan des champs, et un diaphragme de rayon 14 mm placé entre les deux, à 80 mm du plan des champs (champ de pleine lumière 20 mm, champ total 26,7 mm). On déplace le diaphragme jusqu'à le mettre dans le plan des champs. Que valent alors les champs ?",
-  "choix": [
-    "Pleine lumière et champ total valent tous les deux 14 mm : plus de champ de contour",
-    "Pleine lumière 14 mm, champ total 20 mm",
-    "Pleine lumière 20 mm, champ total 26,7 mm : inchangés",
-    "Pleine lumière 14 mm, champ total plus grand que 100 mm"
-  ],
+  "choix": ["Pleine lumière et champ total valent tous deux 14 mm : plus de champ de contour","Pleine lumière 14 mm, champ total 20 mm, avec un petit champ de contour restant","Pleine lumière 20 mm, champ total 26,7 mm : inchangés, le diaphragme n'ayant pas d'effet","Pleine lumière 14 mm, champ total plus grand que 100 mm, avec un large champ de contour"],
   "bonne": 0,
   "explication": "Un diaphragme situé dans le plan des champs coupe nettement le faisceau de chaque point : il est entièrement passé ou entièrement arrêté. Le champ de pleine lumière et le champ total sont tous deux égaux au rayon du diaphragme, 14 mm, et le champ de contour disparaît.",
   "indice": "Un diaphragme dans le plan des champs agit comme une lucarne. Que fait-il du faisceau d'un point du plan ?"
@@ -1239,12 +1209,7 @@ QUESTIONS.push(
   "entrainement": true,
   "difficulte": "moyen",
   "question": "Après réglage, on serre la bague de blocage d'un barillet vissé dans son tube. Quelle est la liaison devenue entre le barillet et le tube ?",
-  "choix": [
-    "Une hélicoïdale",
-    "Un encastrement (0 degré de liberté)",
-    "Un pivot glissant",
-    "Une glissière"
-  ],
+  "choix": ["Une hélicoïdale, avec son pas de vis encore libre","Un encastrement : plus aucun mouvement (0 degré de liberté)","Un pivot glissant, avec une rotation et une translation libres","Une glissière, avec une translation libre le long de l'axe"],
   "bonne": 1,
   "explication": "Avant le serrage, le barillet pouvait avancer en tournant : liaison hélicoïdale. Une fois bloqué, il ne peut plus bouger du tout par rapport au tube : encastrement, aucun degré de liberté.",
   "indice": "Une fois la bague serrée, le barillet peut-il encore bouger ?"

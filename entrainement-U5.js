@@ -235,7 +235,7 @@ QUESTIONS.push(
     session: "complément",
     entrainement: true,
     question: "BUT de 14 s et rivière lacrymale de 0,3 mm. Quelle conclusion ?",
-    choix: ["Dans la norme : compatible avec des lentilles souples", "BUT trop court, lentilles souples déconseillées", "Rivière trop haute, risque de larmoiement réflexe", "BUT trop long, film lacrymal instable"],
+    choix: ["Dans la norme : compatible avec des lentilles souples", "BUT trop court, lentilles souples déconseillées", "Rivière trop haute, risque de larmoiement réflexe important", "BUT trop long, film lacrymal instable"],
     bonne: 0,
     explication: "Normes : BUT de 10 à 20 s, rivière lacrymale de 0,2 à 0,4 mm. Les deux valeurs sont dans la norme, donc compatibles avec des lentilles souples. Un BUT trop court serait inférieur à 10 s ; une rivière trop haute dépasserait 0,4 mm.",
     indice: "Compare chaque valeur à sa norme avant de conclure : valeur, norme, conclusion."
@@ -534,7 +534,7 @@ QUESTIONS.push(
     session: "complément",
     entrainement: true,
     question: "Où se projette la tache aveugle de l'œil droit dans son champ visuel ?",
-    choix: ["À environ 5° au-dessus du point de fixation", "À environ 15° du point de fixation, du côté temporal (à droite)", "À environ 15° du point de fixation, du côté nasal (à gauche)", "Au centre du champ, sur la fovéa"],
+    choix: ["À environ 5° au-dessus du point de fixation", "À environ 15° du point de fixation, du côté temporal (à droite)", "À environ 15° du point de fixation, du côté nasal (donc à gauche)", "Au centre du champ, sur la fovéa"],
     bonne: 1,
     explication: "La papille se trouve du côté nasal de la rétine, donc son image est projetée du côté temporal du champ : à environ 15° du point de fixation, à droite pour l'œil droit. L'image du champ est inversée par l'optique de l'œil.",
     indice: "La papille est du côté nasal de la rétine. L'optique de l'œil inverse l'image."
@@ -690,7 +690,7 @@ QUESTIONS.push(
     session: "complément",
     entrainement: true,
     question: "Un diabétique de 45 ans lit 10/10 sans gêne. Pourquoi lui conseille-t-on tout de même un examen du fond d'œil chaque année ?",
-    choix: ["Parce que ses lunettes s'usent plus vite quand on est diabétique", "Parce que le diabète donne toujours une myopie évolutive à surveiller", "Parce que son acuité de 10/10 est forcément trompeuse chez le diabétique", "Parce que la rétinopathie diabétique évolue longtemps sans baisse de vision"],
+    choix: ["Parce que ses lunettes s'usent plus vite quand on est diabétique", "Parce que le diabète donne toujours une myopie évolutive à surveiller", "Parce que son acuité de 10/10 est forcément trompeuse chez un patient diabétique", "Parce que la rétinopathie diabétique évolue longtemps sans baisse de vision"],
     bonne: 3,
     explication: "La rétinopathie diabétique atteint les petits vaisseaux de la rétine. Elle reste longtemps silencieuse : l'acuité peut être normale alors que les lésions progressent. Le dépistage régulier permet de traiter avant la baisse de vue.",
     indice: "Une bonne acuité prouve-t-elle que la rétine est saine ?"
@@ -703,7 +703,7 @@ QUESTIONS.push(
     session: "complément",
     entrainement: true,
     question: "Un enfant de 4 ans voit 2/10 avec son œil droit, bien corrigé, et 10/10 avec le gauche. Aucune lésion visible. Que conseillez-vous ?",
-    choix: ["Rien : un seul bon œil suffit à un enfant de cet âge pour bien voir", "Avis rapide ophtalmologiste ou orthoptiste : une amblyopie se traite d'autant mieux qu'elle est prise tôt", "Un verre teinté sur l'œil droit, pour reposer l'œil le moins performant", "Attendre ses 10 ans pour refaire le bilan, quand il saura mieux lire les lettres"],
+    choix: ["Rien : un seul bon œil suffit à un enfant de cet âge pour bien voir, l'autre se rattrapera avec le temps", "Avis rapide ophtalmologiste ou orthoptiste : une amblyopie se traite d'autant mieux qu'elle est prise tôt", "Un verre teinté sur l'œil droit, pour reposer l'œil le moins performant et laisser l'autre travailler", "Attendre ses 10 ans pour refaire le bilan, quand il saura mieux lire les lettres et répondre"],
     bonne: 1,
     explication: "Une acuité très basse d'un seul œil, sans lésion et malgré la correction, évoque une amblyopie fonctionnelle. Chez l'enfant, le système visuel est encore plastique : plus la prise en charge est précoce (correction, occlusion du bon œil), meilleur est le résultat.",
     indice: "Chez l'enfant, que se passe-t-il quand on attend ?"
@@ -768,7 +768,7 @@ QUESTIONS.push(
     session: "complément",
     entrainement: true,
     question: "Pourquoi la réfraction subjective d'un jeune hypermétrope, faite sans cycloplégique, sous-estime-t-elle souvent l'hypermétropie ?",
-    choix: ["Parce que l'acuité est toujours 10/10", "Parce que la pupille est trop petite", "Parce que le test rouge-vert ne fonctionne pas chez l'enfant", "Parce que l'accommodation compense une partie de l'hypermétropie"],
+    choix: ["Parce que l'acuité est toujours 10/10", "Parce que la pupille est trop petite", "Parce que le test rouge-vert ne fonctionne pas du tout chez l'enfant", "Parce que l'accommodation compense une partie de l'hypermétropie"],
     bonne: 3,
     explication: "Un jeune hypermétrope accommode pour voir net, y compris de loin : une partie de son hypermétropie reste cachée (hypermétropie latente). La cycloplégie, prescrite par l'ophtalmologiste, paralyse l'accommodation et fait apparaître la valeur totale.",
     indice: "Que fait l'œil jeune pour compenser un manque de puissance ?"
@@ -807,7 +807,7 @@ QUESTIONS.push(
     session: "complément",
     entrainement: true,
     question: "Un sujet porte +1,00 (−3,00) 90°. De quel type d'astigmatisme s'agit-il ?",
-    choix: ["Astigmatisme myopique simple", "Astigmatisme mixte", "Astigmatisme hypermétropique composé", "Astigmatisme myopique composé"],
+    choix: ["Astigmatisme myopique simple", "Astigmatisme de type mixte", "Astigmatisme hypermétropique composé", "Astigmatisme myopique composé"],
     bonne: 1,
     explication: "Les deux méridiens principaux valent +1,00 δ et +1,00 − 3,00 = −2,00 δ. Un méridien hypermétrope et un myope : l'astigmatisme est mixte. Il serait composé si les deux méridiens avaient le même signe, simple si l'un valait zéro.",
     indice: "Calcule la puissance de chacun des deux méridiens, puis compare leurs signes."
@@ -976,7 +976,7 @@ QUESTIONS.push(
     session: "complément",
     entrainement: true,
     question: "Quelle information le test de Worth ne donne-t-il pas ?",
-    choix: ["La neutralisation d'un œil, qui supprime une partie des symboles", "L'existence d'une fusion des deux images, avec une seule lumière blanche", "La vision stéréoscopique (le relief)", "La présence d'une diplopie, avec cinq symboles perçus au total"],
+    choix: ["La neutralisation d'un œil, qui supprime une partie des symboles", "L'existence d'une fusion des deux images, avec une seule lumière blanche", "La vision stéréoscopique, c'est-à-dire la perception du relief", "La présence d'une diplopie, avec cinq symboles perçus au total"],
     bonne: 2,
     explication: "Le test de Worth montre si la fusion est possible, s'il y a une neutralisation ou une diplopie. Il ne dit rien du relief : l'acuité stéréoscopique se mesure avec d'autres tests, comme ceux à disparité.",
     indice: "Le Worth utilise des symboles colorés vus par chaque œil. Mesure-t-il une disparité fine ?"

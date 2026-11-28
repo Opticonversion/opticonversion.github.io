@@ -5,6 +5,7 @@
 // Ils décrivent seulement le montage et les gestes : optique.js calcule
 // toujours la bonne réponse (relation de conjugaison, lentille après lentille).
 // Format : notes/coordination/etape2-formats.md (partie a).
+// Mécanique (ETSO, niveaux « mecanique ») : piece, liaison, mobilites, symbole, transformation (mecanique.js calcule).
 // Six gestes : rayon (choisir un trajet), placer (construire puis poser un point, sans outil à choisir),
 // designer (toucher la pupille ou la lucarne), relier (deux bords → limite
 // d'un champ), faisceau (choisir un faisceau), calcul (taper une valeur).
@@ -120,6 +121,8 @@
   function nouvelleScene(N, systeme) {
     // Schéma de l'examen (Vision) : pas de montage sur un axe, un schéma à main levée (voir dessinerSchema)
     if (N.schema) { S = { N, schema: N.schema, co: Optique.schema(N.schema), etiq: {}, regard: null, faits: new Set(), revele: [], zoom: false }; return; }
+    // Mécanique (ETSO) : un mécanisme dessiné, ses pièces et ses liaisons (voir dessinerMeca)
+    if (N.mecanique) { S = { N, meca: N.mecanique, poses: new Set((N.mecanique.liaisons || []).filter(L => L.donnee).map(L => L.id)), mvts: new Set(), revele: [], zoom: false }; return; }
     const sys = Optique.preparer(systeme);
     // Vision : un œil avec son amétropie (schéma hors échelle). Sinon l'œil n'est qu'un observateur (loupe…).
     // Œil « à l'échelle » (echelle: true, ETSO) : dessiné comme sur le document réponse, dans la chaîne des images
@@ -159,6 +162,7 @@
     const clip = el("clipPath", { id: "t-cadre" }, defs);
     el("rect", { x: 0, y: 0, width: W, height: H }, clip);
     if (S.schema) { dessinerSchema(); return; }
+    if (S.meca) { dessinerMeca(); return; }
     if (S.zoom) { dessinerOeilGrossi(); return; }
     const v = S.vue;
     // Quadrillage (1 carreau = carreauX × carreauY mm) : un trait plus marqué tous les 5 carreaux, comme un papier millimétré
@@ -243,6 +247,13 @@
   function legende() {
     const zone = $("trace-legende");
     if (!zone) return;
+    if (S.meca) {
+      // La nomenclature, comme dans un sujet : repère et désignation de chaque pièce
+      zone.innerHTML = '<span class="legende-echelle"></span><span class="m-nomenclature"></span>';
+      zone.firstChild.textContent = "Schéma de principe, hors échelle.";
+      zone.lastChild.textContent = S.meca.pieces.map(p => p.id + " : " + p.nom).join(" · ");
+      return;
+    }
     if (S.schema) {
       zone.innerHTML = '<span class="legende-echelle"></span>';
       zone.firstChild.textContent = "Schéma à main levée, hors échelle : les angles sont exagérés, comme sur une copie.";
@@ -1420,9 +1431,16 @@
   const NOMS_GRANDEURS = { "FA": "la position de l'image intermédiaire par rapport au foyer objet", "OA'": "la position de l'image", "A'B'": "la taille de l'image", "gamma": "le grandissement", "f-systeme": "la focale du système",
     "rayon-champ": "le rayon du champ", "angle-champ": "l'angle du champ", "grossissement": "le grossissement", "remotum": "HR", "punctum": "HP", "phorie": "la phorie", "ecart-taille": "l'écart de taille", "aniseiconie": "l'aniséiconie",
     "prisme-od": "l'effet prismatique de l'OD", "prisme-og": "l'effet prismatique de l'OG", "difference-prismatique": "l'effet prismatique vertical subi par le couple",
-    "convergence": "la convergence requise", "prisme-total": "le prisme total subi par le couple", "decalage": "le décalage", "defocalisation": "la défocalisation" };
+    "convergence": "la convergence requise", "prisme-total": "le prisme total subi par le couple", "decalage": "le décalage", "defocalisation": "la défocalisation",
+    "course": "la course", "tours": "le nombre de tours", "avance-tour": "l'avance pour un tour", "graduation": "la valeur d'une graduation", "graduations": "le nombre de graduations à tourner", "course-graduations": "le déplacement" };
   // La méthode rappelée quand le calcul est faux (seulement les formules qui ne dépendent pas du montage)
   const METHODES_CALCUL = {
+    "tours": "nombre de tours = course ÷ avance pour un tour (le pas, pour un système vis-écrou ; π × d, pour un pignon)",
+    "course": "course = nombre de tours × avance pour un tour (le pas, pour un système vis-écrou ; π × d, pour un pignon)",
+    "avance-tour": "en un tour, la crémaillère avance du périmètre du pignon : π × d",
+    "graduation": "valeur d'une graduation = pas ÷ nombre de graduations du tambour",
+    "graduations": "graduations à tourner = course ÷ valeur d'une graduation",
+    "course-graduations": "déplacement = graduations tournées × (pas ÷ nombre de graduations)",
     "OA'": "relation de conjugaison, 1/OA' − 1/OA = 1/f', avec les distances algébriques",
     "A'B'": "grandissement γ = OA'/OA, puis A'B' = γ × AB",
     "gamma": "γ = OA'/OA (ou A'B'/AB)",
@@ -1450,6 +1468,14 @@
     return m;
   }
   function valeurCalcul(E) {
+    if (S.meca) {
+      // Réglage mécanique : longueurs en mm (une graduation en µm), converties dans l'unité demandée
+      const b = Mecanique.grandeur(S.meca, E.grandeur, E);
+      if (b === null) return null;
+      const u = E.unite !== undefined ? E.unite : Mecanique.UNITES[E.grandeur] || "", MM = { mm: 1, cm: 0.1, m: 0.001, "µm": 1000 };
+      const base = Mecanique.UNITES[E.grandeur], f = base === "mm" ? MM[u] || 1 : base === "µm" ? (MM[u] || 1000) / 1000 : 1;
+      return { valeur: b * f, unite: u, decimales: E.decimales !== undefined ? E.decimales : 1, signe: false, tolerance: E.tolerance, toleranceRelative: E.toleranceRelative };
+    }
     const brute = S.schema ? Optique.grandeurSchema(S.schema, E.grandeur) : Optique.grandeur(S.sys, E.grandeur, { apres: E.apres, champ: E.champ, espace: S.N.espaceChamps && S.N.espaceChamps.apres });
     if (brute === null) return null;
     const unite = E.unite !== undefined ? E.unite : UNITE_PAR_DEFAUT[E.grandeur] || "";
@@ -1478,6 +1504,18 @@
       if (ls.length > 1) for (let k = 1; k < ls.length; k++) morceaux.push(ls[k - 1].nom + ls[k].nom + " = " + nb(ls[k].x - ls[k - 1].x, 0) + " mm");
       if (o.infini) morceaux.push("objet à l'infini, α = " + nb(Math.abs(Math.atan(o.s || 0)) * 180 / Math.PI, 1) + "°");
       else if (o.x !== undefined && ls[0]) { morceaux.push("O" + (ls.length > 1 ? "₁" : "") + "A = " + nb(o.x - ls[0].x, 0, true) + " mm"); morceaux.push("AB = " + nb(o.h, 0, true) + " mm"); }
+      don.className = "saisie-donnees";
+      don.textContent = "Données : " + morceaux.join(" · ");
+      form.prepend(don);
+    } else if (S.meca && S.meca.reglage) {
+      // Les données du réglage, comme sur un énoncé
+      const R = S.meca.reglage, morceaux = [], don = document.createElement("p");
+      if (R.type === "vis-ecrou") morceaux.push("pas = " + nb(R.pas, 2) + " mm");
+      if (R.type === "pignon-cremaillere") morceaux.push(R.diametre ? "diamètre du pignon = " + nb(R.diametre, 1) + " mm" : "module = " + nb(R.module, 2) + " mm, " + R.dents + " dents");
+      if (R.graduations) morceaux.push("tambour : " + R.graduations + " graduations par tour");
+      if (E.tours) morceaux.push(nb(E.tours, 2) + " tour" + (E.tours > 1 ? "s" : ""));
+      if (E.course) morceaux.push("course = " + nb(E.course, 3) + " mm");
+      if (E.graduationsTournees) morceaux.push(E.graduationsTournees + " graduations tournées");
       don.className = "saisie-donnees";
       don.textContent = "Données : " + morceaux.join(" · ");
       form.prepend(don);
@@ -2827,8 +2865,451 @@
     "convergence": TYPE_CONVERGENCE, "prismes-couple": TYPE_PRISMES, "prisme-dissociateur": TYPE_DISSOC, "brouillage": TYPE_BROUILLAGE
   };
 
+  // ======================================================================
+  //  MÉCANIQUE (ETSO, chapitre « Mécanique »). Le niveau décrit le mécanisme :
+  //  pièces (formes, repère), liaisons (type, axe, centre), réglage.
+  //  mecanique.js calcule toutes les réponses (mouvements, nom, symbole,
+  //  course, tours). Gestes : piece, liaison, mobilites, symbole,
+  //  transformation (et calcul). Format : notes/coordination/atelier-mecanique.md
+  // ======================================================================
+  const M_COULEURS = 5;
+  const pieceDe = id => S.meca.pieces.find(p => p.id === id);
+  const liaisonDe = id => S.meca.liaisons.find(L => L.id === id);
+  // Une pièce dite comme sur la copie : « pièce 2 (branche) »
+  const direPiece = id => { const p = pieceDe(id); return "pièce " + id + (p && p.nom ? " (" + p.nom.toLowerCase() + ")" : ""); };
+  const direGroupe = ids => "{" + ids.join(", ") + "}";
+  // Couleur d'une pièce ; une fois les groupes trouvés, toutes les pièces d'un groupe prennent la même
+  function couleurPiece(id) {
+    const ps = S.meca.pieces, ref = S.groupes ? Mecanique.classeDe(S.meca, id).map(x => ps.findIndex(p => p.id === x)).sort((a, b) => a - b)[0] : ps.findIndex(p => p.id === id);
+    return "m-c" + ((ref < 0 ? 0 : ref) % M_COULEURS + 1);
+  }
+  // Direction d'un axe sur le dessin (y vers le bas), ou null s'il sort de la feuille (vu en bout)
+  function dirAxe(a) {
+    const ax = S.meca.axes || { droite: "X", haut: "Y" };
+    if (a === ax.droite) return { x: 1, y: 0 };
+    if (a === ax.haut) return { x: 0, y: -1 };
+    return null;
+  }
+  const axeEnBout = () => { const ax = S.meca.axes || { droite: "X", haut: "Y" }; return Mecanique.AXES.find(a => a !== ax.droite && a !== ax.haut); };
+  const axeDe = L => L.type === "appui-plan" ? L.normale : L.axe;
+  // La pièce qui bouge (et tout son groupe) quand on fait jouer une liaison
+  const mobileDe = L => L.mobile || L.entre[1];
+
+  // Le symbole normalisé d'une liaison, en (0, 0), axe le long de x (on le tourne ensuite). cA : pièce « logement », cB : l'autre.
+  function symboleLocal(g, type, cA, cB, enBout) {
+    const s = 13, e = 7;
+    const trait = (d, c) => el("path", { d, class: "m-symb " + c }, g);
+    const fond = d => el("path", { d, class: "m-halo" }, g);
+    if (enBout) {
+      if (type === "glissiere") { fond("M-13 -13 H13 V13 H-13 Z"); trait("M-10 -10 H10 V10 H-10 Z", cA); trait("M-4.5 -4.5 H4.5 V4.5 H-4.5 Z", cB); return; }
+      if (type === "rotule") { fond("M-14 0 a14 14 0 1 0 28 0 a14 14 0 1 0 -28 0"); trait("M-6 0 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0", cB); trait("M-10 0 a10 10 0 1 0 20 0 a10 10 0 1 0 -20 0", cA); return; }
+      fond("M-13 0 a13 13 0 1 0 26 0 a13 13 0 1 0 -26 0");
+      trait("M-10 0 a10 10 0 1 0 20 0 a10 10 0 1 0 -20 0", cA);
+      trait("M-4.5 0 a4.5 4.5 0 1 0 9 0 a4.5 4.5 0 1 0 -9 0", cB);
+      return;
+    }
+    if (type === "rotule") {
+      fond("M-24 -13 H24 V13 H-24 Z");
+      trait("M6 0 a6 6 0 1 0 -12 0 a6 6 0 1 0 12 0 M6 0 H22", cB);
+      trait("M7.1 -7.1 A10 10 0 1 0 7.1 7.1 M-10 0 H-22", cA);
+      return;
+    }
+    if (type === "appui-plan") {
+      fond("M-18 -16 H18 V16 H-18 Z");
+      trait("M-3 -" + s + " V" + s + " M-3 0 H-16", cA);
+      trait("M3 -" + s + " V" + s + " M3 0 H16", cB);
+      return;
+    }
+    fond(`M${-s - 15} ${-e - 3} H${s + 15} V${e + 3} H${-s - 15} Z`);
+    if (type === "glissiere") {
+      trait(`M${-s - 13} -3 H${s + 13} V3 H${-s - 13} Z`, cB);
+      trait(`M${-s} ${-e} H${s} V${e} H${-s} Z`, cA);
+      return;
+    }
+    trait(`M${-s - 13} 0 H${s + 13}`, cB);
+    if (type === "pivot") trait(`M${-s - 4} -5 V5 M${s + 4} -5 V5`, cB);
+    trait(`M${-s} ${-e} H${s} V${e} H${-s} Z`, cA);
+    if (type === "helicoidale") {
+      let d = "M" + (-s + 2) + " " + (e - 1.5);
+      for (let k = 1; k <= 6; k++) d += " L" + (-s + 2 + k * (2 * s - 4) / 6) + " " + (k % 2 ? -e + 1.5 : e - 1.5);
+      trait(d, cA + " fin");
+    }
+  }
+  function dessinerSymbole(g, L, axeVu) {
+    const [cx, cy] = L.centre, u = axeVu === undefined ? dirAxe(axeDe(L)) : axeVu;
+    const angle = u ? Math.atan2(u.y, u.x) * 180 / Math.PI : 0;
+    const gs = el("g", { class: "m-symbole", transform: `translate(${cx} ${cy}) rotate(${angle}) scale(1.3)` }, g);
+    const autre = L.entre.find(x => x !== mobileDe(L));
+    symboleLocal(gs, L.type, couleurPiece(autre), couleurPiece(mobileDe(L)), !u);
+    return gs;
+  }
+  // Les flèches de mouvement autour d'une liaison (pour « Voir bouger » et après le tableau des mouvements)
+  function dessinerMouvements(g, L) {
+    const m = Mecanique.mobilites(L), [cx, cy] = L.centre, gm = el("g", { class: "m-mvts" }, g);
+    const d0 = 26;
+    Mecanique.AXES.forEach(a => {
+      const u = dirAxe(a), k = a.toLowerCase();
+      if (m["T" + k]) {
+        if (u) el("path", { d: `M${cx - u.x * d0} ${cy - u.y * d0} L${cx - u.x * (d0 + 18)} ${cy - u.y * (d0 + 18)} M${cx + u.x * d0} ${cy + u.y * d0} L${cx + u.x * (d0 + 18)} ${cy + u.y * (d0 + 18)}`, class: "m-mvt", "marker-end": "url(#m-pointe)" }, gm);
+        else { el("circle", { cx: cx + 22, cy: cy - 22, r: 6, class: "m-mvt" }, gm); el("circle", { cx: cx + 22, cy: cy - 22, r: 1.8, class: "m-mvt-plein" }, gm); }
+      }
+      if (m["R" + k]) {
+        if (!u) el("path", { d: `M${cx + 20} ${cy - 8} A21 21 0 0 1 ${cx + 8} ${cy + 20}`, class: "m-mvt", "marker-end": "url(#m-pointe)" }, gm);
+        else {
+          // ellipse autour de l'axe, un peu au-delà du symbole
+          const px = cx + u.x * (d0 + 26), py = cy + u.y * (d0 + 26), v = { x: -u.y, y: u.x };
+          const a1 = { x: px + v.x * 11 - u.x * 4, y: py + v.y * 11 - u.y * 4 }, a2 = { x: px - v.x * 11 + u.x * 4, y: py - v.y * 11 + u.y * 4 };
+          el("path", { d: `M${a1.x} ${a1.y} A5 11 ${Math.atan2(u.y, u.x) * 180 / Math.PI} 1 1 ${a2.x} ${a2.y}`, class: "m-mvt", "marker-end": "url(#m-pointe)" }, gm);
+          el("line", { x1: cx + u.x * 14, y1: cy + u.y * 14, x2: px + u.x * 12, y2: py + u.y * 12, class: "m-axe-mvt" }, gm);
+        }
+      }
+    });
+    if (m.conjugues) { const t = texte(cx, cy + 38, "liés", "t-label petit centre or", gm); t.classList.add("m-lies"); }
+    return gm;
+  }
+
+  // Les formes d'une pièce. Couleurs pleines (tons de la pièce), relief en deux tons, coupes hachurées comme un dessin technique.
+  //  rect x y l h [arrondi] · cercle cx cy r · chemin "M…" · ligne "M…" [sombre|clair|fin] · cache x y l h (pointillés)
+  //  cylindre x y l h "h"|"v" [arrondi] (tube, tige, bague vus de côté) · coupe x y l h | coupe "M…" (pièce coupée, hachurée)
+  //  filet x y l h (filetage en dents sur les deux bords longs) · verre cx cy demi-hauteur [épaisseur] (lentille)
+  //  dents x1 y1 x2 y2 pas hauteur (crémaillère : dents à gauche du sens x1→x2, hauteur < 0 de l'autre côté) · roue cx cy r dents
+  function dessinerForme(gp, f) {
+    const [forme, ...v] = f;
+    if (forme === "rect") el("rect", { x: v[0], y: v[1], width: v[2], height: v[3], rx: v[4] || 0, class: "m-forme" }, gp);
+    else if (forme === "cercle") el("circle", { cx: v[0], cy: v[1], r: v[2], class: "m-forme" }, gp);
+    else if (forme === "chemin") el("path", { d: v[0], class: "m-forme" }, gp);
+    else if (forme === "ligne") el("path", { d: v[0], class: "m-ligne" + (v[1] ? " " + v[1] : "") }, gp);
+    else if (forme === "cache") el("rect", { x: v[0], y: v[1], width: v[2], height: v[3], class: "m-cache" }, gp);     // partie cachée : traits interrompus
+    else if (forme === "cylindre") {
+      // Un reflet clair sur le premier tiers, une ombre le long du bord opposé : l'œil lit un volume rond
+      const [x, y, l, h, sens, r] = v, vert = sens === "v", a = r || 0;
+      el("rect", { x, y, width: l, height: h, rx: a, class: "m-forme m-plein" }, gp);
+      const bande = (d0, d1, classe) => vert
+        ? el("rect", { x: x + l * d0, y: y + a, width: l * (d1 - d0), height: Math.max(0, h - 2 * a), class: classe }, gp)
+        : el("rect", { x: x + a, y: y + h * d0, width: Math.max(0, l - 2 * a), height: h * (d1 - d0), class: classe }, gp);
+      bande(0.16, 0.36, "m-reflet");
+      bande(0.74, 1, "m-ombre");
+      el("rect", { x, y, width: l, height: h, rx: a, class: "m-contour" }, gp);
+    } else if (forme === "coupe") {
+      const attrs = typeof v[0] === "string" ? ["path", { d: v[0] }] : ["rect", { x: v[0], y: v[1], width: v[2], height: v[3], rx: v[4] || 0 }];
+      el(attrs[0], { ...attrs[1], class: "m-forme m-plein" }, gp);
+      el(attrs[0], { ...attrs[1], class: "m-hachure", fill: "url(#m-hach-" + (couleurPiece(gp.dataset.piece).slice(3)) + ")" }, gp);
+      el(attrs[0], { ...attrs[1], class: "m-contour" }, gp);
+    } else if (forme === "filet") {
+      // Filetage vu de côté : des dents sur les deux bords longs
+      const [x, y, l, h] = v, vert = h >= l, n = Math.max(2, Math.round((vert ? h : l) / 4));
+      let d = "";
+      for (const bord of [0, 1]) {
+        for (let k = 0; k <= n; k++) {
+          const s = k / n, p = vert ? { x: x + bord * l + (k % 2 ? (bord ? -2.4 : 2.4) : 0), y: y + s * h } : { x: x + s * l, y: y + bord * h + (k % 2 ? (bord ? -2.4 : 2.4) : 0) };
+          d += (k ? " L" : " M") + p.x.toFixed(1) + " " + p.y.toFixed(1);
+        }
+      }
+      el("path", { d, class: "m-ligne m-filet" }, gp);
+    } else if (forme === "verre") {
+      const [cx, cy, h, e] = v, ep = e || Math.max(6, h * 0.28);
+      el("path", { d: `M${cx} ${cy - h} Q${cx + ep} ${cy} ${cx} ${cy + h} Q${cx - ep} ${cy} ${cx} ${cy - h} Z`, class: "m-verre" }, gp);
+    } else if (forme === "dents") {
+      const [x1, y1, x2, y2, pas, haut] = v, L = Math.hypot(x2 - x1, y2 - y1) || 1, u = { x: (x2 - x1) / L, y: (y2 - y1) / L }, n = { x: u.y * haut, y: -u.x * haut };
+      let d = `M${x1} ${y1}`;
+      for (let s = 0; s + pas <= L + 0.01; s += pas) {
+        const P = k => ({ x: x1 + u.x * (s + k * pas), y: y1 + u.y * (s + k * pas) });
+        const a = P(0.2), b = P(0.35), c = P(0.65), e2 = P(0.8);
+        d += ` L${a.x} ${a.y} L${b.x + n.x} ${b.y + n.y} L${c.x + n.x} ${c.y + n.y} L${e2.x} ${e2.y} L${P(1).x} ${P(1).y}`;
+      }
+      el("path", { d, class: "m-forme m-plein m-dents" }, gp);
+    } else if (forme === "roue") {
+      const [cx, cy, r, nd] = v, pts = [];
+      for (let k = 0; k < nd * 4; k++) {
+        const a = (k / (nd * 4)) * 2 * Math.PI, rr = k % 4 < 2 ? r : r - Math.max(2.5, r * 0.16);
+        pts.push((cx + rr * Math.cos(a)).toFixed(1) + " " + (cy + rr * Math.sin(a)).toFixed(1));
+      }
+      el("path", { d: "M" + pts.join(" L") + " Z", class: "m-forme m-plein" }, gp);
+      el("circle", { cx, cy, r: Math.max(2, r * 0.28), class: "m-moyeu" }, gp);
+    }
+  }
+
+  function dessinerMeca() {
+    const M = S.meca, defs = svg.querySelector("defs");
+    const mk = el("marker", { id: "m-pointe", viewBox: "0 0 10 10", refX: 8, refY: 5, markerWidth: 5.5, markerHeight: 5.5, orient: "auto-start-reverse" }, defs);
+    el("path", { d: "M0.6 1 L9.6 5 L0.6 9 L2.8 5 Z", class: "m-pointe" }, mk);
+    // Hachures de coupe, une par couleur de pièce ; deux pièces voisines ont des hachures croisées
+    for (let k = 1; k <= M_COULEURS; k++) {
+      const pt = el("pattern", { id: "m-hach-" + k, width: 6, height: 6, patternUnits: "userSpaceOnUse", patternTransform: "rotate(" + (k % 2 ? 45 : -45) + ")" }, defs);
+      el("line", { x1: 0, y1: 0, x2: 0, y2: 6, class: "m-hach m-c" + k }, pt);
+    }
+    // Une planche à dessin : quadrillage très léger, un trait plus marqué tous les 100
+    const fond = el("g", { class: "t-quadrillage" });
+    for (let x = 20; x < W; x += 20) el("line", { x1: x, y1: 0, x2: x, y2: H, class: "t-grille m-grille" + (x % 100 === 0 ? " fort" : "") }, fond);
+    for (let y = 20; y < H; y += 20) el("line", { x1: 0, y1: y, x2: W, y2: y, class: "t-grille m-grille" + (y % 100 === 0 ? " fort" : "") }, fond);
+    // Bâti (sol, table) : un trait hachuré, comme sur les schémas
+    (M.bati || []).forEach(b => {
+      const [x1, y1, x2] = b, gb = el("g", { class: "m-bati" });
+      el("line", { x1, y1, x2, y2: y1 }, gb);
+      for (let x = x1 + 4; x <= x2; x += 8) el("line", { x1: x, y1, x2: x - 7, y2: y1 + 7 }, gb);
+    });
+    // Les pièces : le groupe de la pièce qui bouge est à part (on l'anime)
+    const anime = S.anime ? liaisonDe(S.anime) : null, bouge = anime ? Mecanique.classeDe(M, mobileDe(anime)) : [];
+    const gPieces = el("g", { class: S.fin ? "m-estompe" : "" });     // à la fin, les pièces s'effacent derrière le schéma cinématique
+    const gFixe = el("g", {}, gPieces), gBouge = el("g", { id: "m-bouge" }, gPieces);
+    M.pieces.forEach(p => {
+      const gp = el("g", { class: "m-piece " + couleurPiece(p.id) + (S.touche ? " m-touchable" : "") + (S.marquee === p.id ? " m-marquee" : ""), "data-piece": p.id }, bouge.includes(p.id) ? gBouge : gFixe);
+      (p.formes || []).forEach(f => dessinerForme(gp, f));
+    });
+    // Repères des pièces : un numéro cerclé relié à la pièce (comme une nomenclature de sujet)
+    M.pieces.forEach(p => {
+      if (!p.repere) return;
+      const [x, y] = p.repere, [fx, fy] = p.fleche || p.repere;
+      const gr = el("g", { class: "m-repere " + couleurPiece(p.id) + (bouge.includes(p.id) && !sansMouvement() ? " m-repere-bouge" : "") });
+      if (p.fleche) { el("line", { x1: x, y1: y, x2: fx, y2: fy, class: "m-attache" }, gr); el("circle", { cx: fx, cy: fy, r: 2.2, class: "m-attache-point" }, gr); }
+      el("circle", { cx: x, cy: y, r: 9.5, class: "m-bulle" }, gr);
+      texte(x, y + 4.3, p.id, "t-label centre m-num", gr);
+    });
+    // Les liaisons : symbole quand il est connu, emplacement pointillé pour celle de l'étape
+    const gl = el("g", {});
+    M.liaisons.forEach(L => {
+      if (L.type === "encastrement" || !L.centre) return;
+      const [cx, cy] = L.centre;
+      if (S.cible === L.id) {
+        el("circle", { cx, cy, r: 19, class: "m-cible" }, gl);
+        texte(cx + (L.etiquette ? L.etiquette[0] : 24), cy + (L.etiquette ? L.etiquette[1] : -22), L.id, "t-label or centre", gl);
+      } else if (S.poses.has(L.id) || S.fin) dessinerSymbole(gl, L);
+      if (S.mvts.has(L.id) && !S.fin) dessinerMouvements(gl, L);
+    });
+    if (anime) dessinerMouvements(gl, anime);
+    // Le repère du dessin (X vers la droite, Y vers le haut, la 3e direction sort de la feuille)
+    if (M.repere) {
+      const [x, y] = M.repere, ax = M.axes || { droite: "X", haut: "Y" }, gr = el("g", { class: "m-axes" });
+      el("line", { x1: x, y1: y, x2: x + 34, y2: y, "marker-end": "url(#pointe-axe)" }, gr);
+      el("line", { x1: x, y1: y, x2: x, y2: y - 34, "marker-end": "url(#pointe-axe)" }, gr);
+      el("circle", { cx: x, cy: y, r: 5 }, gr); el("circle", { cx: x, cy: y, r: 1.6, class: "plein" }, gr);
+      texte(x + 40, y + 5, ax.droite, "t-label petit-axe", gr);
+      texte(x - 4, y - 40, ax.haut, "t-label petit-axe", gr);
+      texte(x - 11, y + 17, axeEnBout(), "t-label petit-axe", gr);
+    }
+    legende();
+  }
+
+  // Faire jouer une liaison : la pièce mobile (et son groupe) bouge selon ses mouvements libres. Rien sans animation (réglage du système).
+  function animerLiaison(L) {
+    S.anime = L.id;
+    dessiner();
+    const sc = S, g = svg.querySelector("#m-bouge");
+    if (!g || sansMouvement()) return;
+    const m = Mecanique.mobilites(L), [cx, cy] = L.centre;
+    const libres = Mecanique.MOUVEMENTS.filter(k => m[k]);
+    const phases = m.conjugues ? [libres] : libres.map(k => [k]);
+    const duree = 1500, debut = performance.now();
+    const transfo = (k, s) => {
+      const u = dirAxe(k[1].toUpperCase());
+      if (k[0] === "T") return u ? `translate(${u.x * (L.course || 16) * s} ${u.y * (L.course || 16) * s})` : `translate(${cx} ${cy}) scale(${1 + 0.06 * s}) translate(${-cx} ${-cy})`;
+      if (!u) return `rotate(${(L.angle || 28) * s} ${cx} ${cy})`;
+      if (!L.rabat) return "";
+      const a = Math.atan2(u.y, u.x) * 180 / Math.PI, f = Math.cos(Math.min(1.2, Math.abs(s) * 1.2));
+      return `translate(${cx} ${cy}) rotate(${a}) scale(1 ${f}) rotate(${-a}) translate(${-cx} ${-cy})`;
+    };
+    function image(t) {
+      if (S !== sc || !g.isConnected) return;
+      const n = Math.min(phases.length - 1, Math.floor((t - debut) / duree));
+      const loc = ((t - debut) - n * duree) / duree;
+      if (t - debut >= duree * phases.length) { g.removeAttribute("transform"); svg.querySelectorAll(".m-repere-bouge").forEach(r => r.classList.remove("m-repere-bouge")); return; }
+      const s = Math.sin(Math.PI * 2 * loc) * (L.rabat ? 1 : 1);
+      g.setAttribute("transform", phases[n].map(k => transfo(k, k[0] === "R" && L.rabat ? Math.abs(Math.sin(Math.PI * loc)) : s)).join(" "));
+      requestAnimationFrame(image);
+    }
+    requestAnimationFrame(image);
+  }
+  // Ce que fait la pièce, en mots (lecteur d'écran, et animation coupée)
+  function decrireMouvement(L) {
+    const m = Mecanique.mobilites(L), nom = "La " + direPiece(mobileDe(L));
+    const t = Mecanique.MOUVEMENTS.filter(k => m[k]).map(k => (k[0] === "T" ? "glisse suivant l'axe " : "tourne autour de l'axe ") + k[1].toUpperCase());
+    if (!t.length) return nom + " ne peut pas bouger par rapport à " + direPiece(L.entre.find(x => x !== mobileDe(L))) + ".";
+    return nom + " " + (t.length === 1 ? t[0] : t.slice(0, -1).join(", ") + " et " + t[t.length - 1]) + (m.conjugues ? ", les deux en même temps : on ne peut pas faire l'un sans l'autre." : t.length > 1 ? ", l'un sans l'autre si on veut." : ", et rien d'autre.");
+  }
+  function boutonBouger(zone, L) {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "bouton secondaire m-bouger";
+    b.textContent = "Voir bouger : " + ((pieceDe(mobileDe(L)) || {}).nom || "la pièce").toLowerCase();
+    const dit = document.createElement("p"); dit.className = "saisie-aide m-dit"; dit.setAttribute("role", "status");
+    b.onclick = () => { animerLiaison(L); dit.textContent = decrireMouvement(L); };
+    zone.append(b, dit);
+    // toucher la pièce mobile sur le dessin fait la même chose
+    const toucher = e => { const p = e.target.closest && e.target.closest("[data-piece]"); if (p && Mecanique.classeDe(S.meca, mobileDe(L)).includes(p.dataset.piece)) b.click(); };
+    svg.addEventListener("click", toucher);
+    svg.classList.add("m-jouable");
+    nettoyerGlisser = () => { svg.removeEventListener("click", toucher); svg.classList.remove("m-jouable"); nettoyerGlisser = () => {}; };
+  }
+  // Une liaison sera-t-elle demandée en symbole plus loin ? (on ne la dessine pas avant)
+  const symboleDemandePlusLoin = (Lid, i) => S.N.etapes.slice(i + 1).some(E => E.action === "symbole" && E.liaison === Lid);
+  const indexEtape = E => S.N.etapes.indexOf(E);
+
+  // ---------- piece : toucher une pièce (celle qu'on manœuvre, celle qui se déplace, celle qui fait bloc) ----------
+  function gestePiece(E, fini) {
+    nettoyerGlisser();
+    const attendu = Mecanique.pieceAttendue(S.meca, E);
+    S.touche = true; S.cible = null; S.anime = null; dessiner();
+    const ps = S.meca.pieces.filter(p => !(E.quoi === "bloc" && p.id === E.avec));       // on ne propose pas la pièce de référence elle-même
+    const zone = boutons(ps.map((p, i) => [p.id + " · " + p.nom, () => choisir(i), "secondaire choix-rayon m-choix-piece"]));
+    const essais = deuxEssais(ps.length);
+    const toucher = e => { const g = e.target.closest && e.target.closest("[data-piece]"); if (!g) return; const i = ps.findIndex(p => p.id === g.dataset.piece); const b = i >= 0 ? zone.querySelectorAll(".choix-rayon")[i] : null; if (b && !b.disabled) choisir(i); };
+    svg.addEventListener("click", toucher);
+    svg.classList.add("m-jouable");
+    nettoyerGlisser = () => { svg.removeEventListener("click", toucher); svg.classList.remove("m-jouable"); nettoyerGlisser = () => {}; };
+    const RATE = {
+      commande: "n'est pas celle que la main manœuvre : cherche la pièce qu'on tourne pour régler.",
+      deplacee: "ne se déplace pas pendant ce réglage : cherche la pièce qui porte l'élément à régler.",
+      bloc: "peut bouger par rapport à la " + direPiece(E.avec) + " : elle n'est pas dans son groupe."
+    };
+    function choisir(i) {
+      const p = ps[i], juste = p.id === attendu;
+      S.marquee = p.id; dessiner();
+      if (essais.essai(juste, i, null, "La " + echapper(direPiece(p.id)) + " " + RATE[E.quoi])) return;
+      nettoyerGlisser();
+      zone.querySelectorAll(".choix-rayon").forEach((b, n) => { b.disabled = true; if (ps[n].id === attendu) b.classList.add("bon"); else if (n === i) b.classList.add("mauvais"); });
+      S.touche = false; S.marquee = attendu;
+      const R = S.meca.reglage;
+      let dit = "";
+      if (E.quoi === "bloc") { S.groupes = true; dit = "Elle est fixée à la " + direPiece(E.avec) + " : les deux font un seul groupe (classe d'équivalence) " + direGroupe(Mecanique.classeDe(S.meca, E.avec)) + ", qui bouge d'un bloc. Sur le dessin, le groupe prend une seule couleur."; }
+      else if (E.quoi === "commande") dit = "C'est la pièce que l'utilisateur tourne à la main" + (R && R.deplacee ? " ; elle fait avancer la " + direPiece(R.deplacee) + "." : ".");
+      else dit = "C'est elle qui avance" + (R && R.commande ? " quand on tourne la " + direPiece(R.commande) : "") + (E.optique ? " : elle porte " + E.optique + "." : ".");
+      dessiner();
+      fini(juste && !essais.rate(), "<p><b>" + (juste ? (essais.rate() ? "Juste au 2e essai." : "Juste.") : "Faux.") + "</b> " + (juste ? "" : "La bonne pièce est la " + echapper(direPiece(attendu)) + ". ") + echapper(dit) + "</p>", false, juste && essais.rate());
+    }
+  }
+
+  // ---------- liaison : nommer la liaison entre deux pièces ----------
+  function gesteLiaison(E, fini) {
+    nettoyerGlisser();
+    const L = liaisonDe(E.liaison), bon = L.type;
+    S.cible = L.id; S.anime = null; S.touche = false; dessiner();
+    const types = melangerEtape([bon, ...Mecanique.CONFUSIONS[bon]]);
+    const zone = boutons(types.map((t, i) => [Mecanique.LIAISONS[t].nom, () => choisir(i), "secondaire choix-rayon"]));
+    if (E.bouger !== false) boutonBouger(zone, L);
+    const essais = deuxEssais(types.length);
+    const entre = "entre la " + direPiece(L.entre[0]) + " et la " + direPiece(L.entre[1]);
+    function choisir(i) {
+      const t = types[i], juste = t === bon;
+      if (essais.essai(juste, i, null, "Une liaison " + Mecanique.LIAISONS[t].nom.toLowerCase() + " autorise " + Mecanique.LIAISONS[t].dit + ". " + (E.bouger !== false ? "Fais bouger la pièce : est-ce bien ce qu'elle fait ?" : "Relis comment bouge la pièce : est-ce bien ce qu'elle fait ?"))) return;
+      nettoyerGlisser();
+      zone.querySelectorAll(".choix-rayon").forEach((b, n) => { b.disabled = true; if (types[n] === bon) b.classList.add("bon"); else if (n === i) b.classList.add("mauvais"); });
+      const mb = zone.querySelector(".m-bouger"); if (mb) mb.disabled = true;
+      S.cible = null; S.anime = null;
+      if (!symboleDemandePlusLoin(L.id, indexEtape(E))) S.poses.add(L.id);
+      dessiner();
+      fini(juste && !essais.rate(), "<p><b>" + (juste ? (essais.rate() ? "Juste au 2e essai." : "Juste.") : "Faux.") + "</b> Liaison " + echapper(Mecanique.nomComplet(L).replace(/^./, c => c.toLowerCase())) + " " + echapper(entre) + " : " + echapper(Mecanique.LIAISONS[bon].dit) + ".</p>", false, juste && essais.rate());
+    }
+  }
+
+  // ---------- mobilites : le tableau des degrés de liberté (Tx Ty Tz Rx Ry Rz : 0 ou 1) ----------
+  function gesteMobilites(E, fini) {
+    nettoyerGlisser();
+    const L = liaisonDe(E.liaison), m = Mecanique.mobilites(L);
+    S.cible = S.poses.has(L.id) ? null : L.id; S.anime = null; dessiner();
+    const zone = $("jeu-actions");
+    zone.innerHTML = "";
+    const form = document.createElement("form");
+    form.className = "m-tableau";
+    const legendeT = "Mouvements de la " + direPiece(mobileDe(L)) + " par rapport à la " + direPiece(L.entre.find(x => x !== mobileDe(L)));
+    form.innerHTML = '<fieldset><legend></legend><div class="m-cases"></div><label class="m-conj"><input type="checkbox"> Mouvements conjugués (l\'un entraîne l\'autre)</label></fieldset>' +
+      '<button class="bouton" type="submit">Valider</button><p class="saisie-aide">Touche une case pour passer de 0 (bloqué) à 1 (possible).</p>';
+    form.querySelector("legend").textContent = legendeT;
+    const cases = form.querySelector(".m-cases"), valeurs = {};
+    const NOMS = { T: "translation suivant ", R: "rotation autour de " };
+    Mecanique.MOUVEMENTS.forEach(k => {
+      valeurs[k] = 0;
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "m-case";
+      b.innerHTML = '<span class="m-case-nom"></span><span class="m-case-val">0</span>';
+      b.querySelector(".m-case-nom").textContent = k;
+      const maj = () => { b.querySelector(".m-case-val").textContent = valeurs[k]; b.setAttribute("aria-pressed", String(!!valeurs[k])); b.setAttribute("aria-label", k + " : " + NOMS[k[0]] + k[1].toUpperCase() + ", " + (valeurs[k] ? "1, possible" : "0, bloqué")); b.classList.toggle("libre", !!valeurs[k]); };
+      b.onclick = () => { valeurs[k] = valeurs[k] ? 0 : 1; maj(); };
+      maj();
+      cases.appendChild(b);
+    });
+    zone.appendChild(form);
+    let essais = 0;
+    form.onsubmit = e => {
+      e.preventDefault();
+      const conj = form.querySelector(".m-conj input").checked;
+      const fausses = Mecanique.MOUVEMENTS.filter(k => valeurs[k] !== m[k]);
+      const conjFaux = m.conjugues !== conj && fausses.length === 0;
+      const juste = !fausses.length && m.conjugues === conj;
+      essais++;
+      if (!juste && essais === 1) {
+        retour("<p><b>Faux.</b> " + (fausses.length ? fausses.length + (fausses.length > 1 ? " cases ne vont pas." : " case ne va pas.") : "") + (conjFaux ? (m.conjugues ? " Les mouvements sont bons, mais regarde s'ils sont indépendants ou liés." : " Les mouvements sont bons, mais ils ne sont pas liés l'un à l'autre ici.") : "") + "</p><p>" + echapper("Rappel : 1 pour un mouvement possible de la pièce, 0 pour un mouvement bloqué. Axes : " + (S.meca.axes ? S.meca.axes.droite + " vers la droite, " + S.meca.axes.haut + " vers le haut" : "X vers la droite, Y vers le haut") + ", " + axeEnBout() + " sort de la feuille.") + "</p><p>Encore un essai : corrige et valide.</p>", "mal", "pensif", true);
+        if (window.Sons) Sons.faux();
+        montrerRetour(true);
+        return;
+      }
+      effacerRetour();
+      form.querySelectorAll("button, input").forEach(x => { x.disabled = true; });
+      form.querySelectorAll(".m-case").forEach((b, n) => { const k = Mecanique.MOUVEMENTS[n]; b.classList.add(valeurs[k] === m[k] ? "bon" : "mauvais"); b.querySelector(".m-case-val").textContent = m[k]; });
+      S.mvts.add(L.id); dessiner();
+      const deg = Mecanique.degres(L);
+      fini(juste && essais === 1, "<p><b>" + (juste ? (essais === 1 ? "Juste." : "Juste au 2e essai.") : "Faux.") + "</b> " + echapper(legendeT) + " : " + echapper(Mecanique.mouvementsTexte(L)) + " (" + echapper(deg + " degré" + (deg > 1 ? "s" : "") + " de liberté") + ").</p>" +
+        '<p class="verif">' + echapper("Sur la copie : " + Mecanique.MOUVEMENTS.map(k => k + " " + (m.conjugues && m[k] ? "1*" : m[k])).join(" · ") + (m.conjugues ? " (* conjugués)" : "")) + "</p>", false, juste && essais === 2);
+    };
+  }
+
+  // ---------- symbole : compléter le schéma cinématique avec le bon symbole ----------
+  function gesteSymbole(E, fini) {
+    nettoyerGlisser();
+    const L = liaisonDe(E.liaison), u = dirAxe(axeDe(L));
+    S.cible = L.id; S.anime = null; dessiner();
+    // 4 propositions : le bon, le bon couché dans l'autre sens (ou vu de côté), deux autres liaisons voisines
+    const famille = t => ["pivot", "pivot-glissant", "helicoidale"].includes(t) ? "rond" : t;
+    const autreSens = u ? { x: -u.y, y: u.x } : { x: 1, y: 0 };
+    const voisines = Mecanique.CONFUSIONS[L.type].filter(t => t !== "encastrement" && (u || famille(t) !== famille(L.type))).slice(0, 2);
+    if (!u) ["glissiere", "rotule", "appui-plan"].forEach(t => { if (voisines.length < 2 && t !== L.type && !voisines.includes(t)) voisines.push(t); });
+    const props = melangerEtape([{ type: L.type, u, juste: true }, { type: L.type, u: autreSens, sens: true }, ...voisines.map(t => ({ type: t, u }))]);
+    const DECRIT = { pivot: "rectangle traversé par l'axe, avec deux butées", "pivot-glissant": "rectangle traversé par l'axe, sans butée", helicoidale: "rectangle traversé par l'axe, avec un filet en zigzag",
+      glissiere: "rectangle traversé par une barre plate", rotule: "sphère dans une coque", "appui-plan": "deux plans parallèles en contact" };
+    // couché / debout : le sens du trait long du symbole (pour un appui plan, les plans sont perpendiculaires à la normale)
+    const decrire = p => (p.u ? DECRIT[p.type] + ((Math.abs(p.u.x) > 0.5) !== (p.type === "appui-plan") ? ", couché" : ", debout") : (famille(p.type) === "rond" ? "deux cercles l'un dans l'autre" : p.type === "glissiere" ? "deux carrés l'un dans l'autre" : DECRIT[p.type]) + ", vu en bout");
+    const zone = boutons(props.map((p, i) => ["", () => choisir(i), "secondaire choix-rayon m-choix-symbole"]));
+    zone.querySelectorAll(".choix-rayon").forEach((b, i) => {
+      const p = props[i], s = document.createElementNS(SVG_NS, "svg");
+      s.setAttribute("viewBox", "-36 -36 72 72"); s.setAttribute("aria-hidden", "true"); s.setAttribute("class", "m-mini trace");
+      const g = document.createElementNS(SVG_NS, "g");
+      g.setAttribute("transform", "scale(1.25)" + (p.u ? " rotate(" + Math.atan2(p.u.y, p.u.x) * 180 / Math.PI + ")" : ""));
+      s.appendChild(g);
+      symboleLocal(g, p.type, couleurPiece(L.entre.find(x => x !== mobileDe(L))), couleurPiece(mobileDe(L)), !p.u);
+      b.innerHTML = '<span class="m-num-choix">' + (i + 1) + "</span>";
+      b.appendChild(s);
+      b.setAttribute("aria-label", "Symbole " + (i + 1) + " : " + decrire(p));
+    });
+    const essais = deuxEssais(props.length);
+    const axeTexte = u ? "l'axe " + axeDe(L) + (Math.abs(u.x) > 0.5 ? " est horizontal sur le dessin" : " est vertical sur le dessin") : "l'axe " + axeDe(L) + " sort de la feuille : on voit la liaison en bout";
+    function choisir(i) {
+      const p = props[i];
+      const pourquoi = p.sens ? "C'est le bon symbole, mais pas dans le bon sens : " + axeTexte + "." : "Ce symbole est celui d'une liaison " + Mecanique.LIAISONS[p.type].nom.toLowerCase() + " (" + Mecanique.LIAISONS[p.type].dit + ").";
+      if (essais.essai(!!p.juste, i, null, echapper(pourquoi))) return;
+      zone.querySelectorAll(".choix-rayon").forEach((b, n) => { b.disabled = true; if (props[n].juste) b.classList.add("bon"); else if (n === i) b.classList.add("mauvais"); });
+      S.cible = null; S.poses.add(L.id); dessiner();
+      const juste = !!p.juste;
+      fini(juste && !essais.rate(), "<p><b>" + (juste ? (essais.rate() ? "Juste au 2e essai." : "Juste.") : "Faux. " + echapper(pourquoi)) + "</b> " + echapper("Liaison " + Mecanique.nomComplet(L).toLowerCase() + " : " + (u ? DECRIT[L.type] : decrire({ type: L.type })) + ". Le symbole suit son axe : " + axeTexte + ".") + "</p>", false, juste && essais.rate());
+    }
+  }
+
+  // ---------- transformation : nommer le système qui change la rotation en translation ----------
+  function gesteTransformation(E, fini) {
+    nettoyerGlisser();
+    const R = S.meca.reglage, bon = R.type;
+    S.cible = null; S.anime = null; dessiner();
+    const types = melangerEtape([bon, ...Mecanique.CONFUSIONS_MECA[bon]]);
+    const zone = boutons(types.map((t, i) => [Mecanique.MECANISMES[t].nom, () => choisir(i), "secondaire choix-rayon"]));
+    const essais = deuxEssais(types.length);
+    function choisir(i) {
+      const t = types[i], juste = t === bon;
+      if (essais.essai(juste, i, null, echapper("Un système " + Mecanique.MECANISMES[t].nom.toLowerCase() + " : " + Mecanique.MECANISMES[t].dit + ". Regarde les pièces " + R.commande + " et " + R.deplacee + " : est-ce bien ça ?"))) return;
+      zone.querySelectorAll(".choix-rayon").forEach((b, n) => { b.disabled = true; if (types[n] === bon) b.classList.add("bon"); else if (n === i) b.classList.add("mauvais"); });
+      fini(juste && !essais.rate(), "<p><b>" + (juste ? (essais.rate() ? "Juste au 2e essai." : "Juste.") : "Faux.") + "</b> " + echapper("Système " + Mecanique.MECANISMES[bon].nom.toLowerCase() + " (" + direPiece(R.commande) + " et " + direPiece(R.deplacee) + ") : " + Mecanique.MECANISMES[bon].dit + ". Il transforme la rotation de la " + direPiece(R.commande) + " en translation de la " + direPiece(R.deplacee) + ".") + "</p>", false, juste && essais.rate());
+    }
+  }
+
   const GESTES = { rayon: gesteRayon, placer: gestePlacer, designer: gesteDesigner, relier: gesteRelier, faisceau: gesteFaisceau, calcul: gesteCalcul,
-    legender: gesteLegender, regard: gesteRegard, pointer: gestePointer, conclure: gesteConclure };
+    legender: gesteLegender, regard: gesteRegard, pointer: gestePointer, conclure: gesteConclure,
+    piece: gestePiece, liaison: gesteLiaison, mobilites: gesteMobilites, symbole: gesteSymbole, transformation: gesteTransformation };
   const CONSIGNES = {
     rayon: E => "Que devient ce rayon après " + (S && S.sys && S.sys.lentilles.length === 1 ? "la lentille" : E.apres) + " ?",
     placer: E => ({ image: "Place l'image après " + E.apres + ".", "image-diaphragme": "Place l'image de " + E.diaphragme + " vue depuis l'objet.", "foyer-image": "Place le foyer image du système.", "foyer-objet": "Place le foyer objet du système.", remotum: "Place le remotum R.", punctum: "Place le punctum proximum P.", "image-retine": "Place l'image B' formée par l'œil." }[E.quoi] || "Place le point."),
@@ -2839,7 +3320,12 @@
     legender: () => "Légende le schéma : touche une étiquette, puis l'endroit où elle va.",
     regard: () => "Fais pivoter la ligne de regard de l'œil dévié.",
     pointer: E => E.quoi === "exteriorisation" ? "Touche le côté où le sujet extériorise l'image de l'œil dévié." : "Touche le fond de l'œil, là où se forme l'image.",
-    conclure: () => "Choisis la conclusion à rédiger."
+    conclure: () => "Choisis la conclusion à rédiger.",
+    piece: E => ({ commande: "Touche la pièce que l'on manœuvre pour régler.", deplacee: "Touche la pièce qui se déplace pendant le réglage.", bloc: "Touche la pièce qui fait bloc avec la pièce " + E.avec + "." }[E.quoi]),
+    liaison: E => "Quelle est la liaison " + E.liaison + " ?",
+    mobilites: E => "Remplis le tableau des mouvements de la liaison " + E.liaison + ".",
+    symbole: E => "Complète le schéma : choisis le symbole de la liaison " + E.liaison + ".",
+    transformation: () => "Quel système transforme la rotation en translation ?"
   };
 
   // ---------------- Déroulé d'un niveau ----------------
@@ -2954,6 +3440,7 @@
     }
     // Si une étape « calcul » vient après, la valeur calculée ne doit pas être donnée avant
     S.calculApres = N.etapes.slice(i + 1).some(x => x.action === "calcul");
+    if (S.meca) S.marquee = null;          // la pièce trouvée à l'étape d'avant n'est plus soulignée
     if (!geste) { suite(); return; }
     geste(E, (juste, message, indice, corrige) => {
       decollerEtiquettes();
@@ -2991,7 +3478,7 @@
     decollerEtiquettes();
     cadrerEtape(i > 0);
     // Fin du niveau : le son de fin passe après celui de la dernière étape, s'il y en a un
-    function suite(message, ton) { filEtapes(n, n, etat.resultats); terminer(message || "", true, ton || "bien", N.conclusion ? texteMathHTML(N.conclusion) : ""); }
+    function suite(message, ton) { if (S && S.meca) { nettoyerGlisser(); S.fin = true; S.cible = null; S.anime = null; S.touche = false; dessiner(); } filEtapes(n, n, etat.resultats); terminer(message || "", true, ton || "bien", N.conclusion ? texteMathHTML(N.conclusion) : ""); }
   }
 
   // Au téléphone : la page défile juste assez pour que les boutons de l'étape sortent de sous la barre d'onglets,
@@ -3225,6 +3712,13 @@
     s.setAttribute("class", "vignette");
     const trait = (d, classe) => { const e = document.createElementNS(SVG_NS, "path"); e.setAttribute("d", d); e.setAttribute("class", classe); s.appendChild(e); };
     const lentille = (x, conv) => { const c = conv ? 1 : -1; trait(`M${x} 5 V${h - 5} M${x - 3} ${5 + c * 3.2} L${x} 5 L${x + 3} ${5 + c * 3.2} M${x - 3} ${h - 5 - c * 3.2} L${x} ${h - 5} L${x + 3} ${h - 5 - c * 3.2}`, "v-lentille"); };
+    if (N.mecanique) {
+      // Mécanique : le symbole d'une liaison pivot (l'axe, le palier, les deux butées)
+      trait(`M8 ${m} H${w - 8}`, "v-axe");
+      trait(`M22 ${m - 8} H46 V${m + 8} H22 Z`, "v-lentille");
+      trait(`M17 ${m - 6} V${m + 6} M51 ${m - 6} V${m + 6}`, "v-objet");
+      return s;
+    }
     const DESSUS = ["couple-oculaire", "convergence", "prismes-couple", "prisme-dissociateur", "brouillage"];   // schémas vus de dessus
     if (N.schema && !DESSUS.includes(N.schema.type)) {
       // Les autres schémas : un axe, un verre (sauf œil nu) et l'œil réduit ; le prisme vertical : deux vues empilées
@@ -3377,5 +3871,5 @@
     else if (ATELIERS.some(a => a.code === h2) && niveauxDe(h2).length) choisirAtelier(h2);
   });
   // Pour les tests : on expose de quoi vérifier (aucun effet sur la page)
-  window.__traces = { NIVEAUX, Optique, scene: () => S, schemas: TYPES_SCHEMA, ouvrir: id2 => ouvrir(NIVEAUX.find(N => N.id === id2)) };
+  window.__traces = { NIVEAUX, Optique, Mecanique: typeof Mecanique !== "undefined" ? Mecanique : null, scene: () => S, schemas: TYPES_SCHEMA, ouvrir: id2 => ouvrir(NIVEAUX.find(N => N.id === id2)) };
 })();

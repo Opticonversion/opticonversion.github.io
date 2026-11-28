@@ -2849,6 +2849,200 @@ QUESTIONS.push(
     ],
     explication: "F(2) = (2 − 1) e² = e². F(0) = (0 − 1) e⁰ = −1. L'intégrale vaut F(2) − F(0) = e² + 1 ≈ 7,389 + 1 ≈ 8,39.",
     indice: "Calcule F(2) et F(0) séparément, en gardant le signe de F(0)."
+  },
+
+  // ---------- Mini-cas en cascade (CAS-U41-04) ----------
+  {
+    id: "U41-399", epreuve: "U41", theme: "Lois de probabilité", session: "complément", type: "calcul",
+    difficulte: "facile",
+    cas: "CAS-U41-04",
+    etape: 1,
+    question: "Calcule la probabilité qu'un verre soit conforme, P(1,9 ≤ X ≤ 2,1), arrondie à 10⁻³. (Aide : 1,9 et 2,1 sont à 2,5 écarts types de la moyenne.)",
+    reponse: {"valeur": 0.988, "unite": "", "decimales": 3, "signe": false},
+    erreurs: [
+      { valeur: 0.994, type: "notion", message: "0,994 est P(X ≤ 2,1). L'intervalle est borné des deux côtés : il faut retrancher P(X < 1,9)." }
+    ],
+    explication: "Les bornes sont m − 2,5σ et m + 2,5σ. P(1,9 ≤ X ≤ 2,1) = Π(2,5) − Π(−2,5) = 2 Π(2,5) − 1 ≈ 2 × 0,9938 − 1 ≈ 0,988. À la calculatrice : normalFRép(1,9 ; 2,1 ; 2 ; 0,04).",
+    indice: "Utilise la loi normale de moyenne 2 et d'écart type 0,04 sur l'intervalle [1,9 ; 2,1]."
+  },
+  {
+    id: "U41-400", epreuve: "U41", theme: "Lois de probabilité", session: "complément", type: "calcul",
+    difficulte: "moyen",
+    cas: "CAS-U41-04",
+    etape: 2,
+    contexte: "Un verre dont l'épaisseur dépasse 2,08 mm est trop épais pour certaines montures.",
+    question: "Calcule P(X > 2,08), arrondie à 10⁻³.",
+    reponse: {"valeur": 0.023, "unite": "", "decimales": 3, "signe": false},
+    erreurs: [
+      { valeur: 0.977, type: "notion", message: "0,977 est P(X ≤ 2,08). On cherche « supérieure à » : 1 − 0,977." }
+    ],
+    explication: "(2,08 − 2) / 0,04 = 2. P(X > 2,08) = 1 − Π(2) ≈ 1 − 0,9772 = 0,0228, soit 0,023.",
+    indice: "Centre et réduis : (2,08 − 2) / 0,04, puis passe au complémentaire."
+  },
+  {
+    id: "U41-401", epreuve: "U41", theme: "Lois de probabilité", session: "complément", type: "calcul",
+    difficulte: "difficile",
+    cas: "CAS-U41-04",
+    etape: 3,
+    contexte: "Le fabricant veut fixer une épaisseur maximale t telle que 99 % des verres soient plus fins que t.",
+    question: "Calcule t, tel que P(X ≤ t) = 0,99. Arrondis à 10⁻³.",
+    reponse: {"valeur": 2.093, "unite": "mm", "decimales": 3, "signe": false},
+    erreurs: [
+      { valeur: 2.326, type: "notion", message: "2,326 est la valeur pour la loi centrée réduite. Il faut revenir à X : t = 2 + 2,326 × 0,04." }
+    ],
+    explication: "Pour la loi centrée réduite, P(T ≤ 2,326) ≈ 0,99. Donc t = m + 2,326 σ = 2 + 2,326 × 0,04 ≈ 2,093 mm. À la calculatrice : FracNormale(0,99 ; 2 ; 0,04).",
+    indice: "Cherche d'abord la valeur de la loi centrée réduite, puis repasse à X avec m + tσ."
+  },
+  {
+    id: "U41-402", epreuve: "U41", theme: "Lois de probabilité", session: "complément",
+    difficulte: "moyen",
+    cas: "CAS-U41-04",
+    etape: 4,
+    contexte: "Un lot contient 1 000 verres. La probabilité qu'un verre soit conforme est 0,988.",
+    question: "Combien de verres non conformes attend-on environ dans le lot ?",
+    choix: ["≈ 12 verres", "≈ 988 verres", "≈ 6 verres", "≈ 24 verres"],
+    bonne: 0,
+    erreurs: {
+      1: { type: "notion", message: "988 est le nombre attendu de verres conformes. La question porte sur les non conformes." },
+      3: { type: "notion", message: "Il ne faut pas doubler : 1 − 0,988 = 0,012 compte déjà les deux côtés (trop fins et trop épais)." }
+    },
+    explication: "Probabilité de non-conformité : 1 − 0,988 = 0,012. Nombre attendu : 1 000 × 0,012 = 12 verres.",
+    indice: "Calcule d'abord la probabilité du contraire, puis multiplie par l'effectif."
+  },
+
+  // ---------- Mini-cas en cascade (CAS-U41-05) ----------
+  {
+    id: "U41-403", epreuve: "U41", theme: "Suites", session: "complément", type: "calcul",
+    difficulte: "facile",
+    cas: "CAS-U41-05",
+    etape: 1,
+    question: "Calcule u1, le nombre de paires vendues en 2026.",
+    reponse: {"valeur": 132, "unite": "", "decimales": 0, "signe": false},
+    explication: "Perdre 10 %, c'est garder 90 % : u(n+1) = 0,9 u(n) + 24. u1 = 0,9 × 120 + 24 = 108 + 24 = 132.",
+    indice: "Applique la relation de récurrence u(n+1) = 0,9 u(n) + 24 avec n = 0."
+  },
+  {
+    id: "U41-404", epreuve: "U41", theme: "Suites", session: "complément",
+    difficulte: "moyen",
+    cas: "CAS-U41-05",
+    etape: 2,
+    contexte: "On pose v(n) = u(n) − ℓ, avec ℓ choisi pour que (v(n)) soit géométrique.",
+    question: "Quelle valeur de ℓ convient ?",
+    choix: ["240", "24", "120", "−240"],
+    bonne: 0,
+    erreurs: { 1: { type: "notion", message: "24 est le terme constant de la récurrence. ℓ est la solution de ℓ = 0,9 ℓ + 24, soit 0,1 ℓ = 24." } },
+    explication: "ℓ est le point fixe : ℓ = 0,9 ℓ + 24, donc 0,1 ℓ = 24 et ℓ = 240. Alors v(n+1) = u(n+1) − 240 = 0,9 u(n) − 216 = 0,9 (u(n) − 240) = 0,9 v(n) : suite géométrique de raison 0,9.",
+    indice: "Résous ℓ = 0,9 ℓ + 24."
+  },
+  {
+    id: "U41-405", epreuve: "U41", theme: "Suites", session: "complément",
+    difficulte: "moyen",
+    cas: "CAS-U41-05",
+    etape: 3,
+    contexte: "(v(n)) est géométrique de raison 0,9 avec v0 = u0 − 240 = −120.",
+    question: "Quelle est l'expression de u(n) ?",
+    choix: ["u(n) = 240 − 120 × 0,9ⁿ", "u(n) = 240 + 120 × 0,9ⁿ", "u(n) = 120 × 0,9ⁿ + 24", "u(n) = 240 − 120 × 1,1ⁿ"],
+    bonne: 0,
+    erreurs: { 1: { type: "signe", message: "v0 est négatif (−120) : v(n) = −120 × 0,9ⁿ, donc u(n) = 240 + v(n) = 240 − 120 × 0,9ⁿ. Contrôle avec n = 0 : u0 = 120." } },
+    explication: "v(n) = v0 × 0,9ⁿ = −120 × 0,9ⁿ, donc u(n) = v(n) + 240 = 240 − 120 × 0,9ⁿ. Contrôle : u0 = 240 − 120 = 120 ✓ et u1 = 240 − 108 = 132 ✓.",
+    indice: "u(n) = v(n) + ℓ. Contrôle ta formule avec n = 0 et n = 1."
+  },
+  {
+    id: "U41-406", epreuve: "U41", theme: "Suites", session: "complément", type: "calcul",
+    difficulte: "difficile",
+    cas: "CAS-U41-05",
+    etape: 4,
+    contexte: "Le magasin voudrait dépasser 200 paires de solaires vendues par an.",
+    question: "Quel est le premier rang n tel que u(n) > 200 ?",
+    reponse: {"valeur": 11, "unite": "", "decimales": 0, "signe": false},
+    erreurs: [
+      { valeur: 10, type: "notion", message: "Pour n = 10, u(10) = 240 − 120 × 0,9¹⁰ ≈ 198,2, qui ne dépasse pas encore 200." }
+    ],
+    explication: "On veut 240 − 120 × 0,9ⁿ > 200, donc 0,9ⁿ < 1/3. Avec les logarithmes : n > ln(1/3) / ln(0,9) ≈ 10,4 (le sens change car ln(0,9) < 0). Le premier rang est 11 (année 2036). Contrôle : u(10) ≈ 198,2 et u(11) ≈ 202,3.",
+    indice: "Isole 0,9ⁿ, puis passe au logarithme, ou utilise le tableau de valeurs de la calculatrice."
+  },
+  {
+    id: "U41-407", epreuve: "U41", theme: "Suites", session: "complément",
+    difficulte: "moyen",
+    cas: "CAS-U41-05",
+    etape: 5,
+    contexte: "u(n) = 240 − 120 × 0,9ⁿ.",
+    question: "Que devient le nombre de ventes annuelles quand n devient très grand ?",
+    choix: ["Il se stabilise vers 240 paires par an", "Il augmente sans limite", "Il retombe vers 0", "Il se stabilise vers 24 paires par an"],
+    bonne: 0,
+    erreurs: { 3: { type: "notion", message: "24 est le terme constant de la récurrence, pas la limite. La limite est le point fixe 24 / 0,1 = 240." } },
+    explication: "Comme 0 < 0,9 < 1, 0,9ⁿ tend vers 0. Donc u(n) tend vers 240 − 0 = 240 : les ventes se stabilisent vers 240 paires par an, sans jamais les atteindre.",
+    indice: "Que devient 0,9ⁿ quand n est grand ?"
+  },
+
+  // ---------- Mini-cas en cascade (CAS-U41-06) ----------
+  {
+    id: "U41-408", epreuve: "U41", theme: "Estimation et tests", session: "complément",
+    difficulte: "facile",
+    cas: "CAS-U41-06",
+    etape: 1,
+    question: "Quelles hypothèses pose-t-on pour savoir si le réglage de la machine a changé le diamètre moyen μ ?",
+    choix: ["H0 : μ = 65,0 ; H1 : μ ≠ 65,0", "H0 : μ ≠ 65,0 ; H1 : μ = 65,0", "H0 : μ = 65,07 ; H1 : μ ≠ 65,07", "H0 : μ = 65,0 ; H1 : μ > 65,0"],
+    bonne: 0,
+    erreurs: { 3: { type: "notion", message: "On veut détecter un écart dans les deux sens (trop grand ou trop petit) : H1 est « μ ≠ 65,0 », le test est bilatéral." } },
+    explication: "H0 est le réglage attendu : μ = 65,0. On cherche un changement dans un sens ou dans l'autre : H1 : μ ≠ 65,0. Le test est bilatéral. La moyenne observée 65,07 sert à décider, pas à poser H0.",
+    indice: "H0 est ce qu'on suppose vrai au départ ; H1 est « autre chose », sans préciser le sens."
+  },
+  {
+    id: "U41-409", epreuve: "U41", theme: "Estimation et tests", session: "complément", type: "calcul",
+    difficulte: "moyen",
+    cas: "CAS-U41-06",
+    etape: 2,
+    contexte: "Sous H0, le diamètre d'un verre a pour moyenne 65,0 et pour écart type 0,2. On prélève 64 verres.",
+    question: "Calcule l'écart type de la moyenne d'un échantillon de 64 verres, en mm.",
+    reponse: {"valeur": 0.025, "unite": "mm", "decimales": 3, "signe": false},
+    erreurs: [
+      { valeur: 0.2, type: "notion", message: "0,2 est l'écart type d'un seul verre. L'écart type de la moyenne de 64 verres est 0,2 / √64." },
+      { valeur: 0.003, type: "notion", message: "Tu as divisé par 64. Il faut diviser par √64 = 8." }
+    ],
+    explication: "σ / √n = 0,2 / √64 = 0,2 / 8 = 0,025 mm. Sous H0, la moyenne d'un échantillon suit la loi normale de moyenne 65,0 et d'écart type 0,025.",
+    indice: "Divise l'écart type de la population par la racine carrée de la taille de l'échantillon."
+  },
+  {
+    id: "U41-410", epreuve: "U41", theme: "Estimation et tests", session: "complément", type: "calcul",
+    difficulte: "moyen",
+    cas: "CAS-U41-06",
+    etape: 3,
+    contexte: "Sous H0, la moyenne d'un échantillon suit la loi normale de moyenne 65,0 et d'écart type 0,025. On accepte H0 si la moyenne observée est dans [65,0 − 1,96 × 0,025 ; 65,0 + 1,96 × 0,025].",
+    question: "Calcule la borne supérieure de cette zone d'acceptation, arrondie à 10⁻³.",
+    reponse: {"valeur": 65.049, "unite": "mm", "decimales": 3, "signe": false},
+    erreurs: [
+      { valeur: 65.392, type: "notion", message: "Tu as utilisé 1,96 × 0,2 : il faut l'écart type de la moyenne, 0,025, et non celui d'un verre." }
+    ],
+    explication: "Borne supérieure = 65,0 + 1,96 × 0,025 = 65,0 + 0,049 = 65,049 mm. La borne inférieure est 64,951 mm.",
+    indice: "Ajoute 1,96 écarts types de la moyenne (0,025) à 65,0."
+  },
+  {
+    id: "U41-411", epreuve: "U41", theme: "Estimation et tests", session: "complément",
+    difficulte: "moyen",
+    cas: "CAS-U41-06",
+    etape: 4,
+    contexte: "La zone d'acceptation est [64,951 ; 65,049]. Sur l'échantillon de 64 verres, la moyenne observée est 65,07 mm.",
+    question: "Que décide-t-on au seuil de 5 % ?",
+    choix: ["On rejette H0 : 65,07 est hors de [64,951 ; 65,049]", "On accepte H0 : 65,07 est très proche de 65,0, donc négligeable", "On rejette H1 : 65,07 est supérieur à 65,0, la valeur de départ", "On ne peut rien conclure avec seulement 64 verres prélevés"],
+    bonne: 0,
+    erreurs: { 1: { type: "notion", message: "La décision ne se prend pas à l'œil : 65,07 dépasse la borne 65,049, donc il est dans la zone de rejet." } },
+    explication: "65,07 > 65,049 : la moyenne observée est dans la zone de rejet. On rejette H0 au seuil de 5 % : on conclut que le diamètre moyen n'est plus 65,0 mm et que la machine est probablement déréglée.",
+    indice: "Compare la moyenne observée aux bornes de la zone d'acceptation."
+  },
+  {
+    id: "U41-412", epreuve: "U41", theme: "Estimation et tests", session: "complément", type: "calcul",
+    difficulte: "difficile",
+    cas: "CAS-U41-06",
+    etape: 5,
+    contexte: "On estime maintenant le diamètre moyen réel par un intervalle de confiance à 95 % : [x̄ − 1,96 × 0,025 ; x̄ + 1,96 × 0,025], avec x̄ = 65,07.",
+    question: "Quelle est la borne inférieure de l'intervalle de confiance de μ, arrondie à 10⁻³ ?",
+    reponse: {"valeur": 65.021, "unite": "mm", "decimales": 3, "signe": false},
+    erreurs: [
+      { valeur: 65.119, type: "notion", message: "65,119 est la borne supérieure. On te demande la borne inférieure : x̄ − 1,96 × 0,025." }
+    ],
+    explication: "Demi-largeur : 1,96 × 0,025 = 0,049. Borne inférieure : 65,07 − 0,049 = 65,021 mm. L'intervalle est [65,021 ; 65,119] : il ne contient pas 65,0, ce qui confirme le résultat du test.",
+    indice: "Retranche la demi-largeur 1,96 × 0,025 à la moyenne observée."
   }
 
 );
@@ -2875,4 +3069,25 @@ CAS.push({
   epreuve: "U41",
   titre: "Le contrôle qualité des verres",
   contexte: "Un atelier de traitement antireflet utilise deux lignes. La ligne L1 traite 70 % des verres et la ligne L2 30 %. Parmi les verres traités par L1, 4 % ont un défaut (D) ; parmi ceux traités par L2, 9 % en ont un."
+});
+
+CAS.push({
+  id: "CAS-U41-04",
+  epreuve: "U41",
+  titre: "L'épaisseur des verres",
+  contexte: "Un fabricant produit des verres minéraux. L'épaisseur au centre X (en mm) d'un verre pris au hasard suit la loi normale de moyenne 2,0 et d'écart type 0,04. Un verre est conforme si son épaisseur est comprise entre 1,9 et 2,1."
+});
+
+CAS.push({
+  id: "CAS-U41-05",
+  epreuve: "U41",
+  titre: "Les ventes de solaires",
+  contexte: "Un magasin a vendu 120 paires de lunettes solaires en 2025 (rang 0). Chaque année, il perd 10 % de ses clients de solaires, mais en gagne 24 nouveaux. On note u(n) le nombre de paires vendues l'année 2025 + n : u0 = 120 et u(n+1) = 0,9 u(n) + 24."
+});
+
+CAS.push({
+  id: "CAS-U41-06",
+  epreuve: "U41",
+  titre: "Le réglage de la machine à rectifier",
+  contexte: "Une machine rectifie des verres pour obtenir un diamètre moyen de 65,0 mm, avec un écart type de 0,2 mm. Après une intervention, on prélève 64 verres : leur diamètre moyen est de 65,07 mm. On teste, au seuil de 5 %, l'hypothèse H0 : « le diamètre moyen est 65,0 mm »."
 });

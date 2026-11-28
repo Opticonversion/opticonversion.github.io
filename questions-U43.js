@@ -165,7 +165,7 @@ QUESTIONS.push(
   {
     id: "U43-139", epreuve: "U43", theme: "Chaîne des conjugués", session: "complément", difficulte: "difficile",
     question: "Un myope de −2,50 δ (remotum à 400 mm devant l'œil), sans lunettes et sans accommoder, utilise une loupe de focale 50 mm. Son œil est au foyer image de la loupe. Où placer l'objet ?",
-    choix: ["À 56,25 mm devant la loupe", "À 43,75 mm devant la loupe (6,25 mm après le foyer objet)", "Au foyer objet, à 50 mm devant la loupe", "À 6,25 mm devant la loupe"],
+    choix: ["À 56,25 mm devant la loupe, au-delà du foyer objet de la loupe","À 43,75 mm devant la loupe (6,25 mm après le foyer objet)","Au foyer objet, à 50 mm devant la loupe, comme pour un emmétrope","À 6,25 mm devant la loupe, presque contre la lentille"],
     bonne: 1,
     explication: "L'image A' doit être sur le remotum. L'œil est en F' : x' = F'A' = −400 mm.\nNewton : x = [[−f'²|x']] = [[−2 500|−400]] = +6,25 mm\nL'objet est 6,25 mm après F, donc entre F et la loupe : à 50 − 6,25 = 43,75 mm devant elle.\nChaîne : A → A' = R (400 mm devant l'œil) → A'' sur la rétine.",
     indice: "Place A' sur le remotum et utilise Newton : x·x' = −f'², avec x' = F'A'.",
@@ -232,7 +232,7 @@ QUESTIONS.push(
   {
     id: "U43-143", epreuve: "U43", theme: "Chaîne des conjugués", session: "complément", difficulte: "moyen",
     question: "L₁ (f'₁ = +40 mm), puis L₂ (f'₂ = +30 mm) placée 150 mm après L₁. Un objet réel est à 60 mm devant L₁. Où se forme l'image finale ?",
-    choix: ["À 60 mm après L₂, là où l'image réelle se forme sur un écran placé derrière","À l'infini : A₁ est au foyer objet de L₂","Au foyer image de L₂, 30 mm après elle, à la sortie du système","À 15 mm après L₂, pour un observateur placé juste derrière"],
+    choix: ["À 60 mm après L₂, là où l'image réelle se forme sur un écran placé derrière","À l'infini : A₁ est au foyer objet de L₂, donc les rayons sortent parallèles","Au foyer image de L₂, 30 mm après elle, à la sortie du système","À 15 mm après L₂, pour un observateur placé juste derrière"],
     bonne: 1,
     explication: "L₁ : [[1|O₁A₁]] = [[1|40]] + [[1|−60]] = [[3|120]] − [[2|120]] = [[1|120]], donc O₁A₁ = +120 mm.\nO₂A₁ = 120 − 150 = −30 mm : A₁ est 30 mm avant L₂, exactement à son foyer objet F₂.\nL'image finale est à l'infini. Chaîne : A → A₁ = F₂ → A' à l'infini.\nIci, A₁ tombe sur F₂ : on conclut sans calculer O₂A'.",
     indice: "Calcule O₁A₁, puis compare la position de A₁ à celle du foyer objet de L₂.",
@@ -263,7 +263,7 @@ QUESTIONS.push(
   {
     id: "U43-146", epreuve: "U43", theme: "Chaîne des conjugués", session: "complément", difficulte: "moyen",
     question: "Lunette afocale : B₁ est dans le plan focal commun F'ob = Foc. Que donne le rayon qui part de B₁ et passe par le centre de l'oculaire ?",
-    choix: ["La position de l'image finale B₂", "Le foyer image de l'oculaire", "La direction de tous les rayons qui sortent de l'oculaire", "Le bord du champ de pleine lumière"],
+    choix: ["La position de l'image finale B₂ sur l'axe, à distance finie","Le foyer image de l'oculaire, point où convergent les rayons","La direction des rayons qui sortent de l'oculaire","Le bord du champ de pleine lumière de l'instrument"],
     bonne: 2,
     explication: "B₁ est dans le plan focal objet de l'oculaire : tous les rayons issus de B₁ ressortent parallèles entre eux. Le rayon qui passe par le centre n'est pas dévié, il donne donc leur direction commune.\nL'image finale B₂ est à l'infini, dans cette direction.",
     indice: "Un point du plan focal objet donne des rayons émergents parallèles entre eux. Lequel est le plus simple à tracer ?",
@@ -585,7 +585,7 @@ QUESTIONS.push(
   {
     id: "U43-048", epreuve: "U43", theme: "Étude des champs", session: "complément", difficulte: "moyen",
     question: "Les trois diaphragmes du schéma sont déjà ramenés dans l'espace d'étude. Lequel est la pupille ?",
-    choix: ["[D₁], le plus petit", "[D₂]", "[D₃], le plus grand", "On ne peut pas savoir sans connaître le champ"],
+    choix: ["[D₁], le plus petit des trois","[D₂], celui vu sous le plus petit angle","[D₃], le plus grand des trois","On ne peut pas savoir sans connaître le champ"],
     bonne: 1,
     explication: "Depuis A, centre du plan des champs, on compare les angles : tan = [[rayon|distance]].\n[D₁] : [[6|40]] = 0,15\n[D₃] : [[20|100]] = 0,20\n[D₂] : [[15|150]] = 0,10\n[D₂] est vu sous le plus petit angle : c'est la pupille, même s'il n'est pas le plus petit.",
     indice: "Ne regarde pas seulement la taille : compare l'angle sous lequel on voit chaque diaphragme depuis A (rayon ÷ distance).",
@@ -1451,12 +1451,7 @@ QUESTIONS.push(
   "session": "complément",
   "difficulte": "moyen",
   "question": "Des rayons parallèles à l'axe traversent une lentille sphérique : ceux du bord coupent l'axe plus près de la lentille que ceux du centre. Quelle aberration est en cause, et quelle parade simple existe ?",
-  "choix": [
-    "Aberration chromatique : accoler un crown et un flint",
-    "Coma : ne photographier que des objets sur l'axe",
-    "Aberration sphérique : diaphragmer pour n'utiliser que le centre de la lentille",
-    "Distorsion : placer le diaphragme devant la lentille"
-  ],
+  "choix": ["Aberration chromatique : accoler un verre crown et un verre flint de dispersions opposées","Coma : ne photographier que des objets situés sur l'axe de la lentille","Aberration sphérique : diaphragmer pour n'utiliser que le centre de la lentille","Distorsion : placer le diaphragme devant la lentille, loin de l'axe"],
   "bonne": 2,
   "explication": "Une surface sphérique dévie trop les rayons du bord : ils convergent avant ceux du centre. C'est l'aberration sphérique.\nEn diaphragmant, on ne garde que les rayons proches de l'axe (conditions de Gauss), au prix d'une image moins lumineuse. Le doublet crown-flint, lui, corrige les couleurs.",
   "indice": "Les rayons du bord et ceux du centre ont la même couleur : le défaut vient-il de la couleur ou de la forme de la surface ?",
@@ -1521,12 +1516,7 @@ QUESTIONS.push(
   "session": "complément",
   "difficulte": "difficile",
   "question": "Pourquoi un télescope utilise-t-il un miroir parabolique plutôt que sphérique pour observer une étoile sur l'axe ?",
-  "choix": [
-    "La parabole focalise en un seul point tous les rayons parallèles à l'axe : elle n'a pas d'aberration sphérique",
-    "Elle supprime aussi la coma pour les étoiles hors de l'axe",
-    "Parce qu'un miroir sphérique souffre d'aberration chromatique",
-    "Elle donne une image droite, ce que le miroir sphérique ne fait pas"
-  ],
+  "choix": ["Tous les rayons parallèles à l'axe convergent en un seul point : pas d'aberration sphérique","Elle supprime aussi toute la coma pour les étoiles situées loin de l'axe du télescope","Parce qu'un miroir sphérique souffre d'aberration chromatique pour les lumières colorées","Elle donne une image droite, ce que le miroir sphérique ne fait pas"],
   "bonne": 0,
   "explication": "Un miroir sphérique focalise les rayons du bord ailleurs que ceux du centre (aberration sphérique). La parabole renvoie tous les rayons parallèles à l'axe vers un même foyer.\nElle n'est parfaite que sur l'axe : hors axe, la coma subsiste. Aucun miroir n'a d'aberration chromatique.",
   "indice": "Que fait un miroir sphérique des rayons parallèles venus du bord ? Et la parabole est-elle parfaite hors de l'axe ?",
@@ -1827,12 +1817,7 @@ QUESTIONS.push(
 {
   "id": "U43-177", "epreuve": "U43", "theme": "Œil astigmate", "session": "complément", "difficulte": "difficile",
   "question": "Un astigmate observe sans ses lunettes dans un microscope. Pourquoi ne peut-il pas obtenir une image nette dans les deux méridiens en déplaçant seulement l'oculaire ?",
-  "choix": [
-    "Déplacer l'oculaire change la vergence de l'image finale de la même quantité dans les deux méridiens, mais l'écart entre les deux remotums reste",
-    "Déplacer l'oculaire n'a aucun effet sur la position de l'image finale",
-    "L'accommodation de l'astigmate est nulle",
-    "Le microscope inverse l'image, ce qui empêche la mise au point"
-  ],
+  "choix": ["Déplacer l'oculaire décale l'image finale de la même quantité pour les deux méridiens : l'écart entre remotums reste","Déplacer l'oculaire n'a aucun effet sur la position de l'image finale, ni pour l'un ni pour l'autre méridien","L'accommodation de l'astigmate est nulle, ce qui l'empêche de compenser l'écart entre ses deux méridiens","Le microscope inverse l'image, ce qui empêche toute mise au point dans l'un des deux méridiens"],
   "bonne": 0,
   "explication": "L'œil astigmate a deux remotums différents. Déplacer l'oculaire décale l'image finale d'un seul bloc : on peut rendre un méridien net, mais pas les deux, puisque l'écart entre leurs réfractions ne change pas. Il faut donc garder les lunettes ou les lentilles.",
   "indice": "Un déplacement de l'oculaire agit sur une seule position d'image finale. Les remotums de l'œil sont-ils à la même distance ?"
@@ -2518,7 +2503,7 @@ QUESTIONS.push(
 {
   "id": "U43-234", "epreuve": "U43", "theme": "Œil astigmate", "session": "complément", "difficulte": "moyen",
   "question": "Entre les deux focales d'un œil astigmate, la tache de diffusion est un cercle de taille minimale. Comment l'appelle-t-on ?",
-  "choix": ["Le cercle de moindre diffusion", "Le cercle oculaire", "Le remotum", "Le punctum proximum"],
+  "choix": ["Le cercle de moindre diffusion","Le cercle oculaire de la lunette","Le remotum de l'œil astigmate","Le punctum proximum de l'œil"],
   "bonne": 0,
   "explication": "Entre les deux focales, la section du faisceau devient un cercle, le plus petit possible : le cercle de moindre diffusion. C'est là que l'image est la moins floue.",
   "indice": "La tache la moins étalée est un cercle. Cherche son nom parmi les termes sur la diffusion."
@@ -2927,7 +2912,7 @@ QUESTIONS.push(
 {
   "id": "U43-273", "epreuve": "U43", "theme": "Œil et instrument", "session": "complément", "difficulte": "moyen",
   "question": "Un emmétrope presbyte, qui n'accommode plus du tout, regarde dans un microscope sans lunettes. Où l'image finale doit-elle se trouver pour qu'il la voie nette ?",
-  "choix": ["À l'infini", "À 25 cm devant l'œil", "À 10 cm devant l'œil", "Au foyer de l'oculaire"],
+  "choix": ["À l'infini, devant l'œil","À 25 cm devant l'œil","À 10 cm devant l'œil","Au foyer de l'oculaire"],
   "bonne": 0,
   "explication": "Son remotum est à l'infini et il n'accommode plus : seule une image à l'infini est nette pour lui.",
   "indice": "Sans accommodation, l'œil emmétrope voit net à une seule distance. Laquelle ?"
@@ -3537,14 +3522,226 @@ QUESTIONS.push(
 {
   "id": "U43-325", "epreuve": "U43", "theme": "Œil astigmate", "session": "complément", "difficulte": "moyen",
   "question": "Un œil a pour réfractions principales −1,00 δ et +1,00 δ. Comment nomme-t-on cet astigmatisme ?",
-  "choix": [
-    "Mixte",
-    "Myopique simple",
-    "Myopique composé",
-    "Hypermétropique composé"
-  ],
+  "choix": ["Astigmatisme mixte","Myopique simple","Myopique composé","Hypermétropique composé"],
   "bonne": 0,
   "explication": "Un méridien est myope (−1,00 δ), l'autre hypermétrope (+1,00 δ) : l'astigmatisme est mixte. Dans les autres cas, les deux méridiens sont du même côté (ou l'un est emmétrope).",
   "indice": "Regarde les signes des deux réfractions principales."
+},
+{
+  "id": "U43-356", "epreuve": "U43", "theme": "Frontofocomètre", "session": "complément", "difficulte": "moyen",
+  "cas": "CAS-U43-05", "etape": 1,
+  "question": "Quelles sont les puissances principales de ce verre ?",
+  "choix": [
+    "+4,00 δ pour le méridien 90° et +2,50 δ pour le méridien 0°",
+    "+4,00 δ pour le méridien 0° et +2,50 δ pour le méridien 90°",
+    "+4,00 δ dans un méridien et −1,50 δ dans le méridien perpendiculaire",
+    "+5,50 δ pour le méridien 90° et +4,00 δ pour le méridien 0°"
+  ],
+  "bonne": 0,
+  "explication": "Le cylindre n'agit pas le long de son axe : le méridien à 90° garde la sphère, +4,00 δ. Le méridien perpendiculaire (0°, horizontal) reçoit sphère + cylindre : +4,00 + (−1,50) = +2,50 δ.",
+  "indice": "Le cylindre n'agit pas dans la direction de son axe. Où agit-il ?",
+  "erreurs": {
+    "1": { "type": "notion", "message": "Tu as inversé les méridiens : le cylindre n'agit pas dans la direction de son axe." }
+  }
+},
+{
+  "id": "U43-357", "epreuve": "U43", "theme": "Frontofocomètre", "session": "complément", "difficulte": "difficile",
+  "cas": "CAS-U43-05", "etape": 2,
+  "type": "calcul",
+  "question": "Le centre optique est décalé horizontalement de 5 mm par rapport au point de mesure. Quel effet prismatique mesure-t-on (en Δ, au centième) ?",
+  "reponse": { "valeur": 1.25, "unite": "Δ", "decimales": 2, "signe": false },
+  "explication": "Le décentrement est horizontal : on utilise la puissance du méridien horizontal (0°), +2,50 δ.\nPrentice : P = c × D = 0,5 × 2,50 = 1,25 Δ (c en cm).",
+  "indice": "Pour un décentrement horizontal, prends la puissance du méridien horizontal, pas celle de la sphère.",
+  "surLaCopie": "Le décentrement est horizontal : on prend la puissance du méridien horizontal, +2,50 δ.\nP = c × D = 0,5 × 2,50 = 1,25 Δ.",
+  "erreurs": [
+    { "valeur": 2, "type": "notion", "message": "Tu as pris la puissance de l'autre méridien (+4,00 δ). Un décentrement horizontal agit avec le méridien horizontal." },
+    { "valeur": 12.5, "type": "unite", "message": "Tu as multiplié par 5 mm. Convertis le décentrement en centimètres." }
+  ]
+},
+{
+  "id": "U43-358", "epreuve": "U43", "theme": "Frontofocomètre", "session": "complément", "difficulte": "moyen",
+  "cas": "CAS-U43-05", "etape": 3,
+  "question": "Le centre optique est du côté temporal du point de mesure. Quelle est la base du prisme mesuré ?",
+  "choix": [
+    "Base temporale",
+    "Base nasale",
+    "Base verticale, tournée vers le haut",
+    "Il n'y a pas de base : l'effet prismatique est nul"
+  ],
+  "bonne": 0,
+  "explication": "Le verre est globalement convergent (+4,00 et +2,50 δ). Pour un verre convergent, la base du prisme est tournée vers le centre optique : ici, côté temporal.",
+  "indice": "Un verre convergent est fait de deux prismes accolés par leur base. Vers où est tournée la base, par rapport au centre optique ?",
+  "erreurs": {
+    "1": { "type": "notion", "message": "La base nasale conviendrait à un verre divergent. Les deux puissances de ce verre sont positives." }
+  }
+},
+{
+  "id": "U43-359", "epreuve": "U43", "theme": "Frontofocomètre", "session": "complément", "difficulte": "moyen",
+  "cas": "CAS-U43-05", "etape": 4,
+  "type": "calcul",
+  "question": "On veut au contraire un effet prismatique horizontal de 1,00 Δ au point de mesure. À quelle distance horizontale du point de mesure faut-il placer le centre optique (en mm, au dixième) ?",
+  "reponse": { "valeur": 4, "unite": "mm", "decimales": 1, "signe": false },
+  "explication": "c = [[P|D]] avec la puissance du méridien horizontal : [[1,00|2,50]] = 0,4 cm = 4,0 mm.",
+  "indice": "c (en cm) = [[P|D]], avec D la puissance du méridien horizontal. Convertis ensuite en mm.",
+  "surLaCopie": "c = P / D = 1,00 / 2,50 = 0,4 cm.\nLe centre optique doit être à 4 mm du point de mesure.",
+  "erreurs": [
+    { "valeur": 0.4, "type": "unite", "message": "0,4 est en centimètres. Convertis en millimètres." },
+    { "valeur": 2.5, "type": "notion", "message": "Tu as inversé la division. c = P ÷ D, et non D ÷ P." }
+  ]
+},
+{
+  "id": "U43-360", "epreuve": "U43", "theme": "Skiascopie", "session": "complément", "difficulte": "facile",
+  "cas": "CAS-U43-06", "etape": 1,
+  "type": "calcul",
+  "question": "Quelle est la distance de travail, exprimée en dioptries (en δ, au centième) ?",
+  "reponse": { "valeur": 2, "unite": "δ", "decimales": 2, "signe": false },
+  "explication": "[[1|d]] = [[1|0,5]] = 2,00 δ, avec d en mètres.",
+  "indice": "La distance de travail en dioptries est l'inverse de la distance en mètres.",
+  "surLaCopie": "d = 50 cm = 0,50 m\n1/d = 1/0,50 = 2,00 δ",
+  "erreurs": [
+    { "valeur": 0.5, "type": "unite", "message": "0,50 est la distance en mètres. En dioptries, on prend son inverse." }
+  ]
+},
+{
+  "id": "U43-361", "epreuve": "U43", "theme": "Skiascopie", "session": "complément", "difficulte": "moyen",
+  "cas": "CAS-U43-06", "etape": 2,
+  "type": "calcul",
+  "question": "Quelle est la réfraction du méridien horizontal (en δ, au centième) ?",
+  "reponse": { "valeur": 1.5, "unite": "δ", "decimales": 2, "signe": true },
+  "explication": "R = verre au point neutre − [[1|d]] = +3,50 − 2,00 = +1,50 δ.",
+  "indice": "R = verre au point neutre − distance de travail en dioptries.",
+  "surLaCopie": "R = verre − 1/d = +3,50 − 2,00 = +1,50 δ",
+  "erreurs": [
+    { "valeur": 5.5, "type": "signe", "message": "Tu as ajouté la distance de travail. Elle se retranche : R = verre − 1/d." }
+  ]
+},
+{
+  "id": "U43-362", "epreuve": "U43", "theme": "Skiascopie", "session": "complément", "difficulte": "moyen",
+  "cas": "CAS-U43-06", "etape": 3,
+  "type": "calcul",
+  "question": "Quelle est la réfraction du méridien vertical (en δ, au centième) ?",
+  "reponse": { "valeur": 3.5, "unite": "δ", "decimales": 2, "signe": true },
+  "explication": "R = verre au point neutre − [[1|d]] = +5,50 − 2,00 = +3,50 δ.",
+  "indice": "Même calcul que pour le méridien horizontal, avec le verre du méridien vertical.",
+  "surLaCopie": "R = verre − 1/d = +5,50 − 2,00 = +3,50 δ",
+  "erreurs": [
+    { "valeur": 7.5, "type": "signe", "message": "Tu as ajouté la distance de travail. Elle se retranche : R = verre − 1/d." }
+  ]
+},
+{
+  "id": "U43-363", "epreuve": "U43", "theme": "Skiascopie", "session": "complément", "difficulte": "facile",
+  "cas": "CAS-U43-06", "etape": 4,
+  "type": "calcul",
+  "question": "Quel est l'astigmatisme de l'enfant, c'est-à-dire l'écart entre les deux méridiens (en δ, au centième) ?",
+  "reponse": { "valeur": 2, "unite": "δ", "decimales": 2, "signe": false },
+  "explication": "Astigmatisme = écart entre les deux réfractions : 3,50 − 1,50 = 2,00 δ. On retrouve aussi l'écart des verres de point neutre : 5,50 − 3,50.",
+  "indice": "Soustrais les deux réfractions et garde la valeur positive.",
+  "surLaCopie": "Astigmatisme = 3,50 − 1,50 = 2,00 δ",
+  "erreurs": [
+    { "valeur": 5, "type": "notion", "message": "Tu as additionné les deux réfractions. L'astigmatisme est la différence entre les deux méridiens." }
+  ]
+},
+{
+  "id": "U43-364", "epreuve": "U43", "theme": "Skiascopie", "session": "complément", "difficulte": "moyen",
+  "cas": "CAS-U43-06", "etape": 5,
+  "question": "Comment qualifie-t-on cet astigmatisme ?",
+  "choix": [
+    "Astigmatisme hypermétropique composé",
+    "Astigmatisme myopique composé",
+    "Astigmatisme mixte",
+    "Hypermétropie sans astigmatisme"
+  ],
+  "bonne": 0,
+  "explication": "Les deux méridiens sont hypermétropes (+1,50 δ et +3,50 δ) et de réfractions différentes : c'est un astigmatisme hypermétropique composé. Il serait mixte si un méridien était myope et l'autre hypermétrope.",
+  "indice": "Regarde les signes des deux réfractions. Sont-ils identiques ?",
+  "erreurs": {
+    "2": { "type": "notion", "message": "Pour qu'un astigmatisme soit mixte, un méridien doit être myope et l'autre hypermétrope. Ici, les deux ont le même signe." }
+  }
+},
+{
+  "id": "U43-365", "epreuve": "U43", "theme": "Chaîne des conjugués", "session": "complément", "difficulte": "moyen",
+  "cas": "CAS-U43-07", "etape": 1,
+  "type": "calcul",
+  "question": "Où se forme l'image du timbre donnée par la loupe (OA', en mm) ?",
+  "reponse": { "valeur": -200, "unite": "mm", "decimales": 0, "signe": true },
+  "explication": "[[1|OA']] = [[1|f']] + [[1|OA]] = [[1|50]] − [[1|40]] = [[4 − 5|200]] = [[−1|200]]\nOA' = −200 mm : l'image est virtuelle, à 200 mm devant la loupe.",
+  "indice": "Relation de conjugaison avec OA = −40 mm (objet réel, avant la loupe).",
+  "surLaCopie": "1/OA' = 1/50 − 1/40 = −1/200\nOA' = −200 mm : image virtuelle, à 200 mm devant la loupe.",
+  "erreurs": [
+    { "valeur": 200, "type": "signe", "message": "Le timbre est entre le foyer et la loupe : l'image est virtuelle, donc avant la loupe, avec une position négative." }
+  ]
+},
+{
+  "id": "U43-366", "epreuve": "U43", "theme": "Chaîne des conjugués", "session": "complément", "difficulte": "facile",
+  "cas": "CAS-U43-07", "etape": 2,
+  "type": "calcul",
+  "question": "Quel est le grandissement de la loupe pour cet objet ?",
+  "reponse": { "valeur": 5, "unite": "", "decimales": 0, "signe": true },
+  "explication": "γ = [[OA'|OA]] = [[−200|−40]] = +5. L'image est droite et cinq fois plus grande que le timbre.",
+  "indice": "γ = [[OA'|OA]], avec les valeurs algébriques des deux positions.",
+  "surLaCopie": "γ = OA'/OA = −200 / −40 = +5\nImage droite, 5 fois plus grande.",
+  "erreurs": [
+    { "valeur": -5, "type": "signe", "message": "Les deux positions sont négatives : leur rapport est positif. L'image est droite." }
+  ]
+},
+{
+  "id": "U43-367", "epreuve": "U43", "theme": "Œil et instrument", "session": "complément", "difficulte": "moyen",
+  "cas": "CAS-U43-07", "etape": 3,
+  "type": "calcul",
+  "question": "Un client emmétrope regarde cette image avec la loupe contre l'œil. Quelle accommodation lui faut-il (en δ, au centième) ?",
+  "reponse": { "valeur": 5, "unite": "δ", "decimales": 2, "signe": false },
+  "explication": "L'image est à 200 mm = 0,20 m de l'œil. Accommodation d'un emmétrope = [[1|0,20]] = 5,00 δ.",
+  "indice": "L'accommodation d'un emmétrope est l'inverse de la distance de l'image, en mètres.",
+  "surLaCopie": "d = 200 mm = 0,20 m\nA = 1/d = 1/0,20 = 5,00 δ",
+  "erreurs": [
+    { "valeur": 0.2, "type": "notion", "message": "0,2 est la distance en mètres. L'accommodation est son inverse." }
+  ]
+},
+{
+  "id": "U43-368", "epreuve": "U43", "theme": "Œil et instrument", "session": "complément", "difficulte": "difficile",
+  "cas": "CAS-U43-07", "etape": 4,
+  "type": "calcul",
+  "question": "Le client myope de −3,00 δ regarde la même image sans lunettes. Quelle accommodation lui faut-il (en δ, au centième) ?",
+  "reponse": { "valeur": 2, "unite": "δ", "decimales": 2, "signe": false },
+  "explication": "Vergence de l'image : −5,00 δ. Le remotum du myope correspond déjà à −3,00 δ.\nAccommodation = 5,00 − 3,00 = 2,00 δ.",
+  "indice": "Le myope fournit déjà une partie de la puissance : compare la vergence de l'image à celle de son remotum.",
+  "surLaCopie": "Vergence de l'image : −5,00 δ ; remotum : −3,00 δ.\nA = 5,00 − 3,00 = 2,00 δ",
+  "erreurs": [
+    { "valeur": 8, "type": "signe", "message": "Tu as additionné les deux valeurs. La myopie fournit déjà une partie de la puissance : elle se retranche." }
+  ]
+},
+{
+  "id": "U43-369", "epreuve": "U43", "theme": "Œil et instrument", "session": "complément", "difficulte": "difficile",
+  "cas": "CAS-U43-07", "etape": 5,
+  "type": "calcul",
+  "question": "À quelle distance de la loupe faut-il placer le timbre pour que le client myope (−3,00 δ) le voie net sans accommoder (en mm, au dixième) ?",
+  "reponse": { "valeur": 43.5, "unite": "mm", "decimales": 1, "signe": false, "tolerance": 0.1 },
+  "explication": "L'image doit être au remotum : vergence −3,00 δ, soit OA' = −333 mm.\n[[1|OA]] = [[1|OA']] − [[1|f']] = −3,00 − 20,00 = −23,00 δ (en m⁻¹)\nOA = −0,0435 m : le timbre est à 43,5 mm de la loupe, un peu plus près que le foyer (50 mm).",
+  "indice": "Écris la relation de conjugaison en dioptries : [[1|OA]] = [[1|OA']] − [[1|f']], avec l'image au remotum.",
+  "surLaCopie": "1/OA = 1/OA' − 1/f' = −3,00 − 20,00 = −23,00 δ\nOA = −0,0435 m : le timbre est à 43,5 mm de la loupe.",
+  "erreurs": [
+    { "valeur": 50, "type": "notion", "message": "50 mm est la focale : à cette distance, l'image serait à l'infini, ce qui convient à un emmétrope, pas au myope." }
+  ]
 }
 );
+CAS.push({
+  "id": "CAS-U43-05",
+  "epreuve": "U43",
+  "titre": "Le frontofocomètre de l'atelier",
+  "contexte": "Tu contrôles au frontofocomètre le verre droit d'une paire de lunettes reçue d'un client. Il est noté +4,00 (−1,50) à 90°. Le centre optique est décalé horizontalement de 5 mm par rapport au point de mesure, du côté temporal.",
+  "annexe": { "titre": "Données", "colonnes": ["Élément", "Valeur"], "lignes": [["Verre droit", "+4,00 (−1,50) à 90°"], ["Décentrement horizontal", "5 mm"], ["Position du centre optique", "côté temporal du point de mesure"]] }
+});
+CAS.push({
+  "id": "CAS-U43-06",
+  "epreuve": "U43",
+  "titre": "La skiascopie d'une enfant",
+  "contexte": "Tu assistes un ophtalmologiste pour la skiascopie d'une enfant de 7 ans, sous cycloplégique : son accommodation est supprimée. L'examen se fait à 50 cm, avec un faisceau divergent (miroir plan).",
+  "annexe": { "titre": "Verres au point neutre", "colonnes": ["Méridien", "Verre"], "lignes": [["Horizontal", "+3,50 δ"], ["Vertical", "+5,50 δ"]] }
+});
+CAS.push({
+  "id": "CAS-U43-07",
+  "epreuve": "U43",
+  "titre": "La loupe du client",
+  "contexte": "Un client regarde un timbre avec une loupe de focale 50 mm, qu'il tient contre son œil. Le timbre est à 40 mm de la loupe. Le client est myope de −3,00 δ et enlève ses lunettes pour regarder.",
+  "annexe": { "titre": "Données", "colonnes": ["Élément", "Valeur"], "lignes": [["Focale de la loupe", "f' = 50 mm"], ["Position du timbre", "OA = −40 mm"], ["Réfraction du client", "−3,00 δ"], ["Position de la loupe", "contre l'œil"]] }
+});

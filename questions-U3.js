@@ -173,7 +173,7 @@ QUESTIONS.push(
   {
     id: "U3-017", difficulte: "difficile", epreuve: "U3", theme: "Seuil de rentabilité", session: "2023",
     question: "Un nouveau rayon prévoit 40 000 € HT de CA, un taux de marge sur coût variable de 50 % et 24 000 € de charges fixes. Que conclure ?",
-    choix: ["Le SR ne se calcule pas car le résultat est négatif", "SR = 48 000 € : il manque 8 000 € de CA pour ne plus perdre d'argent", "SR = 12 000 € : le rayon est très rentable", "SR = 20 000 € : le rayon est rentable"],
+    choix: ["Le SR ne se calcule pas car le résultat est négatif ici", "SR = 48 000 € : il manque 8 000 € de CA pour ne plus perdre d'argent", "SR = 12 000 € : le rayon est très rentable", "SR = 20 000 € : le rayon est rentable"],
     bonne: 1,
     explication: "MCV = 40 000 × 0,5 = 20 000 €\nRésultat = 20 000 − 24 000 = −4 000 € : une perte.\nSR = [[24 000|0,5]] = 48 000 €\nIl est AU-DESSUS du CA prévu : il manque 8 000 € de ventes.\nPour conclure, on propose des solutions : baisser les charges fixes, augmenter les ventes ou le taux de marge.",
     indice: "Calcule le résultat (MCV − charges fixes), puis le SR avec la formule habituelle. La formule marche même quand on perd de l'argent."
@@ -1025,7 +1025,7 @@ QUESTIONS.push(
     id: "U3-166", difficulte: "difficile", epreuve: "U3", theme: "Investissement et financement", session: "complément",
     cas: "CAS-U3-04", etape: 10,
     question: "Que conseilles-tu à M. Garnier pour son projet d'emprunt ?",
-    choix: ["Emprunter les 120 000 € : la CAF de 59 000 € est supérieure à chaque annuité, et le ratio d'endettement qui passerait à 1,5 n'a aucune importance pour la banque puisque l'emprunt est garanti par la CAF seule.", "La CAF permet de rembourser : les deux annuités (18 000 + 20 738 = 38 738 €) représentent environ 66 % de la CAF. Mais le ratio d'endettement passerait de 0,83 à 1,5, au-dessus de 1 : la banque hésitera. Je conseille de réduire l'emprunt en apportant des fonds propres ou en négociant un autofinancement partiel.", "Ne pas ouvrir le deuxième point de vente : un emprunt supplémentaire est toujours risqué.", "Emprunter, mais sur 3 ans pour rembourser vite."],
+    choix: ["Emprunter les 120 000 € : la CAF de 59 000 € est supérieure à chaque annuité, et le ratio d'endettement qui passerait à 1,5 n'a aucune importance pour la banque puisque l'emprunt est garanti par la CAF seule. Il n'y a donc aucune précaution à prendre.", "La CAF permet de rembourser : les deux annuités (18 000 + 20 738 = 38 738 €) représentent environ 66 % de la CAF. Mais le ratio d'endettement passerait de 0,83 à 1,5, au-dessus de 1 : la banque hésitera. Je conseille de réduire l'emprunt en apportant des fonds propres ou en négociant un autofinancement partiel.", "Ne pas ouvrir le deuxième point de vente : un emprunt supplémentaire est toujours risqué.", "Emprunter, mais sur 3 ans pour rembourser vite."],
     bonne: 1,
     explication: "Annuités cumulées = 18 000 + 20 738 = 38 738 €\nPart de la CAF = [[38 738|59 000]] ≈ 66 %\nRatio d'endettement = 1,5 : au-dessus de 1, la banque trouvera le magasin très endetté.\nLe 1er choix ignore le ratio et compare la CAF à chaque annuité séparément : il faut les additionner. Le 3e refuse sans calcul. Le 4e augmenterait fortement les annuités.",
     indice: "Regarde à la fois la capacité de remboursement (CAF) et le niveau d'endettement (ratio)."
@@ -1220,7 +1220,7 @@ QUESTIONS.push(
     id: "U3-184", difficulte: "difficile", epreuve: "U3", theme: "Seuil de rentabilité", session: "complément",
     cas: "CAS-U3-06", etape: 9,
     question: "Commente la rentabilité prévue du point de vente : quel commentaire est le mieux rédigé ?",
-    choix: ["Le seuil de rentabilité est de 120 000 € HT, soit 72 % du CA prévu : le point mort est atteint au bout de 8,6 mois et le projet est rentable, mais il dégage 167 223 € de bénéfice dès la première année d'activité.", "Le seuil est inférieur au CA de 47 223 € : le projet dégage donc 47 223 € de bénéfice.", "Le seuil de 120 000 € HT représente 72 % du CA prévu (167 223 €) : le point mort est atteint au bout d'environ 8,6 mois d'activité (septembre si le magasin ouvre le 1er janvier). La marge de sécurité est de 47 223 €, soit 28 % du CA : le projet est rentable si le CA prévu est atteint.", "Le seuil représente 72 % du CA : le projet est trop risqué pour être lancé."],
+    choix: ["Le seuil de rentabilité est de 120 000 € HT, soit 72 % du CA prévu : le point mort est atteint au bout de 8,6 mois et le projet est rentable, mais il dégage 167 223 € de bénéfice dès la première année d'activité. Il peut donc être lancé sans plan.", "Le seuil est inférieur au CA de 47 223 € : le projet dégage donc 47 223 € de bénéfice.", "Le seuil de 120 000 € HT représente 72 % du CA prévu (167 223 €) : le point mort est atteint au bout d'environ 8,6 mois d'activité (septembre si le magasin ouvre le 1er janvier). La marge de sécurité est de 47 223 €, soit 28 % du CA : le projet est rentable si le CA prévu est atteint.", "Le seuil représente 72 % du CA : le projet est trop risqué pour être lancé."],
     bonne: 2,
     explication: "Point mort = [[120 000|167 223]] × 12 ≈ 8,6 mois\nMarge de sécurité = 167 223 − 120 000 = 47 223 €, soit [[47 223|167 223]] = 28 %\nLe 1er choix ne chiffre rien. Le 2e confond marge de sécurité et bénéfice. Le 4e conclut sans comparer à un repère.",
     indice: "Compare le seuil au CA prévu : marge de sécurité, date du point mort, conclusion."
@@ -1303,7 +1303,7 @@ QUESTIONS.push(
     id: "U3-191", difficulte: "moyen", epreuve: "U3", theme: "Investissement et financement", session: "complément",
     cas: "CAS-U3-07", etape: 6,
     question: "Commente l'évolution de la trésorerie : quel commentaire est le mieux rédigé ?",
-    choix: ["La trésorerie est négative en mars : le solde passe de +25 500 € à −10 200 € parce que l'exploitation perd de l'argent chaque mois, et la TVA de 7 200 € payée sur l'équipement ne sera jamais récupérée par le magasin.", "Le solde passe de +25 500 € fin février à −10 200 € fin mars : l'équipement est payé d'un seul coup (43 200 € TTC) alors que ses effets sur le CA seront étalés. Le magasin sera à découvert en mars alors que son exploitation dégage de la trésorerie chaque mois ; la TVA de 7 200 € payée sur l'équipement sera récupérée ensuite.", "Le magasin est en difficulté : son exploitation perd de l'argent chaque mois.", "Le solde de −10 200 € vient des amortissements de l'équipement."],
+    choix: ["La trésorerie est négative en mars : le solde passe de +25 500 € à −10 200 € parce que l'exploitation perd de l'argent chaque mois, et la TVA de 7 200 € payée sur l'équipement ne sera jamais récupérée par le magasin. Il faudra donc réduire immédiatement les achats de montures.", "Le solde passe de +25 500 € fin février à −10 200 € fin mars : l'équipement est payé d'un seul coup (43 200 € TTC) alors que ses effets sur le CA seront étalés. Le magasin sera à découvert en mars alors que son exploitation dégage de la trésorerie chaque mois ; la TVA de 7 200 € payée sur l'équipement sera récupérée ensuite.", "Le magasin est en difficulté : son exploitation perd de l'argent chaque mois.", "Le solde de −10 200 € vient des amortissements de l'équipement."],
     bonne: 1,
     explication: "Janvier : +6 000 €. Février : +4 500 €. L'exploitation dégage donc de la trésorerie chaque mois ; le trou de mars vient de l'achat de 43 200 € TTC. Le 1er choix est vrai sans aucun argument. Le 3e est faux. Le 4e aussi : l'amortissement est une charge calculée, sans sortie d'argent.",
     indice: "Regarde les soldes mois par mois : d'où vient la chute de mars ?"
@@ -1369,7 +1369,7 @@ QUESTIONS.push(
     id: "U3-197", difficulte: "moyen", epreuve: "U3", theme: "Droit du travail", session: "complément",
     cas: "CAS-U3-08", etape: 4,
     question: "La gérante propose 3 000 € d'indemnité de rupture. Que lui répondre ?",
-    choix: ["Impossible : l'indemnité ne peut pas être inférieure à l'indemnité légale de licenciement, ici 3 750 €.", "Possible : le montant est libre entre les deux parties.", "Possible : l'indemnité est toujours de 1 mois de salaire, soit 2 400 €.", "Impossible : l'indemnité est toujours de 6 mois de salaire."],
+    choix: ["Impossible : l'indemnité ne peut pas être inférieure à l'indemnité légale de licenciement, ici 3 750 €.", "Possible : le montant est libre entre les deux parties.", "Possible : l'indemnité est toujours de 1 mois de salaire, soit 2 400 €, quelle que soit l'ancienneté.", "Impossible : l'indemnité est toujours de 6 mois de salaire."],
     bonne: 0,
     explication: "L'indemnité spécifique de rupture conventionnelle ne peut pas être inférieure à l'indemnité légale de licenciement. Ici, 3 000 € est inférieur à 3 750 € : l'administration refuserait l'homologation. Les parties peuvent négocier un montant supérieur, jamais inférieur.",
     indice: "Compare 3 000 € au plancher calculé à l'étape précédente."
@@ -1387,7 +1387,7 @@ QUESTIONS.push(
     id: "U3-199", difficulte: "moyen", epreuve: "U3", theme: "Droit du travail", session: "complément",
     cas: "CAS-U3-08", etape: 6,
     question: "La convention est signée le mardi 2 mars. Jusqu'à quelle date chaque partie peut-elle se rétracter ?",
-    choix: ["Jusqu'au mercredi 17 mars : 15 jours calendaires, qui commencent le lendemain de la signature.", "Jusqu'au 9 mars : 7 jours.", "Jusqu'au 16 mars : 15 jours, en comptant le jour de la signature.", "Jusqu'au 2 avril : un mois."],
+    choix: ["Jusqu'au mercredi 17 mars : 15 jours calendaires, qui commencent le lendemain de la signature.", "Jusqu'au 9 mars : 7 jours.", "Jusqu'au 16 mars : 15 jours, en comptant le jour de la signature comme premier jour.", "Jusqu'au 2 avril : un mois."],
     bonne: 0,
     explication: "Le délai de rétractation est de 15 jours calendaires (week-ends compris). Il commence le lendemain de la signature : du 3 au 17 mars inclus. La rétractation se fait par lettre, remise en main propre contre décharge ou envoyée en recommandé.",
     indice: "Les jours sont calendaires : tous les jours comptent. On commence à compter le lendemain."
@@ -1591,7 +1591,7 @@ QUESTIONS.push(
     id: "U3-219", difficulte: "moyen", epreuve: "U3", theme: "Mercatique et communication", session: "complément",
     cas: "CAS-U3-11", etape: 1,
     question: "Le contrat de franchise doit être signé le 30 mars. À quelle date au plus tard M. Lagrange doit-il avoir reçu le document d'information précontractuelle ?",
-    choix: ["Le 10 mars, soit 20 jours avant la signature.", "Le 20 mars, soit 10 jours avant.", "Le 28 mars, soit 2 jours avant.", "Le 15 mars, soit 15 jours avant."],
+    choix: ["Le 10 mars, soit 20 jours avant la signature.", "Le 20 mars, soit 10 jours avant la signature.", "Le 28 mars, soit 2 jours avant.", "Le 15 mars, soit 15 jours avant."],
     bonne: 0,
     explication: "La loi Doubin (article L330-3 du Code de commerce) impose de remettre le document d'information précontractuelle au moins 20 jours avant la signature du contrat ou le versement d'une somme. 30 mars − 20 jours = 10 mars. Ce délai laisse le temps d'étudier les comptes du réseau et les conditions de sortie.",
     indice: "20 jours de réflexion avant la signature."
@@ -1946,7 +1946,7 @@ QUESTIONS.push(
   {
     id: "U3-253", difficulte: "moyen", epreuve: "U3", theme: "Mercatique et communication", session: "complément",
     question: "Un opticien veut envoyer par e-mail une offre promotionnelle à des personnes qui ne sont pas encore ses clientes. Que doit-il faire avant ?",
-    choix: ["Obtenir leur accord préalable à recevoir ce type de message", "Rien : un e-mail est toujours autorisé", "Demander l'autorisation à la mairie", "Envoyer le message à moins de 100 personnes"],
+    choix: ["Obtenir leur accord préalable à recevoir ce type de message", "Rien : un e-mail promotionnel est toujours autorisé", "Demander l'autorisation à la mairie", "Envoyer le message à moins de 100 personnes"],
     bonne: 0,
     explication: "Pour prospecter des particuliers par e-mail, il faut en principe leur consentement préalable, et chaque message doit proposer de se désinscrire facilement. Le fichier clients est protégé par le RGPD.",
     indice: "Le droit protège les particuliers contre la prospection non souhaitée."
@@ -1954,7 +1954,7 @@ QUESTIONS.push(
   {
     id: "U3-254", difficulte: "facile", epreuve: "U3", theme: "Mercatique et communication", session: "complément",
     question: "Pourquoi un opticien a-t-il intérêt à fidéliser ses clients ?",
-    choix: ["Parce que la fidélisation est obligatoire pour un commerçant", "Parce que garder un client coûte en général moins cher que d'en conquérir un nouveau", "Parce qu'un client fidèle n'a plus besoin de conseil", "Parce que cela permet de ne plus faire de communication"],
+    choix: ["Parce que la fidélisation est obligatoire pour tout commerçant de santé", "Parce que garder un client coûte en général moins cher que d'en conquérir un nouveau", "Parce qu'un client fidèle n'a plus besoin de conseil", "Parce que cela permet de ne plus faire de communication"],
     bonne: 1,
     explication: "Un client fidèle revient, recommande le magasin et coûte moins en communication qu'un nouveau client. La fidélisation n'est pas une obligation, et le conseil comme la communication restent nécessaires.",
     indice: "Compare ce que coûte un nouveau client à ce que coûte un client déjà acquis."
@@ -2091,7 +2091,7 @@ QUESTIONS.push(
   {
     id: "U3-268", difficulte: "facile", epreuve: "U3", theme: "Droit des entreprises", session: "complément",
     question: "Un opticien dépose la marque de son magasin à l'INPI. Quelle est la durée de la protection ?",
-    choix: ["5 ans, non renouvelable", "10 ans, renouvelable indéfiniment", "20 ans", "À vie, sans formalité"],
+    choix: ["5 ans, non renouvelable ensuite", "10 ans, renouvelable indéfiniment", "20 ans", "À vie, sans formalité"],
     bonne: 1,
     explication: "L'enregistrement d'une marque à l'INPI protège pour 10 ans à partir du dépôt. Il peut être renouvelé autant de fois qu'on le souhaite en payant une redevance.",
     indice: "Une période de dix ans que l'on peut prolonger."
@@ -2484,7 +2484,7 @@ QUESTIONS.push(
   {
     id: "U3-306", difficulte: "facile", epreuve: "U3", theme: "Réglementation de l'opticien", session: "complément",
     question: "Qui peut exercer la profession d'opticien-lunetier ?",
-    choix: ["Toute personne, sans condition", "Une personne titulaire du BTS opticien-lunetier ou d'un titre reconnu équivalent", "Seulement un médecin", "Toute personne ayant cinq ans d'expérience, même sans diplôme"],
+    choix: ["Toute personne, sans condition", "Une personne titulaire du BTS opticien-lunetier ou d'un titre reconnu équivalent", "Seulement un médecin", "Toute personne ayant cinq ans d'expérience, même sans aucun diplôme"],
     bonne: 1,
     explication: "L'exercice de la profession d'opticien-lunetier est réglementé : il faut un diplôme, par exemple le BTS opticien-lunetier, ou une qualification reconnue équivalente. Le magasin doit employer du personnel ainsi qualifié.",
     indice: "Le BTS que tu prépares est justement cette condition."
@@ -2628,7 +2628,7 @@ QUESTIONS.push(
   {
     id: "U3-322", difficulte: "moyen", epreuve: "U3", theme: "Marché et zone de chalandise", session: "complément",
     question: "Une zone a un indice de disparité de la consommation (IDC) de 110. Que cela signifie-t-il ?",
-    choix: ["Les habitants de la zone consomment, en moyenne, 10 % de plus que la moyenne nationale", "Les habitants consomment 10 % de moins que la moyenne nationale", "La zone compte 110 habitants", "Le magasin gagnera 10 % de plus"],
+    choix: ["Les habitants de la zone consomment, en moyenne, 10 % de plus que la moyenne nationale", "Les habitants consomment 10 % de moins que la moyenne nationale de leur département", "La zone compte 110 habitants", "Le magasin gagnera 10 % de plus"],
     bonne: 0,
     explication: "L'IDC compare la consommation d'une zone à la moyenne nationale, fixée à 100. Un IDC de 110 indique une consommation supérieure de 10 % ; un IDC de 90 une consommation inférieure de 10 %.",
     indice: "La moyenne nationale vaut 100."

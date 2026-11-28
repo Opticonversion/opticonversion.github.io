@@ -64,6 +64,43 @@ function creerSurLaCopie(q) {
   return bloc;
 }
 
+// Schéma d'un document du sujet blanc (montage, coupe d'un instrument). Réduit à la largeur d'un téléphone,
+// ses textes et ses cotes deviennent illisibles : sous 640 px, il garde 90 % de sa taille d'origine (style.css,
+// .schema-document) et défile de côté, au doigt ou aux flèches une fois le cadre sélectionné. Le cadre n'entre
+// dans l'ordre du clavier et la phrase « Fais glisser… » n'apparaît que s'il déborde vraiment.
+function creerSchemaDocument(chemin, texte) {
+  const fig = creerSchema(chemin, texte);
+  const boite = document.createElement("div");
+  boite.className = "schema-document";
+  const obj = fig.querySelector("object");
+  const aide = document.createElement("p");
+  aide.className = "schema-glisser";
+  aide.textContent = "Fais glisser le schéma de côté pour le voir en entier.";
+  const verifier = () => {
+    const deborde = fig.scrollWidth > fig.clientWidth + 2;
+    boite.classList.toggle("defile", deborde);
+    if (deborde) {
+      fig.tabIndex = 0;
+      fig.setAttribute("role", "region");
+      fig.setAttribute("aria-label", "Schéma, à faire défiler de côté");
+    } else {
+      fig.removeAttribute("tabindex");
+      fig.removeAttribute("role");
+      fig.removeAttribute("aria-label");
+    }
+  };
+  if (obj) obj.addEventListener("load", () => {
+    try {
+      const vb = obj.contentDocument.documentElement.viewBox.baseVal;
+      if (vb && vb.width) fig.style.setProperty("--largeur-lisible", Math.round(vb.width * 0.9) + "px");
+    } catch (e) {}
+    verifier();
+  });
+  if (typeof ResizeObserver === "function") new ResizeObserver(verifier).observe(fig);
+  boite.append(fig, aide);
+  return boite;
+}
+
 // Ce qu'on sait avant de répondre à une question d'un sujet blanc : la situation de départ et ses documents
 // (dépliés, l'élève peut les replier), la partie (titre, points, documents), ce qu'ont apporté les questions
 // précédentes de la partie, puis ce que la question ajoute. Sert au sujet (examen.js) et à « À revoir » (qcm.html).
@@ -85,7 +122,7 @@ function creerContexteSujet(q, options) {
   };
   const annexe = (a, parent) => { const f = creerAnnexe(a); if (f) (parent || boite).appendChild(f); };
   // Schéma du montage (situation de départ ou partie) : { schema: "img/schemas/U42/….svg", schemaTexte }, sous le tableau
-  const schema = (x, parent) => { if (x && x.schema && typeof creerSchema === "function") (parent || boite).appendChild(creerSchema(x.schema, x.schemaTexte)); };
+  const schema = (x, parent) => { if (x && x.schema && typeof creerSchema === "function") (parent || boite).appendChild(creerSchemaDocument(x.schema, x.schemaTexte)); };
   if (options.tete) texte(options.tete, "contexte-tete");
   const det = document.createElement("details");
   det.className = "contexte-situation sujet-situation";
@@ -483,7 +520,7 @@ const Examen = (() => {
     const enonce = el("p", "enonce");
     ecrireTexteMath(enonce, q.question);
     boite.appendChild(enonce);
-    if (q.schemaQuestion) boite.appendChild(creerSchema(q.schemaQuestion, q.schemaTexte));
+    if (q.schemaQuestion && typeof creerSchema === "function") boite.appendChild(creerSchemaDocument(q.schemaQuestion, q.schemaTexte));
 
     if (q.type === "calcul") boite.appendChild(creerSaisieExamen(q));
     else if (q.type === "pose") boite.appendChild(creerPoseExamen(q));

@@ -68,7 +68,9 @@ const AVATARS = [
   { id: "ecureuil", nom: "Noisette" },
   { id: "poussin", nom: "Piou" },
   { id: "alpaga", nom: "Pelote" },
-  { id: "paresseux", nom: "Zen" }
+  { id: "paresseux", nom: "Zen" },
+  { id: "loutre", nom: "Ondine" },
+  { id: "dragon", nom: "Pistache" }
 ];
 // Les expressions de DioSL (choqué, pensif, ravi, sérieux) ne se choisissent plus comme personnage :
 // elles servent aux réactions. Un ancien choix de l'une d'elles, ou d'un personnage retiré

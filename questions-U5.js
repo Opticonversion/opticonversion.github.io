@@ -193,7 +193,7 @@ QUESTIONS.push(
     id: "U5-017", epreuve: "U5", theme: "Anisométropie", session: "2024",
     difficulte: "facile",
     question: "Pour une anisométropie de PUISSANCE, quel équipement réduit le plus l'aniséiconie ?",
-    choix: ["Des lunettes à 15 mm", "Des lentilles de contact", "Des lunettes à 25 mm", "Aucun équipement"],
+    choix: ["Des lunettes portées à 15 mm", "Des lentilles de contact", "Des lunettes portées à 25 mm", "Aucun équipement"],
     bonne: 1,
     explication: "L'aniséiconie induite dépend de la distance compensation-œil. En lentilles, cette distance passe d'environ 1,5 cm à quelques dixièmes de millimètre : l'aniséiconie devient beaucoup plus faible. Les lentilles sont donc l'équipement à conseiller. (Pour une anisométropie AXILE, la loi de Knapp favorise au contraire les lunettes placées au foyer objet de l'œil.)",
     surLaCopie: "Les lentilles de contact sont placées presque contre la cornée : la distance compensation-œil passe d'environ 1,5 cm à quelques dixièmes de millimètre. L'aniséiconie induite, proportionnelle à cette distance, devient beaucoup plus faible. Les lentilles sont donc l'équipement à conseiller.",
@@ -1158,7 +1158,7 @@ QUESTIONS.push(
     etape: 7,
     contexte: "Cover test à 5 m, sans correction : on masque l'OD, l'OG fait un mouvement naso-temporal pour prendre la fixation.",
     question: "Quelle est votre conclusion, et quel lien avec l'hypermétropie ?",
-    choix: ["Ésophorie de l'OD : il faut démasquer pour la voir, car elle reste latente", "Orthophorie : l'œil bouge toujours au masquage chez un sujet sans défaut", "Ésotropie de l'OG : l'hypermétropie non corrigée fait accommoder et converger", "Exotropie de l'OG : l'hypermétropie fait diverger l'œil quand il accommode"],
+    choix: ["Ésophorie de l'OD : il faut démasquer pour la voir, car elle reste toujours latente", "Orthophorie : l'œil bouge toujours au masquage chez un sujet sans défaut", "Ésotropie de l'OG : l'hypermétropie non corrigée fait accommoder et converger", "Exotropie de l'OG : l'hypermétropie fait diverger l'œil quand il accommode"],
     bonne: 2,
     explication: "Un mouvement de l'œil non masqué lors du masquage de l'autre œil signe une tropie. L'OG se déplace de dedans en dehors pour fixer : il était dévié vers le nez, c'est une ésotropie. Chez l'hypermétrope, l'accommodation fait converger : une hypermétropie forte non corrigée peut provoquer un strabisme convergent.",
     indice: "Masquage et mouvement : tropie. Le sens du mouvement donne l'inverse du sens de la déviation."
@@ -1215,7 +1215,7 @@ QUESTIONS.push(
     etape: 3,
     contexte: "Son matériau a un Dk de 30 (en 10⁻¹¹), et sa lentille 0,10 mm d'épaisseur centrale. Seuils retenus : 35 en port de jour, 125 en port de nuit.",
     question: "Quelle est sa transmissibilité Dk/e, et que conclure ?",
-    choix: ["Dk/e = 300 × 10⁻⁹ : suffisant même la nuit", "Dk/e = 3 × 10⁻⁹ : très insuffisant", "Dk/e = 30 × 10⁻⁹ : suffisant en journée, insuffisant la nuit", "Dk/e = 30 × 10⁻⁹ : sous 35, insuffisant même en port journalier"],
+    choix: ["Dk/e = 300 × 10⁻⁹ : suffisant même la nuit", "Dk/e = 3 × 10⁻⁹ : très insuffisant", "Dk/e = 30 × 10⁻⁹ : suffisant en journée, mais insuffisant la nuit", "Dk/e = 30 × 10⁻⁹ : sous 35, insuffisant même en port journalier"],
     bonne: 3,
     explication: "Il faut passer l'épaisseur en cm : 0,10 mm = 0,01 cm. Dk/e = 30 × 10⁻¹¹ / 0,01 = 30 × 10⁻⁹. C'est sous 35, le minimum du port journalier : ce matériau est insuffisant, et le port nocturne exigerait 125.",
     indice: "Épaisseur en cm, puis division. Compare à 35 et à 125."
@@ -1259,7 +1259,7 @@ QUESTIONS.push(
     cas: "CAS-U5-05",
     etape: 6,
     question: "Quand pourra-t-elle remettre ses lentilles, et comment ?",
-    choix: ["Jamais : après une telle atteinte, plus aucune lentille n'est possible, quel que soit le matériau", "Dans trois jours, avec les mêmes lentilles, accompagnées d'un collyre prescrit par l'opticien", "Après guérison confirmée par l'ophtalmologiste, avec une paire neuve et un étui neuf, jamais la nuit", "Dès que la rougeur a disparu, avec les mêmes lentilles bien rincées à la solution d'entretien"],
+    choix: ["Jamais : après une telle atteinte, plus aucune lentille n'est possible, quel que soit le matériau choisi", "Dans trois jours, avec les mêmes lentilles, accompagnées d'un collyre prescrit par l'opticien", "Après guérison confirmée par l'ophtalmologiste, avec une paire neuve et un étui neuf, jamais la nuit", "Dès que la rougeur a disparu, avec les mêmes lentilles bien rincées à la solution d'entretien"],
     bonne: 2,
     explication: "On ne reprend les lentilles qu'après guérison, confirmée par l'ophtalmologiste. On repart avec une paire neuve et un étui neuf, et le port nocturne est abandonné. La conclusion « jamais » est trop forte : le médecin décidera.",
     indice: "Qui décide de la reprise ? Faut-il réutiliser la paire qui a pu être contaminée ?"
@@ -1374,7 +1374,7 @@ QUESTIONS.push(
     cas: "CAS-U5-06",
     etape: 6,
     question: "Quel astigmatisme interne en déduit-on, sachant que le cylindre total est de 2,00 (direct) ?",
-    choix: ["Environ 2,28 δ direct, de même nature que l'astigmatisme cornéen", "Aucun astigmatisme interne : tout l'astigmatisme total vient de la cornée", "Environ 4,30 δ direct, qui s'ajoute à l'astigmatisme cornéen", "Environ 0,30 δ inverse, quasi négligeable"],
+    choix: ["Environ 2,28 δ direct, de même nature que l'astigmatisme cornéen", "Aucun astigmatisme interne : tout l'astigmatisme total vient de la cornée", "Environ 4,30 δ direct, qui s'ajoute à l'astigmatisme cornéen", "Environ 0,30 δ inverse, soit un astigmatisme interne quasi négligeable"],
     bonne: 3,
     explication: "Astigmatisme total = cornéen + interne, donc interne = 2,00 − 2,28 ≈ −0,28 δ : un petit astigmatisme inverse. C'est physiologique. L'astigmatisme de M. K. est donc presque entièrement cornéen.",
     indice: "Interne = total − cornéen. Le signe donne le sens : positif direct, négatif inverse."
@@ -1559,7 +1559,7 @@ QUESTIONS.push(
     theme: "Lentilles",
     session: "complément",
     question: "On propose la monovision à un presbyte emmétrope. En quoi consiste-t-elle ?",
-    choix: ["Les deux yeux portent la même addition de près, quelle que soit la distance", "Un œil est occlus en permanence pour supprimer toute gêne à la lecture", "Un œil (le dominant) corrigé de loin, l'autre de près", "Les deux yeux sont corrigés pour la vision de loin seulement, la lecture se faisant sans aide"],
+    choix: ["Les deux yeux portent la même addition de près, quelle que soit la distance", "Un œil est occlus en permanence pour supprimer toute gêne à la lecture", "Un œil (le dominant) corrigé pour la vision de loin, l'autre pour la vision de près", "Les deux yeux sont corrigés pour la vision de loin seulement, la lecture se faisant sans aide"],
     bonne: 2,
     explication: "Dans la monovision, l'œil dominant est corrigé pour la vision de loin, l'autre est corrigé pour la vision de près, ce qui le brouille un peu de loin. Cela se teste avant de commander : certains porteurs perdent un peu de vision binoculaire et de relief.",
     indice: "Chaque œil a un rôle différent."
@@ -1619,7 +1619,7 @@ QUESTIONS.push(
     theme: "Examen préliminaire",
     session: "complément",
     question: "Quelle est la partie du champ visuel monoculaire la plus étendue ?",
-    choix: ["Le bas, environ 90°", "Le côté nasal, environ 90°", "Le haut, environ 90°", "Le côté temporal, environ 90°"],
+    choix: ["Le bas, environ 90°", "Le côté nasal, environ 90° d'ouverture", "Le haut, environ 90°", "Le côté temporal, environ 90°"],
     bonne: 3,
     explication: "Le nez limite le côté nasal (environ 60°) et l'arcade sourcilière le haut (environ 50 à 60°). Du côté temporal, rien ne gêne : le champ monoculaire y atteint environ 90°. Le bas atteint environ 70°. Les côtés temporaux des deux yeux donnent au champ des deux yeux sa largeur totale, environ 180°.",
     indice: "Quel côté est libre de toute gêne anatomique ?"
@@ -1730,7 +1730,7 @@ QUESTIONS.push(
     id: "U5-213", epreuve: "U5", theme: "Lentilles", session: "2018",
     difficulte: "moyen",
     question: "Une cliente veut des lentilles. Rivière lacrymale : 0,15 mm. BUT : 12 s. Quelle conclusion est juste et complète ?",
-    choix: ["Quantité de larmes insuffisante (rivière sous 0,2 mm), qualité correcte (BUT normal) : souple hydrophile déconseillée, silicone-hydrogel ou rigide proposés", "La qualité des larmes est insuffisante à cause du BUT : je déconseille toutes les lentilles de contact à cette cliente", "Les deux mesures sont dans la norme : la lentille souple hydrophile convient, sans précaution particulière à prendre", "La rivière est trop haute, ce qui gêne le port : je conseille de la réduire avant d'adapter une lentille"],
+    choix: ["Quantité de larmes insuffisante (rivière sous 0,2 mm), qualité correcte (BUT normal) : souple hydrophile déconseillée, silicone-hydrogel ou rigide proposés", "La qualité des larmes est insuffisante à cause du BUT trop court : je déconseille toutes les lentilles de contact à cette cliente, quel que soit le type", "Les deux mesures sont dans la norme : la lentille souple hydrophile convient, sans précaution particulière ni suivi renforcé à prévoir", "La rivière est trop haute, ce qui gêne le port : je conseille de la réduire avant d'adapter une lentille, par exemple avec un traitement de la paupière"],
     bonne: 0,
     explication: "La rivière de 0,15 mm est sous 0,2 mm : la quantité de larmes est insuffisante pour une lentille souple hydrophile, qui a besoin de l'eau des larmes. Le BUT de 12 s est dans la norme (10 à 20 s) : la qualité est correcte. On se tourne vers un silicone-hydrogel ou une lentille rigide perméable aux gaz, mieux adaptés quand le film est fragile.",
     surLaCopie: "Rivière lacrymale de 0,15 mm : quantité de larmes insuffisante pour une lentille souple hydrophile. BUT de 12 s : qualité correcte. Je propose un silicone-hydrogel ou une lentille rigide perméable aux gaz.",
@@ -1942,7 +1942,7 @@ QUESTIONS.push(
     id: "U5-234", epreuve: "U5", theme: "Pathologie", session: "2018",
     difficulte: "moyen",
     question: "Quel signe observé en biomicroscopie évoque une hypoxie cornéenne chez un porteur de lentilles ?",
-    choix: ["Un œdème de la cornée ou des néovaisseaux", "Une cornée aplatie de 0,10 mm sur le méridien le plus plat", "Un BUT de 15 s mesuré après instillation de fluorescéine", "Une rivière lacrymale de 0,3 mm de hauteur au bord de la paupière"],
+    choix: ["Un œdème de la cornée ou des néovaisseaux à partir du limbe", "Une cornée aplatie de 0,10 mm sur le méridien le plus plat", "Un BUT de 15 s mesuré après instillation de fluorescéine", "Une rivière lacrymale de 0,3 mm de hauteur au bord de la paupière"],
     bonne: 0,
     explication: "L'hypoxie est un apport insuffisant d'oxygène à la cornée. Elle se voit en biomicroscopie par un œdème (plis, stries), une rougeur limbique ou, si elle dure, des néovaisseaux. Les trois autres propositions sont des valeurs normales ou une mesure sans lien avec l'oxygène.",
     indice: "Une cornée privée d'oxygène gonfle, et finit par appeler de nouveaux vaisseaux."
@@ -1951,7 +1951,7 @@ QUESTIONS.push(
     id: "U5-235", epreuve: "U5", theme: "Pathologie", session: "complément",
     difficulte: "moyen",
     question: "Un jeune de 20 ans voit de plus en plus flou, avec un astigmatisme irrégulier qui augmente et une myopie qui progresse. Quelle maladie faut-il évoquer ?",
-    choix: ["Un kératocône : cornée amincie qui bombe en cône", "Une cataracte nucléaire : cristallin qui s'opacifie et devient plus myopisant", "Une DMLA : atteinte de la macula après 60 ans avec déformation des lignes", "Un glaucome à angle ouvert : nerf optique atteint sans douleur ni baisse d'acuité précoce"],
+    choix: ["Un kératocône : cornée qui s'amincit et bombe en cône, avec un astigmatisme irrégulier", "Une cataracte nucléaire : cristallin qui s'opacifie et devient plus myopisant", "Une DMLA : atteinte de la macula après 60 ans avec déformation des lignes", "Un glaucome à angle ouvert : nerf optique atteint sans douleur ni baisse d'acuité précoce"],
     bonne: 0,
     explication: "Le kératocône est un amincissement progressif de la cornée, qui prend la forme d'un cône. Il apparaît souvent à l'adolescence ou chez le jeune adulte et donne un astigmatisme irrégulier, une myopie croissante et une baisse d'acuité mal corrigée par les lunettes. Les lentilles rigides compensent souvent mieux. L'opticien oriente vers l'ophtalmologiste pour un bilan et une topographie.",
     indice: "Pense à la cornée : une cornée qui se déforme chez le jeune, et que les lunettes corrigent mal."
@@ -2120,7 +2120,7 @@ QUESTIONS.push(
     id: "U5-253", epreuve: "U5", theme: "Examen préliminaire", session: "2018",
     difficulte: "facile",
     question: "Que mesure le test de Parinaud ?",
-    choix: ["L'acuité visuelle de près", "La phorie de près", "Le champ visuel", "La vision des couleurs"],
+    choix: ["L'acuité visuelle de près", "La phorie de près, à 40 cm", "Le champ visuel", "La vision des couleurs"],
     bonne: 0,
     explication: "Le test de Parinaud est une échelle de textes de tailles croissantes, lue à 40 cm, qui mesure l'acuité de près. Parinaud 2 correspond au petit texte lu normalement par un œil sans presbytie à 40 cm. Il sert à régler l'addition.",
     indice: "On le lit à 40 cm, avec des textes de plus en plus petits."
@@ -2431,7 +2431,7 @@ QUESTIONS.push(
     id: "U5-283", epreuve: "U5", theme: "Pathologie", session: "complément",
     difficulte: "facile",
     question: "Un client diabétique n'a pas vu d'ophtalmologiste depuis trois ans. Que lui conseillez-vous en plus de ses lunettes ?",
-    choix: ["Un fond d'œil au moins une fois par an, pour dépister une rétinopathie diabétique", "Rien : le diabète ne touche jamais les yeux tant qu'il est équilibré", "Un contrôle de la vue tous les dix ans, comme pour tout le monde", "Des lentilles de contact, qui voient mieux que des lunettes chez le diabétique"],
+    choix: ["Un fond d'œil au moins une fois par an, pour dépister une rétinopathie diabétique", "Rien : le diabète ne touche jamais les yeux tant qu'il est équilibré", "Un contrôle de la vue tous les dix ans, comme pour tout le monde", "Des lentilles de contact, qui voient mieux que des lunettes chez le patient diabétique"],
     bonne: 0,
     explication: "Le diabète abîme les petits vaisseaux de la rétine : la rétinopathie diabétique est longtemps sans symptôme. Un fond d'œil au moins annuel permet de la dépister à temps. L'opticien le rappelle et oriente : une bonne acuité aux lunettes ne suffit pas à l'écarter.",
     indice: "Une maladie longtemps silencieuse se dépiste par un examen régulier, pas par les symptômes."
@@ -2513,7 +2513,7 @@ QUESTIONS.push(
     id: "U5-292", epreuve: "U5", theme: "Anisométropie", session: "complément",
     difficulte: "moyen",
     question: "Quel critère définit une amblyopie fonctionnelle ?",
-    choix: ["Acuité inférieure d'au moins deux lignes à celle de l'autre œil, après meilleure compensation, sans lésion", "Toute acuité inférieure à 10/10 d'un œil, même bien compensé, quelle que soit la cause de la baisse", "Une baisse d'acuité due à un glaucome ou à une autre atteinte organique de la rétine ou du nerf optique", "Une vision double qui persiste même après correction complète de l'amétropie des deux yeux"],
+    choix: ["Acuité inférieure d'au moins deux lignes à celle de l'autre œil, après meilleure compensation, sans lésion", "Toute acuité inférieure à 10/10 d'un œil, même bien compensé, quelle que soit la cause de la baisse", "Une baisse d'acuité due à un glaucome ou à une autre atteinte organique de la rétine ou du nerf optique lui-même", "Une vision double qui persiste même après correction complète de l'amétropie des deux yeux"],
     bonne: 0,
     explication: "L'amblyopie est une baisse d'acuité d'un œil, d'au moins deux lignes par rapport à l'autre, qui persiste avec la meilleure compensation et sans lésion organique. Elle vient d'une mauvaise utilisation de l'œil pendant l'enfance (anisométropie, strabisme). C'est le critère de l'amblyopie d'un seul œil ; une amblyopie peut aussi toucher les deux yeux, par exemple après une forte amétropie non compensée dans l'enfance. Une acuité de 9/10 n'est pas une amblyopie, et la diplopie n'en est pas un signe.",
     indice: "Elle compare un œil à l'autre, avec la meilleure compensation, et sans lésion."

@@ -797,3 +797,341 @@ TRACES.push({
   ],
   conclusion: "Le cercle oculaire est à 28,1 mm après l'oculaire : c'est le dégagement de 28 mm annoncé par le fabricant. Son diamètre, 2 × 2,5 = 5 mm, vaut le diamètre de l'objectif divisé par le grossissement : 40 / 8."
 });
+
+// ==============================================================
+//  MÉCANIQUE (chapitre « Mécanique ») : liaisons, tableau des mouvements,
+//  schéma cinématique, réglages. Le niveau décrit le mécanisme (pièces
+//  dessinées dans un cadre de 480 × 300, liaisons avec leur type et leur axe,
+//  réglage) ; mecanique.js calcule les réponses.
+//  Format : notes/coordination/atelier-mecanique.md
+// ==============================================================
+
+TRACES.push({
+  id: "U43-20", epreuve: "U43", chapitre: "Mécanique",
+  titre: "La charnière d'une monture",
+  regle: "Une liaison se décrit par son nom, ses mouvements possibles et leur axe. Des pièces fixées entre elles forment un groupe (classe d'équivalence) : elles bougent d'un bloc.",
+  consigne: "La monture est vue de côté, coupée au niveau de la charnière (les charnons coupés sont hachurés). La vis 3 traverse les trois charnons ; elle est vissée dans le charnon du bas de la face.",
+  theme: "Liaisons mécaniques",
+  mecanique: {
+    axes: { droite: "X", haut: "Y" },
+    repere: [112, 262],
+    pieces: [
+      { id: "1", nom: "Face", repere: [104, 34], fleche: [100, 74], formes: [
+        ["cylindre", 36, 24, 26, 252, "v", 9],
+        ["chemin", "M62 76 C120 74 168 60 200 52 V200 C168 192 120 178 62 176 Z"],
+        ["ligne", "M66 82 C120 80 166 68 196 60", "clair"],
+        ["coupe", 200, 48, 23, 50], ["coupe", 237, 48, 23, 50],
+        ["coupe", 200, 154, 23, 50], ["coupe", 237, 154, 23, 50]
+      ] },
+      { id: "2", nom: "Branche", repere: [362, 82], fleche: [352, 116], formes: [
+        ["chemin", "M260 112 H392 Q446 112 458 168 L466 236 Q468 250 456 250 Q446 250 446 238 L438 172 Q428 136 392 136 H260 Z"],
+        ["ligne", "M263 117 H390", "clair"],
+        ["coupe", 200, 101, 23, 50], ["coupe", 237, 101, 23, 50]
+      ] },
+      { id: "3", nom: "Vis de charnière", repere: [300, 24], fleche: [248, 38], formes: [
+        ["cylindre", 223, 48, 14, 164, "v"],
+        ["filet", 223, 166, 14, 46],
+        ["chemin", "M211 48 V40 Q211 31 222 31 H238 Q249 31 249 40 V48 Z"],
+        ["ligne", "M216 37 Q218 34 224 34", "clair"],
+        ["ligne", "M230 32 V40", "sombre"]
+      ] }
+    ],
+    liaisons: [
+      { id: "E1", type: "encastrement", entre: ["1", "3"] },
+      { id: "L1", type: "pivot", entre: ["1", "2"], mobile: "2", axe: "Y", centre: [230, 126], rabat: true, etiquette: [58, -30] }
+    ]
+  },
+  etapes: [
+    { action: "piece", quoi: "bloc", avec: "1", texte: "Quand on plie la branche, quelle pièce reste fixée à la face 1 ? Touche-la." },
+    { action: "liaison", liaison: "L1", texte: "Quelle est la liaison L1 entre la branche 2 et la face 1 ? Fais bouger la branche si tu veux." },
+    { action: "mobilites", liaison: "L1", texte: "Remplis le tableau des mouvements de la branche 2 par rapport à la face 1, comme sur la copie." },
+    { action: "symbole", liaison: "L1", texte: "Complète le schéma : quel est le symbole de la liaison L1, dessiné dans le bon sens ?" }
+  ],
+  conclusion: "La vis sert d'axe : les deux charnons de la face encadrent celui de la branche et l'empêchent de glisser le long de l'axe. Il ne reste qu'une rotation, d'où la liaison pivot."
+});
+
+TRACES.push({
+  id: "U43-21", epreuve: "U43", chapitre: "Mécanique",
+  titre: "Le cavalier du banc d'optique",
+  regle: "Une glissière n'autorise qu'une translation, suivant son axe : le guidage empêche toute rotation. Sur un banc, la section du rail (ici rectangulaire) empêche le cavalier de tourner.",
+  consigne: "Banc d'optique vu de face. Le cavalier 2 coulisse le long du rail 1 ; la tige du porte-lentille 3 est vissée et serrée dans le cavalier.",
+  theme: "Liaisons mécaniques",
+  mecanique: {
+    axes: { droite: "X", haut: "Y" },
+    repere: [396, 120],
+    bati: [[24, 242, 456]],
+    pieces: [
+      { id: "1", nom: "Rail du banc", repere: [96, 166], fleche: [96, 204], formes: [
+        ["chemin", "M40 222 H66 L72 242 H34 Z"], ["chemin", "M414 222 H440 L446 242 H408 Z"],
+        ["cylindre", 20, 196, 440, 26, "h", 3],
+        ["ligne", "M30 207 V214 M40 207 V211 M50 207 V211 M60 207 V211 M70 207 V211 M80 207 V214 M90 207 V211 M100 207 V211 M110 207 V211 M120 207 V211 M130 207 V214 M140 207 V211 M150 207 V211 M270 207 V211 M280 207 V214 M290 207 V211 M300 207 V211 M310 207 V211 M320 207 V211 M330 207 V214 M340 207 V211 M350 207 V211 M360 207 V211 M370 207 V211 M380 207 V214 M390 207 V211 M400 207 V211 M410 207 V211 M420 207 V211 M430 207 V214 M440 207 V211 M450 207 V211", "fin"]
+      ] },
+      { id: "2", nom: "Cavalier", repere: [306, 150], fleche: [256, 182], formes: [
+        ["rect", 164, 168, 92, 64, 5],
+        ["ligne", "M170 174 H250", "clair"], ["ligne", "M169 228 H251", "sombre"],
+        ["cache", 164, 196, 92, 26]
+      ] },
+      { id: "3", nom: "Porte-lentille", repere: [272, 40], fleche: [224, 27], formes: [
+        ["cylindre", 204, 98, 12, 70, "v"], ["cache", 204, 168, 12, 20],
+        ["rect", 198, 32, 24, 54], ["verre", 210, 59, 27, 12],
+        ["coupe", 196, 20, 28, 12, 2], ["coupe", 196, 86, 28, 12, 2]
+      ] }
+    ],
+    liaisons: [
+      { id: "E1", type: "encastrement", entre: ["2", "3"] },
+      { id: "L1", type: "glissiere", entre: ["1", "2"], mobile: "2", axe: "X", centre: [210, 209], course: 40, etiquette: [-66, -22] }
+    ]
+  },
+  etapes: [
+    { action: "piece", quoi: "bloc", avec: "2", texte: "Quand on pousse le cavalier 2, quelle pièce part avec lui, d'un bloc ? Touche-la." },
+    { action: "liaison", liaison: "L1", texte: "Quelle est la liaison L1 entre le cavalier 2 et le rail 1 ?" },
+    { action: "mobilites", liaison: "L1", texte: "Remplis le tableau des mouvements du cavalier 2 par rapport au rail 1." },
+    { action: "symbole", liaison: "L1", texte: "Complète le schéma : quel est le symbole de la liaison L1, dans le bon sens ?" }
+  ],
+  conclusion: "Le cavalier ne fait que glisser le long du rail : une seule translation, suivant l'axe du banc. C'est ce qui garde la lentille centrée sur l'axe optique quand on la déplace."
+});
+
+TRACES.push({
+  id: "U43-22", epreuve: "U43", chapitre: "Mécanique",
+  titre: "Le tube porte-oculaire qu'on règle à la main",
+  regle: "Un pivot glissant autorise une rotation et une translation de même axe, indépendantes : on peut faire l'une sans l'autre. Si elles étaient liées par un filetage, ce serait une hélicoïdale.",
+  consigne: "Lunette vue de côté. Pour le réglage rapide de la netteté, on fait coulisser à la main le tube porte-oculaire 2 dans le corps 1 ; il peut aussi tourner sur lui-même.",
+  theme: "Liaisons mécaniques",
+  mecanique: {
+    axes: { droite: "X", haut: "Y" },
+    repere: [396, 262],
+    pieces: [
+      { id: "1", nom: "Corps de la lunette", repere: [120, 66], fleche: [120, 106], formes: [
+        ["cylindre", 46, 104, 240, 92, "h", 4],
+        ["cylindre", 280, 114, 22, 72, "h", 3],
+        ["rect", 28, 110, 18, 80], ["verre", 37, 150, 40, 12],
+        ["coupe", 26, 94, 22, 16, 2], ["coupe", 26, 190, 22, 16, 2]
+      ] },
+      { id: "2", nom: "Tube porte-oculaire", repere: [392, 88], fleche: [380, 126], formes: [
+        ["cache", 246, 124, 56, 52],
+        ["cylindre", 302, 124, 122, 52, "h", 3],
+        ["rect", 424, 124, 20, 52], ["verre", 434, 150, 26, 10],
+        ["coupe", 422, 110, 24, 14, 2], ["coupe", 422, 176, 24, 14, 2]
+      ] }
+    ],
+    liaisons: [
+      { id: "L1", type: "pivot-glissant", entre: ["1", "2"], mobile: "2", axe: "X", centre: [292, 150], course: 24, etiquette: [0, -58] }
+    ]
+  },
+  etapes: [
+    { action: "liaison", liaison: "L1", texte: "Quelle est la liaison L1 entre le tube 2 et le corps 1 ? Fais bouger le tube : regarde si les deux mouvements sont liés." },
+    { action: "mobilites", liaison: "L1", texte: "Remplis le tableau des mouvements du tube 2 par rapport au corps 1." },
+    { action: "symbole", liaison: "L1", texte: "Complète le schéma : quel est le symbole de la liaison L1, dans le bon sens ?" }
+  ],
+  conclusion: "Rotation et translation d'axe X, indépendantes : pivot glissant (2 degrés de liberté). Le mouvement utile pour la mise au point est la translation suivant l'axe optique ; la rotation ne change rien à la netteté."
+});
+
+TRACES.push({
+  id: "U43-23", epreuve: "U43", chapitre: "Mécanique",
+  titre: "La bague de mise au point d'un oculaire",
+  regle: "Un système vis-écrou transforme une rotation en translation : chaque tour fait avancer d'un pas. Nombre de tours = course ÷ pas.",
+  consigne: "Oculaire vu de côté. La bague moletée 2 est vissée sur le filetage du corps 1. En avançant, elle pousse le porte-lentilles 3, guidé dans le corps sans pouvoir tourner. Pas du filetage : 0,75 mm.",
+  theme: "Mécanismes de réglage",
+  mecanique: {
+    axes: { droite: "X", haut: "Y" },
+    repere: [60, 262],
+    pieces: [
+      { id: "1", nom: "Corps", repere: [110, 80], fleche: [110, 120], formes: [
+        ["chemin", "M42 124 L28 112 Q22 109 22 115 V185 Q22 191 28 188 L42 176 Z"],
+        ["cylindre", 40, 118, 256, 64, "h", 4],
+        ["filet", 136, 118, 70, 64]
+      ] },
+      { id: "2", nom: "Bague moletée", repere: [246, 50], fleche: [246, 102], formes: [
+        ["cylindre", 200, 100, 92, 100, "h", 6],
+        ["ligne", "M206 104 V196 M212 104 V196 M218 104 V196 M224 104 V196 M230 104 V196 M236 104 V196 M242 104 V196 M248 104 V196 M254 104 V196 M260 104 V196 M266 104 V196 M272 104 V196 M278 104 V196 M284 104 V196", "sombre"]
+      ] },
+      { id: "3", nom: "Porte-lentilles", repere: [396, 96], fleche: [370, 134], formes: [
+        ["cache", 250, 132, 46, 36],
+        ["cylindre", 296, 132, 126, 36, "h", 3],
+        ["rect", 422, 132, 18, 36], ["verre", 431, 150, 24, 10],
+        ["coupe", 420, 118, 22, 14, 2], ["coupe", 420, 168, 22, 14, 2]
+      ] }
+    ],
+    liaisons: [
+      { id: "L1", type: "helicoidale", entre: ["1", "2"], mobile: "2", axe: "X", centre: [246, 118], course: 14, etiquette: [-66, -18] }
+    ],
+    reglage: { type: "vis-ecrou", pas: 0.75, commande: "2", deplacee: "3" }
+  },
+  etapes: [
+    { action: "piece", quoi: "commande", texte: "Sur quelle pièce l'utilisateur agit-il pour faire sa mise au point ? Touche-la." },
+    { action: "liaison", liaison: "L1", texte: "Quelle est la liaison L1 entre la bague 2 et le corps 1 ? Fais bouger la bague." },
+    { action: "mobilites", liaison: "L1", texte: "Remplis le tableau des mouvements de la bague 2 par rapport au corps 1. Les mouvements sont-ils indépendants ?" },
+    { action: "transformation", texte: "Quel système transforme la rotation de la bague en translation des lentilles ?" },
+    { action: "calcul", grandeur: "tours", course: 6, decimales: 0, unite: "tours", texte: "Pour un œil myope, il faut avancer les lentilles de 6 mm. Combien de tours de bague faut-il ?" }
+  ],
+  conclusion: "La bague avance de 0,75 mm par tour : 6 ÷ 0,75 = 8 tours. Un pas fin donne un réglage lent mais précis, c'est ce qu'on veut pour la netteté."
+});
+
+TRACES.push({
+  id: "U43-24", epreuve: "U43", chapitre: "Mécanique",
+  titre: "La mise au point du microscope",
+  regle: "Dans un système pignon-crémaillère, le pignon (roue dentée) engrène sur la crémaillère (barre dentée). Un tour de pignon fait avancer la crémaillère de son périmètre : π × d.",
+  consigne: "Microscope vu de face, capot du statif retiré : on voit le pignon de 12 mm de diamètre, monté sur l'axe du bouton 3. Il engrène sur la crémaillère taillée sur le tube 2, guidé verticalement par le statif 1.",
+  theme: "Mécanismes de réglage",
+  mecanique: {
+    axes: { droite: "X", haut: "Y" },
+    repere: [402, 262],
+    bati: [[60, 274, 320]],
+    pieces: [
+      { id: "1", nom: "Statif", repere: [330, 52], fleche: [280, 84], formes: [
+        ["cylindre", 70, 252, 232, 20, "h", 6],
+        ["cylindre", 252, 58, 28, 194, "v", 4],
+        ["rect", 120, 236, 132, 8, 2], ["ligne", "M124 239 H248", "clair"],
+        ["rect", 209, 66, 43, 26, 3], ["ligne", "M213 70 H248", "clair"],
+        ["rect", 209, 112, 43, 56, 4]
+      ] },
+      { id: "2", nom: "Tube optique", repere: [108, 50], fleche: [160, 70], formes: [
+        ["cylindre", 166, 18, 32, 22, "v", 3],
+        ["chemin", "M168 196 H196 L191 216 H173 Z"],
+        ["cylindre", 160, 40, 44, 156, "v", 4],
+        ["dents", 204, 52, 204, 190, 10, 5]
+      ] },
+      { id: "3", nom: "Bouton et pignon", repere: [320, 190], fleche: [244, 157], formes: [
+        ["roue", 230, 140, 22, 14]
+      ] }
+    ],
+    liaisons: [
+      { id: "L1", type: "glissiere", entre: ["1", "2"], mobile: "2", axe: "Y", centre: [182, 84], course: 18, etiquette: [-46, 0] },
+      { id: "L2", type: "pivot", entre: ["1", "3"], mobile: "3", axe: "Z", centre: [230, 140], donnee: true }
+    ],
+    reglage: { type: "pignon-cremaillere", diametre: 12, commande: "3", deplacee: "2" }
+  },
+  etapes: [
+    { action: "piece", quoi: "commande", texte: "Sur quelle pièce agit-on pour faire la mise au point ? Touche-la." },
+    { action: "transformation", texte: "Quel système transforme la rotation du bouton en translation du tube ?" },
+    { action: "liaison", liaison: "L1", texte: "Quelle est la liaison L1 entre le tube 2 et le statif 1 ? Fais bouger le tube." },
+    { action: "calcul", grandeur: "course", tours: 0.5, decimales: 1, unite: "mm", texte: "On tourne le bouton d'un demi-tour. De combien le tube se déplace-t-il ?" }
+  ],
+  conclusion: "Un tour fait avancer le tube de π × 12 ≈ 37,7 mm : un demi-tour donne 18,8 mm. C'est un réglage rapide (macrométrique) ; pour le réglage fin, les microscopes ajoutent une vis micrométrique."
+});
+
+TRACES.push({
+  id: "U43-25", epreuve: "U43", chapitre: "Mécanique",
+  titre: "Le tambour gradué de la vis micrométrique",
+  regle: "Une vis micrométrique est un système vis-écrou dont le tambour porte des graduations. Une graduation vaut le pas divisé par le nombre de graduations du tour.",
+  consigne: "Vis micrométrique de réglage fin, vue de côté. Le tambour 2 fait corps avec la vis ; en tournant, il avance sur le corps gradué 1. Pas : 0,5 mm ; 50 graduations sur le tambour.",
+  theme: "Mécanismes de réglage",
+  mecanique: {
+    axes: { droite: "X", haut: "Y" },
+    repere: [60, 262],
+    pieces: [
+      { id: "1", nom: "Corps gradué", repere: [120, 72], fleche: [120, 130], formes: [
+        ["cylindre", 40, 104, 30, 92, "v", 4],
+        ["cylindre", 70, 128, 176, 44, "h", 3],
+        ["ligne", "M76 138 H234 M80 138 V131 M90 138 V131 M100 138 V131 M110 138 V131 M120 138 V131 M130 138 V131 M140 138 V131 M150 138 V131 M160 138 V131 M170 138 V131 M180 138 V131 M190 138 V131 M200 138 V131 M210 138 V131 M220 138 V131 M230 138 V131 M85 138 V143 M95 138 V143 M105 138 V143 M115 138 V143 M125 138 V143 M135 138 V143 M145 138 V143 M155 138 V143 M165 138 V143 M175 138 V143 M185 138 V143 M195 138 V143 M205 138 V143 M215 138 V143 M225 138 V143", "fin"]
+      ] },
+      { id: "2", nom: "Tambour et vis", repere: [306, 72], fleche: [296, 116], formes: [
+        ["cylindre", 10, 145, 30, 10, "h", 2], ["cache", 40, 145, 196, 10],
+        ["chemin", "M236 126 L248 114 V186 L236 174 Z"],
+        ["cylindre", 248, 114, 96, 72, "h", 5],
+        ["ligne", "M242 120.5 H251 M242 121.8 H251 M242 124 H251 M242 127 H256 M242 130.7 H251 M242 135 H251 M242 139.7 H251 M242 144.8 H251 M242 150 H256 M242 155.2 H251 M242 160.3 H251 M242 165 H251 M242 169.3 H251 M242 173 H256 M242 176 H251 M242 178.2 H251 M242 179.5 H251", "fin"],
+        ["cylindre", 344, 128, 40, 44, "h", 4],
+        ["ligne", "M350 132 V168 M355 132 V168 M360 132 V168 M365 132 V168 M370 132 V168 M375 132 V168 M380 132 V168", "sombre"]
+      ] }
+    ],
+    liaisons: [
+      { id: "L1", type: "helicoidale", entre: ["1", "2"], mobile: "2", axe: "X", centre: [150, 150], course: 10, etiquette: [0, -36] }
+    ],
+    reglage: { type: "vis-ecrou", pas: 0.5, graduations: 50, commande: "2", deplacee: "2" }
+  },
+  etapes: [
+    { action: "liaison", liaison: "L1", texte: "Quelle est la liaison L1 entre le tambour 2 et le corps 1 ? Fais-le bouger." },
+    { action: "mobilites", liaison: "L1", texte: "Remplis le tableau des mouvements du tambour 2 par rapport au corps 1." },
+    { action: "calcul", grandeur: "graduation", decimales: 0, unite: "µm", texte: "Que vaut une graduation du tambour, en micromètres ?" },
+    { action: "calcul", grandeur: "graduations", course: 0.35, decimales: 0, unite: "graduations", texte: "Pour avancer de 0,35 mm, combien de graduations faut-il tourner ?" }
+  ],
+  conclusion: "Une graduation vaut 0,5 ÷ 50 = 0,01 mm, soit 10 µm. Pour 0,35 mm, il faut 35 graduations, moins d'un tour : c'est le réglage fin."
+});
+
+TRACES.push({
+  id: "U43-26", epreuve: "U43", chapitre: "Mécanique",
+  titre: "La monture azimutale d'une lunette",
+  regle: "Sur un schéma cinématique, chaque liaison est dessinée par son symbole, orienté selon son axe. Un axe qui sort de la feuille se voit « en bout » : deux cercles l'un dans l'autre pour un pivot.",
+  consigne: "Lunette vue de côté, sur sa monture. La fourche 3 tourne sur le pied 1 pour viser à gauche ou à droite ; la lunette 2 bascule dans la fourche pour viser plus haut ou plus bas.",
+  theme: "Liaisons mécaniques",
+  mecanique: {
+    axes: { droite: "X", haut: "Y" },
+    repere: [414, 262],
+    bati: [[130, 288, 350]],
+    pieces: [
+      { id: "1", nom: "Pied", repere: [96, 230], fleche: [180, 268], formes: [
+        ["chemin", "M234.4 231.2 L158.4 289.2 L153.6 282.8 L229.6 224.8 Z"],
+        ["chemin", "M245.6 231.2 L321.6 289.2 L326.4 282.8 L250.4 224.8 Z"],
+        ["chemin", "M236 230 L235 288 H245 L244 230 Z"],
+        ["cylindre", 232, 172, 16, 48, "v", 2],
+        ["cylindre", 222, 216, 36, 14, "h", 3]
+      ] },
+      { id: "2", nom: "Lunette", repere: [120, 50], fleche: [134, 94], formes: [
+        ["cylindre", 58, 102, 22, 16, "h", 2],
+        ["rect", 80, 96, 26, 28, 3],
+        ["cylindre", 106, 94, 240, 32, "h", 4],
+        ["cylindre", 346, 86, 44, 48, "h", 4]
+      ] },
+      { id: "3", nom: "Fourche", repere: [330, 180], fleche: [274, 166], formes: [
+        ["cylindre", 206, 158, 68, 14, "h", 3],
+        ["chemin", "M230 160 L233 106 Q240 96 247 106 L250 160 Z"],
+        ["ligne", "M235 156 L237 108", "clair"],
+        ["cercle", 240, 110, 9]
+      ] }
+    ],
+    liaisons: [
+      { id: "L1", type: "pivot", entre: ["1", "3"], mobile: "3", axe: "Y", centre: [240, 176], rabat: true, etiquette: [-44, 10] },
+      { id: "L2", type: "pivot", entre: ["3", "2"], mobile: "2", axe: "Z", centre: [240, 110], angle: 18, etiquette: [0, -30] }
+    ]
+  },
+  etapes: [
+    { action: "liaison", liaison: "L1", texte: "Quelle est la liaison L1 entre la fourche 3 et le pied 1 ? Fais bouger la fourche." },
+    { action: "mobilites", liaison: "L1", texte: "Remplis le tableau des mouvements de la fourche 3 par rapport au pied 1." },
+    { action: "liaison", liaison: "L2", texte: "Quelle est la liaison L2 entre la lunette 2 et la fourche 3 ? Fais bouger la lunette." },
+    { action: "symbole", liaison: "L1", texte: "Complète le schéma : le symbole de L1, dont l'axe Y est vertical sur le dessin." },
+    { action: "symbole", liaison: "L2", texte: "Complète le schéma : le symbole de L2, dont l'axe Z sort de la feuille." }
+  ],
+  conclusion: "Deux pivots d'axes perpendiculaires : rotation d'axe Y pour l'azimut, rotation d'axe Z pour la hauteur. Avec ces deux réglages, on peut viser n'importe quel point du ciel."
+});
+
+TRACES.push({
+  id: "U43-27", epreuve: "U43", chapitre: "Mécanique",
+  titre: "La loupe de table sur rotule",
+  regle: "Un appui plan autorise deux translations dans le plan de contact et une rotation autour de la normale à ce plan. Une rotule autorise trois rotations autour de son centre, et aucune translation.",
+  consigne: "Loupe de table vue de face. Le socle 2 est simplement posé à plat sur la table 1. La loupe 3 est articulée au bout du bras par une petite sphère serrée dans une coque (la coque est coupée, hachurée).",
+  theme: "Liaisons mécaniques",
+  mecanique: {
+    axes: { droite: "X", haut: "Y" },
+    repere: [40, 74],
+    pieces: [
+      { id: "1", nom: "Table", repere: [60, 212], fleche: [60, 240], formes: [
+        ["cylindre", 20, 234, 440, 18, "h", 2]
+      ] },
+      { id: "2", nom: "Socle et bras", repere: [92, 150], fleche: [145, 166], formes: [
+        ["chemin", "M102 234 L108 220 Q110 214 116 214 H184 Q190 214 192 220 L198 234 Z"], ["ligne", "M114 219 H186", "clair"],
+        ["cylindre", 144, 126, 12, 88, "v", 3],
+        ["chemin", "M148.9 123.1 L287.9 90.4 L290.2 100.2 L151.2 132.9 Z"], ["ligne", "M152 126 L286 94.5", "clair"],
+        ["cercle", 150, 128, 8],
+        ["coupe", "M301.8 104.9 A13 13 0 1 1 312.9 93.4 L308.6 92.9 A8.6 8.6 0 1 0 301.2 100.5 Z"]
+      ] },
+      { id: "3", nom: "Loupe", repere: [428, 84], fleche: [396, 130], formes: [
+        ["chemin", "M303.6 99.8 L339.3 134.3 L343.5 130 L307.8 95.5 Z"],
+        ["chemin", "M328 158 A40 40 0 1 0 408 158 A40 40 0 1 0 328 158 Z M335 158 A33 33 0 1 1 401 158 A33 33 0 1 1 335 158 Z"],
+        ["ligne", "M345.5 145 A26 26 0 0 1 359.1 133.6 M390.5 171 A26 26 0 0 1 384.7 177.9", "fin"],
+        ["cercle", 300, 92, 8]
+      ] }
+    ],
+    liaisons: [
+      { id: "L1", type: "appui-plan", entre: ["1", "2"], mobile: "2", normale: "Y", centre: [150, 234], rabat: true, course: 30, etiquette: [64, 30] },
+      { id: "L2", type: "rotule", entre: ["2", "3"], mobile: "3", axe: "X", centre: [300, 92], angle: 22, etiquette: [0, -30] }
+    ]
+  },
+  etapes: [
+    { action: "liaison", liaison: "L1", texte: "Quelle est la liaison L1 entre le socle 2 et la table 1 ? Fais bouger le socle." },
+    { action: "mobilites", liaison: "L1", texte: "Remplis le tableau des mouvements du socle 2 par rapport à la table 1." },
+    { action: "symbole", liaison: "L1", texte: "Complète le schéma : quel est le symbole de la liaison L1, dans le bon sens ?" },
+    { action: "liaison", liaison: "L2", texte: "Quelle est la liaison L2 entre la loupe 3 et le bras 2 ? Fais bouger la loupe." },
+    { action: "mobilites", liaison: "L2", texte: "Remplis le tableau des mouvements de la loupe 3 par rapport au bras 2." }
+  ],
+  conclusion: "Le socle posé à plat : appui plan de normale Y (Tx, Tz et Ry). La loupe sur sa sphère : rotule (Rx, Ry et Rz). Ces trois rotations permettent d'orienter la loupe dans n'importe quelle direction."
+});
