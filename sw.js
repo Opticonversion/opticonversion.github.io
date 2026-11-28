@@ -13,7 +13,7 @@
 // =====================================================================
 
 // <versionner> (partie écrite par versionner.py, ne pas modifier à la main)
-const VERSION = "dfdd2f7c4b";
+const VERSION = "76aee7ac6a";
 const FICHIERS = [
   "accueil.js?v=ab1e5a22",
   "amis.html",
@@ -28,7 +28,7 @@ const FICHIERS = [
   "catalogue.js?v=c675bf30",
   "coffre.js?v=80fe33f0",
   "compte.html",
-  "compte.js?v=d42db538",
+  "compte.js?v=d64fac05",
   "compter.js?v=234d3f31",
   "confidentialite.html",
   "definitions-U3.js?v=9c9ef1e8",
@@ -185,6 +185,7 @@ const FICHIERS = [
   "img/nounours-choque.svg",
   "img/nounours-clin-doeil.svg",
   "img/nounours-pensif.svg",
+  "img/partage.png",
   "img/pieges-vision-couverture.png",
   "img/schemas/U3/bail-3-6-9.svg",
   "img/schemas/U3/cascade-sig.svg",
@@ -298,7 +299,7 @@ const FICHIERS = [
   "specificites-U42.js?v=33080df6",
   "specificites-U43.js?v=d64dab99",
   "specificites-U5.js?v=5c9dc658",
-  "style.css?v=aa47fbbb",
+  "style.css?v=bc221b7e",
   "sujets-U3.js?v=f1429d02",
   "sujets-U41.js?v=85599410",
   "sujets-U42.js?v=c6f50368",

@@ -500,6 +500,21 @@ async function demarrer() {
 
   // ---------- Boutons de la page compte.html ----------
   const bConnexion = document.getElementById("bouton-connexion");
+  // Navigateur intégré d'une appli (Instagram, Facebook, TikTok) : Google y bloque sa connexion.
+  // On cache « Continuer avec Google », on explique comment ouvrir le site dans Safari ou Chrome, et on propose
+  // de copier le lien. L'e-mail reste possible ici ; le reste du site marche sans compte.
+  const navigateurApp = /Instagram|FBAN|FBAV|FB_IAB|TikTok|musical_ly|BytedanceWebview/i.test(navigator.userAgent);
+  const blocApp = document.getElementById("navigateur-app");
+  if (navigateurApp && blocApp && bConnexion) {
+    blocApp.hidden = false;
+    bConnexion.hidden = true;
+    const bCopier = document.getElementById("copier-lien-compte"), etatCopie = document.getElementById("copier-lien-etat");
+    const lien = "https://opticonversion.fr/compte.html";
+    bCopier.addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(lien); etatCopie.textContent = "Lien copié. Colle-le dans Safari ou Chrome."; }
+      catch (e) { etatCopie.textContent = "Copie impossible ici. Le lien : " + lien; }
+    });
+  }
   if (bConnexion) bConnexion.addEventListener("click", async () => {
     try { await A.signInWithPopup(auth, fournisseur); }
     catch (e) {

@@ -6,6 +6,19 @@
 <meta name="description" content="Crée ton compte Opticonversion (Google ou e-mail) pour retrouver ta progression au BTS OL sur tous tes appareils.">
 <meta name="theme-color" content="#13171f">
 <title>Mon profil · Opticonversion</title>
+<!-- Partage d'un lien (ajouter-balises-partage.py) -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Opticonversion">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Mon profil · Opticonversion">
+<meta property="og:description" content="Crée ton compte Opticonversion (Google ou e-mail) pour retrouver ta progression au BTS OL sur tous tes appareils.">
+<meta property="og:url" content="https://opticonversion.fr/compte.html">
+<meta property="og:image" content="https://opticonversion.fr/img/partage.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="DioSL, l'ourson à lunettes d'Opticonversion : Révise ton BTS Opticien-Lunetier">
+<meta name="twitter:card" content="summary_large_image">
+<!-- fin du partage -->
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='none' stroke='%23d9b26f' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23d9b26f'/%3E%3C/svg%3E">
 <script>/* Fond choisi par l'élève (profil), appliqué avant l'affichage */ try { if (localStorage.getItem("fond") === "clair") { document.documentElement.dataset.fond = "clair"; var m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = "#1a1f2a"; } } catch (e) {}</script>
 <link rel="preload" href="polices/bodoni-moda.woff2" as="font" type="font/woff2" crossorigin>
@@ -18,7 +31,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Opticonversion">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<link rel="stylesheet" href="style.css?v=aa47fbbb">
+<link rel="stylesheet" href="style.css?v=bc221b7e">
 </head>
 <body data-rafraichir="oui">
 <header class="entete">
@@ -123,6 +136,13 @@
     <div id="compte-deconnecte">
       <h2>Crée ton compte gratuit</h2>
       <p class="aide">Un compte gratuit pour retrouver ton profil, tes scores et tes révisions sur ton téléphone comme sur ton ordinateur. Sans compte, tout reste dans ce navigateur.</p>
+      <!-- Navigateur intégré d'Instagram, Facebook ou TikTok : Google y refuse sa connexion (« disallowed_useragent »).
+           compte.js montre ce bloc et cache le bouton Google ; l'e-mail reste possible. -->
+      <div class="navigateur-app" id="navigateur-app" hidden>
+        <p>Ouvre le site dans Safari (ou Chrome) pour créer ton compte avec Google&nbsp;: touche <b>⋯</b> en haut à droite, puis <b>Ouvrir dans le navigateur</b>. Ici, tu peux aussi utiliser ton e-mail, plus bas.</p>
+        <button class="bouton secondaire" id="copier-lien-compte" type="button">Copier le lien</button>
+        <p class="aide" id="copier-lien-etat" role="status"></p>
+      </div>
       <button class="bouton bouton-google" id="bouton-connexion" type="button">
         <svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.7 13.2l7.8 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.8c4.3-4 6.9-9.9 6.9-17.2z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.2.8-4.7l-7.8-6.1C1 16.6 0 20.2 0 24s1 7.4 2.7 10.8l7.8-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.8c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.8 6.1C6.6 42.6 14.6 48 24 48z"/></svg>
         Continuer avec Google
@@ -366,7 +386,7 @@
 <script src="vivant.js?v=0b03b85f" defer></script>
 <script src="appli.js?v=0724163c" defer></script>
 <script src="lettre.js?v=00233957" defer></script>
-<script type="module" src="compte.js?v=d42db538"></script>
+<script type="module" src="compte.js?v=d64fac05"></script>
 <!-- Mesure d'audience anonyme, sans cookies (GoatCounter) -->
 <script data-goatcounter="https://opticonversion.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>

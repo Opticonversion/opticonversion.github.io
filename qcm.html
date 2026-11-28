@@ -5,6 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="QCM du BTS Opticien-Lunetier classés par épreuve : analyse de la vision, optique géométrique et physique, ETSO, mathématiques. Corrigés et expliqués.">
 <title>QCM BTS OL par épreuve · Opticonversion</title>
+<!-- Partage d'un lien (ajouter-balises-partage.py) -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Opticonversion">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="QCM BTS OL par épreuve · Opticonversion">
+<meta property="og:description" content="QCM du BTS Opticien-Lunetier classés par épreuve : analyse de la vision, optique géométrique et physique, ETSO, mathématiques. Corrigés et expliqués.">
+<meta property="og:url" content="https://opticonversion.fr/qcm.html">
+<meta property="og:image" content="https://opticonversion.fr/img/partage.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="DioSL, l'ourson à lunettes d'Opticonversion : Révise ton BTS Opticien-Lunetier">
+<meta name="twitter:card" content="summary_large_image">
+<!-- fin du partage -->
 <meta name="theme-color" content="#13171f">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='none' stroke='%23d9b26f' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23d9b26f'/%3E%3C/svg%3E">
 <script>/* Fond choisi par l'élève (profil), appliqué avant l'affichage */ try { if (localStorage.getItem("fond") === "clair") { document.documentElement.dataset.fond = "clair"; var m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = "#1a1f2a"; } } catch (e) {}</script>
@@ -18,7 +31,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Opticonversion">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<link rel="stylesheet" href="style.css?v=aa47fbbb">
+<link rel="stylesheet" href="style.css?v=bc221b7e">
 </head>
 <body>
 <header class="entete">
@@ -2647,6 +2660,34 @@
       if (nbE) bouton("M'entraîner plus sur ce thème (" + nbE + ")", "secondaire", () => { location.hash = epreuveChoisie + "/entrainement:" + encodeURIComponent(themeChoisi); });
     }
 
+    // « Partager à ta classe » : un lien discret sous les boutons (pas aux premiers pas). La feuille de partage
+    // du téléphone quand elle existe, sinon le lien est copié. Lien avec ?ref=partage (provenance dans GoatCounter).
+    if (!premiers) {
+      const p = document.createElement("p");
+      p.className = "bilan-partage";
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "lien-correction";
+      b.textContent = "Partager le site à ta classe";
+      const etat = document.createElement("span");
+      etat.className = "doux";
+      etat.setAttribute("role", "status");
+      const lien = "https://opticonversion.fr/?ref=partage";
+      b.onclick = async () => {
+        if (navigator.share) {
+          try {
+            await navigator.share({ title: "Opticonversion", text: "Je révise le BTS Opticien-Lunetier sur Opticonversion : QCM corrigés, gratuit.", url: lien });
+            window.compter?.("partage-site", "Site partagé depuis un bilan");
+          } catch (e) { /* partage annulé : rien à dire */ }
+          return;
+        }
+        try { await navigator.clipboard.writeText(lien); etat.textContent = " Lien copié : colle-le dans le groupe de ta classe."; window.compter?.("partage-site", "Site partagé depuis un bilan"); }
+        catch (e) { etat.textContent = " Le lien : " + lien; }
+      };
+      p.append(b, etat);
+      actions.after(p);
+    }
+
     // Proposition de créer un compte (rythme.js) : jamais pendant une question, seulement ici, sous les boutons
     if (typeof invitationDuMoment === "function") {
       noterSerieFinie();
@@ -2787,7 +2828,7 @@
 <script src="vivant.js?v=0b03b85f" defer></script>
 <script src="appli.js?v=0724163c" defer></script>
 <script src="sons.js?v=355500ef" defer></script>
-<script type="module" src="compte.js?v=d42db538"></script>
+<script type="module" src="compte.js?v=d64fac05"></script>
 <!-- Mesure d'audience anonyme, sans cookies (GoatCounter) -->
 <script data-goatcounter="https://opticonversion.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
