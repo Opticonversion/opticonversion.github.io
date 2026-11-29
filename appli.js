@@ -29,6 +29,46 @@
     return b;
   }
 
+  // ---------- Ouvert depuis Instagram, TikTok ou Facebook ----------
+  // Le navigateur intégré de ces applis est pénible (la page entraîne la fenêtre quand on glisse, pas de connexion
+  // Google). On bloque le rebond de la page et on propose, en haut de chaque page, d'ouvrir le site dans Safari
+  // (lien « x-safari- », iOS 17 et plus) ou dans Chrome sur Android (lien « intent: »). Si l'appli refuse le lien,
+  // le bandeau dit comment faire à la main. Fermé, il ne revient pas avant la fermeture de l'onglet (sessionStorage).
+  const ua0 = navigator.userAgent;
+  const dansAppli = /Instagram|FBAN|FBAV|FB_IAB|TikTok|musical_ly|BytedanceWebview/i.test(ua0);
+  if (dansAppli) {
+    document.documentElement.classList.add("dans-appli");
+    let ferme = false;
+    try { ferme = sessionStorage.getItem("bandeau-safari") === "ferme"; } catch (e) {}
+    if (!ferme) {
+      const surIphone = /iPhone|iPad|iPod/.test(ua0);
+      const surAndroid = /Android/i.test(ua0);
+      const adresse = location.href.split("#")[0] + location.hash;
+      let lien = null, nom = "ton navigateur";
+      if (surIphone) { lien = "x-safari-" + adresse; nom = "Safari"; }
+      else if (surAndroid) {
+        // (le « # » d'une adresse comme qcm.html#U5/Worth couperait le lien « intent: » : Chrome reçoit la page sans lui)
+        lien = "intent://" + location.href.split("#")[0].replace(/^https?:\/\//, "") + "#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=" + encodeURIComponent(adresse) + ";end";
+        nom = "Chrome";
+      }
+      const b = document.createElement("div");
+      b.className = "bandeau-safari";
+      b.setAttribute("role", "region");
+      b.setAttribute("aria-label", "Ouvrir le site dans " + nom);
+      b.innerHTML =
+        '<p class="bandeau-safari-texte">Le site est plus agréable dans ' + nom + '.</p>' +
+        (lien ? '<a class="bouton" href="' + lien.replace(/"/g, "&quot;") + '">Ouvrir dans ' + nom + '</a>' : "") +
+        '<button type="button" class="bandeau-fermer" aria-label="Fermer">×</button>' +
+        '<p class="bandeau-safari-aide">Si rien ne se passe, touche <b>⋯</b> en haut à droite, puis <b>Ouvrir dans le navigateur</b>.</p>';
+      b.querySelector(".bandeau-fermer").onclick = () => {
+        b.remove();
+        try { sessionStorage.setItem("bandeau-safari", "ferme"); } catch (e) {}
+      };
+      const lieu = document.querySelector("main") || document.body;
+      lieu.insertBefore(b, lieu.firstChild);
+    }
+  }
+
   // ---------- Mode hors ligne et nouvelles versions ----------
   if ("serviceWorker" in navigator && location.protocol !== "file:") {
     // Le service worker qui sert cette page est remplacé pendant qu'elle est ouverte :
@@ -69,7 +109,8 @@
   // ---------- Invitation à installer l'appli ----------
   // Discrète : sur l'accueil et Essentiel seulement, à partir de la 2e visite, jamais
   // si l'appli est déjà installée ; « Non merci » la ferme pour de bon.
-  if (installee || lire("appli-invitation") === "fermee") return;
+  // (Pas d'invitation dans le navigateur d'Instagram ou TikTok : on ne peut pas y installer l'appli.)
+  if (installee || dansAppli || lire("appli-invitation") === "fermee") return;
   const page = location.pathname.split("/").pop() || "index.html";
   if (page !== "index.html" && page !== "essentiel.html") return;
   const visites = Number(lire("appli-visites") || 0) + 1;

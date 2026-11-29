@@ -2846,3 +2846,11 @@ nav a.lien-compte:not(.avec-avatar) .pastille-amis { left: 22px; }
 .trace .m-repere-bouge { visibility: hidden; }     /* le numéro d'une pièce qui bouge revient quand elle s'arrête */
 .trace .t-grille.m-grille { stroke: rgba(255, 255, 255, 0.032); }
 .trace .t-grille.m-grille.fort { stroke: rgba(255, 255, 255, 0.07); }
+
+/* ---------- Ouvert depuis Instagram, TikTok ou Facebook (appli.js) : bandeau « Ouvrir dans Safari » ---------- */
+html.dans-appli, html.dans-appli body { overscroll-behavior-y: none; }   /* la page ne fait plus glisser la fenêtre de l'appli */
+.bandeau-safari { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin: 0 0 18px; padding: 12px 8px 12px 18px; border: 1px solid rgba(217, 178, 111, 0.55); border-radius: var(--rayon); background: var(--carte); color: var(--texte); font-size: 0.94rem; }
+.bandeau-safari-texte { flex: 1 1 12em; margin: 0; font-weight: 700; }
+.bandeau-safari .bouton { margin-top: 0; padding: 8px 14px; min-height: 44px; white-space: nowrap; }
+.bandeau-safari .bandeau-fermer { margin-left: auto; }
+.bandeau-safari-aide { flex-basis: 100%; margin: 0; padding-right: 10px; color: var(--doux); font-size: 0.86rem; }
