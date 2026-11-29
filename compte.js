@@ -45,7 +45,7 @@ function ajouterIcone() {
 const AVATARS = [
   { id: "clin-doeil", nom: "DioSL" },
   { id: "renarde", nom: "Linouche" },
-  { id: "chat", nom: "Pixel" },
+  { id: "chat", nom: "Mamie Rosette" },
   { id: "hibou", nom: "Archibald" },
   { id: "panda", nom: "Bambou" },
   { id: "lapin", nom: "Pompon" },
