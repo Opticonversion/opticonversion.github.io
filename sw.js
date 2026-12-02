@@ -13,7 +13,7 @@
 // =====================================================================
 
 // <versionner> (partie écrite par versionner.py, ne pas modifier à la main)
-const VERSION = "cd1c2621ca";
+const VERSION = "25e50ba7f3";
 const FICHIERS = [
   "accueil.js?v=ab1e5a22",
   "amis.html",
@@ -310,7 +310,7 @@ const FICHIERS = [
   "specificites-U42.js?v=33080df6",
   "specificites-U43.js?v=d64dab99",
   "specificites-U5.js?v=5c9dc658",
-  "style.css?v=a56cc21d",
+  "style.css?v=2eebc8b5",
   "sujets-U3.js?v=f1429d02",
   "sujets-U41.js?v=85599410",
   "sujets-U42.js?v=c6f50368",

@@ -31,7 +31,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Opticonversion">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<link rel="stylesheet" href="style.css?v=a56cc21d">
+<link rel="stylesheet" href="style.css?v=2eebc8b5">
 </head>
 <body>
 <header class="entete">
@@ -675,6 +675,13 @@
       b.className = "short" + (onglet === "theme" && t === themeChoisi ? " actif" : "");
       b.innerHTML = '<span class="vignette" aria-hidden="true">▶</span><span class="texte"><strong></strong><small></small></span>';
       b.querySelector("strong").textContent = t;
+      // Couverture du Short (img/shorts/<id YouTube>.jpg, image tirée de la vidéo) ; sans fichier, le fond doré reste
+      const idYT = (lienVideo(t).match(/(?:shorts\/|watch\?v=|youtu\.be\/|embed\/)([\w-]{11})/) || [])[1];
+      if (idYT) {
+        const v = b.querySelector(".vignette"), img = new Image();
+        img.onload = () => { v.classList.add("avec-couverture"); v.style.backgroundImage = "url(img/shorts/" + idYT + ".jpg)"; };
+        img.src = "img/shorts/" + idYT + ".jpg";
+      }
       const n = qs.filter(q => q.theme === t).length;
       b.querySelector("small").textContent = n + (n > 1 ? " questions" : " question");
       b.onclick = () => { jouerShort(t); if (themeChoisi !== t || onglet !== "theme") choisirTheme(t); };
