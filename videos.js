@@ -18,5 +18,9 @@
 // ==============================================================
 
 const VIDEOS = {
-  // "U5/Worth": "https://www.youtube.com/shorts/XXXXXXXXXXX",
+  "U5/Worth": "https://www.youtube.com/shorts/Y9ruLcf5tkw",
+  "U5/Anisométropie": "https://www.youtube.com/shorts/dHhOkePsLos",
+  "U43/Étude des champs": "https://www.youtube.com/shorts/fVhNLeMZ8yU",
+  "U3/Prix et marges": "https://www.youtube.com/shorts/VvATNXWYghg",
+  "U41/Statistique": "https://www.youtube.com/shorts/t1VNlJu7rYY",
 };
