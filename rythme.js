@@ -1521,6 +1521,48 @@ function calculerResumeAmi() {
     jour ? { jour } : {});
 }
 
+// Espace prof : résumé envoyé aux profs de la classe de l'élève (compte.js : Classe.envoyer). Des totaux, jamais
+// le détail des réponses : réussite par épreuve et par thème [réussies, faites], réponses des 28 derniers jours
+// (nombre par jour), meilleures notes d'examen blanc et de sujet blanc (en %, comme records).
+function calculerResumeClasse() {
+  const p = lireProgression();
+  const reussite = {}, themes = {};
+  let questions = 0;
+  EPREUVES.forEach(e => {
+    const parTheme = {};
+    let r = 0, f = 0;
+    Catalogue.ordinaires(e.code).forEach(q => {
+      const v = p[idQuestion(q)];
+      if (v !== 0 && v !== 1) return;
+      const t = parTheme[q.theme] || (parTheme[q.theme] = [0, 0]);
+      t[1]++; f++;
+      if (v === 1) { t[0]++; r++; }
+    });
+    if (f) { reussite[e.code] = [r, f]; themes[e.code] = parTheme; }
+    questions += f;
+  });
+  const tous = reponsesParJour(), jours = {};
+  for (let i = 0; i < 28; i++) {
+    const k = rythmeCle(rythmeMidi(-i));
+    if (tous[k] && tous[k].n) jours[k] = tous[k].n;
+  }
+  const records = Coffre.lireJson("records"), notes = {};
+  Object.keys(records).forEach(k => {
+    if (/^U\d+\/(examen|SUJET-[A-Z0-9-]+)$/.test(k) && typeof records[k] === "number") notes[k] = Math.max(0, Math.min(100, Math.round(records[k])));
+  });
+  return { questions, reussite, themes, jours, notes };
+}
+// Dernière réponse à chaque question ordinaire faite (1 juste, 0 fausse) : sert à compter, sans nom, les questions
+// les plus ratées de la classe (compte.js : la part de l'élève dans les totaux, corrigée à chaque envoi).
+function etatsQuestionsClasse() {
+  const p = lireProgression(), etats = {};
+  Catalogue.ordinaires().forEach(q => {
+    const id = idQuestion(q), v = p[id];
+    if (v === 0 || v === 1) etats[id] = v;
+  });
+  return etats;
+}
+
 // Accueil, carte « Aujourd'hui » : les amis qui ont révisé aujourd'hui (pseudos), rangés par compte.js (Amis.apercu).
 // Rien à dire : pas de ligne. Jamais de chiffre ni de rang.
 function phraseAmisRevises(noms) {

@@ -31,7 +31,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Opticonversion">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<link rel="stylesheet" href="style.css?v=2eebc8b5">
+<link rel="stylesheet" href="style.css?v=aad5165b">
 </head>
 <body>
 <header class="entete">
@@ -98,6 +98,17 @@
       <p class="aide amis-message" id="ajout-etat" role="status"></p>
     </section>
 
+    <!-- La liste de la classe (3 déc. 2026) : les élèves de sa classe qui se montrent aussi, à demander en ami (amis.js).
+         Case décochée au départ ; jamais le prénom, réservé aux profs. -->
+    <section class="apparait" id="bloc-classe" hidden aria-labelledby="titre-classe">
+      <h2 id="titre-classe">Ta classe</h2>
+      <label class="case-confirmer case-classe"><input type="checkbox" id="case-visible"> Me montrer à ma classe</label>
+      <p class="aide" id="classe-explication"></p>
+      <ul class="liste-demandes" id="liste-camarades"></ul>
+      <p class="aide" id="camarades-vide" hidden></p>
+      <p class="aide amis-message" id="classe-etat" role="status"></p>
+    </section>
+
     <section class="apparait" id="bloc-demandes" hidden aria-labelledby="titre-demandes">
       <h2 id="titre-demandes">Demandes en attente</h2>
       <ul class="liste-demandes" id="liste-demandes"></ul>
@@ -133,21 +144,21 @@
 
 <footer><span class="pied-marque"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13" fill="none" stroke="#d9b26f" stroke-width="2.5"/><circle cx="16" cy="16" r="5.5" fill="#d9b26f"/><circle cx="18.5" cy="13.5" r="1.6" fill="#0b0d12"/></svg>Opticonversion</span><span>© 2026</span><span class="pied-liens"><a href="notions.html">Notions</a> <span aria-hidden="true">·</span> <a href="confidentialite.html">Confidentialité</a> <span aria-hidden="true">·</span> <a href="mentions-legales.html">Mentions légales</a> <span aria-hidden="true">·</span> <a href="mailto:opticonversion.bts@gmail.com">Contact</a></span></footer>
 
-<script src="epreuves.js?v=d49a38a4"></script>
+<script src="epreuves.js?v=0ffb53e9"></script>
 <script src="catalogue.js?v=c675bf30"></script>
-<script src="questions-U41.js?v=337118c1"></script>
-<script src="questions-U42.js?v=49471ad6"></script>
-<script src="questions-U43.js?v=3c89d2f3"></script>
-<script src="questions-U5.js?v=a129399c"></script>
-<script src="questions-U3.js?v=5cb6d164"></script>
-<script src="coffre.js?v=bdbc9469"></script>
-<script src="essentiel.js?v=7e8432f5"></script>
-<script src="rythme.js?v=80383e6b"></script>
-<script src="amis.js?v=b244529b"></script>
+<script src="questions-U41.js?v=b3003d7c"></script>
+<script src="questions-U42.js?v=d6bc65ba"></script>
+<script src="questions-U43.js?v=695030a8"></script>
+<script src="questions-U5.js?v=55851b0b"></script>
+<script src="questions-U3.js?v=038eeb81"></script>
+<script src="coffre.js?v=31a47983"></script>
+<script src="essentiel.js?v=dafce974"></script>
+<script src="rythme.js?v=52cbc3a6"></script>
+<script src="amis.js?v=c5e298fa"></script>
 <script src="compter.js?v=234d3f31" defer></script>
 <script src="vivant.js?v=0b03b85f" defer></script>
 <script src="appli.js?v=d46115d9" defer></script>
-<script type="module" src="compte.js?v=30e711f8"></script>
+<script type="module" src="compte.js?v=29d8a0f2"></script>
 <!-- Mesure d'audience anonyme, sans cookies (GoatCounter) -->
 <script data-goatcounter="https://opticonversion.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>

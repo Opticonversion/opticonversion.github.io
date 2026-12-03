@@ -45,9 +45,16 @@ const Coffre = (() => {
     "sujet-en-cours":       { efface: true,  quoi: "sujet blanc commencé (un par sujet)" },
     "sujet-dernier":        { efface: true,  quoi: "dernière copie corrigée de chaque sujet blanc" },
     "specificites-coches":  { efface: true,  quoi: "cases cochées des Spécificités" },
+    "mes-series":           { efface: true,  quoi: "séries créées pour un pote : celle en cours et les 10 dernières envoyées (titre et numéros des questions)" },
     "specificites-ouvert:": { efface: true,  prefixe: true, quoi: "Spécificités laissées ouvertes (une clé par épreuve)" },
     "amis":                 { efface: true,  quoi: "Mes amis activé : code ami et dernier résumé envoyé (pour ne le renvoyer que s'il a changé)" },
     "amis-invitation":      { efface: true,  quoi: "code ami reçu par un lien d'invitation, en attente d'un compte" },
+    "classe":               { efface: true,  quoi: "classe rejointe (espace prof) : code de la classe et empreinte du dernier résumé envoyé" },
+    "classe-invitation":    { efface: true,  quoi: "code de classe reçu par un QR code, en attente d'un compte" },
+    "prof-visites":         { efface: true,  quoi: "espace prof : chiffres de la classe à la visite précédente du prof, sans prénom (« Depuis votre dernière visite »)" },
+    "pas-vu":               { efface: true,  quoi: "thèmes cochés « Pas encore vu en cours » : le choix le plus récent gagne entre appareils (pasVu)" },
+    "passage-demande":      { efface: true,  quoi: "année scolaire où « Tu passes en 2e année ? » a eu sa réponse" },
+    "annee-demandee":       { efface: true,  quoi: "nombre de visites où « Tu es en quelle année ? » a été montré (3 au plus)" },
     "fond":                 { efface: false, quoi: "fond Sombre ou Plus clair" },
     "son":                  { efface: false, quoi: "son coupé ou non" },
     "calculatrice":         { efface: false, quoi: "modèle de calculatrice choisi" },
@@ -64,7 +71,7 @@ const Coffre = (() => {
   };
   // Les données copiées en ligne : clé du navigateur → champ Firestore
   const SYNCHRO = { "progression": "progression", "progression-t": "progressionT", "records": "records", "revisions": "revisions", "profil": "profil",
-    "jours": "jours", "objectif": "objectif", "traces": "traces" };
+    "jours": "jours", "objectif": "objectif", "traces": "traces", "pas-vu": "pasVu" };
   // Série de jours en ligne : 70 jours par appareil (comme « jours » dans essentiel.js), 6 appareils au plus
   const JOURS_GARDES = 70, APPAREILS_GARDES = 6;
 
@@ -191,13 +198,28 @@ const Coffre = (() => {
     // Étoiles : le meilleur gagne, des deux côtés
     const traces = Object.assign({}, texteJson(d.traces));
     for (const [k, v] of Object.entries(objet(local.traces))) if (typeof v === "number" && (traces[k] === undefined || v > traces[k])) traces[k] = v;
-    return { jours, joursAutres, objectif, traces };
+    // Thèmes « Pas encore vu en cours » : pour chaque thème, le choix le plus récent gagne
+    const pasVu = fusionnerPasVu(texteJson(d.pasVu), local.pasVu);
+    return { jours, joursAutres, objectif, traces, pasVu };
+  }
+  // { "U41/Suites": { v: 1 coché | 0 décoché, t: heure du choix } } : le plus récent gagne, thème par thème.
+  // Au plus 300 thèmes, noms de 120 caractères au plus (le site en a une soixantaine).
+  function fusionnerPasVu(a, b) {
+    const r = {};
+    for (const source of [objet(a), objet(b)]) for (const [k, e] of Object.entries(source)) {
+      if (!e || typeof e !== "object" || k.length > 120) continue;
+      const t = Number(e.t) || 0;
+      if (!r[k] || t > r[k].t) r[k] = { v: e.v ? 1 : 0, t };
+    }
+    const cles = Object.keys(r).sort((x, y) => r[y].t - r[x].t).slice(0, 300), garde = {};
+    cles.sort().forEach(k => { garde[k] = r[k]; });
+    return garde;
   }
   // L'état de ce navigateur pour fusionnerExtras (crée le numéro d'appareil la première fois)
   function extrasLocaux() {
     let appareil = lireTexte("appareil");
     if (!appareil) { appareil = "a" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36); ecrireTexte("appareil", appareil); }
-    return { appareil, jours: lireJson("jours"), objectif: lireTexte("objectif"), objectifT: lireTexte("objectif-t"), traces: lireJson("traces") };
+    return { appareil, jours: lireJson("jours"), objectif: lireTexte("objectif"), objectifT: lireTexte("objectif-t"), traces: lireJson("traces"), pasVu: lireJson("pas-vu") };
   }
   // Réponses de chaque jour, tous appareils réunis : ce navigateur (« jours ») + les autres (« jours-autres »).
   // ok = objectif atteint sur un appareil, ou total du jour au moins égal à l'objectif actuel.
@@ -208,7 +230,7 @@ const Coffre = (() => {
   }
 
   // La progression fusionnée → les champs du document Firestore (même format qu'avant le coffre ; « maj » est ajouté par compte.js)
-  // Les trois champs en plus (jours, objectif, traces) n'existent que si la fusion les a calculés.
+  // Les champs en plus (jours, objectif, traces, pasVu) n'existent que si la fusion les a calculés.
   const versEnLigne = f => Object.assign({
     progression: JSON.stringify(f.progression),
     progressionT: JSON.stringify(f.temps),
@@ -218,7 +240,8 @@ const Coffre = (() => {
   }, f.extras ? {
     jours: JSON.stringify(f.extras.jours),
     objectif: JSON.stringify(f.extras.objectif),
-    traces: JSON.stringify(f.extras.traces)
+    traces: JSON.stringify(f.extras.traces),
+    pasVu: JSON.stringify(f.extras.pasVu || {})
   } : {});
 
   // ---------- 4. La synchronisation ----------
@@ -238,7 +261,7 @@ const Coffre = (() => {
       return versEnLigne(fusion);
     });
 
-    const autresAvant = () => [lireJson("jours-autres"), lireTexte("objectif"), lireJson("traces")];
+    const autresAvant = () => [lireJson("jours-autres"), lireTexte("objectif"), lireJson("traces"), lireJson("pas-vu")];
     const avant = JSON.stringify([lireJson("progression"), lireJson("records"), lireJson("profil"), lireJson("revisions"), autresAvant()]);
     // Une réponse donnée PENDANT l'envoi est dans « attente » mais pas dans la fusion : on la remet par-dessus,
     // et on garde l'attente pour le prochain envoi (renvoyer un changement déjà parti ne change rien).
@@ -260,6 +283,8 @@ const Coffre = (() => {
     const etoiles = Object.assign({}, x.traces);
     for (const [k, v] of Object.entries(lireJson("traces"))) if (typeof v === "number" && (etoiles[k] === undefined || v > etoiles[k])) etoiles[k] = v;
     ecrireJson("traces", etoiles);
+    // Thèmes pas encore vus : une case cochée ici pendant l'envoi est plus récente, elle est gardée
+    ecrireJson("pas-vu", fusionnerPasVu(x.pasVu, lireJson("pas-vu")));
     ecrireTexte("compte-uid", uid);
     if (!bouge) ecrireJson("attente", {});
     const apres = JSON.stringify([local.progression, local.records, local.profil, local.revisions, autresAvant()]);

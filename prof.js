@@ -1,0 +1,1381 @@
+// ---------- Espace prof (prof.html) : la classe, son QR code, la progression des élèves ----------
+// Affichage seul. L'accès à Firestore est dans compte.js (window.Prof), le QR code est fabriqué par qr.js.
+// Un prof ouvre son espace une fois avec le code prof donné par David, puis crée ses classes (une par onglet), ou
+// rejoint celle d'un collègue de la même école avec son code (plusieurs profs par classe, 3 déc. 2026 ; le responsable,
+// premier de « profs », retire un collègue et supprime la classe).
+// Il voit, par élève : prénom + initiale, pseudo, questions faites, réussite par épreuve et par thème, jours de
+// révision des 4 dernières semaines, meilleures notes d'examen blanc et de sujet blanc ; pour la classe : les
+// questions les plus ratées, comptées sans nom (au moins 3 élèves). Jamais le détail des réponses d'un élève.
+// Détail : notes/coordination/espace-prof-technique.md.
+
+(() => {
+  const $ = id => document.getElementById(id);
+  const creer = (balise, classe, texte) => {
+    const el = document.createElement(balise);
+    if (classe) el.className = classe;
+    if (texte !== undefined) el.textContent = texte;
+    return el;
+  };
+  const MESSAGES = {
+    format: "Un code prof a 8 caractères, lettres et chiffres.",
+    inconnu: "Ce code ne correspond à rien. Vérifiez-le, ou écrivez-nous.",
+    utilise: "Ce code a déjà servi pour un autre compte. Écrivez-nous pour en recevoir un nouveau.",
+    champs: "Remplissez le nom de la classe et votre nom.",
+    "pas-prof": "Votre espace prof n'est pas encore ouvert.",
+    deconnecte: "Connectez-vous d'abord.",
+    // Rejoindre la classe d'un collègue : demande (Prof.demander), acceptée par le responsable ou par Opticonversion
+    choisir: "Choisissez d'abord la classe à rejoindre.",
+    "nom-prof": "Écrivez votre nom, tel que vos élèves le verront.",
+    "classe-inconnue": "Cette classe n'existe plus.",
+    "deja-prof": "Vous êtes déjà prof de cette classe.",
+    retire: "Vous ne faites plus partie de cette classe et ne pouvez plus la rejoindre. Si c'est une erreur, écrivez à Opticonversion.",
+    pleine: "Cette classe a déjà 8 profs, le maximum.",
+    "demande-partie": "Cette demande a été annulée entre-temps.",
+    "plus-prof": "Ce prof ne fait plus partie de la classe."
+  };
+  const message = e => MESSAGES[e && e.code] || "Ça n'a pas marché. Vérifiez votre connexion et réessayez.";
+  // Épreuves dans l'ordre du site (QCM), la matière du prof d'abord
+  const ORDRE = ["U5", "U3", "U42", "U43", "U41"];
+  const epreuve = code => EPREUVES.find(e => e.code === code) || { code, nom: code };
+  const nomCourt = code => { const e = epreuve(code); return e.court || (code === "U5" ? "Vision" : code === "U3" ? "Éco-gestion" : code === "U41" ? "Maths" : e.nom); };
+  const pluriel = (n, mot, motPluriel) => n + " " + (n > 1 ? (motPluriel || mot + "s") : mot);
+  const pourcent = (r, f) => (f ? Math.round(r / f * 100) : 0);
+  const niveau = (r, f) => (!f ? "vide" : pourcent(r, f) >= 80 ? "acquis" : pourcent(r, f) >= 50 ? "en-cours" : "a-reprendre");
+  const entier = v => (Number.isFinite(Number(v)) ? Math.max(0, Math.round(Number(v))) : 0);
+  const paire = p => (Array.isArray(p) && p.length === 2 ? [Math.min(entier(p[0]), entier(p[1])), entier(p[1])] : [0, 0]);
+  const noteSur20 = p => { const v = Math.round(Math.max(0, Number(p) || 0) / 5 * 10) / 10; return ecrireNombre(v, Number.isInteger(v) ? 0 : 1) + " / 20"; };
+
+  // Thèmes d'une épreuve, dans l'ordre du site, avec leur nombre de questions
+  const themesCache = {};
+  function themesDe(code) {
+    if (!themesCache[code]) {
+      const liste = [];
+      Catalogue.ordinaires(code).forEach(q => {
+        let t = liste.find(x => x.nom === q.theme);
+        if (!t) liste.push(t = { nom: q.theme, total: 0 });
+        t.total++;
+      });
+      themesCache[code] = liste;
+    }
+    return themesCache[code];
+  }
+
+  // ---------- Jours ----------
+  const pad = n => String(n).padStart(2, "0");
+  const cleJour = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+  function joursDepuis(cle) {
+    const [a, m, j] = cle.split("-").map(Number);
+    const auj = new Date(); auj.setHours(12, 0, 0, 0);
+    return Math.round((auj - new Date(a, m - 1, j, 12)) / 864e5);
+  }
+  // Jours de révision de l'élève sur les 4 dernières semaines (aujourd'hui compris) et le dernier
+  function joursEleve(e) {
+    const jours = e.jours && typeof e.jours === "object" ? e.jours : {};
+    const cles = Object.keys(jours).filter(k => /^\d{4}-\d{2}-\d{2}$/.test(k) && entier(jours[k]) > 0).sort();
+    const recents = cles.filter(k => joursDepuis(k) >= 0 && joursDepuis(k) < 28);
+    return { nombre: recents.length, dernier: cles.length ? cles[cles.length - 1] : null, parJour: jours };
+  }
+  function texteDernier(cle, questions) {
+    if (!cle) return questions ? "plus de 4 semaines" : "pas encore";
+    const n = joursDepuis(cle);
+    return n <= 0 ? "aujourd'hui" : n === 1 ? "hier" : "il y a " + n + " jours";
+  }
+
+  // ---------- État de la page ----------
+  let moi = null, classes = [], courante = null, eleves = [], totaux = {}, epreuveVue = "U5", charge = 0, ouverture = null;
+  let classesEcole = [], demandesEnAttente = {};      // classes de son école à demander ; demandes reçues, par classe
+  // Colonne qui range les élèves (1 croissant, -1 décroissant). Au départ : la réussite, les élèves en difficulté d'abord
+  let tri = { cle: "reussite", sens: 1 };
+  let seulsFaibles = false;      // le tableau ne montre que les élèves sous 50 % (bouton de la synthèse)
+  // Projection au tableau : aucun prénom à l'écran. Gardée pour l'onglet : recharger la page pendant le cours ne fait
+  // pas réapparaître les prénoms.
+  let projection = false;
+  try { projection = sessionStorage.getItem("prof-projection") === "1"; } catch (e) {}
+  let exemple = false;           // classe d'exemple affichée (élèves fictifs, tant que la vraie classe est vide)
+  let refVisite = null;          // photo de la classe à la dernière visite du prof (« Depuis votre dernière visite »)
+  const ETATS = ["chargement", "deconnecte", "code", "espace"];
+  function montrer(qui) { ETATS.forEach(e => { $("prof-" + e).hidden = e !== qui; }); }
+  function dire(id, texte, erreur) {
+    const el = $(id);
+    if (!el) return;
+    el.textContent = texte || "";
+    el.classList.toggle("erreur", !!erreur);
+  }
+
+  function remplirMatieres(select, choisie) {
+    select.innerHTML = "";
+    ORDRE.concat([""]).forEach(code => {
+      const o = creer("option", "", code ? epreuve(code).nom + " (" + code + ")" : "Autre matière");
+      o.value = code;
+      select.appendChild(o);
+    });
+    select.value = choisie === undefined ? "U5" : choisie;
+  }
+  remplirMatieres($("champ-matiere"));
+  remplirMatieres($("champ-modif-matiere"));
+
+  async function charger() {
+    const tour = ++charge;
+    if (!window.Prof) return;
+    if (!window.compteUid) { montrer("deconnecte"); return; }
+    try {
+      moi = await Prof.moi();
+      if (tour !== charge) return;
+      if (!moi) { montrer("code"); return; }
+      classes = await Prof.classes();
+      if (tour !== charge) return;
+      montrer("espace");
+      const voulue = (location.hash || "").slice(1).toUpperCase();
+      const choix = classes.find(c => c.code === voulue) || classes.find(c => courante && c.code === courante.code) || classes[0];
+      // Les demandes en attente des classes dont il est responsable : leur nombre s'affiche sur l'onglet
+      demandesEnAttente = {};
+      await Promise.all(classes.filter(c => Prof.estResponsable(c)).map(async c => {
+        try { demandesEnAttente[c.code] = (await Prof.demandes(c.code)).length; } catch (e) { console.error(e); }
+      }));
+      if (tour !== charge) return;
+      afficherOnglets();
+      if (choix) await ouvrirClasse(choix.code);
+      else {
+        // Pas encore de classe : si son école en a déjà, il voit d'abord celles-ci (« Rejoindre un collègue »)
+        await chargerEcole();
+        if (tour !== charge) return;
+        afficherNouvelle(false, classesEcole.length > 0);
+      }
+    } catch (e) {
+      console.error(e);
+      montrer("chargement");
+      dire("prof-chargement-texte", "Impossible de charger l'espace prof pour le moment. Vérifiez votre connexion et rechargez la page.", true);
+    }
+  }
+
+  // ---------- Code prof ----------
+  $("form-code-prof").addEventListener("submit", async e => {
+    e.preventDefault();
+    const bouton = $("bouton-code-prof");
+    bouton.disabled = true;
+    dire("code-prof-etat", "Un instant…");
+    try {
+      await Prof.activer($("champ-code-prof").value);
+      dire("code-prof-etat", "");
+      await charger();
+    } catch (err) {
+      if (!MESSAGES[err.code]) console.error(err);
+      dire("code-prof-etat", message(err), true);
+    } finally {
+      bouton.disabled = false;
+    }
+  });
+
+  // ---------- Onglets des classes ----------
+  function afficherOnglets() {
+    const zone = $("prof-onglets");
+    zone.innerHTML = "";
+    zone.hidden = !classes.length;
+    classes.forEach(c => {
+      const n = demandesEnAttente[c.code] || 0;
+      const b = creer("button", "prof-onglet", c.nom + (n ? " · " + pluriel(n, "demande") : ""));
+      b.type = "button";
+      b.setAttribute("aria-pressed", String(!!(courante && courante.code === c.code) && $("prof-nouvelle").hidden));
+      b.onclick = () => ouvrirClasse(c.code);
+      zone.appendChild(b);
+    });
+    const plus = creer("button", "prof-onglet prof-onglet-plus", "Ajouter une classe");
+    plus.type = "button";
+    plus.setAttribute("aria-pressed", String(!$("prof-nouvelle").hidden));
+    plus.onclick = () => afficherNouvelle(true);
+    zone.appendChild(plus);
+  }
+
+  function afficherNouvelle(annulable, rejoindre) {
+    $("prof-nouvelle").hidden = false;
+    $("prof-classe").hidden = true;
+    $("bouton-annuler-classe").hidden = !annulable || !classes.length;
+    // Le nom et la matière de la classe précédente, pour aller plus vite
+    const derniere = classes[classes.length - 1], fiche = derniere && derniere.equipe && derniere.equipe[window.compteUid];
+    if (fiche && !$("champ-nom-prof").value) { $("champ-nom-prof").value = fiche.nom; $("champ-matiere").value = fiche.matiere; }
+    choisirMode(!!rejoindre);
+    afficherOnglets();
+  }
+  $("bouton-annuler-classe").addEventListener("click", () => { if (courante) ouvrirClasse(courante.code); });
+
+  // Créer une classe, ou rejoindre celle d'un collègue de la même école (même formulaire : son nom et sa matière servent
+  // aux deux). Rejoindre : il choisit une des classes de son école et envoie une demande ; le responsable de la classe
+  // (ou Opticonversion, s'il est absent) l'accepte. Connaître le code de la classe ne suffit pas.
+  let modeRejoindre = false, classeChoisie = null;
+  function choisirMode(rejoindre, focus) {
+    modeRejoindre = rejoindre;
+    $("mode-creer").setAttribute("aria-selected", String(!rejoindre));
+    $("mode-rejoindre").setAttribute("aria-selected", String(rejoindre));
+    ["label-nom-classe", "champ-nom-classe"].forEach(id => { $(id).hidden = rejoindre; });
+    $("classes-ecole").hidden = !rejoindre;
+    $("titre-nouvelle").textContent = rejoindre ? "Rejoindre la classe d'un collègue" : classes.length ? "Créer une autre classe" : "Créer votre classe";
+    $("bouton-creer").textContent = rejoindre ? "Demander à rejoindre" : "Créer la classe";
+    dire("nouvelle-etat", "");
+    if (rejoindre) afficherEcole(); else afficherChamps(true);
+    $("nouvelle-ecole").textContent = rejoindre ? "" : "École : " + (moi ? moi.ecole : "") + ". Pour une autre école, écrivez-nous.";
+    if (focus !== false && !rejoindre) $("champ-nom-classe").focus();
+  }
+  $("mode-creer").addEventListener("click", () => choisirMode(false));
+  $("mode-rejoindre").addEventListener("click", async () => { choisirMode(true); await chargerEcole(); afficherEcole(); });
+
+  // Son nom, sa matière et le bouton : cachés s'il n'y a aucune classe à demander
+  function afficherChamps(oui) {
+    ["label-nom-prof", "champ-nom-prof", "label-matiere", "champ-matiere", "bouton-creer"].forEach(id => { $(id).hidden = !oui; });
+  }
+  async function chargerEcole() {
+    try { classesEcole = await Prof.classesEcole(); }
+    catch (e) { console.error(e); classesEcole = []; }
+  }
+  const avecQui = c => (c.profs || []).map(uid => (c.equipe || {})[uid]).filter(Boolean)
+    .map(p => p.nom + (p.matiere ? " (" + nomCourt(p.matiere) + ")" : "")).join(", ");
+  function afficherEcole() {
+    const liste = $("liste-ecole");
+    liste.innerHTML = "";
+    if (classeChoisie && !classesEcole.some(c => c.code === classeChoisie && !c.maDemande)) classeChoisie = null;
+    const libres = classesEcole.filter(c => !c.maDemande);
+    $("ecole-intro").textContent = classesEcole.length
+      ? "Les classes déjà créées dans votre école (" + (moi ? moi.ecole : "") + "). Choisissez la vôtre et envoyez votre demande : son responsable l'accepte, puis vous voyez les mêmes élèves."
+      : "Aucune classe n'a encore été créée dans votre école (" + (moi ? moi.ecole : "") + "). Créez la vôtre : vos collègues pourront demander à la rejoindre.";
+    classesEcole.forEach(c => {
+      const li = creer("li", "classe-ecole-ligne");
+      const responsable = ((c.equipe || {})[(c.profs || [])[0]] || {}).nom || "son responsable";
+      if (c.maDemande) {
+        const texte = creer("p", "classe-ecole-attente");
+        texte.append(creer("b", "", c.nom), creer("span", "", "Demande envoyée à " + responsable + ". Vous entrerez dans la classe dès qu'elle sera acceptée. Le site ne prévient pas " + responsable + " : envoyez-lui le message à copier."));
+        // Le site n'envoie pas d'e-mail : le prof prévient lui-même le responsable (e-mail, messagerie de l'école)
+        const prevenir = creer("button", "prof-outil", "Copier un message pour " + responsable);
+        prevenir.type = "button";
+        prevenir.onclick = async () => {
+          const texte = "Bonjour,\n\nJ'ai demandé à rejoindre la classe « " + c.nom + " » sur Opticonversion, pour suivre ses élèves avec vous.\n" +
+            "Vous pouvez accepter ma demande dans votre espace prof, en haut de la classe : " + new URL("prof.html", location.href).href + "\n\n" +
+            "Merci,\n" + (c.maDemande.nom || "");
+          try { await navigator.clipboard.writeText(texte); dire("nouvelle-etat", "Message copié : envoyez-le à " + responsable + " (e-mail, messagerie de l'école)."); }
+          catch (err) {
+            // Copie refusée par le navigateur : le message s'affiche, prêt à être sélectionné
+            let zone = li.querySelector("textarea");
+            if (!zone) { zone = creer("textarea", "gestion-message"); zone.readOnly = true; zone.rows = 6; zone.setAttribute("aria-label", "Message pour " + responsable); li.appendChild(zone); }
+            zone.value = texte;
+            zone.focus(); zone.select();
+            dire("nouvelle-etat", "Copie impossible ici : sélectionnez le message et copiez-le, puis envoyez-le à " + responsable + ".", true);
+          }
+        };
+        const annuler = creer("button", "prof-outil", "Annuler la demande");
+        annuler.type = "button";
+        annuler.onclick = async () => {
+          annuler.disabled = true;
+          try { await Prof.annulerDemande(c.code); await chargerEcole(); afficherEcole(); dire("nouvelle-etat", "Demande annulée."); }
+          catch (err) { console.error(err); dire("nouvelle-etat", message(err), true); annuler.disabled = false; }
+        };
+        const actions = creer("div", "demande-actions");
+        actions.append(prevenir, annuler);
+        li.append(texte, actions);
+      } else {
+        const b = creer("button", "classe-ecole");
+        b.type = "button";
+        b.setAttribute("aria-pressed", String(classeChoisie === c.code));
+        b.append(creer("b", "", c.nom), creer("span", "", "avec " + (avecQui(c) || "un collègue")));
+        b.onclick = () => { classeChoisie = c.code; afficherEcole(); dire("nouvelle-etat", ""); $("champ-nom-prof").focus(); };
+        li.appendChild(b);
+      }
+      liste.appendChild(li);
+    });
+    afficherChamps(libres.length > 0);
+  }
+
+  $("form-classe").addEventListener("submit", async e => {
+    e.preventDefault();
+    const bouton = $("bouton-creer");
+    const champs = { nom: $("champ-nom-classe").value, nomProf: $("champ-nom-prof").value, matiere: $("champ-matiere").value };
+    if (modeRejoindre && !classeChoisie) { dire("nouvelle-etat", message({ code: "choisir" }), true); return; }
+    bouton.disabled = true;
+    dire("nouvelle-etat", modeRejoindre ? "Envoi de la demande…" : "Création de la classe…");
+    try {
+      if (modeRejoindre) {
+        const c = classesEcole.find(x => x.code === classeChoisie);
+        await Prof.demander(classeChoisie, champs);
+        classeChoisie = null;
+        await chargerEcole();
+        afficherEcole();
+        const responsable = c && ((c.equipe || {})[(c.profs || [])[0]] || {}).nom;
+        dire("nouvelle-etat", "Demande envoyée" + (responsable ? " à " + responsable : "") + ". Vous verrez la classe ici dès qu'elle sera acceptée.");
+        return;
+      }
+      const code = await Prof.creerClasse(champs);
+      $("champ-nom-classe").value = "";
+      dire("nouvelle-etat", "");
+      classes = await Prof.classes();
+      $("prof-nouvelle").hidden = true;
+      await ouvrirClasse(code);
+      $("prof-qr").open = true;
+    } catch (err) {
+      if (!MESSAGES[err.code]) console.error(err);
+      dire("nouvelle-etat", message(err), true);
+    } finally {
+      bouton.disabled = false;
+    }
+  });
+
+  // ---------- Une classe ----------
+  async function ouvrirClasse(code) {
+    const tour = ++charge;
+    courante = classes.find(c => c.code === code) || null;
+    if (!courante) return;
+    exemple = false;          // la vraie classe revient (Actualiser, autre onglet, « Revenir à ma classe »)
+    afficherModes();          // projection : la page reste sans prénom dès le chargement
+    $("prof-nouvelle").hidden = true;
+    $("prof-classe").hidden = false;
+    if (location.hash.slice(1) !== code) history.replaceState(null, "", "#" + code);
+    const fiche = (courante.equipe && courante.equipe[window.compteUid]) || {};
+    if (ouverture !== code) { epreuveVue = fiche.matiere || "U5"; ouverture = code; }
+    afficherOnglets();
+    afficherQR();
+    remplirReglages(fiche);
+    afficherDemandes();
+    dire("eleves-etat", "Chargement des élèves…");
+    const actualiser = $("bouton-actualiser");
+    actualiser.disabled = true;
+    actualiser.textContent = "Actualisation…";
+    try {
+      const [e, t] = await Promise.all([Prof.eleves(code), Prof.totaux(code)]);
+      if (tour !== charge) return;
+      eleves = e.sort((a, b) => String(a.prenom || "").localeCompare(String(b.prenom || ""), "fr"));
+      totaux = t;
+      refVisite = noterVisite();
+      dire("eleves-etat", "");
+      // L'heure des chiffres affichés : le prof sait s'ils sont frais
+      const h = new Date();
+      $("eleves-maj").textContent = "À jour à " + h.getHours() + " h " + pad(h.getMinutes());
+    } catch (err) {
+      // Retiré de la classe par son responsable, ou classe supprimée entre-temps : on recharge la liste des classes
+      if (err && err.code === "permission-denied" && tour === charge) { courante = null; history.replaceState(null, "", location.pathname); charger(); return; }
+      console.error(err);
+      eleves = []; totaux = {}; refVisite = null;
+      $("eleves-maj").textContent = "";
+      dire("eleves-etat", "Impossible de charger les élèves. Vérifiez votre connexion, puis « Actualiser ».", true);
+    } finally {
+      if (tour === charge) { actualiser.disabled = false; actualiser.textContent = "Actualiser"; }
+    }
+    $("prof-qr").open = !eleves.length;
+    // Le QR code sert surtout au début : en haut tant que la classe est vide, sous les questions ratées ensuite
+    const qr = $("prof-qr");
+    if (eleves.length) $("prof-reglages").before(qr); else $("prof-eleves").before(qr);
+    $("prof-sous-titre").hidden = eleves.length > 0;      // le mode d'emploi du début ne sert plus une fois la classe remplie
+    afficherEpreuves();
+    afficherRatees();
+    afficherTableau();
+  }
+  $("bouton-actualiser").addEventListener("click", async () => {
+    if (!courante) return;
+    await ouvrirClasse(courante.code);
+    if (!$("eleves-etat").classList.contains("erreur")) dire("eleves-etat", "Chiffres actualisés.");
+  });
+  // Une page pour l'école : le tableau de l'épreuve affichée, la synthèse et les questions ratées (styles d'impression de prof.html)
+  $("bouton-imprimer").addEventListener("click", () => window.print());
+  // Le QR code en grand en un geste, quel que soit l'endroit du volet (en haut ou en bas de la page)
+  $("bouton-qr-rapide").addEventListener("click", () => $("bouton-grand").click());
+
+  // ---------- QR code ----------
+  const lienClasse = code => new URL("classe.html#" + code, location.href).href;
+  function afficherQR() {
+    const code = courante.code, lien = lienClasse(code);
+    const carte = $("qr-carte");
+    carte.innerHTML = "";
+    carte.appendChild(QR.svg(lien, { label: "QR code de la classe " + courante.nom }));
+    $("qr-code").textContent = code;
+    $("qr-adresse").textContent = new URL("classe.html", location.href).href.replace(/^https?:\/\//, "");
+    const image = $("bouton-image");
+    image.href = QR.png(lien, 900);
+    image.download = "qr-code-" + nomFichier(courante.nom) + ".png";
+    dire("qr-etat", "");
+  }
+  $("bouton-copier-lien").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(lienClasse(courante.code)); dire("qr-etat", "Lien copié. Collez-le dans le groupe de la classe."); }
+    catch (e) { dire("qr-etat", "Copie impossible ici. Le lien : " + lienClasse(courante.code), true); }
+  });
+  $("bouton-grand").addEventListener("click", () => {
+    const f = $("fenetre-qr");
+    $("qr-grand-titre").textContent = courante.nom;
+    const zone = $("qr-grand-image");
+    zone.innerHTML = "";
+    zone.appendChild(QR.svg(lienClasse(courante.code), { label: "QR code de la classe " + courante.nom }));
+    $("qr-grand-code").textContent = courante.code;
+    $("qr-grand-lien").textContent = lienClasse(courante.code).replace(/^https?:\/\//, "");
+    f.showModal();
+  });
+
+  // Le lien d'une épreuve du QCM, à donner aux élèves
+  const lienEpreuve = code => new URL("qcm.html#" + code, location.href).href;
+  $("epreuve-vide-copier").addEventListener("click", async () => {
+    const lien = lienEpreuve(epreuveVue);
+    try { await navigator.clipboard.writeText(lien); dire("eleves-etat", "Lien copié. Collez-le dans le groupe de la classe."); }
+    catch (e) { dire("eleves-etat", "Copie impossible ici. Le lien : " + lien, true); }
+  });
+
+  // ---------- Choix de l'épreuve affichée ----------
+  function afficherEpreuves() {
+    const zone = $("prof-epreuves");
+    zone.innerHTML = "";
+    const fiche = (courante.equipe && courante.equipe[window.compteUid]) || {};
+    const ordre = fiche.matiere ? [fiche.matiere].concat(ORDRE.filter(c => c !== fiche.matiere)) : ORDRE;
+    ordre.forEach(code => {
+      // Épreuve que personne n'a encore travaillée (ni question ni examen blanc) : pastille plus discrète, dite au lecteur d'écran
+      const vide = epreuveSansDonnees(code);
+      const b = creer("button", "prof-epreuve" + (vide ? " sans-donnees" : ""), nomCourt(code));
+      b.type = "button";
+      b.dataset.epreuve = code;
+      b.setAttribute("aria-pressed", String(code === epreuveVue));
+      b.title = epreuve(code).nom + (vide ? " : personne n'a encore travaillé cette épreuve" : "");
+      if (vide) b.appendChild(creer("span", "visuellement-cache", " (pas encore travaillée)"));
+      b.onclick = () => {
+        $("prof-qr").open = false;          // on regarde le tableau : le QR code ouvert le pousserait sous le pli
+        epreuveVue = code; afficherEpreuves(); afficherRatees(); afficherTableau();
+        const choisi = $("prof-epreuves").querySelector('[data-epreuve="' + code + '"]');
+        if (choisi) choisi.focus();
+        dire("eleves-etat", "Épreuve affichée : " + epreuve(code).nom + ".");
+      };
+      zone.appendChild(b);
+    });
+    $("prof-eleves").dataset.epreuve = epreuveVue;
+    $("prof-ratees").dataset.epreuve = epreuveVue;
+  }
+
+  // Chiffres d'un élève dans une épreuve (partagés par le tableau, la liste du téléphone et le fichier tableur)
+  const reussiteDe = (el, code) => paire(el.reussite && el.reussite[code]);
+  const themeDe = (el, code, nom) => paire(((el.themes && el.themes[code]) || {})[nom]);
+  const noteDe = (el, code) => { const n = el.notes && el.notes[code + "/examen"]; return Number.isFinite(Number(n)) ? Math.max(0, Math.min(100, Number(n))) : null; };
+  // Personne dans la classe n'a fait de question ni d'examen blanc dans cette épreuve
+  const epreuveSansDonnees = code => eleves.length > 0 && !eleves.some(el => reussiteDe(el, code)[1] > 0 ||
+    Object.keys(el.notes || {}).some(k => k.startsWith(code + "/")));
+  const nomFichier = t => String(t || "").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "").toLowerCase();
+  // Toute la classe : totaux mis en commun, moyenne des notes
+  function sommeClasse(code, themes) {
+    const somme = { jours: 0, r: 0, f: 0, themes: {}, notes: [] };
+    eleves.forEach(el => {
+      const p = reussiteDe(el, code);
+      somme.jours += joursEleve(el).nombre; somme.r += p[0]; somme.f += p[1];
+      themes.forEach(t => { const q = themeDe(el, code, t.nom); const s = somme.themes[t.nom] || (somme.themes[t.nom] = [0, 0]); s[0] += q[0]; s[1] += q[1]; });
+      const n = noteDe(el, code);
+      if (n !== null) somme.notes.push(n);
+    });
+    return somme;
+  }
+  const joursMoyens = s => ecrireNombre(Math.round(s.jours / eleves.length * 10) / 10, s.jours % eleves.length ? 1 : 0);
+  const noteMoyenne = s => (s.notes.length ? s.notes.reduce((a, b) => a + b, 0) / s.notes.length : null);
+
+  // ---------- Le tableau de la classe : une ligne par élève, une colonne par thème ----------
+  function cellule(r, f, titre, balise) {
+    const td = creer(balise || "td", "case-niveau " + niveau(r, f) + (f && f < 3 ? " peu" : ""));
+    td.textContent = f ? pourcent(r, f) + " %" : "·";
+    // Le détail, lu par les lecteurs d'écran et montré au survol : « 22 réussies sur 31 »
+    const detail = f ? r + " réussie" + (r > 1 ? "s" : "") + " sur " + f + (f < 3 ? ", peu de questions faites" : "") : "pas encore fait";
+    td.appendChild(creer("span", "visuellement-cache", " (" + detail + ")"));
+    td.title = titre + " : " + detail;
+    return td;
+  }
+  // Les colonnes du tableau : la valeur qui sert à trier les élèves, la case d'un élève (td) et celle de la ligne
+  // « Toute la classe » (tdClasse). « premier » : sens du premier clic, qui met d'abord les élèves qui ont le plus
+  // besoin d'aide (réussite la plus basse, révision la plus ancienne…). valeur null = pas encore fait : toujours en bas.
+  // Ordre : la réussite juste après le prénom, puis les thèmes (visibles sans défiler sur téléphone), puis le travail fourni.
+  function colonnesTableau(code, e, themes) {
+    const reussite = el => reussiteDe(el, code);
+    const duTheme = (el, t) => themeDe(el, code, t.nom);
+    const taux = q => (q[1] ? q[0] / q[1] : null);
+    const chiffre = (texte, classe, titre) => { const td = creer("td", "col-chiffre" + (classe ? " " + classe : ""), texte); if (titre) td.title = titre; return td; };
+    const note = el => noteDe(el, code);
+    return [
+      { cle: "eleve", titre: "Élève", classe: "col-eleve", premier: 1, valeur: el => String(el.prenom || "") },
+      { cle: "reussite", titre: "Réussite", aide: "Réussite en " + e.nom, premier: 1, valeur: el => taux(reussite(el)),
+        td: el => { const p = reussite(el); return cellule(p[0], p[1], "Réussite en " + e.nom); },
+        tdClasse: s => cellule(s.r, s.f, "Réussite de la classe en " + e.nom) }
+    ].concat(themes.map(t => ({ cle: "theme:" + t.nom, titre: t.nom, classe: "col-theme", premier: 1,
+      aide: t.nom + " (" + pluriel(t.total, "question") + " sur le site)",
+      valeur: el => taux(duTheme(el, t)),
+      td: el => { const q = duTheme(el, t); return cellule(q[0], q[1], t.nom); },
+      tdClasse: s => { const q = s.themes[t.nom] || [0, 0]; return cellule(q[0], q[1], t.nom + ", toute la classe"); } })),
+    [
+      { cle: "questions", titre: "Questions", aide: "Questions faites en " + e.nom, premier: 1, valeur: el => reussite(el)[1],
+        td: el => chiffre(String(reussite(el)[1])), tdClasse: s => chiffre(String(s.f)) },
+      { cle: "jours", titre: "Jours de révision", aide: "Jours de révision sur les 4 dernières semaines, toutes épreuves", premier: 1, valeur: el => joursEleve(el).nombre,
+        td: el => chiffre(String(joursEleve(el).nombre)),
+        tdClasse: s => chiffre(joursMoyens(s), "", "Jours de révision par élève, en moyenne, sur 4 semaines, toutes épreuves") },
+      { cle: "dernier", titre: "Dernière révision", premier: -1, valeur: el => { const d = joursEleve(el).dernier; return d ? joursDepuis(d) : 1e6; },
+        td: el => { const j = joursEleve(el); return chiffre(texteDernier(j.dernier, entier(el.questions)), "col-dernier" + (!j.dernier || joursDepuis(j.dernier) > 7 ? " en-retard" : "")); },
+        tdClasse: () => chiffre("") },
+      { cle: "examen", titre: "Examen blanc", aide: "Meilleure note à l'examen blanc de " + e.nom, premier: 1, valeur: note,
+        td: el => chiffre(note(el) === null ? "·" : noteSur20(note(el))),
+        tdClasse: s => { const m = noteMoyenne(s);
+          return chiffre(m === null ? "·" : noteSur20(m), "", m === null ? "Aucun examen blanc rendu" : "Moyenne des meilleures notes de " + pluriel(s.notes.length, "élève")); } }
+    ]);
+  }
+  const parPrenom = (a, b) => String(a.prenom || "").localeCompare(String(b.prenom || ""), "fr");
+  // Pseudo qui redit le prénom (« Inès » pour « Inès K. ») : pas répété sous le prénom dans le tableau (il reste dans la fiche)
+  const simple = t => String(t || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  const pseudoRedit = (prenom, pseudo) => { const p = simple(prenom), s = simple(pseudo); return !!s && (p === s || p.replace(/ [a-z]$/, "") === s); };
+  function trierEleves(liste, col, sens) {
+    return liste.slice().sort((a, b) => {
+      const va = col.valeur(a), vb = col.valeur(b);
+      if (va === null || vb === null) return (va === null) - (vb === null) || parPrenom(a, b);
+      const d = typeof va === "string" ? va.localeCompare(vb, "fr") : va === vb ? 0 : va < vb ? -1 : 1;
+      return d * sens || parPrenom(a, b);
+    });
+  }
+
+  // La lecture en 1 minute, au-dessus du tableau : le thème le plus faible de la classe (au moins 3 questions faites,
+  // comme les cases colorées) et les élèves sous 50 % dans l'épreuve affichée (au moins 3 questions faites)
+  const listeNoms = noms => (noms.length <= 4 ? noms.slice(0, -1).join(", ") + (noms.length > 1 ? " et " : "") + noms[noms.length - 1]
+    : noms.slice(0, 3).join(", ") + " et " + (noms.length - 3) + " autres");
+  function afficherSynthese(code, themes, somme) {
+    const p = $("prof-synthese");
+    p.innerHTML = "";
+    const faits = themes.map(t => ({ nom: t.nom, s: somme.themes[t.nom] || [0, 0] })).filter(x => x.s[1] >= 3);
+    p.hidden = !faits.length;
+    if (!faits.length) return;
+    const faible = faits.sort((a, b) => pourcent(a.s[0], a.s[1]) - pourcent(b.s[0], b.s[1]) || b.s[1] - a.s[1])[0];
+    const taux = pourcent(faible.s[0], faible.s[1]);
+    const phrase1 = creer("span");
+    if (taux >= 80) phrase1.textContent = "Tous les thèmes travaillés sont à 80\u00a0% ou plus. ";
+    else {
+      // « pour la classe » seulement si tous les élèves ont travaillé ce thème
+      const ont = eleves.filter(el => paire(((el.themes && el.themes[code]) || {})[faible.nom])[1] > 0).length;
+      const qui = ont >= eleves.length ? "pour la classe" : ont === 1 ? "pour le seul élève qui l'a travaillé" : "pour les " + ont + " élèves qui l'ont travaillé";
+      phrase1.append("Thème le plus faible\u00a0: ", creer("b", "", faible.nom), ", " + taux + "\u00a0% de réussite " + qui + ". ");
+    }
+    const sous = eleves.filter(el => { const r = paire(el.reussite && el.reussite[code]); return r[1] >= 3 && pourcent(r[0], r[1]) < 50; })
+      .sort(parPrenom).map(el => el.prenom || "Sans prénom");
+    const phrase2 = creer("span");
+    const noms = listeNoms(sous);
+    if (sous.length) phrase2.append("Sous 50\u00a0% en " + nomCourt(code) + "\u00a0: ", creer("b", "", noms), noms.endsWith(".") ? "" : ".");   // « Inès K. » finit déjà par un point
+    else phrase2.textContent = "Personne n'est sous 50\u00a0% en " + nomCourt(code) + ".";
+    // Projection au tableau : jamais de prénom, donc pas la phrase des élèves sous 50 % (ni le bouton qui les isole)
+    p.append(phrase1);
+    if (!projection) p.append(phrase2);
+    // Et maintenant : de quoi préparer le prochain cours
+    const liens = creer("span", "prof-synthese-liens");
+    if (taux < 80) {
+      const lien = creer("a", "prof-synthese-lien", "Questions de ce thème");
+      lien.href = "qcm.html#" + code + "/" + encodeURIComponent(faible.nom);
+      lien.target = "_blank"; lien.rel = "noopener";
+      liens.append(lien);
+    }
+    if (!$("prof-ratees").hidden && $("liste-ratees").children.length) {
+      const vers = creer("a", "prof-synthese-lien", "Les plus ratées");
+      vers.href = "#prof-ratees";
+      // On descend jusqu'à la liste sans changer l'adresse (elle garde le code de la classe)
+      vers.onclick = ev => { ev.preventDefault(); $("titre-ratees").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); };
+      liens.append(vers);
+    }
+    // Ne montrer que les élèves sous 50 % (et revenir à toute la classe)
+    if (!projection && (sous.length && sous.length < eleves.length || seulsFaibles)) {
+      const filtre = creer("button", "prof-synthese-lien prof-filtre", seulsFaibles ? "Toute la classe" : (sous.length > 1 ? "Seulement ces élèves" : "Seulement cet élève"));
+      filtre.type = "button";
+      filtre.setAttribute("aria-pressed", String(seulsFaibles));
+      filtre.onclick = () => {
+        seulsFaibles = !seulsFaibles;
+        afficherTableau();
+        const b = $("prof-synthese").querySelector(".prof-filtre");
+        if (b) b.focus();
+        dire("eleves-etat", seulsFaibles ? "Le tableau montre seulement les élèves sous 50 %." : "Le tableau montre toute la classe.");
+      };
+      liens.append(filtre);
+    }
+    if (liens.children.length) p.append(liens);
+  }
+
+  function afficherTableau() {
+    const table = $("tableau-classe");
+    table.innerHTML = "";
+    // Projection : le nom de la classe à la place de « Vos élèves (n) » ; exemple : des élèves fictifs, dit dans le titre
+    $("titre-eleves").textContent = projection && courante ? courante.nom
+      : exemple ? "Élèves fictifs (" + eleves.length + ")"
+      : eleves.length ? "Vos élèves (" + eleves.length + ")" : "Vos élèves";
+    $("eleves-vide").hidden = eleves.length > 0;
+    afficherModes();
+    const code = epreuveVue, themes = themesDe(code), e = epreuve(code);
+    afficherDepuis(code, themes);
+    $("projection-themes").hidden = true;
+    // Personne n'a fait de question ni d'examen blanc dans cette épreuve : une phrase et le lien à donner aux élèves
+    const vide = epreuveSansDonnees(code);
+    $("epreuve-vide").hidden = !vide;
+    if (vide) {
+      $("epreuve-vide-texte").textContent = "Personne dans la classe n'a encore fait de question en " + e.nom + " (" + code + "). Pour y envoyer vos élèves, donnez-leur ce lien :";
+      const lien = $("epreuve-vide-lien");
+      lien.href = "qcm.html#" + code;
+      lien.textContent = lienEpreuve(code).replace(/^https?:\/\//, "");
+    }
+    $("tableau-cadre").hidden = !eleves.length || vide;
+    $("prof-legende").hidden = !eleves.length || vide;
+    $("prof-aide-tableau").hidden = !eleves.length || vide;
+    $("liste-classe").hidden = !eleves.length || vide;
+    $("prof-export").hidden = !eleves.length || vide;
+    if (!eleves.length || vide) { $("prof-synthese").hidden = true; return; }
+    const colonnes = colonnesTableau(code, e, themes);
+    if (!colonnes.some(c => c.cle === tri.cle)) tri = { cle: "reussite", sens: 1 };      // thème d'une autre épreuve
+    const faibleEl = el => { const r = paire(el.reussite && el.reussite[code]); return r[1] >= 3 && pourcent(r[0], r[1]) < 50; };
+    if (seulsFaibles && !eleves.some(faibleEl)) seulsFaibles = false;      // autre épreuve sans élève sous 50 %
+    // L'ordre des élèves, écrit en clair sous le tableau
+    const colTri = colonnes.find(c => c.cle === tri.cle), monte = tri.sens === 1;
+    const parQuoi = { eleve: "par ordre alphabétique" + (monte ? "" : " inverse"),
+      dernier: "par dernière révision, " + (monte ? "la plus récente" : "la plus ancienne") + " d'abord",
+      jours: "par jours de révision, " + (monte ? "du plus petit au plus grand nombre" : "du plus grand au plus petit nombre"),
+      questions: "par questions faites, " + (monte ? "du plus petit au plus grand nombre" : "du plus grand au plus petit nombre"),
+      examen: "par note d'examen blanc, " + (monte ? "de la plus basse à la plus haute" : "de la plus haute à la plus basse"),
+      reussite: "par réussite, " + (monte ? "du plus faible au plus fort" : "du plus fort au plus faible") }[tri.cle]
+      || "par réussite en «\u00a0" + colTri.titre + "\u00a0», " + (monte ? "du plus faible au plus fort" : "du plus fort au plus faible");
+    $("prof-tri-etat").textContent = (seulsFaibles ? "Seulement les élèves sous 50\u00a0%, classés " : "Élèves classés ") + parQuoi + ".";
+    const caption = creer("caption", "visuellement-cache", "Progression de la classe en " + e.nom + ", par thème");
+    table.appendChild(caption);
+    const thead = creer("thead"), tr = creer("tr");
+    // Chaque titre de colonne est un bouton qui trie les élèves (la ligne « Toute la classe » reste en tête)
+    colonnes.forEach(c => {
+      const th = creer("th", c.classe || "col-chiffre");
+      th.scope = "col";
+      if (tri.cle === c.cle) th.setAttribute("aria-sort", tri.sens === 1 ? "ascending" : "descending");
+      const b = creer("button", "tri");
+      b.type = "button";
+      b.dataset.tri = c.cle;
+      b.appendChild(creer("span", "", c.titre));
+      b.title = (c.aide ? c.aide + ". " : "") + "Trier les élèves par cette colonne";
+      b.onclick = () => {
+        tri = tri.cle === c.cle ? { cle: c.cle, sens: -tri.sens } : { cle: c.cle, sens: c.premier };
+        afficherTableau();
+        const meme = [...$("tableau-classe").querySelectorAll("button.tri")].find(x => x.dataset.tri === c.cle);
+        if (meme) meme.focus();
+        dire("eleves-etat", "Élèves triés par " + c.titre + ".");
+      };
+      th.appendChild(b);
+      tr.appendChild(th);
+    });
+    thead.appendChild(tr);
+    table.appendChild(thead);
+
+    const tbody = creer("tbody");
+    // Toute la classe d'abord
+    const somme = sommeClasse(code, themes);
+    const ligneClasse = creer("tr", "ligne-classe");
+    const thClasse = creer("th", "col-eleve", "Toute la classe");
+    thClasse.scope = "row";
+    ligneClasse.appendChild(thClasse);
+    colonnes.slice(1).forEach(c => ligneClasse.appendChild(c.tdClasse(somme)));
+    tbody.appendChild(ligneClasse);
+    afficherSynthese(code, themes, somme);
+    afficherProjection(themes, somme);
+
+    const montres = trierEleves(seulsFaibles ? eleves.filter(faibleEl) : eleves, colTri, tri.sens);
+    montres.forEach(el => {
+      const ligne = creer("tr", "ligne-eleve");
+      const th = creer("th", "col-eleve");
+      th.scope = "row";
+      const b = creer("button", "lien-eleve");
+      b.type = "button";
+      b.appendChild(creer("span", "eleve-nom", el.prenom || "Sans prénom"));
+      if (el.pseudo && !pseudoRedit(el.prenom, el.pseudo)) b.appendChild(creer("span", "eleve-pseudo", el.pseudo));
+      b.setAttribute("aria-label", "Détail de " + (el.prenom || "cet élève"));
+      b.onclick = () => ouvrirEleve(el);
+      th.appendChild(b);
+      ligne.appendChild(th);
+      colonnes.slice(1).forEach(c => ligne.appendChild(c.td(el)));
+      // Toucher n'importe quelle case de la ligne ouvre aussi la fiche (au clavier : le bouton du prénom)
+      ligne.addEventListener("click", ev => { if (!ev.target.closest("button")) ouvrirEleve(el); });
+      tbody.appendChild(ligne);
+    });
+    table.appendChild(tbody);
+    afficherListe(code, e, themes, somme, montres, parQuoi);
+    indiceDefilement();
+  }
+
+  // ---------- Sur téléphone : la classe en liste (style.css cache le tableau, trop large, sous 720 px) ----------
+  // Même ordre, même filtre et mêmes couleurs que le tableau ; pour chaque élève, sa réussite et son thème le plus faible.
+  const CHOIX_TRI = [
+    ["reussite:1", "Plus faibles d'abord"],
+    ["reussite:-1", "Plus forts d'abord"],
+    ["dernier:-1", "Révision la plus ancienne"],
+    ["jours:1", "Moins de jours de révision"],
+    ["examen:1", "Examen blanc le plus bas"],
+    ["eleve:1", "Prénom, de A à Z"]
+  ];
+  function afficherListe(code, e, themes, somme, montres, parQuoi) {
+    const select = $("tri-liste"), actuel = tri.cle + ":" + tri.sens;
+    select.innerHTML = "";
+    const choix = CHOIX_TRI.slice();
+    // Ordre choisi dans le tableau (un thème…) : il garde sa place dans la liste
+    if (!choix.some(c => c[0] === actuel)) choix.unshift([actuel, parQuoi.replace(/^par /, "").replace(/^./, l => l.toUpperCase())]);
+    choix.forEach(([valeur, texte]) => { const o = creer("option", "", texte); o.value = valeur; select.appendChild(o); });
+    select.value = actuel;
+
+    const ul = $("liste-eleves");
+    ul.innerHTML = "";
+    const ligne = (classe, texte) => creer("span", "carte-ligne" + (classe ? " " + classe : ""), texte);
+    // Toute la classe à la fin de la liste : sur un téléphone, les élèves passent d'abord (la synthèse résume déjà la classe)
+    const li = creer("li", "carte-classe");
+    const tete = creer("span", "carte-tete");
+    tete.append(creer("span", "carte-nom", "Toute la classe"), cellule(somme.r, somme.f, "Réussite de la classe en " + e.nom, "span"));
+    const m = noteMoyenne(somme);
+    li.append(tete, ligne("", pluriel(somme.f, "question faite", "questions faites") + " · " + joursMoyens(somme) + " jours de révision par élève" +
+      (m === null ? "" : " · moyenne d'examen blanc " + noteSur20(m))));
+
+    montres.forEach(el => {
+      const item = creer("li");
+      const b = creer("button", "carte-eleve");
+      b.type = "button";
+      const p = reussiteDe(el, code), j = joursEleve(el), note = noteDe(el, code);
+      const haut = creer("span", "carte-tete");
+      const nom = creer("span", "carte-nom");
+      nom.appendChild(creer("span", "eleve-nom", el.prenom || "Sans prénom"));
+      if (el.pseudo && !pseudoRedit(el.prenom, el.pseudo)) nom.appendChild(creer("span", "eleve-pseudo", " " + el.pseudo));
+      haut.append(nom, cellule(p[0], p[1], "Réussite en " + e.nom, "span"));
+      b.appendChild(haut);
+      // Le thème le plus faible (au moins 3 questions faites, comme les cases colorées)
+      const faits = themes.map(t => ({ nom: t.nom, q: themeDe(el, code, t.nom) })).filter(x => x.q[1] >= 3)
+        .sort((a, c) => pourcent(a.q[0], a.q[1]) - pourcent(c.q[0], c.q[1]) || c.q[1] - a.q[1]);
+      const faible = ligne("carte-faible");
+      if (!p[1]) faible.textContent = "Pas encore de question en " + nomCourt(code) + ".";
+      else if (!faits.length) faible.textContent = "Moins de 3 questions faites dans chaque thème.";
+      else if (pourcent(faits[0].q[0], faits[0].q[1]) >= 80) faible.textContent = "Tous ses thèmes travaillés à 80 % ou plus.";
+      else {
+        const t = faits[0], n = niveau(t.q[0], t.q[1]);
+        faible.append("Plus faible : ", creer("b", "", t.nom), ", ", creer("span", "carte-taux-theme " + n, pourcent(t.q[0], t.q[1]) + " %"));
+      }
+      b.appendChild(faible);
+      const travail = ligne("carte-travail");
+      const retard = !j.dernier || joursDepuis(j.dernier) > 7;
+      travail.append(pluriel(p[1], "question") + " · ", creer("span", retard ? "en-retard" : "", "dernière révision " + texteDernier(j.dernier, entier(el.questions))));
+      if (note !== null) travail.append(" · examen blanc " + noteSur20(note));
+      b.appendChild(travail);
+      b.onclick = () => ouvrirEleve(el);
+      item.appendChild(b);
+      ul.appendChild(item);
+    });
+    ul.appendChild(li);
+  }
+  $("tri-liste").addEventListener("change", () => {
+    const [cle, sens] = $("tri-liste").value.split(":");
+    tri = { cle, sens: Number(sens) === -1 ? -1 : 1 };
+    afficherTableau();
+    $("tri-liste").focus();
+    dire("eleves-etat", "Ordre : " + $("tri-liste").selectedOptions[0].textContent + ".");
+  });
+
+  // ---------- Le tableau en fichier, pour le tableur (Excel, LibreOffice, Numbers) ----------
+  // Point-virgule entre les colonnes et virgule décimale : le fichier s'ouvre en colonnes dans un tableur réglé en français.
+  // Toute la classe dans l'ordre choisi, les mêmes chiffres que le tableau : jamais le détail des réponses.
+  function telechargerTableau() {
+    if (!courante || !eleves.length) return;
+    const code = epreuveVue, e = epreuve(code), themes = themesDe(code);
+    // Un prénom tapé par un élève qui commence par = + - @ serait lu comme une formule : on le neutralise
+    const texte = v => { const s = String(v); return /^[=+\-@\t\r]/.test(s) ? "'" + s : s; };
+    const champ = v => { const s = v === null || v === undefined ? "" : String(v); return /[";\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+    const decimal = n => String(n).replace(".", ",");
+    const taux = q => (q[1] ? pourcent(q[0], q[1]) : "");
+    const sur20 = n => (n === null ? "" : decimal(Math.round(n / 5 * 10) / 10));
+    const dateFr = cle => (cle ? cle.split("-").reverse().join("/") : "");
+    const lignes = [["Élève", "Réussite (%)", "Questions réussies", "Questions faites"]
+      .concat(themes.map(t => t.nom + " (%)"), ["Jours de révision (4 dernières semaines)", "Dernière révision", "Examen blanc (sur 20)"])];
+    const s = sommeClasse(code, themes);
+    lignes.push(["Toute la classe", taux([s.r, s.f]), s.r, s.f].concat(themes.map(t => taux(s.themes[t.nom] || [0, 0])),
+      [decimal(Math.round(s.jours / eleves.length * 10) / 10), "", sur20(noteMoyenne(s))]));
+    const colonnes = colonnesTableau(code, e, themes);
+    trierEleves(eleves, colonnes.find(c => c.cle === tri.cle) || colonnes[1], tri.sens).forEach(el => {
+      const p = reussiteDe(el, code), j = joursEleve(el);
+      lignes.push([texte(el.prenom || "Sans prénom"), taux(p), p[0], p[1]].concat(themes.map(t => taux(themeDe(el, code, t.nom))),
+        [j.nombre, dateFr(j.dernier), sur20(noteDe(el, code))]));
+    });
+    const contenu = "﻿" + lignes.map(l => l.map(champ).join(";")).join("\r\n") + "\r\n";
+    const nom = "classe-" + (nomFichier(courante.nom) || courante.code.toLowerCase()) + "-" + code.toLowerCase() + "-" + cleJour(new Date()) + ".csv";
+    const url = URL.createObjectURL(new Blob([contenu], { type: "text/csv;charset=utf-8" }));
+    const lien = creer("a");
+    lien.href = url; lien.download = nom;
+    document.body.appendChild(lien); lien.click(); lien.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+    dire("eleves-etat", "Tableau téléchargé : " + nom + ". Il s'ouvre avec Excel, LibreOffice ou Numbers.");
+  }
+  $("bouton-tableur").addEventListener("click", telechargerTableau);
+  // « Faites glisser le tableau » seulement quand il est plus large que son cadre (téléphone, ou 8 thèmes et plus)
+  function indiceDefilement() {
+    const cadre = $("tableau-cadre");
+    $("prof-aide-tableau").classList.toggle("deborde", !cadre.hidden && cadre.scrollWidth > cadre.clientWidth + 1);
+  }
+  window.addEventListener("resize", indiceDefilement);
+
+  // ---------- Les questions les plus ratées (totaux sans nom) ----------
+  // Au moins 3 élèves ont fait la question, et au moins 2 l'ont ratée : jamais une erreur qui désigne un seul élève
+  const MINIMUM = 3, RATEE_PAR = 2, NOMBRE_RATEES = 10;
+  function afficherRatees() {
+    const liste = $("liste-ratees"), code = epreuveVue;
+    liste.innerHTML = "";
+    const t = totaux[code] || {}, n = t.n || {}, f = t.f || {};
+    const ratees = Object.keys(f).map(id => ({ id, n: entier(n[id]), f: entier(f[id]) }))
+      .filter(x => x.f >= RATEE_PAR && x.n >= MINIMUM && x.f <= x.n)
+      .map(x => Object.assign(x, { q: QUESTIONS.find(q => q.id === x.id) }))
+      .filter(x => x.q)
+      .sort((a, b) => b.f / b.n - a.f / a.n || b.f - a.f)
+      .slice(0, NOMBRE_RATEES);
+    ratees.forEach(x => {
+      const li = creer("li", "ratee");
+      const enonce = creer("p", "ratee-enonce");
+      ecrireTexteMath(enonce, x.q.question);
+      // La part de la classe qui se trompe, en jauge : toutes de même longueur et alignées, elles se comparent d'un coup d'œil.
+      // La jauge est un dessin (cachée aux lecteurs d'écran) : le chiffre écrit à côté dit la même chose.
+      const part = pourcent(x.f, x.n);
+      const mesure = creer("div", "ratee-mesure");
+      const jauge = creer("span", "ratee-jauge");
+      jauge.setAttribute("aria-hidden", "true");
+      jauge.title = x.f + " élèves sur " + x.n + " se trompent";
+      const rempli = creer("span", "ratee-jauge-part");
+      rempli.style.width = part + "%";
+      jauge.appendChild(rempli);
+      const chiffre = creer("span", "ratee-part");
+      chiffre.append(creer("b", "", part + " %"), " de la classe se trompe (" + x.f + " sur " + x.n + ")");
+      mesure.append(jauge, chiffre);
+      const info = creer("p", "ratee-info", x.q.theme + " · ");
+      const lien = creer("a", "", "Voir la question");
+      lien.setAttribute("aria-label", "Voir la question " + (liste.children.length + 1) + " dans le QCM");
+      lien.href = "qcm.html#" + code + "/questions:" + x.id;
+      lien.target = "_blank"; lien.rel = "noopener";
+      info.appendChild(lien);
+      li.append(enonce, mesure, info);
+      liste.appendChild(li);
+    });
+    const vide = $("ratees-vide");
+    vide.hidden = ratees.length > 0;
+    vide.textContent = eleves.length < MINIMUM
+      ? "Elles apparaissent quand au moins " + MINIMUM + " élèves ont fait les mêmes questions, pour que personne ne soit reconnu."
+      : "Pas encore de question ratée par au moins " + RATEE_PAR + " élèves en " + epreuve(code).nom + ", parmi celles faites par au moins " + MINIMUM + " élèves.";
+    const serie = $("ratees-serie");
+    serie.hidden = !ratees.length;
+    serie.href = "qcm.html#" + code + "/questions:" + ratees.map(x => x.id).join(",");
+  }
+
+  // ---------- Bandeaux et boutons des modes (projection, exemple) ----------
+  function afficherModes() {
+    $("prof-classe").closest(".page-prof").classList.toggle("projection", projection);
+    $("projection-bandeau").hidden = !projection;
+    $("exemple-bandeau").hidden = !exemple;
+    $("bouton-projeter").hidden = !eleves.length;
+  }
+
+  // ---------- Projeter au tableau, sans aucun prénom ----------
+  // Le prof montre la page au vidéoprojecteur (questions ratées, thèmes à reprendre) : la classe reste visible thème par
+  // thème, en barres, avec les questions les plus ratées. Le tableau des élèves, leur détail, la phrase des élèves sous
+  // 50 %, les réglages et les demandes disparaissent (style.css, .page-prof.projection).
+  const mouvementReduit = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function projeter(oui) {
+    projection = oui;
+    try { if (oui) sessionStorage.setItem("prof-projection", "1"); else sessionStorage.removeItem("prof-projection"); } catch (e) {}
+    if (oui && $("fenetre-eleve").open) $("fenetre-eleve").close();
+    if (oui) $("prof-qr").open = false;
+    afficherTableau();
+    if (oui) { window.scrollTo({ top: 0, behavior: mouvementReduit() ? "auto" : "smooth" }); $("bouton-fin-projection").focus({ preventScroll: true }); }
+    else $("bouton-projeter").focus();
+    dire("eleves-etat", oui ? "Projection : aucun prénom n'est affiché." : "Fin de la projection : les prénoms sont de nouveau affichés.");
+  }
+  $("bouton-projeter").addEventListener("click", () => projeter(true));
+  $("bouton-fin-projection").addEventListener("click", () => projeter(false));
+  // La classe thème par thème : une barre par thème, à la couleur de son niveau (mêmes seuils que le tableau)
+  function afficherProjection(themes, somme) {
+    const zone = $("projection-themes"), ul = $("liste-projection");
+    zone.hidden = !projection;
+    ul.innerHTML = "";
+    if (!projection) return;
+    themes.forEach(t => {
+      const q = somme.themes[t.nom] || [0, 0], taux = pourcent(q[0], q[1]);
+      const li = creer("li", "projection-theme");
+      const jauge = creer("span", "projection-jauge");
+      jauge.setAttribute("aria-hidden", "true");
+      const part = creer("span", "projection-jauge-part " + niveau(q[0], q[1]) + (q[1] && q[1] < 3 ? " peu" : ""));
+      part.style.width = (q[1] ? Math.max(taux, 2) : 0) + "%";
+      jauge.appendChild(part);
+      const chiffre = creer("span", "projection-chiffre" + (q[1] ? "" : " vide"), q[1] ? taux + " %" : "pas encore travaillé");
+      if (q[1]) chiffre.appendChild(creer("span", "visuellement-cache", " (" + q[0] + " réussie" + (q[0] > 1 ? "s" : "") + " sur " + q[1] + ")"));
+      li.title = t.nom + " : " + (q[1] ? q[0] + " réussies sur " + q[1] + " questions faites par la classe" : "pas encore travaillé");
+      li.append(creer("span", "projection-nom", t.nom), jauge, chiffre);
+      ul.appendChild(li);
+    });
+  }
+
+  // ---------- Depuis votre dernière visite ----------
+  // Une « photo » de la classe (questions faites et réponses du jour par élève, totaux de la classe par thème ; jamais
+  // de prénom) est gardée sur cet appareil seulement (« prof-visites », une par classe). Plus de 2 h sans ouvrir la
+  // classe : la photo précédente devient la référence de cette visite, et le reste jusqu'à la visite suivante.
+  const CLE_VISITES = "prof-visites", NOUVELLE_VISITE = 2 * 3600e3;
+  const joursDe = el => (el.jours && typeof el.jours === "object" ? el.jours : {});
+  function photoClasse() {
+    const jour = cleJour(new Date()), photo = { t: Date.now(), jour, eleves: {}, themes: {} };
+    eleves.forEach(el => { if (el.uid) photo.eleves[el.uid] = { q: entier(el.questions), j: entier(joursDe(el)[jour]) }; });
+    ORDRE.forEach(code => {
+      const s = sommeClasse(code, themesDe(code)), th = {};
+      Object.keys(s.themes).forEach(nom => { if (s.themes[nom][1]) th[nom] = s.themes[nom]; });
+      if (Object.keys(th).length) photo.themes[code] = th;
+    });
+    return photo;
+  }
+  // Enregistre la photo d'aujourd'hui et rend celle de la visite précédente (null à la première visite)
+  function noterVisite() {
+    if (typeof Coffre === "undefined" || !courante) return null;
+    const toutes = Coffre.lireJson(CLE_VISITES), v = toutes[courante.code] && typeof toutes[courante.code] === "object" ? toutes[courante.code] : {};
+    const valide = p => (p && typeof p === "object" && Number.isFinite(p.t) && typeof p.jour === "string" ? p : null);
+    const maintenant = photoClasse(), der = valide(v.der);
+    let ref = valide(v.ref);
+    if (der && maintenant.t - der.t > NOUVELLE_VISITE) ref = der;
+    toutes[courante.code] = ref ? { ref, der: maintenant } : { der: maintenant };
+    // Seulement les classes qu'il suit encore
+    Object.keys(toutes).forEach(c => { if (!classes.some(x => x.code === c)) delete toutes[c]; });
+    Coffre.ecrireJson(CLE_VISITES, toutes);
+    return ref;
+  }
+  function quandVisite(t) {
+    const d = new Date(t), n = joursDepuis(cleJour(d)), heure = d.getHours() + " h " + pad(d.getMinutes());
+    if (n <= 0) return "aujourd'hui à " + heure;
+    if (n === 1) return "hier à " + heure;
+    return d.toLocaleDateString("fr-FR", { weekday: "long" }) + " " + (d.getDate() === 1 ? "1er" : d.getDate()) + " " + d.toLocaleDateString("fr-FR", { month: "long" });
+  }
+  const finPoint = t => (t.endsWith(".") ? "" : ".");      // « Inès K. » finit déjà par un point
+  function afficherDepuis(code, themes) {
+    const zone = $("prof-depuis");
+    zone.innerHTML = "";
+    zone.hidden = exemple || !eleves.length;
+    if (zone.hidden) return;
+    const ref = refVisite;
+    if (!ref) { zone.appendChild(creer("p", "aide", "À votre prochaine visite, vous verrez ici ce qui a changé depuis aujourd'hui.")); return; }
+    // Qui a révisé, combien de nouvelles questions, qui est arrivé
+    const avant = ref.eleves && typeof ref.eleves === "object" ? ref.eleves : {};
+    let ont = 0, nouvelles = 0;
+    const arrives = [];
+    eleves.forEach(el => {
+      const a = avant[el.uid], q = entier(el.questions), jours = joursDe(el);
+      const apres = Object.keys(jours).some(k => k > ref.jour && entier(jours[k]) > 0);
+      if (!a) { arrives.push(el.prenom || "Sans prénom"); if (apres) ont++; return; }
+      if (q > entier(a.q) || apres || entier(jours[ref.jour]) > entier(a.j)) ont++;
+      nouvelles += Math.max(0, q - entier(a.q));
+    });
+    const p1 = creer("p");
+    p1.append("Depuis votre dernière visite (" + quandVisite(ref.t) + ") : ");
+    if (!ont) p1.append("personne n'a révisé.");
+    else p1.append(creer("b", "", ont + " élève" + (ont > 1 ? "s" : "") + " sur " + eleves.length),
+      (ont > 1 ? " ont révisé" : " a révisé") + (nouvelles ? ", " + pluriel(nouvelles, "nouvelle question faite", "nouvelles questions faites") : "") + ".");
+    if (arrives.length) {
+      const noms = listeNoms(arrives);
+      p1.append(" " + (arrives.length > 1 ? "Ont" : "A") + " rejoint la classe : ", creer("b", "", noms), finPoint(noms));
+    }
+    zone.appendChild(p1);
+    if (!ont) return;
+    // Dans l'épreuve affichée : les thèmes qui ont bougé d'au moins 5 points, et ceux que la classe a commencés
+    const avantT = (ref.themes && ref.themes[code]) || {}, s = sommeClasse(code, themes);
+    const bouges = [], commences = [];
+    themes.forEach(t => {
+      const maint = s.themes[t.nom] || [0, 0], old = paire(avantT[t.nom]);
+      if (maint[1] < 3) return;
+      if (old[1] < 3) { if (maint[1] > old[1]) commences.push(t.nom); return; }
+      const de = pourcent(old[0], old[1]), a = pourcent(maint[0], maint[1]);
+      if (Math.abs(a - de) >= 5) bouges.push({ nom: t.nom, de, a });
+    });
+    if (!bouges.length && !commences.length && !s.f) return;
+    bouges.sort((x, y) => Math.abs(y.a - y.de) - Math.abs(x.a - x.de));
+    const p2 = creer("p"), morceaux = bouges.slice(0, 3);
+    p2.append("En " + nomCourt(code) + ", ");
+    if (!morceaux.length && !commences.length) p2.append("pas de changement de plus de 5 points par thème.");
+    morceaux.forEach((x, i) => {
+      p2.append(i ? (i === morceaux.length - 1 ? " et " : ", ") : "", creer("b", "", x.nom), (x.a > x.de ? " monte" : " baisse") + " de " + x.de + " à " + x.a + " %");
+    });
+    if (morceaux.length) p2.append(".");
+    if (commences.length) {
+      const noms = commences.slice(0, 3);
+      p2.append((morceaux.length ? " Thème" : "thème") + (noms.length > 1 ? "s commencés" : " commencé") + " par la classe : ");
+      noms.forEach((nom, i) => p2.append(i ? (i === noms.length - 1 ? " et " : ", ") : "", creer("b", "", nom)));
+      p2.append(commences.length > 3 ? " et " + (commences.length - 3) + " autres." : ".");
+    }
+    zone.appendChild(p2);
+  }
+
+  // ---------- Exemple : une classe fictive, tant que la vraie est vide ----------
+  // Pour qu'un prof voie tout de suite ce que donnera sa classe. Rien n'est lu ni écrit en ligne, et c'est toujours la
+  // même classe (tirage à graine fixe) : 12 élèves, plus de travail dans la matière du prof, les thèmes du début de
+  // l'année plus travaillés que ceux de la fin, un thème plus dur que les autres, un élève qui n'a pas commencé (le dernier)
+  // et un autre qui ne révise plus depuis 12 jours (le dixième).
+  const ELEVES_EXEMPLE = [["Camille R.", "Camcam"], ["Lucas M."], ["Inès K."], ["Hugo D.", "Hugo"], ["Jade L."], ["Nathan P.", "natpro"],
+    ["Léna B."], ["Yanis T.", "yaya"], ["Manon G."], ["Tom V."], ["Sarah C."], ["Enzo F."]];
+  function classeExemple(matiere) {
+    let graine = 2026;
+    const hasard = () => {      // mulberry32
+      graine = (graine + 0x6D2B79F5) | 0;
+      let t = Math.imul(graine ^ (graine >>> 15), 1 | graine);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+    const entre = (a, b) => a + (b - a) * hasard();
+    const borne = (v, a, b) => Math.max(a, Math.min(b, v));
+    const avatars = (window.AVATARS || []).map(a => a.id);
+    const difficulte = {};
+    ORDRE.forEach(code => themesDe(code).forEach((t, i) => { difficulte[code + "/" + t.nom] = i === 1 ? entre(-0.24, -0.14) : entre(-0.1, 0.1); }));
+    const auj = new Date();
+    const fictifs = ELEVES_EXEMPLE.map(([prenom, pseudo], i) => {
+      const base = entre(0.5, 0.93), activite = i === ELEVES_EXEMPLE.length - 1 ? 0 : entre(0.5, 1);
+      const arrivee = new Date(auj.getFullYear(), auj.getMonth(), auj.getDate() - 40 + i);
+      const el = { uid: "exemple-" + (i + 1), prenom, pseudo: pseudo || "", avatar: avatars.length ? avatars[i % avatars.length] : "clin-doeil",
+        rejoint: { toDate: () => arrivee }, questions: 0, reussite: {}, themes: {}, jours: {}, notes: {} };
+      if (!activite) return el;
+      ORDRE.forEach(code => {
+        const poids = code === matiere ? 1 : hasard() < 0.5 ? 0 : 0.3;
+        if (!poids) return;
+        const liste = themesDe(code), th = {};
+        let r = 0, f = 0;
+        liste.forEach((t, k) => {
+          if (hasard() > activite * poids * (1.3 - 0.6 * k / liste.length)) return;
+          const faites = Math.max(2, Math.round(t.total * entre(0.2, 0.75) * activite * poids));
+          const reussies = Math.round(faites * borne(base + difficulte[code + "/" + t.nom] + entre(-0.12, 0.12), 0.05, 1));
+          th[t.nom] = [reussies, faites]; r += reussies; f += faites;
+        });
+        if (!f) return;
+        el.themes[code] = th; el.reussite[code] = [r, f]; el.questions += f;
+        if (code === matiere && activite > 0.55) el.notes[code + "/examen"] = Math.round(borne(base * 100 + entre(-14, 6), 22, 94));
+      });
+      const recent = i === 9 ? 12 : Math.floor(entre(0, 4)), nombre = Math.max(1, Math.round(activite * entre(5, 14)));
+      for (let n = 0; n < nombre; n++) {
+        const recul = n ? recent + 1 + Math.floor(entre(0, 27 - recent)) : recent;
+        const d = new Date(auj); d.setDate(d.getDate() - recul);
+        el.jours[cleJour(d)] = (el.jours[cleJour(d)] || 0) + Math.round(entre(6, 30));
+      }
+      return el;
+    });
+    // Les questions les plus ratées : des questions du site, comptées comme pour une vraie classe (au moins 3 élèves)
+    const totauxFictifs = {};
+    ORDRE.forEach(code => {
+      const liste = Catalogue.ordinaires(code), actifs = fictifs.filter(el => el.reussite[code]).length, n = {}, f = {};
+      if (actifs < MINIMUM) return;
+      for (let k = 0; k < 9 && liste.length; k++) {
+        const q = liste[Math.floor((k + 0.5) * liste.length / 9)], faites = Math.round(entre(MINIMUM, actifs));
+        n[q.id] = faites;
+        f[q.id] = Math.round(borne(faites * entre(0.2, 0.85), 1, faites));
+      }
+      totauxFictifs[code] = { n, f };
+    });
+    return { eleves: fictifs, totaux: totauxFictifs };
+  }
+  $("bouton-exemple").addEventListener("click", () => {
+    if (!courante) return;
+    const fiche = (courante.equipe && courante.equipe[window.compteUid]) || {};
+    const ex = classeExemple(fiche.matiere || epreuveVue || "U5");
+    exemple = true; eleves = ex.eleves; totaux = ex.totaux;
+    tri = { cle: "reussite", sens: 1 }; seulsFaibles = false;
+    $("prof-qr").open = false;
+    afficherEpreuves(); afficherRatees(); afficherTableau();
+    $("bouton-fin-exemple").focus();
+    dire("eleves-etat", "Exemple affiché : " + eleves.length + " élèves fictifs.");
+  });
+  $("bouton-fin-exemple").addEventListener("click", async () => {
+    if (!courante) return;
+    await ouvrirClasse(courante.code);
+    if (!$("eleves-vide").hidden) $("bouton-exemple").focus();
+  });
+
+  // ---------- Le détail d'un élève ----------
+  let eleveOuvert = null;
+  function ouvrirEleve(el) {
+    eleveOuvert = el;
+    const corps = $("eleve-corps");
+    corps.innerHTML = "";
+    const tete = creer("div", "eleve-tete");
+    const img = creer("img", "ami-avatar");
+    const avatar = (window.AVATARS || []).some(a => a.id === el.avatar) ? el.avatar : "clin-doeil";
+    img.src = window.cheminAvatar ? window.cheminAvatar(avatar) : "img/nounours-clin-doeil.svg";
+    img.alt = ""; img.width = 64; img.height = 64;
+    const qui = creer("div", "ami-qui");
+    const h = creer("h2", "ami-pseudo", el.prenom || "Sans prénom");
+    h.id = "eleve-prenom";
+    qui.appendChild(h);
+    const rejoint = el.rejoint && typeof el.rejoint.toDate === "function" ? el.rejoint.toDate() : null;
+    qui.appendChild(creer("p", "ami-annee", (el.pseudo ? "Pseudo : " + el.pseudo : "Sans pseudo") +
+      (rejoint ? " · dans la classe depuis le " + rejoint.toLocaleDateString("fr-FR", { day: "numeric", month: "long" }) : "")));
+    tete.append(img, qui);
+    corps.appendChild(tete);
+
+    // Jours de révision : 4 semaines, une case par jour (la plus à droite : aujourd'hui)
+    const j = joursEleve(el), questions = entier(el.questions);
+    corps.appendChild(creer("p", "ami-semaine", pluriel(questions, "question faite", "questions faites") + " en tout · dernière révision : " + texteDernier(j.dernier, questions) + "."));
+    const bande = creer("div", "eleve-jours");
+    bande.setAttribute("role", "img");
+    bande.setAttribute("aria-label", pluriel(j.nombre, "jour") + " de révision sur les 4 dernières semaines");
+    for (let i = 27; i >= 0; i--) {
+      const d = new Date(); d.setDate(d.getDate() - i);
+      const k = cleJour(d), nb = entier(j.parJour[k]);
+      const c = creer("span", "eleve-jour" + (nb ? " fait" : ""));
+      c.title = d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }) + " : " + (nb ? pluriel(nb, "réponse") : "pas de révision");
+      bande.appendChild(c);
+    }
+    corps.appendChild(creer("p", "ami-detail", pluriel(j.nombre, "jour") + " de révision sur les 4 dernières semaines :"));
+    corps.appendChild(bande);
+
+    // Par épreuve, puis par thème
+    ORDRE.forEach(code => {
+      const p = paire(el.reussite && el.reussite[code]);
+      // L'examen blanc d'abord, puis les sujets blancs dans l'ordre
+      const notes = Object.keys(el.notes || {}).filter(k => k.startsWith(code + "/")).sort((a, b) => (b.endsWith("/examen") - a.endsWith("/examen")) || a.localeCompare(b));
+      if (!p[1] && !notes.length) return;
+      const bloc = creer("div", "eleve-epreuve");
+      bloc.dataset.epreuve = code;
+      const e = epreuve(code), total = Math.max(Catalogue.ordinaires(code).length, p[1]);
+      const titre = creer("h3", "", e.nom);
+      bloc.appendChild(titre);
+      if (p[1]) {
+        bloc.appendChild(creerBarreProgression({ total, faites: p[1], reussies: p[0] }, { petite: true,
+          detail: p[1] + " / " + total + (p[1] > 1 ? " faites · " : " faite · ") + motReussies(p[0]) + " (" + pourcent(p[0], p[1]) + " %)",
+          aria: e.nom + " : " + p[1] + " questions faites sur " + total + ", " + p[0] + " réussies" }));
+        const th = (el.themes && el.themes[code]) || {};
+        const ul = creer("ul", "eleve-themes");
+        themesDe(code).forEach(t => {
+          const q = paire(th[t.nom]);
+          if (!q[1]) return;
+          const li = creer("li", "eleve-theme");
+          li.append(creer("span", "eleve-theme-nom", t.nom), creer("span", "case-niveau " + niveau(q[0], q[1]) + (q[1] < 3 ? " peu" : ""), pourcent(q[0], q[1]) + " %"),
+            creer("span", "eleve-theme-detail", q[0] + " / " + q[1]));
+          li.title = t.nom + " : " + q[0] + " réussies sur " + q[1] + " faites (" + t.total + " questions sur le site)";
+          ul.appendChild(li);
+        });
+        if (ul.children.length) bloc.appendChild(ul);
+      }
+      notes.forEach(k => {
+        const id = k.slice(code.length + 1);
+        const sujet = typeof SUJETS !== "undefined" ? SUJETS.find(s => s.id === id) : null;
+        const nom = id === "examen" ? "Examen blanc" : (sujet && sujet.titre) ? "Sujet blanc : " + sujet.titre : "Sujet blanc";
+        bloc.appendChild(creer("p", "eleve-note", nom + " : meilleure note " + noteSur20(el.notes[k]) + "."));
+      });
+      corps.appendChild(bloc);
+    });
+    if (!questions) corps.appendChild(creer("p", "aide", "Pas encore de question faite depuis qu'il a rejoint la classe, ou son résumé n'est pas encore arrivé (il part quand il révise sur le site)."));
+    $("eleve-retirer").parentElement.hidden = exemple;      // un élève fictif ne se retire pas
+    $("fenetre-eleve").showModal();
+  }
+  $("eleve-fermer").addEventListener("click", () => $("fenetre-eleve").close());
+  $("eleve-retirer").addEventListener("click", async () => {
+    const el = eleveOuvert;
+    if (!el || exemple) return;
+    $("fenetre-eleve").close();
+    const nom = el.prenom || "cet élève";
+    if (!(await confirmer("Retirer " + nom + " de la classe ?", "Vous ne verrez plus sa progression, et son prénom est effacé. Sa progression personnelle ne change pas. Il pourra revenir avec le QR code.", "Retirer"))) return;
+    try {
+      await Prof.retirer(courante.code, el.uid);
+      await ouvrirClasse(courante.code);
+      dire("eleves-etat", nom + " a été retiré de la classe.");
+    } catch (err) {
+      console.error(err);
+      dire("eleves-etat", message(err), true);
+    }
+  });
+
+  // ---------- Demandes de collègues (responsable seul) : accepter ou refuser ----------
+  async function afficherDemandes() {
+    const zone = $("prof-demandes"), c = courante;
+    if (!Prof.estResponsable(c)) { zone.hidden = true; return; }
+    let liste = [];
+    try { liste = await Prof.demandes(c.code); } catch (e) { console.error(e); }
+    if (courante !== c) return;
+    demandesEnAttente[c.code] = liste.length;
+    afficherOnglets();
+    zone.hidden = !liste.length;
+    const ul = $("liste-demandes");
+    ul.innerHTML = "";
+    liste.forEach(d => {
+      const li = creer("li", "prof-equipier");
+      const texte = creer("p", "prof-equipier-texte");
+      texte.append(creer("b", "", d.nom), " · " + (d.matiere ? nomCourt(d.matiere) : "autre matière") + " demande à suivre cette classe.");
+      const actions = creer("div", "demande-actions");
+      const oui = creer("button", "bouton", "Accepter"), non = creer("button", "prof-outil", "Refuser");
+      oui.type = non.type = "button";
+      oui.setAttribute("aria-label", "Accepter " + d.nom);
+      non.setAttribute("aria-label", "Refuser " + d.nom);
+      oui.onclick = async () => {
+        oui.disabled = non.disabled = true;
+        try {
+          await Prof.accepter(c.code, d.uid);
+          classes = await Prof.classes();
+          await ouvrirClasse(c.code);
+          dire("demandes-etat", "");
+          dire("eleves-etat", d.nom + " fait maintenant partie de la classe et voit les mêmes élèves que vous.");
+        } catch (err) { if (!MESSAGES[err.code]) console.error(err); dire("demandes-etat", message(err), true); afficherDemandes(); }
+      };
+      non.onclick = async () => {
+        oui.disabled = non.disabled = true;
+        try { await Prof.refuser(c.code, d.uid); await afficherDemandes(); dire("demandes-etat", "Demande de " + d.nom + " refusée."); }
+        catch (err) { console.error(err); dire("demandes-etat", message(err), true); oui.disabled = non.disabled = false; }
+      };
+      actions.append(oui, non);
+      li.append(texte, actions);
+      ul.appendChild(li);
+    });
+  }
+
+  // ---------- Réglages : renommer, changer de matière, les profs de la classe, quitter, supprimer ----------
+  const nomEquipier = (c, uid) => ((c.equipe || {})[uid] || {}).nom || "un collègue";
+  function remplirReglages(fiche) {
+    $("champ-modif-classe").value = courante.nom;
+    $("champ-modif-prof").value = fiche.nom || "";
+    $("champ-modif-matiere").value = fiche.matiere || "";
+    dire("modifier-etat", "");
+    dire("profs-etat", "");
+    afficherProfs();
+  }
+  // La liste des profs : le responsable en premier (celui qui a créé la classe, ou le plus ancien s'il est parti)
+  function afficherProfs() {
+    const c = courante, profs = c.profs || [], moiUid = window.compteUid, responsable = Prof.estResponsable(c);
+    const liste = $("liste-profs");
+    liste.innerHTML = "";
+    profs.forEach((uid, i) => {
+      const e = (c.equipe || {})[uid] || {};
+      const li = creer("li", "prof-equipier");
+      const texte = creer("p", "prof-equipier-texte");
+      texte.append(creer("b", "", e.nom || "Prof"), " · " + (e.matiere ? nomCourt(e.matiere) : "autre matière"));
+      const precisions = [uid === moiUid ? "vous" : "", i === 0 && profs.length > 1 ? "responsable de la classe" : ""].filter(Boolean);
+      if (precisions.length) texte.append(creer("span", "prof-equipier-moi", " (" + precisions.join(", ") + ")"));
+      li.appendChild(texte);
+      if (responsable && uid !== moiUid) {
+        const actions = creer("div", "demande-actions");
+        const nommer = creer("button", "prof-outil", "Nommer responsable");
+        nommer.type = "button";
+        nommer.setAttribute("aria-label", "Nommer " + (e.nom || "ce collègue") + " responsable de la classe");
+        nommer.onclick = () => nommerResponsable(uid);
+        const b = creer("button", "prof-outil", "Retirer");
+        b.type = "button";
+        b.setAttribute("aria-label", "Retirer " + (e.nom || "ce collègue") + " de la classe");
+        b.onclick = () => retirerCollegue(uid);
+        actions.append(nommer, b);
+        li.appendChild(actions);
+      }
+      liste.appendChild(li);
+    });
+    $("profs-regle").hidden = profs.length < 2;
+    $("profs-regle").textContent = "Tous les profs de la classe voient les mêmes élèves. Le responsable accepte les demandes, peut retirer un collègue, nommer un autre responsable et supprimer la classe ; s'il la quitte, le plus ancien de ses collègues prend sa place.";
+    const pleine = profs.length >= Prof.PROFS_MAX;
+    $("inviter-texte").textContent = pleine
+      ? "La classe a " + Prof.PROFS_MAX + " profs, le maximum."
+      : "Un collègue de votre école peut suivre cette classe avec vous. Il ouvre son espace prof avec son propre code prof, demandé à Opticonversion, choisit « Rejoindre un collègue » puis « " + c.nom + " », et envoie sa demande. " +
+        (responsable ? "Vous l'acceptez ici, en haut de la classe." : nomEquipier(c, profs[0]) + ", responsable de la classe, l'accepte.");
+    $("bouton-inviter").hidden = pleine;
+    // Quitter : seulement s'il reste un autre prof (le dernier supprime la classe) ; supprimer : le responsable seul
+    $("zone-quitter").hidden = profs.length < 2;
+    $("quitter-texte").textContent = responsable
+      ? "Vous ne verrez plus les élèves de cette classe. " + nomEquipier(c, profs[1]) + " en devient responsable."
+      : "Vous ne verrez plus les élèves de cette classe. Pour revenir, vous enverrez une nouvelle demande.";
+    $("zone-supprimer").hidden = !responsable;
+    $("supprimer-texte").textContent = "Les élèves en sont retirés et leur résumé est effacé. Leur progression personnelle ne change pas." +
+      (profs.length > 1 ? " Vos collègues ne verront plus la classe non plus." : "");
+  }
+  // Le message à envoyer à un collègue (e-mail, messagerie de l'école)
+  $("bouton-inviter").addEventListener("click", async () => {
+    const texte = "Bonjour,\n\nPour suivre avec moi la classe « " + courante.nom + " » sur Opticonversion :\n" +
+      "1. Si vous n'avez pas encore de code prof, demandez-le à opticonversion.bts@gmail.com, avec le nom de l'école et votre matière.\n" +
+      "2. Ouvrez " + new URL("prof.html", location.href).href + ", connectez-vous et tapez votre code prof.\n" +
+      "3. Choisissez « Rejoindre un collègue », puis la classe « " + courante.nom + " », et envoyez votre demande.\n\n" +
+      "Dès que la demande est acceptée, vous voyez les mêmes élèves que moi, thème par thème.";
+    try { await navigator.clipboard.writeText(texte); dire("profs-etat", "Message copié : collez-le dans un e-mail à votre collègue."); }
+    catch (e) { dire("profs-etat", "Copie impossible ici. Dites à votre collègue de choisir « Rejoindre un collègue » dans son espace prof.", true); }
+  });
+  async function retirerCollegue(uid) {
+    const nom = nomEquipier(courante, uid);
+    if (!(await confirmer("Retirer " + nom + " de la classe ?", nom + " ne verra plus les élèves de cette classe et ne pourra plus la rejoindre, sauf accord d'Opticonversion.", "Retirer"))) return;
+    try {
+      await Prof.retirerCollegue(courante.code, uid);
+      classes = await Prof.classes();
+      await ouvrirClasse(courante.code);
+      $("prof-reglages").open = true;
+      dire("profs-etat", nom + " ne fait plus partie de la classe.");
+    } catch (err) {
+      console.error(err);
+      dire("profs-etat", message(err), true);
+    }
+  }
+  // Passer la main : le collègue devient responsable, le prof reste dans la classe
+  async function nommerResponsable(uid) {
+    const nom = nomEquipier(courante, uid);
+    if (!(await confirmer("Nommer " + nom + " responsable ?", nom + " acceptera les demandes de vos collègues et pourra retirer un prof ou supprimer la classe. Vous restez dans la classe et voyez toujours les mêmes élèves.", "Nommer", true))) return;
+    try {
+      await Prof.nommerResponsable(courante.code, uid);
+      classes = await Prof.classes();
+      await ouvrirClasse(courante.code);
+      $("prof-reglages").open = true;
+      dire("profs-etat", nom + " est maintenant responsable de la classe.");
+    } catch (err) {
+      console.error(err);
+      dire("profs-etat", message(err), true);
+    }
+  }
+  $("bouton-quitter-classe").addEventListener("click", async () => {
+    if (!(await confirmer("Quitter la classe « " + courante.nom + " » ?", $("quitter-texte").textContent, "Quitter"))) return;
+    $("bouton-quitter-classe").disabled = true;
+    try {
+      await Prof.quitterClasse(courante.code);
+      courante = null;
+      history.replaceState(null, "", location.pathname);
+      $("prof-reglages").open = false;
+      await charger();
+    } catch (err) {
+      console.error(err);
+      dire("profs-etat", message(err), true);
+    } finally {
+      $("bouton-quitter-classe").disabled = false;
+    }
+  });
+  $("form-modifier").addEventListener("submit", async e => {
+    e.preventDefault();
+    try {
+      await Prof.modifierClasse(courante.code, { nom: $("champ-modif-classe").value, nomProf: $("champ-modif-prof").value, matiere: $("champ-modif-matiere").value });
+      classes = await Prof.classes();
+      ouverture = null;          // la matière a pu changer : elle redevient l'épreuve affichée
+      await ouvrirClasse(courante.code);
+      $("prof-reglages").open = true;
+      dire("modifier-etat", "Enregistré.");
+    } catch (err) {
+      if (!MESSAGES[err.code]) console.error(err);
+      dire("modifier-etat", message(err), true);
+    }
+  });
+  $("bouton-supprimer-classe").addEventListener("click", async () => {
+    const n = eleves.length;
+    if (!(await confirmer("Supprimer la classe « " + courante.nom + " » ?", (n ? pluriel(n, "élève") + " en " + (n > 1 ? "sont retirés" : "est retiré") + " et leur résumé est effacé. " : "") +
+      "Le QR code ne marchera plus. C'est définitif.", "Supprimer"))) return;
+    $("bouton-supprimer-classe").disabled = true;
+    try {
+      await Prof.supprimerClasse(courante.code);
+      courante = null;
+      history.replaceState(null, "", location.pathname);
+      $("prof-reglages").open = false;
+      await charger();
+    } catch (err) {
+      console.error(err);
+      dire("modifier-etat", message(err), true);
+    } finally {
+      $("bouton-supprimer-classe").disabled = false;
+    }
+  });
+
+  const fenetre = $("fenetre-confirmer");
+  // doux : un geste qui n'efface rien (nommer un responsable) ; le bouton n'est alors pas rouge
+  function confirmer(titre, texte, bouton, doux) {
+    $("confirmer-titre").textContent = titre;
+    $("confirmer-texte").textContent = texte;
+    $("confirmer-oui").textContent = bouton;
+    $("confirmer-oui").classList.toggle("danger", !doux);
+    fenetre.returnValue = "";
+    fenetre.showModal();
+    return new Promise(fini => fenetre.addEventListener("close", () => fini(fenetre.returnValue === "oui"), { once: true }));
+  }
+
+  // Une adresse prof.html#CODE ouverte alors que la page est déjà affichée : on montre cette classe
+  window.addEventListener("hashchange", () => {
+    const voulue = location.hash.slice(1).toUpperCase();
+    if (classes.some(c => c.code === voulue) && (!courante || courante.code !== voulue)) ouvrirClasse(voulue);
+  });
+
+  // ---------- Connexion ----------
+  window.addEventListener("compte-change", () => { montrer("chargement"); charger(); });
+  setTimeout(() => {
+    if (!$("prof-chargement").hidden && window.compteUid === undefined) {
+      dire("prof-chargement-texte", "La connexion est indisponible pour le moment. L'espace prof a besoin d'internet.");
+    }
+  }, 10000);
+  // Retour sur la page après un moment (autre onglet, ordinateur réveillé) : les élèves ont pu avancer
+  let dernierRetour = Date.now();
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden || !courante || exemple || Date.now() - dernierRetour < 60000) return;      // l'exemple reste affiché
+    dernierRetour = Date.now();
+    ouvrirClasse(courante.code);
+  });
+})();

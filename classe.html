@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Rejoins la classe de ton prof de BTS OL sur Opticonversion : il voit le résumé de ta progression, jamais le détail de tes réponses.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#13171f">
+<title>Ta classe · Opticonversion</title>
+<!-- Partage d'un lien (ajouter-balises-partage.py) -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Opticonversion">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Ta classe · Opticonversion">
+<meta property="og:description" content="Rejoins la classe de ton prof de BTS OL sur Opticonversion : il voit le résumé de ta progression, jamais le détail de tes réponses.">
+<meta property="og:url" content="https://opticonversion.fr/classe.html">
+<meta property="og:image" content="https://opticonversion.fr/img/partage.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="DioSL, l'ourson à lunettes d'Opticonversion : Révise ton BTS Opticien-Lunetier">
+<meta name="twitter:card" content="summary_large_image">
+<!-- fin du partage -->
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='none' stroke='%23d9b26f' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23d9b26f'/%3E%3C/svg%3E">
+<script>/* Fond choisi par l'élève (profil), appliqué avant l'affichage */ try { if (localStorage.getItem("fond") === "clair") { document.documentElement.dataset.fond = "clair"; var m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = "#1a1f2a"; } } catch (e) {}</script>
+<link rel="preload" href="polices/bodoni-moda.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="polices/atkinson-hyperlegible-next.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="manifest" href="manifest.webmanifest">
+<!-- Pages du menu chargées d'avance quand le doigt ou la souris s'en approche (Chrome, Edge ; les autres l'ignorent). Seulement le HTML : aucun script n'y tourne, rien n'est compté. -->
+<script type="speculationrules">{"prefetch": [{"where": {"and": [{"href_matches": "/*"}, {"selector_matches": "nav a, .pied-liens a[href$='.html']"}]}, "eagerness": "moderate"}]}</script>
+<link rel="apple-touch-icon" href="img/icone-apple-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Opticonversion">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="stylesheet" href="style.css?v=aad5165b">
+</head>
+<body>
+<header class="entete">
+  <a class="logo" href="index.html" aria-label="Opticonversion, accueil">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13" fill="none" stroke="#d9b26f" stroke-width="2.5"/><circle cx="16" cy="16" r="5.5" fill="#d9b26f"/><circle cx="18.5" cy="13.5" r="1.6" fill="#0b0d12"/></svg>
+    <span>Opticonversion</span>
+  </a>
+  <nav>
+    <a href="index.html">Accueil</a>
+    <a href="essentiel.html">Essentiel</a>
+    <a href="qcm.html">QCM</a>
+    <a href="definitions.html">Définitions</a>
+    <a href="traces.html">Tracés</a>
+    <a href="calculateurs.html">Outils</a>
+  </nav>
+</header>
+
+<main class="page-classe">
+  <div class="tete-page">
+    <h1 class="apparait" id="classe-titre">Ta classe</h1>
+    <p class="sous-titre apparait" style="--d:2" id="classe-sous-titre">Rejoins la classe de ton prof avec le QR code affiché en classe, ou avec le code de la classe.</p>
+    <img class="tete-compagnon" data-pose="clin-doeil" src="img/nounours-clin-doeil.svg" alt="" width="120" height="120">
+  </div>
+
+  <div id="classe-chargement" role="status">
+    <p class="aide" id="classe-chargement-texte">Chargement…</p>
+  </div>
+
+  <!-- Pas de code dans l'adresse (ou code inconnu) : l'élève le tape -->
+  <section id="classe-sans-code" class="apparait" hidden aria-labelledby="titre-code-classe">
+    <h2 id="titre-code-classe">Le code de ta classe</h2>
+    <form id="form-code" class="form-ajout" autocomplete="off" novalidate>
+      <label for="champ-code-classe">6 lettres et chiffres, donnés par ton prof</label>
+      <div class="form-ajout-ligne">
+        <input id="champ-code-classe" maxlength="8" placeholder="Ex. : K7MPQ3" autocapitalize="characters" spellcheck="false">
+        <button class="bouton" type="submit">Voir la classe</button>
+      </div>
+    </form>
+    <p class="aide amis-message" id="code-etat" role="status"></p>
+  </section>
+
+  <!-- Ce que les profs de la classe verront (avant de rejoindre), ou voient (une fois dedans) -->
+  <section id="classe-vu" class="apparait" hidden aria-labelledby="titre-vu">
+    <h2 id="titre-vu">Ce que ton prof verra</h2>
+    <ul class="classe-vu-liste">
+      <li>ton prénom et l'initiale de ton nom, ton pseudo et ton personnage ;</li>
+      <li>le nombre de questions que tu as faites, ta réussite par thème et dans chaque épreuve (toutes les épreuves, pas seulement la matière de ton prof) ;</li>
+      <li>tes jours de révision des 4 dernières semaines ;</li>
+      <li>ta meilleure note à chaque examen blanc et sujet blanc.</li>
+    </ul>
+    <p class="aide">Jamais tes réponses une par une, ni ton e-mail. Les questions les plus ratées de la classe sont comptées sans nom : ton prof ne sait pas qui s'est trompé. D'autres profs de ton école peuvent rejoindre la classe : ils voient la même chose, et leur nom s'affiche en haut de cette page. Tu peux quitter la classe quand tu veux, ton prénom et ton résumé sont alors effacés.</p>
+  </section>
+
+  <!-- Sans compte : il le crée ici, sans quitter la page (formulaire branché par compte.js) -->
+  <section id="classe-deconnecte" class="apparait" hidden aria-labelledby="titre-sans-compte">
+    <h2 id="titre-sans-compte">Crée ton compte pour rejoindre</h2>
+    <p class="aide">Ta classe marche avec un compte gratuit : ton prof voit où tu en es, même si tu changes de téléphone. Ce que tu as déjà fait sur cet appareil est gardé.</p>
+    <div id="compte-deconnecte">
+<!-- Navigateur intégré d'Instagram, Facebook ou TikTok : Google y refuse sa connexion (« disallowed_useragent »).
+           compte.js montre ce bloc et cache le bouton Google ; l'e-mail reste possible. -->
+      <div class="navigateur-app" id="navigateur-app" hidden>
+        <p>Ouvre le site dans Safari (ou Chrome) pour créer ton compte avec Google&nbsp;: touche <b>⋯</b> en haut à droite, puis <b>Ouvrir dans le navigateur</b>. Ici, tu peux aussi utiliser ton e-mail, plus bas.</p>
+        <button class="bouton secondaire" id="copier-lien-compte" type="button">Copier le lien</button>
+        <p class="aide" id="copier-lien-etat" role="status"></p>
+      </div>
+      <button class="bouton bouton-google" id="bouton-connexion" type="button">
+        <svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.7 13.2l7.8 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.8c4.3-4 6.9-9.9 6.9-17.2z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.2.8-4.7l-7.8-6.1C1 16.6 0 20.2 0 24s1 7.4 2.7 10.8l7.8-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.8c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.8 6.1C6.6 42.6 14.6 48 24 48z"/></svg>
+        Continuer avec Google
+      </button>
+
+      <p class="separateur-compte"><span>ou avec ton e-mail</span></p>
+
+      <form id="form-email" class="form-compte" novalidate>
+        <div class="onglets-compte" role="tablist">
+          <button type="button" role="tab" id="onglet-connexion" aria-selected="true">J'ai un compte</button>
+          <button type="button" role="tab" id="onglet-inscription" aria-selected="false">Créer un compte</button>
+        </div>
+        <label for="champ-email">Adresse e-mail</label>
+        <input id="champ-email" type="email" autocomplete="email" inputmode="email" required>
+        <label for="champ-mdp">Mot de passe</label>
+        <div class="mdp">
+          <input id="champ-mdp" type="password" autocomplete="current-password" minlength="8" required>
+          <button type="button" id="voir-mdp" aria-label="Afficher le mot de passe"><span class="ico i-oeil" aria-hidden="true"></span></button>
+        </div>
+        <p class="aide" id="regle-mdp" hidden style="margin:4px 0 0">8 caractères minimum.</p>
+        <div class="actions-compte">
+          <button class="bouton" type="submit" id="valider-email">Se connecter</button>
+          <button class="lien-signaler" type="button" id="mdp-oublie">Mot de passe oublié ?</button>
+        </div>
+      </form>
+    </div>
+    <div id="compte-connecte" hidden></div>
+    <p class="aide amis-message" id="compte-etat" role="status"></p>
+  </section>
+
+  <!-- Connecté, pas encore dans cette classe -->
+  <section id="classe-rejoindre" class="apparait" hidden aria-labelledby="titre-rejoindre">
+    <h2 id="titre-rejoindre">Rejoindre la classe</h2>
+    <p class="aide" id="classe-ailleurs" hidden></p>
+    <form id="form-rejoindre" class="form-classe" autocomplete="off" novalidate>
+      <label for="champ-prenom">Ton prénom et l'initiale de ton nom</label>
+      <input id="champ-prenom" maxlength="30" placeholder="Ex. : Léa M." autocapitalize="words" spellcheck="false" aria-describedby="aide-prenom">
+      <p class="aide" id="aide-prenom">Seuls les profs de cette classe le voient. Tes amis, eux, voient ton pseudo.</p>
+      <!-- La liste de la classe, au choix dès l'arrivée (décochée) ; sans pseudo, il le choisit ici (classe.js) -->
+      <label class="case-confirmer case-classe"><input type="checkbox" id="case-visible-rejoindre"> Me montrer à ma classe</label>
+      <p class="aide">Les élèves de la classe qui se montrent aussi verront ton pseudo et ton personnage, et pourront te demander en ami. Ton prénom reste visible de tes profs seulement.</p>
+      <div id="zone-pseudo-rejoindre" class="zone-pseudo-rejoindre" hidden>
+        <label for="champ-pseudo-rejoindre">Ton pseudo (vu par ta classe)</label>
+        <input id="champ-pseudo-rejoindre" maxlength="20" placeholder="Ex. : Lina, OptiKing…" spellcheck="false">
+      </div>
+      <button class="bouton" type="submit" id="bouton-rejoindre">Rejoindre la classe</button>
+    </form>
+    <p class="aide amis-message" id="rejoindre-etat" role="status"></p>
+  </section>
+
+  <!-- Dans cette classe -->
+  <section id="classe-membre" class="apparait" hidden aria-labelledby="titre-membre">
+    <h2 id="titre-membre">Tu es dans cette classe</h2>
+    <p>Ton prof voit ton résumé sous le prénom « <b id="membre-prenom"></b> ». Révise comme d'habitude : il est mis à jour tout seul.</p>
+    <div class="bilan-actions" style="justify-content:flex-start">
+      <a class="bouton" href="qcm.html">Réviser</a>
+      <button class="bouton secondaire" type="button" id="bouton-prenom">Changer mon prénom</button>
+      <button class="bouton danger" type="button" id="bouton-quitter">Quitter la classe</button>
+    </div>
+    <form id="form-prenom" class="form-classe" autocomplete="off" novalidate hidden>
+      <label for="champ-nouveau-prenom">Ton prénom et l'initiale de ton nom</label>
+      <div class="form-ajout-ligne">
+        <input id="champ-nouveau-prenom" maxlength="30" autocapitalize="words" spellcheck="false">
+        <button class="bouton" type="submit">Enregistrer</button>
+      </div>
+    </form>
+    <!-- La liste de la classe (3 déc. 2026) : décochée au départ, la liste elle-même est dans Mes amis (classe.js) -->
+    <label class="case-confirmer case-classe"><input type="checkbox" id="case-visible"> Me montrer à ma classe</label>
+    <p class="aide">Les élèves de la classe qui se montrent aussi voient ton pseudo et ton personnage, et peuvent te demander en ami dans <a href="amis.html">Mes amis</a>. Ton prénom reste visible de tes profs seulement.</p>
+    <p class="aide amis-message" id="membre-etat" role="status"></p>
+  </section>
+
+  <!-- Le prof de la classe ouvre son propre QR code -->
+  <section id="classe-prof" class="apparait" hidden aria-labelledby="titre-classe-prof">
+    <h2 id="titre-classe-prof">C'est votre classe</h2>
+    <p class="aide">Vos élèves arrivent sur cette page en scannant le QR code. Leur progression est dans votre espace prof.</p>
+    <a class="bouton" href="prof.html">Ouvrir l'espace prof</a>
+  </section>
+
+  <dialog id="fenetre-quitter" class="fenetre-situation fenetre-confirmer" aria-labelledby="fenetre-quitter-titre" closedby="any">
+    <form method="dialog">
+      <h2 id="fenetre-quitter-titre">Quitter la classe ?</h2>
+      <p>Ton prof ne verra plus ta progression : ton prénom et ton résumé sont effacés. Tu pourras revenir avec le code de la classe.</p>
+      <div class="actions-compte">
+        <button class="bouton secondaire" value="non" autofocus>Rester</button>
+        <button class="bouton danger" value="oui">Quitter la classe</button>
+      </div>
+    </form>
+  </dialog>
+
+  <p class="aide apparait">Ce qui est gardé et pourquoi : voir la page <a href="confidentialite.html">confidentialité</a>.</p>
+</main>
+
+<footer><span class="pied-marque"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13" fill="none" stroke="#d9b26f" stroke-width="2.5"/><circle cx="16" cy="16" r="5.5" fill="#d9b26f"/><circle cx="18.5" cy="13.5" r="1.6" fill="#0b0d12"/></svg>Opticonversion</span><span>© 2026</span><span class="pied-liens"><a href="notions.html">Notions</a> <span aria-hidden="true">·</span> <a href="confidentialite.html">Confidentialité</a> <span aria-hidden="true">·</span> <a href="mentions-legales.html">Mentions légales</a> <span aria-hidden="true">·</span> <a href="mailto:opticonversion.bts@gmail.com">Contact</a></span></footer>
+
+<script src="epreuves.js?v=0ffb53e9"></script>
+<script src="catalogue.js?v=c675bf30"></script>
+<script src="questions-U41.js?v=b3003d7c"></script>
+<script src="questions-U42.js?v=d6bc65ba"></script>
+<script src="questions-U43.js?v=695030a8"></script>
+<script src="questions-U5.js?v=55851b0b"></script>
+<script src="questions-U3.js?v=038eeb81"></script>
+<script src="coffre.js?v=31a47983"></script>
+<script src="essentiel.js?v=dafce974"></script>
+<script src="rythme.js?v=52cbc3a6"></script>
+<script src="classe.js?v=86839c70"></script>
+<script src="compter.js?v=234d3f31" defer></script>
+<script src="vivant.js?v=0b03b85f" defer></script>
+<script src="appli.js?v=d46115d9" defer></script>
+<script type="module" src="compte.js?v=29d8a0f2"></script>
+<!-- Mesure d'audience anonyme, sans cookies (GoatCounter) -->
+<script data-goatcounter="https://opticonversion.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

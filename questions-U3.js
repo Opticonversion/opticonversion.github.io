@@ -2664,3 +2664,186 @@ QUESTIONS.push(
     indice: "Il parle de ce qui s'est passé pendant l'année, pas d'une photo à une date."
   }
 );
+
+// ---------- Mini-cas de 1re année (annee: 1 dans le CAS.push ; Prix et marges, Marché et zone de chalandise) ----------
+QUESTIONS.push(
+  {
+    id: "U3-361",
+    difficulte: "facile",
+    epreuve: "U3",
+    theme: "Prix et marges",
+    session: "complément",
+    cas: "CAS-U3-13",
+    etape: 1,
+    type: "calcul",
+    question: "Quel prix de vente TTC affichera-t-il pour une monture achetée 48 € HT ?",
+    reponse: { valeur: 129.6, unite: "€ TTC", decimales: 2, tolerance: 0.01, signe: false },
+    erreurs: [
+      { valeur: 108, type: "ht-ttc", message: "108 € est le prix HT. Le coefficient de 2,7 donne directement le prix TTC : 48 × 2,7." },
+      { valeur: 155.52, type: "ht-ttc", message: "Le coefficient de 2,7 donne déjà le prix TTC : il ne faut pas ajouter la TVA une seconde fois." }
+    ],
+    explication: "Le coefficient multiplicateur passe du coût d'achat HT au prix de vente TTC.\nPV TTC = 48 × 2,7 = 129,60 €.",
+    indice: "Le coefficient s'applique au coût d'achat HT et donne le prix TTC."
+  },
+  {
+    id: "U3-362",
+    difficulte: "moyen",
+    epreuve: "U3",
+    theme: "Prix et marges",
+    session: "complément",
+    cas: "CAS-U3-13",
+    etape: 2,
+    type: "calcul",
+    question: "Calcule le taux de marque de cette monture.",
+    reponse: { valeur: 55.56, unite: "%", decimales: 2, tolerance: 0.01, signe: false },
+    erreurs: [
+      { valeur: 125, type: "marque-marge", message: "125 % est le taux de marge (marge / coût d'achat). Le taux de marque divise la marge par le prix de vente HT." },
+      { valeur: 62.96, type: "ht-ttc", message: "Tu as travaillé avec le prix TTC. Les taux se calculent toujours en HT : enlève d'abord la TVA." }
+    ],
+    explication: "On travaille en HT.\nPV HT = [[129,60|1,2]] = 108 €\nMarge brute = 108 − 48 = 60 €\nTaux de marque = [[marge|PV HT]] = [[60|108]] ≈ 0,5556, soit 55,56 %.",
+    indice: "Enlève la TVA du prix de vente, calcule la marge, puis divise-la par le prix de vente HT."
+  },
+  {
+    id: "U3-363",
+    difficulte: "facile",
+    epreuve: "U3",
+    theme: "Prix et marges",
+    session: "complément",
+    cas: "CAS-U3-13",
+    etape: 3,
+    question: "Le représentant du fournisseur parle d'un taux de 125 % sur cette monture. Le gérant, lui, trouve 55,56 %. Qui a raison ?",
+    choix: ["Le gérant : un taux au-dessus de 100 % est impossible", "Le représentant : il connaît mieux ses prix", "Aucun des deux : il faut calculer sur le prix TTC", "Les deux : 125 % est le taux de marge, 55,56 % le taux de marque"],
+    bonne: 3,
+    erreurs: { 0: "marque-marge" },
+    explication: "Même marge de 60 €, deux bases différentes.\nTaux de marge = [[60|48]] = 125 % (sur le coût d'achat HT).\nTaux de marque = [[60|108]] ≈ 55,56 % (sur le prix de vente HT).\nUn taux de marge peut dépasser 100 %, un taux de marque jamais.",
+    indice: "Le taux de marge et le taux de marque divisent la même marge par deux prix différents."
+  },
+  {
+    id: "U3-364",
+    difficulte: "moyen",
+    epreuve: "U3",
+    theme: "Marché et zone de chalandise",
+    session: "complément",
+    cas: "CAS-U3-13",
+    etape: 4,
+    contexte: "Sa zone de chalandise compte 14 000 habitants, dont 60 % portent des lunettes. Le panier moyen est de 300 € TTC et un porteur renouvelle ses lunettes tous les 3 ans.",
+    type: "calcul",
+    question: "Calcule le marché potentiel annuel de la zone.",
+    reponse: { valeur: 840000, unite: "€ TTC", decimales: 0, tolerance: 1, signe: false },
+    erreurs: [{ valeur: 2520000, type: "notion", message: "C'est la dépense de 3 ans. Un porteur ne renouvelle ses lunettes qu'une fois tous les 3 ans : divise par 3." }],
+    explication: "Porteurs : 14 000 × 0,60 = 8 400.\nDépense sur 3 ans : 8 400 × 300 = 2 520 000 € TTC.\nMarché potentiel annuel = [[2 520 000|3]] = 840 000 € TTC.",
+    indice: "Nombre de porteurs × panier moyen, puis ramène à une seule année."
+  },
+  {
+    id: "U3-365",
+    difficulte: "moyen",
+    epreuve: "U3",
+    theme: "Marché et zone de chalandise",
+    session: "complément",
+    cas: "CAS-U3-13",
+    etape: 5,
+    contexte: "Il espère capter 7 % de ce marché.",
+    type: "calcul",
+    question: "Quel chiffre d'affaires HT peut-il prévoir pour l'année ?",
+    reponse: { valeur: 49000, unite: "€ HT", decimales: 0, tolerance: 1, signe: false },
+    erreurs: [{ valeur: 58800, type: "ht-ttc", message: "58 800 € est le chiffre d'affaires TTC. Le chiffre d'affaires se donne HT : divise par 1,2." }],
+    explication: "CA TTC = 840 000 × 0,07 = 58 800 €.\nCA HT = [[58 800|1,2]] = 49 000 €.",
+    indice: "Applique la part de marché, puis enlève la TVA."
+  }
+);
+
+CAS.push({
+  id: "CAS-U3-13",
+  epreuve: "U3",
+  annee: 1,
+  titre: "Optique des Tilleuls : fixer ses prix",
+  contexte: "Un jeune opticien reprend un petit magasin. Il applique à ses montures un coefficient multiplicateur de 2,7 sur le coût d'achat HT, pour obtenir le prix TTC. La TVA est de 20 %."
+});
+
+// ---------- Mini-cas de 1re année, 2e série (annee: 1 ; Réglementation de l'opticien) ----------
+QUESTIONS.push(
+  {
+    id: "U3-366",
+    difficulte: "facile",
+    epreuve: "U3",
+    theme: "Réglementation de l'opticien",
+    session: "complément",
+    cas: "CAS-U3-14",
+    etape: 1,
+    contexte: "Première cliente : Mme N., 40 ans, apporte une ordonnance de lunettes datée de 4 ans et 10 mois. Le médecin ne s'est pas opposé au renouvellement.",
+    question: "L'opticien peut-il adapter sa correction à partir de cette ordonnance ?",
+    choix: ["Non, une ordonnance n'est valable que 1 an", "Non, seul un médecin peut changer une correction", "Oui, sans limite de durée", "Oui : entre 16 et 42 ans, l'ordonnance permet l'adaptation pendant 5 ans"],
+    bonne: 3,
+    explication: "L'opticien peut adapter une correction si l'ordonnance date de moins de 5 ans entre 16 et 42 ans, de moins de 3 ans au-delà de 42 ans, et si le médecin ne s'y est pas opposé. À 40 ans, avec une ordonnance de 4 ans et 10 mois, c'est encore possible, de justesse : dans deux mois, il lui faudra une nouvelle ordonnance.",
+    indice: "La durée dépend de l'âge du client. Dans quelle tranche est Mme N. ?"
+  },
+  {
+    id: "U3-367",
+    difficulte: "facile",
+    epreuve: "U3",
+    theme: "Réglementation de l'opticien",
+    session: "complément",
+    cas: "CAS-U3-14",
+    etape: 2,
+    question: "Avant de faire la réfraction de Mme N., que doit lui dire l'opticien ?",
+    choix: ["Que la réfraction qu'il pratique n'est pas un acte médical", "Que l'examen remplace une visite chez l'ophtalmologiste", "Que la réfraction est payante et non remboursée", "Rien de particulier"],
+    bonne: 0,
+    explication: "Le Code de la santé publique oblige l'opticien à informer la personne que sa réfraction n'est pas un acte médical. Elle ne remplace pas une consultation chez l'ophtalmologiste.",
+    indice: "La loi impose une information précise avant la réfraction. Laquelle ?"
+  },
+  {
+    id: "U3-368",
+    difficulte: "moyen",
+    epreuve: "U3",
+    theme: "Réglementation de l'opticien",
+    session: "complément",
+    cas: "CAS-U3-14",
+    etape: 3,
+    contexte: "Deuxième client : M. P., 55 ans, a une ordonnance datée de 2 ans et demi.",
+    question: "Et pour M. P. ?",
+    choix: ["Non, au-delà de 42 ans il faut toujours une nouvelle ordonnance", "Oui : au-delà de 42 ans, l'ordonnance permet l'adaptation pendant 3 ans", "Oui, car elle a moins de 5 ans", "Non, une ordonnance de plus de 2 ans n'est plus valable"],
+    bonne: 1,
+    erreurs: { 2: { type: "notion", message: "5 ans, c'est entre 16 et 42 ans. À 55 ans, la durée est de 3 ans : ici, 2 ans et demi, c'est encore possible." } },
+    explication: "Au-delà de 42 ans, l'adaptation est possible si l'ordonnance date de moins de 3 ans. Deux ans et demi : l'opticien peut adapter la correction de M. P.",
+    indice: "Après 42 ans, la durée est plus courte. Laquelle ?"
+  },
+  {
+    id: "U3-369",
+    difficulte: "moyen",
+    epreuve: "U3",
+    theme: "Réglementation de l'opticien",
+    session: "complément",
+    cas: "CAS-U3-14",
+    etape: 4,
+    contexte: "M. P. choisit une monture de classe B à 160 € TTC. Sa complémentaire est un contrat responsable, qui rembourse la monture au maximum autorisé.",
+    type: "calcul",
+    question: "Combien lui restera-t-il à payer pour la monture ?",
+    reponse: { valeur: 60, unite: "€", decimales: 0, signe: false },
+    erreurs: [{ valeur: 130, type: "notion", message: "30 €, c'est le prix maximum d'une monture de classe A. En classe B, le contrat responsable prend en charge la monture jusqu'à 100 €." }],
+    explication: "En classe B, un contrat responsable prend en charge la monture jusqu'à 100 €, Sécurité sociale comprise.\nReste à payer : 160 − 100 = 60 €.\nL'opticien doit aussi lui avoir proposé une offre de classe A (100 % Santé) dans le devis.",
+    indice: "Quel est le plafond de prise en charge d'une monture de classe B dans un contrat responsable ?"
+  },
+  {
+    id: "U3-370",
+    difficulte: "facile",
+    epreuve: "U3",
+    theme: "Réglementation de l'opticien",
+    session: "complément",
+    cas: "CAS-U3-14",
+    etape: 5,
+    contexte: "M. P. précise que ses lunettes actuelles, déjà remboursées, ont 18 mois, et que sa vue n'a pas changé.",
+    question: "Ses nouvelles lunettes seront-elles prises en charge ?",
+    choix: ["Oui, il a droit à un équipement par an", "Oui, car il a une nouvelle ordonnance", "Non, pas avant 2 ans après le précédent équipement, sauf évolution de la vue", "Non, plus jamais après 50 ans"],
+    bonne: 2,
+    explication: "Pour un adulte dont la vue n'a pas évolué, un équipement est pris en charge tous les 2 ans. À 18 mois, il paiera tout lui-même, ou il attend encore six mois.",
+    indice: "Quel délai sépare deux équipements pris en charge pour un adulte ?"
+  }
+);
+
+CAS.push({
+  id: "CAS-U3-14",
+  epreuve: "U3",
+  annee: 1,
+  titre: "Optique du Square : un samedi au comptoir",
+  contexte: "Tu remplaces l'opticienne un samedi matin. Deux clients se suivent, chacun avec une ordonnance de lunettes et des questions sur ce qui est permis et remboursé."
+});

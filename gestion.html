@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Page de gestion d'Opticonversion.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#13171f">
+<title>Gestion · Opticonversion</title>
+<!-- Partage d'un lien (ajouter-balises-partage.py) -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Opticonversion">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Gestion · Opticonversion">
+<meta property="og:description" content="Page de gestion d'Opticonversion.">
+<meta property="og:url" content="https://opticonversion.fr/gestion.html">
+<meta property="og:image" content="https://opticonversion.fr/img/partage.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="DioSL, l'ourson à lunettes d'Opticonversion : Révise ton BTS Opticien-Lunetier">
+<meta name="twitter:card" content="summary_large_image">
+<!-- fin du partage -->
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='none' stroke='%23d9b26f' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23d9b26f'/%3E%3C/svg%3E">
+<script>/* Fond choisi par l'élève (profil), appliqué avant l'affichage */ try { if (localStorage.getItem("fond") === "clair") { document.documentElement.dataset.fond = "clair"; var m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = "#1a1f2a"; } } catch (e) {}</script>
+<link rel="preload" href="polices/bodoni-moda.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="polices/atkinson-hyperlegible-next.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="manifest" href="manifest.webmanifest">
+<!-- Pages du menu chargées d'avance quand le doigt ou la souris s'en approche (Chrome, Edge ; les autres l'ignorent). Seulement le HTML : aucun script n'y tourne, rien n'est compté. -->
+<script type="speculationrules">{"prefetch": [{"where": {"and": [{"href_matches": "/*"}, {"selector_matches": "nav a, .pied-liens a[href$='.html']"}]}, "eagerness": "moderate"}]}</script>
+<link rel="apple-touch-icon" href="img/icone-apple-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Opticonversion">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="stylesheet" href="style.css?v=aad5165b">
+</head>
+<body>
+<header class="entete">
+  <a class="logo" href="index.html" aria-label="Opticonversion, accueil">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13" fill="none" stroke="#d9b26f" stroke-width="2.5"/><circle cx="16" cy="16" r="5.5" fill="#d9b26f"/><circle cx="18.5" cy="13.5" r="1.6" fill="#0b0d12"/></svg>
+    <span>Opticonversion</span>
+  </a>
+  <nav>
+    <a href="index.html">Accueil</a>
+    <a href="essentiel.html">Essentiel</a>
+    <a href="qcm.html">QCM</a>
+    <a href="definitions.html">Définitions</a>
+    <a href="traces.html">Tracés</a>
+    <a href="calculateurs.html">Outils</a>
+  </nav>
+</header>
+
+<main class="page-gestion">
+  <div class="tete-page">
+    <h1 class="apparait">Gestion</h1>
+    <p class="sous-titre apparait" style="--d:2">Les codes prof, les classes et les demandes des collègues. Cette page n'est ouverte qu'au compte Opticonversion.</p>
+  </div>
+
+  <div id="gestion-chargement" role="status">
+    <p class="aide" id="gestion-chargement-texte">Chargement…</p>
+  </div>
+
+  <section id="gestion-refuse" class="apparait" hidden aria-labelledby="titre-refuse">
+    <h2 id="titre-refuse">Page réservée</h2>
+    <p class="aide" id="gestion-refuse-texte">Connecte-toi au site avec le compte Google Opticonversion pour ouvrir cette page.</p>
+    <a class="bouton" href="compte.html">Ouvrir mon profil</a>
+  </section>
+
+  <div id="gestion-admin" hidden>
+    <section class="apparait" aria-labelledby="titre-creer-code">
+      <h2 id="titre-creer-code">Créer un code prof</h2>
+      <form id="form-code" class="form-classe" autocomplete="off" novalidate>
+        <label for="champ-ecole">École</label>
+        <input id="champ-ecole" maxlength="80" placeholder="Ex. : ORT Strasbourg" list="ecoles-connues" aria-describedby="aide-ecole">
+        <datalist id="ecoles-connues"></datalist>
+        <p class="aide" id="aide-ecole">Un collègue d'un prof déjà inscrit : choisis la même école dans la liste. Les profs d'une même école peuvent rejoindre les classes les uns des autres.</p>
+        <label for="champ-pour">Pour qui (pour toi seulement : le prof ne voit que son école)</label>
+        <input id="champ-pour" maxlength="80" placeholder="Ex. : Mme Martin, analyse de la vision">
+        <div class="bilan-actions" style="justify-content:flex-start">
+          <button class="bouton" type="submit" id="bouton-creer-code">Créer le code</button>
+        </div>
+      </form>
+      <p class="aide amis-message" id="creer-etat" role="status"></p>
+      <div id="code-cree" hidden>
+        <p class="code-ami" id="code-cree-code"></p>
+        <label for="code-cree-message" class="aide">Message prêt à envoyer (Instagram ou e-mail) :</label>
+        <textarea id="code-cree-message" class="gestion-message" rows="6" readonly></textarea>
+        <div class="bilan-actions" style="justify-content:flex-start">
+          <button class="bouton" type="button" id="bouton-copier-message">Copier le message</button>
+        </div>
+        <p class="aide amis-message" id="copie-etat" role="status"></p>
+      </div>
+    </section>
+
+    <section class="apparait" aria-labelledby="titre-codes">
+      <h2 id="titre-codes">Codes donnés</h2>
+      <p class="aide" id="codes-vide" hidden>Aucun code pour l'instant.</p>
+      <ul class="liste-codes" id="liste-codes"></ul>
+      <p class="aide amis-message" id="codes-etat" role="status"></p>
+    </section>
+    <!-- Les classes de toutes les écoles et les demandes de collègues : accepter ou refuser à la place d'un responsable
+         absent, nommer un responsable, retirer ou débloquer un prof (gestion.js). Jamais les élèves. -->
+    <section class="apparait" aria-labelledby="titre-classes">
+      <h2 id="titre-classes">Classes et demandes</h2>
+      <p class="aide">Si le responsable d'une classe est absent, tu acceptes ou refuses à sa place les demandes de ses collègues. Les classes qui attendent une réponse sont en premier ; une demande de plus de 7 jours est signalée. Tu peux aussi nommer un autre responsable, retirer un prof (jamais le dernier) et débloquer un prof retiré. Le code de la classe sert aux élèves (QR code). Tu ne vois jamais les élèves.</p>
+      <p class="aide" id="classes-vide" hidden>Aucune classe pour l'instant.</p>
+      <ul class="liste-codes" id="liste-classes"></ul>
+      <p class="aide amis-message" id="classes-etat" role="status"></p>
+    </section>
+    <!-- Séries d'un pote écrites par un élève (series.js) : lire une série signalée, puis la supprimer (gestion.js) -->
+    <section class="apparait" aria-labelledby="titre-series">
+      <h2 id="titre-series">Série d'élève signalée</h2>
+      <p class="aide">Un signalement de série arrive dans la console Firebase (collection signalements, épreuve « serie », thème = le code de la série). Colle ici le lien ou le code, lis la série, puis supprime-la si besoin. Elle disparaît avec ses photos ; le lien ne marche plus.</p>
+      <form id="form-serie" class="form-classe" autocomplete="off" novalidate>
+        <label for="champ-serie">Lien ou code de la série</label>
+        <input id="champ-serie" maxlength="300" placeholder="Ex. : k7f3q9xa">
+        <p class="actions-amis"><button class="bouton" type="submit">Lire la série</button></p>
+      </form>
+      <div id="serie-lue" hidden></div>
+      <p class="aide amis-message" id="serie-etat" role="status"></p>
+    </section>
+  </div>
+</main>
+
+<footer><span class="pied-marque"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13" fill="none" stroke="#d9b26f" stroke-width="2.5"/><circle cx="16" cy="16" r="5.5" fill="#d9b26f"/><circle cx="18.5" cy="13.5" r="1.6" fill="#0b0d12"/></svg>Opticonversion</span><span>© 2026</span><span class="pied-liens"><a href="notions.html">Notions</a> <span aria-hidden="true">·</span> <a href="confidentialite.html">Confidentialité</a> <span aria-hidden="true">·</span> <a href="mentions-legales.html">Mentions légales</a> <span aria-hidden="true">·</span> <a href="mailto:opticonversion.bts@gmail.com">Contact</a></span></footer>
+
+<script src="coffre.js?v=31a47983"></script>
+<script src="gestion.js?v=47a655d0"></script>
+<script src="compter.js?v=234d3f31" defer></script>
+<script src="vivant.js?v=0b03b85f" defer></script>
+<script src="appli.js?v=d46115d9" defer></script>
+<script type="module" src="compte.js?v=29d8a0f2"></script>
+<!-- Mesure d'audience anonyme, sans cookies (GoatCounter) -->
+<script data-goatcounter="https://opticonversion.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

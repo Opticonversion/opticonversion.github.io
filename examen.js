@@ -239,7 +239,8 @@ const Examen = (() => {
   // selon leur place dans les sujets (méthode des plus forts quotients, un peu de hasard pour varier) ;
   // 3. dans ces places, le nombre de calculs à taper demandé, puis des QCM. Jamais de question d'entraînement.
   function composer(code, format) {
-    const cas = tirer(casDe(code), format.cas || 0);
+    // Les cas écrits pour la 1re année (annee: 1) n'y entrent pas : l'examen blanc reste au niveau de l'examen final
+    const cas = tirer(casDe(code).filter(c => c.annee !== 1), format.cas || 0);
     const qCas = cas.flatMap(c => questionsDuCas(c.id));
     const reste = Math.max(0, format.questions - qCas.length);
     const pool = ordinairesDe(code).filter(q => q.type !== "pose" && q.type !== "redaction");   // le calcul posé (étape par étape) et la rédaction libre (grille cochée par l'élève) restent hors examen
@@ -374,6 +375,9 @@ const Examen = (() => {
     bloc.append(h, el("p", "examen-intro",
       format.questions + " questions en " + format.minutes + " minutes" + (morceaux.length ? ", dont " + morceaux.join(" et ") : "") +
       ". Les thèmes qui tombent le plus souvent au BTS ont le plus de questions. Chaque examen est tiré au hasard."));
+    // Élève de 1re année (décision de David, 3 déc. 2026) : pas d'examen blanc de 1re année, mais il sait à quoi s'attendre
+    if (typeof enPremiereAnnee === "function" && enPremiereAnnee()) bloc.appendChild(el("p", "examen-intro",
+      "Niveau de l'examen final, fin de 2e année. Certaines questions porteront sur des notions pas encore vues en cours."));
     const regles = el("ul", "examen-regles");
     [
       "Aucune correction avant la fin, comme le jour de l'examen. Tu peux revenir sur chaque question et changer ta réponse.",

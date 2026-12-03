@@ -3745,3 +3745,176 @@ CAS.push({
   "contexte": "Un client regarde un timbre avec une loupe de focale 50 mm, qu'il tient contre son œil. Le timbre est à 40 mm de la loupe. Le client est myope de −3,00 δ et enlève ses lunettes pour regarder.",
   "annexe": { "titre": "Données", "colonnes": ["Élément", "Valeur"], "lignes": [["Focale de la loupe", "f' = 50 mm"], ["Position du timbre", "OA = −40 mm"], ["Réfraction du client", "−3,00 δ"], ["Position de la loupe", "contre l'œil"]] }
 });
+
+// ---------- Mini-cas de 1re année (annee: 1 dans le CAS.push ; Vergences et focales, Frontofocomètre, Mécanismes de réglage) ----------
+QUESTIONS.push(
+  {
+    id: "U43-370",
+    difficulte: "moyen",
+    epreuve: "U43",
+    theme: "Vergences et focales",
+    session: "complément",
+    cas: "CAS-U43-08",
+    etape: 1,
+    type: "calcul",
+    question: "On considère le verre comme mince. Calcule sa vergence.",
+    reponse: { valeur: 3, unite: "δ", decimales: 2, signe: true },
+    erreurs: [{ valeur: 7, type: "notion", message: "Les deux faces sont bombées du même côté : on soustrait [[1|R2]], on ne l'ajoute pas." }],
+    explication: "Lentille mince : D = (n − 1) × ([[1|R1]] − [[1|R2]]), rayons en mètres.\nD = 0,5 × ([[1|0,100]] − [[1|0,250]]) = 0,5 × (10 − 4) = 0,5 × 6 = +3,00 δ.\nC'est un ménisque convergent : la face avant est plus bombée que la face arrière.",
+    indice: "Écris les rayons en mètres et garde leurs signes dans la formule des lentilles minces."
+  },
+  {
+    id: "U43-371",
+    difficulte: "facile",
+    epreuve: "U43",
+    theme: "Vergences et focales",
+    session: "complément",
+    cas: "CAS-U43-08",
+    etape: 2,
+    type: "calcul",
+    question: "Quelle est sa distance focale image f', en centimètres ?",
+    reponse: { valeur: 33.3, unite: "cm", decimales: 1, signe: true, tolerance: 0.1 },
+    erreurs: [{ valeur: 0.3, type: "unite", message: "0,33 est en mètres. Multiplie par 100 pour l'avoir en centimètres." }],
+    explication: "f' = [[1|D]] = [[1|3]] m ≈ 0,333 m = 33,3 cm.\nf' est positive : le verre est convergent.",
+    indice: "La focale est l'inverse de la vergence, en mètres."
+  },
+  {
+    id: "U43-372",
+    difficulte: "facile",
+    epreuve: "U43",
+    theme: "Frontofocomètre",
+    session: "complément",
+    cas: "CAS-U43-08",
+    etape: 3,
+    question: "Pour lire la puissance frontale image des lunettes au frontofocomètre, comment pose-t-on le verre ?",
+    choix: ["Face avant, convexe, contre l'appui-verre", "Face arrière, celle qui est du côté de l'œil, contre l'appui-verre", "Peu importe : la puissance lue est la même dans les deux sens", "Le verre doit être démonté de la monture et posé à plat"],
+    bonne: 1,
+    explication: "La puissance frontale image est mesurée depuis le sommet de la face arrière, la face tournée vers l'œil. On pose donc cette face contre l'appui-verre. Pour un verre épais, la puissance lue dans l'autre sens, la frontale objet, n'est pas la même.",
+    indice: "La puissance frontale image se compte depuis quelle face du verre ?"
+  },
+  {
+    id: "U43-373",
+    difficulte: "moyen",
+    epreuve: "U43",
+    theme: "Frontofocomètre",
+    session: "complément",
+    cas: "CAS-U43-08",
+    etape: 4,
+    contexte: "Au frontofocomètre, le centre optique du verre se trouve 4 mm à côté du point de centrage marqué pour la pupille.",
+    type: "calcul",
+    question: "Quel effet prismatique le client subira-t-il au point de centrage ?",
+    reponse: { valeur: 1.2, unite: "Δ", decimales: 1, signe: false, tolerance: 0.05 },
+    erreurs: [{ valeur: 12, type: "unite", message: "Dans la règle de Prentice, le décentrement est en centimètres : 4 mm = 0,4 cm." }],
+    explication: "Règle de Prentice : P = c × D, avec c en centimètres.\nP = 0,4 × 3 = 1,2 Δ.",
+    indice: "Règle de Prentice : P (Δ) = c (cm) × D (δ). Convertis d'abord les millimètres."
+  },
+  {
+    id: "U43-374",
+    difficulte: "facile",
+    epreuve: "U43",
+    theme: "Mécanismes de réglage",
+    session: "complément",
+    cas: "CAS-U43-08",
+    etape: 5,
+    contexte: "Dans le frontofocomètre, la molette de mesure déplace la mire par un système vis-écrou de pas 0,75 mm.",
+    type: "calcul",
+    question: "Combien de tours de molette faut-il pour déplacer la mire de 4,5 mm ?",
+    reponse: { valeur: 6, unite: "tours", decimales: 0, signe: false },
+    explication: "À chaque tour, l'écrou avance d'un pas.\nNombre de tours = [[déplacement|pas]] = [[4,5|0,75]] = 6 tours.",
+    indice: "Un tour de vis fait avancer l'écrou d'un pas."
+  }
+);
+
+CAS.push({
+  id: "CAS-U43-08",
+  epreuve: "U43",
+  annee: 1,
+  titre: "Contrôler un verre à l'atelier",
+  contexte: "Une monteuse contrôle les lunettes d'un client avant de les lui remettre. Le verre droit est un ménisque en verre d'indice 1,5. Les deux faces sont bombées vers l'avant.",
+  annexe: { titre: "Données", colonnes: ["Élément", "Valeur"], lignes: [["Indice", "n = 1,5"], ["Rayon de la face avant", "R1 = +100 mm"], ["Rayon de la face arrière", "R2 = +250 mm"]] }
+});
+
+// ---------- Mini-cas de 1re année, 2e série (annee: 1 ; Chaîne des conjugués) ----------
+QUESTIONS.push(
+  {
+    id: "U43-375",
+    difficulte: "facile",
+    epreuve: "U43",
+    theme: "Chaîne des conjugués",
+    session: "complément",
+    cas: "CAS-U43-09",
+    etape: 1,
+    type: "calcul",
+    question: "Calcule la position O1A1 de l'image intermédiaire A1B1 donnée par L1.",
+    reponse: { valeur: 150, unite: "mm", decimales: 0, signe: true },
+    explication: "Relation de Descartes pour L1 :\n[[1|O1A1]] = [[1|f'1]] + [[1|O1A]] = [[1|50]] + [[1|−75]] = [[3 − 2|150]] = [[1|150]]\nO1A1 = +150 mm : l'image intermédiaire est réelle, 150 mm après L1.",
+    indice: "[[1|O1A1]] − [[1|O1A]] = [[1|f'1]], avec O1A négatif."
+  },
+  {
+    id: "U43-376",
+    difficulte: "facile",
+    epreuve: "U43",
+    theme: "Chaîne des conjugués",
+    session: "complément",
+    cas: "CAS-U43-09",
+    etape: 2,
+    type: "calcul",
+    question: "Calcule le grandissement γ1 de L1.",
+    reponse: { valeur: -2, unite: "", decimales: 1, signe: true },
+    erreurs: [{ valeur: 2, type: "signe", message: "L'image intermédiaire est renversée : γ1 est négatif." }],
+    explication: "γ1 = [[O1A1|O1A]] = [[150|−75]] = −2.\nA1B1 est renversée et deux fois plus grande que AB.",
+    indice: "γ = [[OA'|OA]], avec les signes."
+  },
+  {
+    id: "U43-377",
+    difficulte: "moyen",
+    epreuve: "U43",
+    theme: "Chaîne des conjugués",
+    session: "complément",
+    cas: "CAS-U43-09",
+    etape: 3,
+    type: "calcul",
+    question: "A1B1 sert d'objet à L2. Calcule sa position O2A1.",
+    reponse: { valeur: -50, unite: "mm", decimales: 0, signe: true },
+    erreurs: [{ valeur: 50, type: "signe", message: "A1 est avant L2 : O2A1 est négatif. C'est un objet réel pour L2." }],
+    explication: "Relation de Chasles : O2A1 = O2O1 + O1A1 = −200 + 150 = −50 mm.\nA1B1 est 50 mm avant L2 : c'est un objet réel pour la deuxième lentille.",
+    indice: "Passe de L1 à L2 avec la relation de Chasles : O2A1 = O2O1 + O1A1."
+  },
+  {
+    id: "U43-378",
+    difficulte: "moyen",
+    epreuve: "U43",
+    theme: "Chaîne des conjugués",
+    session: "complément",
+    cas: "CAS-U43-09",
+    etape: 4,
+    type: "calcul",
+    question: "Calcule la position O2A' de l'image finale.",
+    reponse: { valeur: 50, unite: "mm", decimales: 0, signe: true },
+    explication: "Relation de Descartes pour L2 :\n[[1|O2A']] = [[1|f'2]] + [[1|O2A1]] = [[1|25]] + [[1|−50]] = [[2 − 1|50]] = [[1|50]]\nO2A' = +50 mm : l'image finale est réelle, 50 mm après L2.",
+    indice: "Même relation qu'à l'étape 1, avec f'2 et l'objet A1."
+  },
+  {
+    id: "U43-379",
+    difficulte: "moyen",
+    epreuve: "U43",
+    theme: "Chaîne des conjugués",
+    session: "complément",
+    cas: "CAS-U43-09",
+    etape: 5,
+    question: "Comment est l'image finale A'B' par rapport à l'objet AB ?",
+    choix: ["Renversée et deux fois plus grande", "Droite et deux fois plus grande", "Droite et de même taille", "Renversée et deux fois plus petite"],
+    bonne: 1,
+    explication: "γ2 = [[O2A'|O2A1]] = [[50|−50]] = −1.\nGrandissement total : γ = γ1 × γ2 = (−2) × (−1) = +2.\nPositif : l'image est droite. Deux lentilles qui renversent chacune donnent une image finale droite.",
+    indice: "Calcule γ2, puis multiplie les deux grandissements."
+  }
+);
+
+CAS.push({
+  id: "CAS-U43-09",
+  epreuve: "U43",
+  annee: 1,
+  titre: "Deux lentilles sur le banc d'optique",
+  contexte: "En TP, tu montes sur un banc deux lentilles minces convergentes, L1 puis L2, et tu cherches l'image d'un petit objet AB.",
+  annexe: { titre: "Montage", colonnes: ["Élément", "Valeur"], lignes: [["L1", "f'1 = 50 mm"], ["L2", "f'2 = 25 mm"], ["Distance entre les lentilles", "O1O2 = 200 mm"], ["Objet", "O1A = −75 mm"]] }
+});

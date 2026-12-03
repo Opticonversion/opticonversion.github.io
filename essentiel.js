@@ -419,6 +419,108 @@ function ordonnerParProgression(qs, melanger) {
   return groupes.flatMap(g => melanger(g));
 }
 
+// ---------------- Thèmes pas encore vus en cours, thèmes de 2e année ----------------
+// L'élève coche dans le QCM les thèmes pas encore vus en cours (clé « pas-vu » : { "U41/Suites": { v: 1, t } },
+// v = 1 coché, 0 décoché, t = heure du choix : le plus récent gagne entre appareils, coffre.js).
+// Un élève de 1re année voit aussi passer en fin de liste les thèmes de 2e année (ANNEES_THEMES, epreuves.js).
+// Rien n'est jamais caché : ces thèmes changent seulement de place.
+function lirePasVu() { return Coffre.lireJson("pas-vu"); }
+function estPasVu(epreuve, theme) { const e = lirePasVu()[epreuve + "/" + theme]; return !!(e && e.v); }
+function marquerPasVu(epreuve, theme, oui) {
+  const p = lirePasVu();
+  p[epreuve + "/" + theme] = { v: oui ? 1 : 0, t: Date.now() };
+  Coffre.ecrireJson("pas-vu", p);
+  try { window.dispatchEvent(new Event("progression-modifiee")); } catch (e) {}   // compte.js envoie le choix en ligne
+}
+function enPremiereAnnee() { return String(lireProfil().annee || "").startsWith("1re"); }
+function estDeDeuxiemeAnnee(epreuve, theme) {
+  const annees = (typeof ANNEES_THEMES !== "undefined" && ANNEES_THEMES[epreuve]) || {};
+  return enPremiereAnnee() && annees[theme] === 2;
+}
+// 0 = à travailler maintenant, 1 = pas encore vu en cours (coché), 2 = vu en 2e année (élève de 1re année)
+function rangTheme(epreuve, theme) { return estDeDeuxiemeAnnee(epreuve, theme) ? 2 : estPasVu(epreuve, theme) ? 1 : 0; }
+// Le rang d'une question : son année propre (ANNEES_QUESTIONS, epreuves.js) passe avant celle de son thème.
+// Une question de 1re année dans un thème de 2e année vient donc avec celles à travailler maintenant.
+// Vrai seulement pour un élève de 1re année (sinon aucune question n'est « de 2e année »)
+function estQuestionDeDeuxiemeAnnee(q) {
+  if (!enPremiereAnnee()) return false;
+  const propre = typeof ANNEES_QUESTIONS !== "undefined" && ANNEES_QUESTIONS[q.id];
+  return propre ? propre === 2 : estDeDeuxiemeAnnee(q.epreuve, q.theme);
+}
+function rangQuestion(q) { return estQuestionDeDeuxiemeAnnee(q) ? 2 : estPasVu(q.epreuve, q.theme) ? 1 : 0; }
+// Une liste de questions, rang par rang ; ordonner(liste) range chaque groupe (ex. ordonnerParProgression)
+function ordonnerParRangTheme(qs, ordonner) {
+  const groupes = [[], [], []];
+  qs.forEach(q => groupes[rangQuestion(q)].push(q));
+  return groupes.flatMap(g => (g.length ? ordonner(g) : []));
+}
+
+// ---------------- En septembre : « Tu passes en 2e année ? » ----------------
+// Du 1er septembre au 31 octobre, un élève dont le profil dit « 1re année » voit un bandeau (accueil, liste des
+// épreuves du QCM). Une réponse, ou une année choisie dans le profil, vaut pour toute l'année scolaire
+// (clé « passage-demande » = année de la rentrée, 2026 pour 2026-2027).
+function anneeScolaire(d) { d = d || new Date(); return d.getMonth() >= 8 ? d.getFullYear() : d.getFullYear() - 1; }
+function noterAnneeRepondue() { Coffre.ecrireTexte("passage-demande", String(anneeScolaire())); }
+function proposerPassage(lieu) {
+  const auj = new Date();
+  if (!lieu || auj.getMonth() < 8 || auj.getMonth() > 9 || !enPremiereAnnee()) return;
+  if (Coffre.lireTexte("passage-demande") === String(anneeScolaire(auj)) || document.querySelector(".bandeau-passage")) return;
+  const b = document.createElement("section");
+  b.className = "bandeau-passage";
+  b.setAttribute("aria-label", "Passage en 2e année");
+  b.innerHTML = '<p class="bandeau-passage-texte">C\'est la rentrée. Tu passes en 2e année\u00a0?</p>' +
+    '<button type="button" class="bouton" data-r="oui">Oui</button>' +
+    '<button type="button" class="bouton secondaire" data-r="non">Non, je suis en 1re année</button>';
+  b.querySelector('[data-r="oui"]').onclick = () => {
+    enregistrerProfil(Object.assign(lireProfil(), { annee: "2e année de BTS" }));
+    noterAnneeRepondue();
+    b.innerHTML = '<p class="bandeau-passage-texte" role="status" tabindex="-1">C\'est noté. Ton profil dit maintenant 2e année.</p>';
+    b.querySelector("p").focus();
+  };
+  b.querySelector('[data-r="non"]').onclick = () => { noterAnneeRepondue(); b.remove(); };
+  lieu.insertBefore(b, lieu.firstChild);
+}
+
+// « Tu es en quelle année ? » (décision de David, 3 déc. 2026) : en haut de la liste des épreuves du QCM, à un
+// élève dont le profil ne dit pas son année. Bandeau discret, jamais de fenêtre qui bloque. Montré pendant
+// 3 visites au plus (une visite = un onglet ouvert, compté dans « annee-demandee »), puis plus jamais.
+// « Plus tard » le cache jusqu'à la visite suivante. La réponse va dans le profil (champ annee, modifiable).
+function demanderAnnee(lieu) {
+  if (!lieu || lireProfil().annee || document.querySelector(".bandeau-annee")) return;
+  let vue = false, plusTard = false;
+  try { vue = sessionStorage.getItem("annee-vue") === "1"; plusTard = sessionStorage.getItem("annee-plus-tard") === "1"; } catch (e) {}
+  if (plusTard) return;
+  if (!vue) {
+    const n = parseInt(Coffre.lireTexte("annee-demandee"), 10) || 0;
+    if (n >= 3) return;
+    Coffre.ecrireTexte("annee-demandee", String(n + 1));
+    try { sessionStorage.setItem("annee-vue", "1"); } catch (e) {}
+  }
+  const b = document.createElement("section");
+  b.className = "bandeau-passage bandeau-annee";
+  b.setAttribute("aria-label", "Ton année de BTS");
+  b.innerHTML = '<p class="bandeau-passage-texte">Tu es en quelle année ? Le QCM range les thèmes selon ce que tu as déjà vu en cours.</p>' +
+    '<button type="button" class="bouton" data-a="1re année de BTS">1re année</button>' +
+    '<button type="button" class="bouton" data-a="2e année de BTS">2e année</button>' +
+    '<button type="button" class="bouton secondaire" data-a="Déjà opticien, je révise">Déjà opticien</button>' +
+    '<button type="button" class="lien-plus-tard">Plus tard</button>';
+  b.querySelectorAll("[data-a]").forEach(bouton => {
+    bouton.onclick = () => {
+      enregistrerProfil(Object.assign(lireProfil(), { annee: bouton.dataset.a }));
+      if (bouton.dataset.a !== "Déjà opticien, je révise") noterAnneeRepondue();
+      window.compter?.("annee-choisie", "Année choisie depuis le bandeau du QCM");
+      b.innerHTML = '<p class="bandeau-passage-texte" role="status" tabindex="-1">C\'est noté. Tu pourras le changer dans ton profil.</p>';
+      b.querySelector("p").focus();
+      setTimeout(() => b.remove(), 4000);
+    };
+  });
+  b.querySelector(".lien-plus-tard").onclick = () => {
+    try { sessionStorage.setItem("annee-plus-tard", "1"); } catch (e) {}
+    b.remove();
+  };
+  lieu.insertBefore(b, lieu.firstChild);
+}
+
 // ---------------- Le compagnon de révision ----------------
 // DioSL par défaut. Si l'élève choisit un autre personnage dans son profil, c'est lui qui
 // l'accompagne partout (accueil, corrections, écran de score), avec ses propres expressions :

@@ -14,7 +14,7 @@ service cloud.firestore {
     match /eleves/{uid} {
       allow read, delete: if request.auth != null && request.auth.uid == uid;
       allow create, update: if request.auth != null && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(["progression", "progressionT", "records", "revisions", "profil", "maj", "jours", "objectif", "traces"])
+        && request.resource.data.keys().hasOnly(["progression", "progressionT", "records", "revisions", "profil", "maj", "jours", "objectif", "traces", "pasVu"])
         && request.resource.data.progression is string && request.resource.data.progression.size() < 200000
         && request.resource.data.get("progressionT", "") is string && request.resource.data.get("progressionT", "").size() < 200000
         && request.resource.data.records is string && request.resource.data.records.size() < 50000
@@ -23,7 +23,9 @@ service cloud.firestore {
         // Depuis le 28 nov. 2026 (coffre.js) : réponses par jour et par appareil, objectif du jour, étoiles de l'Atelier
         && request.resource.data.get("jours", "") is string && request.resource.data.get("jours", "").size() < 60000
         && request.resource.data.get("objectif", "") is string && request.resource.data.get("objectif", "").size() < 200
-        && request.resource.data.get("traces", "") is string && request.resource.data.get("traces", "").size() < 20000;
+        && request.resource.data.get("traces", "") is string && request.resource.data.get("traces", "").size() < 20000
+        // Depuis le 3 déc. 2026 : thèmes cochés « Pas encore vu en cours » (300 au plus, coffre.js)
+        && request.resource.data.get("pasVu", "") is string && request.resource.data.get("pasVu", "").size() < 30000;
     }
 
     // ---------- Mes amis (amis.html) ----------
@@ -103,6 +105,274 @@ service cloud.firestore {
       allow delete: if request.auth != null && request.auth.uid in resource.data.membres;
     }
 
+    // ---------- Espace prof (gestion.html, prof.html, classe.html) ----------
+    // David (compte Google opticonversion.bts@gmail.com) crée les codes prof (codesProf/{CODE}, 8 caractères).
+    // Un enseignant tape son code une seule fois : il devient prof (profs/{uid}) et crée ses classes.
+    // Une classe (classes/{CODE}, 6 caractères, le code du QR code) range ses élèves dans classes/{CODE}/eleves/{uid} :
+    // « Prénom + initiale » et un RÉSUMÉ de la progression (totaux par épreuve et par thème, jours, meilleures notes),
+    // lisibles par l'élève lui-même et par les profs de SA classe seulement. Jamais le détail des réponses.
+    // Un élève est dans une seule classe à la fois : appartenances/{uid}, lisible par lui seul, dit laquelle et garde
+    // ce qu'il a déjà compté dans les questions ratées de la classe (classes/{CODE}/stats/{épreuve} : des totaux sans nom).
+    function estAdmin() {
+      return request.auth != null && request.auth.token.email == "opticonversion.bts@gmail.com"
+        && request.auth.token.email_verified == true;
+    }
+    function texteValide(v, min, max) { return v is string && v.size() >= min && v.size() <= max; }
+    function codeClasseValide(c) { return c is string && c.matches('^[A-HJ-NP-Z2-9]{6}$'); }
+    function cheminClasse(code) { return /databases/$(database)/documents/classes/$(code); }
+    function cheminMembre(code, uid) { return /databases/$(database)/documents/classes/$(code)/eleves/$(uid); }
+    function cheminVisible(code, uid) { return /databases/$(database)/documents/classes/$(code)/visibles/$(uid); }
+    function cheminAppartenance(uid) { return /databases/$(database)/documents/appartenances/$(uid); }
+    function cheminProf(uid) { return /databases/$(database)/documents/profs/$(uid); }
+    function cheminCodeProf(code) { return /databases/$(database)/documents/codesProf/$(code); }
+    function estProfDe(code) {
+      return request.auth != null && exists(cheminClasse(code)) && request.auth.uid in get(cheminClasse(code)).data.profs;
+    }
+    // La fiche d'un prof dans sa classe : son nom vu par les élèves et sa matière ("" = autre matière)
+    function equipierValide(e) {
+      return e is map && e.keys().hasOnly(["nom", "matiere"]) && texteValide(e.nom, 1, 40)
+        && e.matiere in ["U41", "U42", "U43", "U5", "U3", ""];
+    }
+    function cheminDemande(code, uid) { return /databases/$(database)/documents/classes/$(code)/demandes/$(uid); }
+    // Le responsable d'une classe : le premier de profs (celui qui l'a créée, ou le plus ancien s'il est parti)
+    function estResponsableDe(code) {
+      return request.auth != null && exists(cheminClasse(code)) && request.auth.uid == get(cheminClasse(code)).data.profs[0];
+    }
+    // Le responsable, ou David à sa place (responsable absent), accepte UNE demande : le collègue est ajouté à la fin, avec
+    // le nom et la matière de sa demande (même école, jamais retiré, 8 profs au plus). La demande est effacée en même temps.
+    function demandeAcceptee(code) {
+      let avant = resource.data;
+      let apres = request.resource.data;
+      let nouveaux = apres.profs.removeAll(avant.profs);
+      return (request.auth.uid == avant.profs[0] || estAdmin())
+        && nouveaux.size() == 1 && apres.profs == avant.profs.concat(nouveaux) && apres.profs.size() <= 8
+        && !(nouveaux[0] in avant.get("retires", []))
+        && exists(cheminDemande(code, nouveaux[0])) && exists(cheminProf(nouveaux[0]))
+        && get(cheminProf(nouveaux[0])).data.ecole == avant.ecole
+        && apres.diff(avant).affectedKeys().hasOnly(["profs", "equipe"])
+        && apres.equipe is map && apres.equipe.diff(avant.equipe).affectedKeys().hasOnly(nouveaux)
+        && equipierValide(apres.equipe[nouveaux[0]])
+        && apres.equipe[nouveaux[0]].nom == get(cheminDemande(code, nouveaux[0])).data.nom
+        && apres.equipe[nouveaux[0]].matiere == get(cheminDemande(code, nouveaux[0])).data.matiere;
+    }
+    // Un prof quitte la classe (il en reste au moins un ; le dernier la supprime)
+    function profQuitte() {
+      let moi = request.auth.uid;
+      let avant = resource.data;
+      let apres = request.resource.data;
+      return moi in avant.profs && apres.profs == avant.profs.removeAll([moi]) && apres.profs.size() >= 1
+        && apres.diff(avant).affectedKeys().hasOnly(["profs", "equipe"])
+        && apres.equipe is map && !(moi in apres.equipe)
+        && apres.equipe.diff(avant.equipe).affectedKeys().hasOnly([moi]);
+    }
+    // Retirer UN prof : le responsable retire un collègue (il reste en tête) ; David retire n'importe quel prof, le
+    // responsable compris (le suivant devient responsable), jamais le dernier. Le prof retiré part de la liste et de
+    // l'équipe et entre dans retires : il ne peut plus demander à revenir, sauf si David le débloque.
+    function profRetire() {
+      let avant = resource.data;
+      let apres = request.resource.data;
+      let partis = avant.profs.removeAll(apres.profs);
+      return ((request.auth.uid == avant.profs[0] && apres.profs[0] == request.auth.uid) || estAdmin())
+        && apres.profs.size() >= 1
+        && partis.size() == 1 && apres.profs == avant.profs.removeAll(partis)
+        && apres.diff(avant).affectedKeys().hasOnly(["profs", "equipe", "retires"])
+        && apres.equipe is map && !(partis[0] in apres.equipe)
+        && apres.equipe.diff(avant.equipe).affectedKeys().hasOnly(partis)
+        && apres.retires == avant.get("retires", []).concat(partis) && apres.retires.size() <= 30;
+    }
+    // Nommer un autre responsable : le responsable passe la main (il reste dans la classe), ou David le fait à sa place.
+    // Le prof nommé passe en tête ; les autres gardent leur ordre ; rien d'autre ne change.
+    function responsableNomme() {
+      let avant = resource.data;
+      let apres = request.resource.data;
+      return (request.auth.uid == avant.profs[0] || estAdmin())
+        && apres.diff(avant).affectedKeys().hasOnly(["profs"])
+        && apres.profs.size() == avant.profs.size() && apres.profs[0] != avant.profs[0] && apres.profs[0] in avant.profs
+        && apres.profs == [apres.profs[0]].concat(avant.profs.removeAll([apres.profs[0]]));
+    }
+    // David débloque UN prof retiré : il sort de retires et peut de nouveau demander à rejoindre la classe
+    function profDebloque() {
+      let avant = resource.data;
+      let apres = request.resource.data;
+      let debloques = avant.get("retires", []).removeAll(apres.get("retires", []));
+      return estAdmin() && apres.diff(avant).affectedKeys().hasOnly(["retires"])
+        && debloques.size() == 1 && apres.retires == avant.retires.removeAll(debloques);
+    }
+    function themesValides(t) {
+      return t is map && t.keys().hasOnly(["U41", "U42", "U43", "U5", "U3"])
+        && t.get("U41", {}) is map && t.get("U41", {}).size() <= 60
+        && t.get("U42", {}) is map && t.get("U42", {}).size() <= 60
+        && t.get("U43", {}) is map && t.get("U43", {}).size() <= 60
+        && t.get("U5", {}) is map && t.get("U5", {}).size() <= 60
+        && t.get("U3", {}) is map && t.get("U3", {}).size() <= 60;
+    }
+    // Ce que l'élève envoie à sa classe (calculerResumeClasse, rythme.js)
+    function membreValide(d) {
+      return d.keys().hasOnly(["prenom", "pseudo", "avatar", "rejoint", "questions", "reussite", "themes", "jours", "notes", "maj"])
+        && texteValide(d.prenom, 1, 30)
+        && texteValide(d.get("pseudo", ""), 0, 20) && texteValide(d.get("avatar", ""), 0, 20)
+        && nombreValide(d.get("questions", 0))
+        && reussiteValide(d.get("reussite", {}))
+        && themesValides(d.get("themes", {}))
+        && d.get("jours", {}) is map && d.get("jours", {}).size() <= 31
+        && d.get("notes", {}) is map && d.get("notes", {}).size() <= 30
+        && d.maj == request.time;
+    }
+
+    match /codesProf/{code} {
+      // Le prof lit le code qu'il a reçu (école, pour qui), jamais la liste. David voit la liste.
+      allow get: if request.auth != null;
+      allow list: if estAdmin();
+      allow create: if estAdmin() && code.matches('^[A-HJ-NP-Z2-9]{8}$')
+        && request.resource.data.keys().hasOnly(["ecole", "pour", "cree"])
+        && texteValide(request.resource.data.ecole, 1, 80)
+        && texteValide(request.resource.data.get("pour", ""), 0, 80)
+        && request.resource.data.cree == request.time;
+      // Le prof qui tape le code le prend pour lui, une seule fois.
+      allow update: if request.auth != null && !("uid" in resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["uid", "utilise"])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.utilise == request.time;
+      // David retire un code donné par erreur, tant qu'il n'a pas servi.
+      allow delete: if estAdmin() && !("uid" in resource.data);
+    }
+
+    match /profs/{uid} {
+      allow get: if request.auth != null && (request.auth.uid == uid || estAdmin());
+      allow list: if estAdmin();
+      // Devenir prof : seulement avec un code prof pris pour soi dans la même écriture (prof.html)
+      allow create: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(["code", "ecole", "cree"])
+        && request.resource.data.code is string && request.resource.data.code.matches('^[A-HJ-NP-Z2-9]{8}$')
+        && getAfter(cheminCodeProf(request.resource.data.code)).data.uid == uid
+        && request.resource.data.ecole == getAfter(cheminCodeProf(request.resource.data.code)).data.ecole
+        && request.resource.data.cree == request.time;
+      allow update: if false;
+      allow delete: if request.auth != null && (request.auth.uid == uid || estAdmin());
+    }
+
+    match /classes/{code} {
+      // Une classe dont on a le code (QR code) se lit même sans compte : nom, école, profs (nom et matière).
+      // La liste : un prof cherche les siennes, ou celles de SON école (pour demander à en rejoindre une) ; David, toutes.
+      allow get: if true;
+      allow list: if request.auth != null && (request.auth.uid in resource.data.profs || estAdmin()
+        || (exists(cheminProf(request.auth.uid)) && resource.data.ecole == get(cheminProf(request.auth.uid)).data.ecole));
+      allow create: if request.auth != null && codeClasseValide(code)
+        && exists(cheminProf(request.auth.uid))
+        && request.resource.data.keys().hasOnly(["nom", "ecole", "profs", "equipe", "cree"])
+        && texteValide(request.resource.data.nom, 1, 40)
+        && request.resource.data.ecole == get(cheminProf(request.auth.uid)).data.ecole
+        && request.resource.data.profs == [request.auth.uid]
+        && request.resource.data.equipe is map && request.resource.data.equipe.keys().hasOnly([request.auth.uid])
+        && equipierValide(request.resource.data.equipe[request.auth.uid])
+        && request.resource.data.cree == request.time;
+      // Un prof de la classe change le nom de la classe, son propre nom ou sa matière ; rien d'autre.
+      // Plusieurs profs (depuis le 3 déc. 2026) : un collègue de la MÊME école, qui a ouvert son espace avec son propre
+      // code prof (donné par David), DEMANDE à rejoindre la classe (demandes/{uid}) ; le responsable (profs[0], celui qui
+      // l'a créée, ou le plus ancien s'il est parti) ou David accepte. Connaître le code de la classe ne suffit pas.
+      // Un prof peut quitter la classe ; le responsable retire un collègue, qui ne peut plus revenir (retires), ou passe
+      // la main à un collègue. David peut nommer un autre responsable, retirer un prof et débloquer un prof retiré.
+      allow update: if request.auth != null && (
+        (request.auth.uid in resource.data.profs
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["nom", "equipe"])
+          && texteValide(request.resource.data.nom, 1, 40)
+          && request.resource.data.equipe is map
+          && request.resource.data.equipe.diff(resource.data.equipe).affectedKeys().hasOnly([request.auth.uid])
+          && equipierValide(request.resource.data.equipe[request.auth.uid]))
+        || demandeAcceptee(code) || profQuitte() || profRetire() || responsableNomme() || profDebloque());
+      allow delete: if request.auth != null && request.auth.uid == resource.data.profs[0];
+
+      // Demande d'un collègue pour rejoindre la classe : son nom et sa matière, rien d'autre. Lue par lui, par le
+      // responsable et par David ; annulée par lui, refusée (effacée) par le responsable ou David.
+      match /demandes/{uid} {
+        allow get: if request.auth != null && (request.auth.uid == uid || estResponsableDe(code) || estAdmin());
+        allow list: if estResponsableDe(code) || estAdmin();
+        allow create: if request.auth != null && request.auth.uid == uid
+          && exists(cheminClasse(code)) && exists(cheminProf(uid))
+          && get(cheminProf(uid)).data.ecole == get(cheminClasse(code)).data.ecole
+          && !(uid in get(cheminClasse(code)).data.profs)
+          && !(uid in get(cheminClasse(code)).data.get("retires", []))
+          && get(cheminClasse(code)).data.profs.size() < 8
+          && request.resource.data.keys().hasOnly(["nom", "matiere", "cree"])
+          && texteValide(request.resource.data.nom, 1, 40)
+          && request.resource.data.matiere in ["U41", "U42", "U43", "U5", "U3", ""]
+          && request.resource.data.cree == request.time;
+        allow update: if false;
+        allow delete: if request.auth != null && (request.auth.uid == uid || estResponsableDe(code) || estAdmin());
+      }
+
+      // La liste de la classe pour les élèves (3 déc. 2026, choix de David) : un élève de la classe qui coche « Me
+      // montrer à ma classe » y publie son pseudo, son personnage et son code ami (le sien : vérifié dans codes), pour
+      // que ses camarades le demandent en ami. Jamais le prénom ni le résumé. Lue seulement par les élèves de la classe
+      // qui se montrent eux-mêmes ; effacée par l'élève (se cacher, quitter) ou par un prof de la classe (retirer).
+      match /visibles/{uid} {
+        allow get: if request.auth != null && (request.auth.uid == uid
+          || (exists(cheminMembre(code, request.auth.uid)) && exists(cheminVisible(code, request.auth.uid))));
+        allow list: if request.auth != null && exists(cheminMembre(code, request.auth.uid))
+          && exists(cheminVisible(code, request.auth.uid));
+        allow create, update: if request.auth != null && request.auth.uid == uid
+          && exists(cheminMembre(code, uid))
+          && request.resource.data.keys().hasOnly(["pseudo", "avatar", "code", "maj"])
+          && texteValide(request.resource.data.get("pseudo", ""), 0, 20)
+          && texteValide(request.resource.data.get("avatar", ""), 0, 20)
+          && request.resource.data.code is string && request.resource.data.code.matches('^[A-HJ-NP-Z2-9]{6}$')
+          && getAfter(/databases/$(database)/documents/codes/$(request.resource.data.code)).data.uid == uid
+          && request.resource.data.maj == request.time;
+        allow delete: if request.auth != null && (request.auth.uid == uid || estProfDe(code));
+      }
+
+      match /eleves/{uid} {
+        allow get: if request.auth != null && (request.auth.uid == uid || estProfDe(code));
+        allow list: if estProfDe(code);
+        // Rejoindre : l'élève lui-même, et son appartenance dit cette classe après l'écriture (une classe à la fois)
+        allow create: if request.auth != null && request.auth.uid == uid
+          && exists(cheminClasse(code))
+          && getAfter(cheminAppartenance(uid)).data.classe == code
+          && membreValide(request.resource.data)
+          && request.resource.data.rejoint == request.time;
+        allow update: if request.auth != null && request.auth.uid == uid
+          && membreValide(request.resource.data)
+          && request.resource.data.rejoint == resource.data.rejoint;
+        // Quitter (l'élève) ou retirer (un prof de la classe) : le prénom et le résumé disparaissent
+        allow delete: if request.auth != null && (request.auth.uid == uid || estProfDe(code));
+      }
+
+      // Questions les plus ratées : n = élèves de la classe qui ont fait la question, f = ceux dont la dernière
+      // réponse est fausse. Des totaux sans nom, que chaque élève corrige de sa part (appartenances.compte).
+      match /stats/{epreuve} {
+        allow read: if estProfDe(code);
+        allow create, update: if request.auth != null && epreuve in ["U41", "U42", "U43", "U5", "U3"]
+          && exists(cheminClasse(code))
+          && (exists(cheminMembre(code, request.auth.uid)) || existsAfter(cheminMembre(code, request.auth.uid))
+              // un élève retiré par son prof enlève sa part en effaçant son appartenance
+              || (get(cheminAppartenance(request.auth.uid)).data.classe == code && !existsAfter(cheminAppartenance(request.auth.uid))))
+          && request.resource.data.keys().hasOnly(["n", "f"])
+          && request.resource.data.get("n", {}) is map && request.resource.data.get("n", {}).size() <= 3000
+          && request.resource.data.get("f", {}) is map && request.resource.data.get("f", {}).size() <= 3000;
+        // Seulement avec la classe (supprimerClasse) : le responsable, pas un collègue
+        allow delete: if request.auth != null && exists(cheminClasse(code))
+          && request.auth.uid == get(cheminClasse(code)).data.profs[0];
+      }
+    }
+
+    match /appartenances/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      // Pointe toujours vers une classe dont l'élève est membre après l'écriture ; changer de classe = quitter l'ancienne.
+      allow create: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(["classe", "compte"])
+        && codeClasseValide(request.resource.data.classe)
+        && existsAfter(cheminMembre(request.resource.data.classe, uid))
+        && texteValide(request.resource.data.get("compte", ""), 0, 120000);
+      allow update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(["classe", "compte"])
+        && codeClasseValide(request.resource.data.classe)
+        && existsAfter(cheminMembre(request.resource.data.classe, uid))
+        && (request.resource.data.classe == resource.data.classe || !existsAfter(cheminMembre(resource.data.classe, uid)))
+        && texteValide(request.resource.data.get("compte", ""), 0, 120000);
+      allow delete: if request.auth != null && request.auth.uid == uid
+        && !existsAfter(cheminMembre(resource.data.classe, uid));
+    }
+
     // Signalements d'erreur : n'importe qui peut en ENVOYER un (sans compte),
     // personne ne peut les lire ni les modifier depuis le site (lecture dans la console Firebase).
     match /signalements/{id} {
@@ -110,10 +380,55 @@ service cloud.firestore {
         && request.resource.data.epreuve is string && request.resource.data.epreuve.size() <= 5
         && request.resource.data.theme is string && request.resource.data.theme.size() <= 80
         && request.resource.data.question is string && request.resource.data.question.size() <= 600
-        && request.resource.data.type in ["Réponse fausse", "Explication pas claire", "Schéma faux", "Faute ou coquille", "Autre"]
+        && request.resource.data.type in ["Réponse fausse", "Explication pas claire", "Schéma faux", "Faute ou coquille", "Autre",
+                                          "Contenu choquant ou méchant", "Photo à retirer"]
         && request.resource.data.message is string && request.resource.data.message.size() <= 500
         && request.resource.data.date == request.time;
       allow read, update, delete: if false;
+    }
+
+    // Séries d'un pote, version 2 (series.js) : une série qui contient des questions ÉCRITES par l'élève.
+    // series/{id} (8 lettres ou chiffres tirés au hasard, c'est le lien) : le propriétaire (uid seul, jamais nom ni
+    // e-mail), le titre, les questions en texte JSON, la date de création et la date d'expiration (création + 183 jours).
+    // Lecture par n'importe qui qui a le lien, sans compte, tant qu'elle n'a pas expiré ; jamais de liste de toutes
+    // les séries (seul le propriétaire liste les siennes). Création, modification, suppression : le propriétaire ;
+    // David (estAdmin, gestion.html) peut supprimer. L'effacement réel après 6 mois : politique TTL sur le champ expire.
+    // Photos : series/{id}/photos/{pid}, une par question au plus, JPEG réduit dans le navigateur (210 000 caractères au plus).
+    function serieEcriteValide(d) {
+      return d.keys().hasOnly(["proprietaire", "titre", "questions", "cree", "expire"])
+        && d.keys().hasAll(["proprietaire", "titre", "questions", "cree", "expire"])
+        && d.proprietaire == request.auth.uid
+        && texteValide(d.titre, 0, 60)
+        && texteValide(d.questions, 2, 60000)
+        && d.expire is timestamp;
+    }
+    match /series/{id} {
+      allow get: if resource.data.expire > request.time;
+      allow list: if request.auth != null && resource.data.proprietaire == request.auth.uid;
+      allow create: if request.auth != null && id.matches('^[a-z0-9]{8}$')
+        && serieEcriteValide(request.resource.data)
+        && request.resource.data.cree == request.time
+        // L'heure du serveur n'est pas connue du navigateur : expire = maintenant + 183 jours, à un jour près
+        && request.resource.data.expire > request.time + duration.value(182, 'd')
+        && request.resource.data.expire < request.time + duration.value(184, 'd');
+      allow update: if request.auth != null && resource.data.proprietaire == request.auth.uid
+        && serieEcriteValide(request.resource.data)
+        && request.resource.data.cree == resource.data.cree
+        && request.resource.data.expire == resource.data.expire;
+      allow delete: if request.auth != null && (resource.data.proprietaire == request.auth.uid || estAdmin());
+
+      match /photos/{pid} {
+        allow get: if resource.data.expire > request.time;
+        allow list: if false;
+        allow create, update: if request.auth != null && pid.matches('^[a-z0-9]{6}$')
+          && get(/databases/$(database)/documents/series/$(id)).data.proprietaire == request.auth.uid
+          && request.resource.data.keys().hasOnly(["image", "proprietaire", "expire"])
+          && request.resource.data.proprietaire == request.auth.uid
+          && texteValide(request.resource.data.image, 100, 210000)
+          && request.resource.data.image.matches('^data:image/jpeg;base64,[A-Za-z0-9+/=]+$')
+          && request.resource.data.expire == get(/databases/$(database)/documents/series/$(id)).data.expire;
+        allow delete: if request.auth != null && (resource.data.proprietaire == request.auth.uid || estAdmin());
+      }
     }
 
     // Lettre des nouveautés : n'importe qui peut S'INSCRIRE (sans compte). Une inscription = un document

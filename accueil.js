@@ -178,3 +178,6 @@ window.addEventListener("compte-change", e => {
   if (!e.detail.uid || !window.Amis) { majAmisRevises([]); return; }
   Amis.apercu({ revises: true }).then(a => majAmisRevises(a.revises)).catch(err => console.error(err));
 });
+
+// En septembre-octobre, à un élève de 1re année : « Tu passes en 2e année ? » (essentiel.js), en haut de la page
+proposerPassage(document.querySelector("main"));

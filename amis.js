@@ -19,7 +19,9 @@
     "deja-demande": "Ta demande est déjà partie. Elle attend sa réponse.",
     max: "Tu as atteint 50 amis, le maximum.",
     limite: "Tu as envoyé beaucoup de demandes aujourd'hui. Réessaie demain.",
-    deconnecte: "Connecte-toi d'abord à ton compte."
+    deconnecte: "Connecte-toi d'abord à ton compte.",
+    "sans-classe": "Tu n'es plus dans une classe.",
+    "sans-pseudo": "Choisis d'abord un pseudo dans ton profil : c'est lui que ta classe verra."
   };
   const message = e => MESSAGES[e && e.code] || "Ça n'a pas marché. Vérifie ta connexion et réessaie.";
   const nomAvatar = id => (window.AVATARS || []).some(a => a.id === id) ? id : "clin-doeil";
@@ -36,6 +38,9 @@
   let invitation = codeDuLien();
 
   let etat = { amis: [], recues: [], envoyees: [] }, monCode = null, charge = 0;
+  // Ta classe : { classe, visible, camarades } ; null sans classe
+  let maClasse = null;
+  const paire = (a, b) => (a < b ? a + "_" + b : b + "_" + a);
 
   function dire(id, texte, erreur) {
     const el = $(id);
@@ -61,10 +66,11 @@
     const tour = ++charge;
     if (!window.Amis || !window.compteUid) return;
     try {
-      const [resume, liste] = await Promise.all([Amis.monResume(), Amis.liste()]);
+      const [resume, liste, classe] = await Promise.all([Amis.monResume(), Amis.liste(), chargerClasse()]);
       if (tour !== charge) return;
       monCode = resume ? resume.code : null;
       etat = liste;
+      maClasse = classe;
       afficherTout();
     } catch (e) {
       console.error(e);
@@ -77,6 +83,7 @@
     montrer("connecte");
     afficherCode();
     afficherInvitation();
+    afficherClasse();
     afficherDemandes();
     afficherAmis();
     $("bloc-arreter").hidden = !monCode;
@@ -165,6 +172,71 @@
     }
   });
 
+  // ---------- Ta classe : les élèves qui se montrent, à demander en ami ----------
+  // Une erreur ici ne bloque pas le reste de la page : le bloc reste simplement caché.
+  async function chargerClasse() {
+    if (!window.Classe) return null;
+    try {
+      const e = await Classe.maClasse();
+      if (!e || !e.classe) return null;
+      const visible = await Classe.estVisible();
+      return { classe: e.classe, visible, camarades: visible ? await Classe.camarades() : null };
+    } catch (err) { console.error(err); return null; }
+  }
+  function afficherClasse() {
+    $("bloc-classe").hidden = !maClasse;
+    if (!maClasse) return;
+    const nom = maClasse.classe.nom, visible = maClasse.visible;
+    $("case-visible").checked = visible;
+    $("classe-explication").textContent = visible
+      ? "Les élèves de « " + nom + " » qui se montrent aussi voient ton pseudo et ton personnage, et peuvent te demander en ami. Ton prénom reste visible de tes profs seulement. Décoche pour te cacher."
+      : "Coche pour voir les élèves de « " + nom + " » qui se montrent, et les demander en ami. Eux verront ton pseudo et ton personnage ; ton prénom reste visible de tes profs seulement.";
+    const zone = $("liste-camarades");
+    zone.innerHTML = "";
+    const liste = maClasse.camarades || [];
+    $("camarades-vide").hidden = !visible || liste.length > 0;
+    $("camarades-vide").textContent = "Personne d'autre ne se montre pour l'instant. Dès qu'un élève de ta classe coche la case, il apparaît ici.";
+    const moi = Amis.uid();
+    liste.forEach(c => {
+      const id = paire(moi, c.uid);
+      const li = creer("li", "demande");
+      const img = creer("img", "demande-avatar");
+      img.src = image(c.avatar); img.alt = ""; img.width = 48; img.height = 48;
+      const texte = creer("p", "demande-texte");
+      texte.appendChild(creer("b", "", c.pseudo || "Un élève sans pseudo"));
+      const actions = creer("div", "demande-actions");
+      if (etat.amis.some(a => a.id === id)) texte.append(" · vous êtes amis.");
+      else if (etat.envoyees.some(a => a.id === id)) texte.append(" · ta demande attend sa réponse.");
+      else {
+        const recue = etat.recues.some(a => a.id === id);
+        if (recue) texte.append(" veut t'ajouter en ami.");
+        const bouton = creer("button", "bouton", recue ? "Accepter" : "Ajouter en ami");
+        bouton.type = "button";
+        bouton.setAttribute("aria-label", (recue ? "Accepter " : "Ajouter en ami ") + (c.pseudo || "cet élève"));
+        bouton.onclick = () => agir(li, () => (recue ? Amis.accepter(id) : Amis.demander(c.code, etat)), "classe-etat");
+        actions.appendChild(bouton);
+      }
+      li.append(img, texte, actions);
+      zone.appendChild(li);
+    });
+  }
+  $("case-visible").addEventListener("change", async () => {
+    const caseV = $("case-visible"), voulu = caseV.checked;
+    caseV.disabled = true;
+    dire("classe-etat", voulu ? "Un instant…" : "");
+    try {
+      if (voulu) await Classe.montrer(); else await Classe.cacher();
+      await charger();
+      dire("classe-etat", voulu ? "Tu te montres à ta classe." : "Tu ne te montres plus à ta classe. Tes amis restent tes amis.");
+    } catch (e) {
+      console.error(e);
+      caseV.checked = !voulu;
+      dire("classe-etat", message(e), true);
+    } finally {
+      caseV.disabled = false;
+    }
+  });
+
   // ---------- Demandes reçues et envoyées ----------
   function afficherDemandes() {
     const zone = $("liste-demandes");
@@ -201,15 +273,15 @@
     else $("bloc-demandes").querySelector("h2").textContent = "Demandes en attente";
   }
 
-  async function agir(li, action) {
+  async function agir(li, action, zone) {
     li.querySelectorAll("button").forEach(b => { b.disabled = true; });
     try {
       await action();
       await charger();
     } catch (e) {
-      console.error(e);
+      if (!MESSAGES[e.code]) console.error(e);
       li.querySelectorAll("button").forEach(b => { b.disabled = false; });
-      dire("amis-etat", message(e), true);
+      dire(zone || "amis-etat", message(e), true);
     }
   }
 

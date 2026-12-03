@@ -31,7 +31,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Opticonversion">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<link rel="stylesheet" href="style.css?v=2eebc8b5">
+<link rel="stylesheet" href="style.css?v=aad5165b">
 </head>
 <body>
 <header class="entete">
@@ -53,6 +53,8 @@
   <p class="sous-titre" id="sous-titre">Choisis une épreuve. Les questions reprennent ce qui tombe le plus souvent à l'examen.</p>
 
   <div id="ecran-epreuves" class="epreuves"></div>
+  <!-- « Créer une série » (#creer) et la série reçue d'un pote (#serie/…) : remplis par series.js -->
+  <div id="ecran-serie" hidden></div>
 
   <div id="ecran-qcm" hidden>
     <div class="barre-outils">
@@ -98,6 +100,8 @@
         <div class="liste-shorts" id="liste-shorts"></div>
       </aside>
       <div class="colonne-qcm">
+        <!-- « Vu en cours ? » (barre du haut) : une case par thème, « Pas encore vu en cours » -->
+        <div class="vu-en-cours" id="vu-en-cours" hidden></div>
         <div class="themes" id="themes"></div>
         <p class="legende-etoile" id="legende-etoile" hidden><span aria-hidden="true">★</span> = tombe souvent au BTS</p>
         <p class="aide-erreurs" id="aide-erreurs" role="status" hidden></p>
@@ -114,13 +118,13 @@
 <!-- On charge d'abord les questions et les vidéos, puis le moteur qui les affiche -->
 
 <script src="videos.js?v=ee4a2b14"></script>
-<script src="epreuves.js?v=d49a38a4"></script>
+<script src="epreuves.js?v=0ffb53e9"></script>
 <script src="catalogue.js?v=c675bf30"></script>
-<script src="questions-U41.js?v=337118c1"></script>
-<script src="questions-U42.js?v=49471ad6"></script>
-<script src="questions-U43.js?v=3c89d2f3"></script>
-<script src="questions-U5.js?v=a129399c"></script>
-<script src="questions-U3.js?v=5cb6d164"></script>
+<script src="questions-U41.js?v=b3003d7c"></script>
+<script src="questions-U42.js?v=d6bc65ba"></script>
+<script src="questions-U43.js?v=695030a8"></script>
+<script src="questions-U5.js?v=55851b0b"></script>
+<script src="questions-U3.js?v=038eeb81"></script>
 <!-- Sujets blancs (#U5/sujet) : un fichier par épreuve, après les questions ; un fichier absent ne casse rien -->
 <script src="sujets-U5.js?v=146772d3"></script>
 <script src="sujets-U3.js?v=f1429d02"></script>
@@ -143,17 +147,25 @@
 <script src="specificites-U43.js?v=d64dab99"></script>
 <script src="specificites-U5.js?v=5c9dc658"></script>
 <script src="specificites-U3.js?v=719774fd"></script>
-<script src="coffre.js?v=bdbc9469"></script>
-<script src="essentiel.js?v=7e8432f5"></script>
-<script src="rythme.js?v=80383e6b"></script>
+<script src="coffre.js?v=31a47983"></script>
+<script src="essentiel.js?v=dafce974"></script>
+<script src="rythme.js?v=52cbc3a6"></script>
 <!-- Examen blanc chronométré (#U5/examen) : avant le script de la page, qui l'ouvre dès le chargement -->
-<script src="examen.js?v=929fbb03"></script>
+<script src="examen.js?v=2c862fb8"></script>
 <script src="calculette.js?v=481476d2"></script>
 <script src="atelier-calculatrice.js?v=6e07c21a"></script>
+<script src="series.js?v=a9a11f68"></script>
 <script>
   // ---------------- L'état du QCM ----------------
   let epreuveChoisie = null;   // ex. "U5"
   let themeChoisi = "Tous";
+  // « Toute la 1re année » / « Toute la 2e année » : une série de toutes les questions de cette année dans l'épreuve
+  // (élève de 1re année seulement, adresses #U5/1re-annee et #U5/2e-annee). Comme « Tous », ce ne sont pas de vrais thèmes.
+  const PREMIERE = "Toute la 1re année", DEUXIEME = "Toute la 2e année";
+  const estGlobal = t => t === "Tous" || t === PREMIERE || t === DEUXIEME;
+  const questionsDu = (qs, t) => t === "Tous" ? qs : t === PREMIERE ? qs.filter(q => !estQuestionDeDeuxiemeAnnee(q))
+    : t === DEUXIEME ? qs.filter(estQuestionDeDeuxiemeAnnee) : qs.filter(q => q.theme === t);
+  const aDeuxiemeAnnee = code => enPremiereAnnee() && ordinairesDe(code).some(estQuestionDeDeuxiemeAnnee);
   let serie = [];              // les questions de la partie, mélangées
   let numero = 0;
   let score = 0;
@@ -208,6 +220,8 @@
     conteneur.innerHTML = "";
     seanceRevision = false;
     montrerPasser(null);
+    proposerPassage(conteneur);              // en septembre-octobre, à un élève de 1re année (essentiel.js)
+    demanderAnnee(conteneur);                // profil sans année : « Tu es en quelle année ? » (essentiel.js)
 
     // Barre « Tous les QCM » en haut de la liste des épreuves
     const generale = document.createElement("div");
@@ -251,6 +265,14 @@
       if (nb > 0) b.appendChild(creerBarreProgression(bilanQuestions(ordinairesDe(e.code)), { petite: true }));
       conteneur.appendChild(b);
     });
+
+    // « Créer une série » : l'élève choisit des questions et envoie le lien à un pote (series.js, #creer)
+    if (typeof Series !== "undefined") {
+      const ligne = document.createElement("p");
+      ligne.className = "ligne-creer-serie";
+      ligne.innerHTML = '<a class="bouton secondaire" href="#creer"><span class="ico i-crayon" aria-hidden="true"></span>Créer une série</a><span class="doux">Choisis des questions et envoie le lien à un pote.</span>';
+      conteneur.appendChild(ligne);
+    }
   }
 
   // ---------------- Écran 2 : le QCM d'une épreuve ----------------
@@ -268,7 +290,7 @@
     epreuveChoisie = code;
     appliquerVue();                          // Shorts seulement si l'épreuve en a au moins un
     document.querySelector("main").dataset.epreuve = code;
-    themeChoisi = theme && themes.has(theme) ? theme : "Tous";
+    themeChoisi = theme && (themes.has(theme) || ((theme === PREMIERE || theme === DEUXIEME) && aDeuxiemeAnnee(code))) ? theme : "Tous";
     document.getElementById("ecran-epreuves").hidden = true;
     document.getElementById("ecran-qcm").hidden = false;
     document.querySelector("main").classList.add("large");
@@ -310,7 +332,7 @@
       onglet = "selection";
       afficherThemes();
       demarrer(selection, { selection: true });
-    } else if (theme === "Tous" || themes.has(theme)) {
+    } else if (theme === "Tous" || theme === PREMIERE || theme === DEUXIEME || themes.has(theme)) {
       onglet = "theme";
       afficherThemes();
       demarrer();
@@ -470,7 +492,7 @@
     themeChoisi = t;
     onglet = "theme";
     // « Tous » lancé a sa propre adresse (#U5/tous) : #U5 seul reste la page de l'épreuve, sans série
-    const adresse = "#" + epreuveChoisie + "/" + (t === "Tous" ? "tous" : encodeURIComponent(t));
+    const adresse = "#" + epreuveChoisie + "/" + (t === "Tous" ? "tous" : t === PREMIERE ? "1re-annee" : t === DEUXIEME ? "2e-annee" : encodeURIComponent(t));
     history.replaceState(null, "", adresse);
     afficherThemes();
     afficherMiseEnAvant(epreuveChoisie);     // le lien du chapitre de l'Atelier suit le thème choisi
@@ -481,29 +503,35 @@
   }
 
   // Les thèmes « ★ Essentiel » d'abord ; les autres derrière « Autres thèmes (n) », ouverts d'office si l'un d'eux est choisi.
+  // Plus loin, jamais cachés : les thèmes cochés « Pas encore vu en cours », puis pour un élève de 1re année
+  // les thèmes de 2e année (rangTheme, essentiel.js).
   let autresOuverts = null;                  // épreuve dont l'élève a ouvert les autres thèmes
   function afficherThemes() {
     document.getElementById("aide-erreurs").hidden = true;
     const qs = ordinairesDe(epreuveChoisie);
     const tousThemes = [...new Set(qs.map(q => q.theme))];
-    const essentiels = tousThemes.filter(t => estEssentiel(epreuveChoisie, t));
-    const autres = tousThemes.filter(t => !estEssentiel(epreuveChoisie, t));
-    // Replier seulement s'il reste au moins 2 essentiels devant et au moins 2 thèmes à cacher
-    const replier = essentiels.length >= 2 && autres.length >= 2 && autresOuverts !== epreuveChoisie && !(onglet === "theme" && autres.includes(themeChoisi));
+    const rang = t => rangTheme(epreuveChoisie, t);
+    const distingue = tousThemes.some(t => estEssentiel(epreuveChoisie, t)) && tousThemes.some(t => !estEssentiel(epreuveChoisie, t));
+    const essentiels = tousThemes.filter(t => !rang(t) && estEssentiel(epreuveChoisie, t));
+    const autres = tousThemes.filter(t => !rang(t) && !estEssentiel(epreuveChoisie, t));
+    const plusTard = [[1, "Pas encore vu en cours"], [2, "Vu en 2e année"]].map(([r, titre]) => ({ titre, themes: tousThemes.filter(t => rang(t) === r) }));
+    // Replier seulement s'il reste au moins 2 essentiels devant et au moins 2 thèmes à cacher, et jamais quand des thèmes
+    // passent plus loin (pas encore vus, 2e année) : ils seraient visibles et ceux à travailler maintenant cachés
+    const replier = !plusTard.some(g => g.themes.length) && essentiels.length >= 2 && autres.length >= 2 && autresOuverts !== epreuveChoisie && !(onglet === "theme" && autres.includes(themeChoisi));
     // Sur la page de l'épreuve, « Tous » est le gros bouton sous les thèmes (afficherDepartEpreuve)
     const themes = [...(onglet === "page" ? [] : ["Tous"]), ...essentiels, ...(replier ? [] : autres)];
     const conteneur = document.getElementById("themes");
     conteneur.innerHTML = "";
-    themes.forEach(t => {
-      const nb = t === "Tous" ? qs.length : qs.filter(q => q.theme === t).length;
+    const creerTheme = t => {
+      const nb = questionsDu(qs, t).length;
       const b = document.createElement("button");
-      b.className = "theme" + (onglet === "theme" && t === themeChoisi ? " actif" : "");
+      b.className = "theme" + (onglet === "theme" && t === themeChoisi ? " actif" : "") + (!estGlobal(t) && rang(t) ? " theme-plus-tard" : "") + (t === PREMIERE || t === DEUXIEME ? " theme-annee" : "");
       b.dataset.theme = t;
       b.textContent = t;
       const compte = document.createElement("span");
       compte.className = "compte-theme";
       b.appendChild(compte);
-      if (t !== "Tous" && autres.length && estEssentiel(epreuveChoisie, t)) {      // ★ seulement s'il distingue des thèmes
+      if (!estGlobal(t) && distingue && estEssentiel(epreuveChoisie, t)) {      // ★ seulement s'il distingue des thèmes
         const etoile = document.createElement("span");
         etoile.className = "etoile";
         etoile.textContent = "★";
@@ -512,7 +540,19 @@
       }
       b.onclick = () => choisirTheme(t);
       conteneur.appendChild(b);
-    });
+    };
+    // Un titre de groupe (trait, titre, phrase), au-dessus des thèmes de 1re année, pas encore vus, de 2e année
+    const creerGroupe = (texte, phrase, premier) => {
+      const titre = document.createElement("p");
+      titre.className = "themes-groupe" + (premier ? " themes-groupe-premier" : "");
+      titre.innerHTML = "<b></b><span></span>";
+      titre.querySelector("b").textContent = texte;
+      titre.querySelector("span").textContent = phrase;
+      conteneur.appendChild(titre);
+    };
+    // Élève de 1re année, épreuve qui a des thèmes de 2e année : les autres sont annoncés « Vu en 1re année »
+    if (plusTard[1].themes.length) creerGroupe("Vu en 1re année", "Ce que tu travailles cette année.", true);
+    themes.forEach(creerTheme);
     // Les questions à revoir aujourd'hui dans CETTE épreuve : une pastille, juste après les thèmes
     const duesEpreuve = typeof questionsARevoir === "function" ? questionsARevoir().filter(q => q.epreuve === epreuveChoisie).length : 0;
     if (duesEpreuve) {
@@ -556,6 +596,17 @@
       b.onclick = () => { location.hash = epreuveChoisie + "/entrainement"; };
       conteneur.appendChild(b);
     }
+    // Élève de 1re année : « Toute la 1re année » ferme le premier groupe, juste au-dessus de « Vu en 2e année »
+    if (aDeuxiemeAnnee(epreuveChoisie)) creerTheme(PREMIERE);
+    // Tout au bout, après les cas pratiques et l'entraînement : les thèmes pas encore vus, puis ceux de 2e année, chacun sous son titre et une phrase, toujours ouverts
+    plusTard.forEach(g => {
+      if (!g.themes.length) return;
+      const deuxieme = g.titre.startsWith("Vu en 2e");
+      creerGroupe(g.titre, deuxieme
+        ? "Au programme de l'an prochain. Tu peux déjà t'entraîner."
+        : "Tu les as cochés dans « Vu en cours ? ». Ils restent ouverts.");
+      g.themes.forEach(creerTheme);
+    });
     majProgressionEpreuve();
     afficherShorts();
     // La pastille choisie : dite aux lecteurs d'écran, et ramenée au milieu du ruban (qui défile de côté sur téléphone)
@@ -566,7 +617,7 @@
       const rc = conteneur.getBoundingClientRect(), ra = actif.getBoundingClientRect();
       conteneur.scrollLeft += (ra.left - rc.left) - (rc.width - ra.width) / 2;
     }
-    document.getElementById("legende-etoile").hidden = !essentiels.length || !autres.length;
+    document.getElementById("legende-etoile").hidden = !distingue;
   }
   // La page de l'épreuve sans série lancée (qcm.html#U5) : sous les thèmes, un gros bouton pour toutes les questions
   function afficherDepartEpreuve() {
@@ -601,7 +652,7 @@
     document.querySelectorAll("#themes .theme[data-theme]").forEach(b => {
       const t = b.dataset.theme;
       // Cas pratiques : compté en cas (faits = au moins une fois jusqu'au bout), comme sur leurs cartes
-      const bilan = t === "" ? bilanCas : bilanQuestions(t === "+" ? entrainementDe(epreuveChoisie) : t === "Tous" ? qs : qs.filter(q => q.theme === t));
+      const bilan = t === "" ? bilanCas : bilanQuestions(t === "+" ? entrainementDe(epreuveChoisie) : questionsDu(qs, t));
       const fini = bilan.faites >= bilan.total;
       const reussi = fini && estBienReussi(bilan);          // coche verte seulement si c'est aussi réussi
       b.classList.toggle("fini", reussi);
@@ -611,7 +662,7 @@
         : (t === "+" ? "Entraînement" : t) + " : " + bilan.faites + " " + (bilan.faites > 1 ? "questions faites" : "question faite") + " sur " + bilan.total);
     });
     if (onglet === "selection") { const z = document.getElementById("progression-epreuve"), l = document.getElementById("lien-entrainement"); if (z) z.hidden = true; if (l) l.hidden = true; return; }
-    const choisies = onglet === "entrainement" ? entrainementDe(epreuveChoisie, themeEntrainement) : onglet === "cas" ? qsCas : themeChoisi === "Tous" ? qs : qs.filter(q => q.theme === themeChoisi);
+    const choisies = onglet === "entrainement" ? entrainementDe(epreuveChoisie, themeEntrainement) : onglet === "cas" ? qsCas : questionsDu(qs, themeChoisi);
     let zoneBarre = document.getElementById("progression-epreuve");
     if (!zoneBarre) {
       zoneBarre = document.createElement("div");
@@ -629,7 +680,7 @@
       : creerBarreProgression(bilanQuestions(choisies), { titre: titreBarre, petite: true, motPct: "faites" }));
     // Sous la barre d'un thème : le lien vers ses questions d'entraînement, s'il en a
     let lienE = document.getElementById("lien-entrainement");
-    const nbE = onglet === "theme" && themeChoisi !== "Tous" ? entrainementDe(epreuveChoisie, themeChoisi).length : 0;
+    const nbE = onglet === "theme" && !estGlobal(themeChoisi) ? entrainementDe(epreuveChoisie, themeChoisi).length : 0;
     if (!lienE) {
       lienE = document.createElement("a");
       lienE.id = "lien-entrainement";
@@ -766,10 +817,13 @@
     serieSpeciale = speciale || null;
     modeRevision = Array.isArray(liste) && !serieSpeciale;
     const qs = ordinairesDe(epreuveChoisie);
-    const choisies = Array.isArray(liste) ? liste : (themeChoisi === "Tous" ? qs : qs.filter(q => q.theme === themeChoisi));
+    const choisies = Array.isArray(liste) ? liste : questionsDu(qs, themeChoisi);
     // Hors « Revoir mes erreurs » : les questions jamais faites d'abord, puis les ratées, puis les réussies
     // Les 5 premières questions gardent leur ordre (l'épreuve qui pèse le plus d'abord, rythme.js)
-    const ordre = serieSpeciale || (seanceRevision && seanceMode === "premiers") ? choisies : modeRevision ? melanger(choisies) : ordonnerParProgression(choisies, melanger);
+    // Un thème ou « Tous les thèmes » : les thèmes pas encore vus en cours, puis les questions de 2e année
+    // (élève de 1re année, rangQuestion dans essentiel.js), passent en dernier
+    const ordre = serieSpeciale || (seanceRevision && seanceMode === "premiers") ? choisies : modeRevision ? melanger(choisies)
+      : !Array.isArray(liste) ? ordonnerParRangTheme(choisies, g => ordonnerParProgression(g, melanger)) : ordonnerParProgression(choisies, melanger);
     serie = ordre.map(q => {
       // Question « calcul » (valeur à taper) : pas de choix à mélanger
       const reponses = Array.isArray(q.choix) ? melanger(q.choix.map((texte, i) => ({ texte, i, juste: i === q.bonne }))) : null;
@@ -791,7 +845,7 @@
   // Le titre, les liens (Atelier, Examen blanc, Spécificités), les thèmes et la barre de l'épreuve se replient ;
   // reste la ligne « U5 · Worth · 4/66 · Thèmes et outils », collée sous le menu. Pas pour les séances ni l'examen.
   function replierPage(oui) {
-    if (oui && (seanceRevision || onglet === "examen" || !epreuveChoisie)) oui = false;
+    if (oui && (seanceRevision || onglet === "examen" || !epreuveChoisie || (serieSpeciale && serieSpeciale.ami))) oui = false;
     document.querySelector("main").classList.toggle("serie-lancee", oui);
     document.getElementById("barre-serie").hidden = !oui;
     if (oui) majBarreSerie();
@@ -801,9 +855,9 @@
     if (!barre || barre.hidden || !serie.length) return;
     const cas = serieSpeciale && serieSpeciale.cas;
     const lieu = cas ? cas.titre.split(" : ")[0].split(", ").slice(0, 2).join(", ") : onglet === "entrainement" ? "Entraînement" + (themeEntrainement ? " : " + themeEntrainement : "")
-      : onglet === "selection" ? "Questions choisies" : modeRevision ? "Mes erreurs" : themeChoisi === "Tous" ? "Tous les thèmes" : themeChoisi;
+      : onglet === "selection" ? "Questions choisies" : modeRevision ? "Mes erreurs" : themeChoisi === "Tous" ? "Tous les thèmes" : themeChoisi === PREMIERE ? "1re année" : themeChoisi === DEUXIEME ? "2e année" : themeChoisi;
     // Le thème seul (la couleur dit l'épreuve) ; le code quand le lieu ne nomme pas l'épreuve (« U5 · Tous les thèmes »)
-    barre.querySelector(".bs-lieu").textContent = (themeChoisi === "Tous" && onglet === "theme" && !modeRevision) || onglet === "selection" || modeRevision ? epreuveChoisie + " · " + lieu : lieu;
+    barre.querySelector(".bs-lieu").textContent = (estGlobal(themeChoisi) && onglet === "theme" && !modeRevision) || onglet === "selection" || modeRevision ? epreuveChoisie + " · " + lieu : lieu;
     barre.querySelector(".bs-lieu").title = epreuveChoisie + " · " + lieu;
     const fini = numero >= serie.length;
     barre.querySelector(".bs-num").textContent = fini ? "Terminé" : (cas ? "Étape " : "") + (numero + 1) + "/" + serie.length;
@@ -917,6 +971,7 @@
     const pastilleTheme = zone.querySelector(".progression .pastille-theme");
     pastilleTheme.textContent = pastilleTheme.title = (seanceRevision ? q.epreuve + " · " : "") + q.theme;   // le titre : le nom entier s'il est coupé
     ecrireTexteMath(zone.querySelector(".enonce"), q.question);      // fractions [[haut|bas]] et lignes (essentiel.js)
+    if (q.eleve && typeof Series !== "undefined") Series.habillerQuestion(q, zone.querySelector(".enonce"));   // mention « écrite par un élève » et photo
     // Contexte et annexe (le cas pratique en entier jusqu'à cette étape, ou ceux de la question)
     const contexte = creerContexte(q);
     if (contexte) zone.querySelector(".enonce").before(contexte);
@@ -1337,7 +1392,7 @@
     // « Je ne sais pas » : erreur de notion. Un piège prévu (champ erreurs, essentiel.js) : sa phrase s'affiche sous le verdict.
     const detail = reponse.nsp ? {} : reponse.calcul ? { calcul: reponse.calcul } : reponse.erreurPose ? reponse.erreurPose : { choix: reponse.i };
     if (!reponse.juste && !reponse.nsp && !reponse.pose) reponse.piege = piegeDe(q, detail);   // y compris l'opposé de la réponse (piège de signe)
-    const suite = noterReponse(q, reponse.juste, detail);
+    const suite = q.eleve ? null : noterReponse(q, reponse.juste, detail);     // question écrite par un élève (series.js) : ni progression ni « À revoir »
 
     // La barre avance dès qu'on a répondu
     zone.querySelector(".barre-remplie").style.width = Math.round(((numero + 1) / serie.length) * 100) + "%";
@@ -1863,7 +1918,28 @@
       '<p class="doux intro-cas">Un client, une situation, plusieurs questions à la suite comme dans le sujet. Le contexte reste affiché jusqu\'à la fin.</p>' +
       '<div class="liste-cas"></div>';
     const conteneur = zone.querySelector(".liste-cas");
-    liste.forEach(c => {
+    // Élève de 1re année : d'abord les cas écrits pour la 1re année (annee: 1), puis ceux dont aucune question n'est
+    // de 2e année, et enfin les autres sous « Vu en 2e année » (tri stable : l'ordre des fichiers est gardé).
+    // Les autres élèves (et ceux sans profil) : les cas écrits pour la 1re année passent en bas, sous « Révisions de 1re année ».
+    const premiere = enPremiereAnnee();
+    const rangCas = c => c.annee === 1 ? 0 : questionsDuCas(c.id).some(estQuestionDeDeuxiemeAnnee) ? 2 : 1;
+    const deLaPremiere = c => rangCas(c) < 2;
+    const groupes = premiere && liste.some(deLaPremiere) && liste.some(c => !deLaPremiere(c));
+    const revisions = !premiere && liste.some(c => c.annee === 1) && liste.some(c => c.annee !== 1);
+    if (groupes) liste.sort((a, b) => rangCas(a) - rangCas(b));
+    if (revisions) liste.sort((a, b) => (a.annee === 1) - (b.annee === 1));
+    const groupe = (texte, phrase, premier) => {
+      const titre = document.createElement("p");
+      titre.className = "themes-groupe" + (premier ? " themes-groupe-premier" : "");
+      titre.innerHTML = "<b></b><span></span>";
+      titre.querySelector("b").textContent = texte;
+      titre.querySelector("span").textContent = phrase;
+      conteneur.appendChild(titre);
+    };
+    liste.forEach((c, i, tous) => {
+      if (groupes && i === 0) groupe("Vu en 1re année", "Des cas avec les notions de cette année.", true);
+      if (groupes && !deLaPremiere(c) && deLaPremiere(tous[i - 1])) groupe("Vu en 2e année", "Niveau de l'examen final. Tu peux déjà t'y essayer.");
+      if (revisions && c.annee === 1 && tous[i - 1].annee !== 1) groupe("Révisions de 1re année", "Des cas plus courts, pour reprendre les bases.");
       const qs = questionsDuCas(c.id);
       const bilan = bilanQuestions(qs);
       const record = records[c.epreuve + "/" + c.id];
@@ -1883,6 +1959,8 @@
   }
 
   function demarrerCas(cas) {
+    // Statistiques : les cas de 1re année servent-ils ? (décision de David, 3 déc. 2026 ; seul le nom de l'action part)
+    window.compter?.(cas.annee === 1 ? "cas-ouvert-1re" : "cas-ouvert-examen", cas.annee === 1 ? "Cas pratique de 1re année ouvert" : "Cas pratique niveau examen ouvert");
     demarrer(questionsDuCas(cas.id), { cas });
   }
 
@@ -1969,7 +2047,52 @@
       zoneMA.appendChild(b);
       majBoutonSpecificites();
     }
+    // « Vu en cours ? » : la liste des thèmes, une case « Pas encore vu en cours » devant chacun
+    if (ordinairesDe(code).length) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "lien-avant";
+      b.id = "ouvrir-vu-en-cours";
+      b.setAttribute("aria-controls", "vu-en-cours");
+      b.innerHTML = '<span class="ico i-coche" aria-hidden="true"></span><span class="lien-avant-mot">Vu en cours\u00a0?</span>';
+      b.onclick = () => afficherVuEnCours(document.getElementById("vu-en-cours").hidden);
+      zoneMA.appendChild(b);
+    }
+    afficherVuEnCours(false);
     zoneMA.hidden = !zoneMA.childElementCount;
+  }
+
+  // ---------------- « Vu en cours ? » : les thèmes pas encore vus en cours ----------------
+  // Un thème coché passe en fin de liste (afficherThemes) et en dernier dans « Tous les thèmes ». Il n'est jamais caché.
+  // Le choix est gardé sur le compte (clé « pas-vu », coffre.js).
+  function afficherVuEnCours(ouvrir) {
+    const boite = document.getElementById("vu-en-cours"), bouton = document.getElementById("ouvrir-vu-en-cours");
+    boite.hidden = !ouvrir;
+    if (bouton) bouton.setAttribute("aria-expanded", ouvrir ? "true" : "false");
+    if (!ouvrir) { boite.innerHTML = ""; return; }
+    const code = epreuveChoisie;
+    const themes = [...new Set(ordinairesDe(code).map(q => q.theme))].sort((a, b) => estDeDeuxiemeAnnee(code, a) - estDeDeuxiemeAnnee(code, b));
+    boite.innerHTML = '<fieldset><legend>Ce que tu n\'as pas encore vu en cours</legend>' +
+      '<p class="doux">Ces thèmes passent en fin de liste. Tu peux toujours les ouvrir.</p><div class="vu-liste"></div></fieldset>' +
+      '<button type="button" class="bouton secondaire vu-fermer">Fermer</button>';
+    const liste = boite.querySelector(".vu-liste");
+    themes.forEach(t => {
+      const l = document.createElement("label");
+      l.innerHTML = '<input type="checkbox"><span></span>';
+      const c = l.querySelector("input"), mot = l.querySelector("span");
+      mot.textContent = t;
+      if (estDeDeuxiemeAnnee(code, t)) {
+        const d = document.createElement("small");
+        d.textContent = " (2e année)";
+        mot.appendChild(d);
+      }
+      c.checked = estPasVu(code, t);
+      c.onchange = () => { marquerPasVu(code, t, c.checked); afficherThemes(); };
+      liste.appendChild(l);
+    });
+    boite.querySelector(".vu-fermer").onclick = () => { afficherVuEnCours(false); if (bouton) bouton.focus(); };
+    const premiere = liste.querySelector("input");
+    if (premiere) premiere.focus();
   }
 
   // ---------------- Spécificités de l'épreuve ----------------
@@ -2344,6 +2467,8 @@
   // sans compte et sans donnée personnelle. Secours : un e-mail pré-rempli.
   const TYPES_SIGNALEMENT = ["Réponse fausse", "Explication pas claire", "Schéma faux", "Faute ou coquille", "Autre"];
   function creerSignalement(q) {
+    // Question écrite par un élève (series.js) : on signale la série, pas une erreur du site
+    if (q.eleve) return q.serieId && typeof Series !== "undefined" ? Series.creerSignalementSerie(q.serieId, q.question) : document.createElement("div");
     const bloc = document.createElement("div");
     bloc.className = "signalement";
     const lien = document.createElement("button");
@@ -2438,7 +2563,7 @@
     try { localStorage.setItem("objectif-choisi-le", rythmeCle(rythmeMidi(0))); } catch (e) {}
     form.querySelectorAll('input[name="annee"]').forEach(i => {
       i.checked = i.value === annee;
-      i.addEventListener("change", () => enregistrerProfil(Object.assign(lireProfil(), { annee: i.value })));
+      i.addEventListener("change", () => { enregistrerProfil(Object.assign(lireProfil(), { annee: i.value })); noterAnneeRepondue(); });
     });
     form.querySelectorAll('input[name="objectif"]').forEach(i => {
       i.checked = Number(i.value) === objectif;
@@ -2587,7 +2712,7 @@
     };
     if (meilleureSerie >= 3) medaille(meilleureSerie + " bonnes réponses d'affilée");
     if (record.nouveau) medaille("Nouveau record (avant : " + record.ancien + " %)", "or");
-    if (!modeRevision && !serieSpeciale && themeChoisi !== "Tous" && estEssentiel(epreuveChoisie, themeChoisi) && etatNotion(epreuveChoisie, themeChoisi).maitrisee) {
+    if (!modeRevision && !serieSpeciale && !estGlobal(themeChoisi) && estEssentiel(epreuveChoisie, themeChoisi) && etatNotion(epreuveChoisie, themeChoisi).maitrisee) {
       const faites = ESSENTIEL.filter(n => etatNotion(n.epreuve, n.theme).maitrisee).length;
       medaille("Notion essentielle maîtrisée (" + faites + " / " + ESSENTIEL.length + ")", "or");
     }
@@ -2612,7 +2737,7 @@
       actions.appendChild(b);
       return b;
     };
-    const aRevoir = erreurs.map(q => QUESTIONS.find(x => idQuestion(x) === idQuestion(q)));
+    const aRevoir = erreurs.map(q => QUESTIONS.find(x => idQuestion(x) === idQuestion(q)) || (q.eleve ? q : null)).filter(Boolean);
     if (aRevoir.length > 0 && seanceMode !== "premiers") {     // première ouverture : une seule suite, la séance du jour
       bouton(aRevoir.length > 1 ? "Revoir mes " + aRevoir.length + " erreurs" : "Revoir mon erreur", "", () => { demarrer(aRevoir); zone.scrollIntoView({ behavior: "smooth", block: "start" }); });
     }
@@ -2657,19 +2782,24 @@
       bouton(TAILLE_ENTRAINEMENT + " autres questions d'entraînement", aRevoir.length > 0 ? "secondaire" : "", () => { demarrerEntrainement(); zone.scrollIntoView({ behavior: "smooth", block: "start" }); });
       bouton(themeEntrainement ? "Retour au thème" : "Retour à l'épreuve", "secondaire", () => { location.hash = epreuveChoisie + (themeEntrainement ? "/" + encodeURIComponent(themeEntrainement) : ""); });
     } else if (serieSpeciale) {
-      const memes = serie.map(q => QUESTIONS.find(x => idQuestion(x) === idQuestion(q)));
-      bouton("Refaire ces questions", "secondaire", () => { demarrer(memes, { selection: true }); zone.scrollIntoView({ behavior: "smooth", block: "start" }); });
+      const memes = serie.map(q => QUESTIONS.find(x => idQuestion(x) === idQuestion(q)) || (q.eleve ? q : null)).filter(Boolean);
+      // Série d'un pote (series.js) : « Renvoyer mon score » en premier ; « Refaire » garde la même série (pas de nouveau score à renvoyer sinon)
+      const ami = serieSpeciale.ami;
+      if (ami) actions.querySelectorAll("button.bouton").forEach(b => b.classList.add("secondaire"));
+      if (ami && !ami.essai && typeof Series !== "undefined" && !serieArretee) actions.prepend(Series.creerRenvoiScore(ami, score, serie.length));
+      bouton("Refaire ces questions", "secondaire", () => { demarrer(memes, { selection: true, ami }); zone.scrollIntoView({ behavior: "smooth", block: "start" }); });
+      if (ami) bouton("Créer ma série", "secondaire", () => { location.hash = "creer"; });
     } else {
-      const libelle = onglet === "cas" ? "Retour aux cas pratiques" : modeRevision ? (themeChoisi === "Tous" ? "Refaire toute la série" : "Refaire tout le thème") : "Recommencer";
+      const libelle = onglet === "cas" ? "Retour aux cas pratiques" : modeRevision ? (estGlobal(themeChoisi) ? "Refaire toute la série" : "Refaire tout le thème") : "Recommencer";
       bouton(libelle, "secondaire", () => { onglet === "cas" ? afficherListeCas() : demarrer(); zone.scrollIntoView({ behavior: "smooth", block: "start" }); });
       // Un thème qui a des questions d'entraînement : on les propose à la fin de sa série
-      const nbE = !modeRevision && onglet === "theme" && themeChoisi !== "Tous" ? entrainementDe(epreuveChoisie, themeChoisi).length : 0;
+      const nbE = !modeRevision && onglet === "theme" && !estGlobal(themeChoisi) ? entrainementDe(epreuveChoisie, themeChoisi).length : 0;
       if (nbE) bouton("M'entraîner plus sur ce thème (" + nbE + ")", "secondaire", () => { location.hash = epreuveChoisie + "/entrainement:" + encodeURIComponent(themeChoisi); });
     }
 
     // « Partager à ta classe » : un lien discret sous les boutons (pas aux premiers pas). La feuille de partage
     // du téléphone quand elle existe, sinon le lien est copié. Lien avec ?ref=partage (provenance dans GoatCounter).
-    if (!premiers) {
+    if (!premiers && !(serieSpeciale && serieSpeciale.ami)) {     // série d'un pote : « Renvoyer mon score » suffit
       const p = document.createElement("p");
       p.className = "bilan-partage";
       const b = document.createElement("button");
@@ -2791,6 +2921,68 @@
   // #U5/questions:U5-012,U5-020 : une petite série de questions choisies (liens des pièges) ;
   // qcm.html#U5/examen : l'examen blanc chronométré (examen.js) ;
   // qcm.html#U5/sujet : le sujet blanc de l'épreuve (examen.js), #U5/sujet:SUJET-U5-01 : un sujet précis.
+  // qcm.html#creer : créer une série pour un pote ; #serie/1/U5.12.20/U3.3/t:Titre : la série reçue (series.js).
+  // ---------------- Séries d'un pote (series.js) ----------------
+  // #creer : l'écran pour choisir les questions ; #serie/… : la présentation de la série reçue, puis ses questions
+  function ouvrirEcranSerie(code) {
+    if (typeof Examen !== "undefined") Examen.fermer();
+    epreuveChoisie = null;
+    seanceRevision = false;
+    montrerPasser(null);
+    replierPage(false);
+    const main = document.querySelector("main");
+    main.classList.remove("en-seance", "premiers-pas-qcm");
+    main.classList.add("large");
+    delete main.dataset.epreuve;
+    document.getElementById("ecran-epreuves").hidden = true;
+    document.getElementById("ecran-qcm").hidden = true;
+    const ecran = document.getElementById("ecran-serie");
+    ecran.hidden = false;
+    if (code === "creer") {
+      document.getElementById("titre").textContent = "Créer une série";
+      document.getElementById("sous-titre").textContent = "Choisis des questions du site ou écris les tiennes, puis envoie le lien à un pote. Il fait la série et peut te renvoyer son score.";
+      Series.afficherCreation(ecran);
+    } else {
+      const s = Series.lire(location.hash.slice(1));
+      document.getElementById("titre").textContent = s && s.titre && s.questions && s.questions.length ? s.titre : "Une série pour toi";
+      document.getElementById("sous-titre").textContent = "Une série de questions du BTS Opticien-Lunetier, envoyée par un pote.";
+      Series.afficherReception(ecran, s, chargee => lancerSerieAmi(chargee));
+    }
+    rejouerAnimation(ecran);
+  }
+  // Les questions de la série reçue : comme une série de questions choisies, sur plusieurs épreuves, dans l'ordre du créateur.
+  // Elles comptent dans la progression et « À revoir » comme toute autre réponse ; pas de record.
+  function lancerSerieAmi(s) {
+    const main = document.querySelector("main");
+    document.getElementById("ecran-serie").hidden = true;
+    document.getElementById("ecran-qcm").hidden = false;
+    main.classList.add("en-seance");                // en-tête compact au téléphone, comme une séance
+    document.getElementById("titre").textContent = s.titre || "Une série pour toi";
+    // Les questions écrites par un élève (series.js, eleve: true) ne comptent pas dans la progression
+    document.getElementById("sous-titre").textContent = s.questions.length + " questions de ton pote. " +
+      (s.nbEleve ? "Seules les questions du site comptent dans ta progression." : "Toutes les réponses comptent dans ta progression.");
+    epreuveChoisie = (s.questions.find(q => !q.eleve) || { epreuve: "U5" }).epreuve;
+    themeChoisi = "Tous";
+    onglet = "selection";
+    document.getElementById("themes").innerHTML = "";
+    document.getElementById("aide-erreurs").hidden = true;
+    document.getElementById("vu-en-cours").hidden = true;
+    document.getElementById("legende-etoile").hidden = true;
+    const spec = document.getElementById("specificites");
+    spec.hidden = true;
+    delete spec.dataset.epreuve;
+    main.classList.remove("vue-specificites");
+    document.getElementById("mise-en-avant").hidden = true;
+    const barreEpreuve = document.getElementById("progression-epreuve");
+    if (barreEpreuve) barreEpreuve.hidden = true;
+    const dispo = document.getElementById("disposition");
+    dispo.classList.remove("vue-qcm", "vue-deux", "vue-shorts");
+    dispo.classList.add("vue-qcm");
+    document.querySelector(".vues").hidden = true;
+    document.getElementById("rappel-calculatrice").hidden = !s.questions.some(q => q.type === "calcul" || q.type === "pose");
+    demarrer(s.questions, { selection: true, ami: s });
+    zone.scrollIntoView({ behavior: mouvementDoux(), block: "start" });
+  }
   function selonAdresse() {
     repriseAuChargement = true;              // une série ouverte par son adresse reprend où l'élève en était
     try { ouvrirSelonAdresse(); } finally { repriseAuChargement = false; }
@@ -2798,12 +2990,16 @@
   function ouvrirSelonAdresse() {
     const [code, suite] = location.hash.slice(1).split("/");
     const theme = suite ? decodeURIComponent(suite) : null;
-    if (code === "a-revoir") ouvrirRevision(null, null, theme);      // #a-revoir/signe : seulement les erreurs de signe
+    document.getElementById("ecran-serie").hidden = true;
+    if ((code === "creer" || code === "serie") && typeof Series !== "undefined") ouvrirEcranSerie(code);
+    else if (code === "a-revoir") ouvrirRevision(null, null, theme);      // #a-revoir/signe : seulement les erreurs de signe
     else if (code === "cinq-minutes") ouvrirRevision("cinq", theme);
     else if (code === "erreurs-du-jour") ouvrirRevision("erreurs");
     else if (code === "seance") ouvrirRevision("seance", theme);
     else if (code === "premiers-pas") ouvrirRevision("premiers", theme);
     else if (code && theme === "tous") ouvrirEpreuve(code, "Tous");    // toutes les questions de l'épreuve, lancées
+    else if (code && theme === "1re-annee") ouvrirEpreuve(code, PREMIERE);   // toutes les questions de 1re année (élève de 1re année)
+    else if (code && theme === "2e-annee") ouvrirEpreuve(code, DEUXIEME);    // toutes celles de 2e année
     else if (code && theme === "examen") ouvrirEpreuve(code, null, { examen: true });
     else if (code && theme === "sujet") ouvrirEpreuve(code, null, { sujet: true });
     else if (code && theme && theme.startsWith("sujet:")) ouvrirEpreuve(code, null, { sujet: theme.slice(6) });
@@ -2843,7 +3039,7 @@
 <script src="vivant.js?v=0b03b85f" defer></script>
 <script src="appli.js?v=d46115d9" defer></script>
 <script src="sons.js?v=355500ef" defer></script>
-<script type="module" src="compte.js?v=30e711f8"></script>
+<script type="module" src="compte.js?v=29d8a0f2"></script>
 <!-- Mesure d'audience anonyme, sans cookies (GoatCounter) -->
 <script data-goatcounter="https://opticonversion.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>

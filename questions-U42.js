@@ -2994,3 +2994,178 @@ CAS.push({
   contexte: "Un client passe ses week-ends à pêcher sur un étang. Le reflet du soleil sur l'eau (indice 1,33) le gêne. Tu lui proposes des lunettes solaires polarisantes, avec des verres minéraux d'indice 1,6 traités antireflet.",
   annexe: { titre: "Notice des lunettes", colonnes: ["Caractéristique", "Valeur"], lignes: [["Verres", "minéraux, indice 1,6"], ["Filtre polarisant", "parfait, direction verticale (tête droite)"], ["Traitement", "antireflet monocouche, optimisé à 550 nm"]] }
 });
+
+// ---------- Mini-cas de 1re année (annee: 1 dans le CAS.push ; Conjugaison, Champs et diaphragmes) ----------
+QUESTIONS.push(
+  {
+    id: "U42-372",
+    difficulte: "facile",
+    epreuve: "U42",
+    theme: "Conjugaison",
+    session: "complément",
+    cas: "CAS-U42-03",
+    etape: 1,
+    question: "Quelle image le projecteur forme-t-il sur l'écran ?",
+    choix: ["Une image virtuelle et droite, comme celle d'une loupe", "Une image réelle et droite, à condition de bien régler la mise au point", "Une image virtuelle et renversée", "Une image réelle et renversée : on met la diapositive tête en bas"],
+    bonne: 3,
+    explication: "Une image qu'on recueille sur un écran est forcément réelle. Pour une lentille convergente, un objet réel placé avant le foyer objet donne une image réelle et renversée. C'est pourquoi on glisse la diapositive à l'envers dans le projecteur.",
+    indice: "Peut-on voir une image virtuelle sur un écran ?"
+  },
+  {
+    id: "U42-373",
+    difficulte: "moyen",
+    epreuve: "U42",
+    theme: "Conjugaison",
+    session: "complément",
+    cas: "CAS-U42-03",
+    etape: 2,
+    type: "calcul",
+    question: "L'image est nette sur l'écran, placé à 3,00 m de la lentille. Calcule la position OA de la diapositive.",
+    reponse: { valeur: -103.4, unite: "mm", decimales: 1, signe: true, tolerance: 0.1 },
+    erreurs: [{ valeur: 103.4, type: "signe", message: "La diapositive est avant la lentille : OA est négatif." }],
+    explication: "Relation de Descartes, OA' = +3000 mm et f' = +100 mm :\n[[1|OA]] = [[1|OA']] − [[1|f']] = [[1|3000]] − [[1|100]] = [[1 − 30|3000]] = [[−29|3000]]\nOA = [[−3000|29]] ≈ −103,4 mm.\nLa diapositive est juste un peu avant le foyer objet : c'est ce qui donne une image lointaine et très agrandie.",
+    indice: "Isole [[1|OA]] dans [[1|OA']] − [[1|OA]] = [[1|f']], en gardant les signes."
+  },
+  {
+    id: "U42-374",
+    difficulte: "facile",
+    epreuve: "U42",
+    theme: "Conjugaison",
+    session: "complément",
+    cas: "CAS-U42-03",
+    etape: 3,
+    type: "calcul",
+    question: "Calcule le grandissement transversal γ.",
+    reponse: { valeur: -29, unite: "", decimales: 1, signe: true, tolerance: 0.1 },
+    erreurs: [{ valeur: 29, type: "signe", message: "L'image est renversée : le grandissement est négatif." }],
+    explication: "γ = [[OA'|OA]] = [[3000|−103,4]] ≈ −29,0.\nCalcul exact : [[OA'|OA]] = 3000 × [[−29|3000]] = −29.\nLe signe moins dit que l'image est renversée.",
+    indice: "γ = [[OA'|OA]], avec les deux positions et leurs signes."
+  },
+  {
+    id: "U42-375",
+    difficulte: "facile",
+    epreuve: "U42",
+    theme: "Conjugaison",
+    session: "complément",
+    cas: "CAS-U42-03",
+    etape: 4,
+    type: "calcul",
+    question: "Quelle est la hauteur de l'image sur l'écran, en centimètres ?",
+    reponse: { valeur: 69.6, unite: "cm", decimales: 1, signe: false, tolerance: 0.1 },
+    erreurs: [{ valeur: 696, type: "unite", message: "696 est en millimètres. Divise par 10 pour l'avoir en centimètres." }],
+    explication: "|A'B'| = |γ| × AB = 29 × 24 = 696 mm = 69,6 cm.\nLa diapositive de 24 mm devient une image de près de 70 cm.",
+    indice: "Multiplie la hauteur de la diapositive par la valeur absolue du grandissement."
+  },
+  {
+    id: "U42-376",
+    difficulte: "moyen",
+    epreuve: "U42",
+    theme: "Champs et diaphragmes",
+    session: "complément",
+    cas: "CAS-U42-03",
+    etape: 5,
+    contexte: "L'image est trop lumineuse en soirée. L'opticien ferme à moitié un diaphragme collé contre la lentille.",
+    question: "Que devient l'image sur l'écran ?",
+    choix: ["Elle reste entière, au même endroit, mais moins lumineuse", "Elle perd ses bords : on ne voit plus que le centre de la diapositive", "Elle devient floue et il faut refaire la mise au point", "Elle devient plus petite, car la lentille est en partie cachée"],
+    bonne: 0,
+    explication: "Un diaphragme collé contre la lentille limite l'ouverture des faisceaux : c'est le diaphragme d'ouverture. Chaque point de la diapositive envoie encore des rayons à travers la partie libre de la lentille, donc toute l'image se forme, à la même place et à la même taille. Elle reçoit seulement moins de lumière.",
+    indice: "Chaque point de la diapositive envoie-t-il encore des rayons à travers la lentille ?"
+  }
+);
+
+CAS.push({
+  id: "CAS-U42-03",
+  epreuve: "U42",
+  annee: 1,
+  titre: "Le projecteur de la vitrine",
+  contexte: "Pour sa vitrine, un opticien projette sur un écran une petite affiche imprimée sur une diapositive. Le projecteur est une lentille mince convergente.",
+  annexe: { titre: "Données", colonnes: ["Élément", "Valeur"], lignes: [["Focale de la lentille", "f' = 100 mm"], ["Hauteur de la diapositive", "AB = 24 mm"]] }
+});
+
+// ---------- Mini-cas de 1re année, 2e série (annee: 1 ; Doublets et achromatisme, Photométrie) ----------
+QUESTIONS.push(
+  {
+    id: "U42-377",
+    difficulte: "facile",
+    epreuve: "U42",
+    theme: "Doublets et achromatisme",
+    session: "complément",
+    cas: "CAS-U42-04",
+    etape: 1,
+    type: "calcul",
+    question: "Calcule la vergence V du doublet accolé.",
+    reponse: { valeur: 5, unite: "δ", decimales: 2, signe: true },
+    erreurs: [{ valeur: 11, type: "signe", message: "La deuxième lentille est divergente : sa vergence est négative, −3 δ." }],
+    explication: "Pour des lentilles minces accolées, les vergences s'ajoutent :\nV = V1 + V2 = +8 + (−3) = +5 δ.",
+    indice: "Lentilles accolées : les vergences s'additionnent, avec leur signe."
+  },
+  {
+    id: "U42-378",
+    difficulte: "facile",
+    epreuve: "U42",
+    theme: "Doublets et achromatisme",
+    session: "complément",
+    cas: "CAS-U42-04",
+    etape: 2,
+    type: "calcul",
+    question: "Quelle est sa distance focale image f', en millimètres ?",
+    reponse: { valeur: 200, unite: "mm", decimales: 0, signe: true },
+    erreurs: [{ valeur: 0.2, type: "unite", message: "0,2 est en mètres. Multiplie par 1 000 pour l'avoir en millimètres." }],
+    explication: "f' = [[1|V]] = [[1|5]] m = 0,200 m = 200 mm.",
+    indice: "La focale est l'inverse de la vergence, en mètres."
+  },
+  {
+    id: "U42-379",
+    difficulte: "moyen",
+    epreuve: "U42",
+    theme: "Doublets et achromatisme",
+    session: "complément",
+    cas: "CAS-U42-04",
+    etape: 3,
+    contexte: "Pour que le doublet soit achromatique, il faut [[V1|ν1]] + [[V2|ν2]] = 0. Le verre de la lentille convergente a un nombre d'Abbe ν1 = 60.",
+    type: "calcul",
+    question: "Quel nombre d'Abbe ν2 doit avoir le verre de la lentille divergente ?",
+    reponse: { valeur: 22.5, unite: "", decimales: 1, signe: false, tolerance: 0.1 },
+    explication: "[[V1|ν1]] + [[V2|ν2]] = 0, donc [[V2|ν2]] = −[[V1|ν1]] = −[[8|60]].\nν2 = [[−V2 × ν1|V1]] = [[3 × 60|8]] = 22,5.\nLe verre de la lentille divergente doit être bien plus dispersif : c'est un flint.",
+    indice: "Remplace V1, V2 et ν1 dans la condition, puis isole ν2."
+  },
+  {
+    id: "U42-380",
+    difficulte: "facile",
+    epreuve: "U42",
+    theme: "Photométrie",
+    session: "complément",
+    cas: "CAS-U42-04",
+    etape: 4,
+    contexte: "Une lampe, assimilée à une source ponctuelle d'intensité 400 cd, est placée 0,80 m au-dessus du poste de montage, à la verticale.",
+    type: "calcul",
+    question: "Calcule l'éclairement du poste, sous la lampe.",
+    reponse: { valeur: 625, unite: "lx", decimales: 0, signe: false, tolerance: 1 },
+    erreurs: [{ valeur: 500, type: "notion", message: "L'éclairement varie comme l'inverse du carré de la distance : divise par 0,80², pas par 0,80." }],
+    explication: "Incidence normale : E = [[I|d²]] = [[400|0,80²]] = [[400|0,64]] = 625 lx.",
+    indice: "Loi de l'inverse du carré : E = [[I|d²]], avec d en mètres."
+  },
+  {
+    id: "U42-381",
+    difficulte: "facile",
+    epreuve: "U42",
+    theme: "Photométrie",
+    session: "complément",
+    cas: "CAS-U42-04",
+    etape: 5,
+    question: "On remonte la lampe à 1,60 m. Que devient l'éclairement du poste ?",
+    choix: ["312 lx environ, divisé par 2", "625 lx, il ne change pas", "156 lx environ, divisé par 4", "1 250 lx, il double"],
+    bonne: 2,
+    explication: "La distance double, donc d² est multiplié par 4 et l'éclairement est divisé par 4 : [[625|4]] ≈ 156 lx. Calcul direct : [[400|1,60²]] = [[400|2,56]] ≈ 156 lx.",
+    indice: "Si la distance double, par combien le carré de la distance est-il multiplié ?"
+  }
+);
+
+CAS.push({
+  id: "CAS-U42-04",
+  epreuve: "U42",
+  annee: 1,
+  titre: "L'atelier de montage s'équipe",
+  contexte: "L'atelier achète une caméra de centrage. Son objectif est un doublet de deux lentilles minces accolées. Il en profite pour refaire l'éclairage du poste de montage.",
+  annexe: { titre: "Objectif de la caméra", colonnes: ["Lentille", "Vergence"], lignes: [["L1, convergente", "V1 = +8 δ"], ["L2, divergente", "V2 = −3 δ"]] }
+});

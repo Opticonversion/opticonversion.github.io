@@ -1,0 +1,217 @@
+// ---------- Page « Ta classe » (classe.html) : l'élève rejoint la classe de son prof ----------
+// Affichage seul. L'accès à Firestore est dans compte.js (window.Classe), le résumé envoyé au prof est calculé
+// par rythme.js (calculerResumeClasse). Le QR code d'une classe ouvre classe.html#CODE. Sans compte, l'élève le crée
+// sur place (formulaire branché par compte.js), puis donne « Prénom + initiale » et rejoint. Il peut quitter quand
+// il veut : son prénom et son résumé sont effacés. Le prof ne voit que des totaux, jamais le détail des réponses.
+
+(() => {
+  const $ = id => document.getElementById(id);
+  const MESSAGES = {
+    format: "Un code de classe a 6 caractères, lettres et chiffres.",
+    inconnu: "Ce code ne correspond à aucune classe. Vérifie-le avec ton prof.",
+    prenom: "Écris ton prénom et l'initiale de ton nom.",
+    prof: "C'est votre propre classe : vous en êtes le prof.",
+    deja: "Tu es déjà dans cette classe.",
+    deconnecte: "Connecte-toi d'abord à ton compte.",
+    pseudo: "Choisis ton pseudo : c'est lui que ta classe verra."
+  };
+  const message = e => MESSAGES[e && e.code] || "Ça n'a pas marché. Vérifie ta connexion et réessaie.";
+  const nomEpreuve = code => { const e = EPREUVES.find(x => x.code === code); return e ? e.nom : ""; };
+  const ETATS = ["chargement", "sans-code", "deconnecte", "rejoindre", "membre", "prof"];
+
+  function dire(id, texte, erreur) {
+    const el = $(id);
+    if (!el) return;
+    el.textContent = texte || "";
+    el.classList.toggle("erreur", !!erreur);
+  }
+  function montrer(qui) {
+    ETATS.forEach(e => { $("classe-" + e).hidden = e !== qui; });
+    // « Ce que ton prof verra » : avant de rejoindre (avec ou sans compte), et une fois dedans
+    $("classe-vu").hidden = !["deconnecte", "rejoindre", "membre"].includes(qui);
+    $("titre-vu").textContent = qui === "membre" ? "Ce que ton prof voit" : "Ce que ton prof verra";
+  }
+
+  // Le code de la classe : dans l'adresse (QR code), sinon celui gardé en attendant un compte
+  const normaliser = t => String(t || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+  const codeValide = c => /^[A-HJ-NP-Z2-9]{6}$/.test(c);
+  function codeDeLAdresse() {
+    let brut = "";
+    try { brut = normaliser(decodeURIComponent(location.hash.slice(1))); } catch (e) {}
+    if (codeValide(brut)) { Coffre.ecrireTexte("classe-invitation", brut); return brut; }
+    return Coffre.lireTexte("classe-invitation") || "";
+  }
+  let code = codeDeLAdresse(), classe = null, charge = 0, pret = false;
+
+  // En-tête de la page : nom de la classe, école, et le ou les profs avec leur matière
+  function afficherClasse() {
+    $("classe-titre").textContent = classe.nom;
+    const profs = (classe.profs || []).map(uid => classe.equipe && classe.equipe[uid]).filter(Boolean)
+      .map(p => p.nom + (p.matiere ? " (" + nomEpreuve(p.matiere) + ")" : ""));
+    $("classe-sous-titre").textContent = classe.ecole + (profs.length ? " · avec " + profs.join(", ") : "");
+    document.title = classe.nom + " · Opticonversion";
+  }
+  function oublierInvitation() { Coffre.ecrireTexte("classe-invitation", null); }
+
+  async function charger() {
+    const tour = ++charge;
+    if (!window.Classe) return;
+    if (!code) { montrer("sans-code"); return; }
+    try {
+      classe = await Classe.lire(code);
+      if (tour !== charge) return;
+      if (!classe) {
+        oublierInvitation();
+        code = "";
+        montrer("sans-code");
+        dire("code-etat", MESSAGES.inconnu, true);
+        return;
+      }
+      afficherClasse();
+      if (!window.compteUid) { montrer("deconnecte"); return; }
+      if ((classe.profs || []).includes(window.compteUid)) { oublierInvitation(); montrer("prof"); return; }
+      const etat = await Classe.maClasse();
+      if (tour !== charge) return;
+      if (etat && etat.classe && etat.classe.code === code) {
+        oublierInvitation();
+        $("membre-prenom").textContent = etat.prenom;
+        montrer("membre");
+        Classe.estVisible().then(v => { $("case-visible").checked = v; }).catch(e => console.error(e));
+        return;
+      }
+      // Pas encore dans cette classe : dans une autre ? retiré d'une classe ?
+      const ailleurs = $("classe-ailleurs");
+      ailleurs.hidden = true;
+      if (etat && etat.classe) {
+        ailleurs.hidden = false;
+        ailleurs.textContent = "Tu es dans la classe « " + etat.classe.nom + " » (" + etat.classe.ecole + "). En rejoignant celle-ci, tu quittes l'autre : un élève est dans une seule classe à la fois.";
+        if (!$("champ-prenom").value) $("champ-prenom").value = etat.prenom || "";
+      } else if (etat && etat.retire && etat.retire.code === code) {
+        ailleurs.hidden = false;
+        ailleurs.textContent = "Tu n'es plus dans cette classe : ton prof t'a retiré. Tu peux la rejoindre à nouveau si c'est une erreur.";
+      }
+      $("bouton-rejoindre").textContent = etat && etat.classe ? "Changer de classe" : "Rejoindre la classe";
+      montrer("rejoindre");
+    } catch (e) {
+      console.error(e);
+      montrer("chargement");
+      dire("classe-chargement-texte", "Impossible de charger la classe pour le moment. Vérifie ta connexion et recharge la page.", true);
+    }
+  }
+
+  // ---------- Taper le code ----------
+  $("form-code").addEventListener("submit", e => {
+    e.preventDefault();
+    const c = normaliser($("champ-code-classe").value);
+    if (!codeValide(c)) { dire("code-etat", MESSAGES.format, true); return; }
+    dire("code-etat", "");
+    // L'adresse garde le code : la page se recharge sur la classe (hashchange)
+    location.hash = c;
+  });
+  window.addEventListener("hashchange", () => {
+    code = codeDeLAdresse();
+    if (pret) { montrer("chargement"); charger(); }
+  });
+
+  // ---------- Rejoindre ----------
+  // « Me montrer à ma classe » dès l'arrivée : sans pseudo dans son profil, il le choisit ici
+  const pseudoDuProfil = () => String((lireProfil() || {}).pseudo || "").trim();
+  $("case-visible-rejoindre").addEventListener("change", () => {
+    const besoin = $("case-visible-rejoindre").checked && !pseudoDuProfil();
+    $("zone-pseudo-rejoindre").hidden = !besoin;
+    if (besoin) $("champ-pseudo-rejoindre").focus();
+  });
+  $("form-rejoindre").addEventListener("submit", async e => {
+    e.preventDefault();
+    const champ = $("champ-prenom"), bouton = $("bouton-rejoindre");
+    if (!champ.value.trim()) { dire("rejoindre-etat", MESSAGES.prenom, true); champ.focus(); return; }
+    const seMontrer = $("case-visible-rejoindre").checked;
+    const nouveauPseudo = $("champ-pseudo-rejoindre").value.trim().replace(/\s+/g, " ").slice(0, 20);
+    if (seMontrer && !pseudoDuProfil() && !nouveauPseudo) { dire("rejoindre-etat", MESSAGES.pseudo, true); $("champ-pseudo-rejoindre").focus(); return; }
+    bouton.disabled = true;
+    dire("rejoindre-etat", "Un instant…");
+    try {
+      if (seMontrer && !pseudoDuProfil()) enregistrerProfil(Object.assign({}, lireProfil(), { pseudo: nouveauPseudo }));
+      await Classe.rejoindre(code, champ.value);
+      oublierInvitation();
+      // Se montrer : une erreur ici ne défait pas l'arrivée dans la classe (la case reste plus bas)
+      let montre = false;
+      if (seMontrer) { try { await Classe.montrer(); montre = true; } catch (err) { console.error(err); } }
+      dire("rejoindre-etat", "");
+      await charger();
+      dire("membre-etat", "C'est fait : tu es dans la classe. Ton prof voit maintenant le résumé de ta progression." +
+        (seMontrer ? (montre ? " Tu te montres à ta classe : les élèves qui se montrent aussi sont dans Mes amis." : " Te montrer à ta classe n'a pas marché : coche la case juste au-dessus pour réessayer.") : ""), seMontrer && !montre);
+    } catch (err) {
+      if (!MESSAGES[err.code]) console.error(err);
+      dire("rejoindre-etat", message(err), true);
+      if (err.code === "deja") charger();
+    } finally {
+      bouton.disabled = false;
+    }
+  });
+
+  // ---------- Changer son prénom, quitter ----------
+  $("bouton-prenom").addEventListener("click", () => {
+    const form = $("form-prenom");
+    form.hidden = !form.hidden;
+    if (!form.hidden) { $("champ-nouveau-prenom").value = $("membre-prenom").textContent; $("champ-nouveau-prenom").focus(); }
+  });
+  $("form-prenom").addEventListener("submit", async e => {
+    e.preventDefault();
+    try {
+      await Classe.changerPrenom($("champ-nouveau-prenom").value);
+      $("membre-prenom").textContent = $("champ-nouveau-prenom").value.replace(/\s+/g, " ").trim().slice(0, 30);
+      $("form-prenom").hidden = true;
+      dire("membre-etat", "Prénom changé.");
+    } catch (err) {
+      if (!MESSAGES[err.code]) console.error(err);
+      dire("membre-etat", message(err), true);
+    }
+  });
+  const fenetre = $("fenetre-quitter");
+  $("bouton-quitter").addEventListener("click", async () => {
+    fenetre.returnValue = "";
+    fenetre.showModal();
+    const oui = await new Promise(fini => fenetre.addEventListener("close", () => fini(fenetre.returnValue === "oui"), { once: true }));
+    if (!oui) return;
+    $("bouton-quitter").disabled = true;
+    try {
+      await Classe.quitter();
+      await charger();
+      dire("rejoindre-etat", "Tu as quitté la classe. Ton prénom et ton résumé ont été effacés.");
+    } catch (err) {
+      console.error(err);
+      dire("membre-etat", message(err), true);
+    } finally {
+      $("bouton-quitter").disabled = false;
+    }
+  });
+
+  // ---------- Connexion ----------
+  window.addEventListener("compte-change", () => {
+    pret = true;
+    montrer("chargement");
+    charger();
+  });
+  // Sans connexion possible (hors ligne, Firebase bloqué) : on le dit au bout de 10 s
+  setTimeout(() => {
+    if (!pret) dire("classe-chargement-texte", "La connexion est indisponible pour le moment. Ta classe a besoin d'internet.");
+  }, 10000);
+  // « Me montrer à ma classe » : la liste elle-même est dans Mes amis
+  $("case-visible").addEventListener("change", async () => {
+    const caseV = $("case-visible"), voulu = caseV.checked;
+    caseV.disabled = true;
+    dire("membre-etat", voulu ? "Un instant…" : "");
+    try {
+      if (voulu) await Classe.montrer(); else await Classe.cacher();
+      dire("membre-etat", voulu ? "Tu te montres à ta classe. Les élèves qui se montrent aussi sont dans Mes amis." : "Tu ne te montres plus à ta classe.");
+    } catch (e) {
+      console.error(e);
+      caseV.checked = !voulu;
+      dire("membre-etat", e && e.code === "sans-pseudo" ? "Choisis d'abord un pseudo dans ton profil : c'est lui que ta classe verra."
+        : "Ça n'a pas marché. Vérifie ta connexion et réessaie.", true);
+    } finally {
+      caseV.disabled = false;
+    }
+  });
+})();

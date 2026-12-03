@@ -31,7 +31,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Opticonversion">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<link rel="stylesheet" href="style.css?v=2eebc8b5">
+<link rel="stylesheet" href="style.css?v=aad5165b">
 </head>
 <body data-rafraichir="oui">
 <header class="entete">
@@ -92,6 +92,24 @@
       </div>
     </form>
     </details>
+  </section>
+
+  <!-- Espace prof : la classe de l'élève (classe.html), ou l'espace du prof (prof.html) ; compte.js : window.Classe, window.Prof.
+       Juste sous le profil : un élève qui n'est dans aucune classe y tape le code donné par son prof (script plus bas) -->
+  <section class="apparait" style="--d:3" id="bloc-ma-classe" hidden aria-labelledby="titre-ma-classe">
+    <h2 id="titre-ma-classe">Ma classe</h2>
+    <div class="profil-amis" id="ma-classe-etat">
+      <p id="ma-classe-texte" role="status"></p>
+      <a class="bouton secondaire" href="classe.html" id="ma-classe-lien">Ma classe</a>
+    </div>
+    <form id="form-code-classe" class="form-ajout" autocomplete="off" novalidate hidden>
+      <label for="champ-code-classe">Ton prof t'a donné un code de classe ? 6 lettres et chiffres</label>
+      <div class="form-ajout-ligne">
+        <input id="champ-code-classe" maxlength="8" placeholder="Ex. : K7MPQ3" autocapitalize="characters" spellcheck="false">
+        <button class="bouton" type="submit">Rejoindre</button>
+      </div>
+      <p class="aide amis-message" id="code-classe-etat" role="status"></p>
+    </form>
   </section>
 
   <!-- Objectif du jour, série de jours et compte à rebours des écrits (rythme.js) -->
@@ -198,6 +216,12 @@
       </form>
     </div>
     <p class="aide" id="compte-etat" role="status" style="margin-top:14px"></p>
+    <!-- Pour les profs : demander un code prof (créé dans gestion.html), puis ouvrir prof.html -->
+    <div class="compte-prof" id="compte-prof">
+      <h3>Vous êtes prof ?</h3>
+      <p>Pour voir la progression de votre classe, envoyez-moi un message sur Instagram (<a href="https://www.instagram.com/opticonversion/" target="_blank" rel="noopener">@opticonversion</a>) ou par e-mail (<a href="mailto:opticonversion.bts@gmail.com?subject=Code%20prof">opticonversion.bts@gmail.com</a>). Dites-moi votre école et votre matière, je vous envoie votre code prof.</p>
+      <p>Vous avez déjà votre code&nbsp;: <a href="prof.html">ouvrir l'espace prof</a>.</p>
+    </div>
   </section>
 
   <div class="lettre" data-lettre="profil"></div>
@@ -207,22 +231,22 @@
 
 <footer><span class="pied-marque"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13" fill="none" stroke="#d9b26f" stroke-width="2.5"/><circle cx="16" cy="16" r="5.5" fill="#d9b26f"/><circle cx="18.5" cy="13.5" r="1.6" fill="#0b0d12"/></svg>Opticonversion</span><span>© 2026</span><span class="pied-liens"><a href="notions.html">Notions</a> <span aria-hidden="true">·</span> <a href="confidentialite.html">Confidentialité</a> <span aria-hidden="true">·</span> <a href="mentions-legales.html">Mentions légales</a> <span aria-hidden="true">·</span> <a href="mailto:opticonversion.bts@gmail.com">Contact</a></span></footer>
 
-<script src="epreuves.js?v=d49a38a4"></script>
+<script src="epreuves.js?v=0ffb53e9"></script>
 <script src="catalogue.js?v=c675bf30"></script>
-<script src="questions-U41.js?v=337118c1"></script>
-<script src="questions-U42.js?v=49471ad6"></script>
-<script src="questions-U43.js?v=3c89d2f3"></script>
-<script src="questions-U5.js?v=a129399c"></script>
-<script src="questions-U3.js?v=5cb6d164"></script>
+<script src="questions-U41.js?v=b3003d7c"></script>
+<script src="questions-U42.js?v=d6bc65ba"></script>
+<script src="questions-U43.js?v=695030a8"></script>
+<script src="questions-U5.js?v=55851b0b"></script>
+<script src="questions-U3.js?v=038eeb81"></script>
 <!-- Sujets blancs : leurs questions ratées comptent dans « À revoir » comme sur qcm.html (un fichier absent ne casse rien) -->
 <script src="sujets-U5.js?v=146772d3"></script>
 <script src="sujets-U3.js?v=f1429d02"></script>
 <script src="sujets-U42.js?v=c6f50368"></script>
 <script src="sujets-U43.js?v=dfefbcf9"></script>
 <script src="sujets-U41.js?v=85599410"></script>
-<script src="coffre.js?v=bdbc9469"></script>
-<script src="essentiel.js?v=7e8432f5"></script>
-<script src="rythme.js?v=80383e6b"></script>
+<script src="coffre.js?v=31a47983"></script>
+<script src="essentiel.js?v=dafce974"></script>
+<script src="rythme.js?v=52cbc3a6"></script>
 <script>
   // ---------- Profil : gardé dans le navigateur, et en ligne si l'élève est connecté ----------
   const $ = id => document.getElementById(id);
@@ -381,12 +405,69 @@
       if (invitation) lien.href = "amis.html#" + invitation;
     } catch (err) { console.error(err); }
   });
+
+  // ---------- Espace prof : la classe de l'élève, ou le lien vers l'espace prof (lectures à la connexion) ----------
+  window.addEventListener("compte-change", async e => {
+    const bloc = $("bloc-ma-classe"), titre = $("titre-ma-classe"), texte = $("ma-classe-texte"), lien = $("ma-classe-lien");
+    const etatClasse = $("ma-classe-etat"), formCode = $("form-code-classe");
+    const montrer = (t, phrase, href, bouton, fort) => {
+      titre.textContent = t; texte.textContent = phrase; lien.href = href; lien.textContent = bouton; lien.hidden = false;
+      lien.className = fort ? "bouton" : "bouton secondaire"; etatClasse.hidden = false; formCode.hidden = true; bloc.hidden = false;
+    };
+    // Élève dans aucune classe : la case du code donné par son prof (une phrase au-dessus si besoin).
+    // Sans compte aussi : la page de la classe lui demande de le créer, puis son prénom.
+    const montrerCode = phrase => {
+      titre.textContent = "Ma classe"; texte.textContent = phrase || ""; lien.hidden = true;
+      etatClasse.hidden = !phrase; formCode.hidden = false; bloc.hidden = false;
+    };
+    const invitation = Coffre.lireTexte("classe-invitation");
+    bloc.hidden = true;
+    if (!e.detail.uid || !window.Classe) {
+      if (invitation) montrer("Ma classe", "Tu as scanné le QR code d'une classe. Crée ton compte, puis rejoins-la.", "classe.html#" + invitation, "Voir la classe", true);
+      else montrerCode();
+      return;
+    }
+    try {
+      const [etat, prof] = await Promise.all([Classe.maClasse(), Prof.moi()]);
+      if (prof) { montrer("Espace prof", "Vos classes, leur QR code et la progression de vos élèves.", "prof.html", "Ouvrir l'espace prof", true); return; }
+      if (etat && etat.classe) {
+        montrer("Ma classe", "Tu es dans la classe « " + etat.classe.nom + " » (" + etat.classe.ecole + "). Ton prof voit le résumé de ta progression sous le prénom « " + etat.prenom + " ».",
+          "classe.html#" + etat.classe.code, "Ouvrir ma classe");
+        return;
+      }
+      // Retiré par son prof (ou classe supprimée) : on le lui dit une fois
+      const local = Coffre.lireJson("classe");
+      if (typeof local.retire === "string") {
+        const phrase = "Tu n'es plus dans la classe" + (local.retire ? " « " + local.retire + " »" : "") + " : ton prof t'a retiré, ou il a supprimé la classe. Ton prénom et ton résumé ont été effacés.";
+        if (invitation) montrer("Ma classe", phrase, "classe.html#" + invitation, "Rejoindre une classe");
+        else montrerCode(phrase);
+        Coffre.ecrireJson("classe", {});
+        return;
+      }
+      if (invitation) montrer("Ma classe", "Tu as scanné le QR code d'une classe : rejoins-la pour que ton prof voie où tu en es.", "classe.html#" + invitation, "Rejoindre", true);
+      else montrerCode();
+    } catch (err) { console.error(err); }
+  });
+  // Le code tapé : la page de la classe s'ouvre dessus (elle dit si le code n'existe pas, demande le compte puis le prénom)
+  $("form-code-classe").addEventListener("submit", e => {
+    e.preventDefault();
+    const code = $("champ-code-classe").value.toUpperCase().replace(/[^A-Z0-9]/g, "");
+    const etat = $("code-classe-etat");
+    if (!/^[A-HJ-NP-Z2-9]{6}$/.test(code)) {
+      etat.textContent = "Un code de classe a 6 caractères, lettres et chiffres, comme K7MPQ3.";
+      etat.classList.add("erreur");
+      $("champ-code-classe").focus();
+      return;
+    }
+    etat.textContent = ""; etat.classList.remove("erreur");
+    location.href = "classe.html#" + code;
+  });
 </script>
 <script src="compter.js?v=234d3f31" defer></script>
 <script src="vivant.js?v=0b03b85f" defer></script>
 <script src="appli.js?v=d46115d9" defer></script>
 <script src="lettre.js?v=19f9a41a" defer></script>
-<script type="module" src="compte.js?v=30e711f8"></script>
+<script type="module" src="compte.js?v=29d8a0f2"></script>
 <!-- Mesure d'audience anonyme, sans cookies (GoatCounter) -->
 <script data-goatcounter="https://opticonversion.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>

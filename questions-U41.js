@@ -3091,3 +3091,179 @@ CAS.push({
   titre: "Le réglage de la machine à rectifier",
   contexte: "Une machine rectifie des verres pour obtenir un diamètre moyen de 65,0 mm, avec un écart type de 0,2 mm. Après une intervention, on prélève 64 verres : leur diamètre moyen est de 65,07 mm. On teste, au seuil de 5 %, l'hypothèse H0 : « le diamètre moyen est 65,0 mm »."
 });
+
+// ---------- Mini-cas de 1re année (annee: 1 dans le CAS.push ; Suites, Fonctions, Statistique) ----------
+QUESTIONS.push(
+  {
+    id: "U41-413",
+    difficulte: "facile",
+    epreuve: "U41",
+    theme: "Suites",
+    session: "complément",
+    cas: "CAS-U41-07",
+    etape: 1,
+    contexte: "Premier modèle : le nombre d'abonnés augmente de 15 chaque mois. On note u0 = 120 le nombre d'abonnés en janvier et un celui du mois n.",
+    type: "calcul",
+    question: "Selon ce modèle, combien y aura-t-il d'abonnés en juillet (n = 6) ?",
+    reponse: { valeur: 210, unite: "abonnés", decimales: 0, signe: false },
+    erreurs: [{ valeur: 225, type: "notion", message: "225 = 120 + 15 × 7 : de janvier (n = 0) à juillet, il n'y a que 6 mois d'écart." }],
+    explication: "Ajouter 15 chaque mois : suite arithmétique de raison 15.\nun = u0 + n × r = 120 + 15n\nu6 = 120 + 15 × 6 = 120 + 90 = 210 abonnés.",
+    indice: "Suite arithmétique : un = u0 + n × r. Combien de mois séparent janvier et juillet ?"
+  },
+  {
+    id: "U41-414",
+    difficulte: "moyen",
+    epreuve: "U41",
+    theme: "Suites",
+    session: "complément",
+    cas: "CAS-U41-07",
+    etape: 2,
+    contexte: "Second modèle : le nombre d'abonnés augmente de 8 % chaque mois. On note v0 = 120 et vn le nombre d'abonnés du mois n.",
+    type: "calcul",
+    question: "Selon ce modèle, combien y aura-t-il d'abonnés en juillet (n = 6) ? Arrondis à l'unité.",
+    reponse: { valeur: 190, unite: "abonnés", decimales: 0, signe: false },
+    erreurs: [{ valeur: 178, type: "notion", message: "178 = 120 + 6 × 9,6 : tu as ajouté 8 % de 120 chaque mois. Une hausse de 8 % multiplie par 1,08 à chaque fois." }],
+    explication: "Augmenter de 8 %, c'est multiplier par 1,08 : suite géométrique de raison 1,08.\nvn = v0 × qⁿ = 120 × 1,08ⁿ\nv6 = 120 × 1,08⁶ ≈ 120 × 1,5869 ≈ 190,4, soit environ 190 abonnés.\nEn juillet, le premier modèle (210) donne plus d'abonnés.",
+    indice: "Une hausse de 8 % revient à multiplier par 1,08 chaque mois : vn = v0 × 1,08ⁿ."
+  },
+  {
+    id: "U41-415",
+    difficulte: "facile",
+    epreuve: "U41",
+    theme: "Fonctions",
+    session: "complément",
+    cas: "CAS-U41-07",
+    etape: 3,
+    contexte: "Le bénéfice mensuel des abonnements, en euros, dépend du prix x de l'abonnement (en euros, entre 10 et 50) : f(x) = −0,5x² + 30x − 200.",
+    question: "Quelle est la dérivée f′(x) ?",
+    choix: ["f′(x) = −x + 30", "f′(x) = −0,5x + 30", "f′(x) = −x + 30 − 200", "f′(x) = −0,5x² + 30"],
+    bonne: 0,
+    explication: "On dérive terme à terme : (x²)′ = 2x, (x)′ = 1, une constante a pour dérivée 0.\nf′(x) = −0,5 × 2x + 30 × 1 + 0 = −x + 30.",
+    indice: "La dérivée de x² est 2x, celle d'une constante est 0."
+  },
+  {
+    id: "U41-416",
+    difficulte: "moyen",
+    epreuve: "U41",
+    theme: "Fonctions",
+    session: "complément",
+    cas: "CAS-U41-07",
+    etape: 4,
+    type: "calcul",
+    question: "Quel prix x rend le bénéfice maximal ?",
+    reponse: { valeur: 30, unite: "€", decimales: 0, signe: false },
+    erreurs: [{ valeur: 250, type: "notion", message: "250 € est le bénéfice maximal f(30). On demande le prix x qui le donne." }],
+    explication: "f′(x) = −x + 30 s'annule pour x = 30.\nAvant 30, f′(x) > 0 : f croît. Après 30, f′(x) < 0 : f décroît.\nLe bénéfice est donc maximal pour x = 30 €. Il vaut alors f(30) = −450 + 900 − 200 = 250 €.",
+    indice: "Cherche où f′(x) s'annule et change de signe."
+  },
+  {
+    id: "U41-417",
+    difficulte: "facile",
+    epreuve: "U41",
+    theme: "Statistique",
+    session: "complément",
+    cas: "CAS-U41-07",
+    etape: 5,
+    contexte: "Nombre de nouveaux abonnés sur cinq semaines : 12, 15, 9, 14, 10.",
+    type: "calcul",
+    question: "Calcule le nombre moyen de nouveaux abonnés par semaine.",
+    reponse: { valeur: 12, unite: "abonnés", decimales: 1, signe: false },
+    explication: "Moyenne = [[somme des valeurs|nombre de valeurs]] = [[12 + 15 + 9 + 14 + 10|5]] = [[60|5]] = 12 nouveaux abonnés par semaine.",
+    indice: "Additionne les cinq valeurs, puis divise par 5."
+  }
+);
+
+CAS.push({
+  id: "CAS-U41-07",
+  epreuve: "U41",
+  annee: 1,
+  titre: "Les abonnements de lentilles",
+  contexte: "Un magasin lance en janvier un abonnement mensuel pour ses lentilles. Il compte 120 abonnés au départ et compare deux façons de prévoir leur nombre."
+});
+
+// ---------- Mini-cas de 1re année, 2e série (annee: 1 ; Probabilités, Division harmonique) ----------
+QUESTIONS.push(
+  {
+    id: "U41-418",
+    difficulte: "facile",
+    epreuve: "U41",
+    theme: "Probabilités",
+    session: "complément",
+    cas: "CAS-U41-08",
+    etape: 1,
+    type: "calcul",
+    question: "On choisit une monture au hasard. Calcule P(M ∩ D), la probabilité qu'elle soit en métal et mal vissée.",
+    reponse: { valeur: 0.03, unite: "", decimales: 3, signe: false },
+    explication: "P(M ∩ D) = P(M) × P_M(D) = 0,30 × 0,10 = 0,03.",
+    indice: "Probabilité d'une intersection : P(M) × P_M(D)."
+  },
+  {
+    id: "U41-419",
+    difficulte: "moyen",
+    epreuve: "U41",
+    theme: "Probabilités",
+    session: "complément",
+    cas: "CAS-U41-08",
+    etape: 2,
+    type: "calcul",
+    question: "Calcule P(D), la probabilité qu'une monture soit mal vissée.",
+    reponse: { valeur: 0.058, unite: "", decimales: 3, signe: false },
+    erreurs: [{ valeur: 0.07, type: "notion", message: "Tu as additionné 0,03 et 0,04. Les autres montures (70 %) n'ont que 4 % de défauts : P(M̄ ∩ D) = 0,70 × 0,04." }],
+    explication: "Probabilités totales :\nP(D) = P(M ∩ D) + P(M̄ ∩ D) = 0,30 × 0,10 + 0,70 × 0,04 = 0,030 + 0,028 = 0,058.",
+    indice: "Une monture mal vissée est soit en métal, soit non : additionne les deux branches de l'arbre."
+  },
+  {
+    id: "U41-420",
+    difficulte: "moyen",
+    epreuve: "U41",
+    theme: "Probabilités",
+    session: "complément",
+    cas: "CAS-U41-08",
+    etape: 3,
+    type: "calcul",
+    question: "Une monture est mal vissée. Quelle est la probabilité qu'elle soit en métal ? Arrondis au millième.",
+    reponse: { valeur: 0.517, unite: "", decimales: 3, signe: false, tolerance: 0.001 },
+    erreurs: [{ valeur: 0.1, type: "notion", message: "0,10 est P_M(D), la probabilité d'un défaut sachant que la monture est en métal. On demande l'inverse, P_D(M)." }],
+    explication: "P_D(M) = [[P(M ∩ D)|P(D)]] = [[0,03|0,058]] ≈ 0,517.\nPlus de la moitié des montures mal vissées sont en métal, alors qu'elles ne font que 30 % des montures.",
+    indice: "Probabilité conditionnelle : [[P(M ∩ D)|P(D)]]."
+  },
+  {
+    id: "U41-421",
+    difficulte: "moyen",
+    epreuve: "U41",
+    theme: "Division harmonique",
+    session: "complément",
+    cas: "CAS-U41-08",
+    etape: 4,
+    contexte: "Sur une droite graduée en centimètres, on place A(0), B(12) et C(4). On cherche D tel que (A, B ; C, D) soit une division harmonique : [[CA|CB]] = −[[DA|DB]] (mesures algébriques).",
+    type: "calcul",
+    question: "Calcule l'abscisse de D, conjugué harmonique de C par rapport à A et B.",
+    reponse: { valeur: -12, unite: "", decimales: 0, signe: true },
+    erreurs: [{ valeur: 12, type: "signe", message: "12 est l'abscisse de B. D est de l'autre côté de A : son abscisse est négative." }],
+    explication: "[[CA|CB]] = [[0 − 4|12 − 4]] = [[−4|8]] = −0,5. Il faut donc [[DA|DB]] = 0,5.\nAvec D(d) : [[0 − d|12 − d]] = 0,5, soit −d = 6 − 0,5d, donc d = −12.\nVérification : DA = 12, DB = 24, [[12|24]] = 0,5.",
+    indice: "Calcule d'abord [[CA|CB]], puis écris [[DA|DB]] avec l'abscisse d de D."
+  },
+  {
+    id: "U41-422",
+    difficulte: "facile",
+    epreuve: "U41",
+    theme: "Division harmonique",
+    session: "complément",
+    cas: "CAS-U41-08",
+    etape: 5,
+    question: "Pourquoi D est-il forcément en dehors du segment [AB] ?",
+    choix: ["Parce que C est entre A et B : [[CA|CB]] est négatif, donc [[DA|DB]] doit être positif", "Parce que D est toujours à gauche de A", "Parce que D est le milieu de [AB]", "Ce n'est pas forcé : D pourrait être entre A et B"],
+    bonne: 0,
+    explication: "C est entre A et B : CA et CB sont de sens contraires, leur rapport est négatif. Pour la division harmonique, [[DA|DB]] doit donc être positif : DA et DB sont de même sens, donc D est à l'extérieur de [AB]. Un point est dedans, son conjugué est dehors.",
+    indice: "Regarde le signe de [[CA|CB]] quand C est entre A et B. Quel signe faut-il pour [[DA|DB]] ?"
+  }
+);
+
+CAS.push({
+  id: "CAS-U41-08",
+  epreuve: "U41",
+  annee: 1,
+  titre: "Une semaine à l'atelier de montage",
+  contexte: "L'atelier note ses défauts de montage. 30 % des montures sont en métal (M). 10 % des montures en métal sont mal vissées (D), contre 4 % des autres.",
+  annexe: { titre: "Données", colonnes: ["Montures", "Part", "Mal vissées"], lignes: [["En métal", "30 %", "10 %"], ["Autres", "70 %", "4 %"]] }
+});
