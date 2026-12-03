@@ -427,6 +427,8 @@
       else montrerCode();
       return;
     }
+    // Le compte Opticonversion (vérifié aussi par les règles) : le lien vers gestion.html, qui n'est dans aucun menu
+    if (window.Gestion && Gestion.estAdmin()) { montrer("Gestion", "Les codes prof, les classes et les demandes des collègues.", "gestion.html", "Ouvrir la gestion", true); return; }
     try {
       const [etat, prof] = await Promise.all([Classe.maClasse(), Prof.moi()]);
       if (prof) { montrer("Espace prof", "Vos classes, leur QR code et la progression de vos élèves.", "prof.html", "Ouvrir l'espace prof", true); return; }
