@@ -74,10 +74,7 @@
       if (tour !== charge) return;
       if (etat && etat.classe && etat.classe.code === code) {
         oublierInvitation();
-        $("membre-prenom").textContent = etat.prenom;
-        montrer("membre");
-        Classe.estVisible().then(v => { $("case-visible").checked = v; }).catch(e => console.error(e));
-        afficherSeriesProf();
+        afficherMembre(etat.prenom);
         return;
       }
       // Pas encore dans cette classe : dans une autre ? retiré d'une classe ?
@@ -98,6 +95,23 @@
       montrer("chargement");
       dire("classe-chargement-texte", "Impossible de charger la classe pour le moment. Vérifie ta connexion et recharge la page.", true);
     }
+  }
+
+  // L'élève est dans cette classe : on l'affiche tout de suite, la case et les séries arrivent ensuite
+  function afficherMembre(prenom) {
+    $("membre-prenom").textContent = prenom;
+    montrer("membre");
+    Classe.estVisible().then(v => { $("case-visible").checked = v; }).catch(e => console.error(e));
+    afficherSeriesProf();
+  }
+  // Après un changement (rejoindre, quitter) : la main et l'écran vont au titre de la partie qui vient d'apparaître.
+  // Sur téléphone, sans ça, l'élève reste en bas de la page et ne voit pas que c'est fait.
+  function allerAuTitre(id) {
+    const t = $(id);
+    t.setAttribute("tabindex", "-1");
+    t.focus({ preventScroll: true });
+    const doux = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+    t.scrollIntoView({ block: "start", behavior: doux ? "smooth" : "auto" });
   }
 
   // ---------- Séries de tes profs (3 déc. 2026) ----------
@@ -167,7 +181,10 @@
       let montre = false;
       if (seMontrer) { try { await Classe.montrer(); montre = true; } catch (err) { console.error(err); } }
       dire("rejoindre-etat", "");
-      await charger();
+      // On sait déjà où on en est : pas besoin de tout relire (sur un téléphone, chaque lecture prend du temps)
+      charge++;
+      afficherMembre(champ.value.replace(/\s+/g, " ").trim().slice(0, 30));
+      allerAuTitre("titre-membre");
       dire("membre-etat", "C'est fait : tu es dans la classe. Ton prof voit maintenant le résumé de ta progression." +
         (seMontrer ? (montre ? " Tu te montres à ta classe : les élèves qui se montrent aussi sont dans Mes amis." : " Te montrer à ta classe n'a pas marché : coche la case juste au-dessus pour réessayer.") : ""), seMontrer && !montre);
     } catch (err) {
@@ -204,13 +221,26 @@
     const oui = await new Promise(fini => fenetre.addEventListener("close", () => fini(fenetre.returnValue === "oui"), { once: true }));
     if (!oui) return;
     $("bouton-quitter").disabled = true;
+    // Tout de suite sous le bouton : sur un téléphone, quitter prend quelques secondes
+    dire("quitter-etat", "Un instant…");
     try {
+      const prenom = $("membre-prenom").textContent;
       await Classe.quitter();
-      await charger();
-      dire("rejoindre-etat", "Tu as quitté la classe. Ton prénom et ton résumé ont été effacés.");
+      dire("quitter-etat", "");
+      // On sait déjà où on en est : pas besoin de tout relire
+      charge++;
+      const ailleurs = $("classe-ailleurs");
+      ailleurs.hidden = false;
+      ailleurs.textContent = "Tu as quitté la classe. Ton prénom et ton résumé ont été effacés. Tu peux la rejoindre à nouveau avec le même code.";
+      $("bouton-rejoindre").textContent = "Rejoindre la classe";
+      if (!$("champ-prenom").value) $("champ-prenom").value = prenom;
+      $("series-de-classe").hidden = true;
+      dire("rejoindre-etat", "");
+      montrer("rejoindre");
+      allerAuTitre("titre-rejoindre");
     } catch (err) {
       console.error(err);
-      dire("membre-etat", message(err), true);
+      dire("quitter-etat", message(err), true);
     } finally {
       $("bouton-quitter").disabled = false;
     }

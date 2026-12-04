@@ -648,7 +648,9 @@ async function demarrer() {
       await b.commit();
       ecrire("classe", { code });
       window.compter?.("classe-rejointe", "Classe rejointe");
-      await Classe.envoyer({ force: true }).catch(e => console.error(e));   // sa part dans les questions ratées de la classe
+      // Sa part dans les questions ratées de la classe : envoyée sans faire attendre l'élève (si la page se ferme avant,
+      // elle part à la prochaine réponse, l'empreinte n'étant pas encore gardée)
+      Classe.envoyer({ force: true }).catch(e => console.error(e));
       return c;
     },
     async changerPrenom(prenom) {
@@ -712,15 +714,18 @@ async function demarrer() {
       if (!utilisateur) return;
       const moi = utilisateur.uid, refA = F.doc(db, "appartenances", moi);
       clearTimeout(minuterieClasse);
-      // Ses notes des séries du prof partent aussi (tant qu'il est encore dans la classe, il peut les lister)
+      // Ses notes des séries du prof partent aussi : la liste des séries se lit AVANT de partir (seuls les élèves de la
+      // classe la lisent), puis les notes s'effacent EN MÊME TEMPS que le départ (sur un téléphone, chaque aller-retour
+      // avec Firebase compte : avant le 4 déc., « Quitter » restait plusieurs secondes sans rien montrer)
       const codeLocal = lire("classe").code;
+      let notes = Promise.resolve();
       if (codeLocal) {
         try {
           const s = await F.getDocs(F.collection(db, "classes", codeLocal, "devoirs"));
-          await Promise.all(s.docs.map(d => F.deleteDoc(F.doc(db, "classes", codeLocal, "devoirs", d.id, "notes", moi)).catch(() => {})));
+          notes = Promise.all(s.docs.map(d => F.deleteDoc(F.doc(db, "classes", codeLocal, "devoirs", d.id, "notes", moi)).catch(() => {})));
         } catch (e) {}
       }
-      await F.runTransaction(db, async t => {
+      const depart = F.runTransaction(db, async t => {
         const a = await t.get(refA);
         if (!a.exists()) return;
         const code = a.data().classe;
@@ -732,6 +737,7 @@ async function demarrer() {
         }
         t.delete(refA);
       });
+      await Promise.all([depart, notes]);
       ecrire("classe", {});
     },
     // Envoie le résumé et la part dans les questions ratées s'ils ont changé, au plus toutes les 5 minutes
