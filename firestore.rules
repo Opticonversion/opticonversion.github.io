@@ -353,6 +353,73 @@ service cloud.firestore {
         allow delete: if request.auth != null && exists(cheminClasse(code))
           && request.auth.uid == get(cheminClasse(code)).data.profs[0];
       }
+
+      // Séries du prof (3 déc. 2026, choix de David) : un prof de la classe envoie une série (questions du site et/ou
+      // les siennes, même format que les séries d'un pote) ; les élèves de la classe la font ; le prof voit la note de
+      // chaque élève au PREMIER essai (notes/{uid}, jamais modifiée) et, sans nom, combien d'élèves ont raté chaque
+      // question (totaux/total). Jamais les réponses données une par une.
+      match /devoirs/{id} {
+        allow read: if estProfDe(code) || estMembreDe(code);
+        allow create: if id.matches('^[a-z0-9]{8}$') && estProfDe(code)
+          && devoirValide(request.resource.data) && request.resource.data.cree == request.time;
+        allow update: if estProfDe(code) && resource.data.auteur == request.auth.uid
+          && devoirValide(request.resource.data) && request.resource.data.cree == resource.data.cree;
+        // L'auteur, ou le responsable de la classe (auteur parti, classe supprimée)
+        allow delete: if estProfDe(code) && (resource.data.auteur == request.auth.uid || estResponsableDe(code));
+
+        // Une photo par question écrite par le prof (JPEG réduit dans le navigateur), envoyée avec la série
+        match /photos/{pid} {
+          allow read: if estProfDe(code) || estMembreDe(code);
+          allow create: if pid.matches('^[a-z0-9]{6}$') && estProfDe(code)
+            && getAfter(cheminDevoir(code, id)).data.auteur == request.auth.uid
+            && request.resource.data.keys().hasOnly(["image"])
+            && texteValide(request.resource.data.image, 100, 210000)
+            && request.resource.data.image.matches('^data:image/jpeg;base64,[A-Za-z0-9+/=]+$');
+          allow update: if false;
+          allow delete: if estProfDe(code);
+        }
+        // La note d'un élève : posée une fois (premier essai), par lui, élève de la classe ; lue par lui et les profs
+        match /notes/{uid} {
+          allow get: if request.auth != null && (request.auth.uid == uid || estProfDe(code));
+          allow list: if estProfDe(code);
+          allow create: if request.auth != null && request.auth.uid == uid && exists(cheminMembre(code, uid))
+            && exists(cheminDevoir(code, id))
+            && request.resource.data.keys().hasOnly(["score", "total", "date"])
+            && request.resource.data.total is int && request.resource.data.total >= 1 && request.resource.data.total <= 30
+            && request.resource.data.score is int && request.resource.data.score >= 0
+            && request.resource.data.score <= request.resource.data.total
+            && request.resource.data.date == request.time;
+          allow update: if false;
+          // Quitter la classe (l'élève), retirer un élève ou supprimer la série (un prof)
+          allow delete: if request.auth != null && (request.auth.uid == uid || estProfDe(code));
+        }
+        // Totaux sans nom : n = élèves qui ont fini la série, f = { position de la question : élèves qui l'ont ratée }.
+        // Un élève y ajoute sa part une seule fois, dans le même envoi que sa note (qui n'existait pas avant).
+        match /totaux/{doc} {
+          allow read: if estProfDe(code);
+          allow create: if doc == "total" && partDevoir(code, id) && request.resource.data.n == 1;
+          allow update: if doc == "total" && partDevoir(code, id) && request.resource.data.n == resource.data.n + 1;
+          allow delete: if estProfDe(code);
+        }
+      }
+    }
+    function estMembreDe(code) { return request.auth != null && exists(cheminMembre(code, request.auth.uid)); }
+    function cheminDevoir(code, id) { return /databases/$(database)/documents/classes/$(code)/devoirs/$(id); }
+    function cheminNote(code, id, uid) { return /databases/$(database)/documents/classes/$(code)/devoirs/$(id)/notes/$(uid); }
+    function devoirValide(d) {
+      return d.keys().hasOnly(["auteur", "titre", "questions", "cree", "limite"])
+        && d.keys().hasAll(["auteur", "titre", "questions", "cree", "limite"])
+        && d.auteur == request.auth.uid
+        && texteValide(d.titre, 0, 60)
+        && texteValide(d.questions, 2, 60000)
+        && (d.limite == null || d.limite is timestamp);
+    }
+    function partDevoir(code, id) {
+      return estMembreDe(code)
+        && !exists(cheminNote(code, id, request.auth.uid)) && existsAfter(cheminNote(code, id, request.auth.uid))
+        && request.resource.data.keys().hasOnly(["n", "f"])
+        && request.resource.data.n is int
+        && request.resource.data.get("f", {}) is map && request.resource.data.get("f", {}).size() <= 30;
     }
 
     match /appartenances/{uid} {

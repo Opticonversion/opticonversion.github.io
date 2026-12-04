@@ -39,6 +39,10 @@ const Series = (() => {
   const enonceSite = q => String(q.question || "").replace(/\[\[([^|\]]*)\|([^\]]*)\]\]/g, "$1/$2");   // fractions [[a|b]] → a/b
   const nomEpreuve = code => { const e = EPREUVES.find(x => x.code === code); return e ? (e.court || e.nom) : code; };
   const pluriel = (n, mot) => n + " " + mot + (n > 1 ? "s" : "");
+  // Séries du prof : « Analyse de la vision », et « · avant le 12 déc. » ou « · en retard » (date limite en ms)
+  const nomMatiere = code => { const e = EPREUVES.find(x => x.code === code); return e ? e.nom : ""; };
+  const texteLimite = (ms, retard) => !ms ? "" : retard && ms < Date.now() ? " · en retard (avant le " + dateCourte(ms) + ")" : " · à faire avant le " + dateCourte(ms);
+  const dateCourte = ms => new Date(ms).toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
   const rang = c => (ORDRE.includes(c) ? ORDRE.indexOf(c) : ORDRE.length);
   const epreuvesTriees = () => EPREUVES.filter(e => Catalogue.ordinaires(e.code).length).sort((a, b) => rang(a.code) - rang(b.code));
   const tirer = n => Array.from(crypto.getRandomValues(new Uint32Array(n)), x => "abcdefghijkmnpqrstuvwxyz23456789"[x % 32]).join("");
@@ -94,8 +98,11 @@ const Series = (() => {
   // Version 2 : { v: 2, id, aCharger: true } (afficherReception la charge). « serie/essai » : le brouillon en cours.
   function lire(texte) {
     const parties = String(texte || "").replace(/^#/, "").split("/");
+    // #devoir/CODE/id : une série envoyée par le prof à sa classe (compte.js, Classe.lireDevoir)
+    if (parties[0] === "devoir") return { v: 2, devoir: { code: parties[1] || "", id: parties[2] || "" }, aCharger: true };
     if (parties[0] !== "serie") return null;
     if (parties[1] === "essai") return { v: 2, essai: true, aCharger: true };
+    if (parties[1] === "essai-classe") return { v: 2, essai: true, classe: true, codeClasse: /^[A-HJ-NP-Z2-9]{6}$/.test(parties[2] || "") ? parties[2] : "", aCharger: true };
     const v = parseInt(parties[1], 10);
     if (v === 2) return { v, id: parties[2] || "", aCharger: true };
     if (v !== 1) return { v, titre: "", ids: [], questions: [], perdues: 0, inconnue: true };
@@ -119,7 +126,8 @@ const Series = (() => {
   }
   // Transforme des éléments en questions jouables par qcm.html. Une question d'élève devient une question QCM
   // ordinaire, marquée eleve: true (pas de progression, mention et photo par habillerQuestion, signalement de la série).
-  function questionsJouables(elements, photos, serieId) {
+  // prof : true pour une série envoyée par un prof à sa classe (mention « écrite par ton prof », pas de signalement)
+  function questionsJouables(elements, photos, serieId, prof) {
     const ids = tableIds();
     let k = 0;
     return elements.map(e => {
@@ -127,10 +135,10 @@ const Series = (() => {
       const q = e.eleve;
       k++;
       return {
-        id: "eleve:" + (serieId || "essai") + ":" + k, epreuve: "", theme: "Question d'un élève",
+        id: (prof ? "prof:" : "eleve:") + (serieId || "essai") + ":" + k, epreuve: "", theme: prof ? "Question de ton prof" : "Question d'un élève",
         question: q.enonce, choix: q.choix.slice(), bonne: q.bonne,
-        explication: q.explication || "Pas d'explication : demande-la à la personne qui a écrit la question.",
-        eleve: true, serieId: serieId || null, photoEleve: q.photo && photos && photos[q.photo] ? photos[q.photo] : null
+        explication: q.explication || (prof ? "Pas d'explication : demande-la à ton prof." : "Pas d'explication : demande-la à la personne qui a écrit la question."),
+        eleve: true, prof: !!prof, serieId: serieId || null, photoEleve: q.photo && photos && photos[q.photo] ? photos[q.photo] : null
       };
     }).filter(Boolean);
   }
@@ -153,31 +161,40 @@ const Series = (() => {
   }
 
   // ---------- Mes séries (ce navigateur) ----------
-  let brouillonEnMemoire = null;          // les photos du brouillon, si le navigateur n'a pas la place de les garder
+  let brouillonEnMemoire = null, classeEnMemoire = null;   // les photos des brouillons, si le navigateur n'a pas la place de les garder
   function lireMesSeries() {
     let d = null;
     try { d = JSON.parse(Coffre.lireTexte(CLE) || "null"); } catch (e) {}
     const ids = tableIds();
-    const b = d && d.brouillon ? d.brouillon : {};
-    const elements = propresElements(Array.isArray(b.elements) ? b.elements : b.ids, ids);   // b.ids : brouillon de la version 1
-    const photos = {};
-    elements.forEach(e => { const p = e.eleve && e.eleve.photo; if (p && b.photos && typeof b.photos[p] === "string") photos[p] = b.photos[p]; });
-    const brouillon = { titre: nettoyerTitre(b.titre), elements, photos, id: typeof b.id === "string" && /^[a-z0-9]{8}$/.test(b.id) ? b.id : null };
-    if (brouillonEnMemoire && brouillonEnMemoire.elements.length === elements.length) Object.assign(brouillon.photos, brouillonEnMemoire.photos);
+    // brouillon : la série pour un pote ; brouillonClasse : celle qu'un prof prépare pour sa classe (prof.html)
+    const lireBrouillon = (b, enMemoire) => {
+      b = b || {};
+      const elements = propresElements(Array.isArray(b.elements) ? b.elements : b.ids, ids);   // b.ids : brouillon de la version 1
+      const photos = {};
+      elements.forEach(e => { const p = e.eleve && e.eleve.photo; if (p && b.photos && typeof b.photos[p] === "string") photos[p] = b.photos[p]; });
+      const r = { titre: nettoyerTitre(b.titre), elements, photos, id: typeof b.id === "string" && /^[a-z0-9]{8}$/.test(b.id) ? b.id : null };
+      if (enMemoire && enMemoire.elements.length === elements.length) Object.assign(r.photos, enMemoire.photos);
+      if (typeof b.limite === "string" && /^\d{4}-\d{2}-\d{2}$/.test(b.limite)) r.limite = b.limite;
+      return r;
+    };
+    const brouillon = lireBrouillon(d && d.brouillon, brouillonEnMemoire);
+    const brouillonClasse = lireBrouillon(d && d.brouillonClasse, classeEnMemoire);
     const liste = (d && Array.isArray(d.liste) ? d.liste : []).map(s => {
       const le = s && typeof s.le === "string" ? s.le : "";
       if (s && typeof s.id === "string" && /^[a-z0-9]{8}$/.test(s.id)) return { titre: nettoyerTitre(s.titre), id: s.id, nb: Number(s.nb) || 0, le };
       const sIds = (s && Array.isArray(s.ids) ? s.ids : []).filter(id => ids.has(id)).slice(0, MAX);
       return sIds.length ? { titre: nettoyerTitre(s && s.titre), ids: sIds, le } : null;
     }).filter(Boolean).slice(0, GARDEES);
-    return { brouillon, liste };
+    return { brouillon, brouillonClasse, liste };
   }
   function ecrireMesSeries(d) {
     brouillonEnMemoire = d.brouillon;
+    classeEnMemoire = d.brouillonClasse;
     const texte = JSON.stringify(d);
     Coffre.ecrireTexte(CLE, texte);
     // Plus de place (photos) : on garde au moins le texte ; les photos restent dans cet onglet
-    if (Coffre.lireTexte(CLE) !== texte) Coffre.ecrireTexte(CLE, JSON.stringify(Object.assign({}, d, { brouillon: Object.assign({}, d.brouillon, { photos: {} }) })));
+    if (Coffre.lireTexte(CLE) !== texte) Coffre.ecrireTexte(CLE, JSON.stringify(Object.assign({}, d, { brouillon: Object.assign({}, d.brouillon, { photos: {} }),
+      brouillonClasse: Object.assign({}, d.brouillonClasse, { photos: {} }) })));
   }
   function garderEnvoyee(entree) {
     const d = lireMesSeries();
@@ -223,20 +240,69 @@ const Series = (() => {
 
   // ---------- Écran « Créer une série » ----------
   // conteneur : un élément vide (qcm.html, #ecran-serie). La série en cours d'écriture est gardée (brouillon).
-  function afficherCreation(conteneur) {
-    const d = lireMesSeries();
-    const etat = { titre: d.brouillon.titre, elements: d.brouillon.elements.slice(), photos: Object.assign({}, d.brouillon.photos),
-      id: d.brouillon.id, epreuve: null, theme: "", cherche: "", montrees: PAR_PAGE };
+  // options.classe = { code, nom } : un prof prépare une série pour sa classe (qcm.html#creer/classe/CODE, depuis
+  // prof.html) ; elle part dans la classe (compte.js, Prof.envoyerSerie) au lieu d'un lien. options.ajouter : des
+  // questions du site à mettre dans la série (les plus ratées de la classe). Textes au « vous » pour le prof.
+  function afficherCreation(conteneur, options) {
+    const classe = options && options.classe ? options.classe : null;
+    const CHAMP = classe ? "brouillonClasse" : "brouillon";
+    const tv = (tu, vous) => (classe ? vous : tu);
+    const d = lireMesSeries(), b0 = d[CHAMP];
+    const etat = { titre: b0.titre, elements: b0.elements.slice(), photos: Object.assign({}, b0.photos),
+      id: classe ? null : b0.id, limite: b0.limite || "", epreuve: null, theme: "", cherche: "", montrees: PAR_PAGE };
     const table = tableIds();
+    (options && options.ajouter || []).forEach(id => { if (table.has(id) && !etat.elements.includes(id) && etat.elements.length < MAX) etat.elements.push(id); });
     const derniere = etat.elements.slice().reverse().find(e => typeof e === "string");
     etat.epreuve = derniere ? table.get(derniere).epreuve : epreuvesTriees()[0].code;
     const photosUtiles = () => { const p = {}; etat.elements.forEach(e => { const x = e.eleve && e.eleve.photo; if (x && etat.photos[x]) p[x] = etat.photos[x]; }); return p; };
-    const sauver = () => { const m = lireMesSeries(); m.brouillon = { titre: etat.titre, elements: etat.elements, photos: photosUtiles(), id: etat.id }; ecrireMesSeries(m); };
+    const sauver = () => { const m = lireMesSeries(); m[CHAMP] = { titre: etat.titre, elements: etat.elements, photos: photosUtiles(), id: etat.id, limite: etat.limite }; ecrireMesSeries(m); };
     const ids = () => etat.elements.filter(e => typeof e === "string");
+    if (options && options.ajouter && options.ajouter.length) sauver();
 
     conteneur.innerHTML = "";
     conteneur.className = "creer-serie";
-    conteneur.appendChild(el("p", "creer-aide", "De " + MIN + " à " + MAX + " questions, dans l'ordre où ton pote les fera. Coche des questions du site, mélange les épreuves si tu veux, et écris les tiennes."));
+    // Ordinateur : deux colonnes. À gauche on pioche (écrire ses questions, questions du site) ; à droite la série
+    // (titre, date, ordre, Essayer, Envoyer), qui reste à l'écran. Téléphone : la série passe en haut, repliée, et la
+    // barre « n questions, Voir, Envoyer » reste collée en bas. Un seul jeu d'éléments, rangé par style.css
+    // (.creer-colonnes), qui ne dépend pas de leur ordre dans la page. Cet ordre suit l'écran, pour la tabulation et
+    // les lecteurs d'écran : sur ordinateur la pioche puis la série ; plus étroit la série d'abord (elle est en haut).
+    const colonnes = el("div", "creer-colonnes");
+    const pioche = el("div", "creer-pioche");
+    const panneau = el("aside", "creer-panneau replie");
+    panneau.setAttribute("aria-label", tv("Ta série", "La série"));
+    colonnes.appendChild(pioche);
+    const large = matchMedia("(min-width: 960px)");
+    const placer = () => { if (large.matches) colonnes.appendChild(panneau); else colonnes.insertBefore(panneau, pioche); };
+    placer();
+    const ranger = () => {
+      if (!colonnes.isConnected) { large.removeEventListener("change", ranger); return; }      // l'écran a été refait depuis
+      const actif = document.activeElement;
+      placer();
+      if (actif && actif !== document.activeElement && panneau.contains(actif)) actif.focus({ preventScroll: true });      // déplacé avec la série, il avait perdu la main
+    };
+    large.addEventListener("change", ranger);
+    conteneur.appendChild(colonnes);
+    const defiler = cible => cible.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+
+    pioche.appendChild(el("p", "creer-aide", tv("De " + MIN + " à " + MAX + " questions, dans l'ordre où ton pote les fera. Tu peux mélanger les épreuves.",
+      "De " + MIN + " à " + MAX + " questions, dans l'ordre où vos élèves les feront. Vous pouvez mélanger les épreuves.")));
+
+    // ----- La série : son compte, puis (repliés sur téléphone) son titre, sa date et ses questions dans l'ordre -----
+    const tete = el("div", "creer-panneau-tete");
+    tete.appendChild(el("h2", "creer-sous-titre", tv("Ta série", "La série")));
+    const nb = el("p", "creer-nb");
+    nb.setAttribute("aria-live", "polite");
+    const corps = el("div", "creer-panneau-corps");
+    corps.id = "creer-panneau-corps";
+    const bascule = bouton("", "creer-bascule", () => deplier(panneau.classList.contains("replie")));
+    bascule.setAttribute("aria-controls", corps.id);
+    function deplier(oui) {
+      panneau.classList.toggle("replie", !oui);
+      bascule.setAttribute("aria-expanded", String(oui));
+      bascule.textContent = oui ? "Replier" : classe ? "Titre, date et ordre" : "Titre et ordre";
+    }
+    deplier(false);
+    tete.append(nb, bascule);
 
     // Titre
     const blocTitre = el("p", "creer-titre");
@@ -247,14 +313,57 @@ const Series = (() => {
     Object.assign(champTitre, { id: "serie-titre", type: "text", maxLength: TITRE_MAX, placeholder: "Révisions du jeudi", autocomplete: "off", value: etat.titre });
     champTitre.oninput = () => { etat.titre = nettoyerTitre(champTitre.value); sauver(); majSerie(); };
     blocTitre.append(lab, champTitre);
-    conteneur.appendChild(blocTitre);
+    corps.appendChild(blocTitre);
+
+    // Date limite (série pour la classe) : facultative ; après, la série reste faisable, marquée « en retard »
+    if (classe) {
+      const blocLimite = el("p", "creer-titre creer-limite");
+      const labL = el("label", null, "À faire avant le ");
+      labL.htmlFor = "serie-limite";
+      labL.appendChild(el("small", "doux", "(facultatif)"));
+      const champL = el("input");
+      Object.assign(champL, { id: "serie-limite", type: "date", value: etat.limite, min: new Date().toISOString().slice(0, 10) });
+      champL.onchange = () => { etat.limite = /^\d{4}-\d{2}-\d{2}$/.test(champL.value) ? champL.value : ""; sauver(); };
+      blocLimite.append(labL, champL);
+      corps.appendChild(blocLimite);
+    }
+
+    // Les questions dans l'ordre, puis Essayer et « Tout retirer »
+    const vide = el("p", "creer-vide doux", tv("Aucune question pour l'instant. Celles que tu coches se rangent ici, dans l'ordre.",
+      "Aucune question pour l'instant. Celles que vous cochez se rangent ici, dans l'ordre."));
+    const ordre = el("ol", "creer-ordre");
+    const essayer = el("a", "bouton secondaire", "Essayer");
+    const vider = bouton("Tout retirer", "lien-correction", () => {
+      etat.elements = []; etat.titre = ""; etat.photos = {}; etat.id = null; etat.limite = ""; champTitre.value = "";
+      const champL = conteneur.querySelector("#serie-limite");
+      if (champL) champL.value = "";
+      sauver(); afficherListe(); majSerie(); champTitre.focus();
+    });
+    vider.setAttribute("aria-label", "Tout retirer, pour une nouvelle série");
+    const liens = el("p", "creer-panneau-liens");
+    liens.append(essayer, vider);
+    corps.append(vide, ordre, liens);
+
+    // La barre : sur téléphone « n questions, Voir, Envoyer », collée en bas ; sur ordinateur, Envoyer au pied de la série
+    const barre = el("div", "creer-barre");
+    const nbBarre = el("p", "creer-barre-nb");
+    const voir = bouton("Voir", "lien-correction creer-voir", () => { deplier(true); defiler(tete); bascule.focus({ preventScroll: true }); });
+    voir.setAttribute("aria-label", tv("Voir ta série", "Voir la série"));
+    const envoyer = el("button", "bouton");
+    envoyer.innerHTML = classe ? 'Envoyer<span class="creer-mot-long"> à la classe</span>' : 'Envoyer<span class="creer-mot-long"> à un pote</span>';
+    envoyer.type = "button";
+    const manque = el("p", "creer-barre-manque");          // téléphone : pourquoi « Envoyer » est grisé (sur ordinateur, la tête de la série le dit)
+    const etatEnvoi = el("p", "creer-etat doux");
+    etatEnvoi.setAttribute("role", "status");
+    barre.append(nbBarre, voir, envoyer, manque, etatEnvoi);
+    panneau.append(tete, corps, barre);
 
     // ----- Écrire ses questions (compte obligatoire) -----
     const blocEcrire = el("section", "creer-ecrire");
-    conteneur.appendChild(blocEcrire);
+    pioche.appendChild(blocEcrire);
 
     // ----- Choisir des questions du site -----
-    conteneur.appendChild(el("h2", "creer-sous-titre", "Questions du site"));
+    pioche.appendChild(el("h2", "creer-sous-titre", "Questions du site"));
     const choixEp = el("fieldset", "choix-pastilles creer-epreuves");
     choixEp.appendChild(el("legend", null, "Épreuve"));
     epreuvesTriees().forEach(e => {
@@ -267,7 +376,7 @@ const Series = (() => {
       l.append(r, s);
       choixEp.appendChild(l);
     });
-    conteneur.appendChild(choixEp);
+    pioche.appendChild(choixEp);
 
     const filtres = el("div", "creer-filtres");
     const pTheme = el("p");
@@ -285,36 +394,16 @@ const Series = (() => {
     champCherche.oninput = () => { etat.cherche = champCherche.value; etat.montrees = PAR_PAGE; afficherListe(); };
     pCherche.append(labCherche, champCherche);
     filtres.append(pTheme, pCherche);
-    conteneur.appendChild(filtres);
+    pioche.appendChild(filtres);
 
     const compteListe = el("p", "creer-compte doux");
-    compteListe.setAttribute("aria-live", "polite");
+    // Redit aux lecteurs d'écran une fois la frappe finie (pas à chaque lettre tapée dans « Chercher »), jamais à l'arrivée
+    const annonceListe = el("p", "visuellement-cache");
+    annonceListe.setAttribute("role", "status");
+    let attenteAnnonce = 0, dejaComptee = false;
     const liste = el("ul", "creer-liste");
     const plus = bouton("", "bouton secondaire creer-plus", () => { etat.montrees += PAR_PAGE; afficherListe(); });
-    conteneur.append(compteListe, liste, plus);
-
-    // ----- Ta série (dans l'ordre), puis la barre collante : nombre, Essayer, Envoyer -----
-    const blocSerie = el("details", "creer-ma-serie");
-    const resume = el("summary");
-    const ordre = el("ol", "creer-ordre");
-    const vider = bouton("Tout retirer, pour une nouvelle série", "lien-correction", () => {
-      etat.elements = []; etat.titre = ""; etat.photos = {}; etat.id = null; champTitre.value = "";
-      sauver(); afficherListe(); majSerie(); champTitre.focus();
-    });
-    blocSerie.append(resume, ordre, vider);
-    conteneur.appendChild(blocSerie);
-
-    const barre = el("div", "creer-barre");
-    const nb = el("p", "creer-nb");
-    nb.setAttribute("aria-live", "polite");
-    const essayer = el("a", "bouton secondaire", "Essayer");
-    const envoyer = el("button", "bouton");
-    envoyer.innerHTML = 'Envoyer<span class="creer-mot-long"> à un pote</span>';
-    envoyer.type = "button";
-    const etatEnvoi = el("p", "creer-etat doux");
-    etatEnvoi.setAttribute("role", "status");
-    barre.append(nb, essayer, envoyer);
-    conteneur.append(barre, etatEnvoi);
+    pioche.append(compteListe, annonceListe, liste, plus);
 
     const MESSAGES = {
       compte: "Pour envoyer une série avec tes propres questions, connecte-toi d'abord (profil, en haut).",
@@ -323,9 +412,55 @@ const Series = (() => {
       "trop-long": "La série est trop longue : raccourcis quelques questions.",
       introuvable: "Cette série n'existe plus en ligne : elle sera envoyée comme une nouvelle série."
     };
+    if (classe) Object.assign(MESSAGES, {
+      compte: "Connectez-vous d'abord avec votre compte prof.",
+      reseau: "Pas de connexion pour l'instant : réessayez dans un moment.",
+      "trop-de-series": "Cette classe a déjà 50 séries : supprimez-en une dans l'espace prof.",
+      "trop-long": "La série est trop longue : raccourcissez quelques questions.",
+      "permission-denied": "Vous n'êtes plus prof de cette classe."
+    });
+    // Série pour la classe : elle part dans la classe, puis l'écran dit où la retrouver
+    async function envoyerClasse() {
+      envoyer.disabled = true;
+      etatEnvoi.textContent = "Envoi de la série…";
+      try {
+        if (!window.Prof || !window.compteUid) throw Object.assign(new Error("compte"), { code: window.Prof ? "compte" : "reseau" });
+        const contenu = { v: 2, elements: etat.elements.map(e => (typeof e === "string" ? { site: e } : e)) };
+        const limite = etat.limite ? new Date(etat.limite + "T23:59:59").getTime() : null;
+        await window.Prof.envoyerSerie(classe.code, { titre: etat.titre, contenu, photos: photosUtiles(), limite });
+      } catch (e) {
+        console.error(e);
+        etatEnvoi.textContent = MESSAGES[e && e.code] || "L'envoi n'a pas marché. Réessayez dans un moment.";
+        envoyer.disabled = false;
+        return;
+      }
+      const titreEnvoye = etat.titre, n = etat.elements.length;
+      etat.elements = []; etat.titre = ""; etat.photos = {}; etat.limite = "";
+      sauver();
+      conteneur.innerHTML = "";
+      const carte = el("div", "carte recue-carte");
+      const fait = el("p", null, "Série envoyée à « " + (classe.nom || "votre classe") + " » : " + (titreEnvoye ? "« " + titreEnvoye + " », " : "") + pluriel(n, "question") + ".");
+      fait.id = "serie-envoyee";
+      carte.appendChild(fait);
+      carte.appendChild(el("p", "doux", "Vos élèves la trouvent en haut du QCM et sur la page de leur classe. Vous verrez la note de chacun (premier essai) dans votre espace prof."));
+      const retour = el("a", "bouton", "Voir les résultats");
+      retour.href = "prof.html#" + classe.code;
+      const autre = bouton("Créer une autre série", "bouton secondaire", () => afficherCreation(conteneur, { classe }));
+      const actions = el("p", "creer-form-actions");
+      actions.append(retour, autre);
+      carte.appendChild(actions);
+      conteneur.appendChild(carte);
+      // Le bouton « Envoyer » vient de disparaître avec l'écran : la carte prend la main (clavier) et sa première phrase est lue
+      carte.setAttribute("role", "group");
+      carte.setAttribute("aria-labelledby", fait.id);
+      carte.tabIndex = -1;
+      carte.focus({ preventScroll: true });
+      defiler(carte);
+    }
     envoyer.onclick = async () => {
       if (etat.elements.length < MIN) return;
       etatEnvoi.textContent = "";
+      if (classe) { await envoyerClasse(); return; }
       let entree;
       if (aDesQuestionsEleve(etat.elements)) {
         envoyer.disabled = true;
@@ -363,13 +498,20 @@ const Series = (() => {
     };
 
     const mesSeries = el("section", "creer-mes-series");
-    conteneur.appendChild(mesSeries);
+    pioche.appendChild(mesSeries);
 
     // ----- Le formulaire d'une question d'élève -----
     // index : position dans etat.elements pour modifier, null pour en ajouter une
     function afficherEcrire() {
       blocEcrire.innerHTML = "";
-      blocEcrire.appendChild(el("h2", "creer-sous-titre", "Tes questions"));
+      blocEcrire.appendChild(el("h2", "creer-sous-titre", tv("Tes questions", "Vos questions")));
+      if (classe) {
+        blocEcrire.appendChild(el("p", "doux", "Énoncé, 4 choix, la bonne réponse, et une photo si vous voulez. Vos élèves verront «\u00a0Question écrite par ton prof\u00a0»."));
+        const ouvrirP = bouton("Écrire une question", "bouton secondaire", () => ouvrirFormulaire(null));
+        ouvrirP.disabled = etat.elements.length >= MAX;
+        blocEcrire.appendChild(ouvrirP);
+        return;
+      }
       if (!window.compteUid) {
         const p = el("p", "doux", "Pour écrire tes propres questions, il faut un compte. Ton pote, lui, n'en a pas besoin. ");
         const a = el("a", null, "Créer mon compte ou me connecter");
@@ -387,7 +529,7 @@ const Series = (() => {
       const ancien = index != null && etat.elements[index] && etat.elements[index].eleve;
       const f = el("form", "creer-formulaire carte");
       f.noValidate = true;
-      f.appendChild(el("h3", null, ancien ? "Modifier ta question" : "Ta question"));
+      f.appendChild(el("h3", null, ancien ? tv("Modifier ta question", "Modifier votre question") : tv("Ta question", "Votre question")));
       const champ = (tag, id, texte, max, valeur) => {
         const p = el("p", "creer-champ");
         const l = el("label", null, texte);
@@ -399,26 +541,46 @@ const Series = (() => {
         p.append(l, c);
         return { p, c };
       };
+      // Il ressemble à la question vue par l'élève : l'énoncé en grand, puis quatre choix avec leur lettre.
+      // On touche la lettre de la bonne réponse : la ligne passe au vert, comme dans la correction.
       const en = champ("textarea", "eleve-enonce", "Énoncé", LIM.enonce, ancien && ancien.enonce);
+      en.p.classList.add("creer-champ-enonce");
+      en.c.rows = 2;
+      en.c.placeholder = tv("Écris ta question ici", "Écrivez votre question ici");
       f.appendChild(en.p);
       const groupe = el("fieldset", "creer-choix");
-      groupe.appendChild(el("legend", null, "Les 4 choix (coche la bonne réponse)"));
+      groupe.appendChild(el("legend", null, "Les 4 choix"));
       const champsChoix = [], radios = [];
+      const bonneDite = el("p", "creer-bonne");
+      bonneDite.setAttribute("aria-live", "polite");
+      const direBonne = () => {
+        const i = radios.findIndex(r => r.checked);
+        bonneDite.textContent = i < 0 ? tv("Touche la lettre de la bonne réponse.", "Touchez la lettre de la bonne réponse.") : "Bonne réponse : " + "ABCD"[i] + ".";
+        bonneDite.classList.toggle("choisie", i >= 0);
+      };
       for (let i = 0; i < 4; i++) {
         const ligne = el("div", "creer-choix-ligne");
+        const lettre = el("label", "creer-lettre");
         const r = el("input");
         r.type = "radio"; r.name = "eleve-bonne"; r.value = String(i); r.id = "eleve-bonne-" + i;
         r.checked = ancien ? ancien.bonne === i : false;
         r.setAttribute("aria-label", "Bonne réponse : choix " + "ABCD"[i]);
+        r.onchange = direBonne;
+        const rond = el("span", "creer-lettre-rond");
+        rond.dataset.lettre = "ABCD"[i];
+        rond.setAttribute("aria-hidden", "true");
+        lettre.append(r, rond);
         const c = el("input");
         c.type = "text"; c.maxLength = LIM.choix; c.id = "eleve-choix-" + i; c.autocomplete = "off";
         c.value = ancien ? ancien.choix[i] : "";
         c.setAttribute("aria-label", "Choix " + "ABCD"[i]);
         c.placeholder = "Choix " + "ABCD"[i];
-        ligne.append(r, c);
+        ligne.append(lettre, c);
         groupe.appendChild(ligne);
         champsChoix.push(c); radios.push(r);
       }
+      groupe.appendChild(bonneDite);
+      direBonne();
       f.appendChild(groupe);
       const ex = champ("textarea", "eleve-explication", "Explication (facultatif)", LIM.explication, ancien && ancien.explication);
       f.appendChild(ex.p);
@@ -454,7 +616,7 @@ const Series = (() => {
           photoId = tirer(6);
           etatPhoto.textContent = "";
         } catch (e) {
-          etatPhoto.textContent = e && e.message === "pas-image" ? "Ce fichier n'est pas une image." : "Cette photo ne passe pas : essaie une autre image.";
+          etatPhoto.textContent = e && e.message === "pas-image" ? "Ce fichier n'est pas une image." : tv("Cette photo ne passe pas : essaie une autre image.", "Cette photo ne passe pas : essayez une autre image.");
         }
         majPhoto();
       };
@@ -475,7 +637,7 @@ const Series = (() => {
         const bonne = radios.findIndex(r => r.checked);
         const q = questionEleve({ enonce: en.c.value, choix: champsChoix.map(c => c.value), bonne, explication: ex.c.value, photo: photoId });
         if (!q) {
-          erreur.textContent = !propreTexte(en.c.value, LIM.enonce) ? "Écris l'énoncé." : champsChoix.some(c => !c.value.trim()) ? "Remplis les 4 choix." : "Coche la bonne réponse.";
+          erreur.textContent = !propreTexte(en.c.value, LIM.enonce) ? tv("Écris l'énoncé.", "Écrivez l'énoncé.") : champsChoix.some(c => !c.value.trim()) ? tv("Remplis les 4 choix.", "Remplissez les 4 choix.") : tv("Touche la lettre de la bonne réponse.", "Touchez la lettre de la bonne réponse.");
           (!propreTexte(en.c.value, LIM.enonce) ? en.c : champsChoix.find(c => !c.value.trim()) || radios[0]).focus();
           return;
         }
@@ -486,12 +648,14 @@ const Series = (() => {
         f.remove();
         afficherEcrire();
         majSerie();
-        blocSerie.open = true;
-        etatEnvoi.textContent = ancien ? "Question modifiée." : "Question ajoutée à ta série.";
+        etatEnvoi.textContent = ancien ? "Question modifiée." : tv("Question ajoutée à ta série.", "Question ajoutée à la série.");
+        const suite = blocEcrire.querySelector(":scope > .bouton");
+        if (suite) suite.focus({ preventScroll: true });
       };
       blocEcrire.innerHTML = "";
+      blocEcrire.appendChild(el("h2", "creer-sous-titre", tv("Tes questions", "Vos questions")));      // le titre reste : le h3 du formulaire se range dessous
       blocEcrire.appendChild(f);
-      f.scrollIntoView({ behavior: "smooth", block: "start" });
+      defiler(f);
       en.c.focus({ preventScroll: true });
     }
 
@@ -510,6 +674,7 @@ const Series = (() => {
       const i = etat.elements.indexOf(id);
       if (oui && i < 0 && etat.elements.length < MAX) etat.elements.push(id);
       if (!oui && i >= 0) etat.elements.splice(i, 1);
+      etatEnvoi.textContent = "";          // « Question ajoutée », « Lien copié »… ne parlent plus de la série qui change
       sauver();
       majSerie();
     }
@@ -528,30 +693,56 @@ const Series = (() => {
         c.checked = etat.elements.includes(q.id);
         c.disabled = !c.checked && etat.elements.length >= MAX;
         c.onchange = () => basculer(q.id, c.checked);
+        const coche = el("span", "creer-coche");            // le numéro de la question dans la série (majCoches)
+        coche.setAttribute("aria-hidden", "true");
         const t = el("span", "creer-texte");
         t.appendChild(el("span", "creer-enonce", enonceSite(q)));
         t.appendChild(el("small", "doux", q.theme + (q.type === "calcul" || q.type === "pose" ? " · calcul" : "") + (q.difficulte ? " · " + q.difficulte : "")));
-        l.append(c, t);
+        l.append(c, coche, t);
         li.appendChild(l);
         liste.appendChild(li);
       });
       compteListe.textContent = qs.length === 0 ? "Aucune question ne contient ces mots." : pluriel(qs.length, "question") + (qs.length > etat.montrees ? ", " + etat.montrees + " affichées" : "");
+      clearTimeout(attenteAnnonce);
+      if (dejaComptee) attenteAnnonce = setTimeout(() => { if (annonceListe.textContent !== compteListe.textContent) annonceListe.textContent = compteListe.textContent; }, 600);
+      dejaComptee = true;
       plus.hidden = qs.length <= etat.montrees;
       plus.textContent = "Afficher " + Math.min(PAR_PAGE, qs.length - etat.montrees) + " de plus";
+      majCoches();
+    }
+    // Les cases de la liste suivent la série (une question retirée ou montée à droite, plus de place quand on atteint 30)
+    function majCoches() {
+      const n = etat.elements.length;
+      liste.querySelectorAll("input[type=checkbox]").forEach(c => {
+        const i = etat.elements.indexOf(c.value);
+        c.checked = i >= 0;
+        c.disabled = i < 0 && n >= MAX;
+        c.nextElementSibling.textContent = i >= 0 ? String(i + 1) : "";
+      });
     }
 
     function majSerie() {
       const n = etat.elements.length, enLigne = aDesQuestionsEleve(etat.elements);
-      nb.textContent = n === 0 ? "Aucune question" : pluriel(n, "question") + (n < MIN ? " · encore " + (MIN - n) + " au moins" : n >= MAX ? " · c'est le maximum" : "");
-      barre.hidden = n === 0;
+      const compte = n === 0 ? "Aucune question" : pluriel(n, "question");
+      nb.textContent = compte + (n > 0 && n < MIN ? " · encore " + (MIN - n) + " au moins" : n >= MAX ? " · c'est le maximum" : "");
+      nbBarre.textContent = compte;
+      manque.textContent = n > 0 && n < MIN ? "Encore " + (MIN - n) + " au moins pour envoyer." : "";
+      panneau.classList.toggle("vide", n === 0);
       envoyer.disabled = n < MIN;
       essayer.hidden = n < MIN;
-      essayer.href = n < MIN ? "#creer" : enLigne ? "#serie/essai" : "#" + adresse({ titre: etat.titre, ids: ids() });
-      resume.textContent = "Ta série dans l'ordre (" + n + ")";
-      blocSerie.hidden = n === 0;
+      essayer.href = n < MIN ? "#creer" + (classe ? "/classe/" + classe.code : "") : classe ? "#serie/essai-classe/" + classe.code : enLigne ? "#serie/essai" : "#" + adresse({ titre: etat.titre, ids: ids() });
+      vide.hidden = n > 0;
+      ordre.hidden = liens.hidden = n === 0;
       ordre.innerHTML = "";
+      // Après « Monter » ou « Retirer », la liste est refaite : on rend la main au même bouton, sur la bonne ligne
+      const viser = (j, quoi) => {
+        const li = ordre.children[j];
+        const b = li && ([...li.querySelectorAll("button")].find(x => x.textContent === quoi && !x.disabled) || li.querySelector("button:not(:disabled)"));
+        if (b) b.focus();
+      };
       etat.elements.forEach((e, i) => {
         const li = el("li");
+        const pied = el("span", "creer-ordre-pied");
         const actions = el("span", "creer-ordre-actions");
         const lienAction = (texte, label, action, inactif) => {
           const b = bouton(texte, "lien-correction", action);
@@ -562,22 +753,19 @@ const Series = (() => {
         if (typeof e === "string") {
           const q = table.get(e);
           li.appendChild(el("span", "creer-enonce", enonceSite(q)));
-          li.appendChild(el("small", "doux", q.epreuve + " · " + q.theme));
+          pied.appendChild(el("small", "doux", q.epreuve + " · " + q.theme));
         } else {
           li.appendChild(el("span", "creer-enonce", e.eleve.enonce));
-          li.appendChild(el("small", "doux", "Ta question" + (e.eleve.photo ? " · avec photo" : "")));
-          if (window.compteUid) lienAction("Modifier", "Modifier la question " + (i + 1), () => ouvrirFormulaire(i));
+          pied.appendChild(el("small", "doux", tv("Ta question", "Votre question") + (e.eleve.photo ? " · avec photo" : "")));
+          if (window.compteUid || classe) lienAction("Modifier", "Modifier la question " + (i + 1), () => ouvrirFormulaire(i));
         }
-        lienAction("Monter", "Monter la question " + (i + 1), () => { etat.elements.splice(i - 1, 0, etat.elements.splice(i, 1)[0]); sauver(); majSerie(); }, i === 0);
-        lienAction("Retirer", "Retirer la question " + (i + 1), () => { etat.elements.splice(i, 1); sauver(); afficherListe(); majSerie(); });
-        li.appendChild(actions);
+        lienAction("Monter", "Monter la question " + (i + 1), () => { etat.elements.splice(i - 1, 0, etat.elements.splice(i, 1)[0]); etatEnvoi.textContent = ""; sauver(); majSerie(); viser(i - 1, "Monter"); }, i === 0);
+        lienAction("Retirer", "Retirer la question " + (i + 1), () => { etat.elements.splice(i, 1); etatEnvoi.textContent = ""; sauver(); afficherListe(); majSerie(); viser(Math.min(i, etat.elements.length - 1), "Retirer"); });
+        pied.appendChild(actions);
+        li.appendChild(pied);
         ordre.appendChild(li);
       });
-      // Les cases de la liste suivent (une case décochée depuis « Ta série », plus de place quand on atteint 30)
-      liste.querySelectorAll("input[type=checkbox]").forEach(c => {
-        c.checked = etat.elements.includes(c.value);
-        c.disabled = !c.checked && n >= MAX;
-      });
+      majCoches();
       const ouvrir = blocEcrire.querySelector(":scope > .bouton");
       if (ouvrir) ouvrir.disabled = n >= MAX;
     }
@@ -585,7 +773,7 @@ const Series = (() => {
     function afficherMesSeries() {
       const m = lireMesSeries();
       mesSeries.innerHTML = "";
-      if (!m.liste.length) { mesSeries.hidden = true; return; }
+      if (!m.liste.length || classe) { mesSeries.hidden = true; return; }     // les séries d'une classe sont dans l'espace prof
       mesSeries.hidden = false;
       mesSeries.appendChild(el("h2", null, "Tes séries envoyées"));
       const ul = el("ul");
@@ -613,13 +801,13 @@ const Series = (() => {
           }
           champTitre.value = etat.titre;
           sauver(); afficherListe(); majSerie();
-          blocSerie.open = true;
+          deplier(true);
           champTitre.focus();
         }));
         if (s.id) {
           let confirmer = false;
           const sup = bouton("Supprimer", "lien-correction", async () => {
-            if (!confirmer) { confirmer = true; sup.textContent = "Supprimer pour de bon ?"; return; }
+            if (!confirmer) { confirmer = true; sup.textContent = "Supprimer pour de bon ?"; statut.textContent = "Touche le bouton une seconde fois pour la supprimer."; return; }
             sup.disabled = true;
             try {
               await window.SeriesEnLigne.supprimer(s.id);
@@ -632,6 +820,12 @@ const Series = (() => {
               sup.disabled = false;
             }
           });
+          sup.onblur = () => {
+            if (!confirmer || sup.disabled) return;
+            confirmer = false;
+            sup.textContent = "Supprimer";
+            statut.textContent = "";
+          };
           actions.appendChild(sup);
         }
         actions.appendChild(statut);
@@ -660,6 +854,7 @@ const Series = (() => {
     const titre = document.getElementById("titre");
     const message = texte => conteneur.prepend(el("p", "message-vide", texte));
     const fin = () => {
+      if (serie && (serie.devoir || serie.classe)) return;        // série du prof : pas de « Créer ma propre série »
       const autre = el("p", "recue-autre");
       const a = el("a", "lien-correction", "Créer ma propre série");
       a.href = "#creer";
@@ -669,6 +864,7 @@ const Series = (() => {
     const montrer = s => {
       if (!s.questions.length) { message("Ce lien ne contient aucune question. Il a peut-être été coupé en le copiant : demande-le à nouveau."); fin(); return; }
       if (s.titre && titre) titre.textContent = s.titre;
+      if (s.devoir || s.classe) { montrerDuProf(s); return; }
       const carte = el("div", "carte recue-carte");
       const site = s.questions.filter(q => !q.eleve);
       const n = s.questions.length;
@@ -691,11 +887,30 @@ const Series = (() => {
       fin();
       return;
     }
+    // Série du prof : qui l'envoie, pour quand, et ce que devient la note
+    const montrerDuProf = s => {
+      const carte = el("div", "carte recue-carte");
+      const n = s.questions.length;
+      if (s.essai) {
+        carte.appendChild(el("p", null, pluriel(n, "question") + " : c'est votre série, telle que vos élèves la verront."));
+        carte.appendChild(el("p", "doux", "Rien n'est noté pendant cet essai."));
+      } else {
+        const x = s.devoir;
+        const phrase = "Série de " + (x.profNom || "ton prof") + (x.matiere ? " (" + nomMatiere(x.matiere) + ")" : "") + " · " + pluriel(n, "question") + texteLimite(x.limite, true);
+        carte.appendChild(el("p", null, /[.)]$/.test(phrase) ? phrase : phrase + "."));
+        if (x.estProf) carte.appendChild(el("p", "doux", "Vous êtes prof de cette classe : vos réponses ne sont pas notées."));
+        else if (x.note) carte.appendChild(el("p", "doux", "Déjà faite : " + x.note.score + "/" + x.note.total + ". Ton prof garde la note du premier essai ; tu peux la refaire pour t'entraîner."));
+        else carte.appendChild(el("p", "doux", "Ta note du premier essai, faite en entier, sera envoyée à ton prof. Les questions du site comptent aussi dans ta progression."));
+      }
+      carte.appendChild(bouton("Commencer la série", "bouton", () => commencer(s)));
+      conteneur.appendChild(carte);
+    };
     if (!serie.aCharger) { montrer(serie); return; }
     if (serie.essai) {
-      const b = lireMesSeries().brouillon;
-      if (titre) titre.textContent = b.titre || "Ta série";
-      montrer({ v: 2, essai: true, titre: b.titre, questions: questionsJouables(b.elements, b.photos, null), nbEleve: b.elements.filter(e => typeof e === "object").length, perdues: 0 });
+      const b = lireMesSeries()[serie.classe ? "brouillonClasse" : "brouillon"];
+      if (titre) titre.textContent = b.titre || (serie.classe ? "Votre série" : "Ta série");
+      montrer({ v: 2, essai: true, classe: !!serie.classe, codeClasse: serie.codeClasse, titre: b.titre, questions: questionsJouables(b.elements, b.photos, null, !!serie.classe),
+        nbEleve: b.elements.filter(e => typeof e === "object").length, perdues: 0 });
       return;
     }
     // Version 2 : la série est en ligne
@@ -708,6 +923,39 @@ const Series = (() => {
       if (!window.SeriesEnLigne) throw Object.assign(new Error("reseau"), { code: "reseau" });
       return window.SeriesEnLigne.lire(serie.id);
     };
+    // La série du prof (élève de la classe, ou prof qui la revoit) : il faut être connecté
+    async function chargerDevoir() {
+      attente.textContent = "Chargement de la série…";
+      try {
+        for (let i = 0; i < 60 && (!window.Classe || window.compteUid === undefined); i++) await new Promise(r => setTimeout(r, 100));
+        if (!window.compteUid) {
+          attente.remove();
+          const p = el("p", "message-vide", "Connecte-toi avec ton compte pour faire la série de ton prof. ");
+          const a = el("a", null, "Me connecter");
+          a.href = "compte.html";
+          p.appendChild(a);
+          conteneur.appendChild(p);
+          return;
+        }
+        const x = await window.Classe.lireDevoir(serie.devoir.code, serie.devoir.id);
+        attente.remove();
+        if (!x) { message("Cette série n'existe plus, ou tu n'es plus dans cette classe."); return; }
+        // Les positions d'origine des questions gardées (une question du site retirée ne décale pas les totaux du prof)
+        const brut = Array.isArray(x.contenu.elements) ? x.contenu.elements : [];
+        const elements = [], rangs = [];
+        brut.forEach((e, i) => {
+          const p = propresElements([e && e.site ? e.site : e]);
+          if (p.length) { elements.push(p[0]); rangs.push(i); }
+        });
+        const questions = questionsJouables(elements.slice(0, MAX), x.photos, x.id, true);
+        if (titre) titre.textContent = nettoyerTitre(x.titre) || "Série de " + (x.profNom || "ton prof");
+        montrer({ v: 2, devoir: x, titre: nettoyerTitre(x.titre), questions, rangs: rangs.slice(0, MAX), nbEleve: elements.filter(e => typeof e === "object").length, perdues: brut.length - elements.length });
+      } catch (e) {
+        console.error(e);
+        attente.textContent = "La série ne se charge pas : vérifie ta connexion, puis recharge la page.";
+      }
+    }
+    if (serie.devoir) { chargerDevoir(); return; }
     charger().then(r => {
       attente.remove();
       if (!r) { message("Cette série n'existe plus : elle a été supprimée, ou elle avait plus de 6 mois."); fin(); return; }
@@ -756,11 +1004,11 @@ const Series = (() => {
   // La mention au-dessus de l'énoncé, la photo dessous, et « Signaler cette série » sous la correction (creerSignalement)
   function habillerQuestion(q, enonceEl) {
     if (!q || !q.eleve || !enonceEl) return;
-    enonceEl.before(el("p", "mention-eleve", MENTION));
+    enonceEl.before(el("p", "mention-eleve", q.prof ? "Question écrite par ton prof." : MENTION));
     if (q.photoEleve) {
       const img = el("img", "photo-eleve");
       img.src = q.photoEleve;
-      img.alt = "Photo ajoutée par l'élève qui a écrit la question";
+      img.alt = q.prof ? "Photo ajoutée par ton prof" : "Photo ajoutée par l'élève qui a écrit la question";
       enonceEl.after(img);
     }
   }
@@ -785,6 +1033,78 @@ const Series = (() => {
     return p;
   }
 
+  // ---------- Fin d'une série du prof : la note du premier essai part toute seule ----------
+  // serie = ce que montrer() a lancé ({ devoir, rangs, questions }) ; ratees = positions dans la série jouée.
+  // arretee : série arrêtée avant la fin (rien n'est envoyé).
+  function creerEnvoiNote(serie, score, total, ratees, arretee) {
+    const x = serie.devoir;
+    const p = el("p", "renvoi-score envoi-note");
+    p.setAttribute("role", "status");
+    const prof = x.profNom || "ton prof";
+    if (x.estProf) { p.textContent = "Vous êtes prof de cette classe : cette note n'est pas envoyée."; return p; }
+    if (x.note) { p.textContent = "Ton prof a déjà ta note du premier essai (" + x.note.score + "/" + x.note.total + ") : celle-ci n'est pas envoyée."; return p; }
+    if (arretee) { p.textContent = "Série arrêtée avant la fin : ta note n'est pas envoyée. Fais-la en entier pour l'envoyer à " + prof + "."; return p; }
+    p.textContent = "Envoi de ta note à " + prof + "…";
+    const positions = (ratees || []).map(i => (serie.rangs ? serie.rangs[i] : i)).filter(k => Number.isInteger(k));
+    window.Classe.envoyerNote(x.code, x.id, { score, total, ratees: positions }).then(r => {
+      x.note = { score, total };
+      aFaireCache = null;
+      p.textContent = r === "deja" ? "Ton prof avait déjà ta note du premier essai : celle-ci n'est pas envoyée."
+        : "Ta note (" + score + "/" + total + ") est envoyée à " + prof + ".";
+    }).catch(e => {
+      console.error(e);
+      p.textContent = "Ta note n'est pas partie (connexion ?). Refais la série en entier quand tu as du réseau : elle sera envoyée.";
+    });
+    return p;
+  }
+
+  // ---------- « À faire pour ta classe » en haut du QCM (qcm.html, afficherEpreuves) ----------
+  // Seulement pour un élève dans une classe ; les séries pas encore faites, la date limite la plus proche d'abord.
+  let aFaireCache = null;          // { t, liste } : pas de nouvelle lecture à chaque retour sur la liste des épreuves
+  function afficherAFaire(conteneur) {
+    let code = "";
+    try { code = (Coffre.lireJson("classe") || {}).code || ""; } catch (e) {}
+    if (!code) return;
+    const bloc = el("section", "carte a-faire-classe");
+    bloc.style.gridColumn = "1 / -1";
+    bloc.hidden = true;
+    bloc.setAttribute("aria-labelledby", "titre-a-faire");
+    conteneur.appendChild(bloc);
+    const dessiner = liste => {
+      const aFaire = liste.filter(x => !x.note && x.nb > 0)
+        .sort((a, b) => (a.limite || Infinity) - (b.limite || Infinity) || b.cree - a.cree);
+      if (!aFaire.length || !bloc.isConnected) return;
+      bloc.innerHTML = "";
+      const h = el("h2", null, aFaire.length > 1 ? aFaire.length + " séries à faire pour ta classe" : "Une série à faire pour ta classe");
+      h.id = "titre-a-faire";
+      const ul = el("ul");
+      aFaire.slice(0, 5).forEach(x => {
+        const li = el("li");
+        const a = el("a", "a-faire-lien");
+        a.href = "#devoir/" + x.code + "/" + x.id;
+        a.appendChild(el("b", null, x.titre || "Série de " + pluriel(x.nb, "question")));
+        const retard = x.limite && x.limite < Date.now();
+        const info = el("small", retard ? "en-retard" : "doux", (x.profNom || "Ton prof") + (x.matiere ? " · " + nomMatiere(x.matiere) : "") + " · " + pluriel(x.nb, "question") + texteLimite(x.limite, true));
+        a.appendChild(info);
+        const fl = el("span", "fleche", "→");
+        fl.setAttribute("aria-hidden", "true");
+        a.appendChild(fl);
+        li.appendChild(a);
+        ul.appendChild(li);
+      });
+      bloc.append(h, ul);
+      bloc.hidden = false;
+    };
+    if (aFaireCache && aFaireCache.code === code && Date.now() - aFaireCache.t < 120000) { dessiner(aFaireCache.liste); return; }
+    (async () => {
+      for (let i = 0; i < 60 && (!window.Classe || window.compteUid === undefined); i++) await new Promise(r => setTimeout(r, 100));
+      if (!window.compteUid || !window.Classe) return;
+      const liste = await window.Classe.devoirs();
+      aFaireCache = { code, t: Date.now(), liste };
+      dessiner(liste);
+    })().catch(e => console.error(e));
+  }
+
   return { MIN, MAX, MENTION, TYPES, adresse, lien, lire, afficherCreation, afficherReception, creerRenvoiScore,
-    creerSignalementSerie, habillerQuestion, lireMesSeries, questionsJouables };
+    creerSignalementSerie, habillerQuestion, lireMesSeries, questionsJouables, creerEnvoiNote, afficherAFaire, nomMatiere, texteLimite };
 })();

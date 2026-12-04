@@ -77,6 +77,7 @@
         $("membre-prenom").textContent = etat.prenom;
         montrer("membre");
         Classe.estVisible().then(v => { $("case-visible").checked = v; }).catch(e => console.error(e));
+        afficherSeriesProf();
         return;
       }
       // Pas encore dans cette classe : dans une autre ? retiré d'une classe ?
@@ -97,6 +98,34 @@
       montrer("chargement");
       dire("classe-chargement-texte", "Impossible de charger la classe pour le moment. Vérifie ta connexion et recharge la page.", true);
     }
+  }
+
+  // ---------- Séries de tes profs (3 déc. 2026) ----------
+  // Les séries envoyées par les profs de la classe : à faire (lien vers le QCM) ou faite, avec la note envoyée
+  async function afficherSeriesProf() {
+    const bloc = $("series-de-classe"), ul = $("liste-series-eleve");
+    let liste = [];
+    try { liste = await Classe.devoirs(); } catch (e) { console.error(e); return; }
+    ul.innerHTML = "";
+    bloc.hidden = !liste.length;
+    const date = ms => new Date(ms).toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
+    const matiere = c => { const e = (typeof EPREUVES !== "undefined" ? EPREUVES : []).find(x => x.code === c); return e ? e.nom : ""; };
+    liste.forEach(x => {
+      const li = document.createElement("li");
+      const a = document.createElement("a");
+      a.href = "qcm.html#devoir/" + x.code + "/" + x.id;
+      a.className = "a-faire-lien";
+      const b = document.createElement("b");
+      b.textContent = x.titre || "Série de " + x.nb + " questions";
+      const info = document.createElement("small");
+      const retard = !x.note && x.limite && x.limite < Date.now();
+      info.className = retard ? "en-retard" : "doux";
+      info.textContent = [x.profNom, matiere(x.matiere), x.nb + " questions",
+        x.note ? "faite : " + x.note.score + " / " + x.note.total : x.limite ? (retard ? "en retard (avant le " + date(x.limite) + ")" : "à faire avant le " + date(x.limite)) : "à faire"].filter(Boolean).join(" · ");
+      a.append(b, info);
+      li.appendChild(a);
+      ul.appendChild(li);
+    });
   }
 
   // ---------- Taper le code ----------

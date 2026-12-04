@@ -83,6 +83,7 @@
 
   // ---------- État de la page ----------
   let moi = null, classes = [], courante = null, eleves = [], totaux = {}, epreuveVue = "U5", charge = 0, ouverture = null;
+  let seriesEnCours = null;      // le chargement des séries lancé par ouvrirClasse (il finit après le tableau)
   let classesEcole = [], demandesEnAttente = {};      // classes de son école à demander ; demandes reçues, par classe
   // Colonne qui range les élèves (1 croissant, -1 décroissant). Au départ : la réussite, les élèves en difficulté d'abord
   let tri = { cle: "reussite", sens: 1 };
@@ -358,15 +359,17 @@
     $("prof-qr").open = !eleves.length;
     // Le QR code sert surtout au début : en haut tant que la classe est vide, sous les questions ratées ensuite
     const qr = $("prof-qr");
-    if (eleves.length) $("prof-reglages").before(qr); else $("prof-eleves").before(qr);
+    if (eleves.length) $("prof-reglages").before(qr); else $("prof-series").before(qr);
     $("prof-sous-titre").hidden = eleves.length > 0;      // le mode d'emploi du début ne sert plus une fois la classe remplie
     afficherEpreuves();
     afficherRatees();
     afficherTableau();
+    seriesEnCours = afficherSeries();
   }
   $("bouton-actualiser").addEventListener("click", async () => {
     if (!courante) return;
     await ouvrirClasse(courante.code);
+    mettreAuPoint();
     if (!$("eleves-etat").classList.contains("erreur")) dire("eleves-etat", "Chiffres actualisés.");
   });
   // Une page pour l'école : le tableau de l'épreuve affichée, la synthèse et les questions ratées (styles d'impression de prof.html)
@@ -428,7 +431,7 @@
       if (vide) b.appendChild(creer("span", "visuellement-cache", " (pas encore travaillée)"));
       b.onclick = () => {
         $("prof-qr").open = false;          // on regarde le tableau : le QR code ouvert le pousserait sous le pli
-        epreuveVue = code; afficherEpreuves(); afficherRatees(); afficherTableau();
+        epreuveVue = code; afficherEpreuves(); afficherRatees(); afficherTableau(); mettreAuPoint();
         const choisi = $("prof-epreuves").querySelector('[data-epreuve="' + code + '"]');
         if (choisi) choisi.focus();
         dire("eleves-etat", "Épreuve affichée : " + epreuve(code).nom + ".");
@@ -493,8 +496,8 @@
       td: el => { const q = duTheme(el, t); return cellule(q[0], q[1], t.nom); },
       tdClasse: s => { const q = s.themes[t.nom] || [0, 0]; return cellule(q[0], q[1], t.nom + ", toute la classe"); } })),
     [
-      { cle: "questions", titre: "Questions", aide: "Questions faites en " + e.nom, premier: 1, valeur: el => reussite(el)[1],
-        td: el => chiffre(String(reussite(el)[1])), tdClasse: s => chiffre(String(s.f)) },
+      { cle: "questions", titre: "Questions", classe: "col-chiffre debut-groupe", aide: "Questions faites en " + e.nom, premier: 1, valeur: el => reussite(el)[1],
+        td: el => chiffre(String(reussite(el)[1]), "debut-groupe"), tdClasse: s => chiffre(String(s.f), "debut-groupe") },
       { cle: "jours", titre: "Jours de révision", aide: "Jours de révision sur les 4 dernières semaines, toutes épreuves", premier: 1, valeur: el => joursEleve(el).nombre,
         td: el => chiffre(String(joursEleve(el).nombre)),
         tdClasse: s => chiffre(joursMoyens(s), "", "Jours de révision par élève, en moyenne, sur 4 semaines, toutes épreuves") },
@@ -561,7 +564,14 @@
       const vers = creer("a", "prof-synthese-lien", "Les plus ratées");
       vers.href = "#prof-ratees";
       // On descend jusqu'à la liste sans changer l'adresse (elle garde le code de la classe)
-      vers.onclick = ev => { ev.preventDefault(); $("titre-ratees").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); };
+      // La main suit : au clavier, la tabulation suivante part de la liste, pas de la synthèse
+      vers.onclick = ev => {
+        ev.preventDefault();
+        const t = $("titre-ratees");
+        t.tabIndex = -1;
+        t.focus({ preventScroll: true });
+        t.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+      };
       liens.append(vers);
     }
     // Ne montrer que les élèves sous 50 % (et revenir à toute la classe)
@@ -589,6 +599,7 @@
       : exemple ? "Élèves fictifs (" + eleves.length + ")"
       : eleves.length ? "Vos élèves (" + eleves.length + ")" : "Vos élèves";
     $("eleves-vide").hidden = eleves.length > 0;
+    $("prof-epreuves").hidden = !eleves.length;      // classe encore vide : pas d'épreuve à choisir
     afficherModes();
     const code = epreuveVue, themes = themesDe(code), e = epreuve(code);
     afficherDepuis(code, themes);
@@ -624,6 +635,7 @@
     $("prof-tri-etat").textContent = (seulsFaibles ? "Seulement les élèves sous 50\u00a0%, classés " : "Élèves classés ") + parQuoi + ".";
     const caption = creer("caption", "visuellement-cache", "Progression de la classe en " + e.nom + ", par thème");
     table.appendChild(caption);
+    table.classList.toggle("dense", themes.length >= 9);      // beaucoup de thèmes : cases plus étroites (style.css)
     const thead = creer("thead"), tr = creer("tr");
     // Chaque titre de colonne est un bouton qui trie les élèves (la ligne « Toute la classe » reste en tête)
     colonnes.forEach(c => {
@@ -648,15 +660,16 @@
     thead.appendChild(tr);
     table.appendChild(thead);
 
-    const tbody = creer("tbody");
-    // Toute la classe d'abord
+    // Toute la classe d'abord, dans son propre corps de tableau : la ligne est détachée de celles des élèves (style.css)
+    const tbodyClasse = creer("tbody", "corps-classe"), tbody = creer("tbody");
     const somme = sommeClasse(code, themes);
     const ligneClasse = creer("tr", "ligne-classe");
     const thClasse = creer("th", "col-eleve", "Toute la classe");
     thClasse.scope = "row";
     ligneClasse.appendChild(thClasse);
     colonnes.slice(1).forEach(c => ligneClasse.appendChild(c.tdClasse(somme)));
-    tbody.appendChild(ligneClasse);
+    tbodyClasse.appendChild(ligneClasse);
+    table.appendChild(tbodyClasse);
     afficherSynthese(code, themes, somme);
     afficherProjection(themes, somme);
 
@@ -669,7 +682,7 @@
       b.type = "button";
       b.appendChild(creer("span", "eleve-nom", el.prenom || "Sans prénom"));
       if (el.pseudo && !pseudoRedit(el.prenom, el.pseudo)) b.appendChild(creer("span", "eleve-pseudo", el.pseudo));
-      b.setAttribute("aria-label", "Détail de " + (el.prenom || "cet élève"));
+      b.setAttribute("aria-haspopup", "dialog");          // le nom lu reste le prénom affiché, qui sert aussi d'en-tête à la ligne
       b.onclick = () => ouvrirEleve(el);
       th.appendChild(b);
       ligne.appendChild(th);
@@ -680,6 +693,7 @@
     });
     table.appendChild(tbody);
     afficherListe(code, e, themes, somme, montres, parQuoi);
+    mesurerTitres();
     indiceDefilement();
   }
 
@@ -789,12 +803,37 @@
     dire("eleves-etat", "Tableau téléchargé : " + nom + ". Il s'ouvre avec Excel, LibreOffice ou Numbers.");
   }
   $("bouton-tableur").addEventListener("click", telechargerTableau);
+  // Les titres de thème sont inclinés : la ligne des titres prend la hauteur du plus long (Vision : « Masquage et
+  // phories » ; Éco-gestion : « Réglementation de l'opticien »). Rien à mesurer tant que le tableau est caché (téléphone).
+  function mesurerTitres() {
+    const table = $("tableau-classe"), titres = [...table.querySelectorAll("th.col-theme .tri")];
+    if (!titres.length || !table.offsetParent) return;
+    const haut = Math.max(...titres.map(b => b.getBoundingClientRect().height));
+    if (haut > 0) table.style.setProperty("--haut-titres", Math.ceil(haut + 14) + "px");
+  }
+  // Les chiffres viennent de changer (autre épreuve, « Actualiser ») : ils se mettent au point, comme partout sur le site
+  function mettreAuPoint() {
+    [$("tableau-classe"), $("liste-eleves"), $("prof-synthese")].forEach(el => {
+      el.classList.remove("net");
+      void el.offsetWidth;
+      el.classList.add("net");
+    });
+  }
   // « Faites glisser le tableau » seulement quand il est plus large que son cadre (téléphone, ou 8 thèmes et plus)
   function indiceDefilement() {
     const cadre = $("tableau-cadre");
-    $("prof-aide-tableau").classList.toggle("deborde", !cadre.hidden && cadre.scrollWidth > cadre.clientWidth + 1);
+    const deborde = !cadre.hidden && cadre.scrollWidth > cadre.clientWidth + 1;
+    $("prof-aide-tableau").classList.toggle("deborde", deborde);
+    // Le cadre ne s'arrête à la tabulation, et ne dit « il défile de côté », que s'il défile vraiment
+    if (deborde) {
+      cadre.tabIndex = 0;
+      cadre.setAttribute("role", "region");
+      cadre.setAttribute("aria-label", "Tableau de la classe, il défile de côté");
+    } else {
+      ["tabindex", "role", "aria-label"].forEach(a => cadre.removeAttribute(a));
+    }
   }
-  window.addEventListener("resize", indiceDefilement);
+  window.addEventListener("resize", () => { mesurerTitres(); indiceDefilement(); });
 
   // ---------- Les questions les plus ratées (totaux sans nom) ----------
   // Au moins 3 élèves ont fait la question, et au moins 2 l'ont ratée : jamais une erreur qui désigne un seul élève
@@ -826,7 +865,8 @@
       const chiffre = creer("span", "ratee-part");
       chiffre.append(creer("b", "", part + " %"), " de la classe se trompe (" + x.f + " sur " + x.n + ")");
       mesure.append(jauge, chiffre);
-      const info = creer("p", "ratee-info", x.q.theme + " · ");
+      const info = creer("p", "ratee-info", x.q.theme);
+      info.appendChild(creer("span", "ratee-sep", " · "));      // pas imprimé : le lien qui suit ne l'est pas non plus
       const lien = creer("a", "", "Voir la question");
       lien.setAttribute("aria-label", "Voir la question " + (liste.children.length + 1) + " dans le QCM");
       lien.href = "qcm.html#" + code + "/questions:" + x.id;
@@ -842,7 +882,160 @@
       : "Pas encore de question ratée par au moins " + RATEE_PAR + " élèves en " + epreuve(code).nom + ", parmi celles faites par au moins " + MINIMUM + " élèves.";
     const serie = $("ratees-serie");
     serie.hidden = !ratees.length;
-    serie.href = "qcm.html#" + code + "/questions:" + ratees.map(x => x.id).join(",");
+    // Les questions ratées, déjà cochées dans une nouvelle série pour la classe (series.js, mode classe)
+    serie.href = "qcm.html#creer/classe/" + (courante ? courante.code : "") + "/" + ratees.map(x => x.id).join(",");
+    serie.hidden = !ratees.length || exemple;
+  }
+
+  // ---------- Séries de la classe (3 déc. 2026, choix de David) ----------
+  // Créées dans qcm.html (#creer/classe/CODE), rangées par compte.js (Prof.envoyerSerie). Ici : la liste, la note de
+  // chaque élève au premier essai, ceux qui ne l'ont pas faite, et les questions les plus ratées, comptées sans nom
+  // (mêmes seuils que plus haut : faites par au moins 3 élèves, ratées par au moins 2). Jamais les réponses d'un élève.
+  const dateCourte = ms => new Date(ms).toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
+  async function afficherSeries() {
+    const zone = $("prof-series"), ul = $("liste-series");
+    if (!courante || exemple) { zone.hidden = true; return; }
+    const code = courante.code, tour = charge;
+    $("bouton-creer-serie").href = "qcm.html#creer/classe/" + code;
+    zone.hidden = false;
+    let liste;
+    try { liste = await Prof.devoirs(code); }
+    catch (e) { console.error(e); dire("series-etat", "Impossible de charger les séries. Vérifiez votre connexion, puis « Actualiser ».", true); return; }
+    if (tour !== charge || !courante || courante.code !== code) return;
+    dire("series-etat", "");
+    ul.innerHTML = "";
+    $("series-intro").hidden = liste.length > 0;
+    liste.forEach(x => ul.appendChild(ligneSerie(x)));
+  }
+  // Une ligne par série, comme les questions ratées : à gauche le titre et ses outils, à droite où en est la classe
+  // (la moyenne en grand, et une jauge de même longueur à chaque ligne : la part des élèves qui l'ont faite).
+  function ligneSerie(x) {
+    const li = creer("li", "serie-classe");
+    const titre = creer("p", "serie-classe-titre");
+    titre.appendChild(creer("b", "", x.titre || "Série de " + pluriel(x.nb, "question")));
+    const infos = [x.auteur !== window.compteUid && x.profNom ? x.profNom : "", pluriel(x.nb, "question"), "envoyée le " + dateCourte(x.cree),
+      x.limite ? "à faire avant le " + dateCourte(x.limite) : ""].filter(Boolean);
+    titre.appendChild(creer("small", "aide", infos.join(" · ")));
+    const resume = creer("p", "serie-classe-mesure");
+    const part = creer("span", "serie-classe-part", "Chargement des notes…");
+    const jauge = creer("span", "serie-jauge");
+    jauge.setAttribute("aria-hidden", "true");      // un dessin : le texte à côté dit la même chose
+    jauge.hidden = true;
+    const rempli = creer("span", "serie-jauge-part");
+    jauge.appendChild(rempli);
+    resume.append(part, jauge);
+    const outils = creer("p", "serie-classe-outils");
+    const voir = creer("button", "prof-outil", "Voir les notes");
+    voir.type = "button";
+    voir.setAttribute("aria-expanded", "false");
+    const essayer = creer("a", "prof-outil", "Voir la série");
+    essayer.href = "qcm.html#devoir/" + x.code + "/" + x.id;
+    essayer.target = "_blank"; essayer.rel = "noopener";
+    outils.append(voir, essayer);
+    // Supprimer : son auteur, ou le responsable de la classe (les règles le vérifient aussi)
+    if (x.auteur === window.compteUid || Prof.estResponsable(courante)) {
+      let confirmer = false;
+      const sup = creer("button", "prof-outil", "Supprimer");
+      sup.type = "button";
+      sup.addEventListener("click", async () => {
+        // Le texte du bouton change, ce qu'un lecteur d'écran ne redit pas toujours : la question est aussi écrite dessous
+        if (!confirmer) { confirmer = true; sup.textContent = "Supprimer pour de bon ? Les notes partent aussi"; dire("series-etat", "Touchez le bouton une seconde fois pour supprimer la série."); return; }
+        sup.disabled = true;
+        try { await Prof.supprimerDevoir(x.code, x.id); li.remove(); dire("series-etat", "Série supprimée."); if (!$("liste-series").children.length) $("series-intro").hidden = false; }
+        catch (e) { console.error(e); sup.disabled = false; dire("series-etat", "La suppression n'a pas marché. Réessayez.", true); }
+      });
+      // On passe à autre chose sans confirmer : le bouton redevient « Supprimer »
+      sup.addEventListener("blur", () => {
+        if (!confirmer || sup.disabled) return;
+        confirmer = false;
+        sup.textContent = "Supprimer";
+        dire("series-etat", "");
+      });
+      outils.appendChild(sup);
+    }
+    const detail = creer("div", "serie-classe-detail");
+    detail.hidden = true;
+    li.append(titre, resume, outils, detail);
+    const code = courante.code;
+    Prof.resultatsDevoir(x.code, x.id).then(r => {
+      if (!courante || courante.code !== code) return;
+      x.res = r;
+      // Seuls les élèves encore dans la classe (un élève retiré ou parti n'a plus de note)
+      const faites = eleves.filter(e => r.notes[e.uid]);
+      part.textContent = "";
+      jauge.hidden = !eleves.length;
+      rempli.style.width = (eleves.length ? Math.round(faites.length / eleves.length * 100) : 0) + "%";
+      if (!eleves.length) part.textContent = "Personne dans la classe pour l'instant.";
+      else if (!faites.length) part.textContent = "Pas encore faite (" + pluriel(eleves.length, "élève") + ").";
+      else {
+        const moy = Math.round(faites.reduce((t, e) => t + r.notes[e.uid].score / r.notes[e.uid].total, 0) / faites.length * x.nb * 10) / 10;
+        part.append(creer("b", "", ecrireNombre(moy, Number.isInteger(moy) ? 0 : 1) + " / " + x.nb),
+          " de moyenne · faite par " + faites.length + " élève" + (faites.length > 1 ? "s" : "") + " sur " + eleves.length);
+      }
+      if (!detail.hidden) remplirDetailSerie(x, detail);
+    }).catch(e => { console.error(e); jauge.hidden = true; part.textContent = "Notes indisponibles pour l'instant."; });
+    voir.addEventListener("click", () => {
+      const ouvrir = detail.hidden;
+      detail.hidden = !ouvrir;
+      voir.setAttribute("aria-expanded", String(ouvrir));
+      voir.textContent = ouvrir ? "Masquer les notes" : "Voir les notes";
+      if (ouvrir) remplirDetailSerie(x, detail);
+    });
+    return li;
+  }
+  function remplirDetailSerie(x, detail) {
+    detail.innerHTML = "";
+    if (!x.res) { detail.appendChild(creer("p", "aide", "Chargement…")); return; }
+    const notes = x.res.notes;
+    const faites = eleves.filter(e => notes[e.uid]), pasFaites = eleves.filter(e => !notes[e.uid]);
+    // Deux colonnes sur ordinateur (style.css) : les notes à gauche, les questions les plus ratées à droite
+    const colNotes = creer("div", "serie-notes"), colRatees = creer("div", "serie-ratees");
+    detail.append(colNotes, colRatees);
+    if (faites.length) {
+      const table = creer("table", "tableau-notes-serie");
+      const cap = creer("caption", "visuellement-cache", "Notes de la série, premier essai");
+      const tete = creer("tr");
+      ["Élève", "Note", "Faite le"].forEach(t => { const th = creer("th", "", t); th.scope = "col"; tete.appendChild(th); });
+      const thead = creer("thead"); thead.appendChild(tete);
+      const tbody = creer("tbody");
+      faites.forEach(e => {
+        const n = notes[e.uid], tr = creer("tr");
+        const th = creer("th", "", e.prenom || e.pseudo || "Élève"); th.scope = "row";
+        const retard = x.limite && n.date > x.limite;
+        // La note dans une case à la couleur de son niveau, comme dans le tableau de la classe (mêmes seuils)
+        const note = creer("td", "note-serie");
+        note.appendChild(creer("span", "case-niveau " + niveau(n.score, n.total), n.score + " / " + n.total));
+        tr.append(th, note, creer("td", retard ? "en-retard" : "", n.date ? dateCourte(n.date) + (retard ? " (en retard)" : "") : ""));
+        tbody.appendChild(tr);
+      });
+      table.append(cap, thead, tbody);
+      colNotes.appendChild(table);
+    }
+    if (pasFaites.length) {
+      const noms = pasFaites.map(e => e.prenom || e.pseudo || "un élève").join(", ");
+      colNotes.appendChild(creer("p", "aide", "Pas encore faite : " + noms + (/\.$/.test(noms) ? "" : ".")));
+    }
+    // Les questions les plus ratées, sans nom
+    const t = x.res.totaux, elements = x.contenu && Array.isArray(x.contenu.elements) ? x.contenu.elements : [];
+    const ratees = Object.keys(t.f || {}).map(k => ({ k: Number(k), f: entier(t.f[k]) }))
+      .filter(r => r.f >= RATEE_PAR && t.n >= MINIMUM && elements[r.k])
+      .sort((a, b) => b.f - a.f || a.k - b.k).slice(0, 5);
+    if (t.n < MINIMUM) colRatees.appendChild(creer("p", "aide", "Les questions les plus ratées s'affichent quand au moins " + MINIMUM + " élèves ont fini la série."));
+    else if (!ratees.length) colRatees.appendChild(creer("p", "aide", "Aucune question ratée par au moins " + RATEE_PAR + " élèves."));
+    else {
+      colRatees.appendChild(creer("h3", "", "Les questions les plus ratées"));
+      const ol = creer("ul", "liste-ratees-serie");
+      ratees.forEach(r => {
+        const e = elements[r.k], q = e.site ? QUESTIONS.find(y => y.id === e.site) : null;
+        const li = creer("li");
+        const enonce = creer("p", "ratee-enonce");
+        ecrireTexteMath(enonce, q ? q.question : e.eleve ? e.eleve.enonce : "");
+        li.append(creer("small", "aide", "Question " + (r.k + 1) + (e.eleve ? " (la vôtre)" : "")), enonce,
+          creer("p", "ratee-part", r.f + " élève" + (r.f > 1 ? "s" : "") + " sur " + t.n + " se trompe" + (r.f > 1 ? "nt" : "")));
+        ol.appendChild(li);
+      });
+      colRatees.appendChild(ol);
+    }
   }
 
   // ---------- Bandeaux et boutons des modes (projection, exemple) ----------
@@ -1055,6 +1248,7 @@
     const fiche = (courante.equipe && courante.equipe[window.compteUid]) || {};
     const ex = classeExemple(fiche.matiere || epreuveVue || "U5");
     exemple = true; eleves = ex.eleves; totaux = ex.totaux;
+    $("prof-series").hidden = true;          // les séries sont celles de la vraie classe
     tri = { cle: "reussite", sens: 1 }; seulsFaibles = false;
     $("prof-qr").open = false;
     afficherEpreuves(); afficherRatees(); afficherTableau();
@@ -1148,12 +1342,17 @@
   $("eleve-retirer").addEventListener("click", async () => {
     const el = eleveOuvert;
     if (!el || exemple) return;
-    $("fenetre-eleve").close();
     const nom = el.prenom || "cet élève";
+    // La fiche reste ouverte sous la question : si on annule, on y revient, la main sur ce bouton
     if (!(await confirmer("Retirer " + nom + " de la classe ?", "Vous ne verrez plus sa progression, et son prénom est effacé. Sa progression personnelle ne change pas. Il pourra revenir avec le QR code.", "Retirer"))) return;
+    $("fenetre-eleve").close();
     try {
       await Prof.retirer(courante.code, el.uid);
       await ouvrirClasse(courante.code);
+      // Le tableau vient d'être refait : la main va au titre de la partie, pas en haut de la page
+      const t = $("titre-eleves");
+      t.tabIndex = -1;
+      t.focus({ preventScroll: true });
       dire("eleves-etat", nom + " a été retiré de la classe.");
     } catch (err) {
       console.error(err);
@@ -1373,9 +1572,26 @@
   }, 10000);
   // Retour sur la page après un moment (autre onglet, ordinateur réveillé) : les élèves ont pu avancer
   let dernierRetour = Date.now();
-  document.addEventListener("visibilitychange", () => {
+  document.addEventListener("visibilitychange", async () => {
     if (document.hidden || !courante || exemple || Date.now() - dernierRetour < 60000) return;      // l'exemple reste affiché
     dernierRetour = Date.now();
-    ouvrirClasse(courante.code);
+    const rendre = retenirMain();
+    await ouvrirClasse(courante.code);
+    rendre();
+    await seriesEnCours;          // les séries arrivent après le tableau
+    rendre();
   });
+  // La classe est refaite en entier : de quoi rendre la main au même élément (même partie, même genre, même texte).
+  // Sinon, au retour d'un lien ouvert dans un autre onglet, le clavier et le lecteur d'écran repartent du haut de la page.
+  function retenirMain() {
+    const a = document.activeElement, zone = a && a.parentElement && a.parentElement.closest("[id]");
+    if (!zone || !$("prof-classe").contains(a)) return () => {};
+    const pareils = z => [...z.querySelectorAll(a.tagName)].filter(x => x.textContent === a.textContent);
+    const rang = pareils(zone).indexOf(a);
+    return () => {
+      if (document.activeElement && document.activeElement !== document.body) return;      // la main n'a pas été perdue
+      const z = $(zone.id), b = a.id ? $(a.id) : z && pareils(z)[rang];
+      if (b && !b.disabled && !b.closest("[hidden]")) b.focus({ preventScroll: true });
+    };
+  }
 })();

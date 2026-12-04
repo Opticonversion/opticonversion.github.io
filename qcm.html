@@ -31,7 +31,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Opticonversion">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<link rel="stylesheet" href="style.css?v=aad5165b">
+<link rel="stylesheet" href="style.css?v=2a5d6799">
 </head>
 <body>
 <header class="entete">
@@ -154,7 +154,7 @@
 <script src="examen.js?v=2c862fb8"></script>
 <script src="calculette.js?v=481476d2"></script>
 <script src="atelier-calculatrice.js?v=6e07c21a"></script>
-<script src="series.js?v=a9a11f68"></script>
+<script src="series.js?v=6b6da94e"></script>
 <script>
   // ---------------- L'état du QCM ----------------
   let epreuveChoisie = null;   // ex. "U5"
@@ -222,6 +222,7 @@
     montrerPasser(null);
     proposerPassage(conteneur);              // en septembre-octobre, à un élève de 1re année (essentiel.js)
     demanderAnnee(conteneur);                // profil sans année : « Tu es en quelle année ? » (essentiel.js)
+    if (typeof Series !== "undefined") Series.afficherAFaire(conteneur);   // séries envoyées par le prof de sa classe
 
     // Barre « Tous les QCM » en haut de la liste des épreuves
     const generale = document.createElement("div");
@@ -2468,7 +2469,8 @@
   const TYPES_SIGNALEMENT = ["Réponse fausse", "Explication pas claire", "Schéma faux", "Faute ou coquille", "Autre"];
   function creerSignalement(q) {
     // Question écrite par un élève (series.js) : on signale la série, pas une erreur du site
-    if (q.eleve) return q.serieId && typeof Series !== "undefined" ? Series.creerSignalementSerie(q.serieId, q.question) : document.createElement("div");
+    // (une question écrite par le prof de la classe, q.prof : rien à signaler au site)
+    if (q.eleve) return q.serieId && !q.prof && typeof Series !== "undefined" ? Series.creerSignalementSerie(q.serieId, q.question) : document.createElement("div");
     const bloc = document.createElement("div");
     bloc.className = "signalement";
     const lien = document.createElement("button");
@@ -2786,9 +2788,14 @@
       // Série d'un pote (series.js) : « Renvoyer mon score » en premier ; « Refaire » garde la même série (pas de nouveau score à renvoyer sinon)
       const ami = serieSpeciale.ami;
       if (ami) actions.querySelectorAll("button.bouton").forEach(b => b.classList.add("secondaire"));
-      if (ami && !ami.essai && typeof Series !== "undefined" && !serieArretee) actions.prepend(Series.creerRenvoiScore(ami, score, serie.length));
+      // Série du prof (#devoir/…) : la note du premier essai part toute seule (positions des questions ratées, sans détail)
+      if (ami && ami.devoir && typeof Series !== "undefined") {
+        const rates = new Set(erreurs.map(q => idQuestion(q)));
+        actions.prepend(Series.creerEnvoiNote(ami, score, serie.length, serie.map((q, i) => (rates.has(idQuestion(q)) ? i : -1)).filter(i => i >= 0), serieArretee));
+      } else if (ami && !ami.essai && typeof Series !== "undefined" && !serieArretee) actions.prepend(Series.creerRenvoiScore(ami, score, serie.length));
       bouton("Refaire ces questions", "secondaire", () => { demarrer(memes, { selection: true, ami }); zone.scrollIntoView({ behavior: "smooth", block: "start" }); });
-      if (ami) bouton("Créer ma série", "secondaire", () => { location.hash = "creer"; });
+      if (ami && ami.classe && ami.codeClasse) bouton("Revenir à ma série", "secondaire", () => { location.hash = "creer/classe/" + ami.codeClasse; });
+      else if (ami && !ami.devoir) bouton("Créer ma série", "secondaire", () => { location.hash = "creer"; });
     } else {
       const libelle = onglet === "cas" ? "Retour aux cas pratiques" : modeRevision ? (estGlobal(themeChoisi) ? "Refaire toute la série" : "Refaire tout le thème") : "Recommencer";
       bouton(libelle, "secondaire", () => { onglet === "cas" ? afficherListeCas() : demarrer(); zone.scrollIntoView({ behavior: "smooth", block: "start" }); });
@@ -2838,9 +2845,25 @@
     // Guide à 7 € (lettre.js) : en Vision seulement, sous « Partager », une fois par visite, jamais aux premiers pas
     // ni quand une autre demande peut s'afficher (créer un compte, Mes amis) : une seule demande à la fois.
     const amisPossible = window.compteUid && window.Amis && !premiers && !casFini && pourcent >= SEUIL_BIEN_REUSSI * 100;
-    if (epreuveChoisie === "U5" && !premiers && !amisPossible && !zone.querySelector(".invitation-compte") && typeof window.ligneGuideBilan === "function") {
+    // Jamais dans une série de classe (élève ou essai du prof), ni pour un compte prof, où qu'il soit (demande de David, 4 déc.)
+    const serieDeClasse = !!(serieSpeciale && serieSpeciale.ami && (serieSpeciale.ami.devoir || serieSpeciale.ami.classe));
+    if (epreuveChoisie === "U5" && !premiers && !serieDeClasse && !amisPossible && !zone.querySelector(".invitation-compte") && typeof window.ligneGuideBilan === "function") {
       const guide = window.ligneGuideBilan();
-      if (guide) (zone.querySelector(".bilan-partage") || actions).after(guide);
+      if (guide) {
+        let prof = null;      // "1" prof, "0" pas prof, pour CE compte (un autre compte dans l'onglet redemande)
+        try { const v = sessionStorage.getItem("compte-prof") || ""; if (window.compteUid && v.startsWith(window.compteUid + ":")) prof = v.slice(-1); } catch (e) {}
+        // Connecté : caché le temps de savoir si c'est un compte prof (réponse gardée pour l'onglet)
+        if (window.compteUid && prof !== "0") {
+          guide.hidden = true;
+          if (prof !== "1" && window.Prof) {
+            window.Prof.moi().then(m => {
+              try { sessionStorage.setItem("compte-prof", window.compteUid + ":" + (m ? "1" : "0")); } catch (e) {}
+              if (m) guide.remove(); else guide.hidden = false;
+            }).catch(() => { guide.hidden = false; });
+          }
+        }
+        if (!(window.compteUid && prof === "1")) (zone.querySelector(".bilan-partage") || actions).after(guide);
+      }
     }
 
     // Mes amis : après une série réussie, une ligne pour inviter un ami de sa classe. Seulement connecté, avec
@@ -2938,14 +2961,31 @@
     document.getElementById("ecran-qcm").hidden = true;
     const ecran = document.getElementById("ecran-serie");
     ecran.hidden = false;
-    if (code === "creer") {
+    const parties = location.hash.slice(1).split("/");
+    if (code === "creer" && parties[1] === "classe" && /^[A-HJ-NP-Z2-9]{6}$/.test(parties[2] || "")) {
+      // Un prof prépare une série pour sa classe (bouton de prof.html) ; #creer/classe/CODE/U5-012,U5-020 : avec ces questions
+      const classe = { code: parties[2], nom: "" };
+      document.getElementById("titre").textContent = "Série pour votre classe";
+      document.getElementById("sous-titre").textContent = "Choisissez des questions du site ou écrivez les vôtres, puis envoyez la série à la classe. Vous verrez la note de chaque élève.";
+      Series.afficherCreation(ecran, { classe, ajouter: (parties[3] || "").split(",").filter(Boolean) });
+      if (parties[3]) history.replaceState("", "", "#creer/classe/" + classe.code);     // un rechargement ne les rajoute pas
+      (async () => {
+        for (let i = 0; i < 60 && !window.Classe; i++) await new Promise(r => setTimeout(r, 100));
+        const c = window.Classe ? await window.Classe.lire(classe.code) : null;
+        if (c && location.hash.startsWith("#creer/classe/" + classe.code)) {
+          classe.nom = c.nom;
+          document.getElementById("titre").textContent = "Série pour « " + c.nom + " »";
+        }
+      })().catch(e => console.error(e));
+    } else if (code === "creer") {
       document.getElementById("titre").textContent = "Créer une série";
       document.getElementById("sous-titre").textContent = "Choisis des questions du site ou écris les tiennes, puis envoie le lien à un pote. Il fait la série et peut te renvoyer son score.";
       Series.afficherCreation(ecran);
     } else {
       const s = Series.lire(location.hash.slice(1));
-      document.getElementById("titre").textContent = s && s.titre && s.questions && s.questions.length ? s.titre : "Une série pour toi";
-      document.getElementById("sous-titre").textContent = "Une série de questions du BTS Opticien-Lunetier, envoyée par un pote.";
+      const duProf = s && (s.devoir || s.classe);
+      document.getElementById("titre").textContent = s && s.titre && s.questions && s.questions.length ? s.titre : duProf ? "Série de ton prof" : "Une série pour toi";
+      document.getElementById("sous-titre").textContent = s && s.classe ? "Votre série, telle que vos élèves la verront." : duProf ? "Une série envoyée par ton prof à ta classe." : "Une série de questions du BTS Opticien-Lunetier, envoyée par un pote.";
       Series.afficherReception(ecran, s, chargee => lancerSerieAmi(chargee));
     }
     rejouerAnimation(ecran);
@@ -2959,8 +2999,9 @@
     main.classList.add("en-seance");                // en-tête compact au téléphone, comme une séance
     document.getElementById("titre").textContent = s.titre || "Une série pour toi";
     // Les questions écrites par un élève (series.js, eleve: true) ne comptent pas dans la progression
-    document.getElementById("sous-titre").textContent = s.questions.length + " questions de ton pote. " +
-      (s.nbEleve ? "Seules les questions du site comptent dans ta progression." : "Toutes les réponses comptent dans ta progression.");
+    document.getElementById("sous-titre").textContent = s.classe ? s.questions.length + " questions. Essai : rien n'est noté."
+      : s.devoir ? s.questions.length + " questions de " + (s.devoir.profNom || "ton prof") + "." + (s.devoir.estProf || s.devoir.note ? "" : " Ta note du premier essai lui sera envoyée.")
+      : s.questions.length + " questions de ton pote. " + (s.nbEleve ? "Seules les questions du site comptent dans ta progression." : "Toutes les réponses comptent dans ta progression.");
     epreuveChoisie = (s.questions.find(q => !q.eleve) || { epreuve: "U5" }).epreuve;
     themeChoisi = "Tous";
     onglet = "selection";
@@ -2991,7 +3032,7 @@
     const [code, suite] = location.hash.slice(1).split("/");
     const theme = suite ? decodeURIComponent(suite) : null;
     document.getElementById("ecran-serie").hidden = true;
-    if ((code === "creer" || code === "serie") && typeof Series !== "undefined") ouvrirEcranSerie(code);
+    if ((code === "creer" || code === "serie" || code === "devoir") && typeof Series !== "undefined") ouvrirEcranSerie(code);
     else if (code === "a-revoir") ouvrirRevision(null, null, theme);      // #a-revoir/signe : seulement les erreurs de signe
     else if (code === "cinq-minutes") ouvrirRevision("cinq", theme);
     else if (code === "erreurs-du-jour") ouvrirRevision("erreurs");
@@ -3039,7 +3080,7 @@
 <script src="vivant.js?v=0b03b85f" defer></script>
 <script src="appli.js?v=d46115d9" defer></script>
 <script src="sons.js?v=355500ef" defer></script>
-<script type="module" src="compte.js?v=29d8a0f2"></script>
+<script type="module" src="compte.js?v=55404c2c"></script>
 <!-- Mesure d'audience anonyme, sans cookies (GoatCounter) -->
 <script data-goatcounter="https://opticonversion.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>

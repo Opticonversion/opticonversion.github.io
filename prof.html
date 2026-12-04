@@ -32,46 +32,73 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Opticonversion">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<link rel="stylesheet" href="style.css?v=aad5165b">
+<link rel="stylesheet" href="style.css?v=2a5d6799">
 <style>
 /* Impression seulement (bloc @media print : rien ne change à l'écran) */
 @media print {
-/* Espace prof imprimé : la classe sur une page paysage, noir sur blanc, couleurs des cases gardées */
+/* Espace prof imprimé : la classe sur une page paysage, noir sur blanc, couleurs des cases gardées.
+   Ce qui s'imprime : le nom de la classe, la synthèse, la légende, le tableau de l'épreuve affichée et les questions
+   les plus ratées. Les séries, les outils, les réglages et les aides restent à l'écran. */
 @page { size: A4 landscape; margin: 12mm; }
 html, body { background: #fff !important; color: #111 !important; }
-.entete, footer, .tete-compagnon, #prof-sous-titre, #prof-qr, .prof-reglages, .prof-eleves-outils, .prof-epreuves,
-#eleves-etat, #ratees-serie, .ratee-info a, .lien-prof, .bandeau-safari, main > p.aide:last-of-type,
-#prof-export, .liste-classe, .prof-bandeau, #prof-depuis { display: none !important; }
+/* Filet de sécurité : tout texte encore à sa couleur d'écran (gris clair, or) s'imprime foncé sur le papier blanc */
+html:root, html:root[data-fond] { --texte: #111; --doux: #333; --tres-doux: #555; --or: #6b5320; --or-clair: #6b5320; --bord: #bbb; --bord-fort: #999; }
+.entete, footer, .tete-compagnon, #prof-sous-titre, #prof-qr, #prof-series, #prof-demandes, .prof-reglages, .prof-eleves-outils,
+.prof-epreuves, #eleves-etat, #ratees-serie, .ratee-info a, .ratee-sep, .lien-prof, .bandeau-safari, main > p.aide:last-of-type,
+#prof-aide-tableau, .prof-synthese-liens, .liste-classe, .prof-bandeau, #prof-depuis, .prof-onglet,
+#epreuve-vide-copier, #bouton-exemple { display: none !important; }
 /* Imprimé depuis un téléphone : le tableau, pas la liste */
 #tableau-cadre:not([hidden]) { display: block !important; }
-#prof-legende:not([hidden]) { display: block !important; }
+#prof-legende:not([hidden]) { display: flex !important; }
 main { max-width: none !important; padding: 0 !important; }
+.page-prof p { max-width: none !important; }
 h1 { font-size: 20pt !important; margin: 0 0 4pt !important; color: #111 !important; }
 h2 { font-size: 14pt !important; margin: 10pt 0 4pt !important; color: #111 !important; }
-.prof-onglets { margin: 0 0 6pt !important; }
-.prof-onglet { display: none !important; }
+/* Le nom de la classe : l'onglet choisi, écrit comme un titre */
+.prof-onglets { margin: 0 0 6pt !important; padding: 0 !important; border: 0 !important; overflow: visible !important; }
 .prof-onglet[aria-pressed="true"] { display: inline !important; padding: 0 !important; min-height: 0 !important; background: none !important; color: #111 !important; border: 0 !important; font-size: 14pt; }
 section, .apparait { break-inside: avoid; background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; animation: none !important; opacity: 1 !important; filter: none !important; transform: none !important; }
-.prof-synthese, .prof-synthese b, .aide, .ratee-info, .ratee-part, .ratee-part b, .ratee-enonce { color: #111 !important; }
-.ratee-jauge, .ratee-jauge-part { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-.ratee-jauge { background: #fbdcdc !important; }
-.ratee-jauge-part { background: #c62828 !important; }
-#prof-aide-tableau, .prof-synthese-lien { display: none !important; }
+.prof-synthese { margin: 4pt 0 0 !important; font-size: 12pt !important; }
+.prof-synthese, .prof-synthese b, .prof-legende, .aide, .ratee-info, .ratee-part, .ratee-part b, .ratee-enonce { color: #111 !important; }
+.page-prof .prof-legende { margin: 8pt 0 2pt !important; font-size: 9pt !important; }
+.niveau-pastille.peu { box-shadow: inset 0 0 0 1px #777 !important; }
 .tableau-classe-cadre { overflow: visible !important; margin: 0 !important; padding: 0 !important; }
 /* L'épreuve imprimée : la légende du tableau, cachée à l'écran (les pastilles d'épreuve y suffisent) */
 .tableau-classe caption { position: static !important; width: auto !important; height: auto !important; margin: 0 0 4pt !important; clip: auto !important; clip-path: none !important; overflow: visible !important; white-space: normal !important; caption-side: top; text-align: left; font-weight: 700; font-size: 11pt; }
-.tableau-classe { font-size: 9pt !important; }
-.tableau-classe th, .tableau-classe td { padding: 3pt 4pt !important; color: #111 !important; box-shadow: none !important; }
+.tableau-classe { margin: 0 !important; font-size: 9pt !important; animation: none !important; }
+.tableau-classe tbody { animation: none !important; }
+.tableau-classe th, .tableau-classe td { height: 20pt !important; color: #111 !important; box-shadow: none !important; }
+.tableau-classe thead th { height: var(--haut-titres, 8.5rem) !important; font-size: 8.5pt !important; }
 .tableau-classe .col-eleve { position: static !important; background: none !important; }
-.tableau-classe .tri, .lien-eleve, .lien-eleve .eleve-nom { color: #111 !important; text-decoration: none !important; min-height: 0 !important; }
+.tableau-classe .tri, .lien-eleve, .lien-eleve .eleve-nom, .lien-eleve .eleve-pseudo { color: #111 !important; text-decoration: none !important; }
+.tableau-classe thead th.col-chiffre .tri, .tableau-classe th.col-eleve .tri, .lien-eleve { min-height: 0 !important; }
 .tableau-classe .tri::after { display: none !important; }
-.case-niveau, .niveau-pastille { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.case-niveau, .niveau-pastille, .ratee-jauge, .ratee-jauge-part, .projection-jauge, .projection-jauge-part { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 .case-niveau.acquis { background: #d8f3e4 !important; }
 .case-niveau.en-cours { background: #f7ebcf !important; }
 .case-niveau.a-reprendre { background: #fbdcdc !important; }
 .case-niveau.peu, .case-niveau.vide { background: none !important; box-shadow: inset 0 0 0 1px #999 !important; }
-.liste-ratees { gap: 6pt !important; }
-.ratee { break-inside: avoid; }
+/* La légende prend les couleurs des cases imprimées */
+.niveau-pastille { box-shadow: inset 0 0 0 1px #999 !important; }
+.niveau-pastille.acquis { background: #d8f3e4 !important; }
+.niveau-pastille.en-cours { background: #f7ebcf !important; }
+.niveau-pastille.a-reprendre { background: #fbdcdc !important; }
+/* Les questions les plus ratées : le rang, l'énoncé, la part de la classe à droite */
+.page-prof #ratees-intro { margin: 0 !important; font-size: 9pt !important; }
+.liste-ratees { margin: 6pt 0 0 !important; border-bottom-color: #bbb !important; }
+.ratee { break-inside: avoid; padding: 6pt 0 5pt !important; border-top-color: #bbb !important; }
+.ratee::before, .ratee-part b { color: #111 !important; font-size: 13pt !important; }
+.ratee-enonce { font-size: 10pt !important; }
+.ratee-jauge { background: #fbdcdc !important; }
+.ratee-jauge-part { background: #c62828 !important; }
+/* Imprimé pendant une projection : la classe thème par thème, en barres */
+.projection-theme { font-size: 11pt !important; }
+.projection-chiffre { font-size: 13pt !important; color: #111 !important; }
+.projection-jauge { background: #eee !important; box-shadow: inset 0 0 0 1px #bbb !important; }
+.projection-jauge-part.acquis { background: #2e9e68 !important; }
+.projection-jauge-part.en-cours { background: #c9973a !important; }
+.projection-jauge-part.a-reprendre { background: #c62828 !important; }
+.projection-jauge-part.peu { background: #888 !important; }
 }
 </style>
 </head>
@@ -225,9 +252,22 @@ section, .apparait { break-inside: avoid; background: none !important; border: 0
         </div>
       </details>
 
+      <!-- Séries de la classe (prof.js) : le prof crée une série (qcm.html#creer/classe/CODE), elle arrive en haut du QCM de
+           ses élèves ; il voit la note de chacun au premier essai et, sans nom, les questions les plus ratées -->
+      <section id="prof-series" class="prof-series apparait" aria-labelledby="titre-series" hidden>
+        <div class="prof-eleves-tete">
+          <h2 id="titre-series">Séries de la classe</h2>
+          <a class="bouton" id="bouton-creer-serie" href="qcm.html"><span class="ico i-crayon" aria-hidden="true"></span>Créer une série</a>
+        </div>
+        <p class="aide" id="series-intro">Des questions du site ou les vôtres, à faire pour une date si vous voulez. La série arrive en haut du QCM de vos élèves ; vous voyez ensuite la note de chacun (premier essai).</p>
+        <ul class="liste-series-classe" id="liste-series"></ul>
+        <p class="aide amis-message" id="series-etat" role="status"></p>
+      </section>
+
       <section id="prof-eleves" class="apparait" aria-labelledby="titre-eleves">
         <div class="prof-eleves-tete">
           <h2 id="titre-eleves">Vos élèves</h2>
+          <!-- L'heure des chiffres et les outils de la classe : des liens discrets, pas des boutons -->
           <div class="prof-eleves-outils">
             <span class="prof-maj" id="eleves-maj"></span>
             <button class="prof-outil" type="button" id="bouton-actualiser">Actualiser</button>
@@ -239,13 +279,11 @@ section, .apparait { break-inside: avoid; background: none !important; border: 0
         <!-- Ce qui a changé depuis la dernière visite du prof : chiffres gardés sur cet appareil seulement (prof.js) -->
         <div class="prof-depuis" id="prof-depuis" hidden></div>
         <div class="prof-vide" id="eleves-vide" hidden>
-          <p class="aide">Personne pour l'instant. Montrez le QR code à vos élèves&nbsp;: chacun apparaît ici dès qu'il a rejoint la classe.</p>
-          <button class="prof-outil" type="button" id="bouton-exemple">Voir un exemple</button>
+          <p>Personne pour l'instant. Montrez le QR code à vos élèves&nbsp;: chacun apparaît ici dès qu'il a rejoint la classe.</p>
+          <button class="bouton secondaire" type="button" id="bouton-exemple">Voir un exemple</button>
         </div>
         <!-- La lecture en 1 minute : le thème le plus faible de la classe et les élèves sous 50 % (prof.js) -->
         <p class="prof-synthese" id="prof-synthese" hidden></p>
-        <!-- La légende avant le tableau : on sait lire les couleurs avant de les voir -->
-        <p class="aide prof-legende" id="prof-legende"><span class="legende-item"><span class="niveau-pastille acquis" aria-hidden="true"></span>80&nbsp;% et plus</span> <span class="legende-item"><span class="niveau-pastille en-cours" aria-hidden="true"></span>50 à 79&nbsp;%</span> <span class="legende-item"><span class="niveau-pastille a-reprendre" aria-hidden="true"></span>moins de 50&nbsp;%</span> · case sans couleur&nbsp;: moins de 3 questions faites.</p>
         <!-- Projection : la classe thème par thème, en barres, sans aucun prénom (prof.js) -->
         <div class="projection-themes" id="projection-themes" hidden>
           <h3 id="titre-projection-themes">La classe, thème par thème</h3>
@@ -257,7 +295,10 @@ section, .apparait { break-inside: avoid; background: none !important; border: 0
           <p class="prof-epreuve-vide-lien"><a id="epreuve-vide-lien" href="qcm.html" target="_blank" rel="noopener"></a></p>
           <button class="bouton secondaire" type="button" id="epreuve-vide-copier">Copier le lien</button>
         </div>
-        <div class="tableau-classe-cadre" id="tableau-cadre" tabindex="0" role="region" aria-label="Tableau de la classe, il défile de côté">
+        <!-- La légende avant le tableau : on sait lire les couleurs avant de les voir -->
+        <p class="prof-legende" id="prof-legende"><span class="legende-item"><span class="niveau-pastille acquis" aria-hidden="true"></span>80&nbsp;% et plus</span> <span class="legende-item"><span class="niveau-pastille en-cours" aria-hidden="true"></span>50 à 79&nbsp;%</span> <span class="legende-item"><span class="niveau-pastille a-reprendre" aria-hidden="true"></span>moins de 50&nbsp;%</span> <span class="legende-item"><span class="niveau-pastille peu" aria-hidden="true"></span>moins de 3 questions faites</span></p>
+        <!-- Quand le tableau dépasse, prof.js (indiceDefilement) rend ce cadre atteignable au clavier et le nomme « il défile de côté » -->
+        <div class="tableau-classe-cadre" id="tableau-cadre">
           <table class="tableau-classe" id="tableau-classe"></table>
         </div>
         <!-- Sur téléphone (720 px et moins), une liste d'élèves à la place du tableau : la réussite et le thème le plus faible de chacun (prof.js) -->
@@ -266,14 +307,28 @@ section, .apparait { break-inside: avoid; background: none !important; border: 0
             <label for="tri-liste">Ordre</label>
             <select id="tri-liste"></select>
           </div>
-          <p class="aide prof-legende liste-legende"><span class="legende-item"><span class="niveau-pastille acquis" aria-hidden="true"></span>80&nbsp;% et plus</span> <span class="legende-item"><span class="niveau-pastille en-cours" aria-hidden="true"></span>50 à 79&nbsp;%</span> <span class="legende-item"><span class="niveau-pastille a-reprendre" aria-hidden="true"></span>moins de 50&nbsp;%</span></p>
+          <p class="prof-legende liste-legende"><span class="legende-item"><span class="niveau-pastille acquis" aria-hidden="true"></span>80&nbsp;% et plus</span> <span class="legende-item"><span class="niveau-pastille en-cours" aria-hidden="true"></span>50 à 79&nbsp;%</span> <span class="legende-item"><span class="niveau-pastille a-reprendre" aria-hidden="true"></span>moins de 50&nbsp;%</span></p>
           <ul class="liste-eleves" id="liste-eleves"></ul>
         </div>
-        <p class="aide prof-aide-tableau" id="prof-aide-tableau" hidden><span id="prof-tri-etat"></span> <span class="aide-glisser">Faites glisser le tableau de côté pour voir toutes les colonnes.</span> <span class="aide-tableau">Touchez une ligne pour le détail de l'élève, un titre de colonne pour changer l'ordre.</span><span class="aide-liste">Touchez un élève pour voir son détail. Pourcentage sans couleur&nbsp;: moins de 3 questions faites.</span><br>Réussite&nbsp;: part des questions faites réussies à la dernière réponse de l'élève. Jours de révision&nbsp;: sur les 4 dernières semaines, toutes épreuves.</p>
-        <!-- Ce qu'on fait des chiffres, une fois lus : une page pour l'école, un fichier pour le tableur -->
-        <div class="prof-export" id="prof-export" hidden>
-          <button class="prof-outil" type="button" id="bouton-imprimer" title="Imprime le tableau de l'épreuve affichée, la synthèse et les questions les plus ratées">Imprimer</button>
-          <button class="prof-outil" type="button" id="bouton-tableur" title="Fichier du tableau de l'épreuve affichée, à ouvrir avec Excel, LibreOffice ou Numbers">Télécharger le tableau</button>
+        <!-- Sous le tableau : l'ordre des élèves, ce qu'on fait des chiffres (une page pour l'école, un fichier pour le
+             tableur), et le mode d'emploi, replié -->
+        <div class="prof-aide-tableau" id="prof-aide-tableau" hidden>
+          <div class="prof-sous-tableau">
+            <p class="prof-ordre"><span id="prof-tri-etat"></span> <span class="aide-glisser">Faites glisser le tableau de côté pour voir toutes les colonnes.</span></p>
+            <div class="prof-export" id="prof-export" hidden>
+              <button class="prof-outil" type="button" id="bouton-imprimer" title="Imprime le tableau de l'épreuve affichée, la synthèse et les questions les plus ratées">Imprimer</button>
+              <button class="prof-outil" type="button" id="bouton-tableur" title="Fichier du tableau de l'épreuve affichée, à ouvrir avec Excel, LibreOffice ou Numbers">Télécharger le tableau</button>
+            </div>
+          </div>
+          <details class="prof-lire">
+            <summary>Comment lire ce tableau</summary>
+            <ul>
+              <li class="aide-tableau">Touchez une ligne pour le détail de l'élève, un titre de colonne pour changer l'ordre.</li>
+              <li class="aide-liste">Touchez un élève pour voir son détail. Pourcentage sans couleur&nbsp;: moins de 3 questions faites.</li>
+              <li>Réussite&nbsp;: part des questions faites réussies à la dernière réponse de l'élève.</li>
+              <li>Jours de révision&nbsp;: sur les 4 dernières semaines, toutes épreuves.</li>
+            </ul>
+          </details>
         </div>
         <p class="aide amis-message" id="eleves-etat" role="status"></p>
       </section>
@@ -283,11 +338,11 @@ section, .apparait { break-inside: avoid; background: none !important; border: 0
         <p class="aide" id="ratees-intro">Comptées sans nom : parmi les questions faites par au moins 3 élèves de la classe, celles que le plus d'élèves ont ratées à leur dernière réponse (au moins 2 élèves).</p>
         <ol class="liste-ratees" id="liste-ratees"></ol>
         <p class="aide" id="ratees-vide" hidden></p>
-        <a class="bouton secondaire" id="ratees-serie" href="qcm.html" target="_blank" rel="noopener" hidden>Faire une série avec ces questions</a>
+        <a class="bouton secondaire" id="ratees-serie" href="qcm.html" hidden>Envoyer ces questions en série à la classe</a>
       </section>
 
       <details class="prof-reglages apparait" id="prof-reglages">
-        <summary>Réglages de la classe</summary>
+        <summary><h2 id="titre-reglages">Réglages de la classe</h2></summary>
         <form id="form-modifier" class="form-classe" autocomplete="off" novalidate>
           <label for="champ-modif-classe">Nom de la classe</label>
           <input id="champ-modif-classe" maxlength="40">
@@ -375,11 +430,11 @@ section, .apparait { break-inside: avoid; background: none !important; border: 0
 <script src="coffre.js?v=31a47983"></script>
 <script src="essentiel.js?v=dafce974"></script>
 <script src="qr.js?v=bc3e300c"></script>
-<script src="prof.js?v=67a68d2b"></script>
+<script src="prof.js?v=5a85cc14"></script>
 <script src="compter.js?v=234d3f31" defer></script>
 <script src="vivant.js?v=0b03b85f" defer></script>
 <script src="appli.js?v=d46115d9" defer></script>
-<script type="module" src="compte.js?v=29d8a0f2"></script>
+<script type="module" src="compte.js?v=55404c2c"></script>
 <!-- Mesure d'audience anonyme, sans cookies (GoatCounter) -->
 <script data-goatcounter="https://opticonversion.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
