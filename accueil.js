@@ -4,6 +4,8 @@
 // s'affiche donc avant le téléchargement des questions, et l'ordre d'exécution reste le même
 // (épreuves, questions, sujets, coffre, essentiel, rythme, accueil, puis banc, vivant…, compte).
 // =====================================================================
+// Les séries du prof de sa classe pas encore faites, tout en haut, avant tout (series.js ; rien sans compte ni classe)
+if (typeof Series !== "undefined") Series.afficherAFaire(document.getElementById("a-faire-accueil"), { page: "qcm.html" });
 // Le sujet blanc des outils : le bouton ouvre ou referme le choix des matières
 {
   const b = document.getElementById("examen-ouvrir"), choix = document.getElementById("examen-matieres");

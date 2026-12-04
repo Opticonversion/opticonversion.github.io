@@ -592,6 +592,10 @@ async function demarrer() {
   const millis = t => (t && typeof t.toMillis === "function" ? t.toMillis() : 0);
   const photosDevoir = contenu => (contenu && Array.isArray(contenu.elements) ? contenu.elements : [])
     .map(e => e && e.eleve && e.eleve.photo).filter(p => typeof p === "string" && /^[a-z0-9]{6}$/.test(p));
+  // La note d'un élève à une série (reponses : le détail, texte « | », absent pour une note envoyée avant le 4 déc. 2026)
+  const noteDevoir = d => ({ score: d.data().score, total: d.data().total, date: millis(d.data().date),
+    reponses: typeof d.data().reponses === "string" ? d.data().reponses.split("|") : null });
+  const totauxDevoir = t => (t.exists() ? { n: t.data().n || 0, f: t.data().f || {} } : { n: 0, f: {} });
   function devoirDe(code, s, c) {
     const d = s.data(), contenu = lireJSON(d.questions);
     const fiche = (c && c.equipe && c.equipe[d.auteur]) || {};
@@ -707,6 +711,15 @@ async function demarrer() {
       x.note = !x.estProf && n && n.exists() ? { score: n.data().score, total: n.data().total } : null;
       return x;
     },
+    // Où en est l'élève pendant son premier essai (4 déc. 2026, choix de David) : le nombre de questions faites sur le
+    // total, jamais juste ou faux. Le prof le voit en direct (Prof.suivreDevoir) ; effacé quand la note part.
+    // Rien à attendre : un envoi raté (réseau, plus dans la classe) ne gêne ni la série ni la note.
+    envoyerAvancement(code, id, fait, total) {
+      if (!utilisateur || !Classe.codeValide(code) || !/^[a-z0-9]{8}$/.test(id)) return;
+      if (!Number.isInteger(total) || total < 1 || total > 30 || !Number.isInteger(fait) || fait < 0 || fait > total) return;
+      F.setDoc(F.doc(db, "classes", code, "devoirs", id, "encours", utilisateur.uid), { fait, total, maj: F.serverTimestamp() })
+        .catch(() => {});
+    },
     // La note du premier essai, et sa part sans nom dans les questions ratées (ratees = positions, à partir de 0).
     // reponses : le détail, un texte par question dans l'ordre du prof, séparés par « | » (series.js, texteReponses).
     // Renvoie "envoyee", ou "deja" si une note existait (le premier essai compte seul).
@@ -727,6 +740,8 @@ async function demarrer() {
         if (e && e.code === "permission-denied" && (await F.getDoc(refN).catch(() => null))?.exists()) return "deja";
         throw e;
       }
+      // La note est là : « en cours » (envoyerAvancement) n'a plus lieu d'être. À part, pour qu'un échec ne gêne pas la note.
+      F.deleteDoc(F.doc(db, "classes", code, "devoirs", id, "encours", utilisateur.uid)).catch(() => {});
       return "envoyee";
     },
     // Quitter : sa part est enlevée des totaux, sa fiche (prénom, résumé) et son appartenance sont effacées
@@ -742,7 +757,8 @@ async function demarrer() {
       if (codeLocal) {
         try {
           const s = await F.getDocs(F.collection(db, "classes", codeLocal, "devoirs"));
-          notes = Promise.all(s.docs.map(d => F.deleteDoc(F.doc(db, "classes", codeLocal, "devoirs", d.id, "notes", moi)).catch(() => {})));
+          notes = Promise.all(s.docs.flatMap(d => ["notes", "encours"].map(n =>
+            F.deleteDoc(F.doc(db, "classes", codeLocal, "devoirs", d.id, n, moi)).catch(() => {}))));
         } catch (e) {}
       }
       const depart = F.runTransaction(db, async t => {
@@ -913,7 +929,10 @@ async function demarrer() {
       const b = F.writeBatch(db);
       b.delete(F.doc(db, "classes", code, "eleves", uid));
       b.delete(F.doc(db, "classes", code, "visibles", uid));      // la liste de la classe pour les élèves
-      dv.docs.forEach(d => b.delete(F.doc(db, "classes", code, "devoirs", d.id, "notes", uid)));   // ses notes des séries
+      dv.docs.forEach(d => {      // ses notes des séries, et où il en est d'une série commencée
+        b.delete(F.doc(db, "classes", code, "devoirs", d.id, "notes", uid));
+        b.delete(F.doc(db, "classes", code, "devoirs", d.id, "encours", uid));
+      });
       await b.commit();
     },
     // ---------- Séries du prof (3 déc. 2026) ----------
@@ -945,20 +964,45 @@ async function demarrer() {
       const [ns, t] = await Promise.all([F.getDocs(F.collection(db, "classes", code, "devoirs", id, "notes")),
         F.getDoc(F.doc(db, "classes", code, "devoirs", id, "totaux", "total"))]);
       const notes = {};
-      // reponses : le détail (texte « | », absent pour une note envoyée avant le 4 déc. 2026)
-      ns.forEach(d => { notes[d.id] = { score: d.data().score, total: d.data().total, date: millis(d.data().date),
-        reponses: typeof d.data().reponses === "string" ? d.data().reponses.split("|") : null }; });
-      return { notes, totaux: t.exists() ? { n: t.data().n || 0, f: t.data().f || {} } : { n: 0, f: {} } };
+      ns.forEach(d => { notes[d.id] = noteDevoir(d); });
+      return { notes, totaux: totauxDevoir(t) };
+    },
+    // Suivre une série en direct (4 déc. 2026, choix de David), tant que le prof regarde ses notes : notes, totaux, et
+    // où en sont les élèves qui la font ({ uid: { fait, total, maj (ms) } }). rappel({ notes, totaux, encours, change })
+    // à chaque changement (change : "notes", "totaux" ou "encours"), une fois les trois lus. Renvoie la fonction qui arrête.
+    // Firebase ne fait relire que ce qui change : une réponse d'élève = une lecture.
+    suivreDevoir(code, id, rappel, erreur) {
+      const base = ["classes", code, "devoirs", id], etat = { notes: null, totaux: null, encours: null };
+      const pret = change => { if (etat.notes && etat.totaux && etat.encours) rappel({ ...etat, change }); };
+      const rate = e => { console.error(e); if (erreur) erreur(e); };
+      const arrets = [
+        F.onSnapshot(F.collection(db, ...base, "notes"), s => {
+          const notes = {};
+          s.forEach(d => { notes[d.id] = noteDevoir(d); });
+          etat.notes = notes; pret("notes");
+        }, rate),
+        F.onSnapshot(F.doc(db, ...base, "totaux", "total"), t => { etat.totaux = totauxDevoir(t); pret("totaux"); }, rate),
+        F.onSnapshot(F.collection(db, ...base, "encours"), s => {
+          const encours = {};
+          s.forEach(d => {
+            const x = d.data();
+            if (Number.isInteger(x.fait) && Number.isInteger(x.total)) encours[d.id] = { fait: x.fait, total: x.total, maj: millis(x.maj) };
+          });
+          etat.encours = encours; pret("encours");
+        }, rate)
+      ];
+      return () => arrets.forEach(a => a());
     },
     // Supprimer une série (son auteur ou le responsable) : photos, notes et totaux d'abord
     async supprimerDevoir(code, id) {
       const base = ["classes", code, "devoirs", id];
       const s = await F.getDoc(F.doc(db, ...base));
       const pids = s.exists() ? photosDevoir(lireJSON(s.data().questions)) : [];
-      const ns = await F.getDocs(F.collection(db, ...base, "notes"));
+      const [ns, ec] = await Promise.all(["notes", "encours"].map(n => F.getDocs(F.collection(db, ...base, n))));
       const b = F.writeBatch(db);
       pids.forEach(p => b.delete(F.doc(db, ...base, "photos", p)));
       ns.forEach(d => b.delete(d.ref));
+      ec.forEach(d => b.delete(d.ref));
       b.delete(F.doc(db, ...base, "totaux", "total"));
       b.delete(F.doc(db, ...base));
       await b.commit();

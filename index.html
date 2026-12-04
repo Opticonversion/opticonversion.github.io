@@ -33,7 +33,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Opticonversion">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<link rel="stylesheet" href="style.css?v=65a48bb4">
+<link rel="stylesheet" href="style.css?v=f394b999">
 </head>
 <body data-rafraichir="oui">
 
@@ -53,6 +53,10 @@
 </header>
 
 <main class="vaste">
+  <!-- Séries envoyées par le prof de sa classe, pas encore faites (4 déc. 2026, choix de David : « tout de suite, avant
+       tout ») : en haut de l'accueil quel que soit l'écran (premiers pas, écran du jour, accueil habituel), seulement pour
+       un élève connecté qui a rejoint une classe (series.js, afficherAFaire). Vide et caché pour tous les autres. -->
+  <div class="a-faire-accueil" id="a-faire-accueil"></div>
   <!-- Première ouverture (aucune réponse encore) : une seule action, avant tout le reste (rythme.js) -->
   <section class="premiers-pas" id="premiers-pas" aria-labelledby="titre-premiers-pas">
     <div class="tete-page">
@@ -267,13 +271,14 @@
 <script src="coffre.js?v=31a47983" defer></script>
 <script src="essentiel.js?v=dafce974" defer></script>
 <script src="rythme.js?v=52cbc3a6" defer></script>
-<script src="accueil.js?v=d40b7fdd" defer></script>
+<script src="series.js?v=416649e8" defer></script>
+<script src="accueil.js?v=bc5c9e3b" defer></script>
 <script src="banc.js?v=7a80e12d" defer></script>
 <script src="compter.js?v=234d3f31" defer></script>
 <script src="vivant.js?v=0b03b85f" defer></script>
 <script src="appli.js?v=d46115d9" defer></script>
 <script src="lettre.js?v=19f9a41a" defer></script>
-<script type="module" src="compte.js?v=35f095fe"></script>
+<script type="module" src="compte.js?v=757b46ab"></script>
 <!-- Mesure d'audience anonyme, sans cookies (GoatCounter) -->
 <script data-goatcounter="https://opticonversion.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>

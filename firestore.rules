@@ -398,6 +398,21 @@ service cloud.firestore {
           // Quitter la classe (l'élève), retirer un élève ou supprimer la série (un prof)
           allow delete: if request.auth != null && (request.auth.uid == uid || estProfDe(code));
         }
+        // Où en est l'élève pendant son premier essai (4 déc. 2026, choix de David) : le nombre de questions faites sur le
+        // total et l'heure de sa dernière réponse, jamais juste ou faux. Écrit par lui après chaque réponse, lu par lui et
+        // les profs (en direct) ; effacé par lui quand sa note part, ou avec ses notes (quitter, retirer, supprimer la série).
+        match /encours/{uid} {
+          allow get: if request.auth != null && (request.auth.uid == uid || estProfDe(code));
+          allow list: if estProfDe(code);
+          allow create, update: if request.auth != null && request.auth.uid == uid && exists(cheminMembre(code, uid))
+            && exists(cheminDevoir(code, id))
+            && request.resource.data.keys().hasOnly(["fait", "total", "maj"])
+            && request.resource.data.total is int && request.resource.data.total >= 1 && request.resource.data.total <= 30
+            && request.resource.data.fait is int && request.resource.data.fait >= 0
+            && request.resource.data.fait <= request.resource.data.total
+            && request.resource.data.maj == request.time;
+          allow delete: if request.auth != null && (request.auth.uid == uid || estProfDe(code));
+        }
         // Totaux sans nom : n = élèves qui ont fini la série, f = { position de la question : élèves qui l'ont ratée }.
         // Un élève y ajoute sa part une seule fois, dans le même envoi que sa note (qui n'existait pas avant).
         match /totaux/{doc} {

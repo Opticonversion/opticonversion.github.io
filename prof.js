@@ -321,6 +321,7 @@
   // ---------- Une classe ----------
   async function ouvrirClasse(code) {
     const tour = ++charge;
+    arreterSuivis();          // les séries suivies en direct étaient celles de l'ancienne classe
     courante = classes.find(c => c.code === code) || null;
     if (!courante) return;
     exemple = false;          // la vraie classe revient (Actualiser, autre onglet, « Revenir à ma classe »)
@@ -897,7 +898,30 @@
   // chaque élève au premier essai, ceux qui ne l'ont pas faite, et les questions les plus ratées, comptées sans nom
   // (mêmes seuils que plus haut : faites par au moins 3 élèves, ratées par au moins 2). Jamais les réponses d'un élève.
   const dateCourte = ms => new Date(ms).toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
+  // ---------- En direct : où en sont les élèves pendant une série (4 déc. 2026, choix de David) ----------
+  // Tant que le prof regarde les notes d'une série, la page suit la série (Prof.suivreDevoir) : chaque réponse d'un
+  // élève fait avancer son « En cours · 3 / 10 », le numéro seulement (jamais juste ou faux avant la fin).
+  // Sans réponse depuis ARRET_MIN minutes : « 4 / 10, plus rien depuis 25 min ». Les suivis s'arrêtent dès qu'on ferme les notes,
+  // qu'on change de classe, qu'on recharge les séries ou qu'on passe à l'exemple (sinon ils coûtent des lectures).
+  const ARRET_MIN = 10;
+  const suivis = new Set();
+  function arreterSuivis() { [...suivis].forEach(a => a()); suivis.clear(); }
+  function ilYa(ms) {
+    const min = Math.floor((Date.now() - ms) / 60000);
+    if (min < 1) return "à l'instant";
+    if (min < 60) return "il y a " + min + " min";
+    if (min < 24 * 60) return "il y a " + Math.floor(min / 60) + " h";
+    return "le " + dateCourte(ms);
+  }
+  // Les élèves de la classe qui ont commencé la série sans l'avoir finie : les plus avancés d'abord, les arrêtés ensuite
+  function elevesEnCours(x) {
+    const encours = x.encours || {}, notes = (x.res && x.res.notes) || {};
+    return eleves.filter(e => encours[e.uid] && !notes[e.uid])
+      .map(e => ({ e, c: encours[e.uid], arrete: Date.now() - encours[e.uid].maj > ARRET_MIN * 60000 }))
+      .sort((a, b) => a.arrete - b.arrete || b.c.fait / b.c.total - a.c.fait / a.c.total);
+  }
   async function afficherSeries(pret) {
+    arreterSuivis();
     const zone = $("prof-series"), ul = $("liste-series");
     if (!courante || exemple) { zone.hidden = true; return; }
     const code = courante.code, tour = charge;
@@ -962,29 +986,61 @@
     detail.hidden = true;
     li.append(titre, resume, outils, detail);
     const code = courante.code;
-    Prof.resultatsDevoir(x.code, x.id).then(r => {
-      if (!courante || courante.code !== code) return;
-      x.res = r;
+    // La ligne du résumé : moyenne, combien l'ont faite, et (pendant le suivi en direct) combien la font en ce moment
+    function majResume() {
+      const r = x.res;
       // Seuls les élèves encore dans la classe (un élève retiré ou parti n'a plus de note)
       const faites = eleves.filter(e => r.notes[e.uid]);
+      const enCours = x.encours ? elevesEnCours(x).filter(c => !c.arrete).length : 0;
       part.textContent = "";
       jauge.hidden = !eleves.length;
       rempli.style.width = (eleves.length ? Math.round(faites.length / eleves.length * 100) : 0) + "%";
       if (!eleves.length) part.textContent = "Personne dans la classe pour l'instant.";
-      else if (!faites.length) part.textContent = "Pas encore faite (" + pluriel(eleves.length, "élève") + ").";
+      else if (!faites.length) part.textContent = "Pas encore faite (" + pluriel(eleves.length, "élève") + ")" + (enCours ? ", " + enCours + " en train de la faire" : "") + ".";
       else {
         const moy = Math.round(faites.reduce((t, e) => t + r.notes[e.uid].score / r.notes[e.uid].total, 0) / faites.length * x.nb * 10) / 10;
         part.append(creer("b", "", ecrireNombre(moy, Number.isInteger(moy) ? 0 : 1) + " / " + x.nb),
-          " de moyenne · faite par " + faites.length + " élève" + (faites.length > 1 ? "s" : "") + " sur " + eleves.length);
+          " de moyenne · faite par " + faites.length + " élève" + (faites.length > 1 ? "s" : "") + " sur " + eleves.length
+          + (enCours ? " · " + enCours + " en train de la faire" : ""));
       }
+    }
+    Prof.resultatsDevoir(x.code, x.id).then(r => {
+      if (!courante || courante.code !== code) return;
+      if (!x.res) x.res = r;           // le suivi en direct a pu arriver avant : il est plus récent
+      majResume();
       if (!detail.hidden) remplirDetailSerie(x, detail);
     }).catch(e => { console.error(e); jauge.hidden = true; part.textContent = "Notes indisponibles pour l'instant."; });
+    // Le suivi en direct, seulement pendant que les notes sont ouvertes
+    let arret = null;
+    function suivre() {
+      let minuterie = null, premier = true;
+      const fin = Prof.suivreDevoir(x.code, x.id, r => {
+        if (!courante || courante.code !== code) return;
+        const partiel = !premier && r.change === "encours";
+        premier = false;
+        x.res = { notes: r.notes, totaux: r.totaux };
+        x.encours = r.encours;
+        majResume();
+        // Une réponse d'élève ne refait que la colonne des notes (le tableau des réponses garde son défilement)
+        const col = detail.querySelector(".serie-notes");
+        if (partiel && col) remplirNotesSerie(x, col);
+        else remplirDetailSerie(x, detail);
+      }, () => { if (arret) arret(); });
+      // « il y a 3 min » avance, et un élève sans réponse depuis ARRET_MIN minutes passe à « plus rien depuis … »
+      minuterie = setInterval(() => {
+        const col = detail.querySelector(".serie-notes");
+        if (x.res && x.encours && col) { majResume(); remplirNotesSerie(x, col); }
+      }, 30000);
+      arret = () => { fin(); clearInterval(minuterie); suivis.delete(arret); arret = null; };
+      suivis.add(arret);
+    }
     voir.addEventListener("click", () => {
       const ouvrir = detail.hidden;
       detail.hidden = !ouvrir;
       voir.setAttribute("aria-expanded", String(ouvrir));
       voir.textContent = ouvrir ? "Masquer les notes" : "Voir les notes";
-      if (ouvrir) remplirDetailSerie(x, detail);
+      if (ouvrir) { remplirDetailSerie(x, detail); if (!arret) suivre(); }
+      else if (arret) arret();
     });
     return li;
   }
@@ -992,34 +1048,11 @@
     detail.innerHTML = "";
     if (!x.res) { detail.appendChild(creer("p", "aide", "Chargement…")); return; }
     const notes = x.res.notes;
-    const faites = eleves.filter(e => notes[e.uid]), pasFaites = eleves.filter(e => !notes[e.uid]);
+    const faites = eleves.filter(e => notes[e.uid]);
     // Deux colonnes sur ordinateur (style.css) : les notes à gauche, les questions les plus ratées à droite
     const colNotes = creer("div", "serie-notes"), colRatees = creer("div", "serie-ratees");
     detail.append(colNotes, colRatees);
-    if (faites.length) {
-      const table = creer("table", "tableau-notes-serie");
-      const cap = creer("caption", "visuellement-cache", "Notes de la série, premier essai");
-      const tete = creer("tr");
-      ["Élève", "Note", "Faite le"].forEach(t => { const th = creer("th", "", t); th.scope = "col"; tete.appendChild(th); });
-      const thead = creer("thead"); thead.appendChild(tete);
-      const tbody = creer("tbody");
-      faites.forEach(e => {
-        const n = notes[e.uid], tr = creer("tr");
-        const th = creer("th", "", e.prenom || e.pseudo || "Élève"); th.scope = "row";
-        const retard = x.limite && n.date > x.limite;
-        // La note dans une case à la couleur de son niveau, comme dans le tableau de la classe (mêmes seuils)
-        const note = creer("td", "note-serie");
-        note.appendChild(creer("span", "case-niveau " + niveau(n.score, n.total), n.score + " / " + n.total));
-        tr.append(th, note, creer("td", retard ? "en-retard" : "", n.date ? dateCourte(n.date) + (retard ? " (en retard)" : "") : ""));
-        tbody.appendChild(tr);
-      });
-      table.append(cap, thead, tbody);
-      colNotes.appendChild(table);
-    }
-    if (pasFaites.length) {
-      const noms = pasFaites.map(e => e.prenom || e.pseudo || "un élève").join(", ");
-      colNotes.appendChild(creer("p", "aide", "Pas encore faite : " + noms + (/\.$/.test(noms) ? "" : ".")));
-    }
+    remplirNotesSerie(x, colNotes);
     // Les questions les plus ratées, sans nom
     const t = x.res.totaux, elements = x.contenu && Array.isArray(x.contenu.elements) ? x.contenu.elements : [];
     const ratees = Object.keys(t.f || {}).map(k => ({ k: Number(k), f: entier(t.f[k]) }))
@@ -1042,6 +1075,51 @@
       colRatees.appendChild(ol);
     }
     if (faites.length && elements.length) remplirReponsesSerie(elements, notes, faites, detail);
+  }
+
+  // La colonne des notes : un tableau (élèves finis, puis ceux qui la font en ce moment) et les élèves pas commencés.
+  // Refaite seule à chaque réponse d'un élève pendant le suivi en direct.
+  function remplirNotesSerie(x, colNotes) {
+    colNotes.innerHTML = "";
+    const notes = x.res.notes;
+    const faites = eleves.filter(e => notes[e.uid]), enCours = elevesEnCours(x);
+    const pasFaites = eleves.filter(e => !notes[e.uid] && !enCours.some(c => c.e === e));
+    if (faites.length || enCours.length) {
+      const table = creer("table", "tableau-notes-serie");
+      const cap = creer("caption", "visuellement-cache", "Notes de la série, premier essai, et élèves qui la font en ce moment");
+      const tete = creer("tr");
+      ["Élève", "Note", "Faite le"].forEach(t => { const th = creer("th", "", t); th.scope = "col"; tete.appendChild(th); });
+      const thead = creer("thead"); thead.appendChild(tete);
+      const tbody = creer("tbody");
+      // En cours : le numéro de la question seulement, et l'heure de la dernière réponse
+      enCours.forEach(({ e, c, arrete }) => {
+        const tr = creer("tr", "eleve-en-cours");
+        const th = creer("th", "", e.prenom || e.pseudo || "Élève"); th.scope = "row";
+        const note = creer("td", "note-serie");
+        note.appendChild(creer("span", "case-niveau " + (arrete ? "vide" : "peu"), c.fait + " / " + c.total));
+        note.setAttribute("aria-label", (arrete ? "arrêté à la question " : "en cours, question ") + c.fait + " sur " + c.total);
+        tr.append(th, note, creer("td", "etat-en-cours", arrete ? "plus rien depuis " + ilYa(c.maj).replace(/^il y a /, "")
+          : "en cours" + (c.maj && Date.now() - c.maj >= 60000 ? ", " + ilYa(c.maj) : "")));
+        tbody.appendChild(tr);
+      });
+      faites.forEach(e => {
+        const n = notes[e.uid], tr = creer("tr");
+        const th = creer("th", "", e.prenom || e.pseudo || "Élève"); th.scope = "row";
+        const retard = x.limite && n.date > x.limite;
+        // La note dans une case à la couleur de son niveau, comme dans le tableau de la classe (mêmes seuils)
+        const note = creer("td", "note-serie");
+        note.appendChild(creer("span", "case-niveau " + niveau(n.score, n.total), n.score + " / " + n.total));
+        tr.append(th, note, creer("td", retard ? "en-retard" : "", n.date ? dateCourte(n.date) + (retard ? " (en retard)" : "") : ""));
+        tbody.appendChild(tr);
+      });
+      table.append(cap, thead, tbody);
+      colNotes.appendChild(table);
+    }
+    if (pasFaites.length) {
+      const noms = pasFaites.map(e => e.prenom || e.pseudo || "un élève").join(", ");
+      colNotes.appendChild(creer("p", "aide", "Pas encore commencée : " + noms + (/\.$/.test(noms) ? "" : ".")));
+    }
+    if (x.encours) colNotes.appendChild(creer("p", "aide", "En direct : la page suit la série tant que les notes sont ouvertes."));
   }
 
   // ---------- Les réponses de chaque élève à une série du prof (depuis le 4 déc. 2026, choix de David) ----------
@@ -1357,6 +1435,7 @@
     const fiche = (courante.equipe && courante.equipe[window.compteUid]) || {};
     const ex = classeExemple(fiche.matiere || epreuveVue || "U5");
     exemple = true; eleves = ex.eleves; totaux = ex.totaux;
+    arreterSuivis();
     $("prof-series").hidden = true;          // les séries sont celles de la vraie classe
     tri = { cle: "reussite", sens: 1 }; seulsFaibles = false;
     $("prof-qr").open = false;

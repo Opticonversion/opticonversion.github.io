@@ -442,7 +442,7 @@ const Series = (() => {
       const fait = el("p", null, "Série envoyée à « " + (classe.nom || "votre classe") + " » : " + (titreEnvoye ? "« " + titreEnvoye + " », " : "") + pluriel(n, "question") + ".");
       fait.id = "serie-envoyee";
       carte.appendChild(fait);
-      carte.appendChild(el("p", "doux", "Vos élèves la trouvent en haut du QCM et sur la page de leur classe. Vous verrez la note et les réponses de chacun (premier essai) dans votre espace prof."));
+      carte.appendChild(el("p", "doux", "Vos élèves la trouvent en haut du QCM et sur la page de leur classe. Dans votre espace prof, vous voyez en direct à quelle question en est chacun, puis sa note et ses réponses (premier essai)."));
       const retour = el("a", "bouton", "Voir les résultats");
       retour.href = "prof.html#" + classe.code;
       const autre = bouton("Créer une autre série", "bouton secondaire", () => afficherCreation(conteneur, { classe }));
@@ -900,7 +900,7 @@ const Series = (() => {
         carte.appendChild(el("p", null, /[.)]$/.test(phrase) ? phrase : phrase + "."));
         if (x.estProf) carte.appendChild(el("p", "doux", "Vous êtes prof de cette classe : vos réponses ne sont pas notées."));
         else if (x.note) carte.appendChild(el("p", "doux", "Déjà faite : " + x.note.score + "/" + x.note.total + ". Ton prof garde la note du premier essai ; tu peux la refaire pour t'entraîner."));
-        else carte.appendChild(el("p", "doux", "Ton prof verra ta note et tes réponses à cette série (premier essai fait en entier). Les questions du site comptent aussi dans ta progression."));
+        else carte.appendChild(el("p", "doux", "Pendant ton premier essai, ton prof voit à quelle question tu en es (pas tes réponses). À la fin, il reçoit ta note et tes réponses. Les questions du site comptent aussi dans ta progression."));
       }
       carte.appendChild(bouton("Commencer la série", "bouton", () => commencer(s)));
       conteneur.appendChild(carte);
@@ -1033,6 +1033,15 @@ const Series = (() => {
     return p;
   }
 
+  // ---------- Pendant une série du prof : il voit où en est l'élève (4 déc. 2026, choix de David) ----------
+  // Après chaque réponse (qcm.html) : le nombre de questions faites, jamais juste ou faux. Seulement au premier essai
+  // (pas de note encore), pas pour un prof qui essaie sa série. Rien à attendre (compte.js, Classe.envoyerAvancement).
+  function envoyerAvancement(serie, fait, total) {
+    const x = serie && serie.devoir;
+    if (!x || x.estProf || x.note || !window.Classe || typeof window.Classe.envoyerAvancement !== "function") return;
+    window.Classe.envoyerAvancement(x.code, x.id, fait, total);
+  }
+
   // ---------- Fin d'une série du prof : la note du premier essai part toute seule ----------
   // Le détail pour le prof : un texte par question de SA série (dans son ordre), séparés par « | » ; vide pour une question
   // que l'élève n'a pas eue (question du site retirée depuis). null s'il n'y a rien à envoyer.
@@ -1075,7 +1084,9 @@ const Series = (() => {
   // ---------- « À faire pour ta classe » en haut du QCM (qcm.html, afficherEpreuves) ----------
   // Seulement pour un élève dans une classe ; les séries pas encore faites, la date limite la plus proche d'abord.
   let aFaireCache = null;          // { t, liste } : pas de nouvelle lecture à chaque retour sur la liste des épreuves
-  function afficherAFaire(conteneur) {
+  // options.page : la page des séries quand le bloc est ailleurs que sur qcm.html (accueil : "qcm.html")
+  function afficherAFaire(conteneur, options) {
+    const page = (options && options.page) || "";
     let code = "";
     try { code = (Coffre.lireJson("classe") || {}).code || ""; } catch (e) {}
     if (!code) return;
@@ -1095,7 +1106,7 @@ const Series = (() => {
       aFaire.slice(0, 5).forEach(x => {
         const li = el("li");
         const a = el("a", "a-faire-lien");
-        a.href = "#devoir/" + x.code + "/" + x.id;
+        a.href = page + "#devoir/" + x.code + "/" + x.id;
         a.appendChild(el("b", null, x.titre || "Série de " + pluriel(x.nb, "question")));
         const retard = x.limite && x.limite < Date.now();
         const info = el("small", retard ? "en-retard" : "doux", (x.profNom || "Ton prof") + (x.matiere ? " · " + nomMatiere(x.matiere) : "") + " · " + pluriel(x.nb, "question") + texteLimite(x.limite, true));
@@ -1120,5 +1131,5 @@ const Series = (() => {
   }
 
   return { MIN, MAX, MENTION, TYPES, adresse, lien, lire, afficherCreation, afficherReception, creerRenvoiScore,
-    creerSignalementSerie, habillerQuestion, lireMesSeries, questionsJouables, creerEnvoiNote, afficherAFaire, nomMatiere, texteLimite };
+    creerSignalementSerie, habillerQuestion, lireMesSeries, questionsJouables, creerEnvoiNote, envoyerAvancement, afficherAFaire, nomMatiere, texteLimite };
 })();

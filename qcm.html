@@ -35,7 +35,7 @@
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js">
-<link rel="stylesheet" href="style.css?v=65a48bb4">
+<link rel="stylesheet" href="style.css?v=f394b999">
 </head>
 <body>
 <header class="entete">
@@ -158,7 +158,7 @@
 <script src="examen.js?v=2c862fb8"></script>
 <script src="calculette.js?v=481476d2"></script>
 <script src="atelier-calculatrice.js?v=6e07c21a"></script>
-<script src="series.js?v=ab8efadf"></script>
+<script src="series.js?v=416649e8"></script>
 <script>
   // ---------------- L'état du QCM ----------------
   let epreuveChoisie = null;   // ex. "U5"
@@ -1400,6 +1400,8 @@
     const detail = reponse.nsp ? {} : reponse.calcul ? { calcul: reponse.calcul } : reponse.erreurPose ? reponse.erreurPose : { choix: reponse.i };
     if (!reponse.juste && !reponse.nsp && !reponse.pose) reponse.piege = piegeDe(q, detail);   // y compris l'opposé de la réponse (piège de signe)
     detailReponses[numero] = codeReponse(reponse);
+    // Série du prof (#devoir/…) : il voit à quelle question en est l'élève, le numéro seulement (choix de David, 4 déc. 2026)
+    if (serieSpeciale && serieSpeciale.ami && serieSpeciale.ami.devoir && typeof Series !== "undefined") Series.envoyerAvancement(serieSpeciale.ami, numero + 1, serie.length);
     const suite = q.eleve ? null : noterReponse(q, reponse.juste, detail);     // question écrite par un élève (series.js) : ni progression ni « À revoir »
 
     // La barre avance dès qu'on a répondu
@@ -3019,7 +3021,7 @@
     document.getElementById("titre").textContent = s.titre || "Une série pour toi";
     // Les questions écrites par un élève (series.js, eleve: true) ne comptent pas dans la progression
     document.getElementById("sous-titre").textContent = s.classe ? s.questions.length + " questions. Essai : rien n'est noté."
-      : s.devoir ? s.questions.length + " questions de " + (s.devoir.profNom || "ton prof") + "." + (s.devoir.estProf || s.devoir.note ? "" : " Ta note et tes réponses du premier essai lui seront envoyées.")
+      : s.devoir ? s.questions.length + " questions de " + (s.devoir.profNom || "ton prof") + "." + (s.devoir.estProf || s.devoir.note ? "" : " Pendant ton premier essai, il voit à quelle question tu en es, puis reçoit ta note et tes réponses.")
       : s.questions.length + " questions de ton pote. " + (s.nbEleve ? "Seules les questions du site comptent dans ta progression." : "Toutes les réponses comptent dans ta progression.");
     epreuveChoisie = (s.questions.find(q => !q.eleve) || { epreuve: "U5" }).epreuve;
     themeChoisi = "Tous";
@@ -3099,7 +3101,7 @@
 <script src="vivant.js?v=0b03b85f" defer></script>
 <script src="appli.js?v=d46115d9" defer></script>
 <script src="sons.js?v=355500ef" defer></script>
-<script type="module" src="compte.js?v=35f095fe"></script>
+<script type="module" src="compte.js?v=757b46ab"></script>
 <!-- Mesure d'audience anonyme, sans cookies (GoatCounter) -->
 <script data-goatcounter="https://opticonversion.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>

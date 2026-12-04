@@ -611,7 +611,7 @@ select option { background: var(--fond); }
    phrase d'accueil), et seulement la matière à choisir dessous. Le menu (et la barre d'onglets du téléphone) reste visible. */
 .premiers-pas { display: none; }
 html[data-accueil="premier"] .premiers-pas { display: block; max-width: var(--lecture); margin: 0 auto; padding: 18px 0 0; background: none; border: 0; border-radius: 0; }
-html[data-accueil="premier"] main > :not(.premiers-pas) { display: none; }
+html[data-accueil="premier"] main > :not(.premiers-pas, .a-faire-accueil) { display: none; }
 .premiers-actions-haut { margin: 4px 0 14px; }
 /* Réglages compacts, AVANT le bouton qu'ils servent : une ligne chacun (accueil : premiers pas, écran du jour) */
 .reglage-ligne { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 0 0 18px; }
@@ -639,7 +639,7 @@ main .tete-page + .premiers-reglages { margin-top: 6px; }
    Le menu reste ; « Passer pour aujourd'hui » rend l'accueil habituel. */
 .ecran-jour { display: none; }
 html[data-accueil="jour"] .ecran-jour { display: block; max-width: var(--lecture); margin: 0 auto; padding: 18px 0 0; background: none; border: 0; border-radius: 0; }
-html[data-accueil="jour"] main > :not(.ecran-jour) { display: none; }
+html[data-accueil="jour"] main > :not(.ecran-jour, .a-faire-accueil) { display: none; }
 .ecran-jour .premiers-reglages { margin-top: 6px; }
 .ecran-jour-plan { margin: 0 0 22px; }
 .ecran-jour .bouton-grand.secondaire { color: var(--texte); }
@@ -3473,10 +3473,15 @@ main:has(> #ecran-serie.creer-serie:not([hidden])) > .sous-titre { margin-bottom
 .a-faire-classe ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
 .a-faire-lien { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; min-height: 44px; padding: 8px 0; color: var(--texte); text-decoration: none; border-top: 1px solid var(--bord); }
 .a-faire-classe li:first-child .a-faire-lien { border-top: 0; }
-.a-faire-lien b { flex: 1 1 14em; min-width: 0; overflow-wrap: anywhere; }
+.a-faire-lien b { flex: 1 1 9em; min-width: 0; overflow-wrap: anywhere; }   /* 9em : la flèche reste à côté du titre à 320 px */
 .a-faire-lien small { flex: 1 1 100%; order: 3; }
 .a-faire-lien .fleche { margin-left: auto; color: var(--or); }
 .a-faire-lien:hover b { color: var(--or-clair); }
+/* Sur l'accueil (index.html, #a-faire-accueil) : tout en haut, au-dessus de l'écran du jour ou du titre */
+.a-faire-accueil:has(> .a-faire-classe:not([hidden])) { margin: 8px 0 28px; }
+/* Écran du jour et premiers pas : seuls sur l'accueil, à la largeur de lecture ; la série du prof reste au-dessus, à la même largeur */
+html[data-accueil="jour"] .a-faire-accueil, html[data-accueil="premier"] .a-faire-accueil { max-width: var(--lecture); margin-inline: auto; }
+html[data-accueil="jour"] .a-faire-accueil:has(> .a-faire-classe:not([hidden])), html[data-accueil="premier"] .a-faire-accueil:has(> .a-faire-classe:not([hidden])) { margin-top: 18px; margin-bottom: 0; }
 .en-retard { color: var(--rouge); }
 .envoi-note { color: var(--texte); font-weight: 700; }
 .creer-limite input[type=date] { max-width: 14em; }
@@ -3531,6 +3536,7 @@ main:has(> #ecran-serie.creer-serie:not([hidden])) > .sous-titre { margin-bottom
 .choix-de-la-question li { margin: 2px 0; }
 .choix-de-la-question li.bonne { color: #8fe6bb; }
 .tableau-notes-serie td.en-retard { color: var(--rouge); }
+.tableau-notes-serie td.etat-en-cours { white-space: normal; }   /* « en cours » / « plus rien depuis 25 min » (suivi en direct) : passe à la ligne sur téléphone */
 .note-serie .case-niveau { display: inline-block; min-width: 4.2rem; padding: 5px 10px; border-radius: 6px; text-align: center; font-weight: 700; white-space: nowrap; }
 .liste-ratees-serie { list-style: none; margin: 0; padding: 0; }
 .liste-ratees-serie li { padding: 10px 0; border-top: 1px solid var(--bord); }
