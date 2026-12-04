@@ -1211,7 +1211,7 @@
   // ---------- Les réponses de chaque élève à une série du prof (depuis le 4 déc. 2026, choix de David) ----------
   // Une ligne par élève, une colonne par question : juste (vert) ou faux (rouge), avec la lettre choisie. Les lettres A à D
   // suivent l'ordre des choix tel que le prof l'a écrit ou tel qu'il est dans le site (chez l'élève, les choix sont
-  // mélangés) : « Les questions et leurs choix », dessous, les redonne. Note envoyée avant le 4 déc. : pas de détail.
+  // mélangés) : les cases « Question par question », dessous, les redonnent. Note envoyée avant le 4 déc. : pas de détail.
   // Code d'une réponse (qcm.html, codeReponse) : « 1 »/« 0 » puis 0-3 (choix d'origine), « ? », « =nombre », « p », « r ».
   function lireReponse(c) {
     if (typeof c !== "string" || !c) return null;
@@ -1256,8 +1256,8 @@
     }
     const thead = creer("thead"); thead.appendChild(tete);
     const tbody = creer("tbody");
-    // Pour la liste des questions : combien d'élèves ont choisi chaque lettre
-    const parChoix = Array.from({ length: nb }, () => [0, 0, 0, 0]);
+    // Pour les cases des questions : la réponse de chaque élève, question par question
+    const parQuestion = Array.from({ length: nb }, () => []);
     faites.forEach(e => {
       const tr = creer("tr"), rep = notes[e.uid].reponses;
       const th = creer("th", "", e.prenom || e.pseudo || "Élève"); th.scope = "row";
@@ -1277,7 +1277,7 @@
         else {
           td.appendChild(creer("span", "case-niveau " + (r.juste ? "acquis" : "a-reprendre"), r.texte));
           td.setAttribute("aria-label", "Question " + (k + 1) + " : " + (r.juste ? "juste" : "faux") + (r.texte && r.texte !== "juste" && r.texte !== "faux" ? ", " + (r.long || r.texte) : ""));
-          if (Number.isInteger(r.choix)) parChoix[k][r.choix]++;
+          parQuestion[k].push({ nom: e.prenom || e.pseudo || "Élève", r });
         }
         tr.appendChild(td);
       }
@@ -1286,32 +1286,64 @@
     table.append(thead, tbody);
     cadre.appendChild(table);
     bloc.appendChild(cadre);
-    // Les lettres ne veulent rien dire sans les choix : la liste des questions, repliée
-    const liste = creer("details", "questions-de-la-serie");
-    liste.appendChild(creer("summary", "", "Les questions et leurs choix (A à D)"));
-    const ol = creer("ol");
+    // Une case par question (demande de David, 4 déc. 2026) : l'énoncé, puis chaque réponse possible avec, à côté, les
+    // élèves qui l'ont choisie ; pour un calcul, la réponse attendue puis le nombre tapé par chaque élève.
+    bloc.appendChild(creer("h3", "titre-cases-questions", "Question par question"));
+    const cases = creer("ol", "cases-questions");
     for (let k = 0; k < nb; k++) {
-      const q = questionDe(elements[k]), li = creer("li");
-      const enonce = creer("p", "ratee-enonce");
+      const q = questionDe(elements[k]), li = creer("li", "case-question"), reps = parQuestion[k];
+      const justes = reps.filter(x => x.r.juste).length;
+      const tete = creer("div", "case-question-tete");
+      tete.appendChild(creer("span", "case-question-num", "Q" + (k + 1)));
+      if (q && q.vous) tete.appendChild(creer("span", "case-question-vous", "Votre question"));
+      const bilan = creer("span", "case-niveau " + niveau(justes, reps.length), reps.length ? justes + " / " + reps.length + " juste" + (justes > 1 ? "s" : "") : "pas de réponse");
+      tete.appendChild(bilan);
+      li.appendChild(tete);
+      const enonce = creer("p", "case-question-enonce");
       ecrireTexteMath(enonce, q ? q.enonce : "Question retirée du site depuis l'envoi.");
       li.appendChild(enonce);
+      const eleves = liste => {
+        const span = creer("span", "case-question-eleves");
+        liste.forEach(x => {
+          const n = creer("span", "nom-eleve " + (x.r.juste ? "juste" : "faux"), x.nom + (x.valeur ? "\u00a0: " + x.valeur : ""));
+          // Pour un calcul, juste ou faux ne se lit qu'à la couleur : on le dit aussi aux lecteurs d'écran
+          if (x.valeur !== undefined) n.appendChild(creer("span", "visuellement-cache", x.r.juste ? " (juste)" : " (faux)"));
+          span.appendChild(n);
+        });
+        return span;
+      };
       if (q && Array.isArray(q.choix)) {
-        const ul = creer("ul", "choix-de-la-question");
+        const ul = creer("ul", "case-question-choix");
         q.choix.slice(0, 4).forEach((t, i) => {
-          const c = creer("li", i === q.bonne ? "bonne" : "");
-          const lettre = creer("b", "", "ABCD"[i] + ". ");
-          const texte = creer("span");
+          const qui = reps.filter(x => x.r.choix === i);
+          const c = creer("li", (i === q.bonne ? "bonne" : "") + (qui.length && i !== q.bonne ? " choisie" : ""));
+          c.appendChild(creer("b", "lettre-choix", "ABCD"[i]));
+          const texte = creer("span", "texte-choix");
           ecrireTexteMath(texte, String(t));
-          const n = parChoix[k][i];
-          c.append(lettre, texte, creer("small", "aide", (i === q.bonne ? " · bonne réponse" : "") + (n ? " · " + pluriel(n, "élève") : "")));
+          if (i === q.bonne) texte.appendChild(creer("span", "visuellement-cache", " (bonne réponse)"));
+          c.appendChild(texte);
+          if (qui.length) c.appendChild(eleves(qui));
           ul.appendChild(c);
         });
+        const nsp = reps.filter(x => x.r.texte === "?" && !Number.isInteger(x.r.choix));
+        if (nsp.length) {
+          const c = creer("li", "choisie nsp");
+          c.appendChild(creer("b", "lettre-choix", "?"));
+          c.append(creer("span", "texte-choix", "Je ne sais pas"), eleves(nsp));
+          ul.appendChild(c);
+        }
         li.appendChild(ul);
-      } else if (q && q.calcul) li.appendChild(creer("p", "aide", "Réponse attendue : " + q.calcul));
-      ol.appendChild(li);
+      } else {
+        if (q && q.calcul) li.appendChild(creer("p", "case-question-attendu", "Réponse attendue\u00a0: " + q.calcul));
+        if (reps.length) {
+          const l = eleves(reps.map(x => ({ nom: x.nom, r: x.r, valeur: x.r.texte === "?" ? "je ne sais pas" : /^(juste|faux)$/.test(x.r.texte) ? "" : x.r.texte })));
+          l.classList.add("seuls");
+          li.appendChild(l);
+        }
+      }
+      cases.appendChild(li);
     }
-    liste.appendChild(ol);
-    bloc.appendChild(liste);
+    bloc.appendChild(cases);
     detail.appendChild(bloc);
     // Le cadre ne s'arrête à la tabulation que s'il défile vraiment de côté (téléphone, longue série)
     requestAnimationFrame(() => {

@@ -13,7 +13,7 @@
 // =====================================================================
 
 // <versionner> (partie écrite par versionner.py, ne pas modifier à la main)
-const VERSION = "75d378fe5e";
+const VERSION = "8e06e71500";
 const FICHIERS = [
   "accueil.js?v=bc5c9e3b",
   "amis.html",
@@ -294,9 +294,9 @@ const FICHIERS = [
   "polices/bodoni-moda-italique.woff2",
   "polices/bodoni-moda.woff2",
   "pour-les-profs.html",
-  "prof.css?v=795ef9de",
+  "prof.css?v=a06201eb",
   "prof.html",
-  "prof.js?v=1df4436d",
+  "prof.js?v=85990f48",
   "qcm.html",
   "qr.js?v=bc3e300c",
   "questions-U3.js?v=038eeb81",

@@ -219,14 +219,33 @@ html[data-monde="classe"] .entete :is(a, button):focus-visible { outline-color: 
 .tableau-reponses th[scope="row"] { font-weight: 700; max-width: 9rem; overflow: hidden; text-overflow: ellipsis; }
 .tableau-reponses .case-niveau { display: block; min-width: 2.75rem; padding: 6px 6px; border-radius: 8px; }
 .tableau-reponses td.sans-detail { padding: 0 8px; color: var(--doux); text-align: left; font-size: 0.875rem; }
-.questions-de-la-serie { margin-top: 12px; }
-.questions-de-la-serie summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; color: var(--or-clair); font-weight: 700; }
-.questions-de-la-serie ol { margin: 6px 0 0; padding-left: 1.6rem; }
-.questions-de-la-serie > ol > li { margin: 0 0 14px; }
-.questions-de-la-serie .ratee-enonce { margin: 0 0 6px; }
-.choix-de-la-question { margin: 0; padding: 0; list-style: none; }
-.choix-de-la-question li { margin: 2px 0; }
-.choix-de-la-question li.bonne { color: var(--vert); font-weight: 700; }
+/* Question par question : une case par question, chaque réponse possible sur sa ligne avec les élèves qui l'ont choisie */
+.serie-reponses .titre-cases-questions { margin: 28px 0 12px; }
+.cases-questions { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 27rem), 1fr)); gap: 14px; margin: 0; padding: 0; list-style: none; }
+.case-question { display: flex; flex-direction: column; min-width: 0; padding: 14px 16px 12px; background: var(--fond); border: 1px solid var(--bord); border-radius: var(--rayon); }
+.case-question-tete { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-bottom: 8px; }
+.case-question-num { display: inline-grid; place-items: center; min-width: 2.4rem; height: 2rem; padding: 0 8px; color: var(--ivoire); background: var(--nuit); border-radius: 8px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.case-question-vous { color: var(--or-clair); font-size: 0.8125rem; font-weight: 700; }
+.case-question-tete .case-niveau { margin-left: auto; padding: 4px 10px; border-radius: 8px; font-size: 0.875rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.page-prof .case-question-enonce { max-width: none; margin: 0 0 10px; line-height: 1.5; }
+.case-question-choix { margin: 0; padding: 0; list-style: none; background: var(--carte); border: 1px solid var(--bord); border-radius: 10px; overflow: hidden; }
+.case-question-choix li { display: grid; grid-template-columns: 1.75rem 1fr; align-items: start; gap: 4px 10px; padding: 9px 12px; border-top: 1px solid var(--bord); line-height: 1.4; }
+.case-question-choix li:first-child { border-top: 0; }
+.lettre-choix { display: inline-grid; place-items: center; width: 1.75rem; height: 1.75rem; color: var(--doux); border-radius: 6px; box-shadow: inset 0 0 0 1px var(--bord-fort); font-size: 0.875rem; }
+.texte-choix { min-width: 0; padding-top: 2px; overflow-wrap: anywhere; }
+.case-question-choix li.bonne { background: #e6f5ec; }
+.case-question-choix li.bonne .lettre-choix { color: #fff; background: var(--vert-trait); box-shadow: none; }
+.case-question-choix li.bonne .texte-choix { color: var(--vert-encre); font-weight: 700; }
+.case-question-choix li.choisie .lettre-choix { color: var(--rouge-encre); box-shadow: inset 0 0 0 1.5px var(--rouge-trait); }
+.case-question-choix li.nsp .texte-choix { color: var(--doux); font-style: italic; }
+.case-question-eleves { grid-column: 2; }
+.case-question-eleves { display: flex; flex-wrap: wrap; gap: 5px; }
+.nom-eleve { padding: 3px 8px; border-radius: 6px; font-size: 0.8125rem; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums lining-nums; }
+.nom-eleve.juste { color: var(--vert-encre); background: var(--vert-fond); }
+.nom-eleve.faux { color: var(--rouge-encre); background: var(--rouge-fond); }
+.page-prof .case-question-attendu { margin: 0 0 8px; padding: 8px 12px; color: var(--vert-encre); background: #e6f5ec; border-radius: 10px; font-weight: 700; }
+.case-question-eleves.seuls { gap: 6px; }
+.case-question-eleves.seuls .nom-eleve { padding: 5px 11px; font-size: 0.875rem; }
 
 /* ---------- 5. Les cases de niveau : la même couleur partout (tableau, notes, réponses, fiche d'un élève) ---------- */
 .case-niveau { min-width: 3.2rem; font-weight: 700; }
@@ -572,6 +591,8 @@ html[data-monde="classe"] .creer-barre { box-shadow: 0 8px 20px rgba(19, 23, 31,
   .eleve-theme-detail { display: none; }
   .fenetre-eleve { padding: 20px 18px; }
   .synthese-case { padding: 14px 16px 6px; }
+  .case-question { margin: 0 -6px; padding: 12px 10px 10px; }
+  .case-question-choix li { gap: 4px 8px; padding: 8px 10px; }
 }
 @media (max-width: 360px) {
   .prof-epreuve { padding: 0 5px; font-size: 0.875rem; }
