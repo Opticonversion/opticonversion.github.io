@@ -57,6 +57,16 @@
   async function charger() {
     const tour = ++charge;
     if (!window.Classe) return;
+    // Sans code dans l'adresse (« Ma classe » avant que le profil ait mis le code dans le lien, page tapée à la main,
+    // historique) : la classe où l'élève est déjà. Avant le 4 déc. 2026, on lui redemandait le code de SA classe.
+    if (!code) {
+      try { code = (Coffre.lireJson("classe") || {}).code || ""; } catch (e) {}
+      if (!code && window.compteUid) {
+        const etat = await Classe.maClasse().catch(() => null);
+        if (tour !== charge) return;
+        if (etat && etat.classe) code = etat.classe.code;
+      }
+    }
     if (!code) { montrer("sans-code"); return; }
     try {
       // La classe et « où en est l'élève » en même temps : un seul aller-retour avec Firebase s'il est dans cette classe

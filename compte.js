@@ -749,13 +749,16 @@ async function demarrer() {
       b.set(refN, note);
       b.set(F.doc(db, "classes", code, "devoirs", id, "totaux", "total"), Object.keys(f).length ? { n: F.increment(1), f } : { n: F.increment(1) }, { merge: true });
       // Pas de lecture avant : une note existe déjà = création refusée par les règles (la note ne se modifie jamais)
+      // La note est là : « en cours » (envoyerAvancement) n'a plus lieu d'être. À part, pour qu'un échec ne gêne pas la note.
+      // Aussi quand la note existait déjà : la même série ouverte dans un 2e onglet a pu réécrire « en cours » après la
+      // première note (vu par le banc d'essai du 4 déc. 2026).
+      const sansEnCours = () => F.deleteDoc(F.doc(db, "classes", code, "devoirs", id, "encours", utilisateur.uid)).catch(() => {});
       try { await b.commit(); }
       catch (e) {
-        if (e && e.code === "permission-denied" && (await F.getDoc(refN).catch(() => null))?.exists()) return "deja";
+        if (e && e.code === "permission-denied" && (await F.getDoc(refN).catch(() => null))?.exists()) { sansEnCours(); return "deja"; }
         throw e;
       }
-      // La note est là : « en cours » (envoyerAvancement) n'a plus lieu d'être. À part, pour qu'un échec ne gêne pas la note.
-      F.deleteDoc(F.doc(db, "classes", code, "devoirs", id, "encours", utilisateur.uid)).catch(() => {});
+      sansEnCours();
       return "envoyee";
     },
     // Quitter : sa part est enlevée des totaux, sa fiche (prénom, résumé) et son appartenance sont effacées
