@@ -961,7 +961,9 @@
     liste.forEach((x, i) => ul.appendChild(ligneSerie(x, i < DIRECT_MAX && Date.now() - x.cree < DIRECT_JOURS * 864e5)));
   }
   // Une ligne par série, comme les questions ratées : à gauche le titre et ses outils, à droite où en est la classe
-  // (la moyenne en grand, et une jauge de même longueur à chaque ligne : la part des élèves qui l'ont faite).
+  // (la moyenne en grand, et une jauge de même longueur à chaque ligne : la moyenne de la classe, en couleur ; règle de
+  // David du 4 déc. 2026 : jusqu'au tiers des points rouge, jusqu'aux deux tiers orange, au-delà vert. 3/10 rouge,
+  // 4 à 6/10 orange, 7/10 et plus vert ; elle suit le nombre de questions de la série).
   function ligneSerie(x, enDirect) {
     const li = creer("li", "serie-classe");
     const titre = creer("p", "serie-classe-titre");
@@ -1036,11 +1038,15 @@
       const faites = eleves.filter(e => r.notes[e.uid]);
       part.textContent = "";
       jauge.hidden = !eleves.length;
-      rempli.style.width = (eleves.length ? Math.round(faites.length / eleves.length * 100) : 0) + "%";
+      rempli.style.width = "0%";
+      rempli.className = "serie-jauge-part";
       if (!eleves.length) part.textContent = "Personne dans la classe pour l'instant.";
       else if (!faites.length) part.textContent = "Pas encore faite (" + pluriel(eleves.length, "élève") + ").";
       else {
         const moy = Math.round(faites.reduce((t, e) => t + r.notes[e.uid].score / r.notes[e.uid].total, 0) / faites.length * x.nb * 10) / 10;
+        const taux = x.nb ? moy / x.nb : 0;
+        rempli.style.width = Math.max(2, Math.round(taux * 100)) + "%";
+        rempli.classList.add(taux * 3 <= 1 + 1e-9 ? "faible" : taux * 3 <= 2 + 1e-9 ? "moyen" : "bon");
         part.append(creer("b", "", ecrireNombre(moy, Number.isInteger(moy) ? 0 : 1) + " / " + x.nb),
           " de moyenne · faite par " + faites.length + " élève" + (faites.length > 1 ? "s" : "") + " sur " + eleves.length);
       }
@@ -1225,9 +1231,10 @@
     if (e && e.site) {
       const q = QUESTIONS.find(y => y.id === e.site);
       return q ? { enonce: q.question, choix: Array.isArray(q.choix) ? q.choix : null, bonne: q.bonne,
-        calcul: q.reponse ? ecrireNombre(q.reponse.valeur, q.reponse.decimales || 0) + (q.reponse.unite ? " " + q.reponse.unite : "") : "" } : null;
+        calcul: q.reponse ? ecrireNombre(q.reponse.valeur, q.reponse.decimales || 0) + (q.reponse.unite ? " " + q.reponse.unite : "") : "",
+        explication: q.explication || "" } : null;
     }
-    if (e && e.eleve) return { enonce: e.eleve.enonce, choix: e.eleve.choix, bonne: e.eleve.bonne, calcul: "", vous: true };
+    if (e && e.eleve) return { enonce: e.eleve.enonce, choix: e.eleve.choix, bonne: e.eleve.bonne, calcul: "", vous: true, explication: e.eleve.explication || "" };
     return null;
   }
   // modifie : heure où le prof a changé les questions ; les réponses d'avant ne correspondent plus, elles ne s'affichent pas
@@ -1340,6 +1347,15 @@
           l.classList.add("seuls");
           li.appendChild(l);
         }
+      }
+      // Le corrigé, replié (demande de David, 4 déc. 2026) : l'explication de la question, comme l'élève la lit après sa réponse
+      if (q && String(q.explication || "").trim()) {
+        const corrige = creer("details", "case-question-corrige");
+        corrige.appendChild(creer("summary", "", "Le corrigé"));
+        const texte = creer("p", "case-question-explication");
+        ecrireTexteMath(texte, String(q.explication));
+        corrige.appendChild(texte);
+        li.appendChild(corrige);
       }
       cases.appendChild(li);
     }

@@ -155,8 +155,12 @@ html[data-monde="classe"] .entete :is(a, button):focus-visible { outline-color: 
 /* À droite : la moyenne, puis la part de la classe qui a fait la série */
 .page-prof .serie-classe-mesure { grid-column: 2; grid-row: 1; display: grid; gap: 8px; max-width: none; margin: 0; color: var(--doux); font-size: 0.875rem; line-height: 1.35; }
 .serie-classe-part b { display: block; margin-bottom: 1px; font-size: 1.25rem; font-weight: 700; line-height: 1.2; letter-spacing: -0.01em; color: var(--texte); font-variant-numeric: tabular-nums lining-nums; }
-.serie-jauge { height: 6px; border-radius: 999px; background: var(--fond-2); overflow: hidden; }
-.serie-jauge-part { display: block; height: 100%; border-radius: 999px; background: var(--nuit); }
+.serie-jauge { height: 8px; border-radius: 999px; background: var(--fond-2); overflow: hidden; }
+/* La moyenne de la classe : rouge jusqu'au tiers des points, orange jusqu'aux deux tiers, vert au-delà (prof.js, majResume) */
+.serie-jauge-part { display: block; width: 0; height: 100%; border-radius: 999px; background: var(--bord-fort); transition: width 0.5s ease; }
+.serie-jauge-part.faible { background: var(--rouge-trait); }
+.serie-jauge-part.moyen { background: #e08a1e; }
+.serie-jauge-part.bon { background: var(--vert-trait); }
 
 /* En direct : la seule bande sombre de la page. Une ligne par élève qui répond, une case par question, pleine quand
    la question est faite. Le prof voit où en est chacun, jamais si c'est juste ou faux. */
@@ -244,6 +248,13 @@ html[data-monde="classe"] .entete :is(a, button):focus-visible { outline-color: 
 .nom-eleve.juste { color: var(--vert-encre); background: var(--vert-fond); }
 .nom-eleve.faux { color: var(--rouge-encre); background: var(--rouge-fond); }
 .page-prof .case-question-attendu { margin: 0 0 8px; padding: 8px 12px; color: var(--vert-encre); background: #e6f5ec; border-radius: 10px; font-weight: 700; }
+.case-question-corrige { margin-top: 10px; }
+.case-question-corrige summary { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 14px; color: var(--texte); background: var(--carte); border: 1px solid var(--bord-fort); border-radius: var(--rayon-outil); font-weight: 700; cursor: pointer; list-style: none; }
+.case-question-corrige summary::-webkit-details-marker { display: none; }
+.case-question-corrige summary::after { content: ""; width: 7px; height: 7px; margin-top: -3px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.case-question-corrige[open] summary::after { margin-top: 3px; transform: rotate(-135deg); }
+.case-question-corrige summary:hover { background: var(--carte-survol); }
+.page-prof .case-question-explication { max-width: none; margin: 10px 0 0; padding: 12px 14px; background: var(--carte); border: 1px solid var(--bord); border-radius: 10px; line-height: 1.55; white-space: pre-line; }
 .case-question-eleves.seuls { gap: 6px; }
 .case-question-eleves.seuls .nom-eleve { padding: 5px 11px; font-size: 0.875rem; }
 
@@ -600,4 +611,5 @@ html[data-monde="classe"] .creer-barre { box-shadow: 0 8px 20px rgba(19, 23, 31,
 }
 @media (prefers-reduced-motion: reduce) {
   .direct-temoin, .direct-piste i.neuf { animation: none; }
+  .serie-jauge-part { transition: none; }
 }
