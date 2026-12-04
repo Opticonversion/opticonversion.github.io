@@ -899,11 +899,13 @@
   // (mêmes seuils que plus haut : faites par au moins 3 élèves, ratées par au moins 2). Jamais les réponses d'un élève.
   const dateCourte = ms => new Date(ms).toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
   // ---------- En direct : où en sont les élèves pendant une série (4 déc. 2026, choix de David) ----------
-  // Tant que le prof regarde les notes d'une série, la page suit la série (Prof.suivreDevoir) : chaque réponse d'un
-  // élève fait avancer son « En cours · 3 / 10 », le numéro seulement (jamais juste ou faux avant la fin).
+  // Les séries récentes (DIRECT_MAX, DIRECT_JOURS) sont suivies dès l'affichage de la liste (« En cours : Léa M. 3 / 10 »
+  // sous le résumé) ; les autres, tant que leurs notes sont ouvertes (Prof.suivreDevoir). Le numéro seulement, jamais
+  // juste ou faux avant la fin.
   // Sans réponse depuis ARRET_MIN minutes : « 4 / 10, plus rien depuis 25 min ». Les suivis s'arrêtent dès qu'on ferme les notes,
   // qu'on change de classe, qu'on recharge les séries ou qu'on passe à l'exemple (sinon ils coûtent des lectures).
   const ARRET_MIN = 10;
+  const DIRECT_MAX = 5, DIRECT_JOURS = 7;      // séries suivies sans rien ouvrir : les 5 dernières, de moins de 7 jours
   const suivis = new Set();
   function arreterSuivis() { [...suivis].forEach(a => a()); suivis.clear(); }
   function ilYa(ms) {
@@ -934,11 +936,12 @@
     dire("series-etat", "");
     ul.innerHTML = "";
     $("series-intro").hidden = liste.length > 0;
-    liste.forEach(x => ul.appendChild(ligneSerie(x)));
+    // Les séries récentes (7 jours, les 5 dernières) sont suivies en direct dès l'affichage, sans rien ouvrir
+    liste.forEach((x, i) => ul.appendChild(ligneSerie(x, i < DIRECT_MAX && Date.now() - x.cree < DIRECT_JOURS * 864e5)));
   }
   // Une ligne par série, comme les questions ratées : à gauche le titre et ses outils, à droite où en est la classe
   // (la moyenne en grand, et une jauge de même longueur à chaque ligne : la part des élèves qui l'ont faite).
-  function ligneSerie(x) {
+  function ligneSerie(x, enDirect) {
     const li = creer("li", "serie-classe");
     const titre = creer("p", "serie-classe-titre");
     titre.appendChild(creer("b", "", x.titre || "Série de " + pluriel(x.nb, "question")));
@@ -986,31 +989,53 @@
     detail.hidden = true;
     li.append(titre, resume, outils, detail);
     const code = courante.code;
-    // La ligne du résumé : moyenne, combien l'ont faite, et (pendant le suivi en direct) combien la font en ce moment
+    // En direct (4 déc. 2026, choix de David : sans rien ouvrir) : sous le résumé, qui fait la série en ce moment
+    const direct = creer("p", "serie-direct");
+    direct.hidden = true;
+    resume.appendChild(direct);      // sous la jauge (ordinateur : colonne de droite)
+    // La ligne du résumé : moyenne et combien l'ont faite
     function majResume() {
       const r = x.res;
+      if (!r) return;
       // Seuls les élèves encore dans la classe (un élève retiré ou parti n'a plus de note)
       const faites = eleves.filter(e => r.notes[e.uid]);
-      const enCours = x.encours ? elevesEnCours(x).filter(c => !c.arrete).length : 0;
       part.textContent = "";
       jauge.hidden = !eleves.length;
       rempli.style.width = (eleves.length ? Math.round(faites.length / eleves.length * 100) : 0) + "%";
       if (!eleves.length) part.textContent = "Personne dans la classe pour l'instant.";
-      else if (!faites.length) part.textContent = "Pas encore faite (" + pluriel(eleves.length, "élève") + ")" + (enCours ? ", " + enCours + " en train de la faire" : "") + ".";
+      else if (!faites.length) part.textContent = "Pas encore faite (" + pluriel(eleves.length, "élève") + ").";
       else {
         const moy = Math.round(faites.reduce((t, e) => t + r.notes[e.uid].score / r.notes[e.uid].total, 0) / faites.length * x.nb * 10) / 10;
         part.append(creer("b", "", ecrireNombre(moy, Number.isInteger(moy) ? 0 : 1) + " / " + x.nb),
-          " de moyenne · faite par " + faites.length + " élève" + (faites.length > 1 ? "s" : "") + " sur " + eleves.length
-          + (enCours ? " · " + enCours + " en train de la faire" : ""));
+          " de moyenne · faite par " + faites.length + " élève" + (faites.length > 1 ? "s" : "") + " sur " + eleves.length);
       }
     }
-    Prof.resultatsDevoir(x.code, x.id).then(r => {
-      if (!courante || courante.code !== code) return;
-      if (!x.res) x.res = r;           // le suivi en direct a pu arriver avant : il est plus récent
-      majResume();
-      if (!detail.hidden) remplirDetailSerie(x, detail);
-    }).catch(e => { console.error(e); jauge.hidden = true; part.textContent = "Notes indisponibles pour l'instant."; });
-    // Le suivi en direct, seulement pendant que les notes sont ouvertes
+    // « En cours : Léa M. 2 / 4, Tom V. 1 / 4. » puis « Plus rien depuis 10 min : Noah B. (1 / 4). »
+    function majDirect() {
+      const liste = x.encours ? elevesEnCours(x) : [];
+      direct.textContent = "";
+      direct.hidden = !liste.length;
+      const nom = c => (c.e.prenom || c.e.pseudo || "Élève");
+      const actifs = liste.filter(c => !c.arrete), arretes = liste.filter(c => c.arrete);
+      if (actifs.length) {
+        const l = creer("span", "serie-direct-actifs");
+        l.append(creer("b", "", "En cours : "));
+        actifs.forEach((c, i) => { l.append((i ? ", " : "") + nom(c) + " "); l.appendChild(creer("span", "serie-direct-n", c.c.fait + " / " + c.c.total)); });
+        l.append(".");
+        direct.appendChild(l);
+      }
+      if (arretes.length) direct.appendChild(creer("span", "serie-direct-arretes", "Plus rien depuis " + ARRET_MIN + " min : "
+        + arretes.map(c => nom(c) + " (" + c.c.fait + " / " + c.c.total + ")").join(", ") + "."));
+    }
+    function chargerUneFois() {
+      Prof.resultatsDevoir(x.code, x.id).then(r => {
+        if (!courante || courante.code !== code) return;
+        if (!x.res) x.res = r;           // le suivi en direct a pu arriver avant : il est plus récent
+        majResume();
+        if (!detail.hidden) remplirDetailSerie(x, detail);
+      }).catch(e => { console.error(e); jauge.hidden = true; part.textContent = "Notes indisponibles pour l'instant."; });
+    }
+    // Le suivi en direct : tout de suite pour les séries récentes (enDirect), sinon pendant que les notes sont ouvertes
     let arret = null;
     function suivre() {
       let minuterie = null, premier = true;
@@ -1020,27 +1045,31 @@
         premier = false;
         x.res = { notes: r.notes, totaux: r.totaux };
         x.encours = r.encours;
-        majResume();
+        majResume(); majDirect();
+        if (detail.hidden) return;
         // Une réponse d'élève ne refait que la colonne des notes (le tableau des réponses garde son défilement)
         const col = detail.querySelector(".serie-notes");
         if (partiel && col) remplirNotesSerie(x, col);
         else remplirDetailSerie(x, detail);
-      }, () => { if (arret) arret(); });
+      }, () => { if (arret) arret(); if (!x.res) chargerUneFois(); });
       // « il y a 3 min » avance, et un élève sans réponse depuis ARRET_MIN minutes passe à « plus rien depuis … »
       minuterie = setInterval(() => {
+        if (!x.res || !x.encours) return;
+        majDirect();
         const col = detail.querySelector(".serie-notes");
-        if (x.res && x.encours && col) { majResume(); remplirNotesSerie(x, col); }
+        if (!detail.hidden && col) remplirNotesSerie(x, col);
       }, 30000);
       arret = () => { fin(); clearInterval(minuterie); suivis.delete(arret); arret = null; };
       suivis.add(arret);
     }
+    if (enDirect) suivre(); else chargerUneFois();
     voir.addEventListener("click", () => {
       const ouvrir = detail.hidden;
       detail.hidden = !ouvrir;
       voir.setAttribute("aria-expanded", String(ouvrir));
       voir.textContent = ouvrir ? "Masquer les notes" : "Voir les notes";
       if (ouvrir) { remplirDetailSerie(x, detail); if (!arret) suivre(); }
-      else if (arret) arret();
+      else if (arret && !enDirect) { arret(); direct.hidden = true; }
     });
     return li;
   }
@@ -1119,7 +1148,7 @@
       const noms = pasFaites.map(e => e.prenom || e.pseudo || "un élève").join(", ");
       colNotes.appendChild(creer("p", "aide", "Pas encore commencée : " + noms + (/\.$/.test(noms) ? "" : ".")));
     }
-    if (x.encours) colNotes.appendChild(creer("p", "aide", "En direct : la page suit la série tant que les notes sont ouvertes."));
+    if (x.encours) colNotes.appendChild(creer("p", "aide", "En direct : la page se met à jour toute seule pendant que vos élèves répondent."));
   }
 
   // ---------- Les réponses de chaque élève à une série du prof (depuis le 4 déc. 2026, choix de David) ----------

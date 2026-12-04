@@ -3501,6 +3501,11 @@ html[data-accueil="jour"] .a-faire-accueil:has(> .a-faire-classe:not([hidden])),
 .page-prof .serie-classe-outils { grid-column: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 0 22px; max-width: none; margin: 0; }
 .page-prof .serie-classe-mesure { grid-column: 2; grid-row: 1 / span 2; display: grid; gap: 7px; max-width: none; margin: 0; padding-top: 2px; color: var(--doux); font-size: 0.86rem; line-height: 1.35; }
 .serie-classe-part b { display: block; font-family: var(--titre); font-size: 1.45rem; font-weight: 500; line-height: 1.1; color: var(--texte); font-variant-numeric: lining-nums; }
+/* En direct sous la jauge (prof.js, majDirect) : qui fait la série en ce moment, le numéro de la question en or */
+.serie-direct { display: grid; gap: 3px; margin: 0; color: var(--texte); font-size: 0.86rem; line-height: 1.4; }
+.serie-direct b { display: inline; font-family: inherit; font-size: inherit; font-weight: 700; color: var(--texte); }
+.serie-direct-n { font-weight: 700; color: var(--or-clair); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.serie-direct-arretes { color: var(--doux); }
 .serie-jauge { height: 6px; border-radius: 999px; background: rgba(217, 178, 111, 0.2); overflow: hidden; }
 .serie-jauge-part { display: block; height: 100%; border-radius: 999px; background: var(--or); }
 /* Les notes de la série, dépliées : les élèves à gauche, les questions les plus ratées à droite */
