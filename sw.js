@@ -13,7 +13,7 @@
 // =====================================================================
 
 // <versionner> (partie écrite par versionner.py, ne pas modifier à la main)
-const VERSION = "3fbafa300e";
+const VERSION = "27afa0998d";
 const FICHIERS = [
   "accueil.js?v=bc5c9e3b",
   "amis.html",
@@ -30,9 +30,10 @@ const FICHIERS = [
   "classe.js?v=7d2052bb",
   "coffre.js?v=31a47983",
   "compte.html",
-  "compte.js?v=800cbf90",
+  "compte.js?v=a0cb35e6",
   "compter.js?v=234d3f31",
   "confidentialite.html",
+  "creer-trace.js?v=fbb47353",
   "definitions-U3.js?v=9c9ef1e8",
   "definitions-U41.js?v=6d18ab79",
   "definitions-U42.js?v=32483ce5",
@@ -295,9 +296,9 @@ const FICHIERS = [
   "polices/bodoni-moda.woff2",
   "polices/public-sans.woff2",
   "pour-les-profs.html",
-  "prof.css?v=35fd5df4",
+  "prof.css?v=e8d96aa8",
   "prof.html",
-  "prof.js?v=123e791e",
+  "prof.js?v=974372b1",
   "qcm.html",
   "qr.js?v=bc3e300c",
   "questions-U3.js?v=038eeb81",
@@ -306,7 +307,7 @@ const FICHIERS = [
   "questions-U43.js?v=695030a8",
   "questions-U5.js?v=55851b0b",
   "rythme.js?v=52cbc3a6",
-  "series.js?v=3a8d273f",
+  "series.js?v=428d3e77",
   "sons.js?v=355500ef",
   "sons/faux.mp3",
   "sons/fin-0.mp3",
@@ -320,7 +321,7 @@ const FICHIERS = [
   "specificites-U42.js?v=33080df6",
   "specificites-U43.js?v=d64dab99",
   "specificites-U5.js?v=5c9dc658",
-  "style.css?v=788a4441",
+  "style.css?v=1aef272b",
   "sujets-U3.js?v=f1429d02",
   "sujets-U41.js?v=85599410",
   "sujets-U42.js?v=c6f50368",
@@ -329,8 +330,9 @@ const FICHIERS = [
   "traces-U42.js?v=6b6df119",
   "traces-U43.js?v=5a77250b",
   "traces-U5.js?v=6c873d8a",
+  "traces-controle.js?v=1abad619",
   "traces.html",
-  "traces.js?v=c2a16f7e",
+  "traces.js?v=66591214",
   "videos.js?v=ee4a2b14",
   "vivant.js?v=0b03b85f"
 ];

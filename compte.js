@@ -751,7 +751,9 @@ async function demarrer() {
     const d = s.data(), contenu = lireJSON(d.questions);
     const fiche = (c && c.equipe && c.equipe[d.auteur]) || {};
     return { code, id: s.id, titre: d.titre || "", auteur: d.auteur, contenu,
-      nb: contenu && Array.isArray(contenu.elements) ? contenu.elements.length : 0,
+      // nb : les questions notées ; traces : les tracés (« Créer un tracé »), hors de la note
+      nb: contenu && Array.isArray(contenu.elements) ? contenu.elements.filter(e => !(e && e.trace)).length : 0,
+      traces: contenu && Array.isArray(contenu.elements) ? contenu.elements.filter(e => e && e.trace).length : 0,
       cree: millis(d.cree), limite: d.limite ? millis(d.limite) : null, modifie: d.modifie ? millis(d.modifie) : null,
       profNom: fiche.nom || "", matiere: fiche.matiere || "" };
   }

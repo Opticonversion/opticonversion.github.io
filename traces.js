@@ -22,6 +22,8 @@
     { code: "U5", nom: "Vision" }
   ];
   const NIVEAUX = typeof TRACES !== "undefined" ? TRACES.filter(N => N && N.id && N.epreuve) : [];
+  // Mode intégré (traces.html?integre=1) : un tracé fabriqué, joué dans une autre page (voir demarrerIntegre)
+  const integre = /[?&]integre=1(&|$)/.test(location.search) && window.parent !== window ? { mode: "serie", fini: false } : null;   // ouvert seul : Atelier ordinaire
   const $ = id => document.getElementById(id);
   const svg = $("trace");
   const bas = ["₀", "₁", "₂", "₃", "₄"];
@@ -3734,7 +3736,7 @@
     ligne.textContent = "";
     [["jeu-epreuve", (ATELIERS.find(a => a.code === N.epreuve) || {}).nom || N.epreuve],
      ["jeu-chapitre", N.chapitre ? " · " + N.chapitre : ""],
-     ["jeu-position", " · niveau " + (liste.indexOf(N) + 1) + " sur " + liste.length]
+     ["jeu-position", integre ? (integre.mode === "essai" ? " · essai de ton tracé" : " · tracé de la série") : " · niveau " + (liste.indexOf(N) + 1) + " sur " + liste.length]
     ].forEach(([classe, t]) => { if (!t) return; const m = document.createElement("span"); m.className = classe; m.textContent = t; ligne.appendChild(m); });
     $("jeu-titre").textContent = N.titre.replace(/ ([:;?!])/g, "\u00a0$1");
     // Ce qu'il faut savoir (la règle du niveau). Schéma de l'examen : l'énoncé, qui reste sous les yeux pendant toutes les étapes
@@ -4036,8 +4038,13 @@
   }
   function terminer(message, apresLeSon, ton = "bien", conclusion = "") {
     const etoiles = etoilesDuNiveau();
-    noterEtoiles(niveau.id, etoiles);
-    window.compter?.("atelier-reussi-" + niveau.epreuve, "Niveau de l'Atelier réussi (" + niveau.epreuve + ")");     // statistiques anonymes (compter.js)
+    // Tracé fabriqué (« Créer un tracé », mode intégré) : les étoiles partent à la page qui l'a ouvert, rien n'est rangé ici
+    if (integre) {
+      if (!integre.fini) { integre.fini = true; envoyerAuParent({ type: "trace-fini", etoiles, ratees: etat.ratees.slice(0, 8) }); }
+    } else {
+      noterEtoiles(niveau.id, etoiles);
+      window.compter?.("atelier-reussi-" + niveau.epreuve, "Niveau de l'Atelier réussi (" + niveau.epreuve + ")");     // statistiques anonymes (compter.js)
+    }
     if (window.Sons) Sons.fin([60, 60, 80, 100][etoiles], apresLeSon);     // 1, 2 ou 3 étoiles
     const liste = niveauxDe(niveau.epreuve), i = liste.indexOf(niveau);
     const suivant = liste[i + 1] && debloque(liste[i + 1]) ? liste[i + 1] : null;
@@ -4067,7 +4074,9 @@
     retour('<div class="fin-niveau' + (etoiles === 3 && !etat.erreurs && !etat.corrigees && !etat.indice ? ' parfait' : '') + '"><p class="fin-titre">' + (etoiles === 3 && !etat.erreurs && !etat.corrigees && !etat.indice ? "Niveau terminé sans faute" : "Niveau terminé") + '</p>' + etoilesHTML(etoiles, "etoiles-fin") + (bilan ? '<p class="fin-bilan">' + echapper(bilan) + "</p>" : "") +
       (image ? '<p class="fin-image">' + echapper(image) + "</p>" : "") + (conclusion ? '<p class="fin-conclusion">' + conclusion + "</p>" : "") + "</div>",
       "fin", etoiles === 3 ? "clin-doeil" : etoiles === 2 ? "bouche-ouverte" : "pensif");
-    boutons([
+    boutons(integre ? (integre.mode === "essai"
+      ? [["Revenir à l'éditeur", () => envoyerAuParent({ type: "trace-fermer" })], ["Rejouer", () => { integre.fini = false; ouvrir(niveau); }, "secondaire"]]
+      : [["Continuer la série", () => envoyerAuParent({ type: "trace-fermer" })]]) : [
       suivant ? ["Niveau suivant", () => ouvrir(suivant)] : ["Retour aux niveaux", afficherNiveaux],
       ["Rejouer", () => ouvrir(niveau), "secondaire"]
     ]);
@@ -4361,8 +4370,10 @@
     const b = [...document.querySelectorAll("#jeu-actions .choix-rayon, #jeu-actions .etiquette-schema")][n - 1];
     if (b && !b.disabled) { b.click(); b.focus(); e.preventDefault(); }
   });
-  $("retour-niveaux").onclick = () => { history.replaceState(null, "", "#" + atelier); afficherNiveaux(); };
+  $("retour-niveaux").onclick = () => { if (integre) { envoyerAuParent({ type: "trace-fermer" }); return; } history.replaceState(null, "", "#" + atelier); afficherNiveaux(); };
   construireOnglets();
+  if (integre) demarrerIntegre();
+  else {
   // Adresses : #U42-5 (un niveau), #U43 (un onglet), #5 (ancienne adresse = U42-5)
   const h = decodeURIComponent(location.hash.slice(1));
   const id = /^\d+$/.test(h) ? "U42-" + h : h;
@@ -4377,6 +4388,30 @@
     if (N2 && debloque(N2)) ouvrir(N2);
     else if (ATELIERS.some(a => a.code === h2) && niveauxDe(h2).length) choisirAtelier(h2);
   });
+  }
+
+  // ---------------- Mode intégré : un tracé fabriqué par un prof ou un élève (« Créer un tracé », creer-trace.js) ----------------
+  // traces.html?integre=1, ouvert en plein écran par qcm.html (essai dans l'éditeur, ou tracé d'une série). La page qui
+  // l'ouvre envoie le niveau (déjà contrôlé par traces-controle.js) ; à la fin, les étoiles et les étapes ratées lui
+  // reviennent. Rien n'est rangé dans les étoiles de l'Atelier. Messages entre pages du même site seulement.
+  function envoyerAuParent(m) { if (window.parent !== window) window.parent.postMessage(m, location.origin); }
+  function demarrerIntegre() {
+    document.documentElement.dataset.integre = "1";
+    const r = $("retour-niveaux");
+    r.setAttribute("aria-label", "Fermer le tracé");
+    r.querySelector(".retour-mot").textContent = "Fermer";
+    addEventListener("message", e => {
+      if (e.origin !== location.origin || e.source !== window.parent || !e.data || e.data.type !== "trace-jouer") return;
+      let N;
+      try { N = JSON.parse(JSON.stringify(e.data.niveau)); } catch (err) { return; }
+      if (!N || !N.systeme || !Array.isArray(N.etapes) || !["U42", "U43"].includes(N.epreuve)) return;
+      N.id = "perso"; N.chapitre = "";
+      integre.mode = e.data.mode === "essai" ? "essai" : "serie";
+      integre.fini = false;
+      ouvrir(N);
+    });
+    envoyerAuParent({ type: "trace-pret" });
+  }
   // Pour les tests : on expose de quoi vérifier (aucun effet sur la page)
   window.__traces = { NIVEAUX, Optique, Mecanique: typeof Mecanique !== "undefined" ? Mecanique : null, scene: () => S, schemas: TYPES_SCHEMA, ouvrir: id2 => ouvrir(NIVEAUX.find(N => N.id === id2)) };
 })();

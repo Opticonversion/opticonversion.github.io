@@ -53,6 +53,8 @@ const Series = (() => {
   const enonceSite = q => String(q.question || "").replace(/\[\[([^|\]]*)\|([^\]]*)\]\]/g, "$1/$2");   // fractions [[a|b]] → a/b
   const nomEpreuve = code => { const e = EPREUVES.find(x => x.code === code); return e ? (e.court || e.nom) : code; };
   const pluriel = (n, mot) => n + " " + mot + (n > 1 ? "s" : "");
+  // « 4 questions », ou « 3 questions et 1 tracé » quand la série a des tracés (creer-trace.js)
+  const compterElements = elements => { const t = elements.filter(e => e && e.trace).length, n = elements.length; return !t ? pluriel(n, "question") : (n > t ? pluriel(n - t, "question") + " et " : "") + pluriel(t, "tracé"); };
   // Séries du prof : « Analyse de la vision », et « · avant le 12 déc. » ou « · en retard » (date limite en ms)
   const nomMatiere = code => { const e = EPREUVES.find(x => x.code === code); return e ? e.nom : ""; };
   const texteLimite = (ms, retard) => !ms ? "" : retard && ms < Date.now() ? " · en retard (avant le " + dateCourte(ms) + ")" : " · à faire avant le " + dateCourte(ms);
@@ -77,12 +79,22 @@ const Series = (() => {
     if (!q.enonce || choix.length !== 4 || choix.some(c => !c) || !(q.bonne >= 0 && q.bonne <= 3)) return null;
     return q;
   }
-  // Les éléments d'une série : "U5-012" (question du site) ou { eleve: {…} }. Les inconnus sont retirés.
+  // Les éléments d'une série : "U5-012" (question du site), { eleve: {…} } ou { trace: {…} } (un tracé fabriqué,
+  // creer-trace.js : nettoyé et contrôlé ; une page sans creer-trace.js le retire). Les inconnus sont retirés.
+  const TRACES_MAX = 3;
   function propresElements(liste, ids) {
     ids = ids || tableIds();
+    let nbTraces = 0;
     return (Array.isArray(liste) ? liste : []).map(e => {
       if (typeof e === "string") return ids.has(e) ? e : null;
       if (e && typeof e.site === "string") return ids.has(e.site) ? e.site : null;
+      if (e && e.trace) {
+        // Page sans creer-trace.js (accueil, gestion) : le tracé est gardé tel quel, pour ne pas l'effacer en réécrivant
+        if (!window.CreerTrace) return typeof e.trace === "object" && nbTraces++ < TRACES_MAX ? { trace: e.trace } : null;
+        const t = nbTraces < TRACES_MAX ? window.CreerTrace.propre(e.trace) : null;
+        if (t) nbTraces++;
+        return t ? { trace: t } : null;
+      }
       const q = e && questionEleve(e.eleve);
       return q ? { eleve: q } : null;
     }).filter(Boolean).slice(0, MAX);
@@ -144,8 +156,14 @@ const Series = (() => {
   function questionsJouables(elements, photos, serieId, prof) {
     const ids = tableIds();
     let k = 0;
+    let kt = 0;
     return elements.map(e => {
       if (typeof e === "string") return ids.get(e) || null;
+      if (e.trace) {
+        kt++;
+        return { id: "trace:" + (serieId || "essai") + ":" + kt, type: "trace", epreuve: e.trace.epreuve, theme: "Atelier des tracés",
+          question: e.trace.titre, trace: e.trace, prof: !!prof, serieId: serieId || null };
+      }
       const q = e.eleve;
       k++;
       return {
@@ -419,6 +437,63 @@ const Series = (() => {
     const blocEcrire = el("section", "creer-ecrire");
     pioche.appendChild(blocEcrire);
 
+    // ----- Tracés de l'Atelier (« Créer un tracé », creer-trace.js ; décision de David du 4 déc. 2026) -----
+    const blocTraces = el("section", "creer-traces");
+    if (window.CreerTrace) pioche.appendChild(blocTraces);
+    function afficherTraces() {
+      blocTraces.innerHTML = "";
+      blocTraces.appendChild(el("h2", "creer-sous-titre", "Tracés de l'Atelier"));
+      blocTraces.appendChild(el("p", "doux", tv("Un tracé sur la feuille quadrillée, au milieu des questions : tu poses les lentilles et les diaphragmes, tu choisis les étapes, le site calcule les réponses.",
+        "Un tracé sur la feuille quadrillée, au milieu des questions : vous posez les lentilles et les diaphragmes, vous choisissez les étapes, le site calcule les réponses. Vous voyez les étoiles de chaque élève.")));
+      if (!classe && !window.compteUid) {
+        const p = el("p", "doux", "Pour créer un tracé, il faut un compte. Ton pote, lui, n'en a pas besoin. ");
+        const a = el("a", null, "Créer mon compte ou me connecter");
+        a.href = "compte.html";
+        p.appendChild(a);
+        blocTraces.appendChild(p);
+        return;
+      }
+      const nbT = etat.elements.filter(e => e.trace).length, plein = etat.elements.length >= MAX || nbT >= TRACES_MAX;
+      const portes = el("div", "creer-portes");
+      const porte = (titre, texte, depart) => {
+        const b = bouton("", "creer-porte", () => ouvrirEditeurTrace(null, depart));
+        b.append(window.CreerTrace.vignette(depart === "vide" ? null : { systeme: true }), el("b", null, titre), el("small", "doux", texte));
+        b.disabled = plein;
+        portes.appendChild(b);
+      };
+      porte("Partir d'un niveau", "Un niveau OGP ou ETSO de l'Atelier, puis on change ses chiffres", "niveau");
+      porte("Feuille vide", "On pose soi-même l'objet, les lentilles, les diaphragmes", "vide");
+      blocTraces.appendChild(portes);
+      if (window.CreerTrace.enCours()) blocTraces.appendChild(bouton("Reprendre le tracé commencé", "lien-correction", () => ouvrirEditeurTrace(null, "reprendre")));
+      if (nbT >= TRACES_MAX) blocTraces.appendChild(el("p", "doux", "3 tracés au plus dans une série."));
+    }
+    // L'éditeur prend la place des deux colonnes ; « Revenir aux questions » les remet (le tracé commencé reste en mémoire)
+    function ouvrirEditeurTrace(index, depart) {
+      const hote = el("div", "creer-trace-hote");
+      const onglets = conteneur.querySelector(".series-onglets");
+      colonnes.hidden = true;
+      if (onglets) onglets.hidden = true;
+      conteneur.appendChild(hote);
+      const fermer = () => {
+        hote.remove();
+        colonnes.hidden = false;
+        if (onglets) onglets.hidden = false;
+        afficherTraces();
+        defiler(index !== null ? ordre : blocTraces);
+      };
+      window.CreerTrace.ouvrirEditeur(hote, {
+        classe: !!classe, depart: index !== null ? etat.elements[index].trace : depart, modifier: index !== null,
+        place: index !== null ? index + 1 : etat.elements.length + 1, nbAvant: etat.elements.length,
+        surAjout: N => {
+          if (index !== null) etat.elements[index] = { trace: N }; else etat.elements.push({ trace: N });
+          etatEnvoi.textContent = index !== null ? "Tracé modifié." : tv("Tracé ajouté à ta série.", "Tracé ajouté à la série.");
+          sauver(); fermer(); afficherListe(); majSerie();
+        },
+        surFermer: fermer
+      });
+      window.scrollTo(0, 0);
+    }
+
     // ----- Choisir des questions du site -----
     pioche.appendChild(el("h2", "creer-sous-titre", "Questions du site"));
     const choixEp = el("fieldset", "choix-pastilles creer-epreuves");
@@ -501,13 +576,13 @@ const Series = (() => {
         envoyer.disabled = false;
         return;
       }
-      const titreEnvoye = etat.titre, n = etat.elements.length, gardee = !!etat.biblio;
+      const titreEnvoye = etat.titre, n = compterElements(etat.elements), gardee = !!etat.biblio;
       etat.elements = []; etat.titre = ""; etat.photos = {}; etat.limite = ""; etat.biblio = null; etat.aJour = true;
       jetonBiblio++;
       ecrireLocal();
       conteneur.innerHTML = "";
       const carte = el("div", "carte recue-carte");
-      const fait = el("p", null, "Série envoyée à « " + (classe.nom || "votre classe") + " » : " + (titreEnvoye ? "« " + titreEnvoye + " », " : "") + pluriel(n, "question") + ".");
+      const fait = el("p", null, "Série envoyée à « " + (classe.nom || "votre classe") + " » : " + (titreEnvoye ? "« " + titreEnvoye + " », " : "") + n + ".");
       fait.id = "serie-envoyee";
       carte.appendChild(fait);
       carte.appendChild(el("p", "doux", "Vos élèves la trouvent en haut du QCM et sur la page de leur classe. Dans votre espace prof, vous voyez en direct à quelle question en est chacun, puis sa note et ses réponses (premier essai)."
@@ -531,7 +606,7 @@ const Series = (() => {
     function serieModifiee(change) {
       conteneur.innerHTML = "";
       const carte = el("div", "carte recue-carte");
-      const fait = el("p", null, "Série modifiée : " + (etat.titre ? "« " + etat.titre + " », " : "") + pluriel(etat.elements.length, "question") + ".");
+      const fait = el("p", null, "Série modifiée : " + (etat.titre ? "« " + etat.titre + " », " : "") + compterElements(etat.elements) + ".");
       fait.id = "serie-envoyee";
       carte.appendChild(fait);
       const n = modif.nbNotes;
@@ -817,13 +892,16 @@ const Series = (() => {
 
     function majSerie() {
       const n = etat.elements.length, enLigne = aDesQuestionsEleve(etat.elements);
-      const compte = n === 0 ? "Aucune question" : pluriel(n, "question");
+      const compte = n === 0 ? "Aucune question" : compterElements(etat.elements);
       nb.textContent = compte + (n > 0 && n < MIN ? " · encore " + (MIN - n) + " au moins" : n >= MAX ? " · c'est le maximum" : "");
       nbBarre.textContent = compte;
       manque.textContent = n > 0 && n < MIN ? "Encore " + (MIN - n) + " au moins pour envoyer." : "";
       panneau.classList.toggle("vide", n === 0);
-      envoyer.disabled = n < MIN;
-      essayer.hidden = n < MIN || !!modif;      // en modification, « Voir la série » de l'espace prof montre la version enregistrée
+      // Un tracé ne se note pas : une série qui a des tracés garde au moins une question
+      const sansQuestion = etat.elements.some(e => e.trace) && !etat.elements.some(e => !e.trace);
+      if (sansQuestion && n >= MIN) { nb.textContent = compte + tv(" · ajoute au moins une question", " · ajoutez au moins une question"); manque.textContent = tv("Ajoute au moins une question pour envoyer.", "Ajoutez au moins une question pour envoyer."); }
+      envoyer.disabled = n < MIN || sansQuestion;
+      essayer.hidden = n < MIN || sansQuestion || !!modif;      // en modification, « Voir la série » de l'espace prof montre la version enregistrée
       essayer.href = n < MIN ? "#creer" + (classe ? "/classe/" + classe.code : "") : classe ? "#serie/essai-classe/" + classe.code : enLigne ? "#serie/essai" : "#" + adresse({ titre: etat.titre, ids: ids() });
       vide.hidden = n > 0;
       ordre.hidden = liens.hidden = n === 0;
@@ -848,6 +926,14 @@ const Series = (() => {
           const q = table.get(e);
           li.appendChild(el("span", "creer-enonce", enonceSite(q)));
           pied.appendChild(el("small", "doux", q.epreuve + " · " + q.theme));
+        } else if (e.trace) {
+          // Un tracé fabriqué (creer-trace.js) : sa miniature, son titre, ses étapes
+          li.classList.add("creer-ordre-trace");
+          const t = el("span", "creer-enonce");
+          t.append(window.CreerTrace.vignette(e.trace), el("b", "creer-trace-mot", "Tracé"), " " + e.trace.titre);
+          li.appendChild(t);
+          pied.appendChild(el("small", "doux", window.CreerTrace.resume(e.trace)));
+          if (window.compteUid || classe) lienAction("Modifier", "Modifier le tracé " + (i + 1), () => ouvrirEditeurTrace(i));
         } else {
           li.appendChild(el("span", "creer-enonce", e.eleve.enonce));
           pied.appendChild(el("small", "doux", tv("Ta question", "Votre question") + (e.eleve.photo ? " · avec photo" : "")));
@@ -913,10 +999,12 @@ const Series = (() => {
     window.addEventListener("compte-change", () => {
       if (!conteneur.isConnected) return;
       if (!blocEcrire.querySelector("form")) { afficherEcrire(); majSerie(); }
+      if (window.CreerTrace && !conteneur.querySelector(".creer-trace-hote")) afficherTraces();
       if (window.compteUid && !etat.aJour) planifierBiblio();
     });
 
     afficherEcrire();
+    if (window.CreerTrace) afficherTraces();
     remplirThemes();
     afficherListe();
     majSerie();
@@ -1055,13 +1143,13 @@ const Series = (() => {
     function carte(s) {
       const ouverte = lireMesSeries()[CHAMP].biblio === s.id;
       const elements = propresElements(s.contenu.elements);
-      const n = elements.length, perso = elements.filter(e => typeof e === "object").length;
+      const n = elements.length, perso = elements.filter(e => e.eleve).length;
       const eps = [];
       elements.forEach(e => { if (typeof e === "string") { const c = e.split("-")[0]; if (!eps.includes(c)) eps.push(c); } });
       const li = el("li", "ma-serie " + (envoyee(s) ? "envoyee" : "prete"));
       li.dataset.id = s.id;
       li.appendChild(el("h3", null, s.titre || "Série sans titre"));
-      const infos = [pluriel(n, "question"), eps.sort((a, b) => rang(a) - rang(b)).map(nomEpreuve).join(", "),
+      const infos = [compterElements(elements), eps.sort((a, b) => rang(a) - rang(b)).map(nomEpreuve).join(", "),
         perso ? perso + (perso > 1 ? " écrites" : " écrite") + tv(" par toi", " par vous") : "",
         "créée le " + dateCourte(Math.min(s.cree || Date.now(), ...s.envois.l.map(x => x.le))),
         ouverte ? "ouverte dans « Créer une série »" : ""].filter(Boolean);
@@ -1397,11 +1485,12 @@ const Series = (() => {
       if (s.titre && titre) titre.textContent = s.titre;
       if (s.devoir || s.classe) { montrerDuProf(s); return; }
       const carte = el("div", "carte recue-carte");
-      const site = s.questions.filter(q => !q.eleve);
-      const n = s.questions.length;
+      const site = s.questions.filter(q => !q.eleve && q.type !== "trace");
+      const n = s.questions.filter(q => q.type !== "trace").length;
       carte.appendChild(el("p", null, pluriel(n, "question") + (s.essai ? " : c'est ta série, telle que ton pote la verra." :
         (site.length ? " : " + resumeEpreuves(site) + (s.nbEleve ? ", et " + s.nbEleve + " écrite" + (s.nbEleve > 1 ? "s" : "") + " par ton pote" : "") + "." : " écrite" + (n > 1 ? "s" : "") + " par ton pote."))));
       if (s.perdues) carte.appendChild(el("p", "doux", pluriel(s.perdues, "question") + " de la série n'existe" + (s.perdues > 1 ? "nt" : "") + " plus sur le site."));
+      carte.append(...noteTraces(s, false));
       if (s.nbEleve) carte.appendChild(el("p", "doux", "Les questions écrites par un élève ne sont pas vérifiées par Opticonversion. Elles ne comptent pas dans ta progression."));
       carte.appendChild(el("p", "doux", "À la fin, tu pourras lui renvoyer ton score."));
       carte.appendChild(bouton("Commencer la série", "bouton", () => commencer(s)));
@@ -1421,7 +1510,7 @@ const Series = (() => {
     // Série du prof : qui l'envoie, pour quand, et ce que devient la note
     const montrerDuProf = s => {
       const carte = el("div", "carte recue-carte");
-      const n = s.questions.length;
+      const n = s.questions.filter(q => q.type !== "trace").length;
       if (s.essai) {
         carte.appendChild(el("p", null, pluriel(n, "question") + " : c'est votre série, telle que vos élèves la verront."));
         carte.appendChild(el("p", "doux", "Rien n'est noté pendant cet essai."));
@@ -1433,15 +1522,22 @@ const Series = (() => {
         else if (x.note) carte.appendChild(el("p", "doux", "Déjà faite : " + x.note.score + "/" + x.note.total + ". Ton prof garde la note du premier essai ; tu peux la refaire pour t'entraîner."));
         else carte.appendChild(el("p", "doux", "Pendant ton premier essai, ton prof voit à quelle question tu en es (pas tes réponses). À la fin, il reçoit ta note et tes réponses. Les questions du site comptent aussi dans ta progression."));
       }
+      carte.append(...noteTraces(s, !!s.essai, !s.essai && !(s.devoir && s.devoir.estProf)));
       carte.appendChild(bouton("Commencer la série", "bouton", () => commencer(s)));
       conteneur.appendChild(carte);
     };
+    // Les tracés de la série (creer-trace.js) : faits sur la feuille de l'Atelier, hors du score
+    function noteTraces(s, vous, profVoit) {
+      const t = s.questions.filter(q => q.type === "trace").length;
+      if (!t) return [];
+      return [el("p", "doux", (t > 1 ? "Avec " + t + " tracés" : "Avec un tracé") + " sur la feuille quadrillée de l'Atelier. " + (vous ? "Il ne compte pas dans la note : vos élèves gagnent des étoiles, que vous voyez." : "Il ne compte pas dans le score : tu y gagnes des étoiles" + (profVoit ? ", que ton prof voit." : ".")))];
+    }
     if (!serie.aCharger) { montrer(serie); return; }
     if (serie.essai) {
       const b = lireMesSeries()[serie.classe ? "brouillonClasse" : "brouillon"];
       if (titre) titre.textContent = b.titre || (serie.classe ? "Votre série" : "Ta série");
       montrer({ v: 2, essai: true, classe: !!serie.classe, codeClasse: serie.codeClasse, titre: b.titre, questions: questionsJouables(b.elements, b.photos, null, !!serie.classe),
-        nbEleve: b.elements.filter(e => typeof e === "object").length, perdues: 0 });
+        nbEleve: b.elements.filter(e => e.eleve).length, perdues: 0 });
       return;
     }
     // Version 2 : la série est en ligne
@@ -1494,7 +1590,7 @@ const Series = (() => {
         });
         const questions = questionsJouables(elements.slice(0, MAX), x.photos, x.id, true);
         if (titre) titre.textContent = nettoyerTitre(x.titre) || "Série de " + (x.profNom || "ton prof");
-        montrer({ v: 2, devoir: x, titre: nettoyerTitre(x.titre), questions, rangs: rangs.slice(0, MAX), nbEleve: elements.filter(e => typeof e === "object").length, perdues: brut.length - elements.length });
+        montrer({ v: 2, devoir: x, titre: nettoyerTitre(x.titre), questions, rangs: rangs.slice(0, MAX), nbEleve: elements.filter(e => e.eleve).length, perdues: brut.length - elements.length });
       } catch (e) {
         console.error(e);
         attente.textContent = "La série ne se charge pas : vérifie ta connexion, puis recharge la page.";
@@ -1507,7 +1603,7 @@ const Series = (() => {
       const elements = propresElements((r.contenu.elements || []).map(e => (e && e.site ? e.site : e)));
       const perdues = (r.contenu.elements || []).length - elements.length;
       montrer({ v: 2, id: r.id, titre: nettoyerTitre(r.titre), aMoi: r.aMoi, questions: questionsJouables(elements, r.photos, r.id),
-        nbEleve: elements.filter(e => typeof e === "object").length, perdues });
+        nbEleve: elements.filter(e => e.eleve).length, perdues });
     }).catch(e => {
       console.error(e);
       attente.textContent = "La série ne se charge pas : vérifie ta connexion, puis recharge la page.";

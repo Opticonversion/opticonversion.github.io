@@ -969,7 +969,7 @@
     const li = creer("li", "serie-classe");
     const titre = creer("p", "serie-classe-titre");
     titre.appendChild(creer("b", "", x.titre || "Série de " + pluriel(x.nb, "question")));
-    const infos = [x.auteur !== window.compteUid && x.profNom ? x.profNom : "", pluriel(x.nb, "question"), "envoyée le " + dateCourte(x.cree),
+    const infos = [x.auteur !== window.compteUid && x.profNom ? x.profNom : "", pluriel(x.nb, "question") + (x.traces ? " et " + pluriel(x.traces, "tracé") : ""), "envoyée le " + dateCourte(x.cree),
       x.modifie ? "modifiée le " + dateCourte(x.modifie) : "",
       x.limite ? "à faire avant le " + dateCourte(x.limite) : ""].filter(Boolean);
     titre.appendChild(creer("small", "aide", infos.join(" · ")));
@@ -1222,6 +1222,12 @@
   // Code d'une réponse (qcm.html, codeReponse) : « 1 »/« 0 » puis 0-3 (choix d'origine), « ? », « =nombre », « p », « r ».
   function lireReponse(c) {
     if (typeof c !== "string" || !c) return null;
+    // Un tracé (« Créer un tracé », creer-trace.js) : « t » + étoiles du premier essai + « . » + étapes ratées (t2.1.3)
+    if (/^t[0-3](\.[1-8])*$/.test(c)) {
+      const etoiles = Number(c[1]), ratees = c.slice(3) ? c.slice(3).split(".").map(Number) : [];
+      return { trace: true, juste: etoiles === 3, etoiles, ratees, texte: etoiles + "\u00a0★",
+        long: etoiles + (etoiles > 1 ? " étoiles" : " étoile") + " sur 3" + (ratees.length ? ", étape" + (ratees.length > 1 ? "s " : " ") + ratees.join(", ") + " ratée" + (ratees.length > 1 ? "s" : "") : ", sans faute") };
+    }
     const juste = c[0] === "1", reste = c.slice(1);
     if (/^[0-3]$/.test(reste)) return { juste, choix: Number(reste), texte: "ABCD"[Number(reste)] };
     if (reste === "?") return { juste: false, texte: "?", long: "Je ne sais pas" };
@@ -1236,6 +1242,7 @@
         explication: q.explication || "" } : null;
     }
     if (e && e.eleve) return { enonce: e.eleve.enonce, choix: e.eleve.choix, bonne: e.eleve.bonne, calcul: "", vous: true, explication: e.eleve.explication || "" };
+    if (e && e.trace && typeof e.trace.titre === "string") return { enonce: "Tracé : " + e.trace.titre, trace: true, vous: true, explication: "" };
     return null;
   }
   // modifie : heure où le prof a changé les questions ; les réponses d'avant ne correspondent plus, elles ne s'affichent pas
@@ -1254,12 +1261,13 @@
     const nb = Math.min(elements.length, 30);
     const cadre = creer("div", "cadre-reponses");
     const table = creer("table", "tableau-reponses");
-    table.appendChild(creer("caption", "visuellement-cache", "Réponses de chaque élève, premier essai. Vert : juste. Rouge : faux, avec la réponse choisie."));
+    table.appendChild(creer("caption", "visuellement-cache", "Réponses de chaque élève, premier essai. Vert : juste. Rouge : faux, avec la réponse choisie." + (elements.some(e => e && e.trace) ? " Colonnes T : tracés, étoiles sur 3." : "")));
     const tete = creer("tr");
     const coin = creer("th", "", "Élève"); coin.scope = "col"; tete.appendChild(coin);
     for (let k = 0; k < nb; k++) {
-      const th = creer("th", "", "Q" + (k + 1)); th.scope = "col";
-      th.setAttribute("aria-label", "Question " + (k + 1));
+      const estTrace = !!(elements[k] && elements[k].trace);
+      const th = creer("th", "", (estTrace ? "T" : "Q") + (k + 1)); th.scope = "col";
+      th.setAttribute("aria-label", (estTrace ? "Tracé " : "Question ") + (k + 1));
       tete.appendChild(th);
     }
     const thead = creer("thead"); thead.appendChild(tete);
@@ -1284,7 +1292,8 @@
         if (!r) { td.textContent = "–"; td.setAttribute("aria-label", "Question " + (k + 1) + " : pas de réponse"); }
         else {
           td.appendChild(creer("span", "case-niveau " + (r.juste ? "acquis" : "a-reprendre"), r.texte));
-          td.setAttribute("aria-label", "Question " + (k + 1) + " : " + (r.juste ? "juste" : "faux") + (r.texte && r.texte !== "juste" && r.texte !== "faux" ? ", " + (r.long || r.texte) : ""));
+          if (r.trace) { td.firstChild.className = "case-niveau case-trace " + (r.etoiles === 3 ? "acquis" : r.etoiles === 2 ? "en-cours" : "a-reprendre"); td.setAttribute("aria-label", "Tracé " + (k + 1) + " : " + r.long); td.title = r.long; }
+          else td.setAttribute("aria-label", "Question " + (k + 1) + " : " + (r.juste ? "juste" : "faux") + (r.texte && r.texte !== "juste" && r.texte !== "faux" ? ", " + (r.long || r.texte) : ""));
           parQuestion[k].push({ nom: e.prenom || e.pseudo || "Élève", r });
         }
         tr.appendChild(td);
@@ -1302,9 +1311,9 @@
       const q = questionDe(elements[k]), li = creer("li", "case-question"), reps = parQuestion[k];
       const justes = reps.filter(x => x.r.juste).length;
       const tete = creer("div", "case-question-tete");
-      tete.appendChild(creer("span", "case-question-num", "Q" + (k + 1)));
-      if (q && q.vous) tete.appendChild(creer("span", "case-question-vous", "Votre question"));
-      const bilan = creer("span", "case-niveau " + niveau(justes, reps.length), reps.length ? justes + " / " + reps.length + " juste" + (justes > 1 ? "s" : "") : "pas de réponse");
+      tete.appendChild(creer("span", "case-question-num", (q && q.trace ? "T" : "Q") + (k + 1)));
+      if (q && q.vous) tete.appendChild(creer("span", "case-question-vous", q.trace ? "Votre tracé" : "Votre question"));
+      const bilan = creer("span", "case-niveau " + niveau(justes, reps.length), !reps.length ? "pas de réponse" : q && q.trace ? justes + " / " + reps.length + " à 3 étoiles" : justes + " / " + reps.length + " juste" + (justes > 1 ? "s" : ""));
       tete.appendChild(bilan);
       li.appendChild(tete);
       const enonce = creer("p", "case-question-enonce");
@@ -1320,7 +1329,18 @@
         });
         return span;
       };
-      if (q && Array.isArray(q.choix)) {
+      if (q && q.trace) {
+        // Un tracé : chaque élève, ses étoiles du premier essai et les étapes ratées
+        if (reps.length) {
+          const ul = creer("ul", "case-trace-eleves");
+          reps.forEach(x => {
+            const l = creer("li");
+            l.append(creer("span", "nom-eleve " + (x.r.etoiles === 3 ? "juste" : "faux"), x.nom), " " + x.r.long + ".");
+            ul.appendChild(l);
+          });
+          li.appendChild(ul);
+        }
+      } else if (q && Array.isArray(q.choix)) {
         const ul = creer("ul", "case-question-choix");
         q.choix.slice(0, 4).forEach((t, i) => {
           const qui = reps.filter(x => x.r.choix === i);

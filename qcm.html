@@ -36,10 +36,10 @@
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js">
-<link rel="stylesheet" href="style.css?v=788a4441">
+<link rel="stylesheet" href="style.css?v=1aef272b">
 <!-- Espace prof en clair (4 déc. 2026) : l'écran où un prof crée ou modifie une série de classe (#creer/classe/CODE, #mes-series/classe/CODE,
      #modifier/classe/CODE/id) passe dans le monde clair de prof.html. La feuille ne compte que sur ces adresses. -->
-<link rel="stylesheet" href="prof.css?v=35fd5df4" media="not all" id="feuille-prof">
+<link rel="stylesheet" href="prof.css?v=e8d96aa8" media="not all" id="feuille-prof">
 <script>(function () { function monde() { var c = /^#(creer|modifier|mes-series)\/classe\//.test(location.hash), h = document.documentElement, l = document.getElementById("feuille-prof"); if (c) h.setAttribute("data-monde", "classe"); else h.removeAttribute("data-monde"); if (l) l.media = c ? "all" : "not all"; } monde(); addEventListener("hashchange", monde); })();</script>
 </head>
 <body>
@@ -163,7 +163,10 @@
 <script src="examen.js?v=2c862fb8"></script>
 <script src="calculette.js?v=481476d2"></script>
 <script src="atelier-calculatrice.js?v=6e07c21a"></script>
-<script src="series.js?v=3a8d273f"></script>
+<script src="optique.js?v=968042ca"></script>
+<script src="traces-controle.js?v=1abad619"></script>
+<script src="creer-trace.js?v=fbb47353"></script>
+<script src="series.js?v=428d3e77"></script>
 <script>
   // ---------------- L'état du QCM ----------------
   let epreuveChoisie = null;   // ex. "U5"
@@ -983,6 +986,7 @@
     const pastilleTheme = zone.querySelector(".progression .pastille-theme");
     pastilleTheme.textContent = pastilleTheme.title = (seanceRevision ? q.epreuve + " · " : "") + q.theme;   // le titre : le nom entier s'il est coupé
     ecrireTexteMath(zone.querySelector(".enonce"), q.question);      // fractions [[haut|bas]] et lignes (essentiel.js)
+    if (q.type === "trace") { afficherTraceSerie(q); return; }
     if (q.eleve && typeof Series !== "undefined") Series.habillerQuestion(q, zone.querySelector(".enonce"));   // mention « écrite par un élève » et photo
     // Contexte et annexe (le cas pratique en entier jusqu'à cette étape, ou ceux de la question)
     const contexte = creerContexte(q);
@@ -1541,6 +1545,61 @@
     }
     expl.appendChild(creerSignalement(q));
 
+    const suivant = creerSuivant();
+    // « Voir le Short » : la vidéo s'ouvre, puis le focus revient sur « Question suivante » (Entrée continue)
+    if (revoir) revoir.onclick = () => {
+      if (document.getElementById("disposition").classList.contains("vue-qcm")) choisirVue("deux");
+      jouerShort(q.theme);
+      document.getElementById("lecteur").scrollIntoView({ behavior: mouvementDoux(), block: "nearest" });
+      suivant.focus({ preventScroll: true });
+    };
+    suivant.focus({ preventScroll: true });
+    majBarreSerie();                                       // le score suit dès la réponse
+    sauverPosition(numero + 1);
+    annoncerCorrection(reponse, q, expl);
+    montrerCorrection(expl, suivant);
+  }
+
+  // Un tracé fabriqué par le prof ou un pote (creer-trace.js) : une carte « Faire le tracé », l'Atelier s'ouvre en plein
+  // écran, puis ses étoiles et ses étapes ratées reviennent ici. Il ne compte ni dans le score des questions ni dans la
+  // progression ; dans une série du prof, le détail part avec la note (« t2.2 » : 2 étoiles, étape 2 ratée).
+  function afficherTraceSerie(q) {
+    zone.querySelector(".choix").remove();
+    const carte = window.CreerTrace ? CreerTrace.carteSerie(q.trace, () => {
+      CreerTrace.jouer(q.trace, "serie").then(r => { if (r && serie[numero] === q && !q.resultatTrace) repondreTrace(q, r); });
+    }) : null;
+    if (carte) zone.appendChild(carte);
+    else zone.appendChild(Object.assign(document.createElement("p"), { className: "doux", textContent: "Ce tracé ne s'ouvre pas sur cette page." }));
+    majBarreSerie();
+    if (pageChargee) zone.querySelector(".enonce").focus({ preventScroll: true });
+    clearTimeout(minuteurAnnonce);
+    document.getElementById("annonce-correction").textContent = "";
+    sauverPosition(numero);
+    rejouerAnimation(zone);
+  }
+  function repondreTrace(q, r) {
+    q.resultatTrace = r;
+    const carte = zone.querySelector(".trace-serie");
+    if (carte) carte.querySelectorAll("button").forEach(b => b.remove());
+    detailReponses[numero] = "t" + r.etoiles + (r.ratees.length ? "." + r.ratees.join(".") : "");
+    if (serieSpeciale && serieSpeciale.ami && serieSpeciale.ami.devoir && typeof Series !== "undefined") Series.envoyerAvancement(serieSpeciale.ami, numero + 1, serie.length);
+    zone.querySelector(".barre-remplie").style.width = Math.round(((numero + 1) / serie.length) * 100) + "%";
+    const expl = document.createElement("div");
+    expl.className = "explication " + (r.etoiles === 3 ? "bien" : "mal");
+    expl.innerHTML = '<div class="expl-tete"><img class="expl-diosl" alt="" width="52" height="57"><strong></strong></div><span></span>';
+    montrerCompagnon(expl.querySelector(".expl-diosl"), r.etoiles === 3 ? "bouche-ouverte" : "pensif");
+    expl.querySelector("strong").textContent = "Tracé terminé : " + r.etoiles + (r.etoiles > 1 ? " étoiles" : " étoile") + " sur 3.";
+    expl.querySelector("span").textContent = CreerTrace.texteRatees(r.ratees) + " Le tracé ne compte pas dans le score des questions.";
+    zone.appendChild(expl);
+    const suivant = creerSuivant();
+    suivant.focus({ preventScroll: true });
+    majBarreSerie();
+    sauverPosition(numero + 1);
+    expl.scrollIntoView({ behavior: mouvementDoux(), block: "nearest" });
+  }
+
+  // « Question suivante » (ou « Voir mon score »), et « Arrêter ici » dans une longue série : après une réponse ou un tracé
+  function creerSuivant() {
     const suivant = document.createElement("button");
     suivant.className = "bouton";
     const enCas = serieSpeciale && serieSpeciale.cas;
@@ -1575,18 +1634,7 @@
       };
       zone.appendChild(arreter);
     }
-    // « Voir le Short » : la vidéo s'ouvre, puis le focus revient sur « Question suivante » (Entrée continue)
-    if (revoir) revoir.onclick = () => {
-      if (document.getElementById("disposition").classList.contains("vue-qcm")) choisirVue("deux");
-      jouerShort(q.theme);
-      document.getElementById("lecteur").scrollIntoView({ behavior: mouvementDoux(), block: "nearest" });
-      suivant.focus({ preventScroll: true });
-    };
-    suivant.focus({ preventScroll: true });
-    majBarreSerie();                                       // le score suit dès la réponse
-    sauverPosition(numero + 1);
-    annoncerCorrection(reponse, q, expl);
-    montrerCorrection(expl, suivant);
+    return suivant;
   }
 
   // ---------------- « Question précédente » : la revoir avec sa correction, en lecture seule ----------------
@@ -2677,10 +2725,12 @@
   }
 
   function afficherBilan() {
+    // Les tracés d'une série (creer-trace.js) ne comptent pas dans le score : seulement les questions
+    const tracesFaits = serie.filter(q => q.type === "trace"), nbNotees = Math.max(1, serie.length - tracesFaits.length);
     zone.classList.remove("zone-liste");
     try { if (!seanceRevision && !modeRevision) sessionStorage.removeItem(CLE_POSITION + ":" + location.hash); } catch (e) {}
     montrerPasser(null);                                          // séance finie : plus rien à passer
-    const pourcent = Math.round((score / serie.length) * 100);
+    const pourcent = Math.round((score / nbNotees) * 100);
     let palier = palierDe(pourcent);
     const premiers = seanceRevision && seanceMode === "premiers";
     // Les 5 premières questions : le fait, sans dramatiser (pas de « À retravailler » après des questions annoncées faciles)
@@ -2696,7 +2746,7 @@
     zone.innerHTML =
       '<div class="bilan palier-' + palier.nom + '">' +
         '<div class="bilan-tete">' +
-          '<div class="anneau"><div class="anneau-int"><p class="score">0 %<small>' + (premiers ? (score > 1 ? "justes" : "juste") : score + " / " + serie.length) + "</small></p></div></div>" +
+          '<div class="anneau"><div class="anneau-int"><p class="score">0 %<small>' + (premiers ? (score > 1 ? "justes" : "juste") : score + " / " + nbNotees) + "</small></p></div></div>" +
           '<img class="bilan-nounours" alt="" width="96" height="106">' +
         "</div>" +
         '<h2 class="bilan-titre"></h2>' +
@@ -2710,7 +2760,7 @@
     // Le résultat d'abord, dit simplement ; l'objectif du jour vient en dessous, plus discret.
     // Les questions ratées reviennent demain dans « À revoir » (sauf l'entraînement, qui n'y revient pas).
     const revient = onglet !== "entrainement";
-    const surN = score + " sur " + serie.length + ". ";
+    const surN = score + " sur " + nbNotees + ". ";
     const sousSeance = erreurs.length === 0 ? surN + "Aucune erreur."
       : seanceMode === "premiers" ? score + (score > 1 ? " justes, " : " juste, ") + erreurs.length + (erreurs.length > 1 ? " reviennent" : " revient") + " demain, avec la correction."
       : pourcent < 50 ? surN + "Ces questions reviennent demain pour que tu les retravailles."
@@ -2722,12 +2772,14 @@
       : seanceRevision
       ? (erreurs.length === 0 ? "Révision du jour terminée. Les questions reviendront de plus en plus tard." : "Les questions ratées reviendront demain, les autres plus tard. À demain !")
       : casFini
-      ? "Cas pratique « " + casFini.titre + " » : " + score + (score > 1 ? " étapes réussies sur " : " étape réussie sur ") + serie.length + ". " +
+      ? "Cas pratique « " + casFini.titre + " » : " + score + (score > 1 ? " étapes réussies sur " : " étape réussie sur ") + nbNotees + ". " +
         (pourcent === 100 ? "Le cas est réussi de bout en bout." : erreurs.length === 1 ? "Relis l'étape ratée ci-dessous, puis refais le cas."
           : pourcent >= 50 ? "Relis les étapes ratées ci-dessous, puis refais le cas." : "Relis chaque étape ratée ci-dessous avant de refaire le cas.")
       : modeRevision
       ? (erreurs.length === 0 ? "Toutes tes erreurs sont corrigées." : "Encore " + erreurs.length + " à retravailler.")
       : palier.sous;
+    // Les tracés de la série : leurs étoiles, sous le score des questions
+    if (window.CreerTrace) tracesFaits.slice().reverse().forEach(q => { if (q.resultatTrace) zone.querySelector(".bilan-sous").after(CreerTrace.ligneBilan(q.trace, q.resultatTrace)); });
     rejouerAnimation(zone);
 
     // Les petites médailles sous le score
@@ -2817,8 +2869,8 @@
       // Série du prof (#devoir/…) : la note du premier essai part toute seule, avec le détail des réponses (depuis le 4 déc. 2026)
       if (ami && ami.devoir && typeof Series !== "undefined") {
         const rates = new Set(erreurs.map(q => idQuestion(q)));
-        actions.prepend(Series.creerEnvoiNote(ami, score, serie.length, serie.map((q, i) => (rates.has(idQuestion(q)) ? i : -1)).filter(i => i >= 0), serieArretee, detailReponses.slice()));
-      } else if (ami && !ami.essai && typeof Series !== "undefined" && !serieArretee) actions.prepend(Series.creerRenvoiScore(ami, score, serie.length));
+        actions.prepend(Series.creerEnvoiNote(ami, score, nbNotees, serie.map((q, i) => (rates.has(idQuestion(q)) ? i : -1)).filter(i => i >= 0), serieArretee, detailReponses.slice()));
+      } else if (ami && !ami.essai && typeof Series !== "undefined" && !serieArretee) actions.prepend(Series.creerRenvoiScore(ami, score, nbNotees));
       bouton("Refaire ces questions", "secondaire", () => { demarrer(memes, { selection: true, ami }); zone.scrollIntoView({ behavior: "smooth", block: "start" }); });
       if (ami && ami.classe && ami.codeClasse) bouton("Revenir à ma série", "secondaire", () => { location.hash = "creer/classe/" + ami.codeClasse; });
       else if (ami && !ami.devoir) bouton("Créer ma série", "secondaire", () => { location.hash = "creer"; });
@@ -2927,7 +2979,7 @@
       const avance = Math.min(1, (t - debut) / duree);
       const valeur = Math.round(pourcent * (1 - Math.pow(1 - avance, 3)));
       anneau.style.setProperty("--p", valeur);
-      texte.firstChild.textContent = premiers ? score + "/" + serie.length : valeur + " %";   // premiers pas : le compte, pas un pourcentage
+      texte.firstChild.textContent = premiers ? score + "/" + nbNotees : valeur + " %";   // premiers pas : le compte, pas un pourcentage
       if (avance < 1) requestAnimationFrame(etape);
     }
     requestAnimationFrame(etape);
@@ -3054,9 +3106,11 @@
     main.classList.add("en-seance");                // en-tête compact au téléphone, comme une séance
     document.getElementById("titre").textContent = s.titre || "Une série pour toi";
     // Les questions écrites par un élève (series.js, eleve: true) ne comptent pas dans la progression
-    document.getElementById("sous-titre").textContent = s.classe ? s.questions.length + " questions. Essai : rien n'est noté."
-      : s.devoir ? s.questions.length + " questions de " + (s.devoir.profNom || "ton prof") + "." + (s.devoir.estProf || s.devoir.note ? "" : " Pendant ton premier essai, il voit à quelle question tu en es, puis reçoit ta note et tes réponses.")
-      : s.questions.length + " questions de ton pote. " + (s.nbEleve ? "Seules les questions du site comptent dans ta progression." : "Toutes les réponses comptent dans ta progression.");
+    const nbT = s.questions.filter(q => q.type === "trace").length, nbQ = s.questions.length - nbT;
+    const quoi = nbT ? nbQ + (nbQ > 1 ? " questions et " : " question et ") + nbT + (nbT > 1 ? " tracés" : " tracé") : s.questions.length + " questions";
+    document.getElementById("sous-titre").textContent = s.classe ? quoi + ". Essai : rien n'est noté."
+      : s.devoir ? quoi + " de " + (s.devoir.profNom || "ton prof") + "." + (s.devoir.estProf || s.devoir.note ? "" : " Pendant ton premier essai, il voit à quelle question tu en es, puis reçoit ta note et tes réponses.")
+      : quoi + " de ton pote. " + (s.nbEleve ? "Seules les questions du site comptent dans ta progression." : "Toutes les réponses comptent dans ta progression.");
     epreuveChoisie = (s.questions.find(q => !q.eleve) || { epreuve: "U5" }).epreuve;
     themeChoisi = "Tous";
     onglet = "selection";
@@ -3135,7 +3189,7 @@
 <script src="vivant.js?v=0b03b85f" defer></script>
 <script src="appli.js?v=d46115d9" defer></script>
 <script src="sons.js?v=355500ef" defer></script>
-<script type="module" src="compte.js?v=800cbf90"></script>
+<script type="module" src="compte.js?v=a0cb35e6"></script>
 <!-- Mesure d'audience anonyme, sans cookies (GoatCounter) -->
 <script data-goatcounter="https://opticonversion.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>

@@ -26,13 +26,14 @@
 <link rel="preload" href="polices/public-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="manifest" href="manifest.webmanifest">
 <!-- Pages du menu chargées d'avance quand le doigt ou la souris s'en approche (Chrome, Edge ; les autres l'ignorent). Seulement le HTML : aucun script n'y tourne, rien n'est compté. -->
+<script>/* Tracé fabriqué joué dans une autre page (creer-trace.js) : sans en-tête ni liste des niveaux, dès l'affichage */ if (/[?&]integre=1(&|$)/.test(location.search) && window.parent !== window) document.documentElement.dataset.integre = "1";</script>
 <script type="speculationrules">{"prefetch": [{"where": {"and": [{"href_matches": "/*"}, {"selector_matches": "nav a, .pied-liens a[href$='.html']"}]}, "eagerness": "moderate"}]}</script>
 <link rel="apple-touch-icon" href="img/icone-apple-180.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Opticonversion">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<link rel="stylesheet" href="style.css?v=788a4441">
+<link rel="stylesheet" href="style.css?v=1aef272b">
 </head>
 <body>
 <header class="entete">
@@ -130,12 +131,12 @@
 <script src="optique.js?v=968042ca"></script>
 <script src="mecanique.js?v=8254878a"></script>
 <script src="calculette.js?v=481476d2"></script>
-<script src="traces.js?v=c2a16f7e"></script>
+<script src="traces.js?v=66591214"></script>
 <script src="compter.js?v=234d3f31" defer></script>
 <script src="vivant.js?v=0b03b85f" defer></script>
 <script src="appli.js?v=d46115d9" defer></script>
 <script src="sons.js?v=355500ef" defer></script>
-<script type="module" src="compte.js?v=800cbf90"></script>
+<script type="module" src="compte.js?v=a0cb35e6"></script>
 <!-- Mesure d'audience anonyme, sans cookies (GoatCounter) -->
 <script data-goatcounter="https://opticonversion.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
