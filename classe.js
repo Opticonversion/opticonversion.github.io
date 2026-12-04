@@ -2,7 +2,8 @@
 // Affichage seul. L'accès à Firestore est dans compte.js (window.Classe), le résumé envoyé au prof est calculé
 // par rythme.js (calculerResumeClasse). Le QR code d'une classe ouvre classe.html#CODE. Sans compte, l'élève le crée
 // sur place (formulaire branché par compte.js), puis donne « Prénom + initiale » et rejoint. Il peut quitter quand
-// il veut : son prénom et son résumé sont effacés. Le prof ne voit que des totaux, jamais le détail des réponses.
+// il veut : son prénom et son résumé sont effacés. Le prof ne voit que des totaux, sauf aux séries qu'il envoie
+// à la classe : là il voit la réponse à chaque question (premier essai, choix de David du 4 déc. 2026).
 
 (() => {
   const $ = id => document.getElementById(id);
@@ -58,6 +59,9 @@
     if (!window.Classe) return;
     if (!code) { montrer("sans-code"); return; }
     try {
+      // La classe et « où en est l'élève » en même temps : un seul aller-retour avec Firebase s'il est dans cette classe
+      const etatP = window.compteUid ? Classe.maClasse(code) : null;
+      if (etatP) etatP.catch(() => {});
       classe = await Classe.lire(code);
       if (tour !== charge) return;
       if (!classe) {
@@ -70,7 +74,7 @@
       afficherClasse();
       if (!window.compteUid) { montrer("deconnecte"); return; }
       if ((classe.profs || []).includes(window.compteUid)) { oublierInvitation(); montrer("prof"); return; }
-      const etat = await Classe.maClasse();
+      const etat = await etatP;
       if (tour !== charge) return;
       if (etat && etat.classe && etat.classe.code === code) {
         oublierInvitation();

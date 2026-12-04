@@ -5,7 +5,8 @@
 // premier de « profs », retire un collègue et supprime la classe).
 // Il voit, par élève : prénom + initiale, pseudo, questions faites, réussite par épreuve et par thème, jours de
 // révision des 4 dernières semaines, meilleures notes d'examen blanc et de sujet blanc ; pour la classe : les
-// questions les plus ratées, comptées sans nom (au moins 3 élèves). Jamais le détail des réponses d'un élève.
+// questions les plus ratées, comptées sans nom (au moins 3 élèves). Le détail des réponses d'un élève
+// seulement pour les séries envoyées à la classe (premier essai, depuis le 4 déc. 2026, choix de David).
 // Détail : notes/coordination/espace-prof-technique.md.
 
 (() => {
@@ -120,20 +121,21 @@
     if (!window.Prof) return;
     if (!window.compteUid) { montrer("deconnecte"); return; }
     try {
-      moi = await Prof.moi();
+      // Sa fiche prof et ses classes en même temps (un aller-retour avec Firebase au lieu de deux)
+      const [m, cl] = await Promise.all([Prof.moi(), Prof.classes()]);
+      moi = m;
       if (tour !== charge) return;
       if (!moi) { montrer("code"); return; }
-      classes = await Prof.classes();
-      if (tour !== charge) return;
+      classes = cl;
       montrer("espace");
       const voulue = (location.hash || "").slice(1).toUpperCase();
       const choix = classes.find(c => c.code === voulue) || classes.find(c => courante && c.code === courante.code) || classes[0];
-      // Les demandes en attente des classes dont il est responsable : leur nombre s'affiche sur l'onglet
+      // Les demandes en attente des classes dont il est responsable : leur nombre arrive sur l'onglet après coup,
+      // sans retarder l'ouverture de la classe
       demandesEnAttente = {};
-      await Promise.all(classes.filter(c => Prof.estResponsable(c)).map(async c => {
+      Promise.all(classes.filter(c => Prof.estResponsable(c)).map(async c => {
         try { demandesEnAttente[c.code] = (await Prof.demandes(c.code)).length; } catch (e) { console.error(e); }
-      }));
-      if (tour !== charge) return;
+      })).then(() => { if (classes === cl) afficherOnglets(); });
       afficherOnglets();
       if (choix) await ouvrirClasse(choix.code);
       else {
@@ -336,6 +338,9 @@
     const actualiser = $("bouton-actualiser");
     actualiser.disabled = true;
     actualiser.textContent = "Actualisation…";
+    // Les séries de la classe partent en même temps que les élèves et les totaux (affichées ensuite, sous le tableau)
+    const devoirsP = Prof.devoirs(code, courante);
+    devoirsP.catch(() => {});
     try {
       const [e, t] = await Promise.all([Prof.eleves(code), Prof.totaux(code)]);
       if (tour !== charge) return;
@@ -364,7 +369,7 @@
     afficherEpreuves();
     afficherRatees();
     afficherTableau();
-    seriesEnCours = afficherSeries();
+    seriesEnCours = afficherSeries(devoirsP);
   }
   $("bouton-actualiser").addEventListener("click", async () => {
     if (!courante) return;
@@ -892,14 +897,14 @@
   // chaque élève au premier essai, ceux qui ne l'ont pas faite, et les questions les plus ratées, comptées sans nom
   // (mêmes seuils que plus haut : faites par au moins 3 élèves, ratées par au moins 2). Jamais les réponses d'un élève.
   const dateCourte = ms => new Date(ms).toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
-  async function afficherSeries() {
+  async function afficherSeries(pret) {
     const zone = $("prof-series"), ul = $("liste-series");
     if (!courante || exemple) { zone.hidden = true; return; }
     const code = courante.code, tour = charge;
     $("bouton-creer-serie").href = "qcm.html#creer/classe/" + code;
     zone.hidden = false;
     let liste;
-    try { liste = await Prof.devoirs(code); }
+    try { liste = await (pret || Prof.devoirs(code, courante)); }
     catch (e) { console.error(e); dire("series-etat", "Impossible de charger les séries. Vérifiez votre connexion, puis « Actualiser ».", true); return; }
     if (tour !== charge || !courante || courante.code !== code) return;
     dire("series-etat", "");
@@ -1036,6 +1041,110 @@
       });
       colRatees.appendChild(ol);
     }
+    if (faites.length && elements.length) remplirReponsesSerie(elements, notes, faites, detail);
+  }
+
+  // ---------- Les réponses de chaque élève à une série du prof (depuis le 4 déc. 2026, choix de David) ----------
+  // Une ligne par élève, une colonne par question : juste (vert) ou faux (rouge), avec la lettre choisie. Les lettres A à D
+  // suivent l'ordre des choix tel que le prof l'a écrit ou tel qu'il est dans le site (chez l'élève, les choix sont
+  // mélangés) : « Les questions et leurs choix », dessous, les redonne. Note envoyée avant le 4 déc. : pas de détail.
+  // Code d'une réponse (qcm.html, codeReponse) : « 1 »/« 0 » puis 0-3 (choix d'origine), « ? », « =nombre », « p », « r ».
+  function lireReponse(c) {
+    if (typeof c !== "string" || !c) return null;
+    const juste = c[0] === "1", reste = c.slice(1);
+    if (/^[0-3]$/.test(reste)) return { juste, choix: Number(reste), texte: "ABCD"[Number(reste)] };
+    if (reste === "?") return { juste: false, texte: "?", long: "Je ne sais pas" };
+    if (reste[0] === "=") { const v = Number(reste.slice(1)); return { juste, texte: Number.isFinite(v) ? ecrireNombre(v, (reste.split(".")[1] || "").length) : "?" }; }
+    return { juste, texte: juste ? "juste" : "faux" };
+  }
+  function questionDe(e) {
+    if (e && e.site) {
+      const q = QUESTIONS.find(y => y.id === e.site);
+      return q ? { enonce: q.question, choix: Array.isArray(q.choix) ? q.choix : null, bonne: q.bonne,
+        calcul: q.reponse ? ecrireNombre(q.reponse.valeur, q.reponse.decimales || 0) + (q.reponse.unite ? " " + q.reponse.unite : "") : "" } : null;
+    }
+    if (e && e.eleve) return { enonce: e.eleve.enonce, choix: e.eleve.choix, bonne: e.eleve.bonne, calcul: "", vous: true };
+    return null;
+  }
+  function remplirReponsesSerie(elements, notes, faites, detail) {
+    const bloc = creer("div", "serie-reponses");
+    bloc.appendChild(creer("h3", "", "Les réponses de chaque élève"));
+    const avecDetail = faites.filter(e => Array.isArray(notes[e.uid].reponses));
+    if (!avecDetail.length) {
+      bloc.appendChild(creer("p", "aide", "Ces notes ont été envoyées avant que le détail des réponses existe (4 décembre) : seule la note est connue."));
+      detail.appendChild(bloc);
+      return;
+    }
+    const nb = Math.min(elements.length, 30);
+    const cadre = creer("div", "cadre-reponses");
+    const table = creer("table", "tableau-reponses");
+    table.appendChild(creer("caption", "visuellement-cache", "Réponses de chaque élève, premier essai. Vert : juste. Rouge : faux, avec la réponse choisie."));
+    const tete = creer("tr");
+    const coin = creer("th", "", "Élève"); coin.scope = "col"; tete.appendChild(coin);
+    for (let k = 0; k < nb; k++) {
+      const th = creer("th", "", "Q" + (k + 1)); th.scope = "col";
+      th.setAttribute("aria-label", "Question " + (k + 1));
+      tete.appendChild(th);
+    }
+    const thead = creer("thead"); thead.appendChild(tete);
+    const tbody = creer("tbody");
+    // Pour la liste des questions : combien d'élèves ont choisi chaque lettre
+    const parChoix = Array.from({ length: nb }, () => [0, 0, 0, 0]);
+    faites.forEach(e => {
+      const tr = creer("tr"), rep = notes[e.uid].reponses;
+      const th = creer("th", "", e.prenom || e.pseudo || "Élève"); th.scope = "row";
+      tr.appendChild(th);
+      if (!Array.isArray(rep)) {
+        const td = creer("td", "sans-detail", "Note envoyée avant le détail des réponses");
+        td.colSpan = nb;
+        tr.appendChild(td);
+      } else for (let k = 0; k < nb; k++) {
+        const r = lireReponse(rep[k]);
+        const td = creer("td");
+        if (!r) { td.textContent = "–"; td.setAttribute("aria-label", "Question " + (k + 1) + " : pas de réponse"); }
+        else {
+          td.appendChild(creer("span", "case-niveau " + (r.juste ? "acquis" : "a-reprendre"), r.texte));
+          td.setAttribute("aria-label", "Question " + (k + 1) + " : " + (r.juste ? "juste" : "faux") + (r.texte && r.texte !== "juste" && r.texte !== "faux" ? ", " + (r.long || r.texte) : ""));
+          if (Number.isInteger(r.choix)) parChoix[k][r.choix]++;
+        }
+        tr.appendChild(td);
+      }
+      tbody.appendChild(tr);
+    });
+    table.append(thead, tbody);
+    cadre.appendChild(table);
+    bloc.appendChild(cadre);
+    // Les lettres ne veulent rien dire sans les choix : la liste des questions, repliée
+    const liste = creer("details", "questions-de-la-serie");
+    liste.appendChild(creer("summary", "", "Les questions et leurs choix (A à D)"));
+    const ol = creer("ol");
+    for (let k = 0; k < nb; k++) {
+      const q = questionDe(elements[k]), li = creer("li");
+      const enonce = creer("p", "ratee-enonce");
+      ecrireTexteMath(enonce, q ? q.enonce : "Question retirée du site depuis l'envoi.");
+      li.appendChild(enonce);
+      if (q && Array.isArray(q.choix)) {
+        const ul = creer("ul", "choix-de-la-question");
+        q.choix.slice(0, 4).forEach((t, i) => {
+          const c = creer("li", i === q.bonne ? "bonne" : "");
+          const lettre = creer("b", "", "ABCD"[i] + ". ");
+          const texte = creer("span");
+          ecrireTexteMath(texte, String(t));
+          const n = parChoix[k][i];
+          c.append(lettre, texte, creer("small", "aide", (i === q.bonne ? " · bonne réponse" : "") + (n ? " · " + pluriel(n, "élève") : "")));
+          ul.appendChild(c);
+        });
+        li.appendChild(ul);
+      } else if (q && q.calcul) li.appendChild(creer("p", "aide", "Réponse attendue : " + q.calcul));
+      ol.appendChild(li);
+    }
+    liste.appendChild(ol);
+    bloc.appendChild(liste);
+    detail.appendChild(bloc);
+    // Le cadre ne s'arrête à la tabulation que s'il défile vraiment de côté (téléphone, longue série)
+    requestAnimationFrame(() => {
+      if (cadre.scrollWidth > cadre.clientWidth + 1) { cadre.tabIndex = 0; cadre.setAttribute("role", "region"); cadre.setAttribute("aria-label", "Réponses de chaque élève, défile de côté"); }
+    });
   }
 
   // ---------- Bandeaux et boutons des modes (projection, exemple) ----------

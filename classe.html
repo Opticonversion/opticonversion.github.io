@@ -32,7 +32,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Opticonversion">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<link rel="stylesheet" href="style.css?v=2a5d6799">
+<!-- Firebase (compte.js, VERSION_SDK) : téléchargé dès l'ouverture, en même temps que le reste de la page -->
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js">
+<link rel="stylesheet" href="style.css?v=65a48bb4">
 </head>
 <body>
 <header class="entete">
@@ -82,9 +86,9 @@
       <li>le nombre de questions que tu as faites, ta réussite par thème et dans chaque épreuve (toutes les épreuves, pas seulement la matière de ton prof) ;</li>
       <li>tes jours de révision des 4 dernières semaines ;</li>
       <li>ta meilleure note à chaque examen blanc et sujet blanc ;</li>
-      <li>ta note à chaque série qu'il envoie à la classe (ton premier essai fait en entier).</li>
+      <li>ta note et tes réponses (la lettre choisie à chaque question) à chaque série qu'il envoie à la classe, pour ton premier essai fait en entier.</li>
     </ul>
-    <p class="aide">Jamais tes réponses une par une, ni ton e-mail. Les questions les plus ratées de la classe sont comptées sans nom : ton prof ne sait pas qui s'est trompé. D'autres profs de ton école peuvent rejoindre la classe : ils voient la même chose, et leur nom s'affiche en haut de cette page. Tu peux quitter la classe quand tu veux, ton prénom et ton résumé sont alors effacés.</p>
+    <p class="aide">Jamais ton e-mail, ni tes réponses une par une en dehors des séries qu'il t'envoie. Les questions les plus ratées de la classe sont comptées sans nom : ton prof ne sait pas qui s'est trompé. D'autres profs de ton école peuvent rejoindre la classe : ils voient la même chose, et leur nom s'affiche en haut de cette page. Tu peux quitter la classe quand tu veux, ton prénom et ton résumé sont alors effacés.</p>
   </section>
 
   <!-- Sans compte : il le crée ici, sans quitter la page (formulaire branché par compte.js) -->
@@ -163,7 +167,7 @@
     <div class="series-de-classe" id="series-de-classe" hidden>
       <h3>Séries de tes profs</h3>
       <ul class="liste-series-eleve" id="liste-series-eleve"></ul>
-      <p class="aide">Ton prof reçoit la note de ton premier essai fait en entier. Tu peux refaire une série pour t'entraîner : la note envoyée ne change pas.</p>
+      <p class="aide">Ton prof reçoit la note et les réponses de ton premier essai fait en entier. Tu peux refaire une série pour t'entraîner : ce qui est envoyé ne change pas.</p>
     </div>
     <form id="form-prenom" class="form-classe" autocomplete="off" novalidate hidden>
       <label for="champ-nouveau-prenom">Ton prénom et l'initiale de ton nom</label>
@@ -211,11 +215,11 @@
 <script src="coffre.js?v=31a47983"></script>
 <script src="essentiel.js?v=dafce974"></script>
 <script src="rythme.js?v=52cbc3a6"></script>
-<script src="classe.js?v=49e62114"></script>
+<script src="classe.js?v=6dcad0a3"></script>
 <script src="compter.js?v=234d3f31" defer></script>
 <script src="vivant.js?v=0b03b85f" defer></script>
 <script src="appli.js?v=d46115d9" defer></script>
-<script type="module" src="compte.js?v=cb7123c0"></script>
+<script type="module" src="compte.js?v=35f095fe"></script>
 <!-- Mesure d'audience anonyme, sans cookies (GoatCounter) -->
 <script data-goatcounter="https://opticonversion.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>

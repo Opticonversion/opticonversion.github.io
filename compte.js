@@ -331,9 +331,10 @@ window.SeriesEnLigne = (() => {
 })();
 
 async function demarrer() {
-  const { initializeApp } = await import(SDK + "firebase-app.js");
-  const A = await import(SDK + "firebase-auth.js");
-  const F = await import(SDK + "firebase-firestore.js");
+  // Les trois morceaux du SDK en même temps (avant le 4 déc. : l'un après l'autre, sensible sur un téléphone).
+  // prof.html, classe.html et qcm.html les annoncent aussi dans leur <head> (modulepreload, même VERSION_SDK).
+  const [{ initializeApp }, A, F] = await Promise.all([
+    import(SDK + "firebase-app.js"), import(SDK + "firebase-auth.js"), import(SDK + "firebase-firestore.js")]);
 
   const app = initializeApp(FIREBASE_CONFIG);
   const auth = A.getAuth(app);
@@ -598,25 +599,37 @@ async function demarrer() {
       nb: contenu && Array.isArray(contenu.elements) ? contenu.elements.length : 0,
       cree: millis(d.cree), limite: d.limite ? millis(d.limite) : null, profNom: fiche.nom || "", matiere: fiche.matiere || "" };
   }
+  const classesLues = new Map();      // Classe.lire : code → { t, p } (8 secondes)
   const tirerMinuscules = n => Array.from(crypto.getRandomValues(new Uint32Array(n)), x => "abcdefghijkmnpqrstuvwxyz23456789"[x % 32]).join("");
 
   const Classe = {
     normaliserCode,
     codeValide: c => /^[A-HJ-NP-Z2-9]{6}$/.test(c),
-    // La classe d'un code (nom, école, profs) : lisible même sans compte ; null si le code ne correspond à rien
-    async lire(code) {
-      const s = await F.getDoc(F.doc(db, "classes", code));
-      return s.exists() ? Object.assign({ code }, s.data()) : null;
+    // La classe d'un code (nom, école, profs) : lisible même sans compte ; null si le code ne correspond à rien.
+    // Gardée 8 secondes (une page lit souvent la même classe deux ou trois fois de suite en s'ouvrant) ;
+    // { frais: true } relit toujours (avant de modifier la classe).
+    async lire(code, options) {
+      const deja = classesLues.get(code);
+      if (!(options && options.frais) && deja && Date.now() - deja.t < 8000) return deja.p.then(c => c && Object.assign({}, c));
+      const p = F.getDoc(F.doc(db, "classes", code)).then(s => (s.exists() ? Object.assign({ code }, s.data()) : null));
+      classesLues.set(code, { t: Date.now(), p });
+      p.catch(() => classesLues.delete(code));
+      return p.then(c => c && Object.assign({}, c));
     },
     // La classe de l'élève connecté : { classe, prenom } ; null s'il n'en a pas ; { retire: classe } s'il en a été
     // retiré ou si elle a été supprimée (sa part est alors enlevée des totaux et son appartenance effacée).
-    async maClasse() {
+    // codeAttendu (classe.html#CODE) : sa fiche et la classe sont lues EN MÊME TEMPS que l'appartenance (un seul
+    // aller-retour avec Firebase quand l'élève est bien dans cette classe).
+    async maClasse(codeAttendu) {
       if (!utilisateur) return null;
       const moi = utilisateur.uid;
+      const ficheDe = code => F.getDoc(F.doc(db, "classes", code, "eleves", moi));
+      let ficheAttendue = null;
+      if (codeAttendu) { ficheAttendue = ficheDe(codeAttendu); ficheAttendue.catch(() => {}); Classe.lire(codeAttendu).catch(() => {}); }
       const a = await F.getDoc(F.doc(db, "appartenances", moi));
       if (!a.exists()) { if (lire("classe").code) ecrire("classe", {}); return null; }
       const code = a.data().classe;
-      const [c, m] = await Promise.all([Classe.lire(code), F.getDoc(F.doc(db, "classes", code, "eleves", moi))]);
+      const [c, m] = await Promise.all([Classe.lire(code), code === codeAttendu ? ficheAttendue : ficheDe(code)]);
       if (c && m.exists()) {
         if (lire("classe").code !== code) ecrire("classe", { code });
         return { classe: c, prenom: m.data().prenom };
@@ -677,10 +690,13 @@ async function demarrer() {
     // pour une série, plus { code, contenu, photos, estProf }. null si elle n'existe plus ou n'est pas lisible.
     async lireDevoir(code, id) {
       if (!utilisateur || !Classe.codeValide(code) || !/^[a-z0-9]{8}$/.test(id)) return null;
-      let s;
-      try { s = await F.getDoc(F.doc(db, "classes", code, "devoirs", id)); } catch (e) { if (e && e.code === "permission-denied") return null; throw e; }
+      // La série, la classe et sa note éventuelle en même temps (un aller-retour), puis les photos s'il y en a
+      let s, c, n;
+      try {
+        [s, c, n] = await Promise.all([F.getDoc(F.doc(db, "classes", code, "devoirs", id)), Classe.lire(code),
+          F.getDoc(F.doc(db, "classes", code, "devoirs", id, "notes", utilisateur.uid)).catch(() => null)]);
+      } catch (e) { if (e && e.code === "permission-denied") return null; throw e; }
       if (!s.exists()) return null;
-      const c = await Classe.lire(code);
       const x = devoirDe(code, s, c);
       if (!x.contenu) return null;
       x.estProf = !!(c && (c.profs || []).includes(utilisateur.uid));
@@ -688,25 +704,29 @@ async function demarrer() {
       await Promise.all(photosDevoir(x.contenu).map(async p => {
         try { const ps = await F.getDoc(F.doc(db, "classes", code, "devoirs", id, "photos", p)); if (ps.exists()) x.photos[p] = ps.data().image; } catch (e) {}
       }));
-      x.note = null;
-      if (!x.estProf) {
-        const n = await F.getDoc(F.doc(db, "classes", code, "devoirs", id, "notes", utilisateur.uid));
-        if (n.exists()) x.note = { score: n.data().score, total: n.data().total };
-      }
+      x.note = !x.estProf && n && n.exists() ? { score: n.data().score, total: n.data().total } : null;
       return x;
     },
     // La note du premier essai, et sa part sans nom dans les questions ratées (ratees = positions, à partir de 0).
+    // reponses : le détail, un texte par question dans l'ordre du prof, séparés par « | » (series.js, texteReponses).
     // Renvoie "envoyee", ou "deja" si une note existait (le premier essai compte seul).
-    async envoyerNote(code, id, { score, total, ratees }) {
+    async envoyerNote(code, id, { score, total, ratees, reponses }) {
       if (!utilisateur) throw erreurAmis("deconnecte");
       const refN = F.doc(db, "classes", code, "devoirs", id, "notes", utilisateur.uid);
-      if ((await F.getDoc(refN)).exists()) return "deja";
       const f = {};
       (ratees || []).filter(k => Number.isInteger(k) && k >= 0 && k < 30).forEach(k => { f[k] = F.increment(1); });
+      // Le détail des réponses (depuis le 4 déc. 2026, choix de David : le prof voit la lettre choisie à SES séries)
+      const note = { score, total, date: F.serverTimestamp() };
+      if (typeof reponses === "string" && reponses.length <= 600) note.reponses = reponses;
       const b = F.writeBatch(db);
-      b.set(refN, { score, total, date: F.serverTimestamp() });
+      b.set(refN, note);
       b.set(F.doc(db, "classes", code, "devoirs", id, "totaux", "total"), Object.keys(f).length ? { n: F.increment(1), f } : { n: F.increment(1) }, { merge: true });
-      await b.commit();
+      // Pas de lecture avant : une note existe déjà = création refusée par les règles (la note ne se modifie jamais)
+      try { await b.commit(); }
+      catch (e) {
+        if (e && e.code === "permission-denied" && (await F.getDoc(refN).catch(() => null))?.exists()) return "deja";
+        throw e;
+      }
       return "envoyee";
     },
     // Quitter : sa part est enlevée des totaux, sa fiche (prénom, résumé) et son appartenance sont effacées
@@ -915,8 +935,9 @@ async function demarrer() {
       return id;
     },
     // Les séries de la classe (tous ses profs), les plus récentes d'abord, comme Classe.devoirs (sans note)
-    async devoirs(code) {
-      const [c, s] = await Promise.all([Classe.lire(code), F.getDocs(F.collection(db, "classes", code, "devoirs"))]);
+    // classe : celle que la page a déjà (prof.js), pour ne pas la relire
+    async devoirs(code, classe) {
+      const [c, s] = await Promise.all([classe || Classe.lire(code), F.getDocs(F.collection(db, "classes", code, "devoirs"))]);
       return s.docs.map(d => devoirDe(code, d, c)).sort((a, b) => b.cree - a.cree);
     },
     // Les résultats d'une série : notes par élève ({ uid: { score, total, date (ms) } }) et totaux sans nom ({ n, f })
@@ -924,7 +945,9 @@ async function demarrer() {
       const [ns, t] = await Promise.all([F.getDocs(F.collection(db, "classes", code, "devoirs", id, "notes")),
         F.getDoc(F.doc(db, "classes", code, "devoirs", id, "totaux", "total"))]);
       const notes = {};
-      ns.forEach(d => { notes[d.id] = { score: d.data().score, total: d.data().total, date: millis(d.data().date) }; });
+      // reponses : le détail (texte « | », absent pour une note envoyée avant le 4 déc. 2026)
+      ns.forEach(d => { notes[d.id] = { score: d.data().score, total: d.data().total, date: millis(d.data().date),
+        reponses: typeof d.data().reponses === "string" ? d.data().reponses.split("|") : null }; });
       return { notes, totaux: t.exists() ? { n: t.data().n || 0, f: t.data().f || {} } : { n: 0, f: {} } };
     },
     // Supprimer une série (son auteur ou le responsable) : photos, notes et totaux d'abord
@@ -976,7 +999,7 @@ async function demarrer() {
       if (!(await Prof.moi())) throw erreurAmis("pas-prof");
       const nomProf = nettoyerTexte(champs.nomProf, 40);
       if (!nomProf) throw erreurAmis("nom-prof");
-      const c = await Classe.lire(code);
+      const c = await Classe.lire(code, { frais: true });
       if (!c) throw erreurAmis("classe-inconnue");
       if ((c.profs || []).includes(utilisateur.uid)) throw erreurAmis("deja-prof");
       if ((c.retires || []).includes(utilisateur.uid)) throw erreurAmis("retire");
@@ -1012,7 +1035,7 @@ async function demarrer() {
     // Passer la main : le prof choisi devient responsable (en tête de la liste), l'ancien reste dans la classe.
     // Le responsable le fait lui-même, ou David à sa place (Gestion.nommerResponsable).
     async nommerResponsable(code, uid) {
-      const c = await Classe.lire(code);
+      const c = await Classe.lire(code, { frais: true });
       if (!c) throw erreurAmis("classe-inconnue");
       const profs = c.profs || [];
       if (!profs.includes(uid)) throw erreurAmis("plus-prof");
@@ -1069,7 +1092,7 @@ async function demarrer() {
     // suivant devient responsable) et débloque un prof retiré (il peut de nouveau demander). Pas de suppression de classe.
     nommerResponsable: (code, uid) => Prof.nommerResponsable(code, uid),
     async retirerProf(code, uid) {
-      const c = await Classe.lire(code);
+      const c = await Classe.lire(code, { frais: true });
       if (!c || !(c.profs || []).includes(uid)) throw erreurAmis("plus-prof");
       if (c.profs.length < 2) throw erreurAmis("dernier-prof");
       await Prof.retirerCollegue(code, uid);

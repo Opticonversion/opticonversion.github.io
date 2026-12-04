@@ -442,7 +442,7 @@ const Series = (() => {
       const fait = el("p", null, "Série envoyée à « " + (classe.nom || "votre classe") + " » : " + (titreEnvoye ? "« " + titreEnvoye + " », " : "") + pluriel(n, "question") + ".");
       fait.id = "serie-envoyee";
       carte.appendChild(fait);
-      carte.appendChild(el("p", "doux", "Vos élèves la trouvent en haut du QCM et sur la page de leur classe. Vous verrez la note de chacun (premier essai) dans votre espace prof."));
+      carte.appendChild(el("p", "doux", "Vos élèves la trouvent en haut du QCM et sur la page de leur classe. Vous verrez la note et les réponses de chacun (premier essai) dans votre espace prof."));
       const retour = el("a", "bouton", "Voir les résultats");
       retour.href = "prof.html#" + classe.code;
       const autre = bouton("Créer une autre série", "bouton secondaire", () => afficherCreation(conteneur, { classe }));
@@ -900,7 +900,7 @@ const Series = (() => {
         carte.appendChild(el("p", null, /[.)]$/.test(phrase) ? phrase : phrase + "."));
         if (x.estProf) carte.appendChild(el("p", "doux", "Vous êtes prof de cette classe : vos réponses ne sont pas notées."));
         else if (x.note) carte.appendChild(el("p", "doux", "Déjà faite : " + x.note.score + "/" + x.note.total + ". Ton prof garde la note du premier essai ; tu peux la refaire pour t'entraîner."));
-        else carte.appendChild(el("p", "doux", "Ta note du premier essai, faite en entier, sera envoyée à ton prof. Les questions du site comptent aussi dans ta progression."));
+        else carte.appendChild(el("p", "doux", "Ton prof verra ta note et tes réponses à cette série (premier essai fait en entier). Les questions du site comptent aussi dans ta progression."));
       }
       carte.appendChild(bouton("Commencer la série", "bouton", () => commencer(s)));
       conteneur.appendChild(carte);
@@ -1034,9 +1034,23 @@ const Series = (() => {
   }
 
   // ---------- Fin d'une série du prof : la note du premier essai part toute seule ----------
+  // Le détail pour le prof : un texte par question de SA série (dans son ordre), séparés par « | » ; vide pour une question
+  // que l'élève n'a pas eue (question du site retirée depuis). null s'il n'y a rien à envoyer.
+  function texteReponses(serie, detail) {
+    if (!Array.isArray(detail) || !detail.length) return null;
+    const nb = serie.devoir && serie.devoir.contenu && Array.isArray(serie.devoir.contenu.elements) ? serie.devoir.contenu.elements.length : detail.length;
+    const parPosition = new Array(Math.min(nb, 30)).fill("");
+    detail.forEach((c, i) => {
+      const k = serie.rangs ? serie.rangs[i] : i;
+      if (Number.isInteger(k) && k >= 0 && k < parPosition.length && typeof c === "string") parPosition[k] = c.replace(/\|/g, "").slice(0, 16);
+    });
+    const texte = parPosition.join("|");
+    return texte.length <= 600 ? texte : null;
+  }
   // serie = ce que montrer() a lancé ({ devoir, rangs, questions }) ; ratees = positions dans la série jouée.
-  // arretee : série arrêtée avant la fin (rien n'est envoyé).
-  function creerEnvoiNote(serie, score, total, ratees, arretee) {
+  // arretee : série arrêtée avant la fin (rien n'est envoyé). detail : la réponse à chaque question jouée (codeReponse
+  // de qcm.html), remise dans l'ordre de la série du prof par texteReponses.
+  function creerEnvoiNote(serie, score, total, ratees, arretee, detail) {
     const x = serie.devoir;
     const p = el("p", "renvoi-score envoi-note");
     p.setAttribute("role", "status");
@@ -1046,7 +1060,7 @@ const Series = (() => {
     if (arretee) { p.textContent = "Série arrêtée avant la fin : ta note n'est pas envoyée. Fais-la en entier pour l'envoyer à " + prof + "."; return p; }
     p.textContent = "Envoi de ta note à " + prof + "…";
     const positions = (ratees || []).map(i => (serie.rangs ? serie.rangs[i] : i)).filter(k => Number.isInteger(k));
-    window.Classe.envoyerNote(x.code, x.id, { score, total, ratees: positions }).then(r => {
+    window.Classe.envoyerNote(x.code, x.id, { score, total, ratees: positions, reponses: texteReponses(serie, detail) }).then(r => {
       x.note = { score, total };
       aFaireCache = null;
       p.textContent = r === "deja" ? "Ton prof avait déjà ta note du premier essai : celle-ci n'est pas envoyée."

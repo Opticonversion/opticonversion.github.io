@@ -378,13 +378,18 @@ service cloud.firestore {
           allow update: if false;
           allow delete: if estProfDe(code);
         }
-        // La note d'un élève : posée une fois (premier essai), par lui, élève de la classe ; lue par lui et les profs
+        // La note d'un élève : posée une fois (premier essai), par lui, élève de la classe ; lue par lui et les profs.
+        // Depuis le 4 déc. 2026 (choix de David), avec le détail de ses réponses (reponses : un texte court par question,
+        // séparés par « | » : juste ou faux, puis le choix, « ? », un nombre tapé…), l'élève en est prévenu avant la série.
         match /notes/{uid} {
           allow get: if request.auth != null && (request.auth.uid == uid || estProfDe(code));
           allow list: if estProfDe(code);
           allow create: if request.auth != null && request.auth.uid == uid && exists(cheminMembre(code, uid))
             && exists(cheminDevoir(code, id))
-            && request.resource.data.keys().hasOnly(["score", "total", "date"])
+            && request.resource.data.keys().hasOnly(["score", "total", "date", "reponses"])
+            && (!("reponses" in request.resource.data) || (request.resource.data.reponses is string
+                && request.resource.data.reponses.size() <= 600
+                && request.resource.data.reponses.matches('^[0-9a-zA-Z?=.+|-]*$')))
             && request.resource.data.total is int && request.resource.data.total >= 1 && request.resource.data.total <= 30
             && request.resource.data.score is int && request.resource.data.score >= 0
             && request.resource.data.score <= request.resource.data.total

@@ -13,7 +13,7 @@
 // =====================================================================
 
 // <versionner> (partie écrite par versionner.py, ne pas modifier à la main)
-const VERSION = "7004539628";
+const VERSION = "c24f094cb4";
 const FICHIERS = [
   "accueil.js?v=d40b7fdd",
   "amis.html",
@@ -27,10 +27,10 @@ const FICHIERS = [
   "calculette.js?v=481476d2",
   "catalogue.js?v=c675bf30",
   "classe.html",
-  "classe.js?v=49e62114",
+  "classe.js?v=6dcad0a3",
   "coffre.js?v=31a47983",
   "compte.html",
-  "compte.js?v=cb7123c0",
+  "compte.js?v=35f095fe",
   "compter.js?v=234d3f31",
   "confidentialite.html",
   "definitions-U3.js?v=9c9ef1e8",
@@ -295,7 +295,7 @@ const FICHIERS = [
   "polices/bodoni-moda.woff2",
   "pour-les-profs.html",
   "prof.html",
-  "prof.js?v=5a85cc14",
+  "prof.js?v=9a6d4fb1",
   "qcm.html",
   "qr.js?v=bc3e300c",
   "questions-U3.js?v=038eeb81",
@@ -304,7 +304,7 @@ const FICHIERS = [
   "questions-U43.js?v=695030a8",
   "questions-U5.js?v=55851b0b",
   "rythme.js?v=52cbc3a6",
-  "series.js?v=6b6da94e",
+  "series.js?v=ab8efadf",
   "sons.js?v=355500ef",
   "sons/faux.mp3",
   "sons/fin-0.mp3",
@@ -318,7 +318,7 @@ const FICHIERS = [
   "specificites-U42.js?v=33080df6",
   "specificites-U43.js?v=d64dab99",
   "specificites-U5.js?v=5c9dc658",
-  "style.css?v=2a5d6799",
+  "style.css?v=65a48bb4",
   "sujets-U3.js?v=f1429d02",
   "sujets-U41.js?v=85599410",
   "sujets-U42.js?v=c6f50368",

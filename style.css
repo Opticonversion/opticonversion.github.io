@@ -3510,6 +3510,26 @@ main:has(> #ecran-serie.creer-serie:not([hidden])) > .sous-titre { margin-bottom
 .tableau-notes-serie thead th { height: 34px; color: var(--doux); font-size: 0.86rem; font-weight: 500; }
 .tableau-notes-serie tbody th { font-weight: 700; overflow-wrap: anywhere; }
 .tableau-notes-serie td:last-child { padding-right: 0; color: var(--doux); white-space: nowrap; }
+/* Les réponses de chaque élève à une série du prof (prof.js, remplirReponsesSerie, 4 déc. 2026) : élève × question,
+   juste en vert, faux en rouge avec la lettre choisie ; la première colonne reste en place quand le tableau défile */
+.serie-reponses { grid-column: 1 / -1; min-width: 0; margin-top: 14px; }
+.cadre-reponses { overflow-x: auto; overscroll-behavior-x: contain; }
+.cadre-reponses:focus-visible { outline: 2px solid var(--or); outline-offset: 2px; }
+.tableau-reponses { border-collapse: collapse; font-size: 0.94rem; font-variant-numeric: tabular-nums lining-nums; }
+.tableau-reponses th, .tableau-reponses td { height: 40px; padding: 0 4px; text-align: center; border-bottom: 1px solid var(--bord); white-space: nowrap; }
+.tableau-reponses thead th { height: 32px; color: var(--doux); font-size: 0.84rem; font-weight: 500; }
+.tableau-reponses th[scope="row"], .tableau-reponses thead th:first-child { position: sticky; left: 0; z-index: 1; padding-right: 14px; text-align: left; background: var(--fond); }
+.tableau-reponses th[scope="row"] { font-weight: 700; max-width: 9rem; overflow: hidden; text-overflow: ellipsis; }
+.tableau-reponses .case-niveau { display: inline-block; min-width: 2.4rem; padding: 4px 6px; border-radius: 6px; }
+.tableau-reponses td.sans-detail { color: var(--doux); text-align: left; font-size: 0.88rem; }
+.questions-de-la-serie { margin-top: 14px; }
+.questions-de-la-serie summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; color: var(--or-clair); font-weight: 600; }
+.questions-de-la-serie ol { margin: 6px 0 0; padding-left: 1.6rem; }
+.questions-de-la-serie > ol > li { margin: 0 0 14px; }
+.questions-de-la-serie .ratee-enonce { margin: 0 0 6px; }
+.choix-de-la-question { margin: 0; padding: 0; list-style: none; }
+.choix-de-la-question li { margin: 2px 0; }
+.choix-de-la-question li.bonne { color: #8fe6bb; }
 .tableau-notes-serie td.en-retard { color: var(--rouge); }
 .note-serie .case-niveau { display: inline-block; min-width: 4.2rem; padding: 5px 10px; border-radius: 6px; text-align: center; font-weight: 700; white-space: nowrap; }
 .liste-ratees-serie { list-style: none; margin: 0; padding: 0; }
