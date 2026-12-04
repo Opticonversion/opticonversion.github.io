@@ -28,12 +28,16 @@
   const adresseProf = () => new URL("prof.html", location.href).href;
 
   function messagePour(code) {
-    return "Bonjour,\n\nVoici votre code prof Opticonversion : " + joli(code) + "\n\n" +
-      "1. Ouvrez " + adresseProf() + "\n" +
-      "2. Connectez-vous, ou créez votre compte gratuit (Google ou e-mail).\n" +
-      "3. Tapez ce code : votre espace prof s'ouvre. Vous y créez votre classe et obtenez son QR code pour vos élèves.\n" +
-      "Un collègue de votre école a déjà créé la classe ? Choisissez plutôt « Rejoindre un collègue », puis sa classe, et envoyez votre demande.\n\n" +
-      "Le code ne sert qu'une fois, pour votre compte.\n\nOpticonversion";
+    return "Bonjour,\n\n" +
+      "Voici votre accès à l'espace prof d'Opticonversion. Votre code prof : " + joli(code) + "\n\n" +
+      "1. Allez sur " + adresseProf() + " et créez votre compte (avec Google ou une adresse e-mail).\n" +
+      "2. Entrez votre code prof. Vous n'aurez à le faire qu'une fois.\n" +
+      "3. Créez votre classe. Ça prend une minute. (Si un collègue de votre école l'a déjà créée, choisissez plutôt « Rejoindre un collègue ».)\n" +
+      "4. Affichez le QR code de la classe au tableau.\n" +
+      "5. Les élèves le scannent avec leur téléphone, se créent un compte et arrivent directement dans votre classe.\n\n" +
+      "Ensuite, vous voyez leur progression thème par thème. Vous pouvez leur envoyer une série de questions du site, ou créer vos propres séries pour eux.\n\n" +
+      "Le site va continuer à s'enrichir, en fonction des demandes des profs. Si vous avez une idée ou un besoin, écrivez-moi.\n\n" +
+      "Bonne journée,\nOpticonversion";
   }
 
   async function charger() {

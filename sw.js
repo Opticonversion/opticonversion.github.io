@@ -13,7 +13,7 @@
 // =====================================================================
 
 // <versionner> (partie écrite par versionner.py, ne pas modifier à la main)
-const VERSION = "4fdc062a73";
+const VERSION = "816431d106";
 const FICHIERS = [
   "accueil.js?v=bc5c9e3b",
   "amis.html",
@@ -54,7 +54,7 @@ const FICHIERS = [
   "fiche-reglementation.html",
   "fiches.css?v=2a483049",
   "gestion.html",
-  "gestion.js?v=47a655d0",
+  "gestion.js?v=9ce8d8bf",
   "img/avatar-alpaga-bouche-ouverte.svg",
   "img/avatar-alpaga-choque.svg",
   "img/avatar-alpaga-clin-doeil.svg",
