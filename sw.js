@@ -13,7 +13,7 @@
 // =====================================================================
 
 // <versionner> (partie écrite par versionner.py, ne pas modifier à la main)
-const VERSION = "0524cc3b52";
+const VERSION = "b0bbf5e4d8";
 const FICHIERS = [
   "accueil.js?v=bc5c9e3b",
   "amis.html",
@@ -52,7 +52,7 @@ const FICHIERS = [
   "fiche-lentilles.html",
   "fiche-prentice.html",
   "fiche-reglementation.html",
-  "fiches.css?v=b1f854ae",
+  "fiches.css?v=2a483049",
   "gestion.html",
   "gestion.js?v=47a655d0",
   "img/avatar-alpaga-bouche-ouverte.svg",
@@ -295,7 +295,7 @@ const FICHIERS = [
   "polices/bodoni-moda.woff2",
   "polices/public-sans.woff2",
   "pour-les-profs.html",
-  "prof.css?v=8c39b768",
+  "prof.css?v=8feb1335",
   "prof.html",
   "prof.js?v=69fd9d6b",
   "qcm.html",
@@ -320,7 +320,7 @@ const FICHIERS = [
   "specificites-U42.js?v=33080df6",
   "specificites-U43.js?v=d64dab99",
   "specificites-U5.js?v=5c9dc658",
-  "style.css?v=fe3b8266",
+  "style.css?v=8d500731",
   "sujets-U3.js?v=f1429d02",
   "sujets-U41.js?v=85599410",
   "sujets-U42.js?v=c6f50368",

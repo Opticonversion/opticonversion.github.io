@@ -25,6 +25,7 @@
 <script>/* Première ouverture : aucune réponse, pas de compte, écran pas encore passé (rythme.js, preparerPremiersPas). Les robots d'indexation voient la page normale. */ try { var pr = localStorage.getItem("progression"), robot = /bot|crawl|spider|lighthouse/i.test(navigator.userAgent); if ((!pr || pr === "{}") && !localStorage.getItem("compte-uid") && localStorage.getItem("accueil") !== "passe" && !robot) document.documentElement.dataset.accueil = "premier"; else if (pr && pr !== "{}" && !robot) { /* Les jours suivants : l'écran de la séance du jour, tant qu'elle n'est ni faite ni passée (rythme.js, preparerEcranDuJour, qui confirme ou corrige) */ var d = new Date(), k = d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2), j = JSON.parse(localStorage.getItem("jours") || "{}") || {}, o = Number(localStorage.getItem("objectif")) || 10, e = j[k] || {}; if (Object.keys(j).some(function (x) { return x < k && j[x] && j[x].n > 0; }) && localStorage.getItem("seance-passee") !== k && !e.ok && !(e.n >= o)) document.documentElement.dataset.accueil = "jour"; } } catch (e) {}</script>
 <link rel="preload" href="polices/bodoni-moda.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="polices/atkinson-hyperlegible-next.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="polices/public-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="manifest" href="manifest.webmanifest">
 <!-- Pages du menu chargées d'avance quand le doigt ou la souris s'en approche (Chrome, Edge ; les autres l'ignorent). Seulement le HTML : aucun script n'y tourne, rien n'est compté. -->
 <script type="speculationrules">{"prefetch": [{"where": {"and": [{"href_matches": "/*"}, {"selector_matches": "nav a, .pied-liens a[href$='.html']"}]}, "eagerness": "moderate"}]}</script>
@@ -33,7 +34,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Opticonversion">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<link rel="stylesheet" href="style.css?v=fe3b8266">
+<link rel="stylesheet" href="style.css?v=8d500731">
 </head>
 <body data-rafraichir="oui">
 

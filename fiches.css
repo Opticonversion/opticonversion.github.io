@@ -12,7 +12,7 @@
 
 /* Une lentille */
 .lentille-carte { margin: 34px 0 0; padding: 22px 0 0; border-top: 1px solid var(--bord-fort); scroll-margin-top: 90px; }
-.lentille-carte h2 { margin: 0 0 2px; font-family: var(--titre); font-weight: 500; font-size: 1.5rem; color: var(--or-clair); }
+.lentille-carte h2 { margin: 0 0 2px; font-family: var(--titre); font-weight: 700; font-size: 1.5rem; color: var(--or-clair); }
 .lentille-carte .lentille-mesures { margin: 0 0 12px; color: var(--doux); font-size: 0.93rem; font-variant-numeric: tabular-nums; }
 .lentille-carte .lentille-mesures b { color: var(--texte); font-weight: 600; }
 
