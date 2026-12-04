@@ -178,7 +178,7 @@ TRACES.push({
   },
   "vue": {
     "xmin": -120,
-    "xmax": 320,
+    "xmax": 360,
     "hmax": 40,
     "carreauX": 20,
     "carreauY": 5
@@ -787,7 +787,7 @@ TRACES.push({
   systeme: { objet: { x: 0, h: 20 }, elements: [
     { type: "lentille", nom: "Oc", x: 225, f: 25 }
   ] },
-  vue: { xmin: -10, xmax: 290, hmax: 22, carreauX: 10, carreauY: 2 },
+  vue: { xmin: -10, xmax: 290, hmax: 26, carreauX: 10, carreauY: 2 },
   etapes: [
     { action: "rayon", apres: "Oc", rayon: { depuis: "B", par: "O" }, texte: "Ce rayon part du bord B de la monture et passe par le centre de l'oculaire. Que devient-il ?" },
     { action: "rayon", apres: "Oc", rayon: { depuis: "B", par: "parallele" }, texte: "Ce rayon part de B parallèlement à l'axe. Par où ressort-il de l'oculaire ?" },

@@ -32,7 +32,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Opticonversion">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<link rel="stylesheet" href="style.css?v=8d500731">
+<link rel="stylesheet" href="style.css?v=788ea2e9">
 </head>
 <body>
 <header class="entete">
@@ -50,7 +50,7 @@
   </nav>
 </header>
 
-<main>
+<main class="page-atelier">
   <!-- Le haut de la page : le titre, sa phrase, et le compagnon de l'élève qui dépasse de derrière le premier bloc -->
   <div class="tete-page">
     <h1 class="apparait">Atelier des tracés</h1>
@@ -60,42 +60,59 @@
     <img class="tete-compagnon apparait" style="--d:3" data-pose="bouche-ouverte" src="img/nounours-bouche-ouverte.svg" alt="" width="120" height="132">
   </div>
 
-  <!-- La carte des niveaux -->
+  <!-- La carte des niveaux : le niveau à reprendre, puis une case par chapitre (traces.js) -->
   <section class="apparait" style="--d:4" id="ecran-niveaux" aria-labelledby="titre-niveaux">
-    <div class="titre-section">
+    <div class="titre-section visuellement-cache">
       <h2 id="titre-niveaux">Les niveaux</h2>
-      <span class="aide" id="total-etoiles" style="margin:0"></span>
+      <span id="total-etoiles"></span>
     </div>
     <div id="niveaux"></div>
-    <p class="aide" style="margin:14px 0 0">Dans chaque chapitre, un niveau réussi débloque le suivant. Une erreur coûte une étoile, un indice aussi. Plus le niveau est long, plus il pardonne : à partir de 3 étapes, deux réponses au 2e essai coûtent une étoile ; à partir de 5 étapes, il faut deux erreurs.</p>
+    <p class="aide regles-etoiles">Dans chaque chapitre, un niveau réussi débloque le suivant. Une erreur coûte une étoile, un indice aussi. Plus le niveau est long, plus il pardonne : à partir de 3 étapes, deux réponses au 2e essai coûtent une étoile ; à partir de 5 étapes, il faut deux erreurs.</p>
   </section>
 
-  <!-- Le jeu : sur ordinateur, le dessin est à gauche et tout ce qui se lit ou se touche à droite ;
-       sur téléphone, la consigne, puis le dessin, puis les outils. -->
-  <section id="ecran-jeu" hidden data-epreuve="U42">
+  <!-- Un niveau. Dans l'ordre de lecture (celui du téléphone) : la barre du niveau, ce qu'il faut savoir, l'étape,
+       la feuille, puis ce qui sert à répondre. Sur ordinateur, la feuille est à gauche et le reste à droite ;
+       quand la réponse se donne sur le dessin (data-zone="feuille"), les outils restent sous la feuille. -->
+  <section id="ecran-jeu" hidden data-epreuve="U42" data-zone="volet">
     <div class="jeu-tete">
-      <button class="retour" id="retour-niveaux" type="button"><span class="ico i-gauche" aria-hidden="true"></span> Les niveaux</button>
-      <span class="jeu-niveau" id="jeu-niveau"></span>
+      <button class="retour" id="retour-niveaux" type="button" aria-label="Retour aux niveaux"><span class="ico i-gauche" aria-hidden="true"></span><span class="retour-mot">Niveaux</span></button>
+      <div class="jeu-titres">
+        <h2 id="jeu-titre"></h2>
+        <p class="jeu-niveau" id="jeu-niveau"></p>
+      </div>
+      <!-- Les étoiles encore à gagner : une erreur ou un indice en éteint une (traces.js) -->
+      <p class="jeu-enjeu" id="jeu-enjeu"></p>
     </div>
     <div class="jeu-corps">
-      <div class="jeu-texte">
-        <h2 id="jeu-titre"></h2>
-        <p class="regle" id="jeu-regle"></p>
-        <ol class="fil-etapes" id="jeu-etapes" aria-label="Étapes du niveau" hidden></ol>
+      <div class="jeu-etape" id="jeu-etape">
+        <div class="jeu-avance" id="jeu-avance" hidden>
+          <ol class="fil-etapes" id="jeu-etapes" aria-label="Étapes du niveau" hidden></ol>
+          <span class="jeu-rang" id="jeu-rang" aria-hidden="true"></span>
+        </div>
         <p class="consigne" id="jeu-consigne"></p>
       </div>
-      <figure class="jeu-dessin">
-        <div class="trace-cadre">
-          <svg class="trace" id="trace" viewBox="0 0 480 300" role="img" aria-labelledby="jeu-consigne"></svg>
+      <div class="jeu-table">
+        <div class="jeu-dessin">
+          <figure class="feuille">
+            <div class="trace-cadre">
+              <svg class="trace" id="trace" viewBox="0 0 480 300" role="img" aria-labelledby="jeu-consigne" aria-describedby="trace-legende"></svg>
+            </div>
+            <!-- Au pied de la feuille, comme sur un document réponse : l'échelle et le sens de la lumière (traces.js) -->
+            <figcaption class="trace-legende" id="trace-legende"></figcaption>
+          </figure>
         </div>
-        <!-- L'échelle du quadrillage et le sens de la lumière, écrits par traces.js -->
-        <figcaption class="trace-legende" id="trace-legende"></figcaption>
-      </figure>
-      <div class="jeu-commandes">
-        <!-- La correction d'abord, puis le bouton pour continuer : on lit la raison avant d'avancer -->
-        <div class="jeu-retour" id="jeu-retour" role="status" aria-live="polite"></div>
-        <div class="jeu-actions" id="jeu-actions"></div>
+        <div class="jeu-commandes">
+          <!-- La correction d'abord, puis le bouton pour continuer : on lit la raison avant d'avancer -->
+          <div class="jeu-retour" id="jeu-retour" role="status" aria-live="polite"></div>
+          <div class="jeu-actions" id="jeu-actions"></div>
+        </div>
       </div>
+      <!-- Ce qu'il faut savoir (la règle du niveau) ; pour un schéma de l'examen, l'énoncé : traces.js le remonte alors avant l'étape -->
+      <div class="jeu-savoir" id="jeu-savoir">
+        <p class="regle" id="jeu-regle"></p>
+      </div>
+      <!-- Ce que l'élève a déjà trouvé aux étapes d'avant -->
+      <details class="jeu-notes" id="jeu-notes" hidden></details>
     </div>
   </section>
 </main>
@@ -106,14 +123,14 @@
 <script src="catalogue.js?v=c675bf30"></script>
 <!-- Niveaux de l'Atelier, un fichier par épreuve (facultatifs) -->
 <script src="traces-U42.js?v=6b6df119"></script>
-<script src="traces-U43.js?v=019c5f31"></script>
+<script src="traces-U43.js?v=b7d753f5"></script>
 <script src="traces-U5.js?v=6c873d8a"></script>
 <script src="coffre.js?v=31a47983"></script>
 <script src="essentiel.js?v=dafce974"></script>
 <script src="optique.js?v=968042ca"></script>
 <script src="mecanique.js?v=8254878a"></script>
 <script src="calculette.js?v=481476d2"></script>
-<script src="traces.js?v=9248ec54"></script>
+<script src="traces.js?v=c2a16f7e"></script>
 <script src="compter.js?v=234d3f31" defer></script>
 <script src="vivant.js?v=0b03b85f" defer></script>
 <script src="appli.js?v=d46115d9" defer></script>

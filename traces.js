@@ -62,10 +62,9 @@
   // Le registre S.etiquettes est vidé à chaque nouveau dessin.
   function etiquetteAxe(x, y, contenu, classe, parent) {
     const posees = S.etiquettes || (S.etiquettes = []);
-    // Sur téléphone les étiquettes sont écrites plus gros (voir style.css, max-width: 520px)
-    const gros = typeof matchMedia === "function" && matchMedia("(max-width: 520px)").matches;
+    const gros = grosTexte();
     const petit = /petit/.test(classe || ""), repere = /repere/.test(classe || "");
-    const corps = gros ? (petit ? 18 : repere ? 18 : 21) : (petit ? 11 : repere ? 14 : 17);   // taille des lettres
+    const corps = gros ? (petit ? 17 : repere ? 18 : 20) : (petit ? 11.5 : repere ? 13.5 : 15);   // taille des lettres
     const large = corps * 0.62 * String(contenu).length + 4;                // largeur approximative du texte
     const centre = /centre/.test(classe || "") ? x : x + large / 2;
     const ligne = gros ? 19 : 15;
@@ -75,6 +74,8 @@
     posees.push({ centre, y: yy, large });
     return texte(x, yy, contenu, classe, parent);
   }
+  // Sur un téléphone, les lettres du dessin sont écrites plus gros (style.css, max-width: 520px)
+  const grosTexte = () => typeof matchMedia === "function" && matchMedia("(max-width: 520px)").matches;
   const nb = (v, d, s) => (typeof ecrireNombre === "function" ? ecrireNombre(v, d, s) : String(Math.round(v * 10 ** d) / 10 ** d));
   const echapper = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   function melanger(t) { for (let i = t.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [t[i], t[j]] = [t[j], t[i]]; } return t; }
@@ -90,6 +91,13 @@
 
   // ---------------- La scène : montage, cadrage, ce qui est déjà tracé ----------------
   let S = null;          // { N, sys, ch, vue, sx, sy, revele: [], zoom: false }
+  // Pour un lecteur d'écran, le dessin est une image. Quand on y répond, il devient un groupe (ses boutons restent
+  // atteignables) ou, pour placer un point aux flèches, une zone qu'on pilote au clavier. C'est l'état du dessin qui décide.
+  const majRoleDessin = () => {
+    const role = svg.onkeydown ? "application" : svg.querySelector('[role="button"][tabindex="0"]') ? "group" : "img";
+    if (svg.getAttribute("role") !== role) svg.setAttribute("role", role);
+  };
+  if (typeof MutationObserver === "function") new MutationObserver(majRoleDessin).observe(svg, { childList: true, subtree: true });
   const X = x => (x - S.vue.xmin) * S.sx;
   const Y = y => H / 2 - y * S.sy;
   const versMm = p => ({ x: p.x / S.sx + S.vue.xmin, y: (H / 2 - p.y) / S.sy });
@@ -171,12 +179,11 @@
     const nx0 = Math.ceil(v.xmin / v.carreauX - 1e-9), nx1 = Math.floor(v.xmax / v.carreauX + 1e-9), ny = Math.floor(v.hmax / v.carreauY + 1e-9);
     if (pasX > 4) for (let n = nx0; n <= nx1; n++) el("line", { x1: X(n * v.carreauX), y1: 0, x2: X(n * v.carreauX), y2: H, class: "t-grille" + (n % 5 === 0 ? " fort" : "") }, fond);
     if (pasY > 4) for (let n = -ny; n <= ny; n++) if (n) el("line", { x1: 0, y1: Y(n * v.carreauY), x2: W, y2: Y(n * v.carreauY), class: "t-grille" + (n % 5 === 0 ? " fort" : "") }, fond);
-    // Axe optique : fléché dans le sens de la lumière, gradué à chaque carreau (un banc d'optique)
-    el("line", { x1: 0, y1: H / 2, x2: W - 4, y2: H / 2, class: "t-axe", "marker-end": "url(#pointe-axe)" });
-    if (pasX > 7 && !S.vision) for (let n = nx0; n <= nx1; n++) {
-      const x = X(n * v.carreauX), d = n % 5 === 0 ? 4 : 2.4;
-      if (x > 3 && x < W - 12) el("line", { x1: x, y1: H / 2 - d, x2: x, y2: H / 2 + d, class: "t-graduation" });
-    }
+    // Axe optique : en trait mixte, fléché dans le sens de la lumière (comme sur un document réponse)
+    el("line", { x1: 0, y1: H / 2, x2: W - 5, y2: H / 2, class: "t-axe" });
+    el("path", { d: `M${W - 13} ${H / 2 - 4.5} L${W - 4.5} ${H / 2} L${W - 13} ${H / 2 + 4.5}`, class: "t-axe-pointe" });
+    // Le sens positif des mesures algébriques : dans un coin de la feuille (posé plus bas, quand on sait quel coin est libre)
+    const occupes = [];          // ce qui est dessiné près des bords : { x, haut, bas } en unités du dessin
     // Lentilles : le symbole du BTS (pointes vers l'extérieur = convergente) sur une silhouette de verre très légère
     S.sys.lentilles.forEach((L, k) => {
       const conv = L.f > 0;
@@ -200,15 +207,18 @@
         el("path", { d: `M${x - 7} ${y - s * 8} L${x} ${y} L${x + 7} ${y - s * 8}`, class: "t-lentille", fill: "none" });
       };
       pointe(conv ? y1 : y1 + 10, true); pointe(conv ? y2 : y2 - 10, false);
-      if (S.sys.lentilles.length > 1 || L.nom !== "L") texte(x, Math.max(14, y1 - 7), L.nom, "centre repere");
+      // (œil réduit : le contour du globe part du haut de sa lentille vers la droite, son nom se range à gauche)
+      if (S.sys.lentilles.length > 1 || L.nom !== "L") texte(x + (L.oeil ? 3 : 0), Math.max(14, y1 - 7), L.nom, (L.oeil ? "droite" : "centre") + " repere");
+      else if (!S.vision && !L.oeil) texte(x + 10, y1 + 13, "L", "repere");
+      occupes.push({ x, haut: y1 - 22, bas: y2 + 2 });
       if (!S.vision) [[L.x - L.f, nomFoyer(k, false)], [L.x + L.f, nomFoyer(k, true)]].forEach(([xf, nom]) => {
         if (xf < v.xmin || xf > v.xmax) return;
         if (L.oeil) return;             // foyers de l'œil : ni marque ni étiquette (F'œ est sur la rétine d'un emmétrope) ; ils restent des aimants
         el("line", { x1: X(xf), y1: H / 2 - 5, x2: X(xf), y2: H / 2 + 5, class: "t-foyer" });
-        el("circle", { cx: X(xf), cy: H / 2, r: 2.6, class: "t-point" });
         etiquetteAxe(X(xf), H / 2 + 20, nom, "centre repere");
       });
-      if (S.sys.lentilles.length === 1 && !S.vision) { el("circle", { cx: x, cy: H / 2, r: 2.6, class: "t-point" }); etiquetteAxe(x - 11, H / 2 + 20, "O", "centre point"); }
+      // (lentille courte : sa pointe du bas arrive à la hauteur de la lettre, « O » s'écrit un peu plus à gauche)
+      if (S.sys.lentilles.length === 1 && !S.vision) etiquetteAxe(x - (demi < 32 ? (grosTexte() ? 19 : 16) : 11), H / 2 + 20, "O", "centre point");
     });
     // Diaphragmes (hors montures) : deux traits épais qui partent du bord de l'ouverture
     S.sys.diaphragmes.filter(d => !d.monture).forEach(d => {
@@ -216,6 +226,7 @@
       el("line", { x1: x, y1: H / 2 - r, x2: x, y2: Math.max(2, H / 2 - r - 22), class: "t-diaphragme" });
       el("line", { x1: x, y1: H / 2 + r, x2: x, y2: Math.min(H - 2, H / 2 + r + 22), class: "t-diaphragme" });
       texte(x, Math.max(14, H / 2 - r - 28), d.nom, "centre repere");
+      occupes.push({ x, haut: H / 2 - r - 42, bas: H / 2 + r + 24 });
     });
     if (S.vision) dessinerOeilDeLoin();
     else if (S.sys.oeil && !S.sys.oeil.echelle) {
@@ -229,17 +240,35 @@
     if (o.infini) {
       const x0 = 8, y0 = H / 2 - 44;
       const dx = 64, dy = -o.s * dx * S.sy / S.sx;
-      el("line", { x1: x0, y1: y0, x2: x0 + dx, y2: y0 + dy, class: "t-objet fin", "marker-end": "url(#pointe)" });
-      texte(x0, y0 - 11, "B à l'infini, α = " + nb(Math.abs(o.angle), 1) + "°", "petit");   // la flèche montre le sens
+      // la flèche montre le sens ; sa légende s'écrit au-dessus d'elle (une flèche qui monte ne la traverse pas)
+      S.infini = { ...(S.infini || {}), depart: [x0, Math.min(y0, y0 + dy) - 11, y0, y0 + dy],
+        fleche: el("line", { x1: x0, y1: y0, x2: x0 + dx, y2: y0 + dy, class: "t-objet fin", "marker-end": "url(#pointe)" }),
+        legende: texte(x0, Math.min(y0, y0 + dy) - 11, "B à l'infini, α = " + nb(Math.abs(o.angle), 1) + "°", "petit") };
     } else if (o.x !== undefined) {
       el("line", { x1: X(o.x), y1: H / 2, x2: X(o.x), y2: Y(o.h), class: "t-objet", "marker-end": "url(#pointe)" });
       etiquetteAxe(X(o.x), H / 2 + 20, "A", "centre point");
-      texte(X(o.x) - 9, Y(o.h) + (o.h >= 0 ? 3 : 12), "B", "droite point");
+      // B s'écrit à gauche de la pointe ; tout près du bord de la feuille, il n'y tient pas : il passe au bout de la flèche
+      // (au-dessus s'il y a la place, sinon contre la flèche, sous la pointe : les rayons partent de l'autre côté)
+      const corpsB = grosTexte() ? 20 : 15, haut = o.h >= 0;
+      if (X(o.x) - 9 - corpsB * 0.8 >= 2) texte(X(o.x) - 9, Y(o.h) + (haut ? 3 : 12), "B", "droite point");
+      else if (haut ? Y(o.h) - 8 - corpsB * 0.8 >= 2 : Y(o.h) + 8 + corpsB <= H - 2) texte(X(o.x), Y(o.h) + (haut ? -8 : 8 + corpsB * 0.8), "B", "centre point");
+      else texte(X(o.x) - 4, Y(o.h) + (haut ? 12 + corpsB * 0.75 : -12), "B", "droite point");
+      occupes.push({ x: X(o.x), haut: Math.min(H / 2, Y(o.h)) - 26, bas: Math.max(H / 2, Y(o.h)) + 26 });
+    }
+    // Le repère « + » : en haut à gauche, sinon dans le premier coin où rien n'est dessiné (le même pendant tout le niveau).
+    // Le bas à gauche passe avant le haut à droite : c'est le coin où les rayons vont le moins.
+    {
+      const coins = [[9, 15], [9, H - 11], [W - 43, 15], [W - 43, H - 11]];
+      const libre = ([cx, cy]) => !occupes.some(q => q.x > cx - 30 && q.x < cx + 68 && q.haut < cy + 12 && q.bas > cy - 12);
+      const [px, py] = coins.find(libre) || coins[0];
+      el("path", { d: `M${px} ${py} H${px + 22} M${px + 17.5} ${py - 4} L${px + 22} ${py} L${px + 17.5} ${py + 4}`, class: "t-plus" });
+      texte(px + 27, py + 4.5, "+", "petit");
     }
     // Ce qui a déjà été trouvé
     const g = el("g", { "clip-path": "url(#t-cadre)" });
     S.revele.forEach(r => dessinerRevele(r, g));
     legende();
+    placerLegendeInfini();
     decollerEtiquettes();
   }
   // Sous le dessin : l'échelle du quadrillage (un carreau = tant de mm) et le sens de la lumière.
@@ -359,7 +388,14 @@
     el("line", { x1: x, y1: H / 2 - r, x2: x, y2: H / 2 - r - 18 }, grp);
     el("line", { x1: x, y1: H / 2 + r, x2: x, y2: H / 2 + r + 18 }, grp);
     // Le diaphragme lui-même (pupille ou lucarne d'un autre espace que l'espace objet) : son nom est déjà écrit
-    if (!(im.propre && im.etiquette === im.nom)) texte(x, Math.max(12, H / 2 - r - 24), im.etiquette || im.nom + "′", "centre repere", grp);
+    if (!(im.propre && im.etiquette === im.nom)) {
+      // Un seul nom par image : la même est souvent dessinée deux fois (déjà trouvée comme pupille, puis proposée quand on
+      // cherche la lucarne). La pupille et la lucarne écrivent le leur, à leur couleur ; une proposition ne le répète pas.
+      const nom = im.etiquette || im.nom + "′", role = /t-pupille|t-lucarne/.test(classe || ""), cle = nom + " " + Math.round(x);
+      const memes = [...svg.querySelectorAll("text.t-label")].filter(t => t.getAttribute("data-image") === cle);
+      if (role) memes.forEach(t => t.remove());
+      if (role || !memes.length) texte(x, Math.max(12, H / 2 - r - 24), nom, "centre repere", grp).setAttribute("data-image", cle);
+    }
     return grp;
   }
   function dessinerRevele(r, g) {
@@ -400,27 +436,189 @@
     return grp;
   }
 
-  // Étiquettes qui se chevauchent (F'₁ sur F₂, A₁ sur un foyer…) : la seconde se décale d'une demi-ligne, vers le haut ou le bas
+  // « B à l'infini, α = … » et sa flèche : un rayon ou une lentille qui passe dessus rend l'angle illisible (α = 7,0° se lit
+  // α ≠ 7,0°). La légende reste à sa place tant que rien ne la barre ; sinon elle monte, descend, ou se range juste après
+  // le trait debout qui la coupe (lentille au bord gauche de la feuille). Déplacée, elle garde sa place tant que rien ne vient la barrer : S.infini s'en souvient.
+  function placerLegendeInfini() {
+    const I = S && S.infini;
+    if (!I || !I.legende || !I.legende.isConnected) return;
+    try {
+      // Tout se compte depuis la place de départ : la fonction passe à chaque dessin, et de nouveau quand un geste trace un rayon
+      const b0 = I.legende.getBBox(), D = I.depart, f = [D[2], D[3]];
+      if (!b0.width) return;
+      const b = { x: b0.x - (+I.legende.getAttribute("x") - D[0]), y: b0.y - (+I.legende.getAttribute("y") - D[1]), width: b0.width, height: b0.height };
+      const haut = Math.min(b.y, f[0], f[1]), bas = Math.max(b.y + b.height, f[0], f[1]);
+      const segs = [...svg.querySelectorAll(".t-rayon line, line.t-lentille, .t-image > line, line.t-objet:not(.fin), line.t-diaphragme, .t-image-diaph > line, .t-champ line")]
+        .map(l => ["x1", "y1", "x2", "y2"].map(k => +l.getAttribute(k)));
+      const autres = etiquettesFixes().filter(t => t !== I.legende).map(t => t.getBBox()).filter(q => q.width > 0);
+      // (les pastilles numérotées et les points à relier comptent comme des étiquettes)
+      svg.querySelectorAll("circle.t-numero-fond, circle.t-poignee-point").forEach(c => {
+        const x = +c.getAttribute("cx"), y = +c.getAttribute("cy"), r = c.classList.contains("t-poignee-point") ? 10 : grosTexte() ? 17 : 12;
+        autres.push({ x: x - r, y: y - r, width: 2 * r, height: 2 * r });
+      });
+      // Le segment traverse-t-il le rectangle ?
+      const coupe = ([xa, ya, xb, yb], r) => {
+        let t0 = 0, t1 = 1;
+        for (const [p, q] of [[xa - xb, xa - r.x0], [xb - xa, r.x1 - xa], [ya - yb, ya - r.y0], [yb - ya, r.y1 - ya]]) {
+          if (Math.abs(p) < 1e-9) { if (q < 0) return false; continue; }
+          const t = q / p;
+          if (p < 0) { if (t > t1) return false; if (t > t0) t0 = t; } else { if (t < t0) return false; if (t < t1) t1 = t; }
+        }
+        return t1 - t0 > 1e-6;
+      };
+      // Ce qui gêne à une place. Le pire : un trait debout (lentille, diaphragme, flèche d'une image) ou un autre nom sur la
+      // légende. Un rayon qui la traverse gêne moins (une correction en trace partout), un rayon sur la flèche presque pas.
+      const fx = ["x1", "x2"].map(k => +I.fleche.getAttribute(k)), debout = s => Math.abs(s[0] - s[2]) < 0.5;
+      const gene = ([dx, dy]) => {
+        const r = { x0: b.x + dx - 1, y0: b.y + dy + b.height * 0.2, x1: b.x + dx + b.width + 1, y1: b.y + dy + b.height * 0.85 };
+        const rf = { x0: Math.min(...fx), y0: Math.min(...f) + dy - 3, x1: Math.max(...fx), y1: Math.max(...f) + dy + 3 };
+        return segs.reduce((n, s) => n + (coupe(s, r) ? (debout(s) ? 30 : 10) : 0) + (coupe(s, rf) ? 1 : 0), 0)
+          + 30 * autres.filter(q => q.x < r.x1 && q.x + q.width > r.x0 && q.y < r.y1 && q.y + q.height > r.y0).length
+          + 10 * autres.filter(q => q.x < rf.x1 && q.x + q.width > rf.x0 && q.y + q.height * 0.24 < rf.y1 - 3 && q.y + q.height * 0.82 > rf.y0 + 3).length
+          + (H / 2 > haut + dy - 1 && H / 2 < bas + dy + 3 ? 10 : 0);        // l'axe ne passe ni dans la légende ni entre elle et sa flèche
+      };
+      // Les places, de la plus proche à la plus lointaine : la hauteur d'abord, puis le décalage après un trait debout
+      const hauteurs = [0, -24, 24, -48, 48, -72, 110, 134, 158].filter(dy => haut + dy >= 3 && bas + dy <= H - 3);
+      const cotes = [0].concat(traitsDebout().map(u => u.x + u.demi + 5 - b.x).filter(dx => dx > 0 && b.x + dx + b.width <= W - 4).sort((u, v) => u - v).slice(0, 2));
+      const places = [];
+      cotes.forEach(dx => hauteurs.forEach(dy => places.push([dx, dy])));
+      // La place gardée passe d'abord : la légende n'en change que si c'est nettement mieux ailleurs (pas pour un rayon sur la flèche)
+      const prime = I.place ? 9 : 0;
+      if (I.place) places.unshift(I.place);
+      let choix = places[0], mieux = gene(choix);
+      if (mieux) for (const pl of places.slice(1)) { const n = gene(pl) + prime; if (n < mieux) { mieux = n; choix = pl; if (n <= prime) break; } }
+      I.place = choix;
+      I.fleche.setAttribute("y1", f[0] + choix[1]); I.fleche.setAttribute("y2", f[1] + choix[1]);
+      I.legende.setAttribute("x", D[0] + choix[0]); I.legende.setAttribute("y", D[1] + choix[1]);
+    } catch (e) {}
+  }
+
+  // Les étiquettes du dessin, une fois tout posé :
+  // 1. aucune n'est coupée par le bord de la feuille (B d'un objet collé au bord, B₃ sur la rétine au bout du montage) ;
+  // 2. deux étiquettes qui se chevauchent (F'₁ sur F₂, A₁ sur un foyer, Ob′ sur Ob…) se séparent : la seconde se décale
+  //    vers le bas ou le haut, sinon de côté, sans jamais sortir de la feuille.
+  // Les traits debout du dessin (lentille, flèche d'une image ou de l'objet, diaphragme, rétine, barre d'un champ) et ce que
+  // « barrée » veut dire pour une étiquette : le trait traverse le corps de ses lettres (pas le blanc autour de la ligne d'écriture).
+  function traitsDebout() {
+    return [...svg.querySelectorAll("line.t-lentille, .t-image > line, line.t-objet, line.t-diaphragme, line.t-retine, line.t-champ-limite, .t-image-diaph > line")].map(l => {
+      const x1 = +l.getAttribute("x1"), x2 = +l.getAttribute("x2"), y1 = +l.getAttribute("y1"), y2 = +l.getAttribute("y2");
+      return Math.abs(x1 - x2) > 0.5 ? null : { x: x1, y0: Math.min(y1, y2), y1: Math.max(y1, y2), demi: (parseFloat(getComputedStyle(l).strokeWidth) || 2) / 2 };
+    }).filter(Boolean);
+  }
+  const corpsEtiquette = b => ({ x: b.x, y: b.y + b.height * 0.24, width: b.width, height: b.height * 0.58 });
+  const barreEtiquette = (b, t) => t.x + t.demi > b.x + 1.5 && t.x - t.demi < b.x + b.width - 1.5 && t.y1 > b.y + b.height * 0.24 && t.y0 < b.y + b.height * 0.82;
+  // Ce qu'on touche pour répondre (pastille numérotée d'une proposition, point à relier et son numéro) a dû se poser sur un nom
+  // du dessin : le nom se range au plus près, à côté, au-dessous ou au-dessus. Jamais sous un trait du dessin, et jamais loin :
+  // le nom d'un point de l'axe (F'₂, A₁…) posé trois carreaux plus loin ferait croire que le point est ailleurs. Sans place
+  // proche, il reste où il est. genes : des rectangles { x0, y0, x1, y1 }.
+  function ecarterEtiquettes(genes) {
+    try {
+      const sous = (g, b) => g.x1 > b.x && g.x0 < b.x + b.width && g.y1 > b.y && g.y0 < b.y + b.height;
+      const traits = traitsDebout();
+      etiquettesFixes().forEach(t => {
+        const b = t.getBBox();
+        if (!b.width) return;
+        const gene = genes.find(g => sous(g, b));
+        if (!gene) return;
+        const autres = etiquettesFixes().filter(o => o !== t).map(o => o.getBBox()).filter(o => o.width > 0).map(corpsEtiquette);
+        const libre = ([dx, dy]) => {
+          const q = { x: b.x + dx, y: b.y + dy, width: b.width, height: b.height }, c = corpsEtiquette(q);
+          return q.x >= 2 && q.x + q.width <= W - 2 && q.y >= 2 && q.y + q.height <= H - 2
+            && !toucheBoite(autres, c.x, c.y, c.x + c.width, c.y + c.height) && !genes.some(g => sous(g, q)) && !traits.some(u => barreEtiquette(q, u));
+        };
+        const loin = Math.abs(b.y + b.height / 2 - H / 2) < 45 ? 34 : 60, pas = d => Math.abs(d[0]) + Math.abs(d[1]);
+        const essais = [[gene.x0 - 3 - (b.x + b.width), 0], [gene.x1 + 3 - b.x, 0], [0, gene.y1 + 3 - b.y], [0, gene.y0 - 3 - (b.y + b.height)]];
+        traits.forEach(u => essais.push([u.x - u.demi - 2.5 - (b.x + b.width), 0], [u.x + u.demi + 2.5 - b.x, 0]));
+        const d = essais.filter(e => pas(e) <= loin).sort((e, f) => pas(e) - pas(f)).find(libre);
+        if (!d) return;
+        if (d[0]) t.setAttribute("x", +t.getAttribute("x") + d[0]);
+        if (d[1]) t.setAttribute("y", +t.getAttribute("y") + d[1]);
+      });
+    } catch (e) {}
+  }
+  function etiquettesFixes() { return [...svg.querySelectorAll("text.t-label")].filter(x => !x.closest(".t-cible, .t-candidat, .t-poignee, .s-emplacement, .s-zone") && !x.classList.contains("numero")); }
   function decollerEtiquettes() {
     try {
-      const t = [...svg.querySelectorAll("text.t-label")].filter(x => !x.closest(".t-cible, .t-candidat, .t-poignee, .s-emplacement, .s-zone") && !x.classList.contains("numero"));
-      const boites = t.map(x => ({ x, b: x.getBBox() }));
+      const boites = etiquettesFixes().map(x => ({ x, b: x.getBBox() })).filter(o => o.b.width > 0);
+      const M = 2;
+      const bouger = (o, dx, dy) => {
+        if (dx) o.x.setAttribute("x", (parseFloat(o.x.getAttribute("x")) || 0) + dx);
+        if (dy) o.x.setAttribute("y", (parseFloat(o.x.getAttribute("y")) || 0) + dy);
+        o.b = { x: o.b.x + dx, y: o.b.y + dy, width: o.b.width, height: o.b.height };
+      };
+      const dedans = b => b.x >= M - 0.5 && b.y >= M - 0.5 && b.x + b.width <= W - M + 0.5 && b.y + b.height <= H - M + 0.5;
+      const recouvre = (a, b) => a.x < b.x + b.width - 1 && b.x < a.x + a.width - 1 && a.y < b.y + b.height - 1 && b.y < a.y + a.height - 1;
+      boites.forEach(o => {
+        const b = o.b;
+        if (b.x + b.width < 0 || b.x > W || b.y + b.height < 0 || b.y > H) return;      // entièrement dehors : son point n'est pas sur la feuille
+        const dx = b.x < M ? M - b.x : b.x + b.width > W - M ? W - M - b.x - b.width : 0;
+        const dy = b.y < M ? M - b.y : b.y + b.height > H - M ? H - M - b.y - b.height : 0;
+        if (dx || dy) bouger(o, dx, dy);
+      });
       for (let i = 0; i < boites.length; i++) for (let j = i + 1; j < boites.length; j++) {
         const a = boites[i].b, b = boites[j].b;
-        const recouvre = a.x < b.x + b.width - 1 && b.x < a.x + a.width - 1 && a.y < b.y + b.height - 1 && b.y < a.y + a.height - 1;
-        if (!recouvre) continue;
-        const vers = b.y + b.height / 2 >= a.y + a.height / 2 ? 1 : -1, dy = vers > 0 ? a.y + a.height - b.y + 1 : -(b.y + b.height - a.y + 1);
-        const el2 = boites[j].x, y0 = parseFloat(el2.getAttribute("y")) || 0;
-        el2.setAttribute("y", y0 + dy);
-        boites[j].b = el2.getBBox();
+        if (!recouvre(a, b)) continue;
+        const bas = a.y + a.height - b.y + 1, haut = -(b.y + b.height - a.y + 1), droite = a.x + a.width - b.x + 2, gauche = -(b.x + b.width - a.x + 2);
+        const essais = (b.y + b.height / 2 >= a.y + a.height / 2 ? [[0, bas], [0, haut]] : [[0, haut], [0, bas]])
+          .concat(b.x + b.width / 2 >= a.x + a.width / 2 ? [[droite, 0], [gauche, 0]] : [[gauche, 0], [droite, 0]]);
+        const place = ([dx, dy]) => ({ x: b.x + dx, y: b.y + dy, width: b.width, height: b.height });
+        const visible = dedans(b);                // une étiquette hors de la feuille ne compte pas : on ne la ramène pas
+        const choix = essais.find(e => (!visible || dedans(place(e))) && !boites.some((o, k) => k < j && recouvre(o.b, place(e))))
+          || essais.find(e => !visible || dedans(place(e))) || essais[0];
+        bouger(boites[j], choix[0], choix[1]);
+      }
+      // 3. aucune n'est barrée par un trait vertical du dessin (une lentille posée sur un foyer, la flèche d'une image qui
+      //    descend sur F'₁ et F₂, la barre d'un champ sur le pied A de l'objet) : elle se range juste à côté du trait.
+      //    (pas 3 et 4 : sur un montage d'optique seulement, les schémas de vision et de mécanique sont réglés à la main)
+      const traits = traitsDebout(), corps = corpsEtiquette, barre = barreEtiquette, montage = !!S && !S.schema && !S.meca && !S.zoom;
+      // (en fin de geste, les pastilles et les points à relier sont encore sur la feuille : une étiquette ne se range pas dessous)
+      const ronds = [...svg.querySelectorAll("circle.t-numero-fond, circle.t-poignee-point")].map(c => {
+        const x = +c.getAttribute("cx"), y = +c.getAttribute("cy"), r = c.classList.contains("t-poignee-point") ? 10 : grosTexte() ? 17 : 12;
+        return { x0: x - r, y0: y - r, x1: x + r, y1: y + r };
+      });
+      const sousRond = q => ronds.some(g => g.x1 > q.x && g.x0 < q.x + q.width && g.y1 > q.y && g.y0 < q.y + q.height);
+      if (montage && traits.length) boites.forEach((o, j) => {
+        const b = o.b;
+        if (b.width > 44 || !dedans(b) || o.x.textContent === "+") return;          // une longue légende ne bouge pas pour un trait
+        const t = traits.find(u => barre(b, u));
+        if (!t) return;
+        const gauche = t.x - t.demi - 2.5 - (b.x + b.width), droite = t.x + t.demi + 2.5 - b.x;
+        const place = dx => ({ x: b.x + dx, y: b.y, width: b.width, height: b.height });
+        const libre = dx => { const q = place(dx); return dedans(q) && !sousRond(q) && !boites.some((a, k) => k !== j && recouvre(corps(a.b), corps(q))) && !traits.some(u => barre(q, u)); };
+        const dx = (Math.abs(gauche) <= Math.abs(droite) + 0.5 ? [gauche, droite] : [droite, gauche]).find(libre);
+        if (dx !== undefined) { bouger(o, dx, 0); return; }
+        // Ni à gauche ni à droite de ce trait (d'autres traits ou d'autres noms tout près, objectif photo et son iris) :
+        // la place libre la plus proche, à côté d'un trait voisin, ou au-dessus ou au-dessous du bout du trait, sans
+        // s'éloigner de ce qu'elle nomme
+        const libre2 = ([ex, ey]) => { const q = { x: b.x + ex, y: b.y + ey, width: b.width, height: b.height }; return dedans(q) && !sousRond(q) && !boites.some((a, k) => k !== j && recouvre(corps(a.b), corps(q))) && !traits.some(u => barre(q, u)); };
+        const loin = Math.abs(b.y + b.height / 2 - H / 2) < 45 ? 34 : 60, pas = e => Math.abs(e[0]) + Math.abs(e[1]);
+        const essais = [[0, t.y0 - 2 - (b.y + b.height * 0.82)], [0, t.y1 + 2 - (b.y + b.height * 0.24)]];
+        traits.forEach(u => essais.push([u.x - u.demi - 2.5 - (b.x + b.width), 0], [u.x + u.demi + 2.5 - b.x, 0]));
+        const e = essais.filter(e => pas(e) <= loin).sort((e, f) => pas(e) - pas(f)).find(libre2);
+        if (e) bouger(o, e[0], e[1]);
+      });
+      // 4. deux noms côte à côte sur la même ligne gardent un blanc entre eux (« F₂B₁ » se lirait comme un seul nom)
+      const blancVoulu = grosTexte() ? 5 : 3;
+      if (montage) for (let i = 0; i < boites.length; i++) for (let j = i + 1; j < boites.length; j++) {
+        const a = boites[i].b, b = boites[j].b, ca = corps(a), cb = corps(b);
+        if (boites[j].x.textContent === "+" || !dedans(a) || !dedans(b) || Math.min(ca.y + ca.height, cb.y + cb.height) - Math.max(ca.y, cb.y) < 3) continue;      // pas sur la même ligne
+        const blanc = Math.max(a.x, b.x) - Math.min(a.x + a.width, b.x + b.width);
+        if (blanc < -1.5 || blanc >= blancVoulu - 0.5) continue;
+        const dx = (b.x + b.width / 2 >= a.x + a.width / 2 ? 1 : -1) * (blancVoulu - blanc);
+        const q = { x: b.x + dx, y: b.y, width: b.width, height: b.height };
+        if (dedans(q) && !sousRond(q) && !boites.some((o, k) => k !== j && k !== i && recouvre(corps(o.b), corps(q))) && !traits.some(u => barre(q, u))) bouger(boites[j], dx, 0);
       }
     } catch (e) {}
   }
+  // Un endroit de la feuille est-il libre d'étiquette ? (pour poser un numéro, un réticule en attente)
+  function boitesEtiquettes() { try { return etiquettesFixes().map(x => x.getBBox()).filter(b => b.width > 0); } catch (e) { return []; } }
+  const toucheBoite = (bs, x0, y0, x1, y1) => bs.some(b => b.x < x1 && b.x + b.width > x0 && b.y < y1 && b.y + b.height > y0);
   // ---------------- Retour, boutons ----------------
   function retour(html, classe, pose, enEssai) {
     const zone = $("jeu-retour");
     // Pendant un 2e essai, le message passe sous les boutons : rien ne saute sous le pointeur
     const cmd = document.querySelector(".jeu-commandes"); if (cmd) cmd.classList.toggle("essai", !!enEssai);
+    $("ecran-jeu").dataset.retour = enEssai ? "essai" : (classe || "dit");
     zone.className = "jeu-retour " + (classe || "");
     zone.innerHTML = '<img class="jeu-compagnon" alt="" width="56" height="62"><div class="jeu-message"></div>';
     zone.querySelector(".jeu-message").innerHTML = html;
@@ -441,7 +639,15 @@
   function remettreActions() { const f = $("fin-suite"); if (f) f.remove(); }
   function effacerRetour() {
     remettreActions();
-    const cmd = document.querySelector(".jeu-commandes"); if (cmd) cmd.classList.remove("essai"); $("jeu-retour").innerHTML = ""; $("jeu-retour").className = "jeu-retour"; }
+    const cmd = document.querySelector(".jeu-commandes"); if (cmd) cmd.classList.remove("essai"); $("ecran-jeu").removeAttribute("data-retour"); $("jeu-retour").innerHTML = ""; $("jeu-retour").className = "jeu-retour"; }
+  // « 1. Il passe par F' » : le numéro dans une pastille, comme sur le dessin. Le texte lu et copié reste « 1. … »
+  function pastilleChoix(n) {
+    const f = document.createDocumentFragment(), p = document.createElement("span"), s = document.createElement("span");
+    p.className = "choix-num"; p.textContent = n;
+    s.className = "choix-sep"; s.textContent = ". ";
+    f.append(p, s);
+    return f;
+  }
   function boutons(liste) {
     const zone = $("jeu-actions");
     zone.innerHTML = "";
@@ -455,7 +661,8 @@
       const b = document.createElement("button");
       b.type = "button";
       b.className = "bouton " + (classe || "");
-      b.textContent = texteBouton;
+      const num = /\bchoix-rayon\b/.test(classe || "") && /^(\d+)\. ([\s\S]+)$/.exec(texteBouton);
+      if (num) b.append(pastilleChoix(num[1]), num[2]); else b.textContent = texteBouton;
       b.onclick = action;
       zone.appendChild(b);
     });
@@ -540,10 +747,13 @@
     dessiner();
     // Rayon incident jusqu'à la lentille, puis les propositions numérotées
     tracerRayon(r0, xDepart(), L.x, "t-encours", false);
+    placerLegendeInfini();
     if (par === "F") el("circle", { cx: X(L.x - L.f), cy: H / 2, r: 7, class: "t-repere" });
     const liste = candidatsRayon(L, r.y, r.s, par);
     const P = { x: X(L.x), y: Y(r.y) }, xFin = xArret(k);
     const occupe = [...svg.querySelectorAll("text.t-label")].map(t => { try { const b = t.getBBox(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; } catch (e) { return null; } }).filter(Boolean);
+    const bordX = grosTexte() ? 21 : 16, bordY = grosTexte() ? 22 : 20;       // la pastille reste entière dans la feuille (plus grosse sur téléphone)
+    const pastilles = [];
     const lignes = liste.map((c, i) => {
       const fin = { x: X(xFin), y: Y(r.y + c.s * (xFin - L.x)) };
       const groupe = el("g", { class: "t-candidat" });
@@ -553,17 +763,115 @@
       let lx, ly, mieux = -1;
       [0.72, 0.6, 0.84, 0.5, 0.92, 0.4].forEach(t => {
         let x = P.x + (fin.x - P.x) * t, y = P.y + (fin.y - P.y) * t;
-        if (y < 20 || y > H - 20 || x > W - 16) return;
+        if (y < bordY || y > H - bordY || x > W - bordX || x < bordX) return;
         const libre = Math.min(...occupe.map(o => Math.hypot(o.x - x, o.y - y)), 999);
         if (libre > mieux + 4) { mieux = libre; lx = x; ly = y; }
       });
-      if (lx === undefined) { lx = P.x + (fin.x - P.x) * 0.5; ly = Math.max(20, Math.min(H - 20, P.y + (fin.y - P.y) * 0.5)); }
+      // Aucune de ces places n'est sur la feuille (rayon qui sort vite du cadre) : on cherche tout le long du rayon
+      if (lx === undefined) for (let t = 0.08; t < 0.97; t += 0.04) {
+        const x = P.x + (fin.x - P.x) * t, y = P.y + (fin.y - P.y) * t;
+        if (y < bordY || y > H - bordY || x > W - bordX || x < bordX) continue;
+        const libre = Math.min(...occupe.map(o => Math.hypot(o.x - x, o.y - y)), 999);
+        if (libre > mieux + 4) { mieux = libre; lx = x; ly = y; }
+      }
+      // Toujours rien (le rayon longe un bord de la feuille, ou la quitte tout de suite) : la pastille se pose au plus près
+      // de la partie visible de son rayon, sans recouvrir une autre pastille
+      if (lx === undefined) {
+        const dx = fin.x - P.x, dy = fin.y - P.y;
+        let t0 = 0, t1 = 1;
+        [[-dx, P.x], [dx, W - P.x], [-dy, P.y], [dy, H - P.y]].forEach(([d, q]) => { if (!d) return; if (d < 0) t0 = Math.max(t0, q / d); else t1 = Math.min(t1, q / d); });
+        const serre = t => ({ x: Math.max(bordX, Math.min(W - bordX, P.x + dx * t)), y: Math.max(bordY, Math.min(H - bordY, P.y + dy * t)) });
+        const places = [0.5, 0.35, 0.65, 0.2, 0.8, 0.1, 0.9].map(f => serre(t0 + (t1 - t0) * f));
+        const dist = q => Math.min(...pastilles.map(o => Math.hypot(o.x - q.x, o.y - q.y)), 999);
+        const q = places.find(q => dist(q) >= (grosTexte() ? 36 : 26)) || places.reduce((a, b) => dist(b) > dist(a) ? b : a);
+        lx = q.x; ly = q.y;
+      }
+      pastilles.push({ x: lx, y: ly });
       occupe.push({ x: lx, y: ly });
       el("circle", { cx: lx, cy: ly, r: 12, class: "t-numero-fond" }, groupe);
       texte(lx, ly + 5, String(i + 1), "centre numero", groupe);
       groupe.addEventListener("click", () => choisir(i));
       return groupe;
     });
+    // Des pastilles se recouvrent (rayons très courts entre deux lentilles proches, éventail serré près du bord au téléphone) :
+    // elles cachaient les numéros et les rayons. Elles se rangent en colonne, chacune sur son rayon, à la première abscisse où
+    // les rayons se sont assez écartés. Si c'est après la lentille suivante, le rayon proposé s'arrête toujours à cette
+    // lentille : seul un prolongement en pointillés fins mène à son numéro.
+    {
+      const rP = grosTexte() ? 17 : 12, ecart = 2 * rP + 2, dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), loin = (a, b) => dist(a, b) >= ecart;
+      if (pastilles.some((a, i) => pastilles.some((b, j) => j > i && dist(a, b) < 2 * rP - 2))) {
+        const xL = X(xFin), suivante = xL < W - 1;          // une lentille suit ; sinon les rayons vont jusqu'au bord de la feuille
+        const dirs = liste.map(c => { const fx = xL - P.x, fy = Y(r.y + c.s * (xFin - L.x)) - P.y, n = Math.hypot(fx, fy) || 1; return { ux: fx / n, uy: fy / n, long: n }; });
+        const point = (d, t) => ({ x: P.x + d.ux * t, y: P.y + d.uy * t });
+        const dedans = (q, mx, my) => q.x >= mx && q.x <= W - mx && q.y >= my && q.y <= H - my;
+        let noms = [], debout = [];
+        try {
+          noms = etiquettesFixes().map(t => t.getBBox()).filter(b => b.width > 0)
+            .concat([...svg.querySelectorAll("line.t-foyer")].map(l => ({ x: +l.getAttribute("x1") - 2, y: H / 2 - 5, width: 4, height: 10 })));
+          debout = traitsDebout();
+        } catch (e) {}
+        const degage = q => !toucheBoite(noms, q.x - rP - 1, q.y - rP - 1, q.x + rP + 1, q.y + rP + 1)
+          && !debout.some(u => Math.abs(u.x - q.x) < rP + 1 && q.y > u.y0 - rP && q.y < u.y1 + rP);
+        const colonne = x => dirs.map(d => point(d, (x - P.x) / Math.max(d.ux, 0.05)));
+        const surLentille = x => suivante && Math.abs(x - xL) < rP + 4;           // jamais à cheval sur la lentille suivante
+        const separes = qs => qs.every((a, i) => qs.every((b, j) => j <= i || loin(a, b)));
+        // 1. En colonne, sans cacher un nom, un foyer ni un trait du montage, et loin des bords
+        let places = null;
+        for (let x = P.x + rP + 4; x <= W - bordX && !places; x += 2) {
+          if (surLentille(x)) continue;
+          const qs = colonne(x);
+          if (qs.every(q => dedans(q, bordX, bordY) && degage(q)) && separes(qs)) places = qs;
+        }
+        // 2. Éventail trop serré jusqu'au bord de la feuille : la colonne la plus à droite, les pastilles écartées juste ce
+        //    qu'il faut vers le haut et le bas (chacune reste traversée par son rayon)
+        if (!places) for (let x = W - bordX; x >= P.x + rP + 4 && !places; x -= 2) {
+          if (surLentille(x)) continue;
+          const qs = colonne(x), ordre = qs.map((q, i) => i).sort((a, b) => qs[a].y - qs[b].y), ys = ordre.map(i => qs[i].y);
+          for (let tour = 0; tour < 30; tour++) for (let k = 0; k + 1 < ys.length; k++) {
+            const manque = ecart - (ys[k + 1] - ys[k]);
+            if (manque > 0) { ys[k] -= manque / 2; ys[k + 1] += manque / 2; }
+          }
+          const es = qs.map(q => ({ x: q.x, y: q.y }));
+          ordre.forEach((i, k) => { es[i].y = ys[k]; });
+          if (es.every((q, i) => Math.abs(q.y - qs[i].y) <= rP - 6 && dedans(q, bordX, rP + 1) && degage(q)) && separes(es)) places = es;
+        }
+        // 3. Entre deux lentilles proches, quitte à passer sur un nom (il se rangera à côté) : en colonne, sinon chacun avance
+        //    sur son prolongement jusqu'à ne plus toucher les autres ; faute de place il reste où il est
+        if (!places && suivante) {
+          for (let x = xL + rP + 4; x <= W - rP - 1 && !places; x += 2) {
+            const qs = colonne(x);
+            if (qs.every(q => dedans(q, rP + 1, rP + 1)) && separes(qs)) places = qs;
+          }
+          if (!places) {
+            const pos = pastilles.map(q => ({ x: q.x, y: q.y }));
+            places = dirs.map((d, i) => {
+              for (let t = d.long + rP + 4; t < 700; t += 3) {
+                const c = point(d, t);
+                if (!dedans(c, rP + 1, rP + 1)) break;
+                if (pos.every((o, j) => j === i || loin(o, c))) { pos[i] = c; return c; }
+              }
+              return null;
+            });
+          }
+        }
+        if (places) places.forEach((q, i) => {
+          if (!q) return;
+          const g = lignes[i], bout = point(dirs[i], dirs[i].long);
+          const rond = g.querySelector("circle.t-numero-fond"), chiffre = g.querySelector("text"), zone = g.querySelector(".t-zone-clic");
+          if (suivante && q.x > bout.x + 0.5) {
+            g.insertBefore(el("line", { x1: bout.x, y1: bout.y, x2: q.x, y2: q.y, class: "t-candidat-suite" }, g), rond);
+            // (la zone à toucher suit le prolongement, un peu moins large pour ne pas mordre sur la pastille voisine)
+            zone.setAttribute("x2", q.x); zone.setAttribute("y2", q.y);
+            zone.style.strokeWidth = Math.min(grosTexte() ? 44 : 26, 2 * (ecart - rP - 1)) + "px";
+          }
+          rond.setAttribute("cx", q.x); rond.setAttribute("cy", q.y);
+          chiffre.setAttribute("x", q.x); chiffre.setAttribute("y", q.y + 5);
+          pastilles[i].x = q.x; pastilles[i].y = q.y;
+        });
+      }
+    }
+    // Une pastille a dû se poser sur un nom du dessin (rayon court, ou qui quitte la feuille tout de suite) : le nom se range à côté
+    { const rP = grosTexte() ? 17 : 12; ecarterEtiquettes(pastilles.map(q => ({ x0: q.x - rP, y0: q.y - rP, x1: q.x + rP, y1: q.y + rP }))); }
     boutons(liste.map((c, i) => [(i + 1) + ". " + c.t, () => choisir(i), "secondaire choix-rayon"]));
     let repondu = false;
     const essais = deuxEssais(liste.length);
@@ -901,12 +1209,18 @@
     const aide = document.createElement("p");
     aide.className = "aide-trace";
     aide.setAttribute("role", "status");
-    const span = (texteLigne, gras) => { const e = document.createElement(gras ? "b" : "span"); e.textContent = texteLigne; aide.appendChild(e); };
+    const ligneAide = document.createElement("span");          // tout le message dans un seul bloc, centré dans la hauteur réservée
+    aide.appendChild(ligneAide);
+    const span = (texteLigne, gras) => { const e = document.createElement(gras ? "b" : "span"); e.textContent = texteLigne; ligneAide.appendChild(e); };
     let bEffacer = null;
     function dire(t) {
       if (t !== undefined) message = t;
-      aide.textContent = "";
-      if (message) { span(message); return; }
+      ligneAide.textContent = "";
+      if (message) {
+        const o = /^(Outil [^:]+) : ([\s\S]*)$/.exec(message);          // « Outil Tracer : … » : le nom de l'outil en couleur
+        if (o) { span(o[1], true); span(" : " + o[2]); } else span(message);
+        return;
+      }
       if (depart) {
         span("Départ : " + depart.nom + ". Touche un point par où passe le rayon.");
         // Un foyer choisi : on peut aussi tracer son plan focal
@@ -914,7 +1228,7 @@
           const foyer = depart, b = document.createElement("button");
           b.type = "button"; b.className = "lien-aide"; b.textContent = "Tracer son plan focal";
           b.onclick = () => { if (fait) return; depart = null; planFocal(foyer); redessiner(); };
-          aide.append(" ", b);
+          ligneAide.append(" ", b);
         }
         return;
       }
@@ -1049,7 +1363,8 @@
       svg.removeEventListener("pointerdown", surAppui); svg.removeEventListener("pointermove", surBouge);
       svg.removeEventListener("pointerup", surLache); svg.removeEventListener("pointercancel", surAnnule); svg.removeEventListener("pointerleave", surSortie);
       document.removeEventListener("keydown", surTouche);
-      svg.onkeydown = null; svg.onfocus = null; svg.onblur = null; svg.removeAttribute("aria-describedby"); svg.style.touchAction = ""; svg.style.cursor = ""; svg.classList.remove("saisi");
+      svg.onkeydown = null; svg.onfocus = null; svg.onblur = null; svg.setAttribute("aria-describedby", "trace-legende"); svg.removeAttribute("tabindex"); svg.style.touchAction = ""; svg.style.cursor = ""; svg.classList.remove("saisi");
+      majRoleDessin();
       nettoyerGlisser = () => {};
     };
     // Clavier : les flèches déplacent le point (librement), Espace l'aimante au repère le plus proche, Entrée valide
@@ -1134,7 +1449,7 @@
     const actions = [["Valider", () => valider()]];
     const boutonIndice = (libelle, action) => actions.push([libelle, e => {
       if (fait) return;
-      indice = true; S.anim = "doux"; action(); S.anim = null; svg.appendChild(g);
+      indice = true; if (etat) { etat.indice = true; majEnjeu(); } S.anim = "doux"; action(); S.anim = null; svg.appendChild(g);
       e.currentTarget.disabled = true; e.currentTarget.textContent = "Indice utilisé"; e.currentTarget.removeAttribute("aria-label");
       message = ""; redessiner();
     }, "secondaire"]);
@@ -1151,6 +1466,7 @@
       const m = /^(Indice)( : .+)$/.exec(b.textContent);
       if (!m) return;
       b.setAttribute("aria-label", b.textContent);
+      b.classList.add("bouton-indice");
       b.textContent = m[1];
       const detail = document.createElement("span");
       detail.className = "indice-detail"; detail.textContent = m[2];
@@ -1185,20 +1501,38 @@
         if (parEleve) redessiner();
       };
     }
-    zone.appendChild(aide);
+    // À l'écran comme au clavier : l'aide, les outils, Effacer, les indices, puis « Valider »
+    zone.prepend(aide);
+    if (bEffacer) (barreOutils || aide).after(bEffacer);
+    zone.appendChild(bValider);
     // Les touches du clavier, écrites dès que le dessin a le focus au clavier
     const clavier = document.createElement("p");
     clavier.className = "aide-clavier"; clavier.id = "aide-clavier"; clavier.hidden = true;
     clavier.textContent = "Au clavier : flèches pour déplacer " + c.nom + " (Maj : plus vite), Espace pour l'aimanter au repère le plus proche, Entrée pour valider."
       + (outils ? " N choisit un point du dessin, T y fait passer un rayon, P prolonge le rayon le plus proche, Ctrl+Z efface." : "");
     zone.appendChild(clavier);
-    svg.setAttribute("aria-describedby", "aide-clavier");
+    svg.setAttribute("aria-describedby", "aide-clavier trace-legende");
+    majRoleDessin();
     svg.onfocus = () => { clavier.hidden = !svg.matches(":focus-visible"); };
     svg.onblur = () => { clavier.hidden = true; };
     // Départ du point : sur l'axe, ou en bas près de la lentille (hors du tracé)
     aimants = [];
     enDepart = true;
-    poser(c.axe ? { x: W * 0.5, y: H / 2 } : { x: Math.min(W - 30, X(c.k !== undefined ? sys.lentilles[c.k].x : v.xmin) + 34), y: H - 22 }, true);
+    const departLibre = x0 => {
+      // Ce que le réticule occupe à son départ : son anneau, et son nom (« B₃ ? »), écrit à droite, ou à gauche près du bord droit
+      const bs = boitesEtiquettes(), corps = grosTexte() ? 20 : 15, large = (c.nom.length + 2) * corps * 0.62 + 4;
+      const gene = x => {
+        const gauche = x > W - 70;
+        return toucheBoite(bs, x - 20, H - 42, x + 20, H - 2)
+          || toucheBoite(bs, gauche ? x - 16 - large : x + 16, H - 37 - corps, gauche ? x - 16 : x + 16 + large, H - 31);
+      };
+      // au plus près de la place prévue, d'abord vers la gauche (vers le tracé), par pas d'un demi-réticule
+      const pas = [0];
+      for (let d = 17; d < W; d += 17) pas.push(-d, d);
+      const x = pas.map(dx => x0 + dx).find(q => q > 26 && q < W - 30 && !gene(q));
+      return x === undefined ? x0 : x;
+    };
+    poser(c.axe ? { x: W * 0.5, y: H / 2 } : { x: departLibre(Math.min(W - 30, X(c.k !== undefined ? sys.lentilles[c.k].x : v.xmin) + 34)), y: H - 22 }, true);
     enDepart = false;
     if (outils) choisirOutil(E.construire ? "tracer" : sens && aides.length ? "prolonger" : "placer", false);
     redessiner();
@@ -1292,14 +1626,24 @@
     const justes = c.cote === "oppose" ? [["P+", "L-"], ["P-", "L+"]] : c.cote === "centre" ? [["P0", "L+"], ["P0", "L-"]] : [["P+", "L+"], ["P-", "L-"]];
     const choisis = [];
     let rateRelier = false;
+    const prises = boitesEtiquettes();
     const ronds = poignees.map(p => {
       const g = el("g", { class: "t-poignee" });
       el("circle", { cx: X(p.x), cy: Y(p.y), r: 18, class: "t-zone-clic-rond" }, g);
       el("circle", { cx: X(p.x), cy: Y(p.y), r: 7, class: "t-poignee-point" }, g);
-      texte(X(p.x) + 16, Y(p.y) + 5, String(poignees.indexOf(p) + 1), "numero-poignee", g);
+      // Le numéro à droite du point, sauf si une lettre du dessin y est déjà (ou le bord de la feuille) : alors à gauche
+      const x = X(p.x), y = Y(p.y), aDroite = x < W - 34 && (!toucheBoite(prises, x + 10, y - 9, x + 30, y + 9) || toucheBoite(prises, x - 30, y - 9, x - 10, y + 9) || x < 34);
+      texte(x + (aDroite ? 16 : -16), y + 5, String(poignees.indexOf(p) + 1), "numero-poignee" + (aDroite ? "" : " droite"), g);
       g.addEventListener("click", () => toucher(p, g));
       return g;
     });
+    // Un point à relier a pu se poser sur un nom du dessin (le nom d'une lentille est écrit juste au-dessus de son bord,
+    // où se trouve le bord de la lucarne) : le nom se range à côté du point et de son numéro
+    ecarterEtiquettes(ronds.flatMap((g, k) => {
+      const x = X(poignees[k].x), y = Y(poignees[k].y), genes = [{ x0: x - 10, y0: y - 10, x1: x + 10, y1: y + 10 }];
+      try { const b = g.querySelector("text").getBBox(); if (b.width) genes.push({ x0: b.x - 1, y0: b.y + b.height * 0.2, x1: b.x + b.width + 1, y1: b.y + b.height * 0.85 }); } catch (e) {}
+      return genes;
+    }));
     boutons(poignees.map((p, k) => [(k + 1) + ". " + p.nom.charAt(0).toUpperCase() + p.nom.slice(1), e => toucher(p, ronds[poignees.indexOf(p)], e.currentTarget), "secondaire choix-rayon"]))
       .querySelectorAll("button").forEach((b, k) => {
         b.setAttribute("aria-pressed", "false");
@@ -1377,18 +1721,26 @@
     ]);
     if (!S.revele.some(r => r.type === "pupille")) S.revele.push({ type: "pupille", im: P });
     dessiner();
+    const lettres = boitesEtiquettes(), pastilles = [], rP = grosTexte() ? 17 : 11;
     const groupes = liste.map((c, i) => {
       const g = dessinerFaisceau(c.rayons, "t-faisceau-candidat t-f" + i, el("g", { "clip-path": "url(#t-cadre)" }));
-      // Le numéro du faisceau, posé dans le faisceau lui-même (positions décalées d'un faisceau à l'autre)
+      // Le numéro du faisceau, posé dans le faisceau lui-même (positions décalées d'un faisceau à l'autre),
+      // à un endroit où il ne cache ni une lettre du dessin ni une autre pastille
       try {
         const bords = [...g.querySelectorAll(".t-faisceau-bord")].map(pl => pl.getAttribute("points").split(" ").map(xy => xy.split(",").map(Number)));
-        const xb = Math.min(W - 24, X(S.vue.xmin + (0.6 + 0.12 * i) * (S.vue.xmax - S.vue.xmin)));
-        const yA = pts => { for (let k = 1; k < pts.length; k++) { const [x1, y1] = pts[k - 1], [x2, y2] = pts[k]; if ((x1 - xb) * (x2 - xb) <= 0 && x1 !== x2) return y1 + (y2 - y1) * (xb - x1) / (x2 - x1); } return null; };
-        const ya = yA(bords[0]), yb = yA(bords[1]);
-        if (ya !== null && yb !== null) {
-          const yb2 = Math.max(18, Math.min(H - 18, (ya + yb) / 2));
-          el("circle", { cx: xb, cy: yb2, r: 11, class: "t-numero-fond t-numero-faisceau f" + i }, g);
-          texte(xb, yb2 + 4.5, String(i + 1), "centre numero", g);
+        const yA = (pts, xb) => { for (let k = 1; k < pts.length; k++) { const [x1, y1] = pts[k - 1], [x2, y2] = pts[k]; if ((x1 - xb) * (x2 - xb) <= 0 && x1 !== x2) return y1 + (y2 - y1) * (xb - x1) / (x2 - x1); } return null; };
+        const essai = f => {
+          const xb = Math.max(rP + 5, Math.min(W - rP - 13, X(S.vue.xmin + f * (S.vue.xmax - S.vue.xmin))));
+          const ya = yA(bords[0], xb), yb = yA(bords[1], xb);
+          return ya === null || yb === null ? null : { x: xb, y: Math.max(rP + 7, Math.min(H - rP - 7, (ya + yb) / 2)) };
+        };
+        const places = [0, -0.06, 0.06, -0.12, 0.12, -0.18, 0.18, -0.24, -0.3, -0.36].map(d => essai(0.6 + 0.12 * i + d)).filter(Boolean);
+        const bonne = places.find(q => !toucheBoite(lettres, q.x - rP, q.y - rP, q.x + rP, q.y + rP) && !pastilles.some(o => Math.hypot(o.x - q.x, o.y - q.y) < 2 * rP + 2))
+          || places.find(q => !pastilles.some(o => Math.hypot(o.x - q.x, o.y - q.y) < 2 * rP + 2)) || places[0];
+        if (bonne) {
+          pastilles.push(bonne);
+          el("circle", { cx: bonne.x, cy: bonne.y, r: 11, class: "t-numero-fond t-numero-faisceau f" + i }, g);
+          texte(bonne.x, bonne.y + 4.5, String(i + 1), "centre numero", g);
         }
       } catch (e) {}
       g.addEventListener("click", () => montrer(i));
@@ -1398,7 +1750,8 @@
     let vu = null;
     const zone = boutons(liste.map((c, i) => [(i + 1) + ". " + c.t, () => montrer(i), "secondaire choix-rayon"]));
     // Chaque proposition porte la couleur de son faisceau sur le dessin
-    zone.querySelectorAll(".choix-rayon").forEach((b, i) => { const p = document.createElement("span"); p.className = "pastille-faisceau f" + i; p.setAttribute("aria-hidden", "true"); b.prepend(p); b.setAttribute("aria-pressed", "false"); });
+    // La pastille de chaque réponse prend la couleur de son faisceau sur le dessin
+    zone.querySelectorAll(".choix-rayon").forEach((b, i) => { const p = b.querySelector(".choix-num"); if (p) p.classList.add("f" + i); b.setAttribute("aria-pressed", "false"); });
     const ok = document.createElement("button");
     ok.type = "button"; ok.className = "bouton"; ok.textContent = "Valider ce faisceau"; ok.disabled = true;
     ok.onclick = () => { if (vu !== null) choisir(vu); };
@@ -1586,7 +1939,7 @@
     C: { x: 402, y: 210, r: 32 },                // l'œil cyclope
     devie: 15 * Math.PI / 180                    // rotation dessinée de l'œil dévié : exagérée (schéma hors échelle)
   };
-  const VERT_WORTH = "#6fd08c";                  // filtre vert de la lanterne de Worth (pas de classe dans style.css)
+  const VERT_WORTH = "var(--f-vert-filtre, #167a47)";                  // filtre vert de la lanterne de Worth (pas de classe dans style.css)
   const norme = v => { const l = Math.hypot(v.x, v.y) || 1; return { x: v.x / l, y: v.y / l }; };
   const tourner = (u, a) => ({ x: u.x * Math.cos(a) - u.y * Math.sin(a), y: u.x * Math.sin(a) + u.y * Math.cos(a) });   // a > 0 : la pointe part vers la droite
   const versT = oeil => norme({ x: CO.T.x - CO.yeux[oeil].x, y: CO.T.y - CO.yeux[oeil].y });
@@ -2033,7 +2386,7 @@
     const differents = t => mots(t).filter(m => !communs.includes(m));
     zone.querySelectorAll(".choix-rayon").forEach((b, k) => {
       // Un seul bloc de texte dans le bouton (le bouton est une boîte flexible : sans ce bloc, chaque mot en gras deviendrait une colonne)
-      b.innerHTML = "<span class=\"texte-choix\">" + (k + 1) + ". " + mots(liste[k].texte).map(m => communs.includes(m) ? echapper(m) : "<b>" + echapper(m) + "</b>").join(" ") + "</span>";
+      b.innerHTML = '<span class="choix-num">' + (k + 1) + '</span><span class="choix-sep">. </span><span class="texte-choix">' + mots(liste[k].texte).map(m => communs.includes(m) ? echapper(m) : "<b>" + echapper(m) + "</b>").join(" ") + "</span>";
     });
     const essais = deuxEssais(liste.length);
     function choisir(i) {
@@ -2088,6 +2441,30 @@
                derriere: "Un remotum virtuel, derrière l'œil, c'est un œil hypermétrope." }
   };
   const NOMS_ZONES = { sur: "sur la rétine", loin: "loin, au-delà du remotum", RP: "entre le remotum et le punctum", pres: "plus près que le punctum" };
+  // Le mot écrit dans une zone à toucher doit y tenir. Sur un petit écran les lettres sont plus grosses : on les réduit
+  // tant qu'elles restent lisibles (11 px à l'écran) ; si le mot ne tient toujours pas, la zone porte le numéro
+  // de la même réponse dans la liste sous le dessin.
+  function nommerZone(z, numero, gr, enHaut, lettres) {
+    const t = texte(z.x + z.w / 2, 0, z.texte, "s-note centre", gr);
+    let corps = 13, large = 0, echelle = 1;
+    try { corps = parseFloat(getComputedStyle(t).fontSize) || 13; large = t.getBBox().width; echelle = (svg.getBoundingClientRect().width || W) / W; } catch (e) {}
+    const besoin = large > z.w - 8 ? corps * (z.w - 8) / large : corps, plancher = 11 / echelle;
+    let mot = besoin >= Math.min(corps, plancher) && besoin * 0.74 <= z.h - 6;
+    if (mot) {
+      if (besoin < corps) { corps = besoin; t.style.fontSize = corps.toFixed(2) + "px"; }
+      // Le mot en haut ou en bas de sa zone, à une demi-hauteur de lettre du bord
+      t.setAttribute("y", enHaut ? z.y + corps * 0.74 + 5.5 : z.y + z.h - Math.max(4.5, 7 - (corps - 12) * 0.3));
+      try { const b = t.getBBox(); if (toucheBoite(lettres || [], b.x + 1, b.y + 3, b.x + b.width - 1, b.y + b.height - 3)) mot = false; } catch (e) {}
+    }
+    if (!mot) numeroterZone(z, numero, t);
+    return { z, t, numero, mot };
+  }
+  function numeroterZone(z, numero, t) {
+    t.textContent = String(numero); t.setAttribute("class", "t-label numero-poignee centre"); t.style.fontSize = "";
+    let corps = 14;
+    try { corps = parseFloat(getComputedStyle(t).fontSize) || 14; } catch (e) {}
+    t.setAttribute("y", z.y + z.h / 2 + corps * 0.36);
+  }
   function pointerZones(E, fini) {
     const def = TYPES_SCHEMA[S.schema.type].pointer[E.quoi]();
     dessiner();
@@ -2095,6 +2472,13 @@
     let fait = false;
     const larges = [];
     const gz = el("g", { class: "s-zones" });
+    // Le mot d'une zone s'écrit en haut ou en bas de la zone (z.haut). Si une lettre du schéma s'y trouve déjà (T''g au bout
+    // de sa flèche), tous les mots passent de l'autre côté, quand il est libre.
+    const lettres = boitesEtiquettes();
+    const gene = (z, haut) => { const y = haut ? z.y : z.y + z.h - 20; return toucheBoite(lettres, z.x + 3, y, z.x + z.w - 3, y + 20); };
+    const nommees = def.zones.filter(z => z.texte);
+    const inverser = nommees.some(z => gene(z, !!z.haut)) && !nommees.some(z => gene(z, !z.haut));
+    const ecrits = [];
     def.zones.forEach(z => {
       const gr = el("g", { class: "s-zone", tabindex: 0, role: "button", "aria-label": z.texte || NOMS_ZONES[z.cle] || z.cle }, gz);
       el("rect", { x: z.x, y: z.y, width: z.w, height: z.h, rx: 8, class: "s-zone-forme" }, gr);
@@ -2102,11 +2486,13 @@
       // une petite zone voisine reste touchable sur son propre dessin
       const hz = Math.max(z.h, 66), wz = Math.max(z.w, 66);
       larges.push({ gr, z, aire: z.w * z.h, x: z.x + z.w / 2 - wz / 2, y: z.y + z.h / 2 - hz / 2, w: wz, h: hz, agir: () => choisir(z, gr) });
-      if (z.texte) texte(z.x + z.w / 2, z.y + (z.haut ? 14 : z.h - 7), z.texte, "s-note centre", gr);
+      if (z.texte) ecrits.push(nommerZone(z, def.zones.indexOf(z) + 1, gr, inverser ? !z.haut : !!z.haut, lettres));
       const agir = () => choisir(z, gr);
       gr.addEventListener("click", agir);
       gr.addEventListener("keydown", ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); agir(); } });
     });
+    // Tout en mots ou tout en numéros : si un seul mot ne tient pas dans sa zone, toutes les zones portent leur numéro
+    if (ecrits.some(e => !e.mot)) ecrits.filter(e => e.mot).forEach(e => numeroterZone(e.z, e.numero, e.t));
     // Zones à toucher élargies, au-dessus des dessins : les plus petites en dernier (donc dessus), pour rester attrapables
     const gl = el("g", { class: "s-zones-larges" });
     // Les mêmes zones en boutons sous le dessin : une cible confortable au doigt et au clavier, même pour une zone étroite
@@ -2195,7 +2581,7 @@
       const y = OR_.y, xH = OR_.xH, xR = OR_.xR;
       return [
         { id: "HH", etiquette: "H H'", places: [{ cle: "HH", x: xH, y: y - 76, large: 52 }], bon: "HH", pose: "H H'", pourquoi: "H et H' sont les plans principaux de l'œil réduit : les deux traits verticaux." },
-        { id: "retine", etiquette: "[R']", places: [{ cle: "retine", x: xR, y: y - 80, large: 48 }], bon: "retine", pose: "[R']", pourquoi: "[R'] désigne la rétine : le plan conjugué du remotum, le trait rose." },
+        { id: "retine", etiquette: "[R']", places: [{ cle: "retine", x: xR, y: y - 80, large: 48 }], bon: "retine", pose: "[R']", pourquoi: "[R'] désigne la rétine : le plan conjugué du remotum, le trait épais à droite." },
         { id: "objet", etiquette: "T∞", places: [{ cle: "objet", x: 30, y: y - 44, large: 46 }], bon: "objet", pose: "T∞", pourquoi: "T∞ est l'objet éloigné : à gauche, d'où arrivent les rayons parallèles." },
         { id: "acc", etiquette: "Acc = 0", places: [{ cle: "acc", x: xH, y: y + 94, large: 80 }], bon: "acc", pose: "Acc = 0", pourquoi: "L'état accommodatif se note sous l'œil, à côté des plans principaux." }
       ];
@@ -3072,7 +3458,9 @@
       const [cx, cy] = L.centre;
       if (S.cible === L.id) {
         el("circle", { cx, cy, r: 19, class: "m-cible" }, gl);
-        texte(cx + (L.etiquette ? L.etiquette[0] : 24), cy + (L.etiquette ? L.etiquette[1] : -22), L.id, "t-label or centre", gl);
+        // (sur téléphone les lettres sont plus hautes : écrit sous la pièce, le nom descend un peu pour ne pas la toucher)
+        const dyNom = L.etiquette ? L.etiquette[1] : -22;
+        texte(cx + (L.etiquette ? L.etiquette[0] : 24), cy + dyNom + (grosTexte() && dyNom > 0 ? 4 : 0), L.id, "t-label or centre", gl);
       } else if (S.poses.has(L.id) || S.fin) dessinerSymbole(gl, L);
       if (S.mvts.has(L.id) && !S.fin) dessinerMouvements(gl, L);
     });
@@ -3338,23 +3726,37 @@
     history.replaceState(null, "", "#" + N.id);
     choisirAtelier(N.epreuve, true);
     $("ecran-niveaux").hidden = true;
-    $("ecran-jeu").hidden = false;
-    $("ecran-jeu").dataset.epreuve = N.epreuve;
-    const duChap = N.chapitre ? liste.filter(x => x.chapitre === N.chapitre) : null;
-    $("jeu-niveau").innerHTML = "";
-    const chap = document.createElement("span"); chap.className = "jeu-chapitre";
-    chap.textContent = duChap && duChap.length > 1 ? N.chapitre + " · " : "Niveau ";
-    if (duChap && duChap.length > 1) { chap.textContent = " · " + N.chapitre; $("jeu-niveau").append((duChap.indexOf(N) + 1) + " / " + duChap.length, chap); }
-    else $("jeu-niveau").append(chap, (liste.indexOf(N) + 1) + " / " + liste.length);
-    $("jeu-niveau").title = chap.textContent + (duChap && duChap.length > 1 ? (duChap.indexOf(N) + 1) + " / " + duChap.length : "");
+    const jeu = $("ecran-jeu");
+    jeu.hidden = false;
+    jeu.dataset.epreuve = N.epreuve;
+    // La barre du niveau : le titre, puis « OGP · Lentille mince · niveau 5 sur 26 » (le même numéro que dans la liste)
+    const ligne = $("jeu-niveau");
+    ligne.textContent = "";
+    [["jeu-epreuve", (ATELIERS.find(a => a.code === N.epreuve) || {}).nom || N.epreuve],
+     ["jeu-chapitre", N.chapitre ? " · " + N.chapitre : ""],
+     ["jeu-position", " · niveau " + (liste.indexOf(N) + 1) + " sur " + liste.length]
+    ].forEach(([classe, t]) => { if (!t) return; const m = document.createElement("span"); m.className = classe; m.textContent = t; ligne.appendChild(m); });
     $("jeu-titre").textContent = N.titre.replace(/ ([:;?!])/g, "\u00a0$1");
-    // Schéma de l'examen : la situation de l'énoncé reste sous les yeux pendant toutes les étapes
+    // Ce qu'il faut savoir (la règle du niveau). Schéma de l'examen : l'énoncé, qui reste sous les yeux pendant toutes les étapes
     const situation = N.schema ? N.consigne : N.regle;
-    $("jeu-regle").textContent = situation || "";
-    $("jeu-regle").hidden = !situation;
-    $("jeu-regle").classList.toggle("situation", !!N.schema);
-    // Au téléphone, une règle longue tient sur deux lignes, avec un bouton pour la lire en entier
-    const regle = $("jeu-regle"), longue = (situation || "").length > 140;
+    const regle = $("jeu-regle"), savoir = $("jeu-savoir"), longue = (situation || "").length > 140;
+    regle.textContent = "";
+    if (situation) {
+      const t = document.createElement("b"), corpsRegle = document.createElement("span");
+      t.className = "regle-titre";
+      t.innerHTML = '<span class="ico ' + (N.schema ? "i-dossier" : "i-ampoule") + '" aria-hidden="true"></span>';
+      t.append(N.schema ? "L'énoncé" : "À savoir");
+      corpsRegle.className = "regle-texte"; corpsRegle.textContent = situation;
+      regle.append(t, " ", corpsRegle);
+    }
+    savoir.hidden = !situation;
+    jeu.toggleAttribute("data-enonce", !!N.schema);
+    regle.classList.toggle("situation", !!N.schema);
+    // L'énoncé se lit avant l'étape, la règle après le dessin : l'ordre de la page suit l'ordre de lecture
+    const corps = document.querySelector(".jeu-corps");
+    corps.appendChild($("jeu-notes"));          // à sa place, en dernier (une étape « calcul » la remonte sous l'étape)
+    if (N.schema) corps.insertBefore(savoir, $("jeu-etape")); else corps.insertBefore(savoir, $("jeu-notes"));
+    // Au téléphone, un texte long tient sur deux lignes, avec un bouton pour le lire en entier
     regle.classList.toggle("repliable", longue);
     regle.classList.remove("ouverte");
     let lire = $("lire-regle");
@@ -3362,16 +3764,18 @@
       lire = document.createElement("button");
       lire.type = "button"; lire.id = "lire-regle"; lire.className = "lire-regle";
       lire.setAttribute("aria-controls", "jeu-regle");
-      lire.onclick = () => { const o = regle.classList.toggle("ouverte"); lire.textContent = o ? "Replier la règle" : "Lire toute la règle"; lire.setAttribute("aria-expanded", String(o)); };
+      lire.onclick = () => { const o = regle.classList.toggle("ouverte"); lire.textContent = lire.mots[o ? 1 : 0]; lire.setAttribute("aria-expanded", String(o)); };
       regle.after(lire);
     }
-    lire.hidden = !longue; lire.textContent = "Lire toute la règle"; lire.setAttribute("aria-expanded", "false");
-    ecrireTexteMath($("jeu-consigne"), N.consigne || "");          // fractions [[haut|bas]] et lignes (essentiel.js)
+    lire.mots = N.schema ? ["Lire tout l'énoncé", "Replier l'énoncé"] : ["Lire toute la règle", "Replier la règle"];
+    lire.hidden = !longue; lire.textContent = lire.mots[0]; lire.setAttribute("aria-expanded", "false");
+    ecrireConsigne("", N.consigne || "");          // fractions [[haut|bas]] et lignes (essentiel.js)
     effacerRetour();
     $("jeu-consigne").hidden = false;
     $("ecran-jeu").classList.remove("termine");
     const av = $("annonce-verrou"); if (av) av.textContent = "";
     etat = { erreurs: 0, corrigees: 0, indice: false, ratees: [], resultats: [], notes: [] };
+    majEnjeu();
     nettoyerGlisser();
     ouverture = true;                 // les rayons déjà donnés se tracent une fois, à l'ouverture du niveau
     if (N.defi) jouerDefi(N);
@@ -3387,8 +3791,11 @@
     if (!$("rappel-consigne")) {
       const r = document.createElement("button");
       r.type = "button"; r.id = "rappel-consigne"; r.className = "rappel-consigne"; r.hidden = true;
-      r.setAttribute("aria-label", "Revoir la question");
-      r.onclick = () => { $("jeu-consigne").scrollIntoView({ block: "center" }); };
+      r.onclick = () => {
+        if (!r.classList.contains("verdict")) { cadrerSousDessin(true, "etape"); return; }
+        const m = $("jeu-retour").getBoundingClientRect();          // l'explication : on descend jusqu'à elle
+        scrollBy({ top: m.bottom - (innerHeight - 12), behavior: sansMouvement() ? "auto" : "smooth" });
+      };
       document.querySelector(".jeu-dessin").appendChild(r);
       addEventListener("scroll", majRappel, { passive: true });
       addEventListener("resize", () => { poserScene(); majRappel(); });
@@ -3420,19 +3827,21 @@
     etat.cle = N.id + ":" + i;
     // Au téléphone : la règle reste repliée sur deux lignes, le dessin d'abord
     const lire = $("lire-regle");
-    if (lire && !lire.hidden && i > 0) { $("jeu-regle").classList.remove("ouverte"); lire.textContent = "Lire toute la règle"; lire.setAttribute("aria-expanded", "false"); }
+    if (lire && !lire.hidden && i > 0) { $("jeu-regle").classList.remove("ouverte"); lire.textContent = lire.mots[0]; lire.setAttribute("aria-expanded", "false"); }
     filEtapes(n, i, etat.resultats.slice(0, i).concat(["en-cours"]));
     const consigne = E.texte || (CONSIGNES[E.action] ? CONSIGNES[E.action](E) : "");
-    ecrireTexteMath($("jeu-consigne"), n > 1 ? "Étape " + (i + 1) + " sur " + n + " : " + consigne : (N.consigne || consigne));
+    ecrireConsigne(n > 1 ? "Étape " + (i + 1) + " sur " + n : "", n > 1 ? consigne : (N.consigne || consigne));
     const geste = GESTES[E.action];
-    // Tes résultats des étapes d'avant, sous la consigne (utile pour un calcul)
-    let notes = $("jeu-notes");
-    if (!notes) { notes = document.createElement("details"); notes.id = "jeu-notes"; notes.className = "jeu-notes"; $("jeu-consigne").after(notes); }
+    // Là où l'on répond : sur la feuille (les outils restent dessous) ou par une réponse à choisir ou à taper (colonne de droite)
+    choisirZone(E.action);
+    // Ce qui a déjà été trouvé aux étapes d'avant (utile pour un calcul)
+    const notes = $("jeu-notes");
     notes.hidden = !etat.notes.length;
     if (etat.notes.length) {
-      notes.innerHTML = "<summary>Tes résultats des étapes d'avant (" + etat.notes.length + ")</summary><ul>" + etat.notes.map(t => "<li>" + echapper(t) + "</li>").join("") + "</ul>";
-      notes.open = E.action === "calcul";
+      notes.innerHTML = "<summary>Déjà trouvé <span>(" + etat.notes.length + ")</span></summary><ul>" + etat.notes.map(t => { const m = /^(Étape \d+) : (.*)$/.exec(t); return "<li>" + (m ? "<span>" + m[1] + ".</span> " + echapper(m[2]) : echapper(t)) + "</li>"; }).join("") + "</ul>";
+      notes.open = true;
     }
+    if (E.action === "calcul") $("jeu-etape").after(notes); else document.querySelector(".jeu-corps").appendChild(notes);
     // Nouvelle étape : clavier et lecteur d'écran repartent de la consigne ; au téléphone, la consigne remonte en haut de l'écran
     if (i > 0) {
       $("jeu-consigne").tabIndex = -1;
@@ -3443,6 +3852,7 @@
     if (S.meca) S.marquee = null;          // la pièce trouvée à l'étape d'avant n'est plus soulignée
     if (!geste) { suite(); return; }
     geste(E, (juste, message, indice, corrige) => {
+      placerLegendeInfini();
       decollerEtiquettes();
       // Les valeurs trouvées à cette étape (lignes « Par le calcul », tan u…) restent lisibles pour les étapes suivantes
       try {
@@ -3454,6 +3864,7 @@
         tmp.querySelectorAll(".verif").forEach(v => { const t = v.textContent.replace(/^(Par le calcul|Méthode|À retenir)\s?:\s?/, "").trim(); if (t && !/^Méthode/.test(v.textContent)) etat.notes.push("Étape " + (i + 1) + " : " + t); });
       } catch (e) {}
       if (indice) etat.indice = true;
+      setTimeout(majEnjeu, 0);                      // les étoiles encore à gagner, une fois l'étape comptée
       // Trois états, toujours dessinés pareil : juste (vert ✓), corrigé après une erreur (or, sans croix), faux (rouge ✕)
       const ton = juste ? "bien" : corrige ? "corrige" : "mal";
       if (!juste && !corrige) etat.essaisFaux = (etat.essaisFaux || 0) + 1;
@@ -3475,51 +3886,111 @@
         focusAction(); montrerRetour();
       } else suite(message, ton);
     });
+    placerLegendeInfini();
     decollerEtiquettes();
     cadrerEtape(i > 0);
     // Fin du niveau : le son de fin passe après celui de la dernière étape, s'il y en a un
     function suite(message, ton) { if (S && S.meca) { nettoyerGlisser(); S.fin = true; S.cible = null; S.anime = null; S.touche = false; dessiner(); } filEtapes(n, n, etat.resultats); terminer(message || "", true, ton || "bien", N.conclusion ? texteMathHTML(N.conclusion) : ""); }
   }
 
-  // Au téléphone : la page défile juste assez pour que les boutons de l'étape sortent de sous la barre d'onglets,
-  // sans jamais faire passer la consigne au-dessus de l'écran
-  function cadrerEtape(doux) { cadrer($("jeu-consigne"), doux, false, true); }
-  // Fait défiler juste assez pour voir les boutons en bas, sans faire passer « haut » au-dessus de l'écran
-  // Au téléphone, le dessin reste fixé sous la barre « Les niveaux » : le texte et les boutons défilent dessous
-  function poserScene() {
-    const tete = document.querySelector(".jeu-tete"), entete = document.querySelector(".entete");
-    if (tete && entete) document.documentElement.style.setProperty("--sous-tete", (entete.offsetHeight + tete.offsetHeight) + "px");
+  // La consigne de l'étape. Le rang (« Étape 2 sur 5 ») s'écrit à côté du fil ; un lecteur d'écran le lit avec la consigne.
+  function ecrireConsigne(rang, texteConsigne) {
+    const c = $("jeu-consigne");
+    ecrireTexteMath(c, texteConsigne || "");          // fractions [[haut|bas]] et lignes (essentiel.js)
+    $("jeu-rang").textContent = rang || "";
+    $("jeu-avance").hidden = !rang;
+    if (rang) { const m = document.createElement("span"); m.className = "visuellement-cache"; m.textContent = rang + " : "; c.prepend(m); }
   }
-  function cadrerSousDessin(doux, depuisConsigne) {
+  // Les gestes qui se font sur la feuille gardent leurs outils sous elle ; les réponses à choisir ou à taper vont à droite
+  const SUR_FEUILLE = new Set(["placer", "legender", "regard"]);
+  function choisirZone(geste) {
+    const jeu = $("ecran-jeu");
+    jeu.dataset.zone = SUR_FEUILLE.has(geste) ? "feuille" : "volet";
+    jeu.dataset.geste = geste || "";
+  }
+  // Les étoiles encore à gagner, dans la barre du niveau : une erreur ou un indice en éteint une
+  function majEnjeu() {
+    const z = $("jeu-enjeu");
+    if (!z || !niveau || !etat) return;
+    let e = etoilesDuNiveau();
+    if (niveau.defi) { const m = niveau.defi.manches || 5, marge = m - (niveau.defi.reussir || m - 1), r = etat.manchesRatees || 0; e = r > marge ? 0 : 3 - r; }
+    z.innerHTML = etoilesHTML(e, "etoiles-enjeu") + '<span class="jeu-enjeu-mot" aria-hidden="true">à gagner</span>';
+    z.querySelector(".etoiles").setAttribute("aria-label", e + " étoile" + (e > 1 ? "s" : "") + " encore à gagner sur 3");
+  }
+
+  // Au téléphone : la page défile juste assez pour que les boutons de l'étape sortent de sous le bas de l'écran
+  function cadrerEtape(doux) { cadrer($("jeu-consigne"), doux, false, true); }
+  // Au téléphone, la feuille reste collée sous la barre du niveau : la hauteur de cette barre (et de l'en-tête du site, s'il est là)
+  // Écran trop bas pour elle (téléphone tenu à l'horizontale, page très agrandie) : collée, la feuille cacherait les réponses.
+  // Elle défile alors avec le reste (classe feuille-libre). La plus grande hauteur vue compte : les barres du navigateur vont et viennent.
+  let hautVu = 0, largeVue = 0;
+  function poserScene() {
+    const tete = document.querySelector(".jeu-tete"), entete = document.querySelector(".entete"), ecran = $("ecran-jeu");
+    if (tete) document.documentElement.style.setProperty("--sous-tete", ((entete ? entete.offsetHeight : 0) + tete.offsetHeight) + "px");
+    if (largeVue !== innerWidth) { largeVue = innerWidth; hautVu = 0; }
+    hautVu = Math.max(hautVu, innerHeight);
+    const hDessin = svg.getBoundingClientRect().width * H / W;
+    if (tete && ecran && hDessin) ecran.classList.toggle("feuille-libre", etroit() && hautVu < tete.offsetHeight + hDessin + 56 + 150);
+  }
+  // Téléphone. mode "ouverture" : le haut du niveau ; "etape" : l'étape en haut de l'écran ; sinon : la correction sous la feuille.
+  // Dans tous les cas, si les boutons tombent sous le bas de l'écran, la page descend pour les montrer : la feuille reste
+  // collée en haut, et la question, passée au-dessus, est rappelée sous elle.
+  function cadrerSousDessin(doux, mode) {
     poserScene();
-    const d = document.querySelector(".jeu-dessin"), fin = $("ecran-jeu").classList.contains("termine");
-    const plafond = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--sous-tete")) + (fin ? 0 : d.offsetHeight) + 8;
-    const a = $("jeu-actions").getBoundingClientRect(), r = $("jeu-retour"), rr = r.innerHTML ? r.getBoundingClientRect() : null, c = $("jeu-consigne").getBoundingClientRect();
-    const haut = depuisConsigne ? c.top : Math.min(a.top, rr ? rr.top : Infinity), bas = Math.max(a.bottom, rr ? rr.bottom : 0);
-    let dy = Math.min(bas - (innerHeight - 12), haut - plafond);
-    if (haut < plafond) dy = haut - plafond;
-    // Tout tient (consigne, boutons, correction) : on garde la consigne en haut, sous le dessin
-    if (!depuisConsigne && bas - (c.top - plafond) <= innerHeight - 12) dy = c.top - plafond;
-    // nouvelle étape : la consigne juste sous le dessin (à l'ouverture du niveau, le titre) ; si les boutons tombent
-    // alors sous le bas de l'écran, on descend encore pour les montrer (le rappel de la question reste sous le dessin)
-    if (depuisConsigne) {
-      dy = (doux ? c.top : $("jeu-titre").getBoundingClientRect().top) - plafond;
-      if (a.bottom - dy > innerHeight - 12) dy = Math.min(a.bottom - (innerHeight - 12), a.top - plafond);
+    const d = document.querySelector(".jeu-dessin"), fin = $("ecran-jeu").classList.contains("termine"), libre = $("ecran-jeu").classList.contains("feuille-libre");
+    const sousTete = libre ? 0 : parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--sous-tete")) || 0;
+    const plafond = sousTete + (fin || libre ? 0 : d.offsetHeight) + 8;          // le bas de la feuille, une fois collée (rien n'est collé sur un écran trop bas)
+    const a = $("jeu-actions").getBoundingClientRect(), r = $("jeu-retour"), rr = r.innerHTML ? r.getBoundingClientRect() : null;
+    const haut = Math.min(a.top, rr ? rr.top : Infinity), bas = Math.max(a.bottom, rr ? rr.bottom : 0), place = innerHeight - 12;
+    const etapeHaut = $("jeu-etape").getBoundingClientRect().top - sousTete - 8;
+    let dy;
+    if (mode === "ouverture") dy = -scrollY;
+    else if (mode === "etape") dy = etapeHaut;
+    else {
+      dy = Math.min(bas - place, haut - plafond);
+      if (haut < plafond) dy = haut - plafond;
+      // Tout tient à l'écran (l'étape, la feuille, la correction et son bouton) : l'étape reste en haut
+      if (!fin && bas - etapeHaut <= place) dy = etapeHaut;
     }
+    // (écran trop bas : une nouvelle étape montre d'abord la question et le haut de la feuille, on descend ensuite pour répondre)
+    if (mode && !libre && bas - dy > place) dy = Math.max(dy, Math.min(bas - place, haut - plafond));
     if (Math.abs(dy) > 4) scrollBy({ top: dy, behavior: doux && !sansMouvement() ? "smooth" : "auto" });
     setTimeout(majRappel, 50);
   }
-  // Rappel de la question, collé sous le dessin, quand la consigne est passée dessous (téléphone)
+  // Rappel de la question, à la place du pied de la feuille, quand la consigne est passée au-dessus de l'écran (téléphone)
   function majRappel() {
     const r = $("rappel-consigne");
     if (!r) return;
-    if (!etroit() || $("ecran-jeu").hidden || $("ecran-jeu").classList.contains("termine") || $("jeu-consigne").hidden) { r.hidden = true; return; }
-    const d = document.querySelector(".jeu-dessin").getBoundingClientRect(), c = $("jeu-consigne").getBoundingClientRect();
-    r.textContent = $("jeu-consigne").textContent;
-    r.hidden = !(c.bottom < d.bottom + 4);
+    const dessin = document.querySelector(".jeu-dessin"), ecran = $("ecran-jeu");
+    let cache = !etroit() || ecran.hidden || ecran.classList.contains("termine") || $("jeu-consigne").hidden;
+    if (!cache) {
+      const t = document.querySelector(".jeu-tete").getBoundingClientRect(), c = $("jeu-consigne").getBoundingClientRect();
+      const question = $("jeu-consigne").textContent;
+      // 2e essai : l'explication est sous les boutons. Si elle est restée sous le bas de l'écran, son début s'écrit ici,
+      // sous la feuille (on la lit en entier en touchant) ; dès qu'elle est à l'écran, la question revient.
+      const m = ecran.dataset.retour === "essai" ? $("jeu-retour").querySelector(".jeu-message p") : null;
+      const verdict = m && m.getBoundingClientRect().top > innerHeight - 56 ? m.textContent.trim() : "";
+      const cle = (verdict ? "v " : "q ") + (verdict || question);
+      if (r.dataset.dit !== cle) {
+        r.dataset.dit = cle;
+        r.textContent = "";
+        const k = /^Faux\.\s*/.exec(verdict);
+        if (k) { const b = document.createElement("b"); b.textContent = "Faux."; r.append(b, " " + verdict.slice(k[0].length)); }
+        else r.textContent = verdict || question;
+        r.classList.toggle("verdict", !!verdict);
+        r.setAttribute("aria-label", verdict ? verdict + " Lire la suite." : "Revoir la question : " + question);
+      }
+      cache = !verdict && !(c.bottom < (ecran.classList.contains("feuille-libre") ? 0 : t.bottom) + 4);
+    }
+    r.hidden = cache;
+    dessin.classList.toggle("avec-rappel", !cache);
   }
   function cadrer(haut, doux, partout, basSeulement) {
-    if (etroit() && document.body.classList.contains("en-niveau")) { cadrerSousDessin(doux, haut === $("jeu-consigne") && basSeulement === true && !$("jeu-retour").innerHTML); return; }
+    if (etroit() && document.body.classList.contains("en-niveau")) {
+      const nouvelle = haut === $("jeu-consigne") && basSeulement === true && !$("jeu-retour").innerHTML;
+      cadrerSousDessin(doux, nouvelle ? (doux ? "etape" : "ouverture") : "");
+      return;
+    }
     if ((!etroit() && !partout) || !haut) return;
     const a = $("jeu-actions").getBoundingClientRect(), r = $("jeu-retour"), rr = r.innerHTML ? r.getBoundingClientRect() : null;
     const actions = { bottom: Math.max(a.bottom, rr ? rr.bottom : 0) }, h = haut.getBoundingClientRect();
@@ -3591,6 +4062,7 @@
     const derniere = message ? '<details class="fin-details"' + (ton === "mal" || (niveau.etapes && niveau.etapes.length === 1) ? " open" : "") + '><summary>' + (ton === "mal" ? "Pourquoi la dernière étape était fausse" : niveau.etapes && niveau.etapes.length === 1 ? "La correction" : "Revoir la dernière correction") + '</summary><div class="retour-etape ' + ton + '">' + message + "</div></details>" : "";
     $("jeu-consigne").hidden = true;
     $("ecran-jeu").classList.add("termine");
+    choisirZone("");
     svg.querySelectorAll(".t-faux-trait, .t-candidat.t-faux, .t-faisceau-candidat.t-faux").forEach(x => x.remove());          // au téléphone, le dessin cesse d'être fixe : la carte de fin et ses boutons tiennent à l'écran
     retour('<div class="fin-niveau' + (etoiles === 3 && !etat.erreurs && !etat.corrigees && !etat.indice ? ' parfait' : '') + '"><p class="fin-titre">' + (etoiles === 3 && !etat.erreurs && !etat.corrigees && !etat.indice ? "Niveau terminé sans faute" : "Niveau terminé") + '</p>' + etoilesHTML(etoiles, "etoiles-fin") + (bilan ? '<p class="fin-bilan">' + echapper(bilan) + "</p>" : "") +
       (image ? '<p class="fin-image">' + echapper(image) + "</p>" : "") + (conclusion ? '<p class="fin-conclusion">' + conclusion + "</p>" : "") + "</div>",
@@ -3642,6 +4114,7 @@
           if (reussies === manches && typeof montrerCompagnon === "function") montrerCompagnon(document.querySelector(".jeu-compagnon"), "choque");
         } else {
           if (window.Sons) Sons.fin(Math.round((reussies / manches) * 100));
+          choisirZone("");
           retour(`<p><b>${reussies} / ${manches}.</b> Il en faut ${reussir} pour réussir le défi. Rejoue les niveaux précédents si besoin, puis retente ta chance !</p>`, "mal", "pensif");
           boutons([["Retenter le défi", () => ouvrir(niveau)], ["Retour aux niveaux", afficherNiveaux, "secondaire"]]);
         }
@@ -3653,13 +4126,15 @@
       precedente = s.cas;
       effacerRetour();
       nouvelleScene({ vue }, s.systeme);
-      $("jeu-consigne").textContent = "Manche " + manche + " sur " + manches + " : construis l'image B' de l'objet AB. Touche deux points pour tracer un rayon, puis pose B' sur le croisement.";
+      ecrireConsigne("Manche " + manche + " sur " + manches, "Construis l'image B' de l'objet AB. Touche deux points pour tracer un rayon, puis pose B' sur le croisement.");
+      choisirZone("placer");
       const E = { action: "placer", quoi: "image", apres: "L", tolerance: 0.7, unEssai: true };
       gestePlacer(E, juste => {
         S.anim = "doux";
         ["parallele", "O"].forEach(par => tracerRayon(Optique.versEspaceObjet(S.sys, Optique.rayonType(S.sys, 0, par)), xDepart(), S.vue.xmax, "", S.ch[1].x < 0));
         S.anim = null;
-        if (juste) reussies++;
+        if (juste) reussies++; else etat.manchesRatees = (etat.manchesRatees || 0) + 1;
+        majEnjeu();
         if (window.Sons) Sons[juste ? "juste" : "faux"]();
         resultats.push(juste ? "reussie" : "ratee");
         filEtapes(manches, manche, resultats);
@@ -3695,7 +4170,8 @@
       b.setAttribute("role", "tab");
       b.dataset.epreuve = a.code;
       b.disabled = n === 0;
-      b.textContent = a.nom + (n ? "" : " · bientôt");
+      b.innerHTML = '<b class="atelier-nom"></b><span class="atelier-etoiles"></span>';
+      b.querySelector(".atelier-nom").textContent = a.nom;
       b.onclick = () => { history.replaceState(null, "", "#" + a.code); choisirAtelier(a.code); };
       b.onkeydown = e => {
         const tous = [...zone.querySelectorAll(".atelier:not(:disabled)")], k = tous.indexOf(b);
@@ -3703,6 +4179,19 @@
         if (cible) { e.preventDefault(); cible.focus(); cible.click(); }
       };
       zone.appendChild(b);
+    });
+    majOnglets();
+  }
+  // Sur chaque onglet : les étoiles gagnées dans la matière
+  function majOnglets() {
+    const etoiles = lireEtoiles();
+    document.querySelectorAll(".atelier").forEach(b => {
+      const liste = niveauxDe(b.dataset.epreuve), z = b.querySelector(".atelier-etoiles"), nom = b.querySelector(".atelier-nom").textContent;
+      if (!liste.length) { z.textContent = "bientôt"; return; }
+      const total = liste.reduce((t, N) => t + (etoiles[N.id] || 0), 0);
+      z.innerHTML = '<span class="ico i-etoile" aria-hidden="true"></span> ';
+      z.append(total + " sur " + liste.length * 3);
+      b.setAttribute("aria-label", nom + ", " + total + " étoile" + (total > 1 ? "s" : "") + " sur " + liste.length * 3);
     });
   }
   // Vignette d'un niveau : son montage en tout petit (axe, lentilles, diaphragmes, objet, œil), dessiné d'après le niveau
@@ -3751,17 +4240,25 @@
     const o = sys.objet;
     if (o.infini) { const dy = Math.max(-5, Math.min(5, -o.s * 60)); trait(`M3 ${9 - dy / 2} L14 ${9 + dy / 2} M10.500 ${7 + dy / 2} L14 ${9 + dy / 2} L11 ${11.500 + dy / 2}`, "v-objet"); }
     else if (o.x !== undefined) { const hy = Math.max(7, Math.min(m - 4, Math.abs(o.h) / vue.hmax * (m - 4))) * (o.h < 0 ? -1 : 1), xo = x(o.x), c = o.h < 0 ? -1 : 1; trait(`M${xo} ${m} V${m - hy} M${xo - 2.500} ${m - hy + c * 3.500} L${xo} ${m - hy} L${xo + 2.500} ${m - hy + c * 3.500}`, "v-objet"); }
+    // Les rayons que le niveau montre en s'ouvrant : celui de la première question, ou ceux donnés pour construire l'image
+    try {
+      const E = N.etapes && N.etapes[0], k = E && E.apres ? Optique.indexLentille(sys, E.apres) : -1;
+      const ky = !o.infini && o.x !== undefined && o.h ? Math.max(7, Math.min(m - 4, Math.abs(o.h) / vue.hmax * (m - 4))) / Math.abs(o.h) : (m - 4) / vue.hmax;
+      const xr = mm => 4 + (mm - vue.xmin) / (vue.xmax - vue.xmin) * (w - 8);
+      const depart = o.infini || o.x === undefined ? vue.xmin : Math.max(vue.xmin, Math.min(o.x, sys.lentilles.length ? sys.lentilles[0].x : o.x));
+      const rayon = (par, fin) => { const r = Optique.rayonType(sys, k, par); if (!r) return; const pts = Optique.parcours(sys, Optique.versEspaceObjet(sys, r), depart, fin).points; trait("M" + pts.map(q => xr(q.x).toFixed(1) + " " + (m - q.y * ky).toFixed(1)).join(" L"), "v-rayon"); };
+      if (k >= 0 && E.action === "rayon") rayon((E.rayon && E.rayon.par) || "parallele", sys.lentilles[k].x);
+      else if (k >= 0 && E.action === "placer" && E.quoi === "image" && E.rayons && !E.construire) E.rayons.forEach(par => rayon(par, k + 1 < sys.lentilles.length ? sys.lentilles[k + 1].x : vue.xmax));
+    } catch (err) {}
     return s;
   }
   // Niveau verrouillé touché : on dit pourquoi, sous le niveau, un instant
   function annoncerVerrou(b) {
-    const zone = b.querySelector(".niveau-etoiles");
-    zone.textContent = "Réussis d'abord le niveau d'avant";
-    zone.classList.add("verrou-dit");
+    b.classList.add("verrou-dit");
     let annonce = $("annonce-verrou");
     if (!annonce) { annonce = document.createElement("p"); annonce.id = "annonce-verrou"; annonce.className = "visuellement-cache"; annonce.setAttribute("role", "status"); $("ecran-niveaux").appendChild(annonce); }
     annonce.textContent = "Niveau verrouillé : réussis d'abord le niveau d'avant.";
-    clearTimeout(b.minuterie); b.minuterie = setTimeout(() => { zone.textContent = ""; zone.classList.remove("verrou-dit"); }, 3500);
+    clearTimeout(b.minuterie); b.minuterie = setTimeout(() => b.classList.remove("verrou-dit"), 3500);
   }
   function afficherNiveaux() {
     nettoyerGlisser();
@@ -3784,6 +4281,7 @@
     }
     const liste = niveauxDe(atelier);
     const chapitres = [...new Set(liste.map(N => N.chapitre || ""))];
+    const numero = N => liste.indexOf(N) + 1, pluriel = (n, mot, s2) => n + " " + mot + (n > 1 ? s2 || "s" : "");
     let total = 0;
     // Le prochain niveau à faire (le premier ouvert et pas encore réussi) : en grand, tout en haut
     const prochain = liste.find(N => debloque(N) && !etoiles[N.id]);
@@ -3793,7 +4291,8 @@
       b.innerHTML = '<span class="reprise-vignette" aria-hidden="true"></span><span class="reprise-texte"><span class="reprise-titre"></span><span class="reprise-detail"></span></span><span class="bouton"></span>';
       b.querySelector(".reprise-vignette").appendChild(vignette(prochain));
       b.querySelector(".reprise-titre").textContent = prochain.titre;
-      b.querySelector(".reprise-detail").textContent = "Niveau " + (liste.indexOf(prochain) + 1) + " sur " + liste.length + (prochain.chapitre ? " · " + prochain.chapitre : "");
+      const longueur = prochain.defi ? pluriel(prochain.defi.manches || 5, "manche") : prochain.etapes && prochain.etapes.length > 1 ? pluriel(prochain.etapes.length, "étape") : "";
+      b.querySelector(".reprise-detail").textContent = "Niveau " + numero(prochain) + " sur " + liste.length + (prochain.chapitre ? " · " + prochain.chapitre : "") + (longueur ? " · " + longueur : "");
       b.querySelector(".bouton").textContent = liste.some(N => etoiles[N.id]) ? "Continuer" : "Commencer";
       b.onclick = () => ouvrir(prochain);
       conteneur.appendChild(b);
@@ -3804,33 +4303,39 @@
       conteneur.appendChild(fin);
     }
     chapitres.forEach(ch => {
+      const duChapitre = liste.filter(N => (N.chapitre || "") === ch);
+      const boite = document.createElement("div");
+      boite.className = "chapitre-case";
       if (chapitres.length > 1 && ch) {
-        const h = document.createElement("h3");
-        h.className = "chapitre";
-        h.textContent = ch;
-        const duChapitre = liste.filter(N => (N.chapitre || "") === ch), faits = duChapitre.filter(N => etoiles[N.id]).length;
-        const avance = document.createElement("span");
+        // La tête du chapitre : son nom, où l'élève en est, et un trait qui se remplit
+        const faits = duChapitre.filter(N => etoiles[N.id]).length, gagnees = duChapitre.reduce((t, N) => t + (etoiles[N.id] || 0), 0);
+        const tete = document.createElement("div"); tete.className = "chapitre-tete";
+        const h = document.createElement("h3"); h.className = "chapitre"; h.textContent = ch;
+        const avance = document.createElement("p");
         avance.className = "chapitre-avance" + (faits === duChapitre.length ? " fini" : "");
-        avance.textContent = faits + " / " + duChapitre.length;
-        avance.setAttribute("aria-label", faits + " niveau" + (faits > 1 ? "x" : "") + " réussi" + (faits > 1 ? "s" : "") + " sur " + duChapitre.length);
-        h.appendChild(avance);
-        conteneur.appendChild(h);
+        avance.textContent = faits ? pluriel(faits, "niveau", "x") + " sur " + duChapitre.length + " · " + pluriel(gagnees, "étoile") + " sur " + duChapitre.length * 3 : pluriel(duChapitre.length, "niveau", "x") + " · pas encore commencé";
+        tete.append(h, avance);
+        const barre = document.createElement("div"); barre.className = "chapitre-barre"; barre.setAttribute("aria-hidden", "true");
+        const plein = document.createElement("i"); plein.style.width = Math.round(100 * faits / duChapitre.length) + "%"; barre.appendChild(plein);
+        boite.append(tete, barre);
       }
       const ol = document.createElement("ol");
       ol.className = "niveaux";
-      liste.filter(N => (N.chapitre || "") === ch).forEach(N => {
-        const n = liste.indexOf(N) + 1, e = etoiles[N.id] || 0, ouvert = debloque(N);
+      duChapitre.forEach((N, rang) => {
+        const n = numero(N), e = etoiles[N.id] || 0, ouvert = debloque(N);
         total += e;
         const li = document.createElement("li");
         const b = document.createElement("button");
         b.type = "button";
-        b.className = "niveau" + (e ? " fait" : "") + (ouvert ? "" : " ferme") + (N.defi ? " defi" : "");
+        b.className = "niveau" + (e ? " fait" : ouvert ? " a-faire" : " ferme") + (N.defi ? " defi" : "");
         if (!ouvert) b.setAttribute("aria-disabled", "true");
-        b.innerHTML = '<span class="niveau-num"></span><span class="niveau-titre"></span><span class="niveau-etoiles"></span><span class="niveau-vignette" aria-hidden="true"></span>';
-        b.querySelector(".niveau-num").textContent = ouvert ? n : "";
-        b.querySelector(".niveau-titre").textContent = N.titre;
-        if (e) b.querySelector(".niveau-etoiles").innerHTML = etoilesHTML(e);
-        else b.querySelector(".niveau-etoiles").textContent = ouvert ? "À faire" : "";
+        b.innerHTML = '<span class="niveau-vignette" aria-hidden="true"></span><span class="niveau-titre"><span class="niveau-num"></span> </span><span class="niveau-etoiles"></span>';
+        b.querySelector(".niveau-num").textContent = n + ".";
+        b.querySelector(".niveau-titre").append(N.titre);
+        const pied = b.querySelector(".niveau-etoiles");
+        if (e) pied.innerHTML = etoilesHTML(e);
+        else if (ouvert) pied.textContent = "À faire";
+        else { pied.innerHTML = '<span class="ico i-cadenas" aria-hidden="true"></span> '; pied.append("Après le niveau " + numero(duChapitre[rang - 1])); }
         b.querySelector(".niveau-vignette").appendChild(vignette(N));
         b.setAttribute("aria-label", "Niveau " + n + " : " + N.titre + (ouvert ? (e ? ", " + e + (e > 1 ? " étoiles" : " étoile") + " sur 3" : ", à faire") : ", verrouillé : réussis le niveau d'avant pour l'ouvrir"));
         if (!ouvert) b.title = "Réussis le niveau d'avant pour l'ouvrir";
@@ -3839,8 +4344,10 @@
         li.appendChild(b);
         ol.appendChild(li);
       });
-      conteneur.appendChild(ol);
+      boite.appendChild(ol);
+      conteneur.appendChild(boite);
     });
+    majOnglets();
     $("total-etoiles").innerHTML = '<span class="ico i-etoile" aria-hidden="true"></span> ';
     $("total-etoiles").append(total + " / " + liste.length * 3);
     $("total-etoiles").setAttribute("aria-label", total + " étoiles sur " + liste.length * 3);

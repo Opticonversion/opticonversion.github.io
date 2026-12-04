@@ -247,16 +247,13 @@ nav a.actif .compte-revoir { background: var(--encre); color: var(--or); }
   .entete nav a.lien-compte .lien-compte-texte { font-size: 0.75rem; line-height: 1.15; white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; }
 }
 
-/* Pendant un niveau de l'Atelier, au téléphone : la barre d'onglets se range (« Les niveaux » ramène à la liste),
-   le dessin et ses boutons ont tout l'écran. Le profil reste en haut à droite. */
+/* Pendant un niveau de l'Atelier, au téléphone : l'en-tête du site et la barre d'onglets s'effacent. La barre du niveau
+   (retour aux niveaux, titre, étoiles, son) prend le haut de l'écran ; la feuille et ses outils ont tout le reste. */
 @media (max-width: 720px) {
   body.en-niveau { padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
-  body.en-niveau .entete nav { background: none; border: 0; box-shadow: none; padding: 0; pointer-events: none; }
-  body.en-niveau .entete nav a:not(.lien-compte) { display: none; }
-  body.en-niveau .entete nav a.lien-compte { pointer-events: auto; }
+  body.en-niveau .entete { display: none; }
   html:has(body.en-niveau) { scroll-padding-bottom: 16px; }
 }
-.trace .s-zone-touche-large { fill: transparent; }
 
 @media (max-width: 350px) {
   .entete nav { left: 6px; right: 6px; padding: 4px; }
@@ -486,6 +483,20 @@ select option { background: var(--fond); }
 .apercu-pret.dessine .t-pointe.image, .apercu-pret.dessine .t-label.image { animation: apercu-net 500ms ease-out 3.3s forwards; }
 @keyframes apercu-trait { to { stroke-dashoffset: 0; } }
 @keyframes apercu-net { from { opacity: 0; filter: blur(3px); } to { opacity: 1; filter: none; } }
+/* L'aperçu garde le dessin d'origine de l'accueil (planche sombre, lumière en or) : ses traits sont réglés ici,
+   à part de la feuille claire de l'Atelier (section 13), dont il ne reprend que la mise en page des lettres. */
+.apercu-trace .trace { --t-verre: #a9c9f7; --t-lumiere: #f0cf8a; --t-image: #d9b26f; --t-ivoire: #f3eee4; --t-gris: #7f8898; --t-encre: #0c0f15; }
+.apercu-trace .trace .t-axe { stroke: var(--t-gris); stroke-width: 1.4; stroke-dasharray: none; }
+.apercu-trace .trace .t-foyer { stroke: #b4bccb; stroke-width: 1.5; stroke-linecap: round; }
+.apercu-trace .trace .t-lentille { stroke: var(--t-verre); stroke-width: 2.4; }
+.apercu-trace .trace .t-label { font: 700 15px var(--corps); fill: #ece7dd; stroke: var(--t-encre); stroke-width: 4px; }
+.apercu-trace .trace .t-label.repere { font: italic 500 14px var(--marque); fill: #bcc4d2; }
+.apercu-trace .trace .t-pointe { fill: var(--t-ivoire); }
+.apercu-trace .trace .t-pointe.image { fill: var(--t-image); }
+.apercu-trace .trace .t-objet { stroke: var(--t-ivoire); stroke-width: 3; }
+.apercu-trace .trace .t-image line { stroke: var(--t-image); stroke-width: 3.2; }
+.apercu-trace .trace .t-rayon line { stroke: var(--t-lumiere); stroke-width: 1.8; }
+@media (max-width: 520px) { .apercu-trace .trace .t-label { font-size: 20px; } .apercu-trace .trace .t-label.repere { font-size: 18px; } }
 
 /* Qui fait le site : un petit paragraphe signé, en bas de l'accueil */
 .qui { max-width: 62ch; margin: 56px 0 0; padding-top: 20px; border-top: 1px solid var(--bord); color: var(--doux); font-size: 0.97rem; }
@@ -1410,359 +1421,541 @@ kbd.touche { display: inline-block; min-width: 1.9em; margin: 0 1px; padding: 0 
 }
 
 /* ---------- 13. Atelier des tracés (traces.html / traces.js) ---------- */
-/* La couleur d'accent est celle de l'épreuve (onglet, niveaux, outils) : bleu en OGP, vert sauge en ETSO, or en Vision. */
-.ateliers { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; }
-.atelier { padding: 9px 17px; min-height: 44px; font: inherit; font-size: 0.92rem; color: var(--doux); background: transparent; border: 1px solid var(--bord-fort); border-radius: 999px; cursor: pointer; transition: color var(--vite), border-color var(--vite), background var(--vite); }
-.atelier:hover:not(:disabled):not(.actif) { color: var(--texte); border-color: rgba(var(--accent-rgb), 0.7); }
-.atelier.actif { color: var(--encre); background: rgb(var(--accent-rgb)); border-color: rgb(var(--accent-rgb)); font-weight: 700; }
+/* La couleur d'accent est celle de l'épreuve (onglet, niveaux, outils) : bleu en OGP, vert sauge en ETSO, or en Vision.
+   Le dessin est une feuille claire, comme le document réponse de l'examen : le montage à l'encre, les rayons au stylo
+   bleu, ce que l'élève a trouvé en or. Toutes les couleurs de la feuille sont ici ; traces.js n'en écrit aucune. */
+:root {
+  --f-papier: #f6f1e6; --f-encre: #161a23; --f-encre-2: #555c6c;
+  --f-grille: rgba(23, 27, 36, 0.075); --f-grille-fort: rgba(23, 27, 36, 0.17);
+  --f-verre: rgba(31, 79, 201, 0.07);
+  --f-stylo: #1c4fd0; --f-or: #a8690a; --f-or-texte: #8a5300; --f-violet: #6a3fd0;
+  --f-vert: #0f7a52; --f-rouge: #c2362e; --f-indice: #0d7f86; --f-magenta: #b0246e; --f-vert-filtre: #17804a;
+}
+
+/* ----- 13.1 La liste des niveaux ----- */
+main.page-atelier { max-width: 900px; }
+/* Les onglets prennent toute la largeur ; le compagnon dépasse de derrière eux, à droite du titre */
+main.page-atelier .tete-page > .ateliers { grid-column: 1 / -1; }
+main.page-atelier .tete-compagnon { grid-row: 1 / span 2; }
+.ateliers { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 10px; margin: 0 0 18px; }
+.atelier { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 3px; min-width: 0; min-height: 64px; padding: 10px 16px; font: inherit; text-align: left; color: var(--doux);
+  background: var(--carte); background: color-mix(in srgb, rgb(var(--accent-rgb)) 7%, var(--carte));
+  border: 1px solid rgba(var(--accent-rgb), 0.34); border-radius: 14px; cursor: pointer; transition: color var(--vite), border-color var(--vite), background var(--vite); }
+.atelier-nom { font-family: var(--titre); font-size: 1.14rem; font-weight: 700; line-height: 1.2; color: rgb(var(--accent-rgb)); }
+.atelier-etoiles { display: inline-flex; align-items: center; gap: 5px; font-size: 0.9rem; line-height: 1.3; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.atelier-etoiles .ico { width: 14px; height: 14px; color: var(--or); }
+.atelier:hover:not(:disabled):not(.actif) { color: var(--texte); border-color: rgba(var(--accent-rgb), 0.8); }
+.atelier.actif { color: var(--encre); background: rgb(var(--accent-rgb)); border-color: rgb(var(--accent-rgb)); }
+.atelier.actif .atelier-nom, .atelier.actif .atelier-etoiles .ico { color: var(--encre); }
 .atelier:disabled { cursor: default; opacity: 0.5; }
 
-/* La carte des niveaux : des lignes séparées par un trait fin, sur deux colonnes dès qu'il y a la place */
-#ecran-niveaux .titre-section { margin-top: 4px; }
+/* La carte des niveaux n'est pas une case : chaque chapitre a la sienne */
+#ecran-niveaux { padding: 0; background: none; border: 0; border-radius: 0; }
+.intro-atelier { max-width: 62ch; margin: 0 0 18px; color: var(--texte); line-height: 1.55; }
+.regles-etoiles { max-width: 70ch; margin: 18px 4px 0; }
 /* Le prochain niveau à faire, en grand : un seul geste pour reprendre */
-.reprise { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 6px 20px; width: 100%; margin: 0 0 6px; padding: 18px 20px; font: inherit; text-align: left; color: var(--texte);
-  background: rgba(var(--accent-rgb), 0.08); border: 1px solid rgba(var(--accent-rgb), 0.42); border-radius: var(--rayon); cursor: pointer; transition: background var(--vite), border-color var(--vite); }
-.reprise:hover { background: rgba(var(--accent-rgb), 0.13); border-color: rgb(var(--accent-rgb)); }
-.reprise-vignette { width: 116px; color: rgb(var(--accent-rgb)); }
-.reprise-texte { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.reprise-titre { font-family: var(--titre); font-size: clamp(1.3rem, 1.2vw + 1rem, 1.65rem); font-weight: 600; line-height: 1.15; text-wrap: balance; }
-.reprise-detail { color: var(--doux); font-size: 0.92rem; }
+.reprise { display: grid; grid-template-columns: 220px minmax(0, 1fr) auto; align-items: center; gap: 10px 22px; width: 100%; margin: 0 0 18px; padding: 14px 20px 14px 14px; font: inherit; text-align: left; color: var(--texte);
+  background: var(--carte); background: color-mix(in srgb, rgb(var(--accent-rgb)) 9%, var(--carte));
+  border: 1px solid rgba(var(--accent-rgb), 0.42); border-radius: var(--rayon); cursor: pointer; transition: border-color var(--vite); }
+.reprise:hover { border-color: rgb(var(--accent-rgb)); }
+.reprise-vignette { display: block; border-radius: 10px; overflow: hidden; background: var(--f-papier); }
+.reprise-texte { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.reprise-titre { font-family: var(--titre); font-size: clamp(1.22rem, 1vw + 1rem, 1.5rem); font-weight: 700; line-height: 1.15; text-wrap: balance; }
+.reprise-detail { color: var(--doux); font-size: 0.95rem; line-height: 1.4; }
 .reprise .bouton { margin: 0; }
 .reprise:hover .bouton { background: var(--or-clair); }
-.niveaux-fin { margin: 0 0 6px; color: var(--doux); }
-@media (max-width: 600px) {
-  .reprise { grid-template-columns: auto minmax(0, 1fr); padding: 16px; }
-  .reprise-vignette { width: 76px; }
-  .reprise .bouton { grid-column: 1 / -1; justify-self: start; margin-top: 8px; }
-}
-#niveaux .chapitre { display: flex; align-items: baseline; gap: 14px; margin: 30px 0 4px; font-family: var(--titre); font-size: 1.28rem; font-weight: 600; }
-#niveaux .chapitre:first-child { margin-top: 4px; }
-#niveaux .chapitre::after { content: ""; order: 1; flex: 1 1 auto; align-self: center; height: 1px; background: var(--bord-fort); }
-.chapitre-avance { order: 2; font-family: var(--corps); font-size: 0.86rem; font-weight: 500; color: var(--doux); font-variant-numeric: tabular-nums; }
+.niveaux-fin { margin: 0 0 18px; padding: 14px 18px; border-radius: 14px; background: var(--carte); border: 1px solid var(--bord); color: var(--texte); }
+/* Un chapitre : son nom, où l'élève en est, un trait qui se remplit, puis ses niveaux */
+.chapitre-case { margin: 0 0 16px; padding: 18px; background: var(--carte); border: 1px solid var(--bord); border-radius: var(--rayon); }
+.chapitre-tete { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; margin: 0 0 10px; }
+#niveaux .chapitre { margin: 0; font-family: var(--titre); font-size: 1.25rem; font-weight: 700; line-height: 1.2; color: var(--or-clair); }
+.chapitre-avance { margin: 0; color: var(--doux); font-size: 0.92rem; font-variant-numeric: tabular-nums; }
 .chapitre-avance.fini { color: rgb(var(--accent-rgb)); font-weight: 700; }
-.niveaux { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(290px, 100%), 1fr)); column-gap: 28px; }
-.niveaux > li { border-bottom: 1px solid var(--bord); }
-.niveau { width: 100%; height: 100%; min-height: 68px; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-rows: auto auto; column-gap: 14px; row-gap: 2px; align-items: center; padding: 12px 6px; font: inherit; text-align: left; color: var(--texte);
-  background: transparent; border: 0; border-radius: 10px; cursor: pointer; transition: background var(--vite), padding 320ms var(--sortie); }
-.niveau:hover:not(.ferme) { background: rgba(var(--accent-rgb), 0.07); padding-left: 12px; }
-.niveau-num { grid-row: 1 / 3; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-family: var(--titre); font-size: 1.25rem; font-weight: 600; font-variant-numeric: lining-nums; color: rgb(var(--accent-rgb)); border: 1px solid rgba(var(--accent-rgb), 0.55); transition: background var(--vite), color var(--vite); }
-.niveau-titre { align-self: end; font-weight: 650; font-size: 0.98rem; line-height: 1.3; }
-.niveau-etoiles { align-self: start; color: var(--doux); font-size: 0.86rem; }
-.niveau:not(.fait):not(.ferme) .niveau-etoiles { color: rgb(var(--accent-rgb)); }
-/* La vignette : le montage du niveau en tout petit */
-.niveau-vignette { grid-column: 3; grid-row: 1 / 3; width: 68px; color: rgb(var(--accent-rgb)); }
-.vignette { display: block; width: 100%; height: auto; overflow: visible; }
-.vignette path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
-.vignette .v-axe { stroke: rgba(255, 255, 255, 0.24); stroke-width: 1; }
-.vignette .v-lentille { stroke: currentColor; stroke-width: 1.5; }
-.vignette .v-diaph { stroke: currentColor; stroke-width: 2.2; opacity: 0.75; }
-.vignette .v-oeil { stroke: currentColor; stroke-width: 1.2; opacity: 0.75; }
-.vignette .v-objet { stroke: var(--texte); stroke-width: 1.5; }
-.niveau.ferme .niveau-vignette { opacity: 0.6; }
+.chapitre-barre { height: 6px; margin: 0 0 14px; border-radius: 3px; background: rgba(255, 255, 255, 0.11); overflow: hidden; }
+.chapitre-barre i { display: block; height: 100%; border-radius: 3px; background: rgb(var(--accent-rgb)); }
+.niveaux { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
+.niveaux > li { display: flex; min-width: 0; }
+/* Un niveau : sa vignette (le montage en petit, sur la feuille), son titre, son état */
+.niveau { display: flex; flex-direction: column; gap: 8px; width: 100%; min-width: 0; padding: 8px 8px 11px; font: inherit; text-align: left; color: var(--texte);
+  background: var(--fond-2); border: 1px solid var(--bord-fort); border-radius: 13px; cursor: pointer;
+  transform: perspective(700px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform 380ms var(--sortie), border-color var(--vite); }
+.niveau:hover:not(.ferme) { border-color: rgba(var(--accent-rgb), 0.85); }
+.niveau-vignette { display: block; border-radius: 7px; overflow: hidden; background: var(--f-papier); }
+.niveau-titre { flex: 1 1 auto; padding: 0 4px; font-size: 0.96rem; font-weight: 600; line-height: 1.32; overflow-wrap: anywhere; }
+.niveau-num { color: var(--doux); font-weight: 400; font-variant-numeric: tabular-nums; }
+.niveau-etoiles { display: flex; align-items: center; gap: 6px; min-height: 22px; padding: 0 4px; color: var(--doux); font-size: 0.9rem; line-height: 1.3; }
+.niveau-etoiles .ico { flex: none; width: 15px; height: 15px; }
+.niveau-etoiles .etoiles .ico { width: 17px; height: 17px; }
+.niveau.a-faire { border-color: rgb(var(--accent-rgb)); box-shadow: inset 0 0 0 1px rgb(var(--accent-rgb)); }
+.niveau.a-faire .niveau-etoiles { color: rgb(var(--accent-rgb)); font-weight: 700; }
+/* Verrouillé : contour en tirets, vignette éteinte, et la raison écrite (« Après le niveau 5 ») */
+.niveau.ferme { cursor: default; background: transparent; border-style: dashed; color: var(--doux); transform: none; }
+.niveau.ferme .niveau-titre { font-weight: 500; }
+.niveau.ferme .niveau-vignette { background: #262c38; }
+.niveau.ferme .vignette path { stroke: #6f7889; }
+.niveau.verrou-dit { border-color: var(--or); }
+.niveau.verrou-dit .niveau-etoiles { color: var(--or-clair); font-weight: 700; }
+.niveau.defi { --accent-rgb: 217, 178, 111; }
+/* La vignette : le montage du niveau en tout petit, à l'encre sur la feuille ; les rayons au stylo bleu */
+svg.vignette { display: block; width: 100%; height: auto; overflow: hidden; }
+.vignette path { fill: none; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.vignette .v-axe { stroke: var(--f-encre); stroke-width: 1; stroke-dasharray: 9 3 1.5 3; stroke-linecap: butt; }
+.vignette .v-lentille { stroke: var(--f-encre); stroke-width: 1.7; }
+.vignette .v-diaph { stroke: var(--f-encre); stroke-width: 3; stroke-linecap: butt; }
+.vignette .v-oeil { stroke: var(--f-encre); stroke-width: 1.4; }
+.vignette .v-objet { stroke: var(--f-encre); stroke-width: 2; }
+.vignette .v-rayon { stroke: var(--f-stylo); stroke-width: 1.6; }
 /* Étoiles dessinées : gagnées en or, les autres en creux */
 .etoiles { display: inline-flex; gap: 3px; vertical-align: middle; }
 .etoiles .ico { width: 15px; height: 15px; color: var(--or); }
-.etoiles .ico.vide { color: rgba(255, 255, 255, 0.18); }
-.niveau.fait .niveau-num { color: var(--fond); background: rgb(var(--accent-rgb)); border-color: rgb(var(--accent-rgb)); }
-.niveau.ferme { cursor: default; opacity: 0.5; }
-.verrou-message { margin: 2px 0 8px; color: var(--doux); font-size: 0.9rem; }
-.aide-clavier { flex: 1 1 100%; margin: 4px 0 0; padding: 8px 12px; border-radius: 10px; background: var(--fond-2); border: 1px solid var(--bord); color: var(--doux); font-size: 0.88rem; line-height: 1.5; }
-.niveau.ferme .niveau-num::before { content: ""; width: 19px; height: 19px; background: currentColor;
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='10.5' width='14' height='10' rx='2.5'/%3E%3Cpath d='M8 10.5V7.5a4 4 0 0 1 8 0v3'/%3E%3C/svg%3E") center / contain no-repeat;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='10.5' width='14' height='10' rx='2.5'/%3E%3Cpath d='M8 10.5V7.5a4 4 0 0 1 8 0v3'/%3E%3C/svg%3E") center / contain no-repeat; }
-.niveau.defi { --accent-rgb: 217, 178, 111; }
-
-/* Un niveau. Le haut de la page s'efface (classe en-jeu posée par traces.js) : le dessin est l'écran.
-   Sur ordinateur : le dessin à gauche, ce qui se lit et se touche à droite. Sur téléphone : consigne, dessin, outils. */
-/* Page plus large que le reste du site : le dessin est un outil, il lui faut de la place.
-   Sa largeur est aussi bornée par la hauteur de l'écran, pour qu'il tienne en entier sans défiler. */
-main.en-jeu { max-width: min(1240px, max(900px, calc((100vh - 220px) * 1.6 + 450px))); }
-main.en-jeu .tete-page { display: none; }
-#ecran-jeu { background: none; border: 0; border-radius: 0; padding: 0; }
-.jeu-tete { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 6px; }
-/* Téléphone : « Les niveaux », la position et le son restent sous la main pendant tout le niveau */
-@media (max-width: 720px) {
-  main.en-jeu .jeu-tete .retour { white-space: nowrap; }
-  main.en-jeu .jeu-niveau { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  main.en-jeu .jeu-tete { position: sticky; top: 62px; z-index: 15; margin: 0 -16px 6px; padding: 0 16px; background: var(--fond); border-bottom: 1px solid var(--bord); }
+.etoiles .ico.vide { color: rgba(255, 255, 255, 0.38); }
+@media (max-width: 600px) {
+  .atelier { min-height: 60px; padding: 9px 10px; }
+  .atelier-nom { font-size: 1.05rem; }
+  .atelier-etoiles { gap: 4px; font-size: 0.84rem; }
+  .atelier-etoiles .ico { width: 13px; height: 13px; }
+  .reprise { grid-template-columns: 104px minmax(0, 1fr); gap: 12px 14px; padding: 12px; }
+  .reprise .bouton { grid-column: 1 / -1; justify-content: center; }
+  .chapitre-case { padding: 14px 12px; }
+  /* Téléphone : une ligne par niveau, la vignette à gauche */
+  .niveaux { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .niveau { display: grid; grid-template-columns: 96px minmax(0, 1fr); grid-template-rows: auto auto; align-content: center; gap: 4px 12px; min-height: 72px; padding: 8px 10px 8px 8px; transform: none; }
+  .niveau-vignette { grid-row: 1 / 3; align-self: center; }
+  .niveau-titre { align-self: end; padding: 0; font-size: 1rem; }
+  .niveau-etoiles { align-self: start; padding: 0; }
 }
+@media (max-width: 340px) {
+  .ateliers { gap: 6px; }
+  .atelier { padding: 9px 8px; }
+  .niveau { grid-template-columns: 84px minmax(0, 1fr); }
+}
+
+/* ----- 13.2 Un niveau -----
+   Le haut de la page s'efface (classes en-jeu et en-niveau posées par traces.js) : il reste la barre du niveau,
+   la feuille, et ce qui sert à répondre. Deux façons de répondre, dites par traces.js sur #ecran-jeu :
+   data-zone="feuille" : on répond sur le dessin (placer, légender, tourner un regard), les outils restent sous la feuille ;
+   data-zone="volet"   : on choisit ou on tape une réponse, à droite sur ordinateur, sous la feuille ailleurs.
+   data-retour dit qu'une correction est affichée (essai, bien, mal, corrige, fin). data-enonce : schéma de l'examen.
+   Les seuils 520, 720 et 1000 px sont aussi lus par traces.js (etroit(), montrerRetour, etiquetteAxe). */
+/* Page plus large que le reste du site : la feuille est un outil, il lui faut de la place.
+   Sa largeur est aussi bornée par la hauteur de l'écran, pour que la feuille et ses outils tiennent sans défiler. */
+main.page-atelier.en-jeu { max-width: min(1240px, max(940px, calc((100vh - 334px) * 1.6 + 444px))); padding-top: 14px; padding-bottom: 40px; }
+main.en-jeu .tete-page { display: block; height: 0; margin: 0; }
+main.en-jeu .tete-page > :not(h1) { display: none; }
+main.en-jeu .tete-page > h1 { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }   /* invisible, mais toujours lu */
+#ecran-jeu { margin: 0; padding: 0; background: none; border: 0; border-radius: 0; }
+/* La barre du niveau : retour, titre, étoiles encore à gagner, son. (.jeu-tete et .jeu-niveau servent aussi aux Définitions.) */
+.jeu-tete { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 6px; }
 .jeu-tete .retour { margin: 0; }
 .jeu-niveau { color: rgb(var(--accent-rgb)); font-size: 0.92rem; font-weight: 700; font-variant-numeric: tabular-nums; }
-.jeu-corps { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
-.jeu-texte, .jeu-commandes { min-width: 0; }
-.jeu-dessin { margin: 0; min-width: 0; }
-#ecran-jeu h2:focus { outline: none; }
-#ecran-jeu h2 { font-size: clamp(1.5rem, 1.4vw + 1.15rem, 2.05rem); margin: 0 0 10px; color: var(--or-clair); text-wrap: balance; }
-.regle { margin: 0 0 14px; max-width: 68ch; color: var(--doux); font-size: 0.97rem; line-height: 1.55; }
-/* Le fil des étapes : un trait par étape */
-.fil-etapes { display: flex; gap: 6px; list-style: none; margin: 0 0 10px; padding: 0; }
-.fil-etapes li { flex: 1 1 0; max-width: 56px; height: 6px; border-radius: 2px; background: rgba(255, 255, 255, 0.14); transition: background var(--doux-anim); }
-.fil-etapes li.faite { background: var(--or); }
-.fil-etapes li.reussie { background: var(--vert); }
-.fil-etapes li.en-cours { background: transparent; box-shadow: inset 0 0 0 1.5px rgb(var(--accent-rgb)); }
-.fil-etapes li.ratee { background: var(--rouge); }
-.fil-etapes li.corrigee { background: linear-gradient(90deg, var(--or) 50%, rgba(255, 255, 255, 0.14) 50%); }
-.consigne { margin: 0; max-width: 60ch; font-size: 1.04rem; font-weight: 700; line-height: 1.4; text-wrap: pretty; }
+#ecran-jeu .jeu-tete { justify-content: flex-start; gap: 14px; margin: 0 0 14px; }
+#ecran-jeu .jeu-tete .retour { flex: none; display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 8px 16px 8px 10px; font-weight: 600; color: var(--texte); background: var(--carte); border: 1px solid var(--bord-fort); border-radius: 12px; transition: border-color var(--vite); }
+#ecran-jeu .jeu-tete .retour:hover { color: var(--texte); border-color: var(--or); }
+#ecran-jeu .jeu-tete .retour .ico { width: 20px; height: 20px; vertical-align: 0; }
+.jeu-titres { flex: 1 1 auto; min-width: 0; }
+#ecran-jeu h2 { margin: 0; font-size: 1.42rem; line-height: 1.15; color: var(--or-clair); text-wrap: balance; }
+#jeu-consigne:focus, #jeu-titre:focus { outline: none; }
+#ecran-jeu .jeu-tete .jeu-niveau { margin: 3px 0 0; color: var(--doux); font-size: 0.92rem; font-weight: 400; line-height: 1.35; }
+.jeu-epreuve { color: rgb(var(--accent-rgb)); font-weight: 700; }
+.jeu-enjeu { flex: none; display: flex; align-items: center; gap: 10px; margin: 0; color: var(--doux); font-size: 0.92rem; white-space: nowrap; }
+.etoiles-enjeu { gap: 4px; }
+.etoiles-enjeu .ico { width: 26px; height: 26px; transition: color var(--doux-anim); }
+#ecran-jeu.termine .jeu-enjeu { display: none; }
+#ecran-jeu .jeu-tete .bouton-son { width: 44px; height: 44px; padding: 0; background: var(--carte); border-radius: 12px; }
+#ecran-jeu .jeu-tete .bouton-son-mot { display: none; }
+
+/* Le plan : une colonne ; à partir de 1000 px, la feuille à gauche et le reste à droite */
+.jeu-corps { display: grid; grid-template-columns: minmax(0, 1fr); row-gap: 12px; }
+.jeu-etape, .jeu-table, .jeu-savoir, .jeu-notes, .jeu-commandes, .jeu-dessin { min-width: 0; }
+.jeu-dessin { margin: 0; }
+/* Le cadre de la feuille : la feuille, et dessous ce qui sert à répondre */
+.jeu-table { padding: 10px; background: var(--carte); border: 1px solid var(--bord-fort); border-radius: var(--rayon); }
+.jeu-table .jeu-commandes { margin-top: 10px; padding: 2px 4px 4px; }
+.jeu-table .jeu-commandes:has(> .jeu-retour:empty):has(> .jeu-actions:empty) { display: none; }
 @media (min-width: 1000px) {
-  .jeu-corps { grid-template-columns: minmax(0, 1fr) minmax(330px, 380px); grid-template-rows: auto 1fr; grid-template-areas: "dessin texte" "dessin commandes"; column-gap: 34px; row-gap: 20px; align-items: start; }
-  .jeu-texte { grid-area: texte; }
-  .jeu-commandes { grid-area: commandes; }
-  .jeu-dessin { grid-area: dessin; position: sticky; top: 92px; }
+  .jeu-corps { grid-template-columns: minmax(0, 1fr) 368px; grid-template-rows: repeat(6, auto) 1fr; column-gap: 18px; row-gap: 0; align-items: start; }
+  /* À droite, de haut en bas : l'énoncé (schéma de l'examen), l'étape, ce qui est déjà trouvé (pour un calcul),
+     la réponse à donner, la règle, ce qui est déjà trouvé. Les rangées vides ne prennent pas de place. */
+  .jeu-etape, .jeu-savoir, .jeu-notes { grid-column: 2; margin-bottom: 12px; }
+  #ecran-jeu[data-enonce] .jeu-savoir { grid-row: 1; }
+  .jeu-etape { grid-row: 2; }
+  #ecran-jeu[data-geste="calcul"] .jeu-notes { grid-row: 3; }
+  .jeu-savoir { grid-row: 5; }
+  .jeu-notes { grid-row: 6; }
+  /* On répond sur la feuille : le cadre garde la feuille et ses outils, à gauche */
+  #ecran-jeu[data-zone="feuille"] .jeu-table { grid-column: 1; grid-row: 1 / -1; }
+  /* On répond à droite : le cadre ne tient plus que la feuille (même place, au pixel près), qui reste à l'écran */
+  #ecran-jeu[data-zone="volet"] .jeu-table { display: contents; }
+  #ecran-jeu[data-zone="volet"] .jeu-dessin { grid-column: 1; grid-row: 1 / -1; position: sticky; top: 78px; padding: 10px; background: var(--carte); border: 1px solid var(--bord-fort); border-radius: var(--rayon); }
+  #ecran-jeu[data-zone="volet"] .jeu-commandes { grid-column: 2; grid-row: 4; margin: 0 0 12px; padding: 0; }
 }
 
-/* Le dessin : une planche d'optique. Fond plus sombre que la page, quadrillage fin, la lumière en or. */
-.trace-cadre { border-radius: 14px; background: #0c0f15; border: 1px solid var(--bord-fort); overflow: hidden; }
-.trace { --t-verre: #a9c9f7; --t-lumiere: #f0cf8a; --t-image: #d9b26f; --t-ivoire: #f3eee4; --t-gris: #7f8898; --t-encre: #0c0f15;
-  display: block; width: 100%; height: auto; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
-.trace:focus-visible { outline: 2px solid var(--or); outline-offset: -2px; border-radius: 14px; }
-.trace-legende { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 18px; margin: 8px 2px 0; color: var(--doux); font-size: 0.84rem; line-height: 1.4; }
+/* L'étape : où l'on en est, et ce qu'il faut faire. La seule case teintée de la page */
+.jeu-etape { padding: 16px 18px 17px; border-radius: 14px; background: var(--carte); background: color-mix(in srgb, rgb(var(--accent-rgb)) 11%, var(--carte)); border: 1px solid rgba(var(--accent-rgb), 0.42); }
+#ecran-jeu.termine .jeu-etape { display: none; }
+.jeu-avance { display: flex; align-items: center; gap: 14px; margin: 0 0 12px; }
+.fil-etapes { flex: 1 1 auto; display: flex; gap: 5px; list-style: none; margin: 0; padding: 0; }
+.fil-etapes li { position: relative; flex: 1 1 0; height: 6px; border-radius: 3px; background: rgba(255, 255, 255, 0.3); transition: background var(--doux-anim); }
+.fil-etapes li.faite, .fil-etapes li.reussie { background: var(--vert); }
+.fil-etapes li.en-cours { background: rgb(var(--accent-rgb)); box-shadow: 0 0 0 2px rgba(var(--accent-rgb), 0.3); }
+.fil-etapes li.ratee { background: var(--rouge); }
+/* Juste au 2e essai : à moitié rempli, en or */
+.fil-etapes li.corrigee { background: linear-gradient(90deg, var(--or) 50%, rgba(255, 255, 255, 0.3) 50%); }
+.jeu-rang { flex: none; color: rgb(var(--accent-rgb)); font-size: 0.92rem; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.consigne { margin: 0; font-size: 1.17rem; font-weight: 600; line-height: 1.42; text-wrap: pretty; }
+
+/* Ce qu'il faut savoir (la règle), ou l'énoncé d'un schéma de l'examen */
+.jeu-savoir { padding: 14px 18px 15px; border-radius: 14px; background: var(--carte); border: 1px solid var(--bord); }
+.regle { margin: 0; color: var(--texte); font-size: 0.97rem; line-height: 1.55; }
+.regle-titre { display: flex; align-items: center; gap: 8px; margin: 0 0 5px; font-family: var(--titre); font-size: 1rem; font-weight: 700; line-height: 1.3; color: var(--or-clair); }
+.regle-titre .ico { width: 18px; height: 18px; vertical-align: 0; }
+.regle-texte { display: block; }
+/* Texte long au téléphone : deux lignes, et un bouton pour le lire en entier */
+.lire-regle { display: none; }
+/* Ce que l'élève a déjà trouvé aux étapes d'avant */
+.jeu-notes { padding: 2px 18px 4px; border-radius: 14px; background: var(--carte); border: 1px solid var(--bord); color: var(--texte); font-size: 0.97rem; }
+.jeu-notes summary { display: flex; align-items: center; gap: 8px; min-height: 44px; list-style: none; cursor: pointer; font-family: var(--titre); font-size: 1rem; font-weight: 700; color: var(--or-clair); }
+.jeu-notes summary::-webkit-details-marker, .fin-details summary::-webkit-details-marker { display: none; }
+.jeu-notes summary span { font-family: var(--corps); font-weight: 400; color: var(--doux); font-variant-numeric: tabular-nums; }
+.jeu-notes summary::after, .fin-details summary::after { content: ""; flex: none; width: 18px; height: 18px; margin-left: auto; background: var(--doux); transition: transform var(--vite);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5.5 9l6.5 6.5L18.5 9'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5.5 9l6.5 6.5L18.5 9'/%3E%3C/svg%3E") center / contain no-repeat; }
+.jeu-notes[open] summary::after, .fin-details[open] summary::after { transform: rotate(180deg); }
+.jeu-notes ul { list-style: none; margin: 0 0 12px; padding: 0; font-variant-numeric: tabular-nums; }
+.jeu-notes li { position: relative; padding: 3px 0 3px 28px; line-height: 1.45; }
+.jeu-notes li + li { margin-top: 4px; }
+.jeu-notes li::before { content: ""; position: absolute; left: 0; top: 0.42em; width: 17px; height: 17px; background: var(--vert);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / contain no-repeat; }
+.jeu-notes li span { color: var(--doux); }
+
+/* ----- 13.3 La feuille ----- */
+/* Une feuille claire posée sur le cadre : le papier, puis son pied (l'échelle, le sens de la lumière) */
+.feuille { margin: 0; border-radius: 10px; overflow: hidden; background: var(--f-papier); box-shadow: 0 10px 26px -14px rgba(0, 0, 0, 0.8); }
+.trace-cadre { background: var(--f-papier); }
+.trace { display: block; width: 100%; height: auto; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+/* Le dessin a le focus au clavier : un contour autour de la feuille (à l'intérieur, à l'encre, si :has() manque) */
+.trace:focus-visible { outline: 3px solid var(--f-encre); outline-offset: -3px; }
+.feuille:has(.trace:focus-visible) { outline: 2px solid var(--or); outline-offset: 2px; }
+.feuille:has(.trace:focus-visible) .trace { outline: none; }
+.trace-legende { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 18px; margin: 0; padding: 7px 14px 8px; color: var(--f-encre-2); font-size: 0.86rem; line-height: 1.4; border-top: 1px solid var(--f-grille-fort); }
 .trace-legende > span { display: inline-flex; align-items: center; gap: 8px; }
 .trace-legende svg { flex: none; height: 12px; width: auto; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
-.trace .t-grille { stroke: rgba(255, 255, 255, 0.05); stroke-width: 1; vector-effect: non-scaling-stroke; shape-rendering: crispEdges; }
-.trace .t-grille.fort { stroke: rgba(255, 255, 255, 0.115); }
-.trace .t-axe { stroke: var(--t-gris); stroke-width: 1.4; }
-.trace .t-graduation { stroke: var(--t-gris); stroke-width: 1; }
-.trace .t-foyer { stroke: #b4bccb; stroke-width: 1.5; stroke-linecap: round; }
-.trace .t-lentille { stroke: var(--t-verre); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.trace-legende .m-nomenclature { color: var(--f-encre); }
+/* Téléphone : la consigne, quand elle est passée au-dessus de l'écran, revient au pied de la feuille (traces.js) */
+.rappel-consigne { display: none; }
+
+/* ----- 13.4 Le dessin, sur la feuille -----
+   Comme sur un document réponse : l'axe en trait mixte, fléché ; les lentilles et les diaphragmes à l'encre ;
+   les foyers en petits traits ; les lettres droites, toujours lisibles sur un halo de papier. */
+.trace .t-grille { stroke: var(--f-grille); stroke-width: 1; vector-effect: non-scaling-stroke; shape-rendering: crispEdges; }
+.trace .t-grille.fort { stroke: var(--f-grille-fort); }
+.trace .t-axe { stroke: var(--f-encre); stroke-width: 1.1; stroke-dasharray: 15 4 2 4; }
+.trace .t-axe-pointe { fill: none; stroke: var(--f-encre); stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; }
+.trace .t-plus { fill: none; stroke: var(--f-encre-2); stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; }
+.trace .t-foyer { stroke: var(--f-encre); stroke-width: 1.6; }
+.trace .t-lentille { stroke: var(--f-encre); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 /* Le verre : une silhouette à peine visible derrière le symbole (biconvexe ou biconcave) */
-.trace .t-verre { fill: rgba(169, 201, 247, 0.085); stroke: rgba(169, 201, 247, 0.34); stroke-width: 1; }
-.trace .t-point { fill: #cfd5e0; }
-.trace .t-repere { fill: none; stroke: var(--t-lumiere); stroke-width: 2; stroke-dasharray: 3 3; }
-.trace .t-label { font: 700 15px var(--corps); fill: #ece7dd; paint-order: stroke; stroke: var(--t-encre); stroke-width: 4px; stroke-linejoin: round; }
+.trace .t-verre { fill: var(--f-verre); stroke: rgba(31, 79, 201, 0.16); stroke-width: 1; }
+.trace .t-repere { fill: none; stroke: var(--f-or); stroke-width: 2; stroke-dasharray: 3 3; }
+.trace .t-label { font: 700 14px var(--corps); fill: var(--f-encre); paint-order: stroke; stroke: var(--f-papier); stroke-width: 4px; stroke-linejoin: round; }
 .trace .t-label.centre { text-anchor: middle; }
 .trace .t-label.droite { text-anchor: end; }
-.trace .t-label.point { font: italic 600 17px var(--marque); }
-.trace .t-label.repere { font: italic 500 14px var(--marque); fill: #bcc4d2; }
-.trace .t-label.petit { font-size: 11px; font-weight: 500; fill: #a3acbb; stroke-width: 3px; }
-.trace .t-label.or { fill: #e8c98c; }
-.trace .t-label.numero { font-size: 13px; fill: #0f1219; font-weight: 800; stroke: none; }
-.trace .t-pointe { fill: var(--t-ivoire); }
-.trace .t-pointe.image { fill: var(--t-image); }
-.trace .t-pointe.axe { fill: var(--t-gris); }
-.trace .t-objet { stroke: var(--t-ivoire); stroke-width: 3; stroke-linecap: round; }
-.trace .t-objet.fin { stroke-width: 2; }
-.trace .t-image line { stroke: var(--t-image); stroke-width: 3.2; stroke-linecap: round; }
+.trace .t-label.point { font-size: 15px; }
+.trace .t-label.repere { font-size: 13.5px; }
+.trace .t-label.petit { font-size: 11.5px; font-weight: 600; fill: var(--f-encre-2); stroke-width: 3px; }
+.trace .t-label.or { fill: var(--f-or-texte); }
+.trace .t-label.numero { font-size: 13px; font-weight: 800; fill: #fff; stroke: none; }
+.trace .t-label.souligne { text-decoration: underline; }
+.trace .t-pointe { fill: var(--f-encre); }
+.trace .t-pointe.image { fill: var(--f-or); }
+.trace .t-pointe.axe { fill: var(--f-encre-2); }
+.trace .t-objet { stroke: var(--f-encre); stroke-width: 2.6; stroke-linecap: round; }
+.trace .t-objet.fin { stroke-width: 1.8; }
+/* Ce que l'élève a trouvé : en or */
+.trace .t-image line { stroke: var(--f-or); stroke-width: 3; stroke-linecap: round; }
 .trace .t-image.virtuelle line { stroke-dasharray: 7 5; }
-/* Les rayons : la lumière, plus claire et plus fine que la flèche de l'image */
-.trace .t-rayon line { stroke: var(--t-lumiere); stroke-width: 1.8; stroke-linecap: round; fill: none; }
-/* Flèche de sens au milieu d'un rayon */
-.trace .t-sens { fill: var(--t-lumiere); stroke: none; }
-.trace .t-eleve .t-sens { fill: var(--t-ivoire); }
-.trace .t-indice .t-sens { fill: #6fd3c4; }
-.trace .t-rayon line.t-virtuel { stroke-dasharray: 6 5; stroke-linecap: butt; opacity: 0.8; stroke-width: 1.4; }
-.trace .t-indice line { stroke: #6fd3c4; }
-.trace .t-encours line { stroke: var(--t-lumiere); stroke-width: 2.4; }
+.trace .t-point-or { fill: var(--f-or); stroke: var(--f-papier); stroke-width: 1.5; }
+/* Les rayons : au stylo bleu, plus fins que les flèches de l'objet et de l'image ; une flèche de sens au milieu */
+.trace .t-rayon line { stroke: var(--f-stylo); stroke-width: 2; stroke-linecap: round; fill: none; }
+.trace .t-sens { fill: var(--f-stylo); stroke: none; }
+.trace .t-rayon line.t-virtuel { stroke-dasharray: 6 5; stroke-linecap: butt; stroke-width: 1.5; }
+.trace .t-indice line { stroke: var(--f-indice); }
+.trace .t-indice .t-sens { fill: var(--f-indice); }
+.trace .t-encours line { stroke-width: 2.6; }
+/* Ce qu'on peut choisir sur le dessin : en violet, en tirets, avec un numéro */
 .trace .t-candidat { cursor: pointer; }
-.trace .t-candidat-trait { stroke: #c7a3ff; stroke-width: 2; stroke-dasharray: 8 6; transition: stroke-width var(--vite); }
+.trace .t-candidat-trait { stroke: var(--f-violet); stroke-width: 2; stroke-dasharray: 8 6; transition: stroke-width var(--vite); }
 .trace .t-zone-clic { stroke: transparent; stroke-width: 26; }
-.trace .t-numero-fond { fill: #c7a3ff; }
+/* Rayon proposé très court (deux lentilles proches) : son numéro est au bout de son prolongement, en pointillés fins */
+.trace .t-candidat-suite { stroke: var(--f-violet); stroke-width: 1.4; stroke-dasharray: 1.5 4.5; stroke-linecap: round; }
+.trace .t-candidat.t-juste .t-candidat-suite { stroke: var(--f-vert); }
+.trace .t-candidat.t-faux .t-candidat-suite { stroke: var(--f-rouge); }
+.trace .t-candidat.t-corrige .t-candidat-suite { stroke: var(--f-or); }
+.trace .t-numero-fond { fill: var(--f-violet); }
 .trace .t-candidat:hover .t-candidat-trait { stroke-width: 3.2; }
-.trace .t-candidat.t-juste .t-candidat-trait { stroke: #5fd39a; stroke-dasharray: none; stroke-width: 3; }
-.trace .t-candidat.t-juste .t-numero-fond { fill: #5fd39a; }
-.trace .t-candidat.t-faux .t-candidat-trait { stroke: #ff8a7a; stroke-width: 3; }
-.trace .t-candidat.t-faux .t-numero-fond { fill: #ff8a7a; }
+.trace .t-candidat.t-juste .t-candidat-trait { stroke: var(--f-vert); stroke-dasharray: none; stroke-width: 3; }
+.trace .t-candidat.t-juste .t-numero-fond { fill: var(--f-vert); }
+.trace .t-candidat.t-faux .t-candidat-trait { stroke: var(--f-rouge); stroke-width: 3; }
+.trace .t-candidat.t-faux .t-numero-fond { fill: var(--f-rouge); }
 .trace .t-candidat.t-ecarte { opacity: 0.25; }
+.trace .t-candidat.t-corrige .t-candidat-trait { stroke: var(--f-or); stroke-dasharray: none; stroke-width: 2.6; }
+.trace .t-candidat.t-corrige .t-numero-fond { fill: var(--f-or-texte); }
 /* Le point à poser : un réticule doré */
 .trace .t-cible { cursor: grab; }
 .trace .t-cible-zone { fill: transparent; }
-.trace .t-cible-anneau { fill: rgba(217, 178, 111, 0.13); stroke: var(--t-image); stroke-width: 1.6; }
-.trace .t-cible-traits { fill: none; stroke: var(--t-image); stroke-width: 1.6; stroke-linecap: round; }
-.trace .t-cible-point { fill: #f0cf8a; stroke: var(--t-encre); stroke-width: 1; }
+.trace .t-cible-anneau { fill: rgba(168, 105, 10, 0.14); stroke: var(--f-or); stroke-width: 2; }
+.trace .t-cible-traits { fill: none; stroke: var(--f-or); stroke-width: 2; stroke-linecap: round; }
+.trace .t-cible-point { fill: var(--f-or); stroke: var(--f-papier); stroke-width: 1; }
 /* Tant qu'il n'a pas été attrapé, le réticule bat trois fois pour qu'on le repère */
 .trace .t-cible:not(.t-prise) .t-cible-anneau { animation: repere-cible 1500ms ease-in-out 700ms 3; transform-box: fill-box; transform-origin: center; }
-@keyframes repere-cible { 50% { transform: scale(1.38); fill: rgba(217, 178, 111, 0.3); } }
-.trace.saisi .t-cible-anneau { fill: rgba(217, 178, 111, 0.05); }
-.trace .t-cible.t-juste .t-cible-anneau { stroke: #5fd39a; fill: rgba(95, 211, 154, 0.2); animation: none; }
-.trace .t-cible.t-juste .t-cible-traits { stroke: #5fd39a; }
-.trace .t-cible.t-juste .t-cible-point { fill: #5fd39a; }
-.trace .t-cible.t-faux .t-cible-anneau { stroke: #ff8a7a; fill: rgba(255, 138, 122, 0.16); animation: none; }
-.trace .t-cible.t-faux .t-cible-traits { stroke: #ff8a7a; }
-.trace .t-cible.t-faux .t-cible-point { fill: #ff8a7a; }
-.trace .t-cible.t-faux .t-label { fill: #ff9d90; }
-/* Atelier : diaphragmes, œil, pupille, champs, faisceaux, saisie d'une valeur */
-.trace .t-diaphragme { stroke: var(--t-verre); stroke-width: 4; stroke-linecap: round; }
-.trace .t-oeil { fill: rgba(169, 201, 247, 0.06); stroke: var(--t-verre); stroke-width: 1.5; }
-.trace .t-retine { stroke: #e6dfcf; stroke-width: 3; stroke-linecap: round; }
-.trace .t-image-diaph line { stroke: var(--t-verre); stroke-width: 3; stroke-dasharray: 5 4; stroke-linecap: round; }
-.trace .t-image-diaph.t-pupille line { stroke: #5fd39a; stroke-dasharray: none; }
-.trace .t-image-diaph.t-pupille text { fill: #5fd39a; }
-.trace .t-image-diaph.t-lucarne line { stroke: #f0c674; stroke-dasharray: none; }
-.trace .t-image-diaph.t-lucarne text { fill: #f0c674; }
+@keyframes repere-cible { 50% { transform: scale(1.38); fill: rgba(168, 105, 10, 0.3); } }
+.trace.saisi .t-cible-anneau { fill: rgba(168, 105, 10, 0.05); }
+.trace .t-cible.t-juste .t-cible-anneau { stroke: var(--f-vert); fill: rgba(15, 122, 82, 0.18); animation: none; }
+.trace .t-cible.t-juste .t-cible-traits { stroke: var(--f-vert); }
+.trace .t-cible.t-juste .t-cible-point { fill: var(--f-vert); }
+.trace .t-cible.t-faux .t-cible-anneau { stroke: var(--f-rouge); fill: rgba(194, 54, 46, 0.14); animation: none; }
+.trace .t-cible.t-faux .t-cible-traits { stroke: var(--f-rouge); }
+.trace .t-cible.t-faux .t-cible-point { fill: var(--f-rouge); }
+.trace .t-cible.t-faux .t-label { fill: var(--f-rouge); }
+/* Diaphragmes, œil, pupille (au stylo bleu, comme à l'examen), lucarne (en or) */
+.trace .t-diaphragme { stroke: var(--f-encre); stroke-width: 4; }
+.trace .t-oeil { fill: rgba(31, 79, 201, 0.04); stroke: var(--f-encre); stroke-width: 1.5; }
+.trace .t-retine { stroke: var(--f-encre); stroke-width: 3.2; stroke-linecap: round; }
+.trace .t-image-diaph line { stroke: var(--f-encre-2); stroke-width: 3; stroke-dasharray: 5 4; }
+.trace .t-image-diaph text { fill: var(--f-encre-2); }
+.trace .t-image-diaph.t-pupille line { stroke: var(--f-stylo); stroke-width: 3.4; stroke-dasharray: none; }
+.trace .t-image-diaph.t-pupille text { fill: var(--f-stylo); }
+.trace .t-image-diaph.t-lucarne line { stroke: var(--f-or); stroke-width: 3.4; stroke-dasharray: none; }
+.trace .t-image-diaph.t-lucarne text { fill: var(--f-or-texte); }
 .trace .t-designable { cursor: pointer; }
-.trace .t-designable line { stroke: #c7a3ff; transition: stroke-width var(--vite); }
+.trace .t-designable line { stroke: var(--f-violet); transition: stroke-width var(--vite); }
+.trace .t-designable text { fill: var(--f-violet); }
 .trace .t-designable:hover line { stroke-width: 5; }
-.trace .t-designable.t-juste line { stroke: #5fd39a; stroke-dasharray: none; }
-.trace .t-designable.t-faux line { stroke: #ff8a7a; }
+.trace .t-designable.t-juste line { stroke: var(--f-vert); stroke-dasharray: none; }
+.trace .t-designable.t-juste text { fill: var(--f-vert); }
+.trace .t-designable.t-faux line { stroke: var(--f-rouge); }
+.trace .t-designable.t-faux text { fill: var(--f-rouge); }
 .trace .t-designable.t-ecarte { opacity: 0.3; }
 .trace .t-zone-clic-rect, .trace .t-zone-clic-rond { fill: transparent; }
 .trace .t-poignee { cursor: pointer; }
-.trace .t-poignee-point { fill: #c7a3ff; stroke: #0f1219; stroke-width: 2; }
+.trace .t-poignee-point { fill: var(--f-violet); stroke: var(--f-papier); stroke-width: 2; }
 .trace .t-poignee:hover .t-poignee-point { r: 9px; }
-.trace .t-poignee.t-choisi .t-poignee-point { fill: #d9b26f; r: 9px; }
-/* Les schémas de l'examen (Vision, traces.js dessinerSchema) : un schéma de copie, tracé à main levée, sans quadrillage */
-.trace .s-oeil { fill: rgba(169, 201, 247, 0.05); stroke: #c9d3e3; stroke-width: 1.6; }
-.trace .s-cornee { fill: none; stroke: #c9d3e3; stroke-width: 1.6; stroke-linecap: round; }
-.trace .s-point { fill: #cfd5e0; }
-.trace .s-point-or { fill: var(--t-image); }
-.trace .s-fovea { fill: #ff9fb0; }
-.trace .s-repere { stroke: var(--t-gris); stroke-width: 1; stroke-dasharray: 6 3 1.5 3; opacity: 0.7; }
-.trace .s-separation { stroke: rgba(255, 255, 255, 0.08); stroke-width: 1; }
-.trace .s-regard { stroke: #c9d3e3; stroke-width: 1.3; stroke-dasharray: 7 5; }
-.trace .s-regard.devie { stroke: #c7a3ff; }
-.trace .s-rayon { stroke: var(--t-lumiere); stroke-width: 1.8; stroke-linecap: round; }
-.trace .s-exterio { stroke: var(--t-ivoire); stroke-width: 1.8; }
-.trace .s-exterio.devie { stroke: var(--t-image); }
-.trace .s-angle { fill: none; stroke: var(--t-image); stroke-width: 1.3; }
-.trace .s-cote { stroke: var(--t-gris); stroke-width: 1.2; }
-.trace .s-dissociateur { stroke: #ff7a6b; stroke-width: 5; stroke-linecap: round; }
+.trace .t-poignee.t-choisi .t-poignee-point { fill: var(--f-or); r: 9px; }
+.trace .t-poignee.t-survol .t-poignee-point { r: 10px; stroke: var(--f-encre); stroke-width: 2; }
+.trace .numero-poignee { font: 700 14px var(--corps); fill: var(--f-violet); }
+/* Les champs, aux couleurs de l'examen : pleine lumière en vert, champ total en rouge ; le champ moyen en bleu-vert */
+.trace .t-ligne-eleve { stroke: var(--f-stylo); stroke-width: 2; stroke-dasharray: 8 5; }
+.trace .t-ligne-eleve.t-faux-trait { stroke: var(--f-rouge); opacity: 0.8; }
+.trace .t-champ line { stroke: var(--f-vert); stroke-width: 1.6; }
+.trace .t-champ-total line { stroke: var(--f-magenta); }
+.trace .t-champ-moyen line { stroke: var(--f-indice); }
+.trace .t-champ line.t-champ-limite { stroke-width: 5; stroke-linecap: round; }
+/* Les faisceaux : celui qui est validé au stylo bleu ; les trois proposés se distinguent par la couleur ET par le trait */
+.trace .t-faisceau-fond { fill: rgba(28, 79, 208, 0.13); stroke: none; }
+.trace .t-faisceau-bord { fill: none; stroke: var(--f-stylo); stroke-width: 1.6; }
+.trace .t-faisceau-candidat { cursor: pointer; transition: opacity 200ms; }
+.trace .t-f0 .t-faisceau-fond { fill: rgba(106, 63, 208, 0.07); } .trace .t-f0 .t-faisceau-bord { stroke: var(--f-violet); }
+.trace .t-f1 .t-faisceau-fond { fill: rgba(28, 79, 208, 0.07); } .trace .t-f1 .t-faisceau-bord { stroke: var(--f-stylo); stroke-dasharray: 7 4; }
+.trace .t-f2 .t-faisceau-fond { fill: rgba(85, 92, 108, 0.08); } .trace .t-f2 .t-faisceau-bord { stroke: var(--f-encre-2); stroke-dasharray: 2 4; }
+.trace .t-faisceau-candidat.t-choisi .t-faisceau-bord { stroke-width: 2.8; }
+.trace .t-f0.t-choisi .t-faisceau-fond { fill: rgba(106, 63, 208, 0.2); }
+.trace .t-f1.t-choisi .t-faisceau-fond { fill: rgba(28, 79, 208, 0.2); }
+.trace .t-f2.t-choisi .t-faisceau-fond { fill: rgba(85, 92, 108, 0.2); }
+.trace .t-faisceau-candidat.t-attenue, .trace .t-faisceau-candidat.t-ecarte { opacity: 0.15; }
+.trace .t-faisceau-candidat.t-juste .t-faisceau-fond { fill: rgba(15, 122, 82, 0.18); } .trace .t-faisceau-candidat.t-juste .t-faisceau-bord { stroke: var(--f-vert); stroke-dasharray: none; }
+.trace .t-faisceau-candidat.t-faux .t-faisceau-bord { stroke: var(--f-rouge); stroke-dasharray: 6 4; }
+.trace .t-faisceau-candidat.t-corrige .t-faisceau-fond { fill: rgba(168, 105, 10, 0.18); } .trace .t-faisceau-candidat.t-corrige .t-faisceau-bord { stroke: var(--f-or); stroke-dasharray: none; }
+.trace .t-numero-faisceau.f0 { fill: var(--f-violet); } .trace .t-numero-faisceau.f1 { fill: var(--f-stylo); } .trace .t-numero-faisceau.f2 { fill: var(--f-encre-2); }
+.trace .t-faisceau-candidat.t-juste .t-numero-faisceau { fill: var(--f-vert); }
+.trace .t-faisceau-candidat.t-faux .t-numero-faisceau { fill: var(--f-rouge); }
+.trace .t-faisceau-candidat.t-corrige .t-numero-faisceau { fill: var(--f-or-texte); }
+/* Construction par l'élève (geste « placer ») : ses traits au stylo, les points qu'il peut viser, le viseur du point */
+.trace .t-trait-eleve { stroke: var(--f-stylo); stroke-width: 2; stroke-linecap: round; }
+.trace .t-trait-eleve.t-virtuel { stroke-dasharray: 6 5; stroke-linecap: butt; stroke-width: 1.5; }
+.trace .t-eleve.t-passe { opacity: 0.45; }
+.trace .t-accroche { fill: none; stroke: var(--f-encre-2); stroke-width: 1.5; opacity: 0.7; pointer-events: none; }
+.trace .t-accroche.arrivee { fill: var(--f-stylo); stroke: var(--f-papier); opacity: 1; }
+.trace .t-accroche.croisement { fill: var(--f-papier); stroke: var(--f-stylo); stroke-width: 2; opacity: 1; }
+.trace .t-accroche.guide { stroke-dasharray: 3 3; }
+.trace .t-accroche.choisi { stroke: var(--f-or); stroke-width: 2.6; opacity: 1; }
+.trace .t-accroche.survol { stroke: var(--f-encre); stroke-width: 2; opacity: 1; }
+.trace .t-accroche.touchable { stroke: var(--f-encre); stroke-width: 1.2; opacity: 0.42; transition: opacity var(--vite); }
+.trace .t-accroches.en-trace .t-accroche.touchable { opacity: 0.7; }
+.trace .t-survol-rayon { stroke: var(--f-stylo); stroke-width: 7; stroke-linecap: round; opacity: 0.16; pointer-events: none; }
+.trace .t-apercu { stroke: var(--f-stylo); stroke-width: 1.5; stroke-dasharray: 3 4; opacity: 0.8; pointer-events: none; }
+.trace .t-viseur line { stroke: var(--f-or); stroke-width: 1; stroke-dasharray: 2 4; pointer-events: none; }
+
+/* ----- 13.5 Les schémas de l'examen (Vision, traces.js dessinerSchema) -----
+   Un schéma de copie, à main levée, sans quadrillage : l'œil et les verres à l'encre, les rayons en couleur
+   (or par défaut ; bleu ou violet quand deux cas sont comparés), la rétine en trait épais. */
+.trace .s-oeil { fill: rgba(31, 79, 201, 0.035); stroke: var(--f-encre); stroke-width: 1.5; }
+.trace .s-cornee { fill: none; stroke: var(--f-encre); stroke-width: 1.5; stroke-linecap: round; }
+.trace .s-point { fill: var(--f-encre); }
+.trace .s-point-or { fill: var(--f-or); }
+.trace .s-fovea { fill: var(--f-magenta); }
+.trace .s-repere { stroke: var(--f-encre-2); stroke-width: 1; stroke-dasharray: 9 3 1.5 3; }
+.trace .s-separation { stroke: var(--f-grille-fort); stroke-width: 1; }
+.trace .s-regard { stroke: var(--f-encre); stroke-width: 1.3; stroke-dasharray: 7 5; }
+.trace .s-regard.devie { stroke: var(--f-violet); }
+.trace .s-rayon { stroke: var(--f-or); stroke-width: 1.8; stroke-linecap: round; }
+.trace .s-rayon.tirets { stroke-dasharray: 6 5; stroke-linecap: butt; stroke-width: 1.4; }
+.trace .s-rayon.bleu { stroke: var(--f-stylo); }
+.trace .s-rayon.violet { stroke: var(--f-violet); }
+.trace .s-schema .t-sens { fill: var(--f-or); }
+.trace .s-schema .t-sens.bleu { fill: var(--f-stylo); }
+.trace .s-schema .t-sens.violet { fill: var(--f-violet); }
+.trace .s-exterio { stroke: var(--f-encre); stroke-width: 1.8; }
+.trace .s-exterio.devie { stroke: var(--f-or); }
+.trace .s-angle { fill: none; stroke: var(--f-or); stroke-width: 1.4; }
+.trace .s-cote { stroke: var(--f-encre-2); stroke-width: 1.2; }
+.trace .s-cote-pointe { fill: none; }
+.trace .s-dissociateur { stroke: var(--f-rouge); stroke-width: 5; stroke-linecap: round; }
 .trace .s-dissociateur.fin { stroke-width: 3; }
-.trace .t-label.s-etiq { font: 700 14px var(--corps); fill: var(--t-ivoire); }
-.trace .t-label.s-etiq.or, .trace .t-label.petit-etiq.or { fill: #e8c98c; }
-.trace .t-label.s-etiq.rouge { fill: #ff9d90; }
-.trace .t-label.petit-etiq { font: 700 12px var(--corps); fill: var(--t-ivoire); }
-.trace .t-label.s-note { font: 600 11px var(--corps); fill: #a3acbb; stroke-width: 3px; }
+.trace .s-plan { stroke: var(--f-encre); stroke-width: 1.4; stroke-dasharray: 5 3; }
+.trace .s-verre { stroke: var(--f-encre); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.trace .s-verre.or { stroke: var(--f-or); }
+.trace .s-verre.violet { stroke: var(--f-violet); }
+.trace .s-image-inter { stroke: var(--f-or); stroke-width: 2.6; stroke-dasharray: 5 4; }
+.trace .s-image-inter.violet { stroke: var(--f-violet); }
+.trace .s-image-ret { stroke-width: 4; stroke-linecap: round; }
+.trace .s-image-ret.or { stroke: var(--f-or); }
+.trace .s-image-ret.bleu { stroke: var(--f-stylo); }
+.trace .s-image-ret.violet { stroke: var(--f-violet); }
+.trace .s-point-vide { fill: var(--f-papier); stroke: var(--f-or); stroke-width: 1.6; }
+.trace .s-point-rouge { fill: var(--f-rouge); }
+.trace .s-hachure { fill: url(#s-hachures); stroke: var(--f-or); stroke-width: 1.2; }
+.trace .s-hachure-trait { stroke: var(--f-or); stroke-width: 1.6; }
+.trace .s-rappel { stroke: var(--f-encre-2); stroke-width: 1; stroke-dasharray: 2 3; }
+.trace .t-label.s-etiq { font: 700 14px var(--corps); fill: var(--f-encre); }
+.trace .t-label.petit-etiq { font: 700 12px var(--corps); fill: var(--f-encre); }
+.trace .t-label.s-etiq.or, .trace .t-label.petit-etiq.or, .trace .t-label.or-note { fill: var(--f-or-texte); }
+.trace .t-label.s-etiq.rouge { fill: var(--f-rouge); }
+.trace .t-label.s-note { font: 600 11.5px var(--corps); fill: var(--f-encre-2); stroke-width: 3px; }
+.trace .t-label.bleu-etiq { font: 700 13px var(--corps); fill: var(--f-stylo); }
+.trace .t-label.violet-etiq { font: 700 13px var(--corps); fill: var(--f-violet); }
+/* Les emplacements où poser une étiquette, les zones à toucher : en violet, comme tout ce qui se choisit */
 .trace .s-emplacement { cursor: pointer; outline: none; }
-.trace .s-emplacement-forme { fill: rgba(199, 163, 255, 0.08); stroke: #c7a3ff; stroke-width: 1.6; stroke-dasharray: 4 3; }
+.trace .s-emplacement-forme { fill: rgba(106, 63, 208, 0.06); stroke: var(--f-violet); stroke-width: 1.6; stroke-dasharray: 4 3; }
 .trace .s-emplacement-zone { fill: transparent; }
-.trace .s-emplacements.actifs .s-emplacement-forme { fill: rgba(199, 163, 255, 0.2); stroke-dasharray: none; }
-.trace .s-emplacement:focus-visible .s-emplacement-forme { stroke: var(--or); stroke-width: 2.4; }
-.trace .s-emplacement.s-faux .s-emplacement-forme { stroke: #ff8a7a; fill: rgba(255, 138, 122, 0.2); }
-.trace .s-guide { stroke: #c7a3ff; stroke-width: 1; stroke-dasharray: 2 4; opacity: 0.7; }
-.trace .s-zone-touche { fill: rgba(199, 163, 255, 0.07); stroke: #c7a3ff; stroke-width: 1.4; stroke-dasharray: 4 4; pointer-events: none; }
+.trace .s-emplacements.actifs .s-emplacement-forme { fill: rgba(106, 63, 208, 0.16); stroke-dasharray: none; }
+.trace .s-emplacement:focus-visible .s-emplacement-forme { stroke: var(--f-encre); stroke-width: 2.8; stroke-dasharray: none; }
+.trace .s-emplacement.s-faux .s-emplacement-forme { stroke: var(--f-rouge); fill: rgba(194, 54, 46, 0.14); }
+.trace .s-guide { stroke: var(--f-violet); stroke-width: 1; stroke-dasharray: 2 4; }
+.trace .s-zone-touche { fill: rgba(106, 63, 208, 0.06); stroke: var(--f-violet); stroke-width: 1.4; stroke-dasharray: 4 4; pointer-events: none; }
+.trace .s-zone-touche-large { fill: transparent; }
 .trace.s-glisse { touch-action: none; cursor: ew-resize; }
 .trace.s-touche { cursor: pointer; }
-.trace .s-plan { stroke: var(--t-verre); stroke-width: 2; }
-.trace .s-verre { stroke: var(--t-verre); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
-.trace .s-verre.or { stroke: var(--t-image); }
-.trace .s-verre.violet { stroke: #c7a3ff; }
-.trace .s-rayon.tirets { stroke-dasharray: 6 5; opacity: 0.8; stroke-width: 1.4; }
-.trace .s-rayon.bleu { stroke: #8fc1ff; }
-.trace .s-rayon.violet { stroke: #c7a3ff; }
-.trace .s-image-inter { stroke: var(--t-image); stroke-width: 2.6; stroke-dasharray: 5 4; }
-.trace .s-image-inter.violet { stroke: #c7a3ff; }
-.trace .s-image-ret { stroke-width: 4; stroke-linecap: round; }
-.trace .s-image-ret.or { stroke: var(--t-image); }
-.trace .s-image-ret.bleu { stroke: #8fc1ff; }
-.trace .s-image-ret.violet { stroke: #c7a3ff; }
-.trace .s-point-vide { fill: var(--t-encre); stroke: var(--t-image); stroke-width: 1.6; }
-.trace .s-point-rouge { fill: #ff7a6b; }
-.trace .s-hachure { fill: url(#s-hachures); stroke: var(--t-image); stroke-width: 1.2; }
-.trace .s-hachure-trait { stroke: var(--t-image); stroke-width: 1.6; }
-.trace .s-rappel { stroke: var(--t-gris); stroke-width: 1; stroke-dasharray: 2 3; }
-.trace .s-cote-pointe { fill: none; }
-.trace .t-label.or-note { fill: #e8c98c; }
-.trace .t-label.bleu-etiq { font: 700 13px var(--corps); fill: #8fc1ff; }
-.trace .t-label.violet-etiq { font: 700 13px var(--corps); fill: #c7a3ff; }
 .trace .s-zone { cursor: pointer; outline: none; }
-.trace .s-zone-forme { fill: rgba(199, 163, 255, 0.08); stroke: #c7a3ff; stroke-width: 1.4; stroke-dasharray: 4 4; transition: fill var(--vite); }
-.trace .s-zone:hover .s-zone-forme { fill: rgba(199, 163, 255, 0.2); }
-.trace .s-zone:focus-visible .s-zone-forme { stroke: var(--or); stroke-width: 2.4; stroke-dasharray: none; }
-.etiquettes-schema { display: flex; flex-wrap: wrap; gap: 8px; flex-basis: 100%; }
-.etiquette-schema { min-height: 44px; padding: 8px 16px; font: inherit; font-weight: 700; color: var(--texte); background: var(--fond-2); border: 1px solid var(--bord-fort); border-radius: 999px; cursor: pointer; }
-.etiquette-schema:hover { background: rgba(255, 255, 255, 0.05); }
-.etiquette-schema.posee, .etiquette-schema.posee:hover { opacity: 0.45; cursor: default; background: transparent; border-style: dashed; }
-.etiquette-schema.posee { border-color: rgba(95, 211, 154, 0.6); }
-.schema-aide.faux { color: var(--texte); border-left: 0; }
+.trace .s-zone-forme { fill: rgba(106, 63, 208, 0.06); stroke: var(--f-violet); stroke-width: 1.4; stroke-dasharray: 4 4; transition: fill var(--vite); }
+.trace .s-zone:hover .s-zone-forme { fill: rgba(106, 63, 208, 0.16); }
+.trace .s-zone:focus-visible .s-zone-forme { stroke: var(--f-encre); stroke-width: 2.8; stroke-dasharray: none; }
+.trace .s-zone.s-faux .s-zone-forme { stroke: var(--f-rouge); stroke-dasharray: none; stroke-width: 2; fill: rgba(194, 54, 46, 0.12); }
 
-.etiquette-schema.choisie { border-style: solid; border-color: var(--or); background: rgba(217, 178, 111, 0.14); color: var(--or-clair); }
-.jeu-actions .bouton-fleche { min-width: 52px; padding-inline: 14px; }
-.regle.situation { padding: 10px 14px; border: 1px solid rgba(217, 178, 111, 0.28); background: rgba(217, 178, 111, 0.06); border-radius: 10px; color: var(--texte); }
-.intro-atelier { max-width: 62ch; margin: 0 0 18px; color: var(--texte); line-height: 1.55; }
-.sur-copie { margin: 10px 0 10px; padding: 12px 14px; border-radius: 12px; background: rgba(217, 178, 111, 0.08); border: 1px solid rgba(217, 178, 111, 0.3); }
-.sur-copie p { margin: 0 0 6px; color: var(--or-clair); }
-.sur-copie ul { margin: 0; padding-left: 1.2em; }
-.sur-copie li { margin: 2px 0; }
-@media (max-width: 520px) {
-  .trace .t-label.s-etiq { font-size: 17px; }
-  .trace .t-label.petit-etiq { font-size: 16px; }
-  .trace .t-label.bleu-etiq, .trace .t-label.violet-etiq { font-size: 18px; }
-  .trace .s-emplacement-zone { r: 29px; }
-  .trace .t-label.s-note { font-size: 18px; }
-}
-.trace .t-ligne-eleve { stroke: #d9b26f; stroke-width: 2; stroke-dasharray: 8 5; }
-.trace .t-champ line { stroke: #e6dfcf; stroke-width: 1.5; opacity: 0.85; }
-.trace .t-champ-total line { stroke: #ff9fb0; }
-.trace .t-champ-moyen line { stroke: #9ec5ff; }
-.trace .t-champ line.t-champ-limite { stroke-width: 5; opacity: 1; stroke-linecap: round; }
-.trace .t-faisceau-fond { fill: rgba(240, 207, 138, 0.16); stroke: none; }
-.trace .t-faisceau-bord { fill: none; stroke: var(--t-lumiere); stroke-width: 1.5; }
-.trace .t-faisceau-candidat { cursor: pointer; transition: opacity 200ms; }
-.trace .t-f0 .t-faisceau-fond { fill: rgba(199, 163, 255, 0.07); } .trace .t-f0 .t-faisceau-bord { stroke: #c7a3ff; }
-.trace .t-f1 .t-faisceau-fond { fill: rgba(158, 197, 255, 0.07); } .trace .t-f1 .t-faisceau-bord { stroke: #9ec5ff; }
-.trace .t-f2 .t-faisceau-fond { fill: rgba(236, 228, 210, 0.05); } .trace .t-f2 .t-faisceau-bord { stroke: #e6dfcf; }
-.trace .t-faisceau-candidat.t-choisi .t-faisceau-bord { stroke-width: 2.6; }
-.trace .t-f0.t-choisi .t-faisceau-fond { fill: rgba(199, 163, 255, 0.2); }
-.trace .t-f1.t-choisi .t-faisceau-fond { fill: rgba(158, 197, 255, 0.2); }
-.trace .t-f2.t-choisi .t-faisceau-fond { fill: rgba(236, 228, 210, 0.16); }
-.trace .t-faisceau-candidat.t-attenue, .trace .t-faisceau-candidat.t-ecarte { opacity: 0.15; }
-.trace .t-faisceau-candidat.t-juste .t-faisceau-fond { fill: rgba(95, 211, 154, 0.2); } .trace .t-faisceau-candidat.t-juste .t-faisceau-bord { stroke: #5fd39a; }
-.trace .t-faisceau-candidat.t-faux .t-faisceau-bord { stroke: #ff8a7a; stroke-dasharray: 6 4; }
-.trace .t-point-or { fill: #d9b26f; stroke: var(--t-encre); stroke-width: 1.5; }
-/* Mouvement de l'Atelier, une seule idée : la mise au point.
+/* ----- 13.6 Le mouvement, une seule idée : la mise au point -----
    - à l'ouverture d'un niveau, le dessin arrive flou puis net, et les rayons déjà donnés se tracent (--retard) ;
    - un rayon qui vient d'être trouvé se trace de gauche à droite (pathLength = 1 sur chaque morceau) ;
    - l'image trouvée par l'élève se met au point, et un anneau se resserre sur elle.
-   Tout est coupé par la règle prefers-reduced-motion du bas de la feuille : le dessin apparaît alors d'un coup, complet. */
+   Tout est coupé par la règle prefers-reduced-motion du bas de la feuille de style : le dessin apparaît alors d'un coup, complet. */
 .trace.t-entree { animation: net-dessin 560ms var(--sortie) both; }
 @keyframes net-dessin { from { opacity: 0; filter: blur(9px); } }
 .trace .t-se-trace line:not(.t-virtuel) { stroke-dasharray: 1; animation: se-trace 560ms var(--sortie) backwards; animation-delay: calc(var(--retard, 0ms) + var(--n, 0) * 300ms); }
 .trace .t-se-trace .t-sens, .trace .t-se-trace line.t-virtuel { animation: vient 380ms ease-out backwards; animation-delay: calc(var(--retard, 0ms) + var(--n, 0) * 300ms + 340ms); }
 .trace .t-fait-net { animation: mise-au-point 900ms var(--sortie) backwards; animation-delay: 420ms; }
 .trace .t-vient { animation: vient 420ms ease-out backwards; animation-delay: 420ms; }
-.trace .t-anneau-net { fill: none; stroke: #f0cf8a; stroke-width: 1.6; opacity: 0; pointer-events: none; transform-box: fill-box; transform-origin: center; animation: anneau-net 1100ms var(--sortie) 420ms; }
+.trace .t-anneau-net { fill: none; stroke: var(--f-or); stroke-width: 1.8; opacity: 0; pointer-events: none; transform-box: fill-box; transform-origin: center; animation: anneau-net 1100ms var(--sortie) 420ms; }
 @keyframes se-trace { from { stroke-dashoffset: 1; } }
 @keyframes vient { from { opacity: 0; } }
 @keyframes mise-au-point { from { opacity: 0; filter: blur(9px); } 50% { opacity: 1; } }
 @keyframes anneau-net { from { opacity: 0; transform: scale(2.6); } 35% { opacity: 0.9; } to { opacity: 0; transform: scale(0.55); } }
-/* Construction par l'élève (geste « placer ») : ses rayons, les points qu'il peut viser, le viseur du point */
-.trace .t-trait-eleve { stroke: var(--t-ivoire); stroke-width: 1.8; stroke-linecap: round; }
-.trace .t-trait-eleve.t-virtuel { stroke-dasharray: 6 5; stroke-linecap: butt; opacity: 0.8; stroke-width: 1.4; }
-.trace .t-eleve.t-passe { opacity: 0.4; }
-.trace .t-accroche { fill: none; stroke: var(--t-verre); stroke-width: 1.5; opacity: 0.7; pointer-events: none; }
-.trace .t-accroche.arrivee { fill: var(--t-ivoire); stroke: #0f1219; opacity: 1; }
-.trace .t-accroche.croisement { fill: #0f1219; stroke: var(--t-ivoire); stroke-width: 2; opacity: 1; }
-.trace .t-accroche.guide { stroke-dasharray: 3 3; }
-.trace .t-accroche.choisi { stroke: #d9b26f; stroke-width: 2.5; opacity: 1; }
-.trace .t-accroche.survol { stroke: var(--t-ivoire); stroke-width: 2; opacity: 1; }
-.trace .t-accroche.touchable { stroke: var(--t-ivoire); stroke-width: 1.2; opacity: 0.3; transition: opacity var(--vite); }
-.trace .t-accroches.en-trace .t-accroche.touchable { opacity: 0.75; }
-.trace .t-survol-rayon { stroke: var(--t-ivoire); stroke-width: 7; stroke-linecap: round; opacity: 0.2; pointer-events: none; }
-.trace .t-apercu { stroke: var(--t-ivoire); stroke-width: 1.5; stroke-dasharray: 3 4; opacity: 0.8; pointer-events: none; }
-.trace .t-viseur line { stroke: rgba(217, 178, 111, 0.6); stroke-width: 1; stroke-dasharray: 2 4; pointer-events: none; }
 
-.aide-trace { flex: 1 1 100%; margin: 2px 0 0; min-height: 4.5em; color: var(--doux); font-size: 0.92rem; line-height: 1.5; }
-.lien-aide { display: inline-block; padding: 10px 0; font: inherit; color: var(--or-clair); background: none; border: 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+/* ----- 13.8 Répondre -----
+   Tout ce qui sert à répondre est dans #jeu-actions, dans l'ordre où on le lit : l'aide, les outils, puis « Valider ». */
+.jeu-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0; }
+.jeu-actions:empty { display: none; }
+.jeu-actions .bouton { margin: 0; }
+#ecran-jeu[data-zone="volet"] .jeu-actions > .bouton:not(.secondaire) { flex: 1 1 auto; justify-content: center; }
+#ecran-jeu[data-zone="feuille"] .jeu-actions > .bouton:not(.secondaire) { margin-left: auto; padding-inline: 30px; }
+/* La ligne d'aide : ce qu'on peut faire maintenant, et la valeur lue. Deux lignes réservées (le texte au milieu) :
+   quand le message change, les outils ne bougent pas sous le pointeur */
+.aide-trace { flex: 1 1 100%; display: flex; align-items: center; margin: 0; min-height: 2.9em; color: var(--texte); font-size: 0.97rem; line-height: 1.45; }
+.aide-trace > span { min-width: 0; }
+.aide-trace b { color: rgb(var(--accent-rgb)); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.lien-aide { position: relative; display: inline; padding: 0; font: inherit; font-weight: 600; color: var(--or-clair); background: none; border: 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.lien-aide::after { content: ""; position: absolute; inset: -12px -6px; }
 .lien-aide:hover { color: var(--or); }
-.effacer-trace { margin-left: auto !important; padding-inline: 18px; }
-.effacer-trace .ico { flex: none; }
+/* Les trois outils du tracé, comme sur la copie : la règle, les pointillés, le point. Celui qui est choisi prend la couleur de l'épreuve */
+.outils-trace { flex: 0 1 auto; display: inline-flex; gap: 3px; padding: 3px; background: var(--fond); border: 1px solid var(--bord-fort); border-radius: 14px; }
+.outil-trace { flex: 1 1 auto; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 0; min-height: 44px; padding: 8px 14px; font: inherit; font-weight: 600; white-space: nowrap; color: var(--doux); background: transparent; border: 0; border-radius: 11px; cursor: pointer; transition: color var(--vite), background var(--vite); }
+.outil-trace::before { content: ""; flex: none; width: 20px; height: 20px; background: currentColor; -webkit-mask: var(--i) center / contain no-repeat; mask: var(--i) center / contain no-repeat; }
+.outil-trace[data-mode="tracer"] { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 19.5L20 5.5M14.5 5h6v6'/%3E%3C/svg%3E"); }
+.outil-trace[data-mode="prolonger"] { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M3.5 20.5l3-3M9.5 14.5l3-3M15.5 8.5l5-5'/%3E%3C/svg%3E"); }
+.outil-trace[data-mode="placer"] { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='5.5'/%3E%3Cpath d='M12 2.5v5M12 16.5v5M2.5 12h5M16.5 12h5'/%3E%3C/svg%3E"); }
+.outil-trace:hover { color: var(--texte); }
+.outil-trace[aria-pressed="true"] { color: var(--encre); background: rgb(var(--accent-rgb)); }
+/* Effacer, les indices : des boutons carrés, à côté des outils */
+.jeu-actions .effacer-trace, .jeu-actions .bouton-indice { padding: 8px 16px; font-weight: 600; border-radius: 12px; }
+.effacer-trace .ico { flex: none; width: 20px; height: 20px; }
+.jeu-actions .bouton-indice::before { content: ""; flex: none; width: 19px; height: 19px; background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 17.5h6M10 21h4M8 14.5a6.5 6.5 0 1 1 8 0c-.7.6-1 1.3-1 3H9c0-1.7-.3-2.4-1-3z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 17.5h6M10 21h4M8 14.5a6.5 6.5 0 1 1 8 0c-.7.6-1 1.3-1 3H9c0-1.7-.3-2.4-1-3z'/%3E%3C/svg%3E") center / contain no-repeat; }
 .indice-detail { white-space: pre; margin-left: -8px; }
-.aide-trace b { color: var(--or-clair); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.jeu-actions .choix-rayon.choisi { box-shadow: inset 0 0 0 1px var(--or); background: rgba(217, 178, 111, 0.18); color: var(--or-clair); }
-/* Survol : un fond léger seulement ; le contour doré reste réservé au choix fait */
-.jeu-actions .choix-rayon:hover:not(.choisi):not(:disabled) { box-shadow: inset 0 0 0 1px var(--bord-fort); background: rgba(255, 255, 255, 0.05); }
-.pastille-faisceau { display: inline-block; width: 16px; height: 16px; margin-right: 8px; border-radius: 50%; vertical-align: -1px; border: 2px solid; }
-.pastille-faisceau.f0 { border-color: #c7a3ff; background: rgba(199, 163, 255, 0.3); }
-.pastille-faisceau.f1 { border-color: #9ec5ff; background: rgba(158, 197, 255, 0.3); }
-.pastille-faisceau.f2 { border-color: #e6dfcf; background: rgba(236, 228, 210, 0.3); }
-/* Les outils du tracé (facultatifs) : un groupe de trois, celui choisi en or */
-.outils-trace { flex: 1 1 100%; display: flex; gap: 0; border: 1px solid var(--bord-fort); border-radius: 999px; overflow: hidden; }
-.outil-trace { flex: 1 1 0; min-height: 44px; padding: 6px 10px; font: inherit; font-size: 0.9rem; font-weight: 650; color: var(--doux); background: transparent; border: 0; border-left: 1px solid var(--bord-fort); cursor: pointer; }
-.outil-trace:first-child { border-left: 0; }
-.outil-trace:hover { color: var(--texte); background: rgba(255, 255, 255, 0.04); }
-.outil-trace[aria-pressed="true"] { color: var(--encre); background: var(--or); }
-.outil-trace:focus-visible { outline: 2px solid var(--or); outline-offset: -4px; }
-/* Règle longue au téléphone : deux lignes, et un bouton pour la lire en entier */
-.lire-regle { display: none; }
-.lire-regle[hidden] { display: none !important; }
-@media (max-width: 720px) {
-  .regle.repliable { margin-bottom: 2px; }
-  .regle.repliable:not(.ouverte) { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-  .lire-regle { display: inline-flex; align-items: center; min-height: 44px; margin: 0 0 6px; padding: 0; font: inherit; font-size: 0.9rem; font-weight: 650; color: var(--or-clair); background: none; border: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
-  .consigne { scroll-margin-top: 76px; }
-}
+.aide-clavier { flex: 1 1 100%; margin: 0; padding: 8px 12px; border-radius: 10px; background: var(--fond-2); border: 1px solid var(--bord); color: var(--doux); font-size: 0.88rem; line-height: 1.5; }
+.aide-touches { flex: 1 1 100%; margin: 0; color: var(--doux); font-size: 0.88rem; }
+/* Les réponses à choisir : une ligne par réponse, avec le même numéro que sur le dessin */
+.jeu-actions .choix-rayon { flex: 1 1 100%; justify-content: flex-start; gap: 12px; min-height: 52px; padding: 10px 14px; font-weight: 600; line-height: 1.35; text-align: left; border-radius: 12px; background: var(--carte); box-shadow: inset 0 0 0 1px var(--bord-fort); }
+.jeu-actions .choix-rayon b { color: var(--or-clair); font-weight: 800; }
+.choix-num { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 50%; font-size: 0.9rem; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; color: #fff; background: var(--f-violet); }
+/* Les trois faisceaux proposés : la pastille reprend la couleur du faisceau sur le dessin */
+.choix-num.f1 { background: var(--f-stylo); }
+.choix-num.f2 { background: var(--f-encre-2); }
+.choix-sep { font-size: 0; }          /* « 1. » reste lu et copié ; à l'écran, la pastille suffit */
+.texte-choix { display: block; min-width: 0; white-space: normal; text-align: left; }
+.jeu-actions .texte-choix { flex: 1 1 auto; }
+.jeu-actions .choix-rayon:is(.bon, .mauvais)::after { content: ""; flex: none; width: 20px; height: 20px; margin-left: auto; background: currentColor; -webkit-mask: var(--marque) center / contain no-repeat; mask: var(--marque) center / contain no-repeat; }
+/* Survol : un contour à la couleur de l'épreuve ; le contour doré reste réservé au choix fait */
+.jeu-actions .choix-rayon:hover:not(.choisi):not(:disabled) { background: var(--carte); box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb), 0.8); }
+.jeu-actions .choix-rayon.choisi { color: var(--or-clair); background: var(--or-fond); box-shadow: inset 0 0 0 2px var(--or); }
+.jeu-actions .choix-rayon:disabled { cursor: default; opacity: 1; color: var(--doux); }
+.jeu-actions .choix-rayon.bon { color: var(--texte); background: var(--vert-fond); box-shadow: inset 0 0 0 2px var(--vert);
+  --marque: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 12.5l5 5L19.5 7'/%3E%3C/svg%3E"); }
+.jeu-actions .choix-rayon.bon::after { color: var(--vert); }
+.jeu-actions .choix-rayon.bon .choix-num { background: var(--f-vert); }
+.jeu-actions .choix-rayon.mauvais { color: var(--texte); background: var(--rouge-fond); box-shadow: inset 0 0 0 1px rgba(255, 122, 122, 0.6);
+  --marque: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E"); }
+.jeu-actions .choix-rayon.mauvais::after { color: var(--rouge); }
+.jeu-actions .choix-rayon.mauvais .choix-num { background: var(--f-rouge); }
+/* Les étiquettes à poser sur un schéma de l'examen */
+.etiquettes-schema { flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: 8px; }
+.etiquette-schema { min-height: 44px; padding: 8px 16px; font: inherit; font-weight: 700; color: var(--texte); background: var(--carte); border: 1px solid var(--bord-fort); border-radius: 12px; cursor: pointer; transition: border-color var(--vite), background var(--vite); }
+.etiquette-schema:hover { border-color: rgba(var(--accent-rgb), 0.8); }
+.etiquette-schema.choisie { color: var(--or-clair); background: var(--or-fond); border-color: var(--or); box-shadow: inset 0 0 0 1px var(--or); }
+.etiquette-schema.posee, .etiquette-schema.posee:hover { opacity: 0.5; cursor: default; background: transparent; border-style: dashed; border-color: rgba(95, 211, 154, 0.6); }
+.etiquette-schema.posee.donnee { font-style: italic; }
+.schema-aide { flex: 1 1 100%; }
+.schema-aide.faux { color: var(--texte); }
+.jeu-commandes.essai .schema-aide { display: none; }
+/* Tourner un regard : deux flèches dessinées (le texte du bouton reste « ◀ » et « ▶ » pour les lecteurs d'écran qui n'ont pas l'étiquette) */
+.jeu-actions .bouton-fleche { justify-content: center; width: 52px; padding: 0; font-size: 0; border-radius: 12px; }
+.jeu-actions .bouton-fleche::before { content: ""; width: 22px; height: 22px; background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14.5 5.5L8 12l6.5 6.5'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14.5 5.5L8 12l6.5 6.5'/%3E%3C/svg%3E") center / contain no-repeat; }
+.jeu-actions .bouton-fleche[aria-label$="droite"]::before { transform: scaleX(-1); }
+/* Un calcul à taper : les données de l'énoncé, la case, « Valider » (la case elle-même est celle du QCM, plus bas) */
+.saisie-donnees { flex: 1 1 100%; margin: 0; padding: 10px 13px; border-radius: 10px; background: var(--carte); border: 1px solid var(--bord); color: var(--texte); font-size: 0.95rem; line-height: 1.5; font-variant-numeric: tabular-nums; }
+.jeu-actions .saisie-calcul .saisie-ligne { flex: 1 1 9em; }
+.jeu-actions .saisie-calcul .bouton { flex: none; }
+.saisie-retour:empty { display: none; }
+.saisie-retour { flex: 1 1 100%; margin: 4px 0 0; padding: 10px 14px; border-radius: 12px; background: var(--carte); background: color-mix(in srgb, var(--rouge) 9%, var(--carte)); border: 1px solid rgba(255, 122, 122, 0.45); }
+.saisie-retour p { margin: 0 0 6px; }
+.saisie-retour p:last-child { margin: 0; }
+.saisie-retour b { color: var(--rouge); }
+
+/* ----- 13.8 bis Les cases de réponse, partagées avec le QCM et l'examen blanc (essentiel.js, examen.js) ----- */
 .saisie-calcul { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; width: 100%; }
 .saisie-calcul .saisie-ligne { display: flex; flex-direction: row; font-size: 1rem; flex: 0 1 15em; min-width: 0; align-items: center; gap: 8px; margin: 0; }
 .saisie-ligne input { flex: 1 1 auto; min-width: 0; width: 7em; min-height: 48px; padding: 8px 14px; font: inherit; font-size: 1.15rem; font-variant-numeric: tabular-nums; color: var(--texte); background: var(--fond-2); border: 1px solid var(--bord-fort); border-radius: 12px; caret-color: var(--or); }
+.jeu-actions .saisie-ligne input { border-color: rgba(255, 255, 255, 0.4); }
 .saisie-ligne input:focus { outline: 2px solid var(--or); outline-offset: 1px; border-color: var(--or); }
 .saisie-ligne input:disabled { opacity: 0.75; }
 .saisie-unite { font-weight: 700; color: var(--doux); min-width: 1em; }
@@ -1804,94 +1997,170 @@ main.en-jeu .tete-page { display: none; }
 .aide-unite { flex-basis: 100%; margin: 0; padding: 12px 14px; border-radius: 12px; background: rgba(217, 178, 111, 0.08); border: 1px solid rgba(217, 178, 111, 0.3); color: var(--texte); font-size: 0.95rem; line-height: 1.5; animation: net 420ms var(--sortie) both; }
 .aide-unite strong { display: block; margin-bottom: 4px; color: var(--or); font-size: 0.9rem; }
 .aide-unite.dans-correction { margin: 0 0 10px; }
-.jeu-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; }
-.jeu-actions .bouton { margin: 0; }
-.jeu-actions .choix-rayon { flex: 1 1 100%; text-align: left; border-radius: 14px; }
-.jeu-actions .choix-rayon.bon { box-shadow: inset 0 0 0 1px var(--vert); background: var(--vert-fond); color: var(--texte); }
-.jeu-actions .choix-rayon.mauvais { box-shadow: inset 0 0 0 1px var(--rouge); background: var(--rouge-fond); color: var(--texte); }
-.jeu-actions .choix-rayon:disabled { cursor: default; opacity: 1; }
-/* Le retour après une réponse : le compagnon, le verdict (avec sa coche ou sa croix), l'explication */
+
+/* ----- 13.9 La correction -----
+   Trois tons, toujours dessinés pareil : juste (vert, coche), faux (rouge, croix), juste au 2e essai (or, sans marque).
+   Le compagnon de l'élève, le verdict en couleur, puis la raison ; le bouton pour continuer vient après. */
 .jeu-retour:empty { display: none; }
-.jeu-retour { display: flex; gap: 14px; align-items: flex-start; margin: 0 0 14px; padding: 16px 18px; border-radius: 14px; background: var(--fond-2); border: 1px solid var(--bord-fort); animation: net 520ms var(--sortie) both; }
-.jeu-retour.bien { border-color: rgba(95, 211, 154, 0.5); }
-.jeu-retour.mal { border-color: rgba(255, 122, 122, 0.5); }
+.jeu-retour { display: flex; align-items: flex-start; gap: 14px; margin: 0 0 12px; padding: 14px 16px; border-radius: 14px; background: var(--carte); border: 1px solid var(--bord-fort); animation: net 520ms var(--sortie) both; }
+.jeu-retour.bien { background: color-mix(in srgb, var(--vert) 13%, var(--carte)); border-color: rgba(95, 211, 154, 0.45); }
+.jeu-retour.mal { background: color-mix(in srgb, var(--rouge) 11%, var(--carte)); border-color: rgba(255, 122, 122, 0.45); }
+.jeu-retour.corrige, .jeu-retour.fin { background: color-mix(in srgb, var(--or) 10%, var(--carte)); border-color: rgba(217, 178, 111, 0.5); }
+.jeu-compagnon { flex: none; width: 60px; height: auto; animation: saute 700ms var(--rebond) both; }
+.jeu-retour:is(.mal, .corrige) .jeu-compagnon { animation: net 520ms var(--sortie) both; }
+.jeu-message { flex: 1 1 auto; min-width: 0; }
+.jeu-retour p { margin: 0 0 8px; max-width: 64ch; line-height: 1.5; }
+.jeu-retour p:last-child { margin-bottom: 0; }
+:is(.jeu-retour .jeu-message, .retour-etape) > p:first-child > b:first-child { font-size: 1.08em; }
 :is(.jeu-retour.bien .jeu-message, .retour-etape.bien) > p:first-child > b:first-child { color: var(--vert); }
 :is(.jeu-retour.mal .jeu-message, .retour-etape.mal) > p:first-child > b:first-child { color: var(--rouge); }
+:is(.jeu-retour.corrige .jeu-message, .retour-etape.corrige) > p:first-child > b:first-child { color: var(--or-clair); }
 :is(.jeu-retour:is(.bien, .mal) .jeu-message, .retour-etape:is(.bien, .mal)) > p:first-child > b:first-child::before { content: ""; display: inline-block; width: 1.05em; height: 1.05em; margin-right: 0.4em; vertical-align: -0.16em; background: currentColor;
   -webkit-mask: var(--verdict) center / contain no-repeat; mask: var(--verdict) center / contain no-repeat; }
 :is(.jeu-retour.bien, .retour-etape.bien) { --verdict: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.500 12.500l5 5L19.500 7'/%3E%3C/svg%3E"); }
 :is(.jeu-retour.mal, .retour-etape.mal) { --verdict: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E"); }
-.jeu-retour p { margin: 0 0 8px; max-width: 64ch; }
-.jeu-retour p:last-child { margin-bottom: 0; }
-.jeu-compagnon { flex: none; width: 60px; height: auto; animation: saute 700ms var(--rebond) both; }
-.jeu-message { min-width: 0; }
-.verif { color: var(--doux); font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+.verif { color: var(--doux); font-size: 0.93rem; font-variant-numeric: tabular-nums; }
 .etoiles-gagnees { margin-top: 12px !important; }
 .etoiles-gagnees .etoiles { gap: 8px; }
 .etoiles-gagnees .ico { width: 30px; height: 30px; animation: net 560ms var(--sortie) backwards; animation-delay: calc(var(--n, 0) * 170ms + 250ms); }
 .etoiles-gagnees .ico.vide { animation: none; }
-/* Fin d'un niveau : les étoiles en grand d'abord, et ce qui a coûté une étoile ; puis la dernière correction */
-.jeu-retour.fin { border-color: rgba(217, 178, 111, 0.45); }
-.fin-niveau { margin: 0; padding: 0; }
-.jeu-retour .fin-titre { margin: 0 0 6px; font-family: var(--titre); font-size: 1.45rem; font-weight: 600; color: var(--or-clair); }
-.etoiles-fin { display: inline-flex; gap: 10px; }
+/* Pendant un 2e essai, le message passe sous les outils : rien ne saute sous le pointeur */
+.jeu-commandes.essai { display: flex; flex-direction: column; }
+.jeu-commandes.essai .jeu-retour { order: 2; margin: 12px 0 0; }
+/* On a répondu sur la feuille : la correction prend la place des outils, sur toute la largeur du cadre, « Continuer » au bout */
+#ecran-jeu[data-zone="feuille"][data-retour]:not([data-retour="essai"]) .jeu-commandes { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px 18px; padding: 12px 14px 12px 12px; border-radius: 12px; background: var(--fond-2); animation: net 520ms var(--sortie) both; }
+#ecran-jeu[data-zone="feuille"][data-retour="bien"] .jeu-commandes { background: color-mix(in srgb, var(--vert) 13%, var(--carte)); }
+#ecran-jeu[data-zone="feuille"][data-retour="mal"] .jeu-commandes { background: color-mix(in srgb, var(--rouge) 11%, var(--carte)); }
+#ecran-jeu[data-zone="feuille"][data-retour="corrige"] .jeu-commandes { background: color-mix(in srgb, var(--or) 10%, var(--carte)); }
+#ecran-jeu[data-zone="feuille"][data-retour]:not([data-retour="essai"]) .jeu-retour { align-items: center; margin: 0; padding: 0; background: none; border: 0; border-radius: 0; animation: none; }
+
+/* ----- 13.10 La fin d'un niveau -----
+   Les étoiles en grand, ce qui en a coûté une, puis les boutons ; la dernière correction se rouvre dessous. */
+.jeu-retour.fin { display: grid; grid-template-columns: 64px minmax(0, 1fr); align-items: center; gap: 4px 16px; padding: 16px 18px 18px; }
+.jeu-retour.fin .jeu-compagnon { grid-column: 1; grid-row: 1 / span 2; width: 64px; }
+.jeu-retour.fin .jeu-message, .fin-niveau { display: contents; }
+.jeu-retour .fin-titre { grid-column: 2; align-self: end; margin: 0; font-family: var(--titre); font-size: 1.38rem; font-weight: 700; line-height: 1.15; color: var(--or-clair); text-wrap: balance; }
+.fin-niveau.parfait .fin-titre { color: var(--or); }
+.etoiles-fin { grid-column: 2; align-self: start; display: inline-flex; gap: 8px; margin: 4px 0 0; }
 .etoiles-fin .ico { width: 40px; height: 40px; animation: net 560ms var(--sortie) backwards; animation-delay: calc(var(--n, 0) * 170ms + 250ms); }
 .etoiles-fin .ico.vide { animation: none; }
-.jeu-retour .fin-bilan { margin: 8px 0 0; color: var(--texte); }
+.fin-niveau.parfait .etoiles-fin .ico { width: 46px; height: 46px; }
+.jeu-retour .fin-bilan, .jeu-retour .fin-image, .jeu-retour .fin-conclusion { grid-column: 1 / -1; margin: 8px 0 0; color: var(--texte); }
+.jeu-retour .fin-image { margin-top: 2px; font-variant-numeric: tabular-nums; }
+.fin-suite { margin: 12px 0 0; }
+.fin-suite.avant { margin: 0 0 12px; }
+.fin-details { margin: 0 0 10px; padding: 2px 16px 4px; border-radius: 14px; background: var(--carte); border: 1px solid var(--bord); }
+.fin-details summary { display: flex; align-items: center; gap: 8px; min-height: 44px; list-style: none; cursor: pointer; font-weight: 700; color: var(--or-clair); }
+.fin-details[open] summary { margin-bottom: 4px; }
 .retour-etape { margin: 0 0 10px; }
-/* Juste au 2e essai : ni vert ni rouge, l'or du site, sans coche ni croix */
-.jeu-retour.corrige { border-color: rgba(217, 178, 111, 0.5); }
-:is(.jeu-retour.corrige .jeu-message, .retour-etape.corrige) > p:first-child > b:first-child { color: var(--or-clair); }
-.fin-conclusion { margin: 10px 0 0 !important; color: var(--texte); }
-.fin-suite { margin: 14px 0 0; }
-.fin-details { margin: 0 0 10px; padding: 10px 14px; border-radius: 12px; background: var(--fond-2); border: 1px solid var(--bord); }
-.fin-details summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; color: var(--or-clair); font-weight: 650; }
-.fin-details[open] summary { margin-bottom: 8px; }
-.fin-details .retour-etape p { max-width: 64ch; margin: 0 0 8px; }
-.fin-suite .lien-qcm { margin: 10px 0 0; }
-.niveau-etoiles.verrou-dit { color: var(--texte); font-size: 0.85rem; }
+.fin-details .retour-etape p { max-width: 64ch; margin: 0 0 8px; line-height: 1.5; }
 .retour-etape > p:last-child { margin-bottom: 0; }
+.sur-copie { margin: 0 0 10px; padding: 12px 16px 13px; border-radius: 14px; background: var(--or-fond); border: 1px solid rgba(217, 178, 111, 0.3); }
+.sur-copie p { margin: 0 0 6px; color: var(--or-clair); }
+.sur-copie ul { margin: 0; padding-left: 1.2em; }
+.sur-copie li { margin: 3px 0; line-height: 1.45; }
+.fin-suite .lien-qcm { margin: 0; }
 .lien-qcm a { display: inline-flex; align-items: center; min-height: 44px; color: var(--or-clair); }
-.fin-image { margin: 8px 0 0 !important; color: var(--texte); font-variant-numeric: tabular-nums; }
-.trace .numero-poignee { font: 700 14px var(--corps); fill: #c7a3ff; }
-.trace .t-poignee.t-survol .t-poignee-point { r: 10px; stroke: var(--or); stroke-width: 2; }
-.saisie-retour:empty { display: none; }
-.saisie-retour { flex: 1 1 100%; margin: 8px 0 0; padding: 10px 14px; border-radius: 12px; background: var(--fond-2); border: 1px solid rgba(255, 122, 122, 0.45); }
-.saisie-retour p { margin: 0 0 6px; } .saisie-retour p:last-child { margin: 0; }
-.saisie-retour b { color: var(--rouge); }
+
+/* ----- 13.11 Tablette et téléphone ----- */
+/* De 721 à 999 px : une seule colonne (l'étape, la feuille et ses outils, la règle) ; la page ne s'élargit pas plus
+   que ce que la hauteur de l'écran permet de montrer */
+@media (min-width: 721px) and (max-width: 999px) {
+  main.page-atelier.en-jeu { max-width: max(min(620px, calc((100vh - 70px) * 1.6)), calc((100vh - 326px) * 1.6 + 58px)); }
+}
+/* Téléphone : le site s'efface (règle body.en-niveau, section 2), il reste la barre du niveau, collée en haut,
+   l'étape, puis la feuille d'un bord à l'autre, qui reste à l'écran pendant qu'on répond dessous. */
+@media (max-width: 720px) {
+  main.page-atelier.en-jeu { padding: 0 16px 24px; }
+  #ecran-jeu .jeu-tete { position: sticky; top: 0; z-index: 15; display: grid; grid-template-columns: 44px minmax(0, 1fr) auto auto; grid-template-areas: "retour titre titre titre" "retour niveau enjeu son"; align-items: center; gap: 0 10px; margin: 0 -16px 10px; padding: 7px 12px 7px 10px; background: var(--fond); border-bottom: 1px solid var(--bord); }
+  .jeu-titres { display: contents; }
+  #ecran-jeu .jeu-tete .retour { grid-area: retour; justify-content: center; width: 44px; height: 44px; padding: 0; }
+  #ecran-jeu .jeu-tete .retour-mot { display: none; }
+  #ecran-jeu h2 { grid-area: titre; align-self: end; font-size: 1.06rem; line-height: 1.2; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  #ecran-jeu .jeu-tete .jeu-niveau { grid-area: niveau; align-self: center; margin: 0; font-size: 0.84rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .jeu-chapitre { display: none; }
+  .jeu-enjeu { grid-area: enjeu; }
+  .jeu-enjeu-mot { display: none; }
+  .etoiles-enjeu .ico { width: 20px; height: 20px; }
+  /* Le son : une petite icône, mais une zone de 44 px sous le doigt */
+  #ecran-jeu .jeu-tete .bouton-son { grid-area: son; position: relative; width: 34px; min-width: 0; height: 30px; min-height: 0; background: none; border: 0; }
+  #ecran-jeu .jeu-tete .bouton-son::after { content: ""; position: absolute; inset: -12px -8px -4px -6px; }
+  .jeu-corps { row-gap: 10px; }
+  .jeu-etape { padding: 13px 15px 14px; }
+  .jeu-avance { margin-bottom: 9px; }
+  .consigne { font-size: 1.06rem; scroll-margin-top: 76px; }
+  .jeu-savoir { padding: 13px 15px 14px; }
+  .jeu-notes { padding: 2px 15px 4px; }
+  /* La feuille : sans cadre, d'un bord à l'autre de l'écran, collée sous la barre du niveau (--sous-tete, traces.js) */
+  .jeu-table { padding: 0; background: none; border: 0; border-radius: 0; }
+  .jeu-table .jeu-commandes { margin-top: 2px; padding: 0; }
+  .jeu-dessin { position: sticky; top: var(--sous-tete, 66px); z-index: 12; margin: 0 -16px; padding-bottom: 8px; background: var(--fond); }
+  #ecran-jeu.termine .jeu-dessin { position: static; }
+  /* Écran trop bas (téléphone tenu à l'horizontale, page très agrandie) : collées, la barre et la feuille cacheraient les réponses.
+     Elles défilent avec le reste (classe posée par traces.js), et la feuille tient en entier dans la hauteur de l'écran. */
+  #ecran-jeu.feuille-libre .jeu-tete, #ecran-jeu.feuille-libre .jeu-dessin { position: static; }
+  #ecran-jeu.feuille-libre .jeu-dessin { max-width: max(260px, calc((100vh - 64px) * 1.6)); margin-inline: auto; }
+  #ecran-jeu.feuille-libre .feuille { border-radius: 10px; overflow: hidden; }
+  #ecran-jeu.feuille-libre .jeu-dessin.avec-rappel .feuille { border-radius: 10px 10px 0 0; }
+  #ecran-jeu.feuille-libre .rappel-consigne { border-radius: 0 0 10px 10px; }
+  .feuille { border-radius: 0; box-shadow: none; }
+  .trace-legende { padding: 5px 12px 6px; font-size: 0.8rem; }
+  /* La question est passée au-dessus de l'écran : elle revient au pied de la feuille, à la place de l'échelle */
+  .jeu-dessin.avec-rappel .trace-legende { display: none; }
+  .rappel-consigne:not([hidden]) { position: relative; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; -webkit-box-pack: center; overflow: hidden; width: 100%; min-height: 49px; margin: 0; padding: 5px 44px 0 12px; font: inherit; font-size: 0.88rem; font-weight: 700; line-height: 1.35; text-align: left; color: var(--f-encre); background: var(--f-papier); border: 0; border-top: 1px solid var(--f-grille-fort); border-bottom: 5px solid transparent; border-radius: 0; cursor: pointer; }
+  .rappel-consigne::after { content: ""; position: absolute; right: 13px; top: 50%; width: 18px; height: 18px; margin-top: -9px; background: var(--f-encre-2);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5.5 15L12 8.5 18.5 15'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5.5 15L12 8.5 18.5 15'/%3E%3C/svg%3E") center / contain no-repeat; }
+  .rappel-consigne:focus-visible { outline: 3px solid var(--f-encre); outline-offset: -3px; }
+  /* 2e essai : le début de l'explication, restée sous l'écran ; la flèche pointe vers elle */
+  .rappel-consigne.verdict { font-weight: 600; }
+  .rappel-consigne.verdict b { font-weight: 800; color: var(--f-rouge); }
+  .rappel-consigne.verdict::after { transform: rotate(180deg); }
+  /* Un texte long (règle, énoncé) : deux lignes, et un bouton pour le lire en entier */
+  .regle.repliable:not(.ouverte) .regle-texte { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .lire-regle { display: inline-flex; align-items: center; min-height: 44px; margin: 0 0 -8px; padding: 0; font: inherit; font-size: 0.9rem; font-weight: 600; color: var(--or-clair); background: none; border: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+  /* Les outils : trois colonnes égales, l'icône au-dessus du mot ; puis Effacer et « Valider », qui prend la place qui reste */
+  .aide-trace { min-height: 4.35em; font-size: 0.93rem; }
+  .outils-trace { flex: 1 1 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .outil-trace { flex-direction: column; gap: 3px; min-height: 54px; padding: 6px 4px; font-size: 0.88rem; }
+  .jeu-actions > .bouton:not(.choix-rayon) { min-height: 50px; }
+  #ecran-jeu[data-zone="feuille"] .jeu-actions > .bouton:not(.secondaire) { flex: 1 1 auto; justify-content: center; margin-left: 0; padding-inline: 20px; }
+  /* La correction sous la feuille : le message, puis « Continuer » sur toute la largeur */
+  #ecran-jeu[data-zone="feuille"][data-retour]:not([data-retour="essai"]) .jeu-commandes { grid-template-columns: minmax(0, 1fr); margin-top: 4px; padding: 12px; }
+  #ecran-jeu[data-zone="feuille"][data-retour]:not([data-retour="essai"]) .jeu-retour { align-items: flex-start; }
+  .jeu-retour { padding: 13px 14px; }
+  .jeu-compagnon { width: 52px; }
+  .jeu-retour.fin { grid-template-columns: 56px minmax(0, 1fr); gap: 4px 14px; padding: 14px 15px 16px; }
+  .jeu-retour.fin .jeu-compagnon { width: 56px; }
+}
 @media (max-width: 520px) {
-  /* Téléphone : le dessin prend toute la largeur de l'écran, d'un bord à l'autre */
-  .jeu-dessin { margin: 0 -16px; }
-  /* Rangée de boutons serrée : Effacer devient une icône seule (son nom reste lu par les lecteurs d'écran) */
-  .jeu-actions .bouton { padding-inline: 20px; }
-  .effacer-trace { padding-inline: 14px !important; }
-  .effacer-trace span:last-child { display: none; }
-  .aide-trace { min-height: 4.4em; order: -1; margin: 0 0 4px; }
-  .aide-clavier { order: -1; }
-  .trace-cadre { border-radius: 0; border-left: 0; border-right: 0; }
-  .trace:focus-visible { border-radius: 0; }
-  .trace-legende { margin: 8px 16px 0; font-size: 0.8rem; }
-  .regle { font-size: 0.93rem; }
-  .jeu-compagnon { width: 46px; }
+  /* Sur un petit écran, une unité du dessin fait moins d'un pixel : les lettres grossissent, les zones à toucher aussi */
   .trace .t-label { font-size: 20px; }
-  .trace .t-label.point { font-size: 21px; }
+  .trace .t-label.point { font-size: 20px; }
   .trace .t-label.repere { font-size: 18px; }
-  .trace .t-label.petit { font-size: 18px; }
-  .niveau-vignette { width: 60px; }
-  /* Zones à toucher du dessin, élargies : sur un petit écran une unité du dessin fait moins d'un pixel */
+  .trace .t-label.petit { font-size: 17px; }
+  .trace .t-label.numero { font-size: 18px; transform: translateY(1.5px); }     /* le chiffre, plus gros, reste au milieu de sa pastille */
+  .trace .numero-poignee { font-size: 18px; }
+  .trace .t-numero-fond { r: 17px; }
   .trace .t-cible-zone { r: 34px; }
   .trace .t-zone-clic { stroke-width: 44; }
-  .trace .t-zone-clic-rond { r: 26px; }
-  .niveau:hover:not(.ferme) { padding-left: 6px; }
-  .trace .t-label.numero { font-size: 18px; }
-  .trace .t-numero-fond { r: 17px; }
+  .trace .t-zone-clic-rond { r: 29px; }
+  .trace .t-label.s-etiq { font-size: 17px; }
+  .trace .t-label.petit-etiq { font-size: 16px; }
+  .trace .t-label.bleu-etiq, .trace .t-label.violet-etiq { font-size: 18px; }
+  .trace .t-label.s-note { font-size: 17px; }
+  .trace .s-emplacement-zone { r: 29px; }
+  /* Une rangée de boutons serrée : avec un indice, Effacer devient une icône seule (son nom reste lu) */
+  .jeu-actions:has(.bouton-indice) .effacer-trace span:last-child { display: none; }
+  .jeu-actions .effacer-trace, .jeu-actions .bouton-indice { padding-inline: 14px; }
 }
-
 @media (max-width: 360px) {
+  .trace .t-label.petit, .trace .t-label.s-note { font-size: 18px; }
+  .trace .t-label.s-etiq, .trace .t-label.petit-etiq, .trace .t-label.bleu-etiq, .trace .t-label.violet-etiq { font-size: 18px; }
   .trace .s-emplacement-zone { r: 33px; }
-  .trace .t-label.s-etiq, .trace .t-label.bleu-etiq, .trace .t-label.violet-etiq { font-size: 18px; }
-  .jeu-actions .bouton { padding-inline: 16px; }
+  .trace .t-zone-clic-rond { r: 33px; }
   .indice-detail { display: none; }
+  .outil-trace { font-size: 0.84rem; }
 }
 
 /* ---------- 14. Profil et compte ---------- */
@@ -2043,9 +2312,8 @@ html[data-fond="clair"] {
   --tres-doux: #9ba4b6;
 }
 /* Sur ces cartes plus claires, un élément grisé à moitié transparent passait sous le seuil de lisibilité
-   (4,2 au lieu de 4,5) : bouton désactivé (« Précédente » de l'examen blanc), niveau verrouillé de l'Atelier. */
+   (4,2 au lieu de 4,5) : bouton désactivé (« Précédente » de l'examen blanc), onglet de l'Atelier sans niveau. */
 html[data-fond="clair"] .bouton:disabled,
-html[data-fond="clair"] .niveau.ferme,
 html[data-fond="clair"] .atelier:disabled { opacity: 0.56; }
 
 /* ---------- 18. Petits écrans ---------- */
@@ -2387,55 +2655,6 @@ html:has(body.en-examen) { scroll-padding-top: 150px; }
 .pose-aide { margin: 8px 0 0; padding: 10px 12px; border-radius: 10px; background: rgba(217, 178, 111, 0.08); border: 1px solid rgba(217, 178, 111, 0.3); font-size: 0.95rem; line-height: 1.5; }
 .pose-etape .bouton.secondaire { margin-top: 10px; }
 
-#total-etoiles { white-space: nowrap; }
-@media (min-width: 721px) {
-  .jeu-commandes.essai { display: flex; flex-direction: column; }
-  .jeu-commandes.essai .jeu-retour { order: 2; margin: 14px 0 0; }
-}
-#jeu-consigne:focus, #jeu-titre:focus { outline: none; }
-.fil-etapes li { position: relative; }
-.trace .s-zone.s-faux .s-zone-forme { stroke: #ff8a7a; stroke-dasharray: none; stroke-width: 2; fill: rgba(255, 138, 122, 0.16); }
-.schema-aide { flex: 1 1 100%; }
-.jeu-retour:is(.mal, .corrige) .jeu-compagnon { animation: net 520ms var(--sortie) both; }
-.jeu-actions .choix-rayon.mauvais { box-shadow: inset 0 0 0 1px rgba(255, 122, 122, 0.6); }
-.jeu-actions .choix-rayon.mauvais::after { content: " ✕"; color: var(--rouge); font-weight: 800; }
-.jeu-actions .choix-rayon.bon::after { content: " ✓"; color: var(--vert); font-weight: 800; }
-.trace .t-candidat.t-corrige .t-candidat-trait { stroke: var(--or); stroke-dasharray: none; stroke-width: 2.5; }
-.trace .t-candidat.t-corrige .t-numero-fond { fill: var(--or); }
-.trace .t-faisceau-candidat.t-corrige .t-faisceau-bord { stroke: var(--or); }
-.trace .t-faisceau-candidat.t-corrige .t-faisceau-fond { fill: rgba(217, 178, 111, 0.2); }
-.fin-suite.avant { margin: 0 0 14px; }
-.jeu-commandes.essai .schema-aide { display: none; }
-/* Téléphone, pendant un niveau : le dessin d'abord, fixé sous la barre « Les niveaux » ; titre, consigne et boutons défilent dessous */
-@media (max-width: 720px) {
-  main.en-jeu .jeu-corps { display: flex; flex-direction: column; gap: 10px; }
-  main.en-jeu .jeu-dessin { order: 0; position: sticky; top: var(--sous-tete, 107px); z-index: 12; background: var(--fond); padding-bottom: 4px; }
-  main.en-jeu .jeu-texte { order: 1; }
-  main.en-jeu .jeu-commandes { order: 2; }
-  main.en-jeu .trace-legende { margin-top: 4px; }
-}
-.jeu-notes { margin: 8px 0 0; font-size: 0.9rem; color: var(--doux); }
-.jeu-notes summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; color: var(--or-clair); font-weight: 650; }
-.jeu-notes ul { margin: 0; padding-left: 1.2em; font-variant-numeric: tabular-nums; }
-.saisie-donnees { flex: 1 1 100%; margin: 0 0 6px; color: var(--texte); font-variant-numeric: tabular-nums; }
-.etiquette-schema.posee.donnee::before { content: ""; }
-.etiquette-schema.posee.donnee { font-style: italic; }
-.trace .t-ligne-eleve.t-faux-trait { stroke: #ff8a7a; opacity: 0.8; }
-/* Sous la scène fixe : une bande opaque, rien ne transparaît du texte qui défile dessous */
-@media (max-width: 720px) { main.en-jeu .jeu-dessin { padding-bottom: 8px; box-shadow: 0 1px 0 var(--bord); } }
-.aide-touches { flex: 1 1 100%; margin: 2px 0 0; color: var(--doux); font-size: 0.85rem; }
-@media (max-width: 720px) { main.en-jeu #ecran-jeu.termine .jeu-dessin { position: static; } }
-.jeu-actions .choix-rayon b { color: var(--or-clair); font-weight: 800; }
-.texte-choix { display: block; min-width: 0; white-space: normal; text-align: left; }
-.trace .t-f1 .t-faisceau-bord { stroke-dasharray: 7 4; }
-.trace .t-f2 .t-faisceau-bord { stroke-dasharray: 2 4; }
-.trace .t-numero-faisceau.f0 { fill: #c7a3ff; } .trace .t-numero-faisceau.f1 { fill: #9ec5ff; } .trace .t-numero-faisceau.f2 { fill: #e6dfcf; }
-.rappel-consigne { display: none; }
-@media (max-width: 720px) {
-  .rappel-consigne:not([hidden]) { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; width: 100%; min-height: 44px; margin: 4px 0 0; padding: 6px 16px; font: inherit; font-size: 0.88rem; font-weight: 700; line-height: 1.35; text-align: left; color: var(--texte); background: var(--fond-2); border: 0; border-top: 1px solid var(--bord); cursor: pointer; }
-}
-.fin-niveau.parfait .fin-titre { color: var(--or); }
-.fin-niveau.parfait .etoiles-fin .ico { width: 46px; height: 46px; }
 
 /* ---------- Calculette du QCM et de l'examen blanc (calculette.js), sur le modèle de la TI-83 Premium CE ---------- */
 .bouton-calculette { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; margin: 10px 0 0; padding: 8px 15px; font: inherit; font-size: 0.9rem; color: var(--or-clair); background: transparent; border: 1px solid var(--bord-fort); border-radius: 999px; cursor: pointer; transition: background var(--vite), border-color var(--vite); }
@@ -2821,14 +3040,14 @@ nav a.lien-compte:not(.avec-avatar) .pastille-amis { left: 22px; }
 .bilan-amis a { color: var(--or-clair); font-weight: 700; }
 
 /* ---------- Atelier des tracés : chapitre « Mécanique » (ETSO) ----------
-   Le mécanisme sur la planche : une couleur par pièce (comme les groupes colorés des sujets),
+   Le mécanisme sur la feuille : une couleur par pièce (comme les groupes colorés des sujets),
    les symboles normalisés des liaisons, le tableau Tx Ty Tz Rx Ry Rz de la copie. */
-/* Chaque pièce : un trait clair, un fond plein, un reflet et une ombre (le relief des pièces rondes) */
-.trace .m-c1 { --m: #a9c2e4; --m-fond: #2a3850; --m-reflet: #3b4f70; --m-ombre: #1e2839; }
-.trace .m-c2 { --m: #a6d3b0; --m-fond: #29443a; --m-reflet: #3a5e4f; --m-ombre: #1d3129; }
-.trace .m-c3 { --m: #ecaa94; --m-fond: #55332a; --m-reflet: #74473a; --m-ombre: #3d241e; }
-.trace .m-c4 { --m: #cdb6ea; --m-fond: #3c3252; --m-reflet: #534670; --m-ombre: #2b243b; }
-.trace .m-c5 { --m: #e2d48e; --m-fond: #4a4426; --m-reflet: #665d35; --m-ombre: #35311b; }
+/* Chaque pièce : un trait foncé, un fond clair, un reflet et une ombre (le relief des pièces rondes) */
+.trace .m-c1 { --m: #2f5fae; --m-fond: #d9e4f5; --m-reflet: #eef3fb; --m-ombre: #a9bfe3; }
+.trace .m-c2 { --m: #2f7a4c; --m-fond: #d7ebdc; --m-reflet: #ecf6ee; --m-ombre: #a5cfb1; }
+.trace .m-c3 { --m: #b0492c; --m-fond: #f5ddd3; --m-reflet: #fbeee8; --m-ombre: #e4b3a0; }
+.trace .m-c4 { --m: #6b4bb0; --m-fond: #e3daf4; --m-reflet: #f1ecfa; --m-ombre: #bfaee3; }
+.trace .m-c5 { --m: #7f6008; --m-fond: #f0e3b4; --m-reflet: #f8f0d6; --m-ombre: #d6c178; }
 .trace .m-forme { fill: var(--m-fond); stroke: var(--m); stroke-width: 1.5; stroke-linejoin: round; }
 .trace .m-plein { stroke: none; }
 .trace .m-reflet { fill: var(--m-reflet); }
@@ -2838,38 +3057,50 @@ nav a.lien-compte:not(.avec-avatar) .pastille-amis { left: 22px; }
 .trace .m-hach { stroke: var(--m); stroke-width: 1.1; stroke-opacity: 0.55; }
 .trace .m-dents { stroke: var(--m); stroke-width: 1.2; }
 .trace .m-moyeu { fill: var(--m-ombre); stroke: var(--m); stroke-width: 1.2; }
-.trace .m-verre { fill: rgba(169, 201, 247, 0.16); stroke: #a9c9f7; stroke-width: 1.5; stroke-linejoin: round; }
+.trace .m-verre { fill: rgba(31, 79, 201, 0.1); stroke: #4a6fb5; stroke-width: 1.5; stroke-linejoin: round; }
 .trace .m-ligne { fill: none; stroke: var(--m); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
 .trace .m-ligne.fin { stroke-width: 1; }
 .trace .m-ligne.sombre { stroke: var(--m-ombre); stroke-width: 2.2; }
 .trace .m-ligne.clair { stroke: var(--m-reflet); stroke-width: 2; }
 .trace .m-ligne.m-filet { stroke-width: 1.1; }
-.trace .m-marquee .m-forme, .trace .m-marquee .m-contour { stroke: var(--t-image); stroke-width: 2.4; }
+.trace .m-marquee .m-forme, .trace .m-marquee .m-contour { stroke: var(--f-or); stroke-width: 2.6; }
 .trace.m-jouable .m-piece { cursor: pointer; }
 .trace.m-jouable .m-piece:hover .m-contour, .trace.m-jouable .m-piece:hover .m-forme { stroke-width: 2.4; }
-.trace .m-bulle { fill: var(--t-encre); stroke: var(--m); stroke-width: 1.6; }
+.trace .m-bulle { fill: var(--f-papier); stroke: var(--m); stroke-width: 1.6; }
 .trace .t-label.m-num { font-size: 12px; fill: var(--m); stroke-width: 3px; }
 .trace .m-attache { stroke: var(--m); stroke-width: 1; }
 .trace .m-attache-point { fill: var(--m); }
-.trace .m-halo { fill: var(--t-encre); fill-opacity: 0.86; }
+.trace .m-halo { fill: var(--f-papier); fill-opacity: 0.86; }
 .trace .m-symb { fill: none; stroke: var(--m); stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; }
 .trace .m-symb.fin { stroke-width: 1.3; }
-.trace .m-cible { fill: rgba(217, 178, 111, 0.1); stroke: var(--t-image); stroke-width: 1.6; stroke-dasharray: 4 4; }
-.trace .m-mvt { fill: none; stroke: var(--t-lumiere); stroke-width: 2; stroke-linecap: round; }
-.trace .m-mvt-plein, .trace .m-pointe { fill: var(--t-lumiere); }
-.trace .m-axe-mvt { stroke: var(--t-lumiere); stroke-width: 1; stroke-dasharray: 6 3 2 3; }
-.trace .m-axes line { stroke: var(--t-gris); stroke-width: 1.4; }
-.trace .m-axes circle { fill: none; stroke: var(--t-gris); stroke-width: 1.4; }
-.trace .m-axes circle.plein { fill: var(--t-gris); stroke: none; }
-.trace .t-label.petit-axe { font: italic 500 14px var(--marque); fill: #bcc4d2; }
-.trace .m-bati line { stroke: var(--t-gris); stroke-width: 1.4; }
-.trace-legende .m-nomenclature { color: var(--texte); }
-/* Choisir un symbole : quatre petites planches, deux par ligne */
-.jeu-actions .choix-rayon.m-choix-symbole { flex: 1 1 calc(50% - 8px); display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 68px; text-align: center; }
-.jeu-actions .m-num-choix { font-weight: 800; color: var(--doux); }
-.m-mini { flex: none; width: 72px; height: 72px; background: #0c0f15; border-radius: 8px; }
-.jeu-actions .m-bouger { flex: 1 1 100%; margin-top: 4px; }
-.jeu-actions .m-dit { flex: 1 1 100%; margin: 2px 0 0; }
+.trace .m-cible { fill: rgba(168, 105, 10, 0.1); stroke: var(--f-or); stroke-width: 1.8; stroke-dasharray: 4 4; }
+.trace .m-mvt { fill: none; stroke: var(--f-stylo); stroke-width: 2; stroke-linecap: round; }
+.trace .m-mvt-plein, .trace .m-pointe { fill: var(--f-stylo); }
+.trace .m-axe-mvt { stroke: var(--f-stylo); stroke-width: 1; stroke-dasharray: 6 3 2 3; }
+.trace .m-axes line { stroke: var(--f-encre-2); stroke-width: 1.4; }
+.trace .m-axes circle { fill: none; stroke: var(--f-encre-2); stroke-width: 1.4; }
+.trace .m-axes circle.plein { fill: var(--f-encre-2); stroke: none; }
+.trace .t-label.petit-axe { font: 700 13px var(--corps); fill: var(--f-encre-2); }
+.trace .m-bati line { stroke: var(--f-encre-2); stroke-width: 1.4; }
+.trace .m-cache { fill: none; stroke: var(--m); stroke-width: 1.2; stroke-dasharray: 5 3; }
+.trace .m-estompe { opacity: 0.45; }
+.trace .m-repere-bouge { visibility: hidden; }     /* le numéro d'une pièce qui bouge revient quand elle s'arrête */
+.trace .t-grille.m-grille { stroke: rgba(23, 27, 36, 0.04); }
+.trace .t-grille.m-grille.fort { stroke: rgba(23, 27, 36, 0.09); }
+@media (max-width: 520px) {
+  .trace .m-bulle { r: 12px; }
+  .trace .t-label.m-num { font-size: 17px; transform: translateY(1.8px); }
+  .trace .t-label.petit-axe { font-size: 18px; }
+}
+/* Choisir un symbole : quatre petites feuilles, deux par ligne ; le numéro en haut à gauche, la coche ou la croix à droite */
+.jeu-actions .choix-rayon.m-choix-symbole { position: relative; flex: 1 1 calc(50% - 5px); justify-content: center; min-height: 96px; padding: 10px; text-align: center; }
+.jeu-actions .m-num-choix { position: absolute; top: 8px; left: 8px; display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 50%; font-size: 0.9rem; font-weight: 800; line-height: 1; color: #fff; background: var(--f-violet); }
+.jeu-actions .choix-rayon.m-choix-symbole:is(.bon, .mauvais)::after { position: absolute; top: 11px; right: 10px; margin: 0; }
+.jeu-actions .choix-rayon.bon .m-num-choix { background: var(--f-vert); }
+.jeu-actions .choix-rayon.mauvais .m-num-choix { background: var(--f-rouge); }
+.m-mini { flex: none; width: 76px; height: 76px; background: var(--f-papier); border-radius: 8px; }
+.jeu-actions .m-bouger { flex: 1 1 100%; justify-content: center; border-radius: 12px; }
+.jeu-actions .m-dit { flex: 1 1 100%; margin: 0; }
 /* Le tableau des mouvements, comme sur la copie : 0 = bloqué, 1 = possible */
 .m-tableau { flex: 1 1 100%; }
 .m-tableau fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
@@ -2887,14 +3118,9 @@ nav a.lien-compte:not(.avec-avatar) .pastille-amis { left: 22px; }
 .m-case:disabled { cursor: default; }
 .jeu-actions .m-conj { display: flex; flex-direction: row; justify-content: flex-start; align-items: center; gap: 10px; width: 100%; min-height: 44px; margin-top: 8px; color: var(--texte); font-weight: 400; text-align: left; cursor: pointer; }
 .m-conj input { width: 20px; height: 20px; flex: none; accent-color: var(--or); }
-.m-tableau .bouton { margin-top: 8px; }
+.m-tableau .bouton { width: 100%; justify-content: center; margin-top: 8px; }
 @media (max-width: 360px) { .m-cases { gap: 4px; } .m-case-nom { font-size: 0.8rem; } }
 @media (prefers-reduced-motion: reduce) { .m-case { transition: none; } }
-.trace .m-cache { fill: none; stroke: var(--m); stroke-width: 1.2; stroke-dasharray: 5 3; }
-.trace .m-estompe { opacity: 0.45; }
-.trace .m-repere-bouge { visibility: hidden; }     /* le numéro d'une pièce qui bouge revient quand elle s'arrête */
-.trace .t-grille.m-grille { stroke: rgba(255, 255, 255, 0.032); }
-.trace .t-grille.m-grille.fort { stroke: rgba(255, 255, 255, 0.07); }
 
 /* ---------- Ouvert depuis Instagram, TikTok ou Facebook (appli.js) : bandeau « Ouvrir dans Safari » ---------- */
 html.dans-appli, html.dans-appli body { overscroll-behavior-y: none; }   /* la page ne fait plus glisser la fenêtre de l'appli */
