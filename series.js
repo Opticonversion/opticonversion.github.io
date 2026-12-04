@@ -35,6 +35,16 @@ const Series = (() => {
     return e;
   };
   const bouton = (texte, classe, action) => { const b = el("button", classe, texte); b.type = "button"; b.onclick = action; return b; };
+  // La réponse de la connexion (compte.js) : l'uid, null si personne n'est connecté, undefined si elle n'a pas
+  // répondu dans le délai. Sur téléphone, Firebase peut mettre plus de 6 s : avant le 4 déc. 2026, la page concluait
+  // alors « pas connecté » et l'élève se reconnectait pour rien. Ici on attend l'évènement « compte-change ».
+  const ceNavigateurEtaitConnecte = () => { try { return !!Coffre.lireTexte("compte-uid"); } catch (e) { return false; } };
+  const attendreCompte = delai => new Promise(ok => {
+    if (window.compteUid !== undefined && window.Classe) { ok(window.compteUid); return; }
+    const t = setTimeout(fini, delai);
+    window.addEventListener("compte-change", fini);
+    function fini() { clearTimeout(t); window.removeEventListener("compte-change", fini); ok(window.Classe ? window.compteUid : undefined); }
+  });
   const sansAccents = t => String(t).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
   const enonceSite = q => String(q.question || "").replace(/\[\[([^|\]]*)\|([^\]]*)\]\]/g, "$1/$2");   // fractions [[a|b]] → a/b
   const nomEpreuve = code => { const e = EPREUVES.find(x => x.code === code); return e ? (e.court || e.nom) : code; };
@@ -978,9 +988,23 @@ const Series = (() => {
     // La série du prof (élève de la classe, ou prof qui la revoit) : il faut être connecté
     async function chargerDevoir() {
       attente.textContent = "Chargement de la série…";
+      if (!attente.isConnected) conteneur.appendChild(attente);
       try {
-        for (let i = 0; i < 60 && (!window.Classe || window.compteUid === undefined); i++) await new Promise(r => setTimeout(r, 100));
-        if (!window.compteUid) {
+        const etaitConnecte = ceNavigateurEtaitConnecte();
+        const lent = setTimeout(() => { attente.textContent = "Connexion à ton compte…"; }, 4000);
+        const uid = await attendreCompte(etaitConnecte ? 25000 : 10000);
+        clearTimeout(lent);
+        if (!conteneur.isConnected) return;
+        if (uid === undefined) {
+          // Pas de réponse : on ne dit pas « connecte-toi » (il l'est peut-être) ; on réessaie dès qu'elle arrive
+          attente.remove();
+          const p = el("p", "message-vide", "Ton compte ne répond pas pour le moment (réseau ?). ");
+          p.appendChild(bouton("Réessayer", "bouton secondaire", () => { p.remove(); chargerDevoir(); }));
+          conteneur.appendChild(p);
+          window.addEventListener("compte-change", () => { if (p.isConnected) { p.remove(); chargerDevoir(); } }, { once: true });
+          return;
+        }
+        if (!uid) {
           attente.remove();
           const p = el("p", "message-vide", "Connecte-toi avec ton compte pour faire la série de ton prof. ");
           const a = el("a", null, "Me connecter");
@@ -1150,7 +1174,8 @@ const Series = (() => {
     const dessiner = liste => {
       const aFaire = liste.filter(x => !x.note && x.nb > 0)
         .sort((a, b) => (a.limite || Infinity) - (b.limite || Infinity) || b.cree - a.cree);
-      if (!aFaire.length || !bloc.isConnected) return;
+      if (!bloc.isConnected) return;
+      if (!aFaire.length) { bloc.hidden = true; return; }
       bloc.innerHTML = "";
       const h = el("h2", null, aFaire.length > 1 ? aFaire.length + " séries à faire pour ta classe" : "Une série à faire pour ta classe");
       h.id = "titre-a-faire";
@@ -1172,14 +1197,24 @@ const Series = (() => {
       bloc.append(h, ul);
       bloc.hidden = false;
     };
-    if (aFaireCache && aFaireCache.code === code && Date.now() - aFaireCache.t < 120000) { dessiner(aFaireCache.liste); return; }
+    // La liste gardée s'affiche tout de suite, puis on la relit (une série que le prof vient d'envoyer doit
+    // apparaître : avant le 4 déc. 2026, elle restait cachée 2 minutes). Pas de relecture à moins de 15 s d'intervalle.
+    const garde = aFaireCache && aFaireCache.code === code ? aFaireCache : null;
+    if (garde) dessiner(garde.liste);
+    if (garde && Date.now() - garde.t < 15000) return;
     (async () => {
-      for (let i = 0; i < 60 && (!window.Classe || window.compteUid === undefined); i++) await new Promise(r => setTimeout(r, 100));
-      if (!window.compteUid || !window.Classe) return;
+      const uid = await attendreCompte(ceNavigateurEtaitConnecte() ? 25000 : 10000);
+      if (uid === undefined) {           // la connexion n'a pas encore répondu : on relit dès qu'elle répond
+        window.addEventListener("compte-change", () => { if (bloc.isConnected && window.compteUid) charger().catch(e => console.error(e)); }, { once: true });
+        return;
+      }
+      if (uid) await charger();
+    })().catch(e => console.error(e));
+    async function charger() {
       const liste = await window.Classe.devoirs();
       aFaireCache = { code, t: Date.now(), liste };
       dessiner(liste);
-    })().catch(e => console.error(e));
+    }
   }
 
   return { MIN, MAX, MENTION, TYPES, adresse, lien, lire, afficherCreation, afficherReception, creerRenvoiScore,

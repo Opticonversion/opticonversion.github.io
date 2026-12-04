@@ -211,6 +211,19 @@ if (!FIREBASE_CONFIG) {
 } else {
   // Sans internet (appli hors ligne), Firebase ne se charge pas : on réessaie au retour du réseau.
   // La progression attend dans ce navigateur (« attente ») et part à ce moment-là.
+  // compte.html, ce navigateur était connecté : pas de « Crée ton compte gratuit » pendant que la connexion répond
+  // (sur téléphone, Firebase met parfois plusieurs secondes ; l'élève croyait devoir se reconnecter, 4 déc. 2026).
+  // Sans réponse au bout de 15 s, le formulaire revient avec une phrase qui l'explique.
+  const dehorsEnAttente = lireTexte("compte-uid") ? document.getElementById("compte-deconnecte") : null;
+  if (dehorsEnAttente) {
+    dehorsEnAttente.hidden = true;
+    ui.etat("Connexion à ton compte…");
+    setTimeout(() => {
+      if (window.compteUid !== undefined || !dehorsEnAttente.hidden) return;
+      dehorsEnAttente.hidden = false;
+      ui.etat("Ton compte ne répond pas pour le moment (réseau ?). Recharge la page ; si ça continue, reconnecte-toi.");
+    }, 15000);
+  }
   const lancer = () => demarrer().catch(err => {
     console.error(err);
     ui.etat("La connexion est indisponible pour le moment. Ta progression reste gardée dans ce navigateur.");
