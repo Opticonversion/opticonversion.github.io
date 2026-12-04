@@ -477,8 +477,8 @@ select option { background: var(--fond); }
    rayons l'un après l'autre, puis l'image A'B' mise au point. Sans vivant.js ou animations coupées : dessin déjà fini. */
 .outil-atelier { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); align-items: center; gap: 12px 28px; }
 .outil-tete { display: flex; align-items: flex-start; gap: 16px; min-width: 0; }
-.apercu-trace { display: block; border: 1px solid var(--bord); border-radius: var(--rayon); background: var(--carte); padding: 6px 8px 0; }
-.apercu-legende { display: block; padding: 0 6px 10px; color: var(--doux); font-size: 0.84rem; line-height: 1.4; }
+.apercu-trace { display: block; border-radius: 10px; overflow: hidden; background: var(--f-papier); box-shadow: 0 10px 26px -14px rgba(0, 0, 0, 0.8); }
+.apercu-legende { display: block; padding: 7px 14px 8px; color: var(--f-encre-2); font-size: 0.84rem; line-height: 1.4; border-top: 1px solid var(--f-grille-fort); }
 @media (max-width: 720px) { .outil-atelier { grid-template-columns: minmax(0, 1fr); } }
 .apercu-pret .t-rayon line, .apercu-pret .t-image line { stroke-dasharray: var(--l) var(--l); stroke-dashoffset: var(--l); }
 .apercu-pret .t-pointe.image, .apercu-pret .t-label.image { opacity: 0; }
@@ -486,19 +486,10 @@ select option { background: var(--fond); }
 .apercu-pret.dessine .t-pointe.image, .apercu-pret.dessine .t-label.image { animation: apercu-net 500ms ease-out 3.3s forwards; }
 @keyframes apercu-trait { to { stroke-dashoffset: 0; } }
 @keyframes apercu-net { from { opacity: 0; filter: blur(3px); } to { opacity: 1; filter: none; } }
-/* L'aperçu garde le dessin d'origine de l'accueil (planche sombre, lumière en or) : ses traits sont réglés ici,
-   à part de la feuille claire de l'Atelier (section 13), dont il ne reprend que la mise en page des lettres. */
-.apercu-trace .trace { --t-verre: #a9c9f7; --t-lumiere: #f0cf8a; --t-image: #d9b26f; --t-ivoire: #f3eee4; --t-gris: #7f8898; --t-encre: #0c0f15; }
-.apercu-trace .trace .t-axe { stroke: var(--t-gris); stroke-width: 1.4; stroke-dasharray: none; }
-.apercu-trace .trace .t-foyer { stroke: #b4bccb; stroke-width: 1.5; stroke-linecap: round; }
-.apercu-trace .trace .t-lentille { stroke: var(--t-verre); stroke-width: 2.4; }
-.apercu-trace .trace .t-label { font: 700 15px var(--corps); fill: #ece7dd; stroke: var(--t-encre); stroke-width: 4px; }
-.apercu-trace .trace .t-label.repere { font: italic 500 14px var(--marque); fill: #bcc4d2; }
-.apercu-trace .trace .t-pointe { fill: var(--t-ivoire); }
-.apercu-trace .trace .t-pointe.image { fill: var(--t-image); }
-.apercu-trace .trace .t-objet { stroke: var(--t-ivoire); stroke-width: 3; }
-.apercu-trace .trace .t-image line { stroke: var(--t-image); stroke-width: 3.2; }
-.apercu-trace .trace .t-rayon line { stroke: var(--t-lumiere); stroke-width: 1.8; }
+/* L'aperçu est une petite feuille claire, comme le dessin de l'Atelier (section 13) : il en reprend les traits
+   (montage à l'encre, rayons au stylo bleu, image en or) ; seule l'épaisseur du verre lui est propre. */
+.apercu-trace .trace { display: block; }
+.apercu-trace .trace .t-lentille { stroke-width: 2.2; }
 @media (max-width: 520px) { .apercu-trace .trace .t-label { font-size: 20px; } .apercu-trace .trace .t-label.repere { font-size: 18px; } }
 
 /* Qui fait le site : un petit paragraphe signé, en bas de l'accueil */

@@ -241,37 +241,37 @@ TRACES.push({
   "theme": "Étude des champs",
   "systeme": {
     "objet": {
-      "x": -200,
-      "h": 15
+      "x": -130,
+      "h": 10
     },
     "elements": [
       {
         "type": "lentille",
         "nom": "Ob",
         "x": 0,
-        "f": 50,
-        "rayon": 12
+        "f": 100,
+        "rayon": 15
       },
       {
         "type": "diaphragme",
         "nom": "Iris",
-        "x": 20,
+        "x": 25,
         "rayon": 5
       },
       {
         "type": "diaphragme",
         "nom": "D",
-        "x": 40,
-        "rayon": 9
+        "x": 45,
+        "rayon": 10
       }
     ]
   },
   "vue": {
-    "xmin": -220,
-    "xmax": 240,
-    "hmax": 90,
-    "carreauX": 20,
-    "carreauY": 10
+    "xmin": -150,
+    "xmax": 120,
+    "hmax": 25,
+    "carreauX": 10,
+    "carreauY": 5
   },
   "etapes": [
     {
@@ -470,8 +470,8 @@ TRACES.push({
   "theme": "Étude des champs",
   "systeme": {
     "objet": {
-      "x": -400,
-      "h": 40
+      "x": -150,
+      "h": 15
     },
     "elements": [
       {
@@ -484,16 +484,16 @@ TRACES.push({
       {
         "type": "diaphragme",
         "nom": "Iris",
-        "x": 15,
-        "rayon": 6
+        "x": 20,
+        "rayon": 5
       }
     ]
   },
   "vue": {
-    "xmin": -420,
-    "xmax": 80,
-    "hmax": 45,
-    "carreauX": 20,
+    "xmin": -170,
+    "xmax": 130,
+    "hmax": 24,
+    "carreauX": 10,
     "carreauY": 5
   },
   "etapes": [
