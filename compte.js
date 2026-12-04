@@ -343,6 +343,144 @@ window.SeriesEnLigne = (() => {
   return { MAX_SERIES, lire, enregistrer, supprimer, toutSupprimer, mesSeries, signaler };
 })();
 
+// ---------- « Mes séries » (series.js, 4 déc. 2026, demande de David) ----------
+// Les séries qu'un prof (pour = "classe") ou un élève (pour = "pote") a préparées, envoyées ou pas, gardées sur son
+// compte : mesSeries/{id} (règles : firestore.rules ; lues par leur propriétaire seul). Pas d'expiration.
+// Champs : titre, questions (texte JSON { v: 2, elements }), envois (texte JSON { l: [envoi], enLigne }), cree, maj.
+//   envoi d'un prof = { c: code de la classe, n: nom de la classe, d: id de la série dans la classe, le: ms } ;
+//   envoi d'un élève = { le: ms } ; enLigne = l'id de la série rangée pour le lien (series/{id}), s'il y en a une.
+// Photos : mesSeries/{id}/photos/{pid}, déjà réduites par series.js.
+window.MesSeries = (() => {
+  const MAX = 50;
+  const LETTRES = "abcdefghijkmnpqrstuvwxyz23456789";
+  const erreur = code => Object.assign(new Error(code), { code });
+  const tirer = n => Array.from(crypto.getRandomValues(new Uint32Array(n)), x => LETTRES[x % LETTRES.length]).join("");
+  const pret = () => Promise.race([firebase, new Promise((_, non) => setTimeout(() => non(erreur("reseau")), 12000))]);
+  const moi = () => { if (!window.compteUid) throw erreur("compte"); return window.compteUid; };
+  const lireJSON = t => { try { return JSON.parse(t); } catch (e) { return null; } };
+  const millis = t => (t && typeof t.toMillis === "function" ? t.toMillis() : 0);
+  const photosDe = contenu => (contenu && Array.isArray(contenu.elements) ? contenu.elements : [])
+    .map(e => e && e.eleve && e.eleve.photo).filter(p => typeof p === "string" && /^[a-z0-9]{6}$/.test(p));
+  const propresEnvois = e => {
+    const l = (e && Array.isArray(e.l) ? e.l : []).filter(x => x && typeof x.le === "number").slice(-40);
+    const r = { l };
+    if (e && typeof e.enLigne === "string" && /^[a-z0-9]{8}$/.test(e.enLigne)) r.enLigne = e.enLigne;
+    return r;
+  };
+  const versSerie = d => {
+    const x = d.data(), contenu = lireJSON(x.questions);
+    return { id: d.id, pour: x.pour, titre: x.titre || "", contenu: contenu && Array.isArray(contenu.elements) ? contenu : { v: 2, elements: [] },
+      envois: propresEnvois(lireJSON(x.envois)), cree: millis(x.cree), maj: millis(x.maj) };
+  };
+
+  // Ses séries (prof : "classe", élève : "pote"), les plus récemment changées d'abord
+  async function liste(pour) {
+    const uid = moi();
+    const { F, db } = await pret();
+    const s = await F.getDocs(F.query(F.collection(db, "mesSeries"), F.where("proprietaire", "==", uid)));
+    return s.docs.map(versSerie).filter(x => !pour || x.pour === pour).sort((a, b) => b.maj - a.maj);
+  }
+  // Une série avec ses photos ({ pid: image }), ou null
+  async function lire(id) {
+    moi();
+    const { F, db } = await pret();
+    const s = await F.getDoc(F.doc(db, "mesSeries", id)).catch(e => { if (e && e.code === "permission-denied") return null; throw e; });
+    if (!s || !s.exists()) return null;
+    const x = versSerie(s);
+    x.photos = {};
+    await Promise.all(photosDe(x.contenu).map(async p => {
+      try { const ps = await F.getDoc(F.doc(db, "mesSeries", id, "photos", p)); if (ps.exists()) x.photos[p] = ps.data().image; } catch (e) {}
+    }));
+    return x;
+  }
+  // Crée (id null) ou met à jour. photos : celles que cite le contenu (les nouvelles partent, les inutiles s'effacent).
+  // envois : laissé tel quel s'il est absent (mise à jour). Renvoie l'id.
+  async function enregistrer({ id, pour, titre, contenu, photos, envois }) {
+    const uid = moi();
+    const { F, db } = await pret();
+    const texte = JSON.stringify(contenu);
+    if (texte.length > 60000) throw erreur("trop-long");
+    const voulues = photosDe(contenu);
+    let anciennes = [];
+    const champs = { titre: String(titre || "").slice(0, 60), questions: texte, maj: F.serverTimestamp() };
+    if (envois) champs.envois = JSON.stringify(propresEnvois(envois));
+    if (id) {
+      const s = await F.getDoc(F.doc(db, "mesSeries", id)).catch(() => null);
+      if (!s || !s.exists()) throw erreur("introuvable");
+      anciennes = photosDe(lireJSON(s.data().questions));
+      await F.updateDoc(F.doc(db, "mesSeries", id), champs);
+    } else {
+      if ((await liste()).length >= MAX) throw erreur("plein");
+      id = tirer(8);
+      await F.setDoc(F.doc(db, "mesSeries", id), Object.assign({ proprietaire: uid, pour, envois: JSON.stringify(propresEnvois(envois)), cree: F.serverTimestamp() }, champs));
+    }
+    await Promise.all(voulues.filter(p => !anciennes.includes(p)).map(p => (photos && photos[p]
+      ? F.setDoc(F.doc(db, "mesSeries", id, "photos", p), { image: photos[p], proprietaire: uid }) : null)));
+    await Promise.all(anciennes.filter(p => !voulues.includes(p)).map(p => F.deleteDoc(F.doc(db, "mesSeries", id, "photos", p)).catch(e => console.error(e))));
+    return id;
+  }
+  // Ajoute un envoi (et l'id de la série en ligne d'un élève) sans toucher aux questions. Renvoie les envois.
+  async function noterEnvoi(id, envoi, enLigne) {
+    moi();
+    const { F, db } = await pret();
+    const ref = F.doc(db, "mesSeries", id);
+    const s = await F.getDoc(ref);
+    if (!s.exists()) throw erreur("introuvable");
+    const e = propresEnvois(lireJSON(s.data().envois));
+    e.l.push(Object.assign({ le: Date.now() }, envoi || {}));
+    if (enLigne) e.enLigne = enLigne;
+    const r = propresEnvois(e);
+    await F.updateDoc(ref, { envois: JSON.stringify(r), maj: F.serverTimestamp() });
+    return r;
+  }
+  async function supprimer(id) {
+    moi();
+    const { F, db } = await pret();
+    let pids = [];
+    try { const s = await F.getDoc(F.doc(db, "mesSeries", id)); if (s.exists()) pids = photosDe(lireJSON(s.data().questions)); } catch (e) {}
+    await Promise.all(pids.map(p => F.deleteDoc(F.doc(db, "mesSeries", id, "photos", p)).catch(e => console.error(e))));
+    await F.deleteDoc(F.doc(db, "mesSeries", id));
+  }
+  // Suppression du compte : toutes ses séries partent avec lui
+  async function toutSupprimer() {
+    if (!window.compteUid) return;
+    for (const s of await liste()) await supprimer(s.id);
+  }
+  // Une fois (series.js garde la trace) : les séries qu'un prof a déjà envoyées à ses classes avant « Mes séries »
+  // entrent dans Mes séries. Même titre et mêmes questions envoyés à plusieurs classes = une seule série, plusieurs envois.
+  // deja = les ids des séries de classe déjà rangées (pour ne pas les ranger deux fois). Renvoie le nombre ajouté.
+  async function rangerDevoirs(deja) {
+    const uid = moi();
+    const { F, db } = await pret();
+    const classes = await F.getDocs(F.query(F.collection(db, "classes"), F.where("profs", "array-contains", uid)));
+    const groupes = new Map();
+    for (const c of classes.docs) {
+      const dv = await F.getDocs(F.collection(db, "classes", c.id, "devoirs")).catch(() => ({ docs: [] }));
+      for (const d of dv.docs) {
+        const x = d.data();
+        if (x.auteur !== uid || deja.has(d.id) || !lireJSON(x.questions)) continue;
+        const cle = (x.titre || "") + "\n" + x.questions;
+        if (!groupes.has(cle)) groupes.set(cle, { titre: x.titre || "", questions: x.questions, envois: [], source: [c.id, d.id] });
+        groupes.get(cle).envois.push({ c: c.id, n: String(c.data().nom || "").slice(0, 40), d: d.id, le: millis(x.cree) || Date.now() });
+      }
+    }
+    let n = 0;
+    const deja50 = (await liste()).length;
+    for (const g of groupes.values()) {
+      if (deja50 + n >= MAX) break;
+      const contenu = lireJSON(g.questions), photos = {};
+      await Promise.all(photosDe(contenu).map(async p => {
+        try { const ps = await F.getDoc(F.doc(db, "classes", g.source[0], "devoirs", g.source[1], "photos", p)); if (ps.exists()) photos[p] = ps.data().image; } catch (e) {}
+      }));
+      g.envois.sort((a, b) => a.le - b.le);
+      await enregistrer({ id: null, pour: "classe", titre: g.titre, contenu, photos, envois: { l: g.envois } });
+      n++;
+    }
+    return n;
+  }
+  return { MAX, liste, lire, enregistrer, noterEnvoi, supprimer, toutSupprimer, rangerDevoirs };
+})();
+
 async function demarrer() {
   // Les trois morceaux du SDK en même temps (avant le 4 déc. : l'un après l'autre, sensible sur un téléphone).
   // prof.html, classe.html et qcm.html les annoncent aussi dans leur <head> (modulepreload, même VERSION_SDK).
@@ -1416,6 +1554,7 @@ async function demarrer() {
     await Classe.quitter();              // espace prof : sa fiche dans sa classe (prénom, résumé) et sa part des totaux
     await Prof.arreter();                // un prof : ses classes et sa fiche prof
     await window.SeriesEnLigne.toutSupprimer();   // ses séries écrites pour un pote (series.js) et leurs photos
+    await window.MesSeries.toutSupprimer();       // « Mes séries » : ses séries gardées (prof ou élève) et leurs photos
     await F.deleteDoc(F.doc(db, "eleves", auth.currentUser.uid));
     await A.deleteUser(auth.currentUser);
     ecrireTexte("compte-uid", null);

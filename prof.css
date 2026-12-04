@@ -625,3 +625,17 @@ html[data-monde="classe"] .creer-barre { box-shadow: 0 8px 20px rgba(19, 23, 31,
   .direct-temoin, .direct-piste i.neuf { animation: none; }
   .serie-jauge-part { transition: none; }
 }
+
+/* « Mes séries » du prof (qcm.html#mes-series/classe/CODE, 4 déc. 2026) : cases à l'encre, état en couleur */
+html[data-monde="classe"] .series-onglets { border-radius: calc(var(--rayon-outil) + 3px); }
+html[data-monde="classe"] .series-onglets a, html[data-monde="classe"] .outil-serie { border-radius: var(--rayon-outil); }
+html[data-monde="classe"] .series-onglets a[aria-current="page"],
+html[data-monde="classe"] .outil-serie.principal { color: var(--ivoire); background: var(--nuit); border-color: var(--nuit); }
+html[data-monde="classe"] .series-onglets a[aria-current="page"] .series-onglets-n { background: rgba(255, 255, 255, 0.2); }
+html[data-monde="classe"] .ma-serie { --trait: var(--ambre-trait); --etat-fond: var(--ambre-fond); --etat-texte: var(--ambre-encre); box-shadow: 0 1px 2px rgba(19, 23, 31, 0.06); }
+html[data-monde="classe"] .ma-serie.envoyee { --trait: var(--vert-trait); --etat-fond: var(--vert-fond); --etat-texte: var(--vert-encre); }
+html[data-monde="classe"] .outil-serie { background: var(--carte); }
+html[data-monde="classe"] .outil-serie:hover { background: var(--carte-survol); }
+html[data-monde="classe"] .outil-serie.outil-supprimer { color: var(--rouge); }
+html[data-monde="classe"] .ma-serie-envoi a, html[data-monde="classe"] .ma-serie-statut a { color: var(--or-clair); }
+.prof-series-boutons { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }

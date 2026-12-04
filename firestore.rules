@@ -524,6 +524,46 @@ service cloud.firestore {
       }
     }
 
+    // « Mes séries » (series.js, 4 déc. 2026, demande de David) : les séries qu'un prof ou un élève a préparées,
+    // envoyées ou pas, gardées sur son compte d'une année sur l'autre. Lues et écrites par leur propriétaire SEUL
+    // (personne d'autre, pas même un prof ou un ami). pour = "classe" (prof) ou "pote" (élève) ; questions = le contenu
+    // de la série (texte JSON, même format que series/{id}) ; envois = à qui et quand elle est partie (texte JSON).
+    // 50 au plus par compte : vérifié par le navigateur (une règle ne sait pas compter). Photos : une par question.
+    function maSerieValide(d) {
+      return d.keys().hasOnly(["proprietaire", "pour", "titre", "questions", "envois", "cree", "maj"])
+        && d.keys().hasAll(["proprietaire", "pour", "titre", "questions", "envois", "cree", "maj"])
+        && d.proprietaire == request.auth.uid
+        && d.pour in ["classe", "pote"]
+        && texteValide(d.titre, 0, 60)
+        && texteValide(d.questions, 2, 60000)
+        && texteValide(d.envois, 2, 8000)
+        && d.maj == request.time;
+    }
+    match /mesSeries/{id} {
+      allow get: if request.auth != null && resource.data.proprietaire == request.auth.uid;
+      allow list: if request.auth != null && resource.data.proprietaire == request.auth.uid;
+      allow create: if request.auth != null && id.matches('^[a-z0-9]{8}$')
+        && maSerieValide(request.resource.data)
+        && request.resource.data.cree == request.time;
+      allow update: if request.auth != null && resource.data.proprietaire == request.auth.uid
+        && maSerieValide(request.resource.data)
+        && request.resource.data.cree == resource.data.cree
+        && request.resource.data.pour == resource.data.pour;
+      allow delete: if request.auth != null && resource.data.proprietaire == request.auth.uid;
+
+      match /photos/{pid} {
+        allow get: if request.auth != null && resource.data.proprietaire == request.auth.uid;
+        allow list: if false;
+        allow create, update: if request.auth != null && pid.matches('^[a-z0-9]{6}$')
+          && get(/databases/$(database)/documents/mesSeries/$(id)).data.proprietaire == request.auth.uid
+          && request.resource.data.keys().hasOnly(["image", "proprietaire"])
+          && request.resource.data.proprietaire == request.auth.uid
+          && texteValide(request.resource.data.image, 100, 210000)
+          && request.resource.data.image.matches('^data:image/jpeg;base64,[A-Za-z0-9+/=]+$');
+        allow delete: if request.auth != null && resource.data.proprietaire == request.auth.uid;
+      }
+    }
+
     // Lettre des nouveautés : n'importe qui peut S'INSCRIRE (sans compte). Une inscription = un document
     // (nom tiré au hasard) ; une adresse inscrite deux fois donne deux documents, dédoublonnés au moment d'envoyer.
     // Personne ne peut lire, modifier ni supprimer depuis le site : la liste se lit dans la console Firebase

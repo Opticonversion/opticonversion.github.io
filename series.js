@@ -17,7 +17,11 @@
 // Seules les questions ordinaires du site (Catalogue.ordinaires) se choisissent : ni cas, ni sujets blancs, ni entraînement.
 //
 // Dans le navigateur (Coffre.CLES « mes-series ») :
-//   { brouillon: { titre, elements, photos, id }, liste: [{ titre, ids, le } (version 1) | { titre, id, nb, le } (version 2)] }
+//   { brouillon: { titre, elements, photos, id, biblio }, brouillonClasse: {…}, liste: [{ titre, ids, le } (version 1) | { titre, id, nb, le } (version 2)],
+//     importe: { pote, classe } }
+// « Mes séries » (4 déc. 2026, demande de David) : avec un compte, chaque série préparée est gardée sur le compte
+// (compte.js, MesSeries ; biblio = son id), envoyée ou pas. Écran #mes-series (élève) et #mes-series/classe/CODE (prof),
+// un onglet à côté de « Créer une série ». Sans compte : la liste « liste » de ce navigateur, comme avant.
 
 const Series = (() => {
   const MIN = 3, MAX = 30, TITRE_MAX = 60, GARDEES = 10, PAR_PAGE = 40;
@@ -197,6 +201,8 @@ const Series = (() => {
       const r = { titre: nettoyerTitre(b.titre), elements, photos, id: typeof b.id === "string" && /^[a-z0-9]{8}$/.test(b.id) ? b.id : null };
       if (enMemoire && enMemoire.elements.length === elements.length) Object.assign(r.photos, enMemoire.photos);
       if (typeof b.limite === "string" && /^\d{4}-\d{2}-\d{2}$/.test(b.limite)) r.limite = b.limite;
+      if (typeof b.biblio === "string" && /^[a-z0-9]{8}$/.test(b.biblio)) r.biblio = b.biblio;     // sa place dans « Mes séries »
+      r.aJour = b.aJour === true;                                    // déjà gardée telle quelle dans « Mes séries »
       return r;
     };
     const brouillon = lireBrouillon(d && d.brouillon, brouillonEnMemoire);
@@ -207,7 +213,9 @@ const Series = (() => {
       const sIds = (s && Array.isArray(s.ids) ? s.ids : []).filter(id => ids.has(id)).slice(0, MAX);
       return sIds.length ? { titre: nettoyerTitre(s && s.titre), ids: sIds, le } : null;
     }).filter(Boolean).slice(0, GARDEES);
-    return { brouillon, brouillonClasse, liste };
+    // importe : { pote: true, classe: true } quand les séries d'avant « Mes séries » y ont été rangées (une fois par navigateur)
+    const importe = d && d.importe && typeof d.importe === "object" ? { pote: d.importe.pote === true, classe: d.importe.classe === true } : {};
+    return { brouillon, brouillonClasse, liste, importe };
   }
   function ecrireMesSeries(d) {
     brouillonEnMemoire = d.brouillon;
@@ -269,6 +277,12 @@ const Series = (() => {
   // (qcm.html#modifier/classe/CODE/id, 4 déc. 2026) ; l'écran part de la série en ligne, sans toucher au brouillon.
   function afficherCreation(conteneur, options) {
     const classe = options && options.classe ? options.classe : null;
+    let attenteBiblio = 0, enCoursBiblio = null, jetonBiblio = 0, biblioPlein = false;
+    const MOTS_BIBLIO = {
+      ok: classe ? "Gardée dans « Mes séries »." : "Gardée dans « Mes séries ».",
+      plein: classe ? "« Mes séries » est plein (50 séries) : supprimez-en une pour garder celle-ci." : "« Mes séries » est plein (50 séries) : supprimes-en une pour garder celle-ci.",
+      rate: classe ? "Pas encore gardée dans « Mes séries » : pas de connexion pour l'instant." : "Pas encore gardée dans « Mes séries » : pas de connexion pour l'instant."
+    };
     const modif = classe && options.modifier ? options.modifier : null;
     const CHAMP = classe ? "brouillonClasse" : "brouillon";
     const tv = (tu, vous) => (classe ? vous : tu);
@@ -277,18 +291,22 @@ const Series = (() => {
     // (sert à savoir si les questions ont changé, compte.js, Prof.modifierSerie)
     const avant = modif ? JSON.parse(JSON.stringify({ v: 2, elements: b0.elements.map(e => (typeof e === "string" ? { site: e } : e)) })) : null;
     const etat = { titre: b0.titre, elements: b0.elements.slice(), photos: Object.assign({}, b0.photos),
-      id: classe ? null : b0.id, limite: b0.limite || "", epreuve: null, theme: "", cherche: "", montrees: PAR_PAGE };
+      id: classe ? null : b0.id, limite: b0.limite || "", biblio: modif ? null : b0.biblio || null, aJour: !!b0.aJour,
+      epreuve: null, theme: "", cherche: "", montrees: PAR_PAGE };
     const table = tableIds();
     (!modif && options && options.ajouter || []).forEach(id => { if (table.has(id) && !etat.elements.includes(id) && etat.elements.length < MAX) etat.elements.push(id); });
     const derniere = etat.elements.slice().reverse().find(e => typeof e === "string");
     etat.epreuve = derniere ? table.get(derniere).epreuve : epreuvesTriees()[0].code;
     const photosUtiles = () => { const p = {}; etat.elements.forEach(e => { const x = e.eleve && e.eleve.photo; if (x && etat.photos[x]) p[x] = etat.photos[x]; }); return p; };
-    const sauver = () => { if (modif) return; const m = lireMesSeries(); m[CHAMP] = { titre: etat.titre, elements: etat.elements, photos: photosUtiles(), id: etat.id, limite: etat.limite }; ecrireMesSeries(m); };
+    // Dans ce navigateur (brouillon), puis dans « Mes séries » sur le compte, un instant après le dernier changement
+    const ecrireLocal = () => { if (modif) return; const m = lireMesSeries(); m[CHAMP] = { titre: etat.titre, elements: etat.elements, photos: photosUtiles(), id: etat.id, limite: etat.limite, biblio: etat.biblio, aJour: etat.aJour }; ecrireMesSeries(m); };
+    const sauver = () => { if (modif) return; etat.aJour = false; ecrireLocal(); planifierBiblio(); };
     const ids = () => etat.elements.filter(e => typeof e === "string");
     if (options && options.ajouter && options.ajouter.length) sauver();
 
     conteneur.innerHTML = "";
     conteneur.className = "creer-serie";
+    if (!modif) conteneur.appendChild(ongletsSeries(classe, "creer"));
     // Ordinateur : deux colonnes. À gauche on pioche (écrire ses questions, questions du site) ; à droite la série
     // (titre, date, ordre, Essayer, Envoyer), qui reste à l'écran. Téléphone : la série passe en haut, repliée, et la
     // barre « n questions, Voir, Envoyer » reste collée en bas. Un seul jeu d'éléments, rangé par style.css
@@ -366,16 +384,21 @@ const Series = (() => {
     const ordre = el("ol", "creer-ordre");
     const essayer = el("a", "bouton secondaire", "Essayer");
     const vider = bouton("Tout retirer", "lien-correction", () => {
-      etat.elements = []; etat.titre = ""; etat.photos = {}; etat.id = null; etat.limite = ""; champTitre.value = "";
+      const avait = etat.biblio && etat.aJour;
+      etat.elements = []; etat.titre = ""; etat.photos = {}; etat.id = null; etat.limite = ""; etat.biblio = null; champTitre.value = "";
+      jetonBiblio++;
       const champL = conteneur.querySelector("#serie-limite");
       if (champL) champL.value = "";
       sauver(); afficherListe(); majSerie(); champTitre.focus();
+      etatBiblio.textContent = avait ? tv("La série d'avant reste dans « Mes séries ».", "La série d'avant reste dans « Mes séries ».") : "";
     });
     vider.setAttribute("aria-label", "Tout retirer, pour une nouvelle série");
     vider.hidden = !!modif;            // en modification : rien à vider, la série reste en ligne
     const liens = el("p", "creer-panneau-liens");
     liens.append(essayer, vider);
-    corps.append(vide, ordre, liens);
+    const etatBiblio = el("p", "creer-biblio doux");          // « Gardée dans Mes séries. »
+    etatBiblio.setAttribute("aria-live", "polite");
+    corps.append(vide, ordre, liens, etatBiblio);
 
     // La barre : sur téléphone « n questions, Voir, Envoyer », collée en bas ; sur ordinateur, Envoyer au pied de la série
     const barre = el("div", "creer-barre");
@@ -466,27 +489,35 @@ const Series = (() => {
           serieModifiee(change);
           return;
         }
-        await window.Prof.envoyerSerie(classe.code, { titre: etat.titre, contenu, photos: photosUtiles(), limite });
+        const idDevoir = await window.Prof.envoyerSerie(classe.code, { titre: etat.titre, contenu, photos: photosUtiles(), limite });
+        // Rangée dans « Mes séries », avec cet envoi (un raté ici n'empêche pas l'envoi, déjà fait)
+        try {
+          const idB = await enregistrerBiblio(true);
+          if (idB) await window.MesSeries.noterEnvoi(idB, { c: classe.code, n: String(classe.nom || "").slice(0, 40), d: idDevoir });
+        } catch (e) { console.error(e); }
       } catch (e) {
         console.error(e);
         etatEnvoi.textContent = MESSAGES[e && e.code] || "L'envoi n'a pas marché. Réessayez dans un moment.";
         envoyer.disabled = false;
         return;
       }
-      const titreEnvoye = etat.titre, n = etat.elements.length;
-      etat.elements = []; etat.titre = ""; etat.photos = {}; etat.limite = "";
-      sauver();
+      const titreEnvoye = etat.titre, n = etat.elements.length, gardee = !!etat.biblio;
+      etat.elements = []; etat.titre = ""; etat.photos = {}; etat.limite = ""; etat.biblio = null; etat.aJour = true;
+      jetonBiblio++;
+      ecrireLocal();
       conteneur.innerHTML = "";
       const carte = el("div", "carte recue-carte");
       const fait = el("p", null, "Série envoyée à « " + (classe.nom || "votre classe") + " » : " + (titreEnvoye ? "« " + titreEnvoye + " », " : "") + pluriel(n, "question") + ".");
       fait.id = "serie-envoyee";
       carte.appendChild(fait);
-      carte.appendChild(el("p", "doux", "Vos élèves la trouvent en haut du QCM et sur la page de leur classe. Dans votre espace prof, vous voyez en direct à quelle question en est chacun, puis sa note et ses réponses (premier essai)."));
+      carte.appendChild(el("p", "doux", "Vos élèves la trouvent en haut du QCM et sur la page de leur classe. Dans votre espace prof, vous voyez en direct à quelle question en est chacun, puis sa note et ses réponses (premier essai)."
+        + (gardee ? " Elle est aussi gardée dans « Mes séries », pour l'envoyer à une autre classe ou l'an prochain." : "")));
       const retour = el("a", "bouton", "Voir les résultats");
       retour.href = "prof.html#" + classe.code;
       const autre = bouton("Créer une autre série", "bouton secondaire", () => afficherCreation(conteneur, { classe }));
       const actions = el("p", "creer-form-actions");
       actions.append(retour, autre);
+      if (gardee) { const mes = el("a", "bouton secondaire", "Mes séries"); mes.href = "#mes-series/classe/" + classe.code; actions.appendChild(mes); }
       carte.appendChild(actions);
       conteneur.appendChild(carte);
       // Le bouton « Envoyer » vient de disparaître avec l'écran : la carte prend la main (clavier) et sa première phrase est lue
@@ -554,13 +585,14 @@ const Series = (() => {
       const parti = await partager(texte, lien(entree), etatEnvoi, "Lien copié : colle-le dans WhatsApp, Insta ou un SMS.");
       if (parti || entree.id) {          // une série en ligne est enregistrée même si le partage a été fermé
         garderEnvoyee(entree);
-        afficherMesSeries();
         if (parti) window.compter?.("serie-creee", "Série créée et envoyée à un pote");
+        try {
+          const idB = await enregistrerBiblio(true);
+          if (idB) await window.MesSeries.noterEnvoi(idB, {}, entree.id || null);
+        } catch (e) { console.error(e); }
       }
     };
 
-    const mesSeries = el("section", "creer-mes-series");
-    pioche.appendChild(mesSeries);
 
     // ----- Le formulaire d'une question d'élève -----
     // index : position dans etat.elements pour modifier, null pour en ajouter une
@@ -832,79 +864,516 @@ const Series = (() => {
       if (ouvrir) ouvrir.disabled = n >= MAX;
     }
 
-    function afficherMesSeries() {
-      const m = lireMesSeries();
-      mesSeries.innerHTML = "";
-      if (!m.liste.length || classe) { mesSeries.hidden = true; return; }     // les séries d'une classe sont dans l'espace prof
-      mesSeries.hidden = false;
-      mesSeries.appendChild(el("h2", null, "Tes séries envoyées"));
-      const ul = el("ul");
-      m.liste.forEach(s => {
-        const li = el("li");
-        const texte = el("p");
-        const n = s.id ? s.nb : s.ids.length;
-        texte.appendChild(el("b", null, s.titre || "Série sans titre"));
-        texte.appendChild(el("small", "doux", pluriel(n, "question") + (s.id ? " · avec tes questions" : "") + (s.le ? " · le " + s.le.split("-").reverse().join("/") : "")));
-        const actions = el("p", "creer-ordre-actions");
-        const statut = el("span", "doux");
-        statut.setAttribute("role", "status");
-        actions.appendChild(bouton("Renvoyer le lien", "lien-correction", () =>
-          partager((s.titre ? "« " + s.titre + " » : " : "") + "ma série de " + n + " questions.", lien(s), statut, "Lien copié.")));
-        actions.appendChild(bouton("Modifier", "lien-correction", async () => {
-          if (!s.id) {
-            etat.titre = s.titre; etat.elements = s.ids.slice(); etat.photos = {}; etat.id = null;
-          } else {
-            statut.textContent = "Chargement…";
-            let r = null;
-            try { r = window.SeriesEnLigne ? await window.SeriesEnLigne.lire(s.id) : null; } catch (e) { statut.textContent = MESSAGES.reseau; return; }
-            if (!r || !r.aMoi) { statut.textContent = r ? "Connecte-toi avec le compte qui a créé cette série." : "Cette série n'existe plus en ligne."; if (!r) oublierEnvoyee(s.id); return; }
-            etat.titre = nettoyerTitre(r.titre); etat.elements = propresElements(r.contenu.elements, table); etat.photos = r.photos; etat.id = s.id;
-            statut.textContent = "";
+    // ----- « Mes séries » : la série est gardée sur le compte, un instant après le dernier changement -----
+    // jetonBiblio change quand l'écran passe à une autre série (Tout retirer, envoi à la classe) : un enregistrement
+    // parti avant ne lui donne pas sa place. plein : 50 séries, on n'essaie plus jusqu'au prochain affichage.
+    function planifierBiblio() {
+      clearTimeout(attenteBiblio);
+      if (modif) return;
+      attenteBiblio = setTimeout(() => { enregistrerBiblio(false).catch(e => console.error(e)); }, 1500);
+    }
+    // Renvoie l'id de la série dans « Mes séries » (null si pas de compte, série vide, ou pas enregistrée).
+    // tout : true juste avant un envoi (on attend la fin, et on essaie même si elle est à jour).
+    async function enregistrerBiblio(tout) {
+      clearTimeout(attenteBiblio);
+      while (enCoursBiblio) await enCoursBiblio;
+      if (modif || !window.MesSeries || !window.compteUid || !etat.elements.length) return null;
+      if (etat.aJour && etat.biblio) return etat.biblio;
+      if (biblioPlein && !etat.biblio) { if (tout) etatBiblio.textContent = MOTS_BIBLIO.plein; return null; }
+      const jeton = jetonBiblio;
+      const contenu = { v: 2, elements: etat.elements.map(e => (typeof e === "string" ? { site: e } : e)) };
+      const donnees = { pour: classe ? "classe" : "pote", titre: etat.titre, contenu, photos: photosUtiles() };
+      enCoursBiblio = (async () => {
+        try {
+          let id;
+          try { id = await window.MesSeries.enregistrer(Object.assign({ id: etat.biblio }, donnees)); }
+          catch (e) {
+            if (!(e && e.code === "introuvable")) throw e;              // supprimée entre-temps (autre appareil) : rangée de nouveau
+            id = await window.MesSeries.enregistrer(Object.assign({ id: null }, donnees));
           }
-          champTitre.value = etat.titre;
-          sauver(); afficherListe(); majSerie();
-          deplier(true);
-          champTitre.focus();
-        }));
-        if (s.id) {
-          let confirmer = false;
-          const sup = bouton("Supprimer", "lien-correction", async () => {
-            if (!confirmer) { confirmer = true; sup.textContent = "Supprimer pour de bon ?"; statut.textContent = "Touche le bouton une seconde fois pour la supprimer."; return; }
-            sup.disabled = true;
-            try {
-              await window.SeriesEnLigne.supprimer(s.id);
-              oublierEnvoyee(s.id);
-              if (etat.id === s.id) etat.id = null;
-              afficherMesSeries();
-            } catch (e) {
-              console.error(e);
-              statut.textContent = e && e.code === "not-found" ? "" : "La suppression n'a pas marché. Réessaie connecté avec le compte qui l'a créée.";
-              sup.disabled = false;
-            }
-          });
-          sup.onblur = () => {
-            if (!confirmer || sup.disabled) return;
-            confirmer = false;
-            sup.textContent = "Supprimer";
-            statut.textContent = "";
-          };
-          actions.appendChild(sup);
+          if (jeton !== jetonBiblio) return;
+          etat.biblio = id;
+          etat.aJour = JSON.stringify(contenu) === JSON.stringify({ v: 2, elements: etat.elements.map(e => (typeof e === "string" ? { site: e } : e)) }) && donnees.titre === etat.titre;
+          ecrireLocal();
+          etatBiblio.textContent = MOTS_BIBLIO.ok;
+          if (!etat.aJour) planifierBiblio();            // elle a encore changé pendant l'enregistrement
+        } catch (e) {
+          if (jeton !== jetonBiblio) return;
+          if (e && e.code === "plein") biblioPlein = true;
+          else console.error(e);
+          etatBiblio.textContent = MOTS_BIBLIO[e && e.code === "plein" ? "plein" : "rate"];
         }
-        actions.appendChild(statut);
-        li.append(texte, actions);
-        ul.appendChild(li);
-      });
-      mesSeries.appendChild(ul);
+      })();
+      await enCoursBiblio;
+      enCoursBiblio = null;
+      return etat.biblio;
     }
 
     // Le compte arrive après l'affichage (compte.js se charge en dernier) : la partie « Tes questions » suit
-    window.addEventListener("compte-change", () => { if (conteneur.isConnected && !blocEcrire.querySelector("form")) { afficherEcrire(); majSerie(); } });
+    window.addEventListener("compte-change", () => {
+      if (!conteneur.isConnected) return;
+      if (!blocEcrire.querySelector("form")) { afficherEcrire(); majSerie(); }
+      if (window.compteUid && !etat.aJour) planifierBiblio();
+    });
 
     afficherEcrire();
     remplirThemes();
     afficherListe();
     majSerie();
-    afficherMesSeries();
+    // Une série commencée ici sans être encore gardée (hors ligne, pas connecté, ou fermée trop vite) : rangée maintenant
+    if (!etat.aJour && etat.elements.length) planifierBiblio();
+    else if (etat.biblio && etat.elements.length) etatBiblio.textContent = MOTS_BIBLIO.ok;
+  }
+
+  // ---------- « Mes séries » (4 déc. 2026, demande de David) ----------
+  // Deux onglets en haut de l'écran : « Créer une série » et « Mes séries (n) ». classe : { code } pour un prof.
+  let biblioCompte = null;         // { uid, pour, n } : le nombre affiché dans l'onglet, sans relire à chaque écran
+  function ongletsSeries(classe, actif) {
+    const nav = el("nav", "series-onglets");
+    nav.setAttribute("aria-label", classe ? "Vos séries" : "Tes séries");
+    const suite = classe ? "/classe/" + classe.code : "";
+    const pour = classe ? "classe" : "pote";
+    let n = null;
+    [["creer", "Créer une série"], ["mes-series", "Mes séries"]].forEach(([h, texte]) => {
+      const a = el("a", null, texte);
+      a.href = "#" + h + suite;
+      if (h === actif) a.setAttribute("aria-current", "page");
+      if (h === "mes-series") { n = el("span", "series-onglets-n"); n.hidden = true; a.appendChild(n); }
+      nav.appendChild(a);
+    });
+    const montrer = nb => { n.textContent = nb; n.hidden = !nb; n.setAttribute("aria-label", nb + (nb > 1 ? " séries" : " série")); };
+    if (biblioCompte && biblioCompte.uid === window.compteUid && biblioCompte.pour === pour) montrer(biblioCompte.n);
+    else if (actif !== "mes-series") {
+      attendreCompte(8000).then(uid => (uid && window.MesSeries ? window.MesSeries.liste(pour) : null)).then(l => {
+        if (!l) return;
+        biblioCompte = { uid: window.compteUid, pour, n: l.length };
+        montrer(l.length);
+      }).catch(() => {});
+    }
+    nav.montrer = nb => { biblioCompte = { uid: window.compteUid, pour, n: nb }; montrer(nb); };
+    return nav;
+  }
+
+  // L'écran « Mes séries » : qcm.html#mes-series (élève) ou #mes-series/classe/CODE (prof, depuis prof.html).
+  // Chaque série dans sa case : jaune pas encore envoyée, verte envoyée (à quelles classes et quand). Boutons :
+  // Envoyer à une classe (prof) ou Envoyer le lien (élève), Modifier (elle s'ouvre dans « Créer une série »),
+  // Dupliquer, Supprimer. Sans compte (élève) : les séries envoyées depuis ce navigateur, comme avant.
+  async function afficherBibliotheque(conteneur, options) {
+    const classe = options && options.classe ? options.classe : null;
+    const pour = classe ? "classe" : "pote", CHAMP = classe ? "brouillonClasse" : "brouillon";
+    const tv = (tu, vous) => (classe ? vous : tu);
+    const suite = classe ? "/classe/" + classe.code : "";
+    conteneur.innerHTML = "";
+    conteneur.className = "mes-series";
+    const onglets = ongletsSeries(classe, "mes-series");
+    const etatG = el("p", "mes-series-etat doux", "Chargement de " + tv("tes", "vos") + " séries…");
+    etatG.setAttribute("role", "status");
+    const zone = el("div", "mes-series-zone");
+    conteneur.append(onglets, etatG, zone);
+    const uid = await attendreCompte(8000);
+    if (!conteneur.isConnected) return;
+    if (!uid || !window.MesSeries) {
+      etatG.textContent = "";
+      if (classe || uid === undefined) {
+        const p = el("p", "carte mes-series-vide", uid === undefined ? tv("Pas de connexion pour l'instant : réessaie dans un moment.", "Pas de connexion pour l'instant : réessayez dans un moment.")
+          : "Connectez-vous avec votre compte prof pour retrouver vos séries. ");
+        if (uid === null) { const a = el("a", null, "Me connecter"); a.href = "compte.html"; p.appendChild(a); }
+        zone.appendChild(p);
+        return;
+      }
+      afficherLocales(zone);
+      return;
+    }
+
+    // Une fois par navigateur : les séries d'avant « Mes séries » y entrent (prof : celles déjà envoyées à ses
+    // classes ; élève : celles envoyées depuis ce navigateur)
+    const m0 = lireMesSeries();
+    if (!m0.importe[pour]) {
+      try {
+        const deja = await window.MesSeries.liste(pour);
+        if (classe) {
+          const ids = new Set();
+          deja.forEach(s => s.envois.l.forEach(e => { if (e.d) ids.add(e.d); }));
+          await window.MesSeries.rangerDevoirs(ids);
+        } else await rangerLocales(deja);
+        const m = lireMesSeries();
+        m.importe[pour] = true;
+        ecrireMesSeries(m);
+      } catch (e) { console.error(e); }
+    }
+
+    let series;
+    try { series = await window.MesSeries.liste(pour); }
+    catch (e) { console.error(e); etatG.textContent = tv("Impossible de charger tes séries. Vérifie ta connexion, puis recharge la page.", "Impossible de charger vos séries. Vérifiez votre connexion, puis rechargez la page."); return; }
+    if (!conteneur.isConnected) return;
+    etatG.textContent = "";
+    let filtre = "toutes";
+    const MAXB = window.MesSeries.MAX;
+    const envoyee = s => s.envois.l.length > 0;
+
+    // Le haut : les filtres, le compte, et ce que fait « Modifier » pour une série déjà envoyée
+    const tete = el("div", "mes-series-tete");
+    const choix = el("fieldset", "choix-pastilles mes-series-filtres");
+    choix.appendChild(el("legend", "visuellement-cache", "Montrer"));
+    [["toutes", "Toutes"], ["pretes", "Pas encore envoyées"], ["envoyees", "Envoyées"]].forEach(([v, t]) => {
+      const l = el("label"), r = el("input");
+      r.type = "radio"; r.name = "mes-series-filtre"; r.value = v; r.checked = v === filtre;
+      r.onchange = () => { filtre = v; dessiner(); };
+      l.append(r, el("span", null, t));
+      choix.appendChild(l);
+    });
+    const compte = el("p", "mes-series-compte doux");
+    tete.append(choix, compte);
+    const aide = el("p", "aide mes-series-aide doux", classe
+      ? "« Modifier » change la série gardée ici. Les élèves qui l'ont déjà reçue gardent la version envoyée : pour la changer chez eux, utilisez « Modifier » dans l'espace prof."
+      : "Chaque série que tu prépares dans « Créer une série » se range ici toute seule.");
+    const ul = el("ul", "mes-series-liste");
+    const annonce = el("p", "visuellement-cache");
+    annonce.setAttribute("role", "status");
+    zone.append(tete, aide, ul, annonce);
+
+    function dessiner() {
+      onglets.montrer(series.length);
+      compte.textContent = pluriel(series.length, "série") + " sur " + MAXB;
+      choix.hidden = !series.some(envoyee) || series.every(envoyee);
+      if (choix.hidden) filtre = "toutes";
+      ul.innerHTML = "";
+      if (!series.length) {
+        const li = el("li", "carte mes-series-vide");
+        li.appendChild(el("p", null, tv("Aucune série pour l'instant. Celles que tu prépares dans « Créer une série » se rangent ici toutes seules, envoyées ou pas.",
+          "Aucune série pour l'instant. Celles que vous préparez dans « Créer une série » se rangent ici toutes seules, envoyées ou pas.")));
+        const a = el("a", "bouton", "Créer une série");
+        a.href = "#creer" + suite;
+        li.appendChild(a);
+        ul.appendChild(li);
+        return;
+      }
+      series.filter(s => filtre === "toutes" || (filtre === "envoyees") === envoyee(s)).forEach(s => ul.appendChild(carte(s)));
+    }
+
+    // Une case par série
+    function carte(s) {
+      const ouverte = lireMesSeries()[CHAMP].biblio === s.id;
+      const elements = propresElements(s.contenu.elements);
+      const n = elements.length, perso = elements.filter(e => typeof e === "object").length;
+      const eps = [];
+      elements.forEach(e => { if (typeof e === "string") { const c = e.split("-")[0]; if (!eps.includes(c)) eps.push(c); } });
+      const li = el("li", "ma-serie " + (envoyee(s) ? "envoyee" : "prete"));
+      li.dataset.id = s.id;
+      li.appendChild(el("h3", null, s.titre || "Série sans titre"));
+      const infos = [pluriel(n, "question"), eps.sort((a, b) => rang(a) - rang(b)).map(nomEpreuve).join(", "),
+        perso ? perso + (perso > 1 ? " écrites" : " écrite") + tv(" par toi", " par vous") : "",
+        "créée le " + dateCourte(Math.min(s.cree || Date.now(), ...s.envois.l.map(x => x.le))),
+        ouverte ? "ouverte dans « Créer une série »" : ""].filter(Boolean);
+      li.appendChild(el("p", "ma-serie-infos", infos.join(" · ")));
+      const etatS = el("p", "ma-serie-etat");
+      if (!envoyee(s)) etatS.textContent = "Pas encore envoyée";
+      else if (classe) {
+        const codes = [];
+        s.envois.l.forEach(e => { if (e.c && !codes.includes(e.c)) codes.push(e.c); });
+        const nomDe = c => { const e = s.envois.l.filter(x => x.c === c).pop(); return e && e.n ? e.n : c; };
+        etatS.textContent = codes.length > 1 ? "Envoyée à " + codes.length + " classes" : "Envoyée à « " + nomDe(codes[0]) + " »";
+        etatS.appendChild(el("small", null, s.envois.l.slice(-6).map(e => (codes.length > 1 ? (e.n || e.c) + " le " : "le ") + dateCourte(e.le)).join(" · ")));
+      } else {
+        const fois = s.envois.l.length;
+        etatS.textContent = "Lien envoyé le " + dateCourte(s.envois.l[fois - 1].le);
+        if (fois > 1) etatS.appendChild(el("small", null, fois + " envois"));
+      }
+      li.appendChild(etatS);
+
+      const outils = el("p", "ma-serie-outils");
+      const statut = el("p", "ma-serie-statut doux");
+      statut.setAttribute("role", "status");
+      const outil = (texte, icone, action, principal) => {
+        const b = bouton("", "outil-serie" + (principal ? " principal" : ""), action);
+        const i = el("span", "ico i-" + icone);
+        i.setAttribute("aria-hidden", "true");
+        b.append(i, el("span", null, texte));
+        return b;
+      };
+      const zoneEnvoi = el("div", "ma-serie-envoi");
+      zoneEnvoi.hidden = true;
+      const principal = classe
+        ? outil("Envoyer à une classe", "envoyer", () => ouvrirEnvoiClasse(s, zoneEnvoi, statut, principal), true)
+        : outil(envoyee(s) ? "Renvoyer le lien" : "Envoyer le lien", "lien", () => envoyerLien(s, statut, principal), true);
+      if (classe) principal.setAttribute("aria-expanded", "false");
+      if (n < MIN) { principal.disabled = true; statut.textContent = "Il faut au moins " + MIN + " questions pour " + tv("l'envoyer : touche « Modifier ».", "l'envoyer : touchez « Modifier »."); }
+      const modifier = outil("Modifier", "crayon", () => modifierSerie(s, statut, modifier));
+      const dupliquer = outil("Dupliquer", "cartes", () => dupliquerSerie(s, statut, dupliquer));
+      let confirmer = false;
+      const sup = outil("Supprimer", "corbeille", async () => {
+        if (!confirmer) { confirmer = true; sup.lastChild.textContent = "Supprimer pour de bon ?"; statut.textContent = tv("Touche le bouton une seconde fois pour la supprimer.", "Touchez le bouton une seconde fois pour la supprimer.") + (classe && envoyee(s) ? " Les séries déjà envoyées aux classes restent." : ""); return; }
+        sup.disabled = true;
+        try {
+          await window.MesSeries.supprimer(s.id);
+          const m = lireMesSeries();
+          if (m[CHAMP].biblio === s.id) { m[CHAMP].biblio = null; m[CHAMP].aJour = true; ecrireMesSeries(m); }      // le brouillon reste, sans la ranger de nouveau
+          series = series.filter(x => x.id !== s.id);
+          dessiner();
+          annonce.textContent = "Série supprimée.";
+          const suivant = ul.querySelector(".outil-serie");
+          if (suivant) suivant.focus({ preventScroll: true });
+        } catch (e) { console.error(e); sup.disabled = false; statut.textContent = tv("La suppression n'a pas marché. Réessaie dans un moment.", "La suppression n'a pas marché. Réessayez dans un moment."); }
+      });
+      sup.classList.add("outil-supprimer");
+      sup.onblur = () => { if (!confirmer || sup.disabled) return; confirmer = false; sup.lastChild.textContent = "Supprimer"; statut.textContent = ""; };
+      outils.append(principal, modifier, dupliquer, sup);
+      li.append(outils, zoneEnvoi, statut);
+      return li;
+    }
+    const remplacer = (s, nouvelle) => { series = series.map(x => (x.id === s.id ? nouvelle : x)); };
+
+    // Prof : choisir la classe (et une date, si on veut), puis envoyer
+    let classesProf = null;
+    async function ouvrirEnvoiClasse(s, zoneEnvoi, statut, principal) {
+      if (!zoneEnvoi.hidden) { zoneEnvoi.hidden = true; principal.setAttribute("aria-expanded", "false"); return; }
+      statut.textContent = "Chargement de vos classes…";
+      try { classesProf = classesProf || (window.Prof ? await window.Prof.classes() : []); }
+      catch (e) { console.error(e); statut.textContent = "Impossible de charger vos classes. Réessayez dans un moment."; return; }
+      statut.textContent = "";
+      zoneEnvoi.innerHTML = "";
+      if (!classesProf.length) {
+        const p = el("p", "doux", "Vous n'avez pas encore de classe. ");
+        const a = el("a", null, "Créer une classe dans l'espace prof");
+        a.href = "prof.html";
+        p.appendChild(a);
+        zoneEnvoi.appendChild(p);
+      } else {
+        const f = el("form", "ma-serie-form");
+        f.noValidate = true;
+        const fs = el("fieldset", "choix-pastilles");
+        fs.appendChild(el("legend", null, "À quelle classe ?"));
+        const dejaEnvoyee = c => s.envois.l.some(e => e.c === c);
+        // Cochée d'avance : la classe de l'espace prof d'où l'on vient si elle ne l'a pas reçue, sinon la première qui ne l'a pas reçue
+        const pasRecues = classesProf.filter(c => !dejaEnvoyee(c.code));
+        const cochee = (pasRecues.find(c => classe && c.code === classe.code) || pasRecues[0] || classesProf.find(c => classe && c.code === classe.code) || classesProf[0]).code;
+        classesProf.forEach(c => {
+          const l = el("label"), r = el("input");
+          r.type = "radio"; r.name = "classe-" + s.id; r.value = c.code;
+          r.checked = c.code === cochee;
+          l.append(r, el("span", null, (c.nom || c.code) + (dejaEnvoyee(c.code) ? " (déjà reçue)" : "")));
+          fs.appendChild(l);
+        });
+        const pDate = el("p", "creer-titre creer-limite");
+        const lab = el("label", null, "À faire avant le ");
+        lab.htmlFor = "limite-" + s.id;
+        lab.appendChild(el("small", "doux", "(facultatif)"));
+        const date = el("input");
+        Object.assign(date, { id: "limite-" + s.id, type: "date", min: new Date().toISOString().slice(0, 10) });
+        pDate.append(lab, date);
+        const actions = el("p", "creer-form-actions");
+        const go = el("button", "bouton", "Envoyer la série");
+        go.type = "submit";
+        const annuler = bouton("Annuler", "bouton secondaire", () => { zoneEnvoi.hidden = true; principal.setAttribute("aria-expanded", "false"); principal.focus(); });
+        actions.append(go, annuler);
+        f.append(fs, pDate, actions);
+        f.onsubmit = async e => {
+          e.preventDefault();
+          const r = f.querySelector("input[type=radio]:checked");
+          if (!r) return;
+          const c = classesProf.find(x => x.code === r.value);
+          go.disabled = true;
+          statut.textContent = "Envoi de la série…";
+          try {
+            const pleine = await window.MesSeries.lire(s.id);
+            if (!pleine) throw Object.assign(new Error("introuvable"), { code: "introuvable" });
+            const elements = propresElements(pleine.contenu.elements);
+            if (elements.length < MIN) { statut.textContent = "Il faut au moins " + MIN + " questions."; go.disabled = false; return; }
+            const contenu = { v: 2, elements: elements.map(x => (typeof x === "string" ? { site: x } : x)) };
+            const limite = /^\d{4}-\d{2}-\d{2}$/.test(date.value) ? new Date(date.value + "T23:59:59").getTime() : null;
+            const d = await window.Prof.envoyerSerie(c.code, { titre: pleine.titre, contenu, photos: pleine.photos, limite });
+            const envois = await window.MesSeries.noterEnvoi(s.id, { c: c.code, n: String(c.nom || "").slice(0, 40), d });
+            remplacer(s, Object.assign({}, s, { envois, maj: Date.now() }));
+            dessiner();
+            const li = [...ul.children].find(x => x.dataset.id === s.id);
+            const st = li ? li.querySelector(".ma-serie-statut") : annonce;
+            st.textContent = "Série envoyée à « " + (c.nom || c.code) + " ». ";
+            const a = el("a", null, "Voir les résultats");
+            a.href = "prof.html#" + c.code;
+            st.appendChild(a);
+            if (li) li.querySelector(".outil-serie").focus({ preventScroll: true });
+          } catch (e) {
+            console.error(e);
+            go.disabled = false;
+            statut.textContent = { "trop-de-series": "Cette classe a déjà 50 séries : supprimez-en une dans l'espace prof.", "permission-denied": "Vous n'êtes plus prof de cette classe.",
+              introuvable: "Cette série n'existe plus." }[e && e.code] || "L'envoi n'a pas marché. Réessayez dans un moment.";
+          }
+        };
+        zoneEnvoi.appendChild(f);
+      }
+      zoneEnvoi.hidden = false;
+      principal.setAttribute("aria-expanded", "true");
+      const premier = zoneEnvoi.querySelector("input:checked, a");
+      if (premier) premier.focus();
+    }
+
+    // Élève : le lien (rangé en ligne s'il y a ses propres questions), comme « Envoyer à un pote »
+    async function envoyerLien(s, statut, principal) {
+      principal.disabled = true;
+      try {
+        const elements = propresElements(s.contenu.elements);
+        let entree;
+        if (!aDesQuestionsEleve(elements)) entree = { titre: s.titre, ids: elements };
+        else {
+          statut.textContent = "Préparation du lien…";
+          const pleine = await window.MesSeries.lire(s.id);
+          const contenu = { v: 2, elements: elements.map(x => (typeof x === "string" ? { site: x } : x)) };
+          let id;
+          try { id = await window.SeriesEnLigne.enregistrer({ id: s.envois.enLigne || null, titre: s.titre, contenu, photos: pleine ? pleine.photos : {} }); }
+          catch (e) {
+            if (!(e && e.code === "introuvable")) throw e;
+            id = await window.SeriesEnLigne.enregistrer({ id: null, titre: s.titre, contenu, photos: pleine ? pleine.photos : {} });
+          }
+          entree = { titre: s.titre, id, nb: elements.length };
+          statut.textContent = "";
+        }
+        const texte = (s.titre ? "« " + s.titre + " » : " : "") + "ma série de " + elements.length + " questions. Fais-la et renvoie-moi ton score.";
+        const parti = await partager(texte, lien(entree), statut, "Lien copié : colle-le dans WhatsApp, Insta ou un SMS.");
+        if (parti || entree.id) {
+          garderEnvoyee(entree);
+          const envois = await window.MesSeries.noterEnvoi(s.id, {}, entree.id || null);
+          const garde = statut.textContent;
+          remplacer(s, Object.assign({}, s, { envois, maj: Date.now() }));
+          dessiner();
+          const li = [...ul.children].find(x => x.dataset.id === s.id);
+          if (li) { li.querySelector(".ma-serie-statut").textContent = garde; li.querySelector(".outil-serie").focus({ preventScroll: true }); }
+          if (parti) window.compter?.("serie-creee", "Série créée et envoyée à un pote");
+        }
+      } catch (e) {
+        console.error(e);
+        statut.textContent = e && e.code === "trop-de-series" ? "Tu as déjà 20 séries avec tes questions en ligne : supprimes-en une ici."
+          : "L'envoi n'a pas marché. Réessaie dans un moment.";
+      }
+      if (principal.isConnected) principal.disabled = false;
+    }
+
+    // Modifier : la série s'ouvre dans « Créer une série ». Celle qui y était reste dans Mes séries (rangée d'abord).
+    let confirmerRemplacer = null;
+    async function modifierSerie(s, statut, b) {
+      const m = lireMesSeries(), cur = m[CHAMP];
+      if (cur.biblio === s.id) { location.hash = "creer" + suite; return; }      // déjà ouverte : ce navigateur a la version la plus récente
+      b.disabled = true;
+      statut.textContent = "Ouverture…";
+      try {
+        if (cur.elements.length && (!cur.biblio || !cur.aJour)) {
+          try {
+            const contenu = { v: 2, elements: cur.elements.map(x => (typeof x === "string" ? { site: x } : x)) };
+            const donnees = { pour, titre: cur.titre, contenu, photos: cur.photos };
+            try { await window.MesSeries.enregistrer(Object.assign({ id: cur.biblio || null }, donnees)); }
+            catch (e) { if (!(e && e.code === "introuvable")) throw e; await window.MesSeries.enregistrer(Object.assign({ id: null }, donnees)); }
+          } catch (e) {
+            if (confirmerRemplacer !== s.id) {
+              confirmerRemplacer = s.id;
+              statut.textContent = tv("La série que tu préparais n'a pas pu être gardée (Mes séries est plein ou pas de connexion). Touche encore « Modifier » pour la remplacer quand même.",
+                "La série que vous prépariez n'a pas pu être gardée (Mes séries est plein ou pas de connexion). Touchez encore « Modifier » pour la remplacer quand même.");
+              b.disabled = false;
+              return;
+            }
+          }
+        }
+        const pleine = await window.MesSeries.lire(s.id);
+        if (!pleine) { statut.textContent = "Cette série n'existe plus."; b.disabled = false; return; }
+        const m2 = lireMesSeries();
+        m2[CHAMP] = { titre: nettoyerTitre(pleine.titre), elements: propresElements(pleine.contenu.elements), photos: pleine.photos,
+          id: classe ? null : pleine.envois.enLigne || null, limite: "", biblio: s.id, aJour: true };
+        ecrireMesSeries(m2);
+        location.hash = "creer" + suite;
+      } catch (e) {
+        console.error(e);
+        statut.textContent = tv("La série n'a pas pu être ouverte. Réessaie dans un moment.", "La série n'a pas pu être ouverte. Réessayez dans un moment.");
+        b.disabled = false;
+      }
+    }
+
+    async function dupliquerSerie(s, statut, b) {
+      if (series.length >= MAXB) { statut.textContent = tv("« Mes séries » est plein (50) : supprimes-en une d'abord.", "« Mes séries » est plein (50) : supprimez-en une d'abord."); return; }
+      b.disabled = true;
+      statut.textContent = "Copie…";
+      try {
+        const pleine = await window.MesSeries.lire(s.id);
+        if (!pleine) throw new Error("introuvable");
+        const titre = ((pleine.titre || "Série") + " (copie)").slice(0, TITRE_MAX);
+        await window.MesSeries.enregistrer({ id: null, pour, titre, contenu: pleine.contenu, photos: pleine.photos, envois: { l: [] } });
+        series = await window.MesSeries.liste(pour);
+        dessiner();
+        annonce.textContent = "Série copiée : « " + titre + " », en haut de la liste.";
+        const premier = ul.querySelector(".outil-serie");
+        if (premier) premier.focus({ preventScroll: true });
+      } catch (e) {
+        console.error(e);
+        statut.textContent = e && e.code === "plein" ? "« Mes séries » est plein (50)." : tv("La copie n'a pas marché. Réessaie dans un moment.", "La copie n'a pas marché. Réessayez dans un moment.");
+        b.disabled = false;
+      }
+    }
+    dessiner();
+  }
+
+  // Élève qui se connecte pour la première fois sur ce navigateur : ses séries envoyées d'ici entrent dans Mes séries
+  // (sauf celles qui y sont déjà : même titre, mêmes questions)
+  async function rangerLocales(deja) {
+    const cles = new Set(deja.map(s => (s.titre || "") + "\n" + JSON.stringify(s.contenu)));
+    const locales = lireMesSeries().liste.slice().reverse();          // les plus anciennes d'abord : la plus récente finit en haut
+    for (const s of locales) {
+      if (deja.length >= window.MesSeries.MAX) break;
+      let contenu, photos = {}, enLigne = null;
+      if (s.id) {
+        const r = window.SeriesEnLigne ? await window.SeriesEnLigne.lire(s.id).catch(() => null) : null;
+        if (!r || !r.aMoi) continue;
+        contenu = { v: 2, elements: propresElements(r.contenu.elements).map(x => (typeof x === "string" ? { site: x } : x)) };
+        photos = r.photos; enLigne = s.id;
+      } else contenu = { v: 2, elements: s.ids.map(x => ({ site: x })) };
+      const cle = (s.titre || "") + "\n" + JSON.stringify(contenu);
+      if (cles.has(cle)) continue;
+      const le = /^\d{4}-\d{2}-\d{2}$/.test(s.le) ? new Date(s.le + "T12:00:00").getTime() : Date.now();
+      const env = { l: [{ le }] };
+      if (enLigne) env.enLigne = enLigne;
+      await window.MesSeries.enregistrer({ id: null, pour: "pote", titre: s.titre, contenu, photos, envois: env });
+      cles.add(cle);
+      deja.push(null);
+    }
+  }
+
+  // Sans compte : les séries envoyées depuis ce navigateur (10 au plus), comme avant « Mes séries »
+  function afficherLocales(zone) {
+    zone.innerHTML = "";
+    const p = el("p", "carte mes-series-vide", "Sans compte, tes séries envoyées restent sur cet appareil (les " + GARDEES + " dernières). Avec un compte gratuit, toutes tes séries, envoyées ou pas, te suivent sur tous tes appareils. ");
+    const a = el("a", null, "Créer mon compte ou me connecter");
+    a.href = "compte.html";
+    p.appendChild(a);
+    zone.appendChild(p);
+    const m = lireMesSeries();
+    if (!m.liste.length) return;
+    const ul = el("ul", "mes-series-liste");
+    m.liste.forEach(s => {
+      const n = s.id ? s.nb : s.ids.length;
+      const li = el("li", "ma-serie envoyee");
+      li.appendChild(el("h3", null, s.titre || "Série sans titre"));
+      li.appendChild(el("p", "ma-serie-infos", pluriel(n, "question") + (s.id ? " · avec tes questions" : "")));
+      if (s.le) li.appendChild(el("p", "ma-serie-etat", "Lien envoyé le " + s.le.split("-").reverse().join("/")));
+      const outils = el("p", "ma-serie-outils");
+      const statut = el("p", "ma-serie-statut doux");
+      statut.setAttribute("role", "status");
+      const b = bouton("", "outil-serie principal", () => partager((s.titre ? "« " + s.titre + " » : " : "") + "ma série de " + n + " questions.", lien(s), statut, "Lien copié."));
+      const i = el("span", "ico i-lien");
+      i.setAttribute("aria-hidden", "true");
+      b.append(i, el("span", null, "Renvoyer le lien"));
+      outils.appendChild(b);
+      if (!s.id) {
+        const mod = bouton("", "outil-serie", () => {
+          const m2 = lireMesSeries();
+          m2.brouillon = { titre: s.titre, elements: s.ids.slice(), photos: {}, id: null, limite: "", biblio: null, aJour: true };
+          ecrireMesSeries(m2);
+          location.hash = "creer";
+        });
+        const i2 = el("span", "ico i-crayon");
+        i2.setAttribute("aria-hidden", "true");
+        mod.append(i2, el("span", null, "Modifier"));
+        outils.appendChild(mod);
+      }
+      li.append(outils, statut);
+      ul.appendChild(li);
+    });
+    zone.appendChild(ul);
   }
 
   // ---------- Écran « Une série pour toi » (le pote ouvre le lien) ----------
@@ -1217,6 +1686,6 @@ const Series = (() => {
     }
   }
 
-  return { MIN, MAX, MENTION, TYPES, adresse, lien, lire, afficherCreation, afficherReception, creerRenvoiScore,
+  return { MIN, MAX, MENTION, TYPES, adresse, lien, lire, afficherCreation, afficherBibliotheque, afficherReception, creerRenvoiScore,
     creerSignalementSerie, habillerQuestion, lireMesSeries, questionsJouables, creerEnvoiNote, envoyerAvancement, afficherAFaire, nomMatiere, texteLimite };
 })();

@@ -36,11 +36,11 @@
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js">
-<link rel="stylesheet" href="style.css?v=788ea2e9">
-<!-- Espace prof en clair (4 déc. 2026) : l'écran où un prof crée ou modifie une série de classe (#creer/classe/CODE,
+<link rel="stylesheet" href="style.css?v=3ecb5af3">
+<!-- Espace prof en clair (4 déc. 2026) : l'écran où un prof crée ou modifie une série de classe (#creer/classe/CODE, #mes-series/classe/CODE,
      #modifier/classe/CODE/id) passe dans le monde clair de prof.html. La feuille ne compte que sur ces adresses. -->
-<link rel="stylesheet" href="prof.css?v=8feb1335" media="not all" id="feuille-prof">
-<script>(function () { function monde() { var c = /^#(creer|modifier)\/classe\//.test(location.hash), h = document.documentElement, l = document.getElementById("feuille-prof"); if (c) h.setAttribute("data-monde", "classe"); else h.removeAttribute("data-monde"); if (l) l.media = c ? "all" : "not all"; } monde(); addEventListener("hashchange", monde); })();</script>
+<link rel="stylesheet" href="prof.css?v=35fd5df4" media="not all" id="feuille-prof">
+<script>(function () { function monde() { var c = /^#(creer|modifier|mes-series)\/classe\//.test(location.hash), h = document.documentElement, l = document.getElementById("feuille-prof"); if (c) h.setAttribute("data-monde", "classe"); else h.removeAttribute("data-monde"); if (l) l.media = c ? "all" : "not all"; } monde(); addEventListener("hashchange", monde); })();</script>
 </head>
 <body>
 <header class="entete">
@@ -163,7 +163,7 @@
 <script src="examen.js?v=2c862fb8"></script>
 <script src="calculette.js?v=481476d2"></script>
 <script src="atelier-calculatrice.js?v=6e07c21a"></script>
-<script src="series.js?v=dee09a2d"></script>
+<script src="series.js?v=3a8d273f"></script>
 <script>
   // ---------------- L'état du QCM ----------------
   let epreuveChoisie = null;   // ex. "U5"
@@ -281,7 +281,7 @@
     if (typeof Series !== "undefined") {
       const ligne = document.createElement("p");
       ligne.className = "ligne-creer-serie";
-      ligne.innerHTML = '<a class="bouton secondaire" href="#creer"><span class="ico i-crayon" aria-hidden="true"></span>Créer une série</a><span class="doux">Choisis des questions et envoie le lien à un pote.</span>';
+      ligne.innerHTML = '<a class="bouton secondaire" href="#creer"><span class="ico i-crayon" aria-hidden="true"></span>Créer une série</a><a class="bouton secondaire" href="#mes-series"><span class="ico i-cartes" aria-hidden="true"></span>Mes séries</a><span class="doux">Choisis des questions et envoie le lien à un pote.</span>';
       conteneur.appendChild(ligne);
     }
   }
@@ -3025,6 +3025,13 @@
         dire("Changez le titre, la date ou les questions, puis enregistrez. Les élèves qui ne l'ont pas encore faite verront la nouvelle version.");
         Series.afficherCreation(ecran, { classe: { code: codeC, nom: c ? c.nom : "" }, modifier: { devoir: x, nbNotes } });
       })().catch(e => { console.error(e); dire("La série n'a pas pu être chargée. Vérifiez votre connexion, puis rechargez la page."); });
+    } else if (code === "mes-series") {
+      // « Mes séries » (4 déc. 2026) : #mes-series (élève), #mes-series/classe/CODE (prof, depuis prof.html)
+      const prof = parties[1] === "classe" && /^[A-HJ-NP-Z2-9]{6}$/.test(parties[2] || "");
+      document.getElementById("titre").textContent = "Mes séries";
+      document.getElementById("sous-titre").textContent = prof ? "Toutes les séries que vous avez préparées, envoyées ou pas. Elles restent ici d'une année sur l'autre."
+        : "Toutes les séries que tu as préparées, envoyées ou pas.";
+      Series.afficherBibliotheque(ecran, { classe: prof ? { code: parties[2], nom: "" } : null }).catch(e => console.error(e));
     } else if (code === "creer") {
       document.getElementById("titre").textContent = "Créer une série";
       document.getElementById("sous-titre").textContent = "Choisis des questions du site ou écris les tiennes, puis envoie le lien à un pote. Il fait la série et peut te renvoyer son score.";
@@ -3080,7 +3087,7 @@
     const [code, suite] = location.hash.slice(1).split("/");
     const theme = suite ? decodeURIComponent(suite) : null;
     document.getElementById("ecran-serie").hidden = true;
-    if ((code === "creer" || code === "modifier" || code === "serie" || code === "devoir") && typeof Series !== "undefined") ouvrirEcranSerie(code);
+    if ((code === "creer" || code === "modifier" || code === "mes-series" || code === "serie" || code === "devoir") && typeof Series !== "undefined") ouvrirEcranSerie(code);
     else if (code === "a-revoir") ouvrirRevision(null, null, theme);      // #a-revoir/signe : seulement les erreurs de signe
     else if (code === "cinq-minutes") ouvrirRevision("cinq", theme);
     else if (code === "erreurs-du-jour") ouvrirRevision("erreurs");
@@ -3128,7 +3135,7 @@
 <script src="vivant.js?v=0b03b85f" defer></script>
 <script src="appli.js?v=d46115d9" defer></script>
 <script src="sons.js?v=355500ef" defer></script>
-<script type="module" src="compte.js?v=f0ce7e83"></script>
+<script type="module" src="compte.js?v=800cbf90"></script>
 <!-- Mesure d'audience anonyme, sans cookies (GoatCounter) -->
 <script data-goatcounter="https://opticonversion.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>

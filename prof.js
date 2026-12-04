@@ -949,6 +949,7 @@
     if (!courante || exemple) { zone.hidden = true; return; }
     const code = courante.code, tour = charge;
     $("bouton-creer-serie").href = "qcm.html#creer/classe/" + code;
+    $("bouton-mes-series").href = "qcm.html#mes-series/classe/" + code;
     zone.hidden = false;
     let liste;
     try { liste = await (pret || Prof.devoirs(code, courante)); }
