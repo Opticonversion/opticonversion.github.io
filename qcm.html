@@ -38,7 +38,7 @@
 <link rel="stylesheet" href="style.css?v=fe3b8266">
 <!-- Espace prof en clair (4 déc. 2026) : l'écran où un prof crée ou modifie une série de classe (#creer/classe/CODE,
      #modifier/classe/CODE/id) passe dans le monde clair de prof.html. La feuille ne compte que sur ces adresses. -->
-<link rel="stylesheet" href="prof.css?v=aa6e043d" media="not all" id="feuille-prof">
+<link rel="stylesheet" href="prof.css?v=8c39b768" media="not all" id="feuille-prof">
 <script>(function () { function monde() { var c = /^#(creer|modifier)\/classe\//.test(location.hash), h = document.documentElement, l = document.getElementById("feuille-prof"); if (c) h.setAttribute("data-monde", "classe"); else h.removeAttribute("data-monde"); if (l) l.media = c ? "all" : "not all"; } monde(); addEventListener("hashchange", monde); })();</script>
 </head>
 <body>
