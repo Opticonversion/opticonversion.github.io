@@ -17,6 +17,16 @@
     if (texte !== undefined) el.textContent = texte;
     return el;
   };
+  // Un outil avec son dessin (espace prof en clair, 4 déc. 2026) : <span class="ico"> puis <span> du texte.
+  // Le texte d'un outil se change par texteOutil, jamais par textContent (sinon le dessin part).
+  const outil = (balise, texte, icone) => {
+    const b = creer(balise, "prof-outil");
+    const i = creer("span", "ico i-" + icone);
+    i.setAttribute("aria-hidden", "true");
+    b.append(i, creer("span", "", texte));
+    return b;
+  };
+  const texteOutil = (b, texte) => { const s = b.querySelector(":scope > span:not(.ico)"); if (s) s.textContent = texte; else b.textContent = texte; };
   const MESSAGES = {
     format: "Un code prof a 8 caractères, lettres et chiffres.",
     inconnu: "Ce code ne correspond à rien. Vérifiez-le, ou écrivez-nous.",
@@ -176,7 +186,9 @@
     zone.hidden = !classes.length;
     classes.forEach(c => {
       const n = demandesEnAttente[c.code] || 0;
-      const b = creer("button", "prof-onglet", c.nom + (n ? " · " + pluriel(n, "demande") : ""));
+      // Les demandes de collègues : à la suite du nom, en or (le texte reste lu : « 2nde A, 1 demande »)
+      const b = creer("button", "prof-onglet", c.nom);
+      if (n) { const d = creer("span", "prof-onglet-demandes", pluriel(n, "demande")); d.prepend(creer("span", "visuellement-cache", ", ")); b.appendChild(d); }
       b.type = "button";
       b.setAttribute("aria-pressed", String(!!(courante && courante.code === c.code) && $("prof-nouvelle").hidden));
       b.onclick = () => ouvrirClasse(c.code);
@@ -338,7 +350,7 @@
     dire("eleves-etat", "Chargement des élèves…");
     const actualiser = $("bouton-actualiser");
     actualiser.disabled = true;
-    actualiser.textContent = "Actualisation…";
+    texteOutil(actualiser, "Actualisation…");
     // Les séries de la classe partent en même temps que les élèves et les totaux (affichées ensuite, sous le tableau)
     const devoirsP = Prof.devoirs(code, courante);
     devoirsP.catch(() => {});
@@ -360,7 +372,7 @@
       $("eleves-maj").textContent = "";
       dire("eleves-etat", "Impossible de charger les élèves. Vérifiez votre connexion, puis « Actualiser ».", true);
     } finally {
-      if (tour === charge) { actualiser.disabled = false; actualiser.textContent = "Actualiser"; }
+      if (tour === charge) { actualiser.disabled = false; texteOutil(actualiser, "Actualiser"); }
     }
     $("prof-qr").open = !eleves.length;
     // Le QR code sert surtout au début : en haut tant que la classe est vide, sous les questions ratées ensuite
@@ -541,25 +553,32 @@
     if (!faits.length) return;
     const faible = faits.sort((a, b) => pourcent(a.s[0], a.s[1]) - pourcent(b.s[0], b.s[1]) || b.s[1] - a.s[1])[0];
     const taux = pourcent(faible.s[0], faible.s[1]);
-    const phrase1 = creer("span");
-    if (taux >= 80) phrase1.textContent = "Tous les thèmes travaillés sont à 80\u00a0% ou plus. ";
+    // Deux cases (espace prof en clair, 4 déc. 2026), teintées par le niveau dont elles parlent : le thème le plus
+    // faible, puis les élèves sous 50 %. Mêmes phrases qu'avant ; chaque case porte ses liens.
+    const case1 = creer("div", "synthese-case " + (taux >= 80 ? "acquis" : taux >= 50 ? "en-cours" : "a-reprendre"));
+    const phrase1 = creer("p", "synthese-phrase");
+    if (taux >= 80) phrase1.textContent = "Tous les thèmes travaillés sont à 80\u00a0% ou plus.";
     else {
       // « pour la classe » seulement si tous les élèves ont travaillé ce thème
       const ont = eleves.filter(el => paire(((el.themes && el.themes[code]) || {})[faible.nom])[1] > 0).length;
       const qui = ont >= eleves.length ? "pour la classe" : ont === 1 ? "pour le seul élève qui l'a travaillé" : "pour les " + ont + " élèves qui l'ont travaillé";
-      phrase1.append("Thème le plus faible\u00a0: ", creer("b", "", faible.nom), ", " + taux + "\u00a0% de réussite " + qui + ". ");
+      phrase1.append("Thème le plus faible\u00a0: ", creer("b", "", faible.nom), ", ", creer("b", "", taux + "\u00a0%"), " de réussite " + qui + ".");
     }
     const sous = eleves.filter(el => { const r = paire(el.reussite && el.reussite[code]); return r[1] >= 3 && pourcent(r[0], r[1]) < 50; })
       .sort(parPrenom).map(el => el.prenom || "Sans prénom");
-    const phrase2 = creer("span");
+    const case2 = creer("div", "synthese-case noms " + (sous.length ? "a-reprendre" : "acquis"));
+    const phrase2 = creer("p", "synthese-phrase");
     const noms = listeNoms(sous);
     if (sous.length) phrase2.append("Sous 50\u00a0% en " + nomCourt(code) + "\u00a0: ", creer("b", "", noms), noms.endsWith(".") ? "" : ".");   // « Inès K. » finit déjà par un point
     else phrase2.textContent = "Personne n'est sous 50\u00a0% en " + nomCourt(code) + ".";
     // Projection au tableau : jamais de prénom, donc pas la phrase des élèves sous 50 % (ni le bouton qui les isole)
-    p.append(phrase1);
-    if (!projection) p.append(phrase2);
-    // Et maintenant : de quoi préparer le prochain cours
-    const liens = creer("span", "prof-synthese-liens");
+    case1.append(phrase1);
+    case2.append(phrase2);
+    p.append(case1);
+    if (!projection) p.append(case2);
+    // Et maintenant : de quoi préparer le prochain cours (le thème et les plus ratées dans la première case,
+    // « Seulement ces élèves » dans la seconde)
+    const liens = creer("p", "synthese-liens"), liens2 = creer("p", "synthese-liens");
     if (taux < 80) {
       const lien = creer("a", "prof-synthese-lien", "Questions de ce thème");
       lien.href = "qcm.html#" + code + "/" + encodeURIComponent(faible.nom);
@@ -592,9 +611,10 @@
         if (b) b.focus();
         dire("eleves-etat", seulsFaibles ? "Le tableau montre seulement les élèves sous 50 %." : "Le tableau montre toute la classe.");
       };
-      liens.append(filtre);
+      liens2.append(filtre);
     }
-    if (liens.children.length) p.append(liens);
+    if (liens.children.length) case1.append(liens);
+    if (liens2.children.length) case2.append(liens2);
   }
 
   function afficherTableau() {
@@ -619,6 +639,7 @@
       lien.href = "qcm.html#" + code;
       lien.textContent = lienEpreuve(code).replace(/^https?:\/\//, "");
     }
+    $("prof-tableau").hidden = !eleves.length || vide;      // la case blanche du tableau, vide sinon
     $("tableau-cadre").hidden = !eleves.length || vide;
     $("prof-legende").hidden = !eleves.length || vide;
     $("prof-aide-tableau").hidden = !eleves.length || vide;
@@ -958,27 +979,28 @@
     jauge.appendChild(rempli);
     resume.append(part, jauge);
     const outils = creer("p", "serie-classe-outils");
-    const voir = creer("button", "prof-outil", "Voir les notes");
+    const voir = outil("button", "Voir les notes", "notes");
     voir.type = "button";
     voir.setAttribute("aria-expanded", "false");
-    const essayer = creer("a", "prof-outil", "Voir la série");
+    const essayer = outil("a", "Voir la série", "oeil");
     essayer.href = "qcm.html#devoir/" + x.code + "/" + x.id;
     essayer.target = "_blank"; essayer.rel = "noopener";
     outils.append(voir, essayer);
     // Modifier (4 déc. 2026, choix de David) : son auteur seul (les règles le vérifient aussi), même après des notes
     if (x.auteur === window.compteUid) {
-      const modifier = creer("a", "prof-outil", "Modifier");
+      const modifier = outil("a", "Modifier", "crayon");
       modifier.href = "qcm.html#modifier/classe/" + x.code + "/" + x.id;
       outils.appendChild(modifier);
     }
     // Supprimer : son auteur, ou le responsable de la classe (les règles le vérifient aussi)
     if (x.auteur === window.compteUid || Prof.estResponsable(courante)) {
       let confirmer = false;
-      const sup = creer("button", "prof-outil", "Supprimer");
+      const sup = outil("button", "Supprimer", "corbeille");
+      sup.classList.add("outil-supprimer");
       sup.type = "button";
       sup.addEventListener("click", async () => {
         // Le texte du bouton change, ce qu'un lecteur d'écran ne redit pas toujours : la question est aussi écrite dessous
-        if (!confirmer) { confirmer = true; sup.textContent = "Supprimer pour de bon ? Les notes partent aussi"; dire("series-etat", "Touchez le bouton une seconde fois pour supprimer la série."); return; }
+        if (!confirmer) { confirmer = true; texteOutil(sup, "Supprimer pour de bon ? Les notes partent aussi"); dire("series-etat", "Touchez le bouton une seconde fois pour supprimer la série."); return; }
         sup.disabled = true;
         try { await Prof.supprimerDevoir(x.code, x.id); li.remove(); dire("series-etat", "Série supprimée."); if (!$("liste-series").children.length) $("series-intro").hidden = false; }
         catch (e) { console.error(e); sup.disabled = false; dire("series-etat", "La suppression n'a pas marché. Réessayez.", true); }
@@ -987,7 +1009,7 @@
       sup.addEventListener("blur", () => {
         if (!confirmer || sup.disabled) return;
         confirmer = false;
-        sup.textContent = "Supprimer";
+        texteOutil(sup, "Supprimer");
         dire("series-etat", "");
       });
       outils.appendChild(sup);
@@ -996,10 +1018,16 @@
     detail.hidden = true;
     li.append(titre, resume, outils, detail);
     const code = courante.code;
-    // En direct (4 déc. 2026, choix de David : sans rien ouvrir) : sous le résumé, qui fait la série en ce moment
-    const direct = creer("p", "serie-direct");
+    // En direct (4 déc. 2026, choix de David : sans rien ouvrir). Espace prof en clair : une bande sombre dans la case de
+    // la série, une ligne par élève qui répond (son personnage, son prénom, une case par question : dorée = faite,
+    // cernée = celle où il en est). Le numéro seulement, jamais juste ou faux. Les cases sont un dessin (aria-hidden) :
+    // « 3 / 8 » à côté dit la même chose.
+    const direct = creer("div", "direct");
     direct.hidden = true;
-    resume.appendChild(direct);      // sous la jauge (ordinateur : colonne de droite)
+    li.insertBefore(direct, detail);
+    // Les coins du bas de la bande suivent ceux de la case quand les notes sont repliées (remplace :has, vieux Safari)
+    const coinsDirect = () => direct.classList.toggle("en-bas", detail.hidden);
+    coinsDirect();
     // La ligne du résumé : moyenne et combien l'ont faite
     function majResume() {
       const r = x.res;
@@ -1017,22 +1045,41 @@
           " de moyenne · faite par " + faites.length + " élève" + (faites.length > 1 ? "s" : "") + " sur " + eleves.length);
       }
     }
-    // « En cours : Léa M. 2 / 4, Tom V. 1 / 4. » puis « Plus rien depuis 10 min : Noah B. (1 / 4). »
+    // Ceux qui répondent d'abord (les plus avancés en haut), puis « Plus rien depuis 10 min », à part et en pâle
+    const dejaFaites = {};      // uid -> cases déjà dorées : seules les nouvelles se mettent au point
     function majDirect() {
       const liste = x.encours ? elevesEnCours(x) : [];
       direct.textContent = "";
       direct.hidden = !liste.length;
+      if (!liste.length) return;
       const nom = c => (c.e.prenom || c.e.pseudo || "Élève");
       const actifs = liste.filter(c => !c.arrete), arretes = liste.filter(c => c.arrete);
-      if (actifs.length) {
-        const l = creer("span", "serie-direct-actifs");
-        l.append(creer("b", "", "En cours : "));
-        actifs.forEach((c, i) => { l.append((i ? ", " : "") + nom(c) + " "); l.appendChild(creer("span", "serie-direct-n", c.c.fait + " / " + c.c.total)); });
-        l.append(".");
-        direct.appendChild(l);
+      const tete = creer("p", "direct-tete");
+      if (actifs.length) { const t = creer("span", "direct-temoin"); t.setAttribute("aria-hidden", "true"); tete.appendChild(t); }
+      tete.append(creer("b", "", "En direct"), creer("span", "direct-resume", actifs.length
+        ? actifs.length + (actifs.length > 1 ? " élèves répondent en ce moment" : " élève répond en ce moment")
+        : "Personne ne répond en ce moment"));
+      direct.appendChild(tete);
+      const couloir = c => {
+        const l = creer("li", "direct-eleve" + (c.arrete ? " arrete" : ""));
+        const img = creer("img", "direct-avatar");
+        const av = (window.AVATARS || []).some(a => a.id === c.e.avatar) ? c.e.avatar : "clin-doeil";
+        img.src = window.cheminAvatar ? window.cheminAvatar(av) : "img/nounours-clin-doeil.svg";
+        img.alt = ""; img.width = 28; img.height = 28; img.loading = "lazy";
+        const piste = creer("span", "direct-piste");
+        piste.setAttribute("aria-hidden", "true");
+        const fait = Math.min(c.c.fait, c.c.total), avant = dejaFaites[c.e.uid] === undefined ? fait : dejaFaites[c.e.uid];
+        for (let k = 0; k < c.c.total; k++) piste.appendChild(creer("i", k < fait ? (k >= avant ? "fait neuf" : "fait") : k === fait && !c.arrete ? "ici" : ""));
+        dejaFaites[c.e.uid] = fait;
+        const depuis = c.arrete ? " · " + Math.floor((Date.now() - c.c.maj) / 60000) + "\u00a0min" : "";
+        l.append(img, creer("span", "direct-nom", nom(c)), piste, creer("span", "direct-n", c.c.fait + " / " + c.c.total + depuis));
+        return l;
+      };
+      if (actifs.length) { const ul = creer("ul", "direct-couloirs"); actifs.forEach(c => ul.appendChild(couloir(c))); direct.appendChild(ul); }
+      if (arretes.length) {
+        direct.appendChild(creer("p", "direct-arretes-titre", "Plus rien depuis " + ARRET_MIN + " min"));
+        const ul = creer("ul", "direct-couloirs"); arretes.forEach(c => ul.appendChild(couloir(c))); direct.appendChild(ul);
       }
-      if (arretes.length) direct.appendChild(creer("span", "serie-direct-arretes", "Plus rien depuis " + ARRET_MIN + " min : "
-        + arretes.map(c => nom(c) + " (" + c.c.fait + " / " + c.c.total + ")").join(", ") + "."));
     }
     function chargerUneFois() {
       Prof.resultatsDevoir(x.code, x.id).then(r => {
@@ -1074,9 +1121,10 @@
       const ouvrir = detail.hidden;
       detail.hidden = !ouvrir;
       voir.setAttribute("aria-expanded", String(ouvrir));
-      voir.textContent = ouvrir ? "Masquer les notes" : "Voir les notes";
+      texteOutil(voir, ouvrir ? "Masquer les notes" : "Voir les notes");
       if (ouvrir) { remplirDetailSerie(x, detail); if (!arret) suivre(); }
       else if (arret && !enDirect) { arret(); direct.hidden = true; }
+      coinsDirect();
     });
     return li;
   }

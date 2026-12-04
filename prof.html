@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr">
+<html lang="fr" data-monde="classe">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -36,7 +36,8 @@
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js">
-<link rel="stylesheet" href="style.css?v=9ad1add6">
+<link rel="stylesheet" href="style.css?v=fe3b8266">
+<link rel="stylesheet" href="prof.css?v=795ef9de">
 <style>
 /* Impression seulement (bloc @media print : rien ne change à l'écran) */
 @media print {
@@ -49,7 +50,7 @@ html, body { background: #fff !important; color: #111 !important; }
 html:root, html:root[data-fond] { --texte: #111; --doux: #333; --tres-doux: #555; --or: #6b5320; --or-clair: #6b5320; --bord: #bbb; --bord-fort: #999; }
 .entete, footer, .tete-compagnon, #prof-sous-titre, #prof-qr, #prof-series, #prof-demandes, .prof-reglages, .prof-eleves-outils,
 .prof-epreuves, #eleves-etat, #ratees-serie, .ratee-info a, .ratee-sep, .lien-prof, .bandeau-safari, main > p.aide:last-of-type,
-#prof-aide-tableau, .prof-synthese-liens, .liste-classe, .prof-bandeau, #prof-depuis, .prof-onglet,
+#prof-aide-tableau, .synthese-liens, .liste-classe, .prof-bandeau, #prof-depuis, .prof-onglet,
 #epreuve-vide-copier, #bouton-exemple { display: none !important; }
 /* Imprimé depuis un téléphone : le tableau, pas la liste */
 #tableau-cadre:not([hidden]) { display: block !important; }
@@ -67,6 +68,7 @@ section, .apparait { break-inside: avoid; background: none !important; border: 0
 .page-prof .prof-legende { margin: 8pt 0 2pt !important; font-size: 9pt !important; }
 .niveau-pastille.peu { box-shadow: inset 0 0 0 1px #777 !important; }
 .tableau-classe-cadre { overflow: visible !important; margin: 0 !important; padding: 0 !important; }
+.prof-tableau, .synthese-case { padding: 0 !important; background: none !important; border: 0 !important; }
 /* L'épreuve imprimée : la légende du tableau, cachée à l'écran (les pastilles d'épreuve y suffisent) */
 .tableau-classe caption { position: static !important; width: auto !important; height: auto !important; margin: 0 0 4pt !important; clip: auto !important; clip-path: none !important; overflow: visible !important; white-space: normal !important; caption-side: top; text-align: left; font-weight: 700; font-size: 11pt; }
 .tableau-classe { margin: 0 !important; font-size: 9pt !important; animation: none !important; }
@@ -274,9 +276,9 @@ section, .apparait { break-inside: avoid; background: none !important; border: 0
           <!-- L'heure des chiffres et les outils de la classe : des liens discrets, pas des boutons -->
           <div class="prof-eleves-outils">
             <span class="prof-maj" id="eleves-maj"></span>
-            <button class="prof-outil" type="button" id="bouton-actualiser">Actualiser</button>
-            <button class="prof-outil" type="button" id="bouton-qr-rapide">QR code</button>
-            <button class="prof-outil" type="button" id="bouton-projeter" title="Pour le vidéoprojecteur : la classe thème par thème et les questions les plus ratées, sans aucun prénom" hidden>Projeter</button>
+            <button class="prof-outil" type="button" id="bouton-actualiser"><span class="ico i-actualiser" aria-hidden="true"></span><span>Actualiser</span></button>
+            <button class="prof-outil" type="button" id="bouton-qr-rapide"><span class="ico i-qr" aria-hidden="true"></span><span>QR code</span></button>
+            <button class="prof-outil" type="button" id="bouton-projeter" title="Pour le vidéoprojecteur : la classe thème par thème et les questions les plus ratées, sans aucun prénom" hidden><span class="ico i-projeter" aria-hidden="true"></span><span>Projeter</span></button>
           </div>
         </div>
         <div class="prof-epreuves" id="prof-epreuves" role="group" aria-label="Épreuve affichée"></div>
@@ -287,7 +289,7 @@ section, .apparait { break-inside: avoid; background: none !important; border: 0
           <button class="bouton secondaire" type="button" id="bouton-exemple">Voir un exemple</button>
         </div>
         <!-- La lecture en 1 minute : le thème le plus faible de la classe et les élèves sous 50 % (prof.js) -->
-        <p class="prof-synthese" id="prof-synthese" hidden></p>
+        <div class="prof-synthese" id="prof-synthese" hidden></div>
         <!-- Projection : la classe thème par thème, en barres, sans aucun prénom (prof.js) -->
         <div class="projection-themes" id="projection-themes" hidden>
           <h3 id="titre-projection-themes">La classe, thème par thème</h3>
@@ -299,7 +301,8 @@ section, .apparait { break-inside: avoid; background: none !important; border: 0
           <p class="prof-epreuve-vide-lien"><a id="epreuve-vide-lien" href="qcm.html" target="_blank" rel="noopener"></a></p>
           <button class="bouton secondaire" type="button" id="epreuve-vide-copier">Copier le lien</button>
         </div>
-        <!-- La légende avant le tableau : on sait lire les couleurs avant de les voir -->
+        <!-- La case du tableau : la légende avant le tableau (on sait lire les couleurs avant de les voir), puis ses outils -->
+        <div class="prof-case prof-tableau" id="prof-tableau">
         <p class="prof-legende" id="prof-legende"><span class="legende-item"><span class="niveau-pastille acquis" aria-hidden="true"></span>80&nbsp;% et plus</span> <span class="legende-item"><span class="niveau-pastille en-cours" aria-hidden="true"></span>50 à 79&nbsp;%</span> <span class="legende-item"><span class="niveau-pastille a-reprendre" aria-hidden="true"></span>moins de 50&nbsp;%</span> <span class="legende-item"><span class="niveau-pastille peu" aria-hidden="true"></span>moins de 3 questions faites</span></p>
         <!-- Quand le tableau dépasse, prof.js (indiceDefilement) rend ce cadre atteignable au clavier et le nomme « il défile de côté » -->
         <div class="tableau-classe-cadre" id="tableau-cadre">
@@ -320,8 +323,8 @@ section, .apparait { break-inside: avoid; background: none !important; border: 0
           <div class="prof-sous-tableau">
             <p class="prof-ordre"><span id="prof-tri-etat"></span> <span class="aide-glisser">Faites glisser le tableau de côté pour voir toutes les colonnes.</span></p>
             <div class="prof-export" id="prof-export" hidden>
-              <button class="prof-outil" type="button" id="bouton-imprimer" title="Imprime le tableau de l'épreuve affichée, la synthèse et les questions les plus ratées">Imprimer</button>
-              <button class="prof-outil" type="button" id="bouton-tableur" title="Fichier du tableau de l'épreuve affichée, à ouvrir avec Excel, LibreOffice ou Numbers">Télécharger le tableau</button>
+              <button class="prof-outil" type="button" id="bouton-imprimer" title="Imprime le tableau de l'épreuve affichée, la synthèse et les questions les plus ratées"><span class="ico i-imprimer" aria-hidden="true"></span><span>Imprimer</span></button>
+              <button class="prof-outil" type="button" id="bouton-tableur" title="Fichier du tableau de l'épreuve affichée, à ouvrir avec Excel, LibreOffice ou Numbers"><span class="ico i-telecharger" aria-hidden="true"></span><span>Télécharger le tableau</span></button>
             </div>
           </div>
           <details class="prof-lire">
@@ -333,6 +336,7 @@ section, .apparait { break-inside: avoid; background: none !important; border: 0
               <li>Jours de révision&nbsp;: sur les 4 dernières semaines, toutes épreuves.</li>
             </ul>
           </details>
+        </div>
         </div>
         <p class="aide amis-message" id="eleves-etat" role="status"></p>
       </section>
@@ -434,7 +438,7 @@ section, .apparait { break-inside: avoid; background: none !important; border: 0
 <script src="coffre.js?v=31a47983"></script>
 <script src="essentiel.js?v=dafce974"></script>
 <script src="qr.js?v=bc3e300c"></script>
-<script src="prof.js?v=ce54673c"></script>
+<script src="prof.js?v=1df4436d"></script>
 <script src="compter.js?v=234d3f31" defer></script>
 <script src="vivant.js?v=0b03b85f" defer></script>
 <script src="appli.js?v=d46115d9" defer></script>
