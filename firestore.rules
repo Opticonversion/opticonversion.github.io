@@ -361,9 +361,12 @@ service cloud.firestore {
       match /devoirs/{id} {
         allow read: if estProfDe(code) || estMembreDe(code);
         allow create: if id.matches('^[a-z0-9]{8}$') && estProfDe(code)
-          && devoirValide(request.resource.data) && request.resource.data.cree == request.time;
+          && devoirValide(request.resource.data) && request.resource.data.cree == request.time
+          && !("modifie" in request.resource.data);
         allow update: if estProfDe(code) && resource.data.auteur == request.auth.uid
-          && devoirValide(request.resource.data) && request.resource.data.cree == resource.data.cree;
+          && devoirValide(request.resource.data) && request.resource.data.cree == resource.data.cree
+          && (!("modifie" in request.resource.data) || request.resource.data.modifie == request.time
+              || request.resource.data.modifie == resource.data.get("modifie", null));
         // L'auteur, ou le responsable de la classe (auteur parti, classe supprimée)
         allow delete: if estProfDe(code) && (resource.data.auteur == request.auth.uid || estResponsableDe(code));
 
@@ -426,13 +429,16 @@ service cloud.firestore {
     function estMembreDe(code) { return request.auth != null && exists(cheminMembre(code, request.auth.uid)); }
     function cheminDevoir(code, id) { return /databases/$(database)/documents/classes/$(code)/devoirs/$(id); }
     function cheminNote(code, id, uid) { return /databases/$(database)/documents/classes/$(code)/devoirs/$(id)/notes/$(uid); }
+    // modifie (4 déc. 2026, choix de David) : heure de la dernière modification des QUESTIONS par l'auteur ; les notes
+    // reçues avant restent (« faite avant la modification »), sans leur détail question par question.
     function devoirValide(d) {
-      return d.keys().hasOnly(["auteur", "titre", "questions", "cree", "limite"])
+      return d.keys().hasOnly(["auteur", "titre", "questions", "cree", "limite", "modifie"])
         && d.keys().hasAll(["auteur", "titre", "questions", "cree", "limite"])
         && d.auteur == request.auth.uid
         && texteValide(d.titre, 0, 60)
         && texteValide(d.questions, 2, 60000)
-        && (d.limite == null || d.limite is timestamp);
+        && (d.limite == null || d.limite is timestamp)
+        && (!("modifie" in d) || d.modifie is timestamp);
     }
     function partDevoir(code, id) {
       return estMembreDe(code)

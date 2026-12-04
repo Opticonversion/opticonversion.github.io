@@ -946,6 +946,7 @@
     const titre = creer("p", "serie-classe-titre");
     titre.appendChild(creer("b", "", x.titre || "Série de " + pluriel(x.nb, "question")));
     const infos = [x.auteur !== window.compteUid && x.profNom ? x.profNom : "", pluriel(x.nb, "question"), "envoyée le " + dateCourte(x.cree),
+      x.modifie ? "modifiée le " + dateCourte(x.modifie) : "",
       x.limite ? "à faire avant le " + dateCourte(x.limite) : ""].filter(Boolean);
     titre.appendChild(creer("small", "aide", infos.join(" · ")));
     const resume = creer("p", "serie-classe-mesure");
@@ -964,6 +965,12 @@
     essayer.href = "qcm.html#devoir/" + x.code + "/" + x.id;
     essayer.target = "_blank"; essayer.rel = "noopener";
     outils.append(voir, essayer);
+    // Modifier (4 déc. 2026, choix de David) : son auteur seul (les règles le vérifient aussi), même après des notes
+    if (x.auteur === window.compteUid) {
+      const modifier = creer("a", "prof-outil", "Modifier");
+      modifier.href = "qcm.html#modifier/classe/" + x.code + "/" + x.id;
+      outils.appendChild(modifier);
+    }
     // Supprimer : son auteur, ou le responsable de la classe (les règles le vérifient aussi)
     if (x.auteur === window.compteUid || Prof.estResponsable(courante)) {
       let confirmer = false;
@@ -1103,7 +1110,7 @@
       });
       colRatees.appendChild(ol);
     }
-    if (faites.length && elements.length) remplirReponsesSerie(elements, notes, faites, detail);
+    if (faites.length && elements.length) remplirReponsesSerie(elements, notes, faites, detail, x.modifie);
   }
 
   // La colonne des notes : un tableau (élèves finis, puis ceux qui la font en ce moment) et les élèves pas commencés.
@@ -1138,7 +1145,9 @@
         // La note dans une case à la couleur de son niveau, comme dans le tableau de la classe (mêmes seuils)
         const note = creer("td", "note-serie");
         note.appendChild(creer("span", "case-niveau " + niveau(n.score, n.total), n.score + " / " + n.total));
-        tr.append(th, note, creer("td", retard ? "en-retard" : "", n.date ? dateCourte(n.date) + (retard ? " (en retard)" : "") : ""));
+        // Faite avant que le prof change les questions (choix A de David) : la note reste, sans son détail
+        const avantModif = x.modifie && n.date && n.date < x.modifie;
+        tr.append(th, note, creer("td", retard ? "en-retard" : "", n.date ? dateCourte(n.date) + (retard ? " (en retard)" : "") + (avantModif ? " (avant la modification)" : "") : ""));
         tbody.appendChild(tr);
       });
       table.append(cap, thead, tbody);
@@ -1173,12 +1182,16 @@
     if (e && e.eleve) return { enonce: e.eleve.enonce, choix: e.eleve.choix, bonne: e.eleve.bonne, calcul: "", vous: true };
     return null;
   }
-  function remplirReponsesSerie(elements, notes, faites, detail) {
+  // modifie : heure où le prof a changé les questions ; les réponses d'avant ne correspondent plus, elles ne s'affichent pas
+  function remplirReponsesSerie(elements, notes, faites, detail, modifie) {
+    const avant = e => modifie && notes[e.uid].date && notes[e.uid].date < modifie;
     const bloc = creer("div", "serie-reponses");
     bloc.appendChild(creer("h3", "", "Les réponses de chaque élève"));
-    const avecDetail = faites.filter(e => Array.isArray(notes[e.uid].reponses));
+    const avecDetail = faites.filter(e => Array.isArray(notes[e.uid].reponses) && !avant(e));
     if (!avecDetail.length) {
-      bloc.appendChild(creer("p", "aide", "Ces notes ont été envoyées avant que le détail des réponses existe (4 décembre) : seule la note est connue."));
+      bloc.appendChild(creer("p", "aide", faites.some(avant)
+        ? "Ces notes datent d'avant la modification des questions : leurs réponses question par question ne correspondent plus, seule la note est gardée."
+        : "Ces notes ont été envoyées avant que le détail des réponses existe (4 décembre) : seule la note est connue."));
       detail.appendChild(bloc);
       return;
     }
@@ -1201,7 +1214,11 @@
       const tr = creer("tr"), rep = notes[e.uid].reponses;
       const th = creer("th", "", e.prenom || e.pseudo || "Élève"); th.scope = "row";
       tr.appendChild(th);
-      if (!Array.isArray(rep)) {
+      if (avant(e)) {
+        const td = creer("td", "sans-detail", "Faite avant la modification des questions");
+        td.colSpan = nb;
+        tr.appendChild(td);
+      } else if (!Array.isArray(rep)) {
         const td = creer("td", "sans-detail", "Note envoyée avant le détail des réponses");
         td.colSpan = nb;
         tr.appendChild(td);

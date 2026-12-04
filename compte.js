@@ -601,7 +601,8 @@ async function demarrer() {
     const fiche = (c && c.equipe && c.equipe[d.auteur]) || {};
     return { code, id: s.id, titre: d.titre || "", auteur: d.auteur, contenu,
       nb: contenu && Array.isArray(contenu.elements) ? contenu.elements.length : 0,
-      cree: millis(d.cree), limite: d.limite ? millis(d.limite) : null, profNom: fiche.nom || "", matiere: fiche.matiere || "" };
+      cree: millis(d.cree), limite: d.limite ? millis(d.limite) : null, modifie: d.modifie ? millis(d.modifie) : null,
+      profNom: fiche.nom || "", matiere: fiche.matiere || "" };
   }
   const classesLues = new Map();      // Classe.lire : code → { t, p } (8 secondes)
   const tirerMinuscules = n => Array.from(crypto.getRandomValues(new Uint32Array(n)), x => "abcdefghijkmnpqrstuvwxyz23456789"[x % 32]).join("");
@@ -952,6 +953,31 @@ async function demarrer() {
       await b.commit();
       window.compter?.("serie-classe-envoyee", "Série envoyée à une classe");
       return id;
+    },
+    // Modifier sa série après l'envoi (4 déc. 2026, choix de David). avant = le contenu de départ, au format enregistré
+    // (pour savoir si les questions changent) ; enLigne = le contenu lu (Classe.lireDevoir), pour ses photos.
+    // Titre et date : changés seuls. Questions changées : « modifie » prend l'heure du serveur (les notes reçues avant
+    // gardent leur note, sans leur détail), les photos nouvelles partent, les photos plus utilisées s'effacent, et les
+    // totaux sans nom repartent de zéro (« questions les plus ratées »). Un seul envoi.
+    async modifierSerie(code, id, { titre, contenu, photos, limite, avant, enLigne }) {
+      if (!utilisateur) throw erreurAmis("deconnecte");
+      const texte = JSON.stringify(contenu);
+      if (texte.length > 60000) throw erreurAmis("trop-long");
+      const base = ["classes", code, "devoirs", id];
+      const change = texte !== JSON.stringify(avant);
+      const maj = { titre: String(titre || "").slice(0, 60), limite: limite ? F.Timestamp.fromMillis(limite) : null };
+      if (change) { maj.questions = texte; maj.modifie = F.serverTimestamp(); }
+      const b = F.writeBatch(db);
+      b.update(F.doc(db, ...base), maj);
+      if (change) {
+        const anciennes = photosDevoir(enLigne || avant), nouvelles = photosDevoir(contenu);
+        nouvelles.forEach(p => { if (!anciennes.includes(p) && photos && photos[p]) b.set(F.doc(db, ...base, "photos", p), { image: photos[p] }); });
+        anciennes.forEach(p => { if (!nouvelles.includes(p)) b.delete(F.doc(db, ...base, "photos", p)); });
+        b.delete(F.doc(db, ...base, "totaux", "total"));
+      }
+      await b.commit();
+      window.compter?.("serie-classe-modifiee", "Série de classe modifiée");
+      return change;
     },
     // Les séries de la classe (tous ses profs), les plus récentes d'abord, comme Classe.devoirs (sans note)
     // classe : celle que la page a déjà (prof.js), pour ne pas la relire

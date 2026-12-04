@@ -3478,6 +3478,8 @@ main:has(> #ecran-serie.creer-serie:not([hidden])) > .sous-titre { margin-bottom
 .a-faire-lien .fleche { margin-left: auto; color: var(--or); }
 .a-faire-lien:hover b { color: var(--or-clair); }
 /* Sur l'accueil (index.html, #a-faire-accueil) : tout en haut, au-dessus de l'écran du jour ou du titre */
+/* Modifier une série déjà faite par des élèves (series.js) : ce qui arrive à leurs notes, avant la pioche */
+.creer-avertissement { color: var(--texte); font-weight: 400; border-left: 3px solid var(--or); padding-left: 12px; margin-bottom: 16px; }
 .a-faire-accueil:has(> .a-faire-classe:not([hidden])) { margin: 8px 0 28px; }
 /* Écran du jour et premiers pas : seuls sur l'accueil, à la largeur de lecture ; la série du prof reste au-dessus, à la même largeur */
 html[data-accueil="jour"] .a-faire-accueil, html[data-accueil="premier"] .a-faire-accueil { max-width: var(--lecture); margin-inline: auto; }

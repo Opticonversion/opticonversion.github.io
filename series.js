@@ -160,6 +160,18 @@ const Series = (() => {
     }
   }
 
+  // Une série déjà envoyée à la classe (compte.js, Classe.lireDevoir), sous la forme d'un brouillon pour l'écran de
+  // création (modification, 4 déc. 2026). Une question du site retirée depuis n'y est plus.
+  function brouillonDe(x) {
+    const brut = (x.contenu && Array.isArray(x.contenu.elements) ? x.contenu.elements : []).map(e => (e && e.site ? e.site : e));
+    const elements = propresElements(brut, tableIds());
+    const photos = {};
+    elements.forEach(e => { const p = e.eleve && e.eleve.photo; if (p && x.photos && typeof x.photos[p] === "string") photos[p] = x.photos[p]; });
+    const r = { titre: nettoyerTitre(x.titre), elements, photos, id: null, limite: "" };
+    if (x.limite) { const j = new Date(x.limite); r.limite = j.getFullYear() + "-" + String(j.getMonth() + 1).padStart(2, "0") + "-" + String(j.getDate()).padStart(2, "0"); }
+    return r;
+  }
+
   // ---------- Mes séries (ce navigateur) ----------
   let brouillonEnMemoire = null, classeEnMemoire = null;   // les photos des brouillons, si le navigateur n'a pas la place de les garder
   function lireMesSeries() {
@@ -243,19 +255,25 @@ const Series = (() => {
   // options.classe = { code, nom } : un prof prépare une série pour sa classe (qcm.html#creer/classe/CODE, depuis
   // prof.html) ; elle part dans la classe (compte.js, Prof.envoyerSerie) au lieu d'un lien. options.ajouter : des
   // questions du site à mettre dans la série (les plus ratées de la classe). Textes au « vous » pour le prof.
+  // options.modifier = { devoir, nbNotes } (avec options.classe) : le prof modifie une série déjà envoyée
+  // (qcm.html#modifier/classe/CODE/id, 4 déc. 2026) ; l'écran part de la série en ligne, sans toucher au brouillon.
   function afficherCreation(conteneur, options) {
     const classe = options && options.classe ? options.classe : null;
+    const modif = classe && options.modifier ? options.modifier : null;
     const CHAMP = classe ? "brouillonClasse" : "brouillon";
     const tv = (tu, vous) => (classe ? vous : tu);
-    const d = lireMesSeries(), b0 = d[CHAMP];
+    const d = lireMesSeries(), b0 = modif ? brouillonDe(modif.devoir) : d[CHAMP];
+    // En modification : la série telle qu'elle est en ligne, mise au même format que ce qui sera enregistré
+    // (sert à savoir si les questions ont changé, compte.js, Prof.modifierSerie)
+    const avant = modif ? JSON.parse(JSON.stringify({ v: 2, elements: b0.elements.map(e => (typeof e === "string" ? { site: e } : e)) })) : null;
     const etat = { titre: b0.titre, elements: b0.elements.slice(), photos: Object.assign({}, b0.photos),
       id: classe ? null : b0.id, limite: b0.limite || "", epreuve: null, theme: "", cherche: "", montrees: PAR_PAGE };
     const table = tableIds();
-    (options && options.ajouter || []).forEach(id => { if (table.has(id) && !etat.elements.includes(id) && etat.elements.length < MAX) etat.elements.push(id); });
+    (!modif && options && options.ajouter || []).forEach(id => { if (table.has(id) && !etat.elements.includes(id) && etat.elements.length < MAX) etat.elements.push(id); });
     const derniere = etat.elements.slice().reverse().find(e => typeof e === "string");
     etat.epreuve = derniere ? table.get(derniere).epreuve : epreuvesTriees()[0].code;
     const photosUtiles = () => { const p = {}; etat.elements.forEach(e => { const x = e.eleve && e.eleve.photo; if (x && etat.photos[x]) p[x] = etat.photos[x]; }); return p; };
-    const sauver = () => { const m = lireMesSeries(); m[CHAMP] = { titre: etat.titre, elements: etat.elements, photos: photosUtiles(), id: etat.id, limite: etat.limite }; ecrireMesSeries(m); };
+    const sauver = () => { if (modif) return; const m = lireMesSeries(); m[CHAMP] = { titre: etat.titre, elements: etat.elements, photos: photosUtiles(), id: etat.id, limite: etat.limite }; ecrireMesSeries(m); };
     const ids = () => etat.elements.filter(e => typeof e === "string");
     if (options && options.ajouter && options.ajouter.length) sauver();
 
@@ -284,6 +302,10 @@ const Series = (() => {
     conteneur.appendChild(colonnes);
     const defiler = cible => cible.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
 
+    // Modification d'une série que des élèves ont déjà faite (choix A de David) : ce qui arrive à leurs notes
+    if (modif && modif.nbNotes > 0) pioche.appendChild(el("p", "creer-aide creer-avertissement", (modif.nbNotes > 1 ? modif.nbNotes + " élèves l'ont" : "Un élève l'a")
+      + " déjà faite : " + (modif.nbNotes > 1 ? "ils gardent leur note" : "il garde sa note") + ", marquée « faite avant la modification ». Si vous changez les questions, "
+      + (modif.nbNotes > 1 ? "leurs réponses" : "ses réponses") + " question par question ne seront plus affichées, et les questions les plus ratées repartent de zéro."));
     pioche.appendChild(el("p", "creer-aide", tv("De " + MIN + " à " + MAX + " questions, dans l'ordre où ton pote les fera. Tu peux mélanger les épreuves.",
       "De " + MIN + " à " + MAX + " questions, dans l'ordre où vos élèves les feront. Vous pouvez mélanger les épreuves.")));
 
@@ -340,6 +362,7 @@ const Series = (() => {
       sauver(); afficherListe(); majSerie(); champTitre.focus();
     });
     vider.setAttribute("aria-label", "Tout retirer, pour une nouvelle série");
+    vider.hidden = !!modif;            // en modification : rien à vider, la série reste en ligne
     const liens = el("p", "creer-panneau-liens");
     liens.append(essayer, vider);
     corps.append(vide, ordre, liens);
@@ -350,7 +373,8 @@ const Series = (() => {
     const voir = bouton("Voir", "lien-correction creer-voir", () => { deplier(true); defiler(tete); bascule.focus({ preventScroll: true }); });
     voir.setAttribute("aria-label", tv("Voir ta série", "Voir la série"));
     const envoyer = el("button", "bouton");
-    envoyer.innerHTML = classe ? 'Envoyer<span class="creer-mot-long"> à la classe</span>' : 'Envoyer<span class="creer-mot-long"> à un pote</span>';
+    envoyer.innerHTML = modif ? 'Enregistrer<span class="creer-mot-long"> les modifications</span>'
+      : classe ? 'Envoyer<span class="creer-mot-long"> à la classe</span>' : 'Envoyer<span class="creer-mot-long"> à un pote</span>';
     envoyer.type = "button";
     const manque = el("p", "creer-barre-manque");          // téléphone : pourquoi « Envoyer » est grisé (sur ordinateur, la tête de la série le dit)
     const etatEnvoi = el("p", "creer-etat doux");
@@ -427,6 +451,11 @@ const Series = (() => {
         if (!window.Prof || !window.compteUid) throw Object.assign(new Error("compte"), { code: window.Prof ? "compte" : "reseau" });
         const contenu = { v: 2, elements: etat.elements.map(e => (typeof e === "string" ? { site: e } : e)) };
         const limite = etat.limite ? new Date(etat.limite + "T23:59:59").getTime() : null;
+        if (modif) {
+          const change = await window.Prof.modifierSerie(classe.code, modif.devoir.id, { titre: etat.titre, contenu, photos: photosUtiles(), limite, avant, enLigne: modif.devoir.contenu });
+          serieModifiee(change);
+          return;
+        }
         await window.Prof.envoyerSerie(classe.code, { titre: etat.titre, contenu, photos: photosUtiles(), limite });
       } catch (e) {
         console.error(e);
@@ -451,6 +480,29 @@ const Series = (() => {
       carte.appendChild(actions);
       conteneur.appendChild(carte);
       // Le bouton « Envoyer » vient de disparaître avec l'écran : la carte prend la main (clavier) et sa première phrase est lue
+      carte.setAttribute("role", "group");
+      carte.setAttribute("aria-labelledby", fait.id);
+      carte.tabIndex = -1;
+      carte.focus({ preventScroll: true });
+      defiler(carte);
+    }
+    // Après « Enregistrer les modifications » : ce qui a changé, et le retour à l'espace prof
+    function serieModifiee(change) {
+      conteneur.innerHTML = "";
+      const carte = el("div", "carte recue-carte");
+      const fait = el("p", null, "Série modifiée : " + (etat.titre ? "« " + etat.titre + " », " : "") + pluriel(etat.elements.length, "question") + ".");
+      fait.id = "serie-envoyee";
+      carte.appendChild(fait);
+      const n = modif.nbNotes;
+      carte.appendChild(el("p", "doux", !change ? "Les questions n'ont pas changé : seuls le titre et la date sont mis à jour."
+        : n ? (n > 1 ? "Les " + n + " élèves qui l'avaient déjà faite gardent leur note" : "L'élève qui l'avait déjà faite garde sa note") + ", marquée « faite avant la modification ». Les autres font la nouvelle version."
+        : "Vos élèves font la nouvelle version."));
+      const retour = el("a", "bouton", "Revenir à l'espace prof");
+      retour.href = "prof.html#" + classe.code;
+      const actions = el("p", "creer-form-actions");
+      actions.append(retour);
+      carte.appendChild(actions);
+      conteneur.appendChild(carte);
       carte.setAttribute("role", "group");
       carte.setAttribute("aria-labelledby", fait.id);
       carte.tabIndex = -1;
@@ -729,7 +781,7 @@ const Series = (() => {
       manque.textContent = n > 0 && n < MIN ? "Encore " + (MIN - n) + " au moins pour envoyer." : "";
       panneau.classList.toggle("vide", n === 0);
       envoyer.disabled = n < MIN;
-      essayer.hidden = n < MIN;
+      essayer.hidden = n < MIN || !!modif;      // en modification, « Voir la série » de l'espace prof montre la version enregistrée
       essayer.href = n < MIN ? "#creer" + (classe ? "/classe/" + classe.code : "") : classe ? "#serie/essai-classe/" + classe.code : enLigne ? "#serie/essai" : "#" + adresse({ titre: etat.titre, ids: ids() });
       vide.hidden = n > 0;
       ordre.hidden = liens.hidden = n === 0;

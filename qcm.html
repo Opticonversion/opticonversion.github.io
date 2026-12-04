@@ -35,7 +35,7 @@
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js">
-<link rel="stylesheet" href="style.css?v=69c55763">
+<link rel="stylesheet" href="style.css?v=9ad1add6">
 </head>
 <body>
 <header class="entete">
@@ -158,7 +158,7 @@
 <script src="examen.js?v=2c862fb8"></script>
 <script src="calculette.js?v=481476d2"></script>
 <script src="atelier-calculatrice.js?v=6e07c21a"></script>
-<script src="series.js?v=416649e8"></script>
+<script src="series.js?v=081160e0"></script>
 <script>
   // ---------------- L'état du QCM ----------------
   let epreuveChoisie = null;   // ex. "U5"
@@ -2998,6 +2998,28 @@
           document.getElementById("titre").textContent = "Série pour « " + c.nom + " »";
         }
       })().catch(e => console.error(e));
+    } else if (code === "modifier") {
+      // Le prof modifie une série déjà envoyée (bouton « Modifier » de prof.html, 4 déc. 2026) : #modifier/classe/CODE/id.
+      // La série en ligne est lue d'abord ; seul son auteur peut la modifier (les règles le vérifient aussi).
+      const codeC = parties[2] || "", id = parties[3] || "";
+      document.getElementById("titre").textContent = "Modifier la série";
+      document.getElementById("sous-titre").textContent = "Chargement de la série…";
+      ecran.innerHTML = "";
+      const dire = t => { document.getElementById("sous-titre").textContent = t; };
+      (async () => {
+        if (parties[1] !== "classe" || !/^[A-HJ-NP-Z2-9]{6}$/.test(codeC) || !/^[a-z0-9]{8}$/.test(id)) { dire("Cette adresse ne correspond à aucune série."); return; }
+        for (let i = 0; i < 80 && (!window.Classe || !window.Prof || window.compteUid === undefined); i++) await new Promise(r => setTimeout(r, 100));
+        if (!window.compteUid) { dire("Connectez-vous d'abord avec votre compte prof."); return; }
+        const [x, c] = await Promise.all([window.Classe.lireDevoir(codeC, id), window.Classe.lire(codeC)]);
+        if (!location.hash.startsWith("#modifier/")) return;            // l'adresse a changé pendant la lecture
+        if (!x) { dire("Cette série n'existe plus."); return; }
+        if (x.auteur !== window.compteUid) { dire("Seul le prof qui a écrit cette série peut la modifier."); return; }
+        const r = await window.Prof.resultatsDevoir(codeC, id).catch(() => null);
+        const nbNotes = r ? Object.keys(r.notes).length : 0;
+        document.getElementById("titre").textContent = "Modifier « " + (x.titre || "la série") + " »";
+        dire("Changez le titre, la date ou les questions, puis enregistrez. Les élèves qui ne l'ont pas encore faite verront la nouvelle version.");
+        Series.afficherCreation(ecran, { classe: { code: codeC, nom: c ? c.nom : "" }, modifier: { devoir: x, nbNotes } });
+      })().catch(e => { console.error(e); dire("La série n'a pas pu être chargée. Vérifiez votre connexion, puis rechargez la page."); });
     } else if (code === "creer") {
       document.getElementById("titre").textContent = "Créer une série";
       document.getElementById("sous-titre").textContent = "Choisis des questions du site ou écris les tiennes, puis envoie le lien à un pote. Il fait la série et peut te renvoyer son score.";
@@ -3053,7 +3075,7 @@
     const [code, suite] = location.hash.slice(1).split("/");
     const theme = suite ? decodeURIComponent(suite) : null;
     document.getElementById("ecran-serie").hidden = true;
-    if ((code === "creer" || code === "serie" || code === "devoir") && typeof Series !== "undefined") ouvrirEcranSerie(code);
+    if ((code === "creer" || code === "modifier" || code === "serie" || code === "devoir") && typeof Series !== "undefined") ouvrirEcranSerie(code);
     else if (code === "a-revoir") ouvrirRevision(null, null, theme);      // #a-revoir/signe : seulement les erreurs de signe
     else if (code === "cinq-minutes") ouvrirRevision("cinq", theme);
     else if (code === "erreurs-du-jour") ouvrirRevision("erreurs");
@@ -3101,7 +3123,7 @@
 <script src="vivant.js?v=0b03b85f" defer></script>
 <script src="appli.js?v=d46115d9" defer></script>
 <script src="sons.js?v=355500ef" defer></script>
-<script type="module" src="compte.js?v=757b46ab"></script>
+<script type="module" src="compte.js?v=3507ec63"></script>
 <!-- Mesure d'audience anonyme, sans cookies (GoatCounter) -->
 <script data-goatcounter="https://opticonversion.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
