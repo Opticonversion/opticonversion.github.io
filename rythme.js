@@ -1550,7 +1550,14 @@ function calculerResumeClasse() {
   Object.keys(records).forEach(k => {
     if (/^U\d+\/(examen|SUJET-[A-Z0-9-]+)$/.test(k) && typeof records[k] === "number") notes[k] = Math.max(0, Math.min(100, Math.round(records[k])));
   });
-  return { questions, reussite, themes, jours, notes };
+  // Cas pratiques (5 déc. 2026, choix de David) : le meilleur score de chaque cas fait, en %, jamais les réponses.
+  // Seulement les cas qui existent encore sur le site (CAS), au plus 60 (règles).
+  const cas = {};
+  if (typeof CAS !== "undefined") CAS.forEach(c => {
+    const k = c.epreuve + "/" + c.id;
+    if (typeof records[k] === "number" && Object.keys(cas).length < 60) cas[k] = Math.max(0, Math.min(100, Math.round(records[k])));
+  });
+  return { questions, reussite, themes, jours, notes, cas };
 }
 // Dernière réponse à chaque question ordinaire faite (1 juste, 0 fausse) : sert à compter, sans nom, les questions
 // les plus ratées de la classe (compte.js : la part de l'élève dans les totaux, corrigée à chaque envoi).

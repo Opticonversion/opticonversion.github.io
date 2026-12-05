@@ -431,6 +431,31 @@ button.prof-synthese-lien[aria-pressed="true"] { font-weight: 700; text-decorati
 .page-prof #ratees-vide { margin: 0; }
 #ratees-serie { margin-top: 16px; }
 
+/* ---------- 7 bis. Les cas pratiques (5 déc. 2026) : dans le tableau, une case colorée « 72 % » avec « 3 cas » dessous ;
+   sous le tableau, le cas le plus raté dans une case teintée, puis chaque cas avec sa jauge (du plus raté au mieux réussi) ---------- */
+.tableau-classe td.col-cas { height: auto; min-width: 4.6rem; padding: 4px 8px; line-height: 1.2; }
+.tableau-classe td.col-cas:not(.case-niveau) { color: var(--tres-doux); font-weight: 400; }
+.tableau-classe .ligne-eleve td.col-cas, .tableau-classe .ligne-classe td.col-cas { border-left: 10px solid transparent; background-clip: padding-box; }
+.col-cas .cas-score { display: block; }
+.col-cas .cas-nombre { display: block; font-size: 0.75rem; font-weight: 500; opacity: 0.85; }
+.tableau-classe thead th:last-child:has(.tri[data-tri="cas"]) { padding-left: 16px; }
+#prof-cas > h2 { margin: 0 0 6px; }
+.page-prof #cas-intro { margin: 0 0 16px; }
+.cas-plus-rate { margin: 0 0 12px; }
+.liste-cas { list-style: none; margin: 0; padding: 4px 24px; background: var(--carte); border: 1px solid var(--bord); border-radius: var(--rayon); }
+.cas-ligne { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 17.5rem); column-gap: 22px; align-items: center; padding: 14px 0 12px; border-top: 1px solid var(--bord); }
+.cas-ligne:first-child { border-top: 0; }
+.cas-titre { grid-column: 1; margin: 0 0 2px; font-weight: 700; line-height: 1.4; }
+.cas-ligne .ratee-info { grid-column: 1; }
+.cas-mesure { grid-column: 2; grid-row: 1 / span 2; display: flex; align-items: center; gap: 12px; }
+.cas-moyenne { flex: none; min-width: 4.2rem; padding: 5px 10px; border-radius: 8px; text-align: center; font-variant-numeric: tabular-nums lining-nums; }
+.cas-jauge { flex: 1 1 auto; height: 8px; border-radius: 999px; background: var(--fond-2); overflow: hidden; }
+.cas-jauge-part { display: block; height: 100%; border-radius: 999px; }
+.cas-jauge.acquis .cas-jauge-part { background: var(--vert-trait); }
+.cas-jauge.en-cours .cas-jauge-part { background: var(--ambre-trait); }
+.cas-jauge.a-reprendre .cas-jauge-part { background: var(--rouge-trait); }
+.page-prof #cas-reste { margin: 10px 0 0; }
+
 /* ---------- 8. QR code de la classe et réglages : deux cases qui se déplient ---------- */
 .prof-qr, .prof-reglages { margin: 12px 0 0; padding: 0 24px; background: var(--carte); border: 1px solid var(--bord); border-radius: var(--rayon); }
 #prof-classe > .prof-series + .prof-qr, #prof-classe > section + .prof-qr, #prof-classe > section + .prof-reglages { margin-top: 44px; }
@@ -599,6 +624,9 @@ html[data-monde="classe"] .creer-barre { box-shadow: 0 8px 20px rgba(19, 23, 31,
   .ratee::before { grid-row: 1; }
   .ratee-info { grid-row: 2; }
   .ratee-mesure { grid-column: 2; grid-row: 3; margin: 6px 0 2px; padding-top: 0; }
+  .liste-cas { padding: 2px 16px; }
+  .cas-ligne { grid-template-columns: minmax(0, 1fr); }
+  .cas-mesure { grid-column: 1; grid-row: auto; margin: 8px 0 2px; }
   .prof-qr, .prof-reglages { padding: 0 16px; }
 }
 @media (max-width: 620px) {

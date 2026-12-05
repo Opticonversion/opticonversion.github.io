@@ -208,7 +208,7 @@ service cloud.firestore {
     }
     // Ce que l'élève envoie à sa classe (calculerResumeClasse, rythme.js)
     function membreValide(d) {
-      return d.keys().hasOnly(["prenom", "pseudo", "avatar", "rejoint", "questions", "reussite", "themes", "jours", "notes", "maj"])
+      return d.keys().hasOnly(["prenom", "pseudo", "avatar", "rejoint", "questions", "reussite", "themes", "jours", "notes", "cas", "maj"])
         && texteValide(d.prenom, 1, 30)
         && texteValide(d.get("pseudo", ""), 0, 20) && texteValide(d.get("avatar", ""), 0, 20)
         && nombreValide(d.get("questions", 0))
@@ -216,6 +216,8 @@ service cloud.firestore {
         && themesValides(d.get("themes", {}))
         && d.get("jours", {}) is map && d.get("jours", {}).size() <= 31
         && d.get("notes", {}) is map && d.get("notes", {}).size() <= 30
+        // cas (5 déc. 2026) : meilleur score de chaque cas pratique, { "U5/CAS-U5-01": 72 }, le score seulement
+        && d.get("cas", {}) is map && d.get("cas", {}).size() <= 60
         && d.maj == request.time;
     }
 

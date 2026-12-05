@@ -464,24 +464,51 @@
   const reussiteDe = (el, code) => paire(el.reussite && el.reussite[code]);
   const themeDe = (el, code, nom) => paire(((el.themes && el.themes[code]) || {})[nom]);
   const noteDe = (el, code) => { const n = el.notes && el.notes[code + "/examen"]; return Number.isFinite(Number(n)) ? Math.max(0, Math.min(100, Number(n))) : null; };
-  // Personne dans la classe n'a fait de question ni d'examen blanc dans cette épreuve
+  // Cas pratiques (5 déc. 2026, choix de David) : le meilleur score de l'élève à chaque cas de l'épreuve, en %, envoyé
+  // dans le champ « cas » de son résumé ({ "U5/CAS-U5-01": 72 }, calculerResumeClasse). Le score seulement, jamais ses réponses.
+  const casEpreuve = code => (typeof CAS !== "undefined" ? CAS.filter(c => c.epreuve === code) : []);
+  const scoreCas = (el, code, id) => { const v = el.cas && el.cas[code + "/" + id]; return v !== undefined && v !== null && Number.isFinite(Number(v)) ? Math.max(0, Math.min(100, Math.round(Number(v)))) : null; };
+  // Les cas faits par l'élève dans l'épreuve : { faits: [{ c, score }], moyenne } (moyenne null : aucun cas)
+  function casDe(el, code) {
+    const faits = casEpreuve(code).map(c => ({ c, score: scoreCas(el, code, c.id) })).filter(x => x.score !== null);
+    return { faits, moyenne: faits.length ? faits.reduce((t, x) => t + x.score, 0) / faits.length : null };
+  }
+  // Un cas pour la classe : combien d'élèves l'ont fait et leur score moyen
+  function statCas(code, c) {
+    const scores = eleves.map(el => scoreCas(el, code, c.id)).filter(v => v !== null);
+    return { n: scores.length, moyenne: scores.length ? scores.reduce((a, b) => a + b, 0) / scores.length : null };
+  }
+  const niveauPour = p => (p === null ? "vide" : p >= 80 ? "acquis" : p >= 50 ? "en-cours" : "a-reprendre");
+  // Personne dans la classe n'a fait de question, d'examen blanc ni de cas pratique dans cette épreuve
   const epreuveSansDonnees = code => eleves.length > 0 && !eleves.some(el => reussiteDe(el, code)[1] > 0 ||
-    Object.keys(el.notes || {}).some(k => k.startsWith(code + "/")));
+    Object.keys(el.notes || {}).some(k => k.startsWith(code + "/")) || casDe(el, code).faits.length > 0);
   const nomFichier = t => String(t || "").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "").toLowerCase();
   // Toute la classe : totaux mis en commun, moyenne des notes
   function sommeClasse(code, themes) {
-    const somme = { jours: 0, r: 0, f: 0, themes: {}, notes: [] };
+    const somme = { jours: 0, r: 0, f: 0, themes: {}, notes: [], cas: [] };
     eleves.forEach(el => {
       const p = reussiteDe(el, code);
       somme.jours += joursEleve(el).nombre; somme.r += p[0]; somme.f += p[1];
       themes.forEach(t => { const q = themeDe(el, code, t.nom); const s = somme.themes[t.nom] || (somme.themes[t.nom] = [0, 0]); s[0] += q[0]; s[1] += q[1]; });
       const n = noteDe(el, code);
       if (n !== null) somme.notes.push(n);
+      const c = casDe(el, code);
+      if (c.moyenne !== null) somme.cas.push(c);
     });
     return somme;
   }
   const joursMoyens = s => ecrireNombre(Math.round(s.jours / eleves.length * 10) / 10, s.jours % eleves.length ? 1 : 0);
   const noteMoyenne = s => (s.notes.length ? s.notes.reduce((a, b) => a + b, 0) / s.notes.length : null);
+  // Cas pratiques de la classe : la moyenne des moyennes des élèves qui en ont fait (chaque élève compte autant)
+  const casMoyenne = s => (s.cas.length ? s.cas.reduce((a, c) => a + c.moyenne, 0) / s.cas.length : null);
+  // La case « Cas pratiques » : le score moyen en couleur, le nombre de cas (ou d'élèves) dessous
+  function caseCas(moyenne, sous, titre) {
+    const td = creer("td", "col-cas" + (moyenne === null ? "" : " case-niveau " + niveauPour(Math.round(moyenne))));
+    if (moyenne === null) { td.textContent = "·"; td.title = titre + " : pas encore fait"; td.appendChild(creer("span", "visuellement-cache", " (pas encore fait)")); return td; }
+    td.append(creer("span", "cas-score", Math.round(moyenne) + " %"), creer("span", "cas-nombre", sous));
+    td.title = titre + " : score moyen " + Math.round(moyenne) + " %, " + sous;
+    return td;
+  }
 
   // ---------- Le tableau de la classe : une ligne par élève, une colonne par thème ----------
   function cellule(r, f, titre, balise) {
@@ -526,7 +553,12 @@
         td: el => chiffre(note(el) === null ? "·" : noteSur20(note(el))),
         tdClasse: s => { const m = noteMoyenne(s);
           return chiffre(m === null ? "·" : noteSur20(m), "", m === null ? "Aucun examen blanc rendu" : "Moyenne des meilleures notes de " + pluriel(s.notes.length, "élève")); } }
-    ]);
+    ], casEpreuve(code).length ? [
+      { cle: "cas", titre: "Cas pratiques", aide: "Cas pratiques faits en " + e.nom + " et score moyen (meilleur score de chaque cas)", premier: 1,
+        valeur: el => casDe(el, code).moyenne,
+        td: el => { const c = casDe(el, code); return caseCas(c.moyenne, pluriel(c.faits.length, "cas", "cas"), "Cas pratiques"); },
+        tdClasse: s => caseCas(casMoyenne(s), pluriel(s.cas.length, "élève"), "Cas pratiques, toute la classe") }
+    ] : []);
   }
   const parPrenom = (a, b) => String(a.prenom || "").localeCompare(String(b.prenom || ""), "fr");
   // Pseudo qui redit le prénom (« Inès » pour « Inès K. ») : pas répété sous le prénom dans le tableau (il reste dans la fiche)
@@ -645,6 +677,7 @@
     $("prof-aide-tableau").hidden = !eleves.length || vide;
     $("liste-classe").hidden = !eleves.length || vide;
     $("prof-export").hidden = !eleves.length || vide;
+    afficherCas();
     if (!eleves.length || vide) { $("prof-synthese").hidden = true; return; }
     const colonnes = colonnesTableau(code, e, themes);
     if (!colonnes.some(c => c.cle === tri.cle)) tri = { cle: "reussite", sens: 1 };      // thème d'une autre épreuve
@@ -657,6 +690,7 @@
       jours: "par jours de révision, " + (monte ? "du plus petit au plus grand nombre" : "du plus grand au plus petit nombre"),
       questions: "par questions faites, " + (monte ? "du plus petit au plus grand nombre" : "du plus grand au plus petit nombre"),
       examen: "par note d'examen blanc, " + (monte ? "de la plus basse à la plus haute" : "de la plus haute à la plus basse"),
+      cas: "par score moyen aux cas pratiques, " + (monte ? "du plus bas au plus haut" : "du plus haut au plus bas"),
       reussite: "par réussite, " + (monte ? "du plus faible au plus fort" : "du plus fort au plus faible") }[tri.cle]
       || "par réussite en «\u00a0" + colTri.titre + "\u00a0», " + (monte ? "du plus faible au plus fort" : "du plus fort au plus faible");
     $("prof-tri-etat").textContent = (seulsFaibles ? "Seulement les élèves sous 50\u00a0%, classés " : "Élèves classés ") + parQuoi + ".";
@@ -732,6 +766,7 @@
     ["dernier:-1", "Révision la plus ancienne"],
     ["jours:1", "Moins de jours de révision"],
     ["examen:1", "Examen blanc le plus bas"],
+    ["cas:1", "Cas pratiques les plus bas"],
     ["eleve:1", "Prénom, de A à Z"]
   ];
   function afficherListe(code, e, themes, somme, montres, parQuoi) {
@@ -751,8 +786,10 @@
     const tete = creer("span", "carte-tete");
     tete.append(creer("span", "carte-nom", "Toute la classe"), cellule(somme.r, somme.f, "Réussite de la classe en " + e.nom, "span"));
     const m = noteMoyenne(somme);
+    const mc = casMoyenne(somme);
     li.append(tete, ligne("", pluriel(somme.f, "question faite", "questions faites") + " · " + joursMoyens(somme) + " jours de révision par élève" +
-      (m === null ? "" : " · moyenne d'examen blanc " + noteSur20(m))));
+      (m === null ? "" : " · moyenne d'examen blanc " + noteSur20(m)) +
+      (mc === null ? "" : " · cas pratiques " + Math.round(mc) + " % (" + pluriel(somme.cas.length, "élève") + ")")));
 
     montres.forEach(el => {
       const item = creer("li");
@@ -781,6 +818,9 @@
       const retard = !j.dernier || joursDepuis(j.dernier) > 7;
       travail.append(pluriel(p[1], "question") + " · ", creer("span", retard ? "en-retard" : "", "dernière révision " + texteDernier(j.dernier, entier(el.questions))));
       if (note !== null) travail.append(" · examen blanc " + noteSur20(note));
+      const cas = casDe(el, code);
+      if (cas.moyenne !== null) travail.append(" · " + pluriel(cas.faits.length, "cas pratique", "cas pratiques") + " ",
+        creer("span", "carte-taux-theme " + niveauPour(Math.round(cas.moyenne)), Math.round(cas.moyenne) + " %"));
       b.appendChild(travail);
       b.onclick = () => ouvrirEleve(el);
       item.appendChild(b);
@@ -809,16 +849,23 @@
     const taux = q => (q[1] ? pourcent(q[0], q[1]) : "");
     const sur20 = n => (n === null ? "" : decimal(Math.round(n / 5 * 10) / 10));
     const dateFr = cle => (cle ? cle.split("-").reverse().join("/") : "");
+    // Les cas pratiques : le nombre fait et le score moyen, puis une colonne par cas fait dans la classe (meilleur score)
+    const avecCas = casEpreuve(code).length > 0;
+    const casFaits = casEpreuve(code).filter(c => eleves.some(el => scoreCas(el, code, c.id) !== null));
+    const arrondi = v => (v === null ? "" : Math.round(v));
     const lignes = [["Élève", "Réussite (%)", "Questions réussies", "Questions faites"]
-      .concat(themes.map(t => t.nom + " (%)"), ["Jours de révision (4 dernières semaines)", "Dernière révision", "Examen blanc (sur 20)"])];
+      .concat(themes.map(t => t.nom + " (%)"), ["Jours de révision (4 dernières semaines)", "Dernière révision", "Examen blanc (sur 20)"],
+        avecCas ? ["Cas pratiques faits", "Cas pratiques, score moyen (%)"] : [], casFaits.map(c => "Cas : " + c.titre + " (%)"))];
     const s = sommeClasse(code, themes);
     lignes.push(["Toute la classe", taux([s.r, s.f]), s.r, s.f].concat(themes.map(t => taux(s.themes[t.nom] || [0, 0])),
-      [decimal(Math.round(s.jours / eleves.length * 10) / 10), "", sur20(noteMoyenne(s))]));
+      [decimal(Math.round(s.jours / eleves.length * 10) / 10), "", sur20(noteMoyenne(s))],
+      avecCas ? ["", arrondi(casMoyenne(s))] : [], casFaits.map(c => arrondi(statCas(code, c).moyenne))));
     const colonnes = colonnesTableau(code, e, themes);
     trierEleves(eleves, colonnes.find(c => c.cle === tri.cle) || colonnes[1], tri.sens).forEach(el => {
       const p = reussiteDe(el, code), j = joursEleve(el);
       lignes.push([texte(el.prenom || "Sans prénom"), taux(p), p[0], p[1]].concat(themes.map(t => taux(themeDe(el, code, t.nom))),
-        [j.nombre, dateFr(j.dernier), sur20(noteDe(el, code))]));
+        [j.nombre, dateFr(j.dernier), sur20(noteDe(el, code))],
+        avecCas ? [casDe(el, code).faits.length, arrondi(casDe(el, code).moyenne)] : [], casFaits.map(c => arrondi(scoreCas(el, code, c.id)))));
     });
     const contenu = "﻿" + lignes.map(l => l.map(champ).join(";")).join("\r\n") + "\r\n";
     const nom = "classe-" + (nomFichier(courante.nom) || courante.code.toLowerCase()) + "-" + code.toLowerCase() + "-" + cleJour(new Date()) + ".csv";
@@ -912,6 +959,61 @@
     // Les questions ratées, déjà cochées dans une nouvelle série pour la classe (series.js, mode classe)
     serie.href = "qcm.html#creer/classe/" + (courante ? courante.code : "") + "/" + ratees.map(x => x.id).join(",");
     serie.hidden = !ratees.length || exemple;
+  }
+
+  // ---------- Les cas pratiques de la classe (5 déc. 2026, choix de David) ----------
+  // Sous le tableau : chaque cas fait par au moins un élève, avec le nombre d'élèves et leur score moyen (meilleur score
+  // de chacun), du plus raté au mieux réussi ; au-dessus, le plus raté dans une case teintée. Jamais le détail des réponses.
+  function afficherCas() {
+    const code = epreuveVue, tous = casEpreuve(code), zone = $("prof-cas");
+    const faits = tous.map(c => Object.assign({ c }, statCas(code, c))).filter(x => x.n > 0)
+      .sort((a, b) => a.moyenne - b.moyenne || b.n - a.n);
+    zone.hidden = !eleves.length || !faits.length;
+    zone.dataset.epreuve = code;
+    const liste = $("liste-cas"), haut = $("cas-plus-rate"), reste = $("cas-reste");
+    liste.innerHTML = ""; haut.innerHTML = "";
+    if (zone.hidden) return;
+    const lien = (c, texte) => {
+      const a = creer("a", "", texte);
+      a.href = "qcm.html#" + code + "/cas:" + c.id;
+      a.target = "_blank"; a.rel = "noopener";
+      a.setAttribute("aria-label", texte + " : " + c.titre);
+      return a;
+    };
+    const qui = n => pluriel(n, "élève") + " sur " + eleves.length;
+    // Le plus raté (dès 2 cas faits) : la même case teintée que la lecture en 1 minute
+    const pire = faits[0], m = Math.round(pire.moyenne);
+    haut.hidden = faits.length < 2;
+    haut.className = "synthese-case cas-plus-rate " + niveauPour(m);
+    const phrase = creer("p", "synthese-phrase");
+    if (m >= 80) phrase.textContent = "Tous les cas faits par la classe sont réussis à 80\u00a0% ou plus.";
+    else phrase.append("Cas le plus raté\u00a0: ", creer("b", "", pire.c.titre), ", ", creer("b", "", m + "\u00a0%"),
+      " de score moyen (" + qui(pire.n) + " l'" + (pire.n > 1 ? "ont" : "a") + " fait).");
+    const liens = creer("p", "synthese-liens");
+    if (m < 80) { const a = lien(pire.c, "Voir le cas"); a.className = "prof-synthese-lien"; liens.append(a); }
+    haut.append(phrase);
+    if (liens.children.length) haut.append(liens);
+    faits.forEach(x => {
+      const p = Math.round(x.moyenne), li = creer("li", "cas-ligne");
+      const nom = creer("p", "cas-titre", x.c.titre);
+      const info = creer("p", "ratee-info", qui(x.n));
+      info.append(creer("span", "ratee-sep", " · "), lien(x.c, "Voir le cas"));
+      const mesure = creer("div", "cas-mesure");
+      const jauge = creer("span", "cas-jauge " + niveauPour(p));
+      jauge.setAttribute("aria-hidden", "true");
+      const rempli = creer("span", "cas-jauge-part");
+      rempli.style.width = Math.max(p, 2) + "%";
+      jauge.appendChild(rempli);
+      const chiffre = creer("span", "cas-moyenne case-niveau " + niveauPour(p), p + " %");
+      chiffre.appendChild(creer("span", "visuellement-cache", " de score moyen"));
+      mesure.append(chiffre, jauge);
+      li.append(nom, info, mesure);
+      liste.appendChild(li);
+    });
+    const autres = tous.length - faits.length;
+    reste.hidden = !autres;
+    reste.textContent = autres === 1 ? "Un autre cas de l'épreuve n'est pas encore fait par la classe."
+      : autres + " autres cas de l'épreuve ne sont pas encore faits par la classe.";
   }
 
   // ---------- Séries de la classe (3 déc. 2026, choix de David) ----------
@@ -1554,7 +1656,7 @@
       const base = entre(0.5, 0.93), activite = i === ELEVES_EXEMPLE.length - 1 ? 0 : entre(0.5, 1);
       const arrivee = new Date(auj.getFullYear(), auj.getMonth(), auj.getDate() - 40 + i);
       const el = { uid: "exemple-" + (i + 1), prenom, pseudo: pseudo || "", avatar: avatars.length ? avatars[i % avatars.length] : "clin-doeil",
-        rejoint: { toDate: () => arrivee }, questions: 0, reussite: {}, themes: {}, jours: {}, notes: {} };
+        rejoint: { toDate: () => arrivee }, questions: 0, reussite: {}, themes: {}, jours: {}, notes: {}, cas: {} };
       if (!activite) return el;
       ORDRE.forEach(code => {
         const poids = code === matiere ? 1 : hasard() < 0.5 ? 0 : 0.3;
@@ -1570,6 +1672,11 @@
         if (!f) return;
         el.themes[code] = th; el.reussite[code] = [r, f]; el.questions += f;
         if (code === matiere && activite > 0.55) el.notes[code + "/examen"] = Math.round(borne(base * 100 + entre(-14, 6), 22, 94));
+        // Cas pratiques : les premiers de l'épreuve, plus souvent faits que les derniers ; le deuxième plus dur
+        casEpreuve(code).forEach((c, k, l) => {
+          if (hasard() > activite * poids * (0.9 - 0.5 * k / l.length)) return;
+          el.cas[code + "/" + c.id] = Math.round(borne(base * 100 + (k === 1 ? -22 : 0) + entre(-15, 10), 10, 100));
+        });
       });
       const recent = i === 9 ? 12 : Math.floor(entre(0, 4)), nombre = Math.max(1, Math.round(activite * entre(5, 14)));
       for (let n = 0; n < nombre; n++) {
@@ -1654,7 +1761,8 @@
       const p = paire(el.reussite && el.reussite[code]);
       // L'examen blanc d'abord, puis les sujets blancs dans l'ordre
       const notes = Object.keys(el.notes || {}).filter(k => k.startsWith(code + "/")).sort((a, b) => (b.endsWith("/examen") - a.endsWith("/examen")) || a.localeCompare(b));
-      if (!p[1] && !notes.length) return;
+      const cas = casDe(el, code);
+      if (!p[1] && !notes.length && !cas.faits.length) return;
       const bloc = creer("div", "eleve-epreuve");
       bloc.dataset.epreuve = code;
       const e = epreuve(code), total = Math.max(Catalogue.ordinaires(code).length, p[1]);
@@ -1683,6 +1791,19 @@
         const nom = id === "examen" ? "Examen blanc" : (sujet && sujet.titre) ? "Sujet blanc : " + sujet.titre : "Sujet blanc";
         bloc.appendChild(creer("p", "eleve-note", nom + " : meilleure note " + noteSur20(el.notes[k]) + "."));
       });
+      // Ses cas pratiques : le meilleur score de chacun, jamais ses réponses
+      if (cas.faits.length) {
+        bloc.appendChild(creer("p", "eleve-note", "Cas pratiques : " + pluriel(cas.faits.length, "fait", "faits") + " sur " + casEpreuve(code).length +
+          ", score moyen " + Math.round(cas.moyenne) + " %."));
+        const ul = creer("ul", "eleve-themes eleve-cas");
+        cas.faits.forEach(x => {
+          const li = creer("li", "eleve-theme");
+          li.append(creer("span", "eleve-theme-nom", x.c.titre), creer("span", "case-niveau " + niveauPour(x.score), x.score + " %"));
+          li.title = x.c.titre + " : meilleur score " + x.score + " %";
+          ul.appendChild(li);
+        });
+        bloc.appendChild(ul);
+      }
       corps.appendChild(bloc);
     });
     if (!questions) corps.appendChild(creer("p", "aide", "Pas encore de question faite depuis qu'il a rejoint la classe, ou son résumé n'est pas encore arrivé (il part quand il révise sur le site)."));

@@ -38,7 +38,7 @@
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js">
 <link rel="stylesheet" href="style.css?v=1aef272b">
-<link rel="stylesheet" href="prof.css?v=e8d96aa8">
+<link rel="stylesheet" href="prof.css?v=55eb2c7a">
 <style>
 /* Impression seulement (bloc @media print : rien ne change à l'écran) */
 @media print {
@@ -338,11 +338,21 @@ section, .apparait { break-inside: avoid; background: none !important; border: 0
               <li class="aide-liste">Touchez un élève pour voir son détail. Pourcentage sans couleur&nbsp;: moins de 3 questions faites.</li>
               <li>Réussite&nbsp;: part des questions faites réussies à la dernière réponse de l'élève.</li>
               <li>Jours de révision&nbsp;: sur les 4 dernières semaines, toutes épreuves.</li>
+              <li>Cas pratiques&nbsp;: score moyen de l'élève aux cas qu'il a faits (son meilleur score à chacun), et le nombre de cas dessous.</li>
             </ul>
           </details>
         </div>
         </div>
         <p class="aide amis-message" id="eleves-etat" role="status"></p>
+      </section>
+
+      <!-- Les cas pratiques de l'épreuve affichée, pour la classe : le plus raté en tête, puis chaque cas (prof.js, afficherCas) -->
+      <section id="prof-cas" class="apparait" aria-labelledby="titre-cas" hidden>
+        <h2 id="titre-cas">Les cas pratiques</h2>
+        <p class="aide" id="cas-intro">Le meilleur score de chaque élève à chaque cas, mis en commun&nbsp;: du cas le plus raté au mieux réussi.</p>
+        <div class="synthese-case" id="cas-plus-rate" hidden></div>
+        <ol class="liste-cas" id="liste-cas"></ol>
+        <p class="aide" id="cas-reste" hidden></p>
       </section>
 
       <section id="prof-ratees" class="apparait" aria-labelledby="titre-ratees">
@@ -442,7 +452,7 @@ section, .apparait { break-inside: avoid; background: none !important; border: 0
 <script src="coffre.js?v=31a47983"></script>
 <script src="essentiel.js?v=dafce974"></script>
 <script src="qr.js?v=bc3e300c"></script>
-<script src="prof.js?v=974372b1"></script>
+<script src="prof.js?v=03e534d8"></script>
 <script src="compter.js?v=234d3f31" defer></script>
 <script src="vivant.js?v=0b03b85f" defer></script>
 <script src="appli.js?v=d46115d9" defer></script>
