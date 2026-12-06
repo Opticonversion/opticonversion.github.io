@@ -1580,7 +1580,7 @@ QUESTIONS.push(
     id: "U5-200",
     difficulte: "facile",
     epreuve: "U5",
-    theme: "Worth",
+    theme: "Vision binoculaire",
     session: "complément",
     question: "Que mesure l'acuité stéréoscopique ?",
     choix: ["L'écart entre les deux pupilles, mesuré en millimètres au pupillomètre", "La phorie de près, mesurée à 40 cm avec une barre de prismes", "La plus petite lettre lue avec un seul œil, à 5 mètres", "La plus petite disparité entre les deux yeux donnant encore une sensation de relief"],
@@ -1592,7 +1592,7 @@ QUESTIONS.push(
     id: "U5-201",
     difficulte: "moyen",
     epreuve: "U5",
-    theme: "Worth",
+    theme: "Vision binoculaire",
     session: "complément",
     question: "Un test de relief donne une acuité stéréoscopique de 200 secondes d'arc. Que conclure ?",
     choix: ["Elle est excellente, car la valeur est élevée en secondes d'arc", "Elle est diminuée : la valeur normale va jusqu'à 60 secondes d'arc", "Elle est normale, car la norme va jusqu'à 400 secondes d'arc", "Elle prouve un strabisme convergent, qu'il faut orienter vers l'ophtalmologiste"],
@@ -1901,13 +1901,22 @@ QUESTIONS.push(
     indice: "Pense à la prise d'exophorie de loin vers près : ce qui change avec la distance change aussi le résultat."
   },
   {
-    id: "U5-230", epreuve: "U5", theme: "Worth", session: "complément",
+    id: "U5-230", epreuve: "U5", theme: "Vision binoculaire", session: "complément",
     difficulte: "moyen",
     question: "Quel test de relief utilise des lunettes à filtres rouge et vert (anaglyphes) ?",
     choix: ["Le TNO", "Le Titmus", "Le Lang", "Le Mallett"],
     bonne: 0,
     explication: "Le TNO présente des images composées de points rouges et verts, vues avec des lunettes rouge-vert : sans fusion, il n'y a pas de relief. Le Titmus utilise des lunettes polarisées. Le Lang se lit sans lunettes. Le Mallett n'est pas un test de relief : il met en évidence la disparité de fixation.",
     indice: "Un seul de ces tests porte le sigle d'un institut néerlandais : il sépare les yeux par des couleurs."
+  },
+  {
+    id: "U5-405", epreuve: "U5", theme: "Vision binoculaire", session: "complément",
+    difficulte: "moyen",
+    question: "Points de Wirt, lunettes polarisantes, à 40 cm. Le sujet voit en relief les points jusqu'à celui de 50\" ; le point suivant, de 40\", lui paraît à plat. Quel est le résultat ?",
+    choix: ["Acuité stéréoscopique de 40\", la plus petite valeur proposée par le test", "Acuité stéréoscopique de 50\", résultat insuffisant car le dernier point n'est pas vu", "Acuité stéréoscopique de 50\", ce qui est un résultat normal", "Acuité stéréoscopique de 50\", faible, car plus la valeur est petite, moins on voit le relief"],
+    bonne: 2,
+    explication: "L'acuité stéréoscopique est la plus petite disparité encore vue en relief : ici le point de 50\". On la juge normale jusqu'à 60\" : 50\" est donc un bon résultat. Plus la valeur en secondes d'arc est petite, plus la vision du relief est fine. Ne pas noter 40\" : ce point n'est pas vu en relief.",
+    indice: "On note le dernier point vu en relief. Et une petite valeur en secondes d'arc, c'est bien ou mal ?"
   },
   {
     id: "U5-231", epreuve: "U5", theme: "Masquage et phories", session: "2021",
@@ -2638,7 +2647,7 @@ QUESTIONS.push(
     indice: "Un glaucome est une atteinte du nerf optique. Ici, le nerf est intact."
   },
   {
-    id: "U5-306", epreuve: "U5", theme: "Worth", session: "complément",
+    id: "U5-306", epreuve: "U5", theme: "Vision binoculaire", session: "complément",
     difficulte: "facile",
     question: "Comment recherche-t-on l'œil dominant ?",
     choix: ["Il vise un objet lointain à travers un petit trou, les deux yeux ouverts, puis ferme un œil : l'œil dominant garde l'objet", "Avec un cylindre de Maddox placé devant un œil, en mesurant précisément le décalage de la barre rouge par rapport au point", "Avec le cadran de Parent, en cherchant l'œil qui voit la ligne la plus noire sur le cadran avec la meilleure compensation", "Avec un kératomètre, en comparant le rayon de courbure de chaque cornée dans les deux méridiens principaux"],
@@ -2789,7 +2798,7 @@ QUESTIONS.push(
     indice: "Le mot « air » dit ce qui touche la cornée : pas d'instrument en contact."
   },
   {
-    id: "U5-319", epreuve: "U5", theme: "Worth", session: "complément",
+    id: "U5-319", epreuve: "U5", theme: "Vision binoculaire", session: "complément",
     difficulte: "moyen",
     question: "Qu'est-ce qui permet au cerveau de percevoir le relief en vision binoculaire ?",
     choix: ["Les petites différences horizontales entre les images des deux yeux, si la fusion est possible", "Une accommodation plus forte de l'œil dominant que de l'œil non dominant, quelle que soit la distance", "Un œil qui voit les objets un peu plus gros que l'autre, ce qui crée une impression de profondeur", "Les différences de couleur entre les images de chaque œil, interprétées par le cortex visuel"],
@@ -2844,7 +2853,7 @@ QUESTIONS.push(
     indice: "Une souple épouse la cornée, défauts compris. Que fait une rigide de sa forme ?"
   },
   {
-    id: "U5-325", epreuve: "U5", theme: "Worth", session: "complément",
+    id: "U5-325", epreuve: "U5", theme: "Vision binoculaire", session: "complément",
     difficulte: "moyen",
     question: "Qu'est-ce que l'aire de Panum ?",
     choix: ["Petite zone de rétine dont les points fusionnent avec un point de l'autre œil malgré une légère disparité", "Zone de la macula où la vision est la plus fine et où se forment les images de fixation de chaque œil", "Test de vision des couleurs fondé sur le classement de pastilles de teintes voisines, comme le Farnsworth", "Zone du champ visuel masquée par la tache aveugle d'un œil, vue du côté temporal du champ"],

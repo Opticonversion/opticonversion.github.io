@@ -3543,3 +3543,90 @@ html[data-monde="classe"] .ct { --ct-bord-champ: rgba(19, 23, 31, 0.55); }
 .trace-plein { position: fixed; inset: 0; z-index: 3000; background: var(--fond); }
 .trace-plein iframe { display: block; width: 100%; height: 100%; border: 0; }
 html.trace-plein-ouvert, html.trace-plein-ouvert body { overflow: hidden; }
+
+/* ---------- Recherche sur tout le site (recherche.js ; maquette validée : notes/maquettes/recherche/) ---------- */
+/* Le bouton, dans l'en-tête entre le logo et le menu (jamais de transform, filter ni flou sur .entete) */
+.recherche-bouton { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 12px 0 11px; margin-left: auto;
+  font: inherit; font-size: 0.95rem; color: var(--doux); background: var(--carte); border: 1px solid var(--bord-fort); border-radius: 999px; cursor: pointer;
+  white-space: nowrap; transition: color var(--vite), border-color var(--vite); }
+.recherche-bouton:hover { color: var(--texte); border-color: var(--or); }
+.recherche-bouton:focus-visible { outline: 2px solid var(--or); outline-offset: 2px; }
+.recherche-bouton svg { width: 20px; height: 20px; flex: none; }
+.recherche-bouton kbd { font: inherit; font-size: 0.78rem; line-height: 1.3; color: var(--tres-doux); border: 1px solid var(--bord-fort); border-radius: 6px; padding: 0 6px; }
+.entete > .recherche-bouton ~ .lien-prof { margin-left: 0; }
+/* Quand le menu (et « Vous êtes prof ? ») prend toute la largeur, la loupe seule (recherche.js pose .compacte) */
+.recherche-bouton.compacte { width: 44px; padding: 0; justify-content: center; }
+.recherche-bouton.compacte .recherche-bouton-texte, .recherche-bouton.compacte kbd { display: none; }
+@media (max-width: 720px) {
+  .recherche-bouton { width: 44px; padding: 0; justify-content: center; }
+  .recherche-bouton .recherche-bouton-texte, .recherche-bouton kbd { display: none; }
+}
+.entete:has(.recherche-bouton) { gap: 12px; }
+/* Téléphone : loupe ronde fixée en haut à droite, juste à gauche du profil (recherche.js calcule --recherche-droite) */
+@media (max-width: 720px) {
+  .recherche-bouton { position: fixed; top: 9px; right: var(--recherche-droite, 64px); z-index: 31; margin: 0; background: rgba(255, 255, 255, 0.05); color: var(--texte); }
+  .entete:has(.recherche-bouton) nav a.lien-compte.avec-texte,
+  .entete:has(.recherche-bouton) nav a.lien-compte.avec-texte.avec-avatar { max-width: calc(100vw - 282px); }
+}
+@media (max-width: 480px) {
+  .entete:has(.recherche-bouton) .logo { font-size: 1.08rem; gap: 8px; }
+  .entete:has(.recherche-bouton) nav a.lien-compte.avec-texte,
+  .entete:has(.recherche-bouton) nav a.lien-compte.avec-texte.avec-avatar { max-width: calc(100vw - 258px); gap: 5px; padding-right: 9px; }
+  .entete:has(.recherche-bouton) nav a.lien-compte .lien-compte-texte { font-size: 0.75rem; line-height: 1.15; white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; }
+}
+/* Très petit téléphone : le profil garde son image seule (son texte reste lu par les lecteurs d'écran) */
+@media (max-width: 370px) {
+  .entete:has(.recherche-bouton) nav a.lien-compte.avec-texte,
+  .entete:has(.recherche-bouton) nav a.lien-compte.avec-texte.avec-avatar { width: 44px; max-width: none; padding: 4px; border-radius: 50%; justify-content: center; }
+  .entete:has(.recherche-bouton) nav a.lien-compte.avec-texte:not(.avec-avatar) { padding: 4px; }
+  .entete:has(.recherche-bouton) nav a.lien-compte .lien-compte-texte { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
+
+/* Le panneau, par-dessus la page */
+html.recherche-ouverte { overflow: hidden; }
+.recherche-voile { position: fixed; inset: 0; z-index: 3100; background: rgba(8, 10, 14, 0.72); }
+.recherche-panneau { position: fixed; z-index: 3101; top: 84px; left: 50%; translate: -50% 0; width: min(720px, calc(100vw - 32px)); max-height: calc(100dvh - 120px); overflow: auto; overscroll-behavior: contain;
+  background: var(--fond-2); border: 1px solid var(--bord-fort); border-radius: 20px; padding: 18px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+  animation: recherche-arrivee 260ms var(--sortie); }
+@keyframes recherche-arrivee { from { opacity: 0; filter: blur(6px); } }     /* la « mise au point » : flou puis net */
+.recherche-champ { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 0 8px 0 14px;
+  background: var(--carte); border: 2px solid var(--or); border-radius: 14px; box-shadow: 0 -18px 0 var(--fond-2); }
+.recherche-champ svg { width: 22px; height: 22px; flex: none; color: var(--or); }
+.recherche-champ input { flex: 1; min-width: 0; padding: 0; background: none; border: 0; border-radius: 0; color: var(--texte); font: inherit; font-size: 1.15rem; outline: none; box-shadow: none; }
+.recherche-champ input:focus { border: 0; box-shadow: none; }
+.recherche-champ input::-webkit-search-cancel-button { display: none; }
+.recherche-fermer { flex: none; min-height: 44px; padding: 0 8px; background: none; border: 0; border-radius: 10px; color: var(--doux); font: inherit; font-size: 0.9rem; cursor: pointer;
+  text-decoration: underline; text-underline-offset: 3px; }
+.recherche-fermer:hover { color: var(--texte); }
+.recherche-fermer:focus-visible { outline: 2px solid var(--or); outline-offset: 0; }
+.recherche-groupe { margin-top: 18px; }
+.recherche-groupe-titre { margin: 0 0 8px 4px; font-size: 0.85rem; font-weight: 600; color: var(--doux); }
+.recherche-res { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; padding: 12px 14px; color: var(--texte); text-decoration: none;
+  background: var(--carte); border: 1px solid var(--bord); border-left: 4px solid rgb(var(--accent-rgb)); border-radius: 12px; }
+.recherche-res:hover { color: var(--texte); }
+.recherche-res.choisi { background: var(--carte-survol); outline: 2px solid rgb(var(--accent-rgb)); outline-offset: -1px; }
+.recherche-ep { flex: none; padding: 3px 8px; font-size: 0.78rem; font-weight: 700; color: var(--encre); background: rgb(var(--accent-rgb)); border-radius: 8px; }
+.recherche-txt { flex: 1; min-width: 0; }
+.recherche-t { display: block; font-weight: 600; overflow-wrap: anywhere; }
+.recherche-s { display: block; font-size: 0.88rem; color: var(--doux); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.recherche-res mark { padding: 0 2px; color: var(--or-clair); background: var(--or-fond); border-radius: 3px; }
+.recherche-action { flex: none; font-size: 0.8rem; color: var(--tres-doux); }
+.recherche-plus { display: flex; align-items: center; min-height: 44px; padding: 0 14px; font-size: 0.9rem; font-weight: 600; color: var(--or-clair); border-radius: 12px; cursor: pointer;
+  text-decoration: underline; text-underline-offset: 3px; }
+.recherche-plus.choisi { background: var(--carte-survol); outline: 2px solid var(--or); outline-offset: -1px; }
+.recherche-bas { margin: 14px 0 0; font-size: 0.85rem; color: var(--tres-doux); text-align: center; }
+@media (hover: none) { .recherche-clavier { display: none; } }
+/* Téléphone : tout l'écran ; « Fermer » garde de l'air avant le bord du cadre */
+@media (max-width: 720px) {
+  .recherche-panneau { top: 0; left: 0; translate: none; width: 100vw; height: 100dvh; max-height: none; border: 0; border-radius: 0;
+    padding: calc(14px + env(safe-area-inset-top)) 14px calc(20px + env(safe-area-inset-bottom)); }
+  .recherche-champ { padding-right: 6px; }
+  .recherche-fermer { padding: 0 10px; }
+  .recherche-action { display: none; }
+  .recherche-s { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+}
+@media (prefers-reduced-motion: reduce) { .recherche-panneau { animation: none; } }
+
+/* Définitions : la définition ouverte depuis la recherche (definitions.html#D-U5-027) est mise en valeur un instant */
+.def.def-cible { outline: 2px solid var(--or); outline-offset: 2px; animation: def-cible 2.4s var(--sortie) both; }
+@keyframes def-cible { from { background: var(--or-fond); } }

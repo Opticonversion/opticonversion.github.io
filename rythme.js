@@ -317,6 +317,7 @@ function seancePassee() {
 }
 function passerSeance(oui) {
   try { if (oui) localStorage.setItem("seance-passee", rythmeCle(rythmeMidi(0))); else localStorage.removeItem("seance-passee"); } catch (e) {}
+  if (oui) window.compter?.("seance-passee", "Séance du jour passée");   // stats anonymes (compter.js)
 }
 
 // Ce qu'il y a dans une séance, pour l'annoncer

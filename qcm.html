@@ -36,7 +36,7 @@
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js">
-<link rel="stylesheet" href="style.css?v=1aef272b">
+<link rel="stylesheet" href="style.css?v=df6e67ec">
 <!-- Espace prof en clair (4 déc. 2026) : l'écran où un prof crée ou modifie une série de classe (#creer/classe/CODE, #mes-series/classe/CODE,
      #modifier/classe/CODE/id) passe dans le monde clair de prof.html. La feuille ne compte que sur ces adresses. -->
 <link rel="stylesheet" href="prof.css?v=55eb2c7a" media="not all" id="feuille-prof">
@@ -132,7 +132,7 @@
 <script src="questions-U41.js?v=b3003d7c"></script>
 <script src="questions-U42.js?v=d6bc65ba"></script>
 <script src="questions-U43.js?v=695030a8"></script>
-<script src="questions-U5.js?v=55851b0b"></script>
+<script src="questions-U5.js?v=31eecdbf"></script>
 <script src="questions-U3.js?v=038eeb81"></script>
 <!-- Sujets blancs (#U5/sujet) : un fichier par épreuve, après les questions ; un fichier absent ne casse rien -->
 <script src="sujets-U5.js?v=146772d3"></script>
@@ -158,7 +158,7 @@
 <script src="specificites-U3.js?v=719774fd"></script>
 <script src="coffre.js?v=31a47983"></script>
 <script src="essentiel.js?v=dafce974"></script>
-<script src="rythme.js?v=8408dc5c"></script>
+<script src="rythme.js?v=65c2c865"></script>
 <!-- Examen blanc chronométré (#U5/examen) : avant le script de la page, qui l'ouvre dès le chargement -->
 <script src="examen.js?v=2c862fb8"></script>
 <script src="calculette.js?v=481476d2"></script>
@@ -416,6 +416,11 @@
     document.getElementById("legende-etoile").hidden = true;
     seanceMode = mode || null;
     seanceMatiere = matiere;
+    // Stats anonymes (compter.js, chargé en defer : à l'ouverture par l'adresse il n'est pas encore là, on attend la fin du chargement)
+    if (mode === "seance") {
+      const compterSeance = () => window.compter?.("seance-lancee", "Séance du jour lancée");
+      if (window.compter) compterSeance(); else addEventListener("DOMContentLoaded", compterSeance, { once: true });
+    }
     history.replaceState(null, "", (ADRESSES_SEANCES[mode] || "#a-revoir") + (matiere ? "/" + matiere : epRevoir ? "/" + epRevoir : typeChoisi ? "/" + typeChoisi : ""));
     // Une matière choisie : la page prend sa couleur. Le mélange garde l'or.
     if (matiere) document.querySelector("main").dataset.epreuve = matiere;
@@ -2742,6 +2747,7 @@
     // Statistiques d'usage anonymes (compter.js)
     if (casFini) window.compter?.("cas-fini-" + epreuveChoisie, "Cas pratique fini (" + epreuveChoisie + ")");
     else window.compter?.("serie-finie-" + epreuveChoisie, "Série de QCM finie (" + epreuveChoisie + ")");
+    if (seanceRevision && seanceMode === "seance") window.compter?.("seance-finie", "Séance du jour finie");
 
     zone.innerHTML =
       '<div class="bilan palier-' + palier.nom + '">' +
@@ -3187,6 +3193,7 @@
 <script src="lettre.js?v=19f9a41a" defer></script>
 <script src="compter.js?v=234d3f31" defer></script>
 <script src="vivant.js?v=0b03b85f" defer></script>
+<script src="recherche.js?v=cf3074dd" defer></script>
 <script src="appli.js?v=d46115d9" defer></script>
 <script src="sons.js?v=355500ef" defer></script>
 <script type="module" src="compte.js?v=a0cb35e6"></script>

@@ -4387,6 +4387,7 @@
     const h2 = decodeURIComponent(location.hash.slice(1)), N2 = NIVEAUX.find(N => N.id === h2);
     if (N2 && debloque(N2)) ouvrir(N2);
     else if (ATELIERS.some(a => a.code === h2) && niveauxDe(h2).length) choisirAtelier(h2);
+    else if (N2) choisirAtelier(N2.epreuve);        // niveau pas encore ouvert (recherche du site) : son onglet, comme à l'arrivée
   });
   }
 

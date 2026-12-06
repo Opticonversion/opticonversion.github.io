@@ -47,10 +47,14 @@
   const parCoeur = d => d.indispensable === true;
   const MENTION = "À savoir par cœur";
 
-  // Lecture de l'adresse : definitions.html#U5 ou #U5/Réfraction
+  // Lecture de l'adresse : definitions.html#U5 ou #U5/Réfraction ; #D-U5-027 = une définition précise
+  // (liens de la recherche du site, recherche.js) : sa matière et son thème s'ouvrent, la page descend jusqu'à elle.
+  const defDeLAdresse = () => /^#D-/.test(location.hash) ? DEFS.find(d => d.id === decodeURIComponent(location.hash.slice(1))) : null;
   {
+    const d = defDeLAdresse();
     const [code, th] = location.hash.slice(1).split("/");
-    if (epreuvesAvecDefs.some(e => e.code === code)) { epreuve = code; if (th) theme = decodeURIComponent(th); }
+    if (d) { epreuve = d.epreuve; theme = d.theme; }
+    else if (epreuvesAvecDefs.some(e => e.code === code)) { epreuve = code; if (th) theme = decodeURIComponent(th); }
   }
   if (!epreuve && epreuvesAvecDefs.length) epreuve = epreuvesAvecDefs[0].code;
 
@@ -196,6 +200,7 @@
       if (deuxGroupes && rang === nbCoeur) titreGroupe("Les autres définitions", defs.length - nbCoeur);
       const li = document.createElement("li");
       li.className = "def" + (parCoeur(d) ? " par-coeur" : "");
+      li.id = d.id;                                   // ancre : definitions.html#D-U5-027
       // Le terme est un titre de niveau 3 quand la liste a ses deux groupes (titres de niveau 2), sinon de niveau 2
       li.innerHTML = '<div class="def-haut"><h' + (deuxGroupes ? 3 : 2) + ' class="def-terme"></h' + (deuxGroupes ? 3 : 2) + '></div><p class="def-texte"></p><div class="def-bas"><span class="def-theme"></span></div>';
       // L'explication : sous la phrase à réciter, plus petite et plus discrète (elle aide à comprendre, on ne la récite pas)
@@ -627,7 +632,26 @@
     else if (e.key === "Backspace" && annulable) { e.preventDefault(); annulerReponse(); }
   });
 
+  // Montre une définition précise (#D-U5-027) : liste de sa matière et de son thème, sans recherche ni filtre,
+  // puis la page descend jusqu'à elle et la met en valeur un instant (style.css, .def-cible)
+  function montrerDefinition(d) {
+    epreuve = d.epreuve; theme = d.theme; recherche = ""; $("def-recherche").value = ""; tombeesSeules = parCoeurSeules = false;
+    $("ecran-revision").hidden = true; $("ecran-exercice").hidden = true; $("ecran-fin").hidden = true; $("ecran-liste").hidden = false;
+    toutAfficher(); poserFiltres();
+    const li = document.getElementById(d.id);
+    if (!li) return;
+    li.classList.remove("def-cible"); void li.offsetWidth; li.classList.add("def-cible");
+    // Sans défilement animé : les définitions ont une hauteur estimée tant qu'elles sont hors de l'écran (content-visibility)
+    li.tabIndex = -1;                                 // le lecteur d'écran arrive sur la définition
+    setTimeout(() => { li.scrollIntoView({ block: "center" }); li.focus({ preventScroll: true }); }, 0);
+  }
+  window.addEventListener("hashchange", () => { const d = defDeLAdresse(); if (d) montrerDefinition(d); });
+
   if (!epreuvesAvecDefs.length) {
     $("ecran-liste").innerHTML = '<p class="aide">Les définitions arrivent très bientôt.</p>';
-  } else toutAfficher();
+  } else {
+    toutAfficher();
+    const d = defDeLAdresse();
+    if (d) montrerDefinition(d);
+  }
 })();

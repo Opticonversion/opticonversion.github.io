@@ -13,7 +13,7 @@
 // =====================================================================
 
 // <versionner> (partie écrite par versionner.py, ne pas modifier à la main)
-const VERSION = "1adf42be48";
+const VERSION = "3f65dde22b";
 const FICHIERS = [
   "accueil.js?v=bc5c9e3b",
   "amis.html",
@@ -40,7 +40,7 @@ const FICHIERS = [
   "definitions-U43.js?v=135a6649",
   "definitions-U5.js?v=128830a3",
   "definitions.html",
-  "definitions.js?v=eb1e9b79",
+  "definitions.js?v=9d6635d9",
   "entrainement-U3.js?v=51251c3d",
   "entrainement-U41.js?v=2ff5d7d1",
   "entrainement-U42.js?v=b8336c15",
@@ -305,8 +305,9 @@ const FICHIERS = [
   "questions-U41.js?v=b3003d7c",
   "questions-U42.js?v=d6bc65ba",
   "questions-U43.js?v=695030a8",
-  "questions-U5.js?v=55851b0b",
-  "rythme.js?v=8408dc5c",
+  "questions-U5.js?v=31eecdbf",
+  "recherche.js?v=cf3074dd",
+  "rythme.js?v=65c2c865",
   "series.js?v=428d3e77",
   "sons.js?v=355500ef",
   "sons/faux.mp3",
@@ -321,7 +322,7 @@ const FICHIERS = [
   "specificites-U42.js?v=33080df6",
   "specificites-U43.js?v=d64dab99",
   "specificites-U5.js?v=5c9dc658",
-  "style.css?v=1aef272b",
+  "style.css?v=df6e67ec",
   "sujets-U3.js?v=f1429d02",
   "sujets-U41.js?v=85599410",
   "sujets-U42.js?v=c6f50368",
@@ -332,7 +333,7 @@ const FICHIERS = [
   "traces-U5.js?v=6c873d8a",
   "traces-controle.js?v=1abad619",
   "traces.html",
-  "traces.js?v=66591214",
+  "traces.js?v=e0a04307",
   "videos.js?v=ee4a2b14",
   "vivant.js?v=0b03b85f"
 ];
