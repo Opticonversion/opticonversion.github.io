@@ -43,7 +43,7 @@ QUESTIONS.push(
     choix: ["Tracé juste : B₁ dans le plan F'obj = Foc, faisceau émergent parallèle et incliné","Les rayons convergent sur l'axe, au foyer image de l'objectif, comme pour un objet sur l'axe","Le faisceau émergent ressort parallèle à l'axe optique, sans inclinaison, quelle que soit la hauteur de B","Le faisceau émergent converge : F'obj et Foc ne sont pas confondus dans une lunette afocale"],
     choixSchemas: ["img/schemas/U43/lunette-trace-juste.svg", "img/schemas/U43/lunette-trace-faux-image-sur-axe.svg", "img/schemas/U43/lunette-trace-faux-parallele-axe.svg", "img/schemas/U43/lunette-trace-faux-foyers-separes.svg"],
     bonne: 0,
-    explication: "Un faisceau parallèle incliné converge dans le plan focal image de l'objectif, mais hors de l'axe : c'est l'image B₁. Lunette afocale : ce plan est aussi le plan focal objet de l'oculaire, donc le faisceau ressort parallèle, incliné dans la direction qui va de B₁ au centre de l'oculaire. Les pièges : faire converger un faisceau incliné sur l'axe (c'est seulement le cas d'un faisceau parallèle à l'axe), faire ressortir les rayons parallèles à l'axe, ou séparer F'obj et Foc (le faisceau converge alors au lieu d'être parallèle).",
+    explication: "Un faisceau parallèle incliné converge dans le plan focal image de l'objectif, hors de l'axe : c'est B₁. Lunette afocale : ce plan est aussi le plan focal objet de l'oculaire, donc le faisceau ressort parallèle, incliné comme la droite de B₁ au centre de l'oculaire. Seul un faisceau parallèle à l'axe converge sur l'axe. Avec F'obj et Foc séparés, le faisceau ne ressortirait pas parallèle.",
     indice: "Un faisceau parallèle incliné converge dans le plan focal image, mais pas forcément sur l'axe. Et un point du plan focal objet de l'oculaire donne un faisceau émergent… ?"
   },
   {
@@ -1337,7 +1337,7 @@ QUESTIONS.push(
     "Il n'y a pas de lucarne ici"
   ],
   "bonne": 0,
-  "explication": "Étape 1, la pupille : on compare les angles depuis A, centre du plan des champs.\n[D₁] : [[10|40]] = 0,25      [D₂] : [[15|90]] = 0,17      [D₃] : [[30|150]] = 0,20\n[D₂] est vu sous le plus petit angle : c'est la pupille.\nÉtape 2, la lucarne : on compare les angles depuis le centre de la pupille, à 90 mm de A.\n[D₁] est à 50 mm : [[10|50]] = 0,20      [D₃] est à 60 mm : [[30|60]] = 0,50\n[D₁] est vu sous le plus petit angle : c'est la lucarne.",
+  "explication": "Pupille : angles vus depuis A.\n[D₁] : [[10|40]] = 0,25      [D₂] : [[15|90]] = 0,17      [D₃] : [[30|150]] = 0,20\nLe plus petit, [D₂], est la pupille.\nLucarne : angles vus depuis le centre de la pupille, à 90 mm de A.\n[D₁], à 50 mm : [[10|50]] = 0,20      [D₃], à 60 mm : [[30|60]] = 0,50\nLe plus petit, [D₁], est la lucarne.",
   "indice": "Trouve d'abord la pupille depuis A. Cherche ensuite la lucarne parmi les deux autres, mais depuis le centre de la pupille.",
   "erreurs": {
     "2": {

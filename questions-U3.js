@@ -301,7 +301,7 @@ QUESTIONS.push(
     question: "Salaire brut : 2 000 €. Cotisations salariales : 22 % du brut. Cotisations patronales : 45 % du brut. Salaire net et coût pour l'employeur ?",
     choix: ["Net 1 560 € ; coût 2 900 €", "Net 1 100 € ; coût 2 000 €", "Net 1 560 € ; coût 2 440 €", "Net 1 640 € ; coût 2 900 €"],
     bonne: 0,
-    explication: "Net = brut − cotisations salariales = 2 000 × (1 − 0,22) = 1 560 €. Coût employeur = brut + cotisations patronales = 2 000 × 1,45 = 2 900 € (taux donnés par l'énoncé ; dans la réalité, près du SMIC, les réductions de cotisations patronales baissent nettement ce coût). Le salarié touche donc environ la moitié de ce que le poste coûte au magasin : à prendre en compte dans le seuil de rentabilité d'un projet d'embauche.",
+    explication: "Net = brut − cotisations salariales = 2 000 × (1 − 0,22) = 1 560 €. Coût employeur = brut + cotisations patronales = 2 000 × 1,45 = 2 900 €. Le salarié touche environ la moitié du coût du poste. Ici, on applique les taux de l'énoncé ; dans la réalité, près du SMIC, des réductions de cotisations patronales baissent ce coût.",
     indice: "Les cotisations salariales sont retirées du brut, les cotisations patronales s'ajoutent au brut. Deux calculs séparés."
   },
   {
@@ -430,7 +430,7 @@ QUESTIONS.push(
       "Le magasin devrait passer en SASU pour mieux protéger la gérante."
     ],
     bonne: 2,
-    explication: "Point mort = [[300 000|360 000]] × 12 = 10 mois, donc fin octobre.\nMarge de sécurité = 360 000 − 300 000 = 60 000 €, soit [[60 000|360 000]] = 16,7 % du CA.\nUn bon commentaire chiffre la situation, la compare (au CA) et dit ce qu'elle signifie. « Le magasin est rentable » est vrai mais sans argument ; le 2e commentaire inverse le sens du seuil ; le 4e est hors sujet.",
+    explication: "Point mort = [[300 000|360 000]] × 12 = 10 mois, donc fin octobre.\nMarge de sécurité = 360 000 − 300 000 = 60 000 €, soit [[60 000|360 000]] = 16,7 % du CA.\nUn bon commentaire chiffre, compare au CA et conclut. « Rentable » seul n'a pas d'argument ; « perd de l'argent » inverse le sens du seuil ; la SASU est hors sujet.",
     indice: "Un bon commentaire compare le seuil au CA (marge de sécurité, date du point mort) et en tire une conclusion chiffrée."
   },
   {
@@ -455,7 +455,7 @@ QUESTIONS.push(
       "Pas d'embauche à temps plein pour l'instant : 45 000 € de CA n'apportent que 27 000 € de marge, le résultat baisserait de 9 000 €. Il faudrait 60 000 € de CA en plus ; commencer par un temps partiel et suivre les ventes du samedi."
     ],
     bonne: 3,
-    explication: "Marge apportée = 45 000 × 0,60 = 27 000 €, pour un coût de 36 000 €\nRésultat = 36 000 + 27 000 − 36 000 = 27 000 €, soit 9 000 € de moins qu'aujourd'hui.\nCA nécessaire pour payer le poste = [[36 000|0,60]] = 60 000 €\nPiège classique : comparer un chiffre d'affaires à un coût, alors qu'il faut comparer la MARGE au coût. Le 2e choix est prudent mais sans argument, le 3e hors sujet.",
+    explication: "Marge apportée = 45 000 × 0,60 = 27 000 €, pour un coût de 36 000 € : le résultat baisse de 9 000 €.\nCA nécessaire pour payer le poste = [[36 000|0,60]] = 60 000 €\nPiège classique : comparer le chiffre d'affaires au coût, au lieu de la marge. « Toujours rentable à moyen terme » n'est pas un argument, et la SASU est hors sujet.",
     indice: "Ce n'est pas le chiffre d'affaires supplémentaire qui paie le salaire, c'est la marge qu'il apporte. Calcule-la et compare-la au coût du poste."
   },
 
@@ -476,7 +476,7 @@ QUESTIONS.push(
       "Le magasin devrait baisser son taux de marque pour attirer des clients."
     ],
     bonne: 1,
-    explication: "TN = FRNG − BFR = 25 000 − 40 000 = −15 000 € : les ressources durables ne suffisent pas à financer le cycle d'exploitation, le magasin vit sur des concours bancaires, qui coûtent des agios. Le bon commentaire explique la cause, chiffre le manque et propose deux pistes. « Tendue » est vrai mais sans argument ; le 1er confond FRNG positif et trésorerie positive ; le 4e est hors sujet.",
+    explication: "TN = FRNG − BFR = 25 000 − 40 000 = −15 000 € : les ressources durables ne suffisent pas à financer l'exploitation, le magasin vit sur un découvert qui coûte des agios. Le bon commentaire explique la cause, chiffre le manque et propose deux pistes. « Tendue » n'a pas d'argument ; FRNG positif ne veut pas dire trésorerie positive ; le taux de marque, hors sujet.",
     indice: "Compare le FRNG au BFR : qui finance l'autre ? Ensuite, propose une solution qui agit sur l'un ou sur l'autre."
   },
   {
@@ -495,7 +495,7 @@ QUESTIONS.push(
       "La trésorerie est positive, donc le magasin est forcément rentable : 60 000 € sont disponibles, il faut les garder en réserve et ne surtout pas financer la meuleuse sans emprunter, quelle que soit la situation du magasin."
     ],
     bonne: 2,
-    explication: "TN = 90 000 − 30 000 = 60 000 € : équilibre financier solide. Mais trop de trésorerie qui dort, c'est de l'argent qui ne rapporte rien : ici, elle peut financer les 30 000 € de la meuleuse en gardant 30 000 € de réserve. Le 4e choix confond trésorerie (de l'argent disponible) et rentabilité (un bénéfice) ; le 1er est vrai sans argument ; le 2e hors sujet.",
+    explication: "TN = 90 000 − 30 000 = 60 000 € : équilibre financier solide. Mais une trésorerie qui dort ne rapporte rien : elle peut financer les 30 000 € de la meuleuse en gardant 30 000 € de réserve. Trésorerie (argent disponible) et rentabilité (bénéfice) sont deux choses différentes. « Positive » seul n'a pas d'argument ; le bail est hors sujet.",
     indice: "Une trésorerie positive dit que l'équilibre est assuré. Demande-toi aussi à quoi pourrait servir l'argent disponible."
   },
   {
@@ -514,7 +514,7 @@ QUESTIONS.push(
       "Le ratio vaut 1,5 : les dettes bancaires dépassent de moitié les capitaux propres. Un nouvel emprunt sera difficile ; mieux vaut d'abord renforcer les capitaux propres (mise en réserve, apport) ou financer autrement (autofinancement, crédit-bail)."
     ],
     bonne: 3,
-    explication: "Ratio d'endettement = [[dettes financières|capitaux propres]] = [[150 000|100 000]] = 1,5\nAu-dessus de 1, les banques prêtent plus que les propriétaires n'ont apporté : elles hésiteront à prêter encore. Le bon commentaire donne le chiffre, le compare au repère de 1 et propose une solution. « Très endetté » est vrai sans argument ; 1,5 n'est pas un pourcentage ; le 3e choix est hors sujet.",
+    explication: "Ratio d'endettement = [[dettes financières|capitaux propres]] = [[150 000|100 000]] = 1,5\nAu-dessus de 1, les banques prêtent plus que les propriétaires n'ont apporté : elles hésiteront. Le bon commentaire donne le chiffre, le compare à 1 et propose une solution. Le ratio ne se rapporte pas au CA ; 1,5 n'est pas un pourcentage ; le service à domicile est hors sujet.",
     indice: "Calcule dettes financières sur capitaux propres et compare au repère de 1. Puis dis ce que ça change pour le projet d'emprunt."
   },
   {
@@ -747,7 +747,7 @@ QUESTIONS.push(
       "Changer d'enseigne pour attirer de nouveaux clients."
     ],
     bonne: 2,
-    explication: "Comptant : l'immobilisation augmente de 30 000 € sans ressource stable, le FRNG tombe à −5 000 € et la trésorerie à −5 000 − 20 000 = −25 000 €.\nAvec un emprunt de 30 000 €, FRNG et trésorerie ne bougent pas, et le ratio devient [[130 000|165 000]] = 0,79.\nLe 1er choix oublie que 5 000 € ne paient pas 30 000 € ; « Emprunter » est juste mais sans argument ; le 4e est hors sujet.",
+    explication: "Comptant : 30 000 € d'immobilisation sans ressource stable, le FRNG tombe à −5 000 € et la trésorerie à −5 000 − 20 000 = −25 000 €.\nAvec l'emprunt, FRNG et trésorerie ne bougent pas, et le ratio devient [[130 000|165 000]] = 0,79, sous 1.\nPayer comptant oublie que 5 000 € de trésorerie ne paient pas 30 000 €. Renoncer repose sur un ratio faux.",
     indice: "Un investissement durable devrait être financé par une ressource durable. Calcule ce que deviendrait la trésorerie si on payait comptant, puis le ratio avec l'emprunt."
   },
 
@@ -757,7 +757,7 @@ QUESTIONS.push(
     question: "Un magasin réalise 300 000 € HT de CA avec un seuil de rentabilité de 225 000 € HT. Quel commentaire est le mieux rédigé ?",
     choix: ["Le seuil de rentabilité est de 225 000 €, donc le magasin est rentable.", "Le seuil est inférieur au CA de 75 000 € : le magasin dégage donc 75 000 € de bénéfice.", "Le seuil représente 75 % du CA : le magasin est rentable avec une marge de sécurité de 75 000 €, soit 25 % du CA. Une baisse du CA de plus de 25 % le ferait passer en perte.", "Le magasin perd de l'argent tant qu'il n'a pas atteint un CA de 300 000 € : le seuil de rentabilité est le chiffre d'affaires réalisé sur l'année, donc aucune marge de sécurité n'existe."],
     bonne: 2,
-    explication: "Un bon commentaire compare le seuil au CA, chiffre la marge de sécurité et conclut.\nMarge de sécurité = 300 000 − 225 000 = 75 000 €\nIndice de sécurité = [[75 000|300 000]] = 25 %\nLe 1er choix est vrai mais sans argument ni chiffre. Le 2e confond marge de sécurité et bénéfice : le bénéfice vaut la marge de sécurité × le taux de marge sur coût variable, pas 75 000 €. Le 4e prend le CA actuel pour le seuil.",
+    explication: "Marge de sécurité = 300 000 − 225 000 = 75 000 €\nIndice de sécurité = [[75 000|300 000]] = 25 %\nUn bon commentaire compare le seuil au CA, chiffre la marge de sécurité et conclut. La marge de sécurité n'est pas le bénéfice : celui-ci vaut marge de sécurité × taux de marge sur coût variable. Et le seuil n'est pas le CA réalisé.",
     indice: "Un commentaire complet contient un chiffre, une comparaison et une conclusion."
   },
   {
@@ -765,7 +765,7 @@ QUESTIONS.push(
     question: "Un poste d'opticien supplémentaire coûte 30 000 € par an à l'employeur. Le taux de marge sur coût variable du magasin est de 60 %. Quel conseil est le mieux justifié ?",
     choix: ["Embaucher seulement si le magasin peut réaliser au moins 50 000 € de CA en plus : à 60 %, ce CA apporte 30 000 € de marge, qui couvrent le coût du poste.", "Embaucher : 30 000 € est un petit coût au regard du CA du magasin.", "Embaucher si le magasin peut réaliser 30 000 € de CA en plus, qui paieront le salaire : à 60 % de taux de marge, ce CA suffit pour couvrir le coût annuel du poste, qui est aussi de 30 000 €.", "Embaucher si le magasin peut réaliser 18 000 € de CA en plus, soit 30 000 × 0,60."],
     bonne: 0,
-    explication: "Ce n'est pas le CA qui paie un salaire, c'est la marge qu'il apporte.\nCA nécessaire = [[coût du poste|taux de MCV]] = [[30 000|0,60]] = 50 000 €\nVérification : 50 000 × 0,60 = 30 000 €. Le 2e choix ne chiffre rien. Le 3e compare un CA à un coût. Le 4e multiplie au lieu de diviser.",
+    explication: "Ce n'est pas le CA qui paie un salaire, c'est la marge qu'il apporte.\nCA nécessaire = [[coût du poste|taux de MCV]] = [[30 000|0,60]] = 50 000 €\nVérification : 50 000 × 0,60 = 30 000 €. « Petit coût » ne chiffre rien. 30 000 € de CA, c'est comparer un CA à un coût. 18 000 € multiplie au lieu de diviser.",
     indice: "Combien de CA faut-il pour que la marge égale 30 000 € ?"
   },
   {
@@ -773,7 +773,7 @@ QUESTIONS.push(
     question: "Un magasin a un FRNG de 40 000 € et un BFR de 55 000 €. Quel commentaire est le mieux rédigé ?",
     choix: ["Le FRNG est positif, donc la situation financière est saine : le BFR de 55 000 € n'a pas d'importance, puisque le fonds de roulement de 40 000 € reste positif.", "La trésorerie nette est de 95 000 € : le magasin a une large réserve.", "La trésorerie nette est de 15 000 € : elle est positive, il n'y a aucun souci.", "La trésorerie nette est de 40 000 − 55 000 = −15 000 € : le FRNG ne couvre pas le BFR, le magasin dépend d'un découvert. Il peut réduire ses stocks ou négocier des délais de paiement avec ses fournisseurs."],
     bonne: 3,
-    explication: "Trésorerie nette = FRNG − BFR = 40 000 − 55 000 = −15 000 €\nUn FRNG positif ne suffit pas : il faut qu'il couvre le BFR. Le 2e choix additionne au lieu de soustraire, le 3e oublie le signe. Le bon commentaire donne le calcul, dit ce que le résultat signifie et propose une action.",
+    explication: "Trésorerie nette = FRNG − BFR = 40 000 − 55 000 = −15 000 €\nUn FRNG positif ne suffit pas : il faut qu'il couvre le BFR. 95 000 € additionne au lieu de soustraire ; +15 000 € oublie le signe. Le bon commentaire donne le calcul, dit ce que le résultat signifie et propose une action.",
     indice: "Soustrais le BFR du FRNG, et regarde le signe."
   },
   {
@@ -781,7 +781,7 @@ QUESTIONS.push(
     question: "Un magasin a 96 000 € de dettes financières et 120 000 € de capitaux propres. Quel commentaire est le mieux justifié ?",
     choix: ["Le ratio d'endettement est de 80 % : c'est trop élevé, la banque refusera tout prêt tant que le magasin n'aura pas remboursé la totalité de ses dettes bancaires, et il ne pourra plus investir pendant plusieurs années.", "Le ratio d'endettement est de 0,8, inférieur à 1 : les dettes bancaires restent inférieures aux capitaux propres, le magasin peut encore emprunter, sous réserve que sa CAF couvre les remboursements.", "Le ratio d'endettement est de 1,25 : le magasin est très endetté.", "Le ratio d'endettement est de 0,8, inférieur à 1 : le magasin est sans dette."],
     bonne: 1,
-    explication: "Ratio d'endettement = [[dettes financières|capitaux propres]] = [[96 000|120 000]] = 0,8\nSous 1, les dettes bancaires sont inférieures aux capitaux propres. Le 1er choix donne le bon chiffre (0,8 = 80 %) mais en tire une conclusion fausse : sous 1, l'emprunt reste possible. Le 3e inverse la division ([[120 000|96 000]] = 1,25). Le 4e confond « inférieur à 1 » et « pas de dette ».",
+    explication: "Ratio d'endettement = [[dettes financières|capitaux propres]] = [[96 000|120 000]] = 0,8\nSous 1, les dettes bancaires sont inférieures aux capitaux propres : l'emprunt reste possible. « 80 % : c'est trop élevé » donne le bon chiffre mais une conclusion fausse. 1,25 inverse la division. Inférieur à 1 ne veut pas dire sans dette.",
     indice: "Divise les dettes par les capitaux propres, compare à 1, puis pense à la capacité de rembourser."
   },
   {
@@ -789,7 +789,7 @@ QUESTIONS.push(
     question: "Le taux de marque d'un magasin passe de 62 % à 58 % en un an. Quel commentaire est le mieux rédigé ?",
     choix: ["Le taux de marque baisse de 4 %, ce qui est négligeable : aucune action n'est nécessaire.", "Le magasin vend moins cher, il attirera donc plus de clients : c'est forcément bon pour le résultat, car la hausse des ventes compensera toujours la baisse du taux de marque, quel que soit le niveau des charges.", "Le taux de marque baisse de 4 points : sur 100 € de vente HT, il reste 58 € au lieu de 62 € pour payer les charges. À CA égal, le résultat diminue : il faut revoir les prix ou négocier les achats.", "Le taux de marque est passé de 62 % à 58 %, donc le taux de marge a augmenté."],
     bonne: 2,
-    explication: "Un écart entre deux taux se dit en points : 62 − 58 = 4 points. Ici, 4 points de taux de marque, c'est 4 € de moins par tranche de 100 € de ventes HT. Le 1er choix parle de 4 % et minimise sans chiffrer. Le 2e est un pari sans calcul. Le 4e est faux : taux de marque et taux de marge baissent ou montent ensemble.",
+    explication: "Un écart entre deux taux se dit en points : 62 − 58 = 4 points, soit 4 € de moins par tranche de 100 € de ventes HT. « 4 %, ce qui est négligeable » se trompe d'unité et ne chiffre rien. « Plus de clients » est un pari sans calcul. Le taux de marge n'a pas augmenté : les deux taux varient ensemble.",
     indice: "Un écart entre deux pourcentages se compte en points. Dis ce que ça change par 100 € de vente."
   },
   {
@@ -797,7 +797,7 @@ QUESTIONS.push(
     question: "Un magasin finance un équipement de 30 000 € par un emprunt de 5 ans à 5 % (annuité constante de 6 929 €). Sa CAF est de 14 000 € par an. Quel conseil est le mieux justifié ?",
     choix: ["Je conseille l'emprunt : l'annuité de 6 929 € représente environ la moitié de la CAF, le magasin peut la rembourser, et il garde sa trésorerie pour son exploitation.", "Je conseille de payer comptant : un emprunt coûte toujours plus cher, et même si l'annuité de 6 929 € représente la moitié de la CAF, le magasin ne doit jamais s'endetter pour acheter du matériel.", "Je déconseille l'emprunt : l'annuité de 6 929 € dépasse la CAF.", "Je conseille l'emprunt : l'annuité est une charge de 6 929 € qui améliore le résultat."],
     bonne: 0,
-    explication: "Part de la CAF consacrée au remboursement = [[annuité|CAF]] = [[6 929|14 000]] ≈ 49,5 %\nLa CAF couvre l'annuité avec de la marge. Le 2e choix est un principe sans calcul : payer comptant viderait la trésorerie. Le 3e est faux (6 929 est inférieur à 14 000). Le 4e est absurde : une charge diminue le résultat, et seuls les intérêts sont des charges, pas le capital remboursé.",
+    explication: "Part de la CAF consacrée au remboursement = [[annuité|CAF]] = [[6 929|14 000]] ≈ 49,5 %\nLa CAF couvre l'annuité avec de la marge. Payer comptant est un principe sans calcul, qui viderait la trésorerie. 6 929 est inférieur à 14 000. Une charge diminue le résultat, et seuls les intérêts sont des charges, pas le capital remboursé.",
     indice: "Compare l'annuité à la CAF, puis pense à la trésorerie."
   },
   {
@@ -805,7 +805,7 @@ QUESTIONS.push(
     question: "Une opticienne a signé un bail commercial de 9 ans. Après 4 ans, elle veut quitter le local. Quelle réponse est la mieux justifiée ?",
     choix: ["Elle peut partir à tout moment, il suffit de prévenir le propriétaire.", "Elle peut partir tout de suite, car un bail commercial dure 4 ans au maximum.", "Elle ne peut jamais partir avant la fin des 9 ans, sauf accord écrit du propriétaire ; la loi interdit au locataire de donner congé à la fin d'une période triennale et elle reste redevable du loyer jusqu'en 2031, même en cas de cession du bail.", "Elle ne peut pas partir à 4 ans : le locataire peut donner congé à la fin de chaque période de 3 ans, donc à 6 ans, avec un préavis de 6 mois. Avant, elle reste tenue de payer le loyer, sauf accord du propriétaire ou cession du bail."],
     bonne: 3,
-    explication: "Le bail commercial de 9 ans est dit « 3-6-9 » : le locataire peut donner congé à la fin de la 3e et de la 6e année (et à la fin de la 9e), en prévenant 6 mois avant. À 4 ans, la prochaine échéance est à 6 ans. Le 3e choix oublie la faculté triennale, le 1er l'étend à tout moment.",
+    explication: "Le bail commercial de 9 ans est un « 3-6-9 » : le locataire peut donner congé à la fin de chaque période de 3 ans, avec 6 mois de préavis. À 4 ans, la prochaine échéance est à 6 ans. Interdire tout départ avant 9 ans oublie cette faculté ; « à tout moment » l'étend trop ; le bail ne dure pas 4 ans au maximum.",
     indice: "Les échéances du bail commercial tombent tous les 3 ans."
   },
   {
@@ -813,7 +813,7 @@ QUESTIONS.push(
     question: "Avec 800 visiteurs par mois, un magasin passe d'un taux de transformation de 25 % à 30 % après une formation de l'équipe. Quel commentaire est le mieux justifié ?",
     choix: ["Le taux a augmenté de 5 %, donc les ventes ont augmenté de 5 % : avec 800 visiteurs, cela fait 840 ventes au lieu de 800 par mois. La formation est efficace mais il vaut mieux l'arrêter pour économiser son coût. Il faut aussi suivre le nombre de visiteurs.", "Le taux de transformation passe de 25 % à 30 % : avec 800 visiteurs, cela fait 240 ventes au lieu de 200, soit 40 de plus par mois. La formation est efficace : je conseille de la prolonger et de suivre aussi le panier moyen.", "Le taux a augmenté, donc il y a plus de visiteurs.", "Un taux de transformation de 30 % signifie que 30 clients ont acheté."],
     bonne: 1,
-    explication: "Ventes avant = 800 × 0,25 = 200\nVentes après = 800 × 0,30 = 240\nHausse = [[240 − 200|200]] = 20 % de ventes en plus, pour une hausse de 5 points du taux. Le 1er choix confond points et pourcentage. Le 3e déduit le trafic du taux, alors que le taux est un rapport ventes sur visiteurs. Le 4e oublie que le taux se rapporte aux 800 visiteurs.",
+    explication: "Ventes : 800 × 0,25 = 200 avant, 800 × 0,30 = 240 après\nHausse = [[240 − 200|200]] = 20 % de ventes en plus, pour 5 points de taux. « 5 % » confond points et pourcentage. Le taux est un rapport ventes sur visiteurs : il ne dit rien du trafic, et 30 % porte sur les 800 visiteurs, pas sur 30 clients.",
     indice: "Applique chaque taux aux 800 visiteurs, puis compare les ventes."
   }
 
@@ -889,7 +889,7 @@ QUESTIONS.push(
     question: "Commente le seuil de rentabilité du magasin : quel commentaire est le mieux rédigé ?",
     choix: ["Le seuil de rentabilité est de 360 000 €, donc le magasin est rentable : il atteint son seuil dès le mois de mars, et la marge de sécurité de 120 000 € permet d'investir sans aucun risque.", "Le seuil de 360 000 € représente 75 % du CA : le point mort tombe fin septembre. La marge de sécurité est de 120 000 €, soit 25 % du CA : le magasin est rentable et peut supporter une baisse de CA de 25 % avant de perdre de l'argent.", "Le seuil est inférieur au CA de 120 000 € : le magasin dégage donc 120 000 € de bénéfice.", "Le seuil représente 75 % du CA, ce qui est très élevé : le magasin est en danger."],
     bonne: 1,
-    explication: "Marge de sécurité = 480 000 − 360 000 = 120 000 €\nIndice de sécurité = [[120 000|480 000]] = 25 %\nLe 1er choix est vrai mais sans chiffre ni comparaison. Le 3e confond marge de sécurité et bénéfice : le résultat actuel est de 288 000 − 216 000 = 72 000 €. Le 4e interprète à tort : 75 % laisse 25 % de marge de sécurité.",
+    explication: "Marge de sécurité = 480 000 − 360 000 = 120 000 €, soit [[120 000|480 000]] = 25 %\nPoint mort : 75 % de 12 mois = 9 mois, fin septembre, pas mars. La marge de sécurité n'est pas le bénéfice : le résultat est de 288 000 − 216 000 = 72 000 €. 75 % n'est pas un danger : il laisse 25 % de marge.",
     indice: "Un bon commentaire compare le seuil au CA, chiffre la marge de sécurité et conclut."
   },
   {
@@ -912,7 +912,7 @@ QUESTIONS.push(
     question: "Que conseilles-tu à Mme Vidal au sujet de l'embauche ?",
     choix: ["Embaucher : le CA augmentera et le magasin sera plus rentable.", "Embaucher : le nouveau seuil de 415 000 € reste inférieur au CA de 520 000 €, donc la situation s'améliore, et les 40 000 € de CA en plus couvrent largement le coût de 33 000 € du poste, qui augmente le résultat de 7 000 €, sans aucun risque pour le magasin.", "Ne pas embaucher : un salarié coûte toujours plus qu'il ne rapporte.", "Ne pas embaucher dans ces conditions : les 40 000 € de CA en plus apportent 24 000 € de marge, pour un coût de 33 000 €, donc le résultat baisse de 9 000 € (de 72 000 € à 63 000 €). Il faudrait 55 000 € de CA en plus pour couvrir le poste."],
     bonne: 3,
-    explication: "Marge apportée = 40 000 × 0,60 = 24 000 €, pour un coût de 33 000 €\nRésultat actuel = 480 000 × 0,60 − 216 000 = 72 000 €\nRésultat avec l'embauche = 520 000 × 0,60 − 249 000 = 63 000 €\nCA nécessaire pour couvrir le poste = [[33 000|0,60]] = 55 000 €\nLe 2e choix compare le seuil au CA sans regarder le résultat, qui baisse tout de même. Le 1er ne chiffre rien et le 3e est une règle générale fausse.",
+    explication: "Marge apportée = 40 000 × 0,60 = 24 000 €, pour un coût de 33 000 € : le résultat passe de 72 000 € à 63 000 €.\nCA nécessaire pour couvrir le poste = [[33 000|0,60]] = 55 000 €\nUn seuil sous le CA ne suffit pas : le résultat baisse quand même. « Un salarié coûte toujours plus » est une règle fausse.",
     indice: "Compare la marge que rapporte le CA en plus au coût du poste."
   }
 );
@@ -1009,7 +1009,7 @@ QUESTIONS.push(
     question: "Commente la situation actuelle du magasin : quel commentaire est le mieux rédigé ?",
     choix: ["La CAF est égale au résultat net, soit 35 000 €, donc elle ne couvre pas les annuités : l'EBE de 73 000 € ne change rien, car les amortissements représentent une sortie d'argent et le magasin ne peut pas emprunter. Il faut renoncer à toute demande de prêt.", "L'EBE est de 73 000 €, donc le magasin est rentable.", "L'EBE de 73 000 € représente environ 14 % du CA. La CAF de 59 000 € couvre plus de 3 fois l'annuité actuelle (18 000 €) et les dettes se rembourseraient en 2,5 ans de CAF : le magasin est sain et peut envisager un nouvel emprunt.", "Le résultat net de 35 000 € est faible comparé aux ventes : le magasin ne peut pas emprunter."],
     bonne: 2,
-    explication: "EBE sur CA = [[73 000|520 000]] ≈ 14 %\nCAF sur annuité = [[59 000|18 000]] ≈ 3,3\nLa CAF s'obtient en ajoutant les dotations au résultat net : 35 000 + 24 000. Le 2e choix ne chiffre presque rien et le 4e conclut sans regarder la CAF. Le bon commentaire donne les chiffres, les compare et conclut.",
+    explication: "EBE sur CA = [[73 000|520 000]] ≈ 14 %\nCAF sur annuité = [[59 000|18 000]] ≈ 3,3\nCAF = résultat net + dotations = 35 000 + 24 000, pas le résultat seul. « Donc le magasin est rentable » ne compare rien ; « ne peut pas emprunter » oublie la CAF. Le bon commentaire chiffre, compare et conclut.",
     indice: "Compare la CAF à l'annuité, puis regarde en combien d'années les dettes se rembourseraient."
   },
   {
@@ -1027,7 +1027,7 @@ QUESTIONS.push(
     question: "Que conseilles-tu à M. Garnier pour son projet d'emprunt ?",
     choix: ["Emprunter les 120 000 € : la CAF de 59 000 € est supérieure à chaque annuité, et le ratio d'endettement qui passerait à 1,5 n'a aucune importance pour la banque puisque l'emprunt est garanti par la CAF seule. Il n'y a donc aucune précaution à prendre.", "La CAF permet de rembourser : les deux annuités (18 000 + 20 738 = 38 738 €) représentent environ 66 % de la CAF. Mais le ratio d'endettement passerait de 0,83 à 1,5, au-dessus de 1 : la banque hésitera. Je conseille de réduire l'emprunt en apportant des fonds propres ou en négociant un autofinancement partiel.", "Ne pas ouvrir le deuxième point de vente : un emprunt supplémentaire est toujours risqué.", "Emprunter, mais sur 3 ans pour rembourser vite."],
     bonne: 1,
-    explication: "Annuités cumulées = 18 000 + 20 738 = 38 738 €\nPart de la CAF = [[38 738|59 000]] ≈ 66 %\nRatio d'endettement = 1,5 : au-dessus de 1, la banque trouvera le magasin très endetté.\nLe 1er choix ignore le ratio et compare la CAF à chaque annuité séparément : il faut les additionner. Le 3e refuse sans calcul. Le 4e augmenterait fortement les annuités.",
+    explication: "Annuités cumulées = 18 000 + 20 738 = 38 738 €\nPart de la CAF = [[38 738|59 000]] ≈ 66 %\nRatio d'endettement = 1,5 : au-dessus de 1, la banque hésitera.\n« Aucune précaution » ignore le ratio et compare la CAF à chaque annuité au lieu de leur somme. « Ne pas ouvrir » refuse sans calcul. Sur 3 ans, les annuités grimperaient.",
     indice: "Regarde à la fois la capacité de remboursement (CAF) et le niveau d'endettement (ratio)."
   }
 );
@@ -1120,7 +1120,7 @@ QUESTIONS.push(
     question: "Que conseilles-tu à Mme Roche ?",
     choix: ["Acheter en soignant le financement : l'annuité de 27 124 € représente environ 56,5 % de la CAF prévisionnelle, possible mais serrée. Je conseille d'allonger l'emprunt à 12 ans ou d'augmenter l'apport pour garder de la marge, et de vérifier le CA du magasin sur 3 ans.", "Acheter sans condition : l'annuité de 27 124 € est inférieure à la CAF de 48 000 €, donc aucune précaution n'est nécessaire, ni sur la durée de l'emprunt ni sur le chiffre d'affaires réel du magasin des trois dernières années.", "Acheter : le fonds vaut 287 000 €, moins que son CA annuel de 410 000 €.", "Ne pas acheter : un emprunt de 220 000 € est trop élevé pour une opticienne salariée."],
     bonne: 0,
-    explication: "Annuité sur CAF = [[27 124|48 000]] = 56,5 %\nLe projet est possible mais serré : une baisse de CA suffirait à fragiliser le remboursement.\nLe 2e choix ne regarde que la CAF sans marge de sécurité. Le 3e compare à tort un prix de vente et un CA. Le 4e refuse sans argument chiffré.",
+    explication: "Annuité sur CAF = [[27 124|48 000]] = 56,5 %\nLe projet est possible mais serré : une baisse de CA suffirait à fragiliser le remboursement.\n« Acheter sans condition » ne regarde que la CAF, sans marge de sécurité. Comparer le prix du fonds à un CA n'a pas de sens. « Ne pas acheter » refuse sans argument chiffré.",
     indice: "Compare l'annuité à la CAF, puis cherche comment garder de la marge."
   }
 );
@@ -1180,7 +1180,7 @@ QUESTIONS.push(
     question: "Commente la concurrence dans la commune : quel commentaire est le mieux rédigé ?",
     choix: ["La commune compte 2,8 magasins pour 10 000 habitants, un peu moins que les 3 du département : la zone est un peu moins dense que la moyenne, donc la concurrence reste modérée. Avec l'ouverture du 6e magasin, la densité passerait à 3,3, au-dessus de la référence : il faudra se différencier.", "Il y a 5 magasins pour 10 000 habitants, donc la concurrence est trop forte : l'ouverture d'un 6e magasin ferait passer la densité bien au-dessus de la moyenne du département, il ne faut donc pas ouvrir et abandonner le projet.", "2,8 est inférieur à 3 : la zone est plus concurrentielle que la moyenne.", "La densité est de 2,8 % : le marché est presque vide."],
     bonne: 0,
-    explication: "Une densité se compare à une référence : 2,8 contre 3, soit un peu moins dense que la moyenne. Le 2e choix compte les magasins sans les rapporter à la population. Le 3e inverse le sens de la comparaison (moins de magasins, donc moins de concurrence). Le 4e prend la densité pour un pourcentage.",
+    explication: "Une densité se compare à une référence : 2,8 contre 3, soit un peu moins dense que la moyenne. « 5 magasins pour 10 000 habitants » compte les magasins sans les rapporter à la population. « Plus concurrentielle » inverse le sens de la comparaison (moins de magasins, donc moins de concurrence). « 2,8 % » prend la densité pour un pourcentage.",
     indice: "Compare 2,8 à la référence de 3, puis dis ce que cela signifie pour un nouvel entrant."
   },
   {
@@ -1222,7 +1222,7 @@ QUESTIONS.push(
     question: "Commente la rentabilité prévue du point de vente : quel commentaire est le mieux rédigé ?",
     choix: ["Le seuil de rentabilité est de 120 000 € HT, soit 72 % du CA prévu : le point mort est atteint au bout de 8,6 mois et le projet est rentable, mais il dégage 167 223 € de bénéfice dès la première année d'activité. Il peut donc être lancé sans plan.", "Le seuil est inférieur au CA de 47 223 € : le projet dégage donc 47 223 € de bénéfice.", "Le seuil de 120 000 € HT représente 72 % du CA prévu (167 223 €) : le point mort est atteint au bout d'environ 8,6 mois d'activité (septembre si le magasin ouvre le 1er janvier). La marge de sécurité est de 47 223 €, soit 28 % du CA : le projet est rentable si le CA prévu est atteint.", "Le seuil représente 72 % du CA : le projet est trop risqué pour être lancé."],
     bonne: 2,
-    explication: "Point mort = [[120 000|167 223]] × 12 ≈ 8,6 mois\nMarge de sécurité = 167 223 − 120 000 = 47 223 €, soit [[47 223|167 223]] = 28 %\nLe 1er choix ne chiffre rien. Le 2e confond marge de sécurité et bénéfice. Le 4e conclut sans comparer à un repère.",
+    explication: "Point mort = [[120 000|167 223]] × 12 ≈ 8,6 mois\nMarge de sécurité = 167 223 − 120 000 = 47 223 €, soit [[47 223|167 223]] = 28 %\n« 167 223 € de bénéfice » confond CA et bénéfice ; « 47 223 € de bénéfice » confond marge de sécurité et bénéfice ; « trop risqué » conclut sans repère.",
     indice: "Compare le seuil au CA prévu : marge de sécurité, date du point mort, conclusion."
   },
   {
@@ -1231,7 +1231,7 @@ QUESTIONS.push(
     question: "Que conseilles-tu à M. Perrin ?",
     choix: ["Ouvrir : le CA prévu de 167 223 € dépasse le seuil de 120 000 €.", "Ouvrir seulement si le magasin peut atteindre plus de 8,6 % de part de marché : à 8 %, le CA serait de 111 482 € HT, en dessous du seuil de 120 000 €, donc en perte. Je conseille de préparer un plan de communication pour viser les 12 % prévus, et de suivre la part de marché chaque trimestre.", "Ne pas ouvrir : il y a déjà 5 magasins dans la commune et la concurrence est trop forte. Même avec 12 % de part de marché, le CA de 167 223 € resterait en dessous du seuil de 120 000 €, donc le projet est perdu d'avance quelles que soient les actions menées.", "Ouvrir, car 12 % de part de marché est un objectif facile à atteindre."],
     bonne: 1,
-    explication: "Part de marché minimale = [[120 000 × 1,2|1 672 229]] = [[144 000|1 672 229]] ≈ 8,6 %\nÀ 8 % : 1 672 229 × 0,08 = 133 778 € TTC, soit [[133 778|1,2]] = 111 482 € HT, en dessous du seuil.\nLe 1er choix ne regarde que l'hypothèse la plus favorable. Le 3e refuse sans comparer avec la densité de la zone. Le 4e promet sans argument.",
+    explication: "Part de marché minimale = [[120 000 × 1,2|1 672 229]] ≈ 8,6 %\nÀ 8 % : 1 672 229 × 0,08 = 133 778 € TTC, soit [[133 778|1,2]] = 111 482 € HT, sous le seuil.\nS'en tenir aux 12 % oublie ce risque. « Ne pas ouvrir » est faux : 167 223 € dépasse 120 000 €. « Facile » n'a pas d'argument.",
     indice: "À quelle part de marché le CA égale-t-il le seuil de 120 000 € ?"
   }
 );
@@ -1305,7 +1305,7 @@ QUESTIONS.push(
     question: "Commente l'évolution de la trésorerie : quel commentaire est le mieux rédigé ?",
     choix: ["La trésorerie est négative en mars : le solde passe de +25 500 € à −10 200 € parce que l'exploitation perd de l'argent chaque mois, et la TVA de 7 200 € payée sur l'équipement ne sera jamais récupérée par le magasin. Il faudra donc réduire immédiatement les achats de montures.", "Le solde passe de +25 500 € fin février à −10 200 € fin mars : l'équipement est payé d'un seul coup (43 200 € TTC) alors que ses effets sur le CA seront étalés. Le magasin sera à découvert en mars alors que son exploitation dégage de la trésorerie chaque mois ; la TVA de 7 200 € payée sur l'équipement sera récupérée ensuite.", "Le magasin est en difficulté : son exploitation perd de l'argent chaque mois.", "Le solde de −10 200 € vient des amortissements de l'équipement."],
     bonne: 1,
-    explication: "Janvier : +6 000 €. Février : +4 500 €. L'exploitation dégage donc de la trésorerie chaque mois ; le trou de mars vient de l'achat de 43 200 € TTC. Le 1er choix est vrai sans aucun argument. Le 3e est faux. Le 4e aussi : l'amortissement est une charge calculée, sans sortie d'argent.",
+    explication: "Janvier : +6 000 €. Février : +4 500 €. L'exploitation dégage donc de la trésorerie chaque mois ; le trou de mars vient de l'achat de 43 200 € TTC. La TVA payée sur l'équipement sera récupérée. Les amortissements sont une charge calculée, sans sortie d'argent : ils n'expliquent pas le solde.",
     indice: "Regarde les soldes mois par mois : d'où vient la chute de mars ?"
   },
   {

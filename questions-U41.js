@@ -667,7 +667,7 @@ QUESTIONS.push(
     question: "Quelle rédaction justifie correctement l'approximation ?",
     choix: ["n = 900 ≥ 30 et np = 180 ≥ 5 : les conditions sont remplies. On approche X par la loi normale d'espérance 180 et d'écart type 144.", "n = 900 ≥ 30, np = 180 ≥ 5 et n(1 − p) = 720 ≥ 5 : les conditions sont remplies. On approche X par la loi normale d'espérance 0,2 et d'écart type 0,8.", "n = 900 ≥ 30, np = 180 ≥ 5 et n(1 − p) = 720 ≥ 5 : les conditions sont remplies. On approche X par la loi normale d'espérance 180 et d'écart type √(900 × 0,2 × 0,8) = 12.", "n = 900 est très grand, donc on approche directement X par la loi normale d'espérance 180 et d'écart type 12, sans autre vérification."],
     bonne: 2,
-    explication: "Une bonne rédaction vérifie les conditions d'approximation, puis donne les deux paramètres : espérance np = 180 et écart type √(np(1 − p)) = 12. Les conditions n ≥ 30, np ≥ 5 et n(1 − p) ≥ 5 sont celles qu'on utilise d'habitude (le sujet les donne souvent). Oublier n(1 − p) et prendre la variance 144 pour l'écart type est une double erreur. Dire seulement « n est très grand » ne justifie rien. Donner 0,2 et 0,8 met p et 1 − p à la place de l'espérance et de l'écart type.",
+    explication: "Une bonne rédaction vérifie les trois conditions, n ≥ 30, np ≥ 5 et n(1 − p) ≥ 5, puis donne l'espérance np = 180 et l'écart type √(np(1 − p)) = 12. Oublier n(1 − p) et prendre la variance 144 pour l'écart type : double erreur. « n est très grand » ne justifie rien. 0,2 et 0,8 sont p et 1 − p, pas les paramètres.",
     indice: "Deux temps : les conditions chiffrées sur n, np et n(1 − p), puis les paramètres μ = np et σ = √(np(1 − p))."
   },
   {
@@ -677,7 +677,7 @@ QUESTIONS.push(
     question: "Quelle rédaction pose correctement les hypothèses du test ?",
     choix: ["H0 : p < 0,9 (le fournisseur se trompe) ; H1 : p = 0,9. C'est un test unilatéral : on rejette H0 si la fréquence observée est trop basse.", "H0 : p = 0,9 (le fournisseur a raison) ; H1 : p < 0,9 (la proportion est plus basse). C'est un test unilatéral : on rejette H0 si la fréquence observée est trop basse.", "H0 : f = 0,9 ; H1 : f < 0,9, où f est la fréquence de l'échantillon. C'est un test unilatéral : on rejette H0 si f est trop basse.", "H0 : p ≠ 0,9 ; H1 : p = 0,9. C'est un test bilatéral : on rejette H0 si la fréquence observée s'écarte trop de 0,9."],
     bonne: 1,
-    explication: "H0 est l'hypothèse de référence, celle qu'on teste : une valeur précise, p = 0,9. H1 est ce qu'on soupçonne : p < 0,9, d'où un test unilatéral. Mettre l'inégalité dans H0 inverse les rôles. Porter les hypothèses sur f, la fréquence de l'échantillon, est faux : elles portent sur p, la proportion de toute la production. Choisir « p ≠ 0,9 » dans H0 et un test bilatéral ne correspond pas au soupçon, qui est seulement une proportion plus basse.",
+    explication: "H0 est l'hypothèse de référence, une valeur précise : p = 0,9. H1 est ce qu'on soupçonne : p < 0,9, d'où un test unilatéral. Mettre l'inégalité dans H0 inverse les rôles. Les hypothèses portent sur p, la proportion de toute la production, jamais sur f, la fréquence de l'échantillon. Le soupçon est seulement une baisse : pas de test bilatéral.",
     indice: "H0 contient l'égalité. H1 est ce que tu soupçonnes. Les hypothèses portent sur la proportion de toute la production, pas sur l'échantillon."
   },
 
@@ -792,7 +792,7 @@ QUESTIONS.push(
     question: "Quelle rédaction justifie correctement que X suit une loi binomiale ?",
     choix: ["X compte les verres avec défaut parmi les 40 verres prélevés, donc X suit la loi binomiale B(40 ; 0,09), car 0,09 est la probabilité d'un défaut.", "On répète 40 fois, de façon identique et indépendante, une épreuve à deux issues de probabilité 0,055 ; X compte les défauts, donc X suit B(40 ; 0,055).", "On répète 40 fois une épreuve à deux issues (défaut ou non) de probabilité 0,055, donc X suit la loi binomiale B(40 ; 0,055), sans autre précision.", "X compte les verres avec défaut : c'est une loi de Poisson de paramètre 2,2, car p est petit, donc X ne suit pas une loi binomiale."],
     bonne: 1,
-    explication: "Une justification complète donne les conditions (40 épreuves identiques et indépendantes, deux issues), la probabilité du succès, ce que compte X, puis la conclusion avec ses paramètres. La probabilité à utiliser est celle d'un verre avec défaut au hasard, P(D) = 0,055, pas 0,09 (c'est le taux de L2 seulement). Écrire seulement « épreuve à deux issues » ne justifie pas l'indépendance. La loi de Poisson n'est qu'une approximation possible de B(40 ; 0,055) : elle ne remplace pas la justification.",
+    explication: "Une justification complète donne les conditions (40 épreuves identiques et indépendantes, deux issues), la probabilité du succès, ce que compte X, puis la loi et ses paramètres. La probabilité utile est P(D) = 0,055 pour un verre pris au hasard ; 0,09 est le taux de L2 seul. Sans l'indépendance, la justification est incomplète. La loi de Poisson n'est qu'une approximation de B(40 ; 0,055).",
     indice: "Une bonne justification a deux parties : les conditions (nombre, identiques, indépendantes, deux issues, probabilité), puis la conclusion avec les paramètres."
   },
   {
@@ -815,7 +815,7 @@ QUESTIONS.push(
     question: "Quelle conclusion est correctement rédigée ?",
     choix: ["La zone d'acceptation est 70 ± 1,96 × 0,3, soit [69,412 ; 70,588]. 70,15 y est : on ne rejette pas H0, donc la ligne est réglée à coup sûr.", "70,15 est différent de 70, donc on rejette H0 : la ligne est déréglée avec certitude, sans qu'il soit besoin de calculer de zone.", "La zone d'acceptation est 70 ± 1,96 × 0,06, soit [69,882 ; 70,118]. 70,15 n'y est pas : on accepte H0 et la ligne est bien réglée.", "Zone d'acceptation : 70 ± 1,96 × 0,06 = [69,882 ; 70,118]. 70,15 n'y est pas : on rejette H0 au seuil de 5 % et on conclut que la ligne est déréglée."],
     bonne: 3,
-    explication: "Sous H0, l'écart type de la moyenne est 0,06 (0,3 divisé par √25) : la zone d'acceptation est 70 ± 1,96 × 0,06 = [69,882 ; 70,118]. 70,15 est à l'extérieur : on rejette H0 au seuil de 5 %. Utiliser 0,3 (l'écart type d'un verre) donne une zone trop large. Dire « différent de 70 » ne suffit pas : il faut sortir de la zone. Écrire « avec certitude » est faux : le risque de se tromper est de 5 %. Accepter H0 en sortant de la zone est contradictoire.",
+    explication: "L'écart type de la moyenne vaut [[0,3|√25]] = 0,06 : zone d'acceptation 70 ± 1,96 × 0,06 = [69,882 ; 70,118]. 70,15 est dehors : on rejette H0 au seuil de 5 %. Avec 0,3 (un seul verre), la zone est trop large. « Différent de 70 » ne suffit pas. « Avec certitude » est faux : il reste 5 % de risque. Accepter H0 hors zone : contradictoire.",
     indice: "Calcule la zone 70 ± 1,96 × 0,06, compare avec 70,15, puis décide avec le seuil de 5 %."
   },
 

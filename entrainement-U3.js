@@ -398,7 +398,7 @@ QUESTIONS.push(
     question: "Un magasin a un CA de 400 000 € HT, des charges variables de 160 000 € et des charges fixes de 180 000 €. Si son CA augmente de 10 % (charges fixes inchangées), de combien augmente son résultat, en pourcentage ?",
     reponse: { valeur: 40, unite: "%", decimales: 0, tolerance: 0.5, signe: false },
     erreurs: [ { valeur: 10, type: "notion", message: "Le résultat ne varie pas comme le CA, car les charges fixes ne bougent pas. Calcule le résultat avant et après la hausse (les charges variables suivent le CA), puis compare." } ],
-    explication: "Marge sur coût variable = 400 000 − 160 000 = 240 000 €\nRésultat = 240 000 − 180 000 = 60 000 €\nAvec +10 % de CA, les charges variables suivent : MCV = 264 000 €, résultat = 264 000 − 180 000 = 84 000 €\nHausse du résultat = [[84 000 − 60 000|60 000]] = [[24 000|60 000]] = 40 %\nC'est l'effet de levier : les charges fixes ne bougent pas, donc chaque euro de MCV supplémentaire va au résultat. Le levier est ici de [[240 000|60 000]] = 4.",
+    explication: "MCV = 400 000 − 160 000 = 240 000 €, résultat = 60 000 €\nCA +10 % : les charges variables suivent, MCV = 264 000 €, résultat = 84 000 €\nHausse = [[84 000 − 60 000|60 000]] = 40 %\nEffet de levier : les charges fixes ne bougent pas, toute la MCV en plus va au résultat. Levier = [[240 000|60 000]] = 4.",
     indice: "Recalcule le résultat avec 10 % de CA en plus, en gardant les charges fixes."
   },
   {

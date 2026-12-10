@@ -525,7 +525,7 @@ QUESTIONS.push(
         erreurs: [{ valeur: 3.8, type: "notion", message: "Tu as additionné. Les bases sont du même côté (supérieures) : on soustrait, 3,0 − 0,8 = 2,2 Δ." }]
       }
     ],
-    explication: "Règle de Prentice, d en cm. OD : 0,8 × 1,00 = 0,8 Δ. OG : on prend le méridien vertical, +3,75 (le cylindre d'axe 90° n'y agit pas) : 0,8 × 3,75 = 3,0 Δ. Bases du même côté, donc différentiel = 3,0 − 0,8 = 2,2 Δ. Les réserves de fusion verticale sont faibles. Ses anciennes lunettes donnaient déjà 0,8 × 1,50 = 1,2 Δ, assez pour la gêner (étiquettes vues doubles). Les nouvelles en donneraient 2,2 Δ : c'est un argument pour les lentilles."
+    explication: "Règle de Prentice, d en cm. OD : 0,8 × 1,00 = 0,8 Δ. OG : méridien vertical, +3,75 (le cylindre d'axe 90° n'y agit pas) : 0,8 × 3,75 = 3,0 Δ. Bases du même côté : différentiel = 3,0 − 0,8 = 2,2 Δ. Réserves verticales faibles : ses anciennes lunettes donnaient déjà 1,2 Δ (0,8 × 1,50) et la gênaient. 2,2 Δ plaide pour les lentilles."
   },
   {
     id: "U5-358", epreuve: "U5", theme: "Anisométropie", session: "complément", difficulte: "moyen",

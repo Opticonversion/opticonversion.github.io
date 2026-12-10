@@ -115,7 +115,7 @@ QUESTIONS.push(
     choix: ["Flèche sous l'OD, vers le nez (temporo-nasal)", "Flèche sous l'OD, vers la tempe (naso-temporal)", "Flèche sous l'OG, vers le nez", "Flèche verticale à côté de l'OD, vers le haut"],
     choixSchemas: ["img/schemas/U5/cover-choix-juste.svg", "img/schemas/U5/cover-choix-faux-sens.svg", "img/schemas/U5/cover-choix-faux-og.svg", "img/schemas/U5/cover-choix-faux-vertical.svg"],
     bonne: 0,
-    explication: "En exophorie, l'œil masqué part vers la tempe en position passive. Au démasquage, c'est lui (l'OD) qui reprend la fixation : il revient vers le nez, mouvement temporo-nasal. Sujet vu de face, son OD est à gauche de l'image et son nez au centre : la flèche va donc vers la droite de l'image. Les pièges : inverser le sens (ce serait une ésophorie), faire bouger l'OG (il fixe déjà, il ne bouge pas), ou tracer un mouvement vertical (ce serait une phorie verticale).",
+    explication: "En exophorie, l'œil masqué part vers la tempe. Au démasquage, c'est l'OD qui reprend la fixation : il revient vers le nez, mouvement temporo-nasal. Sujet vu de face, son OD est à gauche de l'image : la flèche va vers la droite. L'OG fixe déjà, il ne bouge pas. Le sens inverse serait une ésophorie, un mouvement vertical une phorie verticale.",
     indice: "Sujet vu de face : son OD est à gauche de l'image, et sa tempe droite aussi. Demande-toi où part l'œil sous le cache en exophorie, puis quel œil bouge au démasquage."
   },
   {
@@ -205,7 +205,7 @@ QUESTIONS.push(
     question: "Anisométropie purement AXILE : OD −1,00 et OG −6,00 (sphériques), verres à 15 mm de l'œil. Aniséiconie totale en lunettes ?",
     choix: ["Environ 1 %", "Environ 7,5 %", "Environ 8,5 %", "Environ 16 %"],
     bonne: 0,
-    explication: "Anisométropie axile : les deux aniséiconies s'opposent. Axile ≈ 1,7 % par dioptrie de différence = 5 × 1,7 = 8,5 % en faveur de l'OG (le plus long, le plus myope). Induite par les lunettes ≈ LH (cm) × différence des verres = 1,5 × 5 = 7,5 % en faveur de l'OD (le moins myope). Totale ≈ 8,5 − 7,5 = 1 % (raccourci : environ 0,2 % par dioptrie avec LH = 15 mm). En lunettes, l'aniséiconie est donc presque compensée ; en lentilles, l'induite disparaît et il resterait 8,5 %.",
+    explication: "Anisométropie axile : les deux aniséiconies s'opposent. Axile ≈ 1,7 % par dioptrie : 5 × 1,7 = 8,5 % en faveur de l'OG, le plus long et le plus myope. Induite par les lunettes ≈ LH (cm) × différence des verres = 1,5 × 5 = 7,5 % en faveur de l'OD. Totale ≈ 8,5 − 7,5 = 1 %. En lentilles, l'induite disparaît : il resterait 8,5 %.",
     surLaCopie: "Les aniséiconies axile et induite s'opposent. Axile : environ 1,7 % par dioptrie, soit 8,5 % en faveur de l'OG. Induite : distance verre-œil 1,5 cm × 5 ≈ 7,5 % en faveur de l'OD. Totale : environ 1 %, les lunettes compensent presque tout.",
     indice: "Deux effets s'opposent : l'œil le plus long fait une image plus grande, et les lunettes en font une plus petite. Estime les deux, puis compare-les."
   },
@@ -843,7 +843,7 @@ QUESTIONS.push(
     question: "Filtre rouge sur l'OD. Le sujet voit 5 symboles, les rouges à GAUCHE des verts. Quelle rédaction est juste et complète ?",
     choix: ["Les 5 symboles montrent une vision simultanée sans fusion. L'image de l'OD est à gauche, du côté de l'OD : diplopie homonyme, donc ésophorie.", "Les 5 symboles montrent une vision simultanée sans fusion. L'image de l'OD est du côté opposé à l'OD : diplopie croisée, donc exophorie.", "Il voit 5 symboles : la fusion est normale, puisque les deux yeux voient.", "L'OG est neutralisé car les symboles verts sont à droite : exophorie."],
     bonne: 1,
-    explication: "Cinq symboles : chaque œil voit ses symboles, il n'y a pas de fusion. Le rouge est celui de l'OD. Vu depuis le sujet, l'OD est à droite ; ses symboles apparaissent à gauche, du côté opposé : diplopie croisée, donc exophorie. La réponse qui parle de diplopie homonyme place l'image de l'OD du mauvais côté ; celle qui conclut à une fusion normale confond vision double et fusion ; celle qui évoque une neutralisation de l'OG décrit un cas qui n'existe pas ici.",
+    explication: "Cinq symboles : chaque œil voit les siens, il n'y a pas de fusion. Le rouge est vu par l'OD, qui est à droite du sujet. Ses symboles apparaissent à gauche, du côté opposé : diplopie croisée, donc exophorie. Une diplopie homonyme mettrait l'image de l'OD de son côté. Voir double n'est pas fusionner. Aucun œil n'est neutralisé : le sujet voit les deux couleurs.",
     indice: "Cite le nombre de symboles et ce qu'il prouve, puis le côté de l'image de l'œil au filtre rouge, puis le type de diplopie, puis la phorie."
   },
   {

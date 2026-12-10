@@ -50,7 +50,7 @@ QUESTIONS.push(
     choix: ["Le rayon parallèle converge vers F, comme avec une lentille convergente", "Les rayons sont justes mais l'image est placée réelle et renversée derrière la lentille", "Tracé juste : rayon parallèle ressortant comme venu de F', rayon par O non dévié", "Le rayon passant par O est dévié"],
     choixSchemas: ["img/schemas/U42/trace-div-faux-converge.svg", "img/schemas/U42/trace-div-faux-image-reelle.svg", "img/schemas/U42/trace-div-juste.svg", "img/schemas/U42/trace-div-faux-centre-devie.svg"],
     bonne: 2,
-    explication: "Pour une lentille divergente, le foyer image F' est AVANT la lentille. Un rayon parallèle à l'axe ressort en s'écartant, comme s'il venait de F' : on prolonge ce rayon en pointillés vers l'arrière. Le rayon qui passe par O n'est pas dévié. L'image est au croisement du prolongement et de ce rayon : virtuelle, droite, plus petite que l'objet, entre F' et la lentille. Les pièges : faire converger le rayon vers F, placer l'image derrière la lentille, ou dévier le rayon qui passe par O.",
+    explication: "Pour une lentille divergente, F' est AVANT la lentille. Un rayon parallèle à l'axe ressort en s'écartant, comme s'il venait de F' : on le prolonge en pointillés vers l'arrière. Le rayon par O n'est pas dévié. L'image est au croisement : virtuelle, droite, plus petite que l'objet, entre F' et la lentille. Le rayon ne converge pas vers F et l'image n'est pas derrière la lentille.",
     indice: "Pour une divergente, le foyer image F' est du côté de l'objet. Le rayon parallèle ressort en s'écartant de l'axe : d'où semble-t-il venir ? Et le rayon qui passe par O ?"
   },
   {
@@ -96,7 +96,7 @@ QUESTIONS.push(
     ],
     bonne: 2,
     surLaCopie: "Objet réel : OA = −30 mm. Descartes : [[1|OA']] = [[1|f']] + [[1|OA]] = [[1|20]] − [[1|30]] = [[1|60]]\nDonc OA' = +60 mm : l'image est réelle, 60 mm après la lentille, comme demandé.",
-    explication: "Dans un « Montrer que », la valeur est donnée : ce sont la méthode et la rédaction qui rapportent les points. Trois temps : la donnée avec son signe (objet réel, OA = −30 mm), la relation appliquée avec les chiffres (1/OA' = 1/20 − 1/30 = 1/60), la conclusion (OA' = +60 mm, image réelle). La copie qui part de OA = +30 mm trouve −1/60 puis écrit « 60 mm » : elle arrange le résultat, et le correcteur le voit. Citer Descartes sans calcul ne démontre rien. S'arrêter avant le résultat ne répond pas à la consigne.",
+    explication: "« Montrer que » : la valeur est donnée, la méthode et la rédaction rapportent les points. Trois temps : la donnée avec son signe (OA = −30 mm), la relation avec les chiffres, la conclusion (OA' = +60 mm, image réelle). Partir de OA = +30 mm donne −1/60 : écrire « 60 mm » arrange alors le résultat. Citer Descartes sans calcul, ou s'arrêter avant, ne démontre rien.",
     indice: "Une démarche complète tient en trois temps : la donnée avec son signe, la relation appliquée avec les chiffres, puis une phrase de conclusion."
   },
   {
@@ -176,7 +176,7 @@ QUESTIONS.push(
     erreurs: [
       { valeur: 17.1, type: "signe", message: "Tu as pris O₂A₁ = +40 mm. A₁ est 40 mm avant L₂ : c'est un objet réel, O₂A₁ = −40 mm." }
     ],
-    explication: "L₁ : [[1|O₁A₁]] = [[1|20]] + [[1|−30]] = [[3|60]] − [[2|60]] = [[1|60]], donc O₁A₁ = +60 mm.\nL₂ est à 100 mm de L₁ : O₂A₁ = 60 − 100 = −40 mm. A₁ est avant L₂ : objet réel, plus loin que F₂.\nL₂ : [[1|O₂A']] = [[1|30]] + [[1|−40]] = [[4|120]] − [[3|120]] = [[1|120]]\nDonc O₂A' = +120 mm : image réelle, 120 mm après L₂.\nChaîne : A → A₁ (objet réel pour L₂) → A'.",
+    explication: "L₁ : [[1|O₁A₁]] = [[1|20]] + [[1|−30]] = [[3|60]] − [[2|60]] = [[1|60]], donc O₁A₁ = +60 mm.\nO₂A₁ = 60 − 100 = −40 mm : A₁ est avant L₂, objet réel plus loin que F₂.\nL₂ : [[1|O₂A']] = [[1|30]] + [[1|−40]] = [[4|120]] − [[3|120]] = [[1|120]]\nDonc O₂A' = +120 mm : image réelle, 120 mm après L₂.",
     indice: "Trouve A₁ avec L₁, puis compte sa position depuis L₂, dans le sens de la lumière."
   },
   {
@@ -259,7 +259,7 @@ QUESTIONS.push(
       { valeur: -10, type: "notion", message: "−10 mm est la taille de A₁B₁, l'image intermédiaire. Il reste à passer par L₂ (γ₂ = +2) : A'B' = (−4) × 5 = −20 mm." },
       { valeur: 20, type: "signe", message: "L'image finale est renversée (γ = −4) : A'B' est négatif." }
     ],
-    explication: "L₁ : [[1|O₁A₁]] = [[1|20]] + [[1|−30]] = [[3|60]] − [[2|60]] = [[1|60]], O₁A₁ = +60 mm, γ₁ = [[60|−30]] = −2.\nO₂A₁ = 60 − 80 = −20 mm : objet réel, entre F₂ et L₂.\nL₂ : [[1|O₂A']] = [[1|40]] + [[1|−20]] = [[1|40]] − [[2|40]] = [[−1|40]], O₂A' = −40 mm, γ₂ = [[−40|−20]] = +2.\nγ = (−2) × 2 = −4, donc A'B' = −4 × 5 = −20 mm.\nL'image finale est virtuelle, renversée, 4 fois plus grande.",
+    explication: "L₁ : [[1|O₁A₁]] = [[1|20]] + [[1|−30]] = [[1|60]], O₁A₁ = +60 mm, γ₁ = [[60|−30]] = −2.\nO₂A₁ = 60 − 80 = −20 mm : objet réel, entre F₂ et L₂.\nL₂ : [[1|O₂A']] = [[1|40]] + [[1|−20]] = [[−1|40]], O₂A' = −40 mm, γ₂ = [[−40|−20]] = +2.\nγ = (−2) × 2 = −4, A'B' = −4 × 5 = −20 mm : image virtuelle, renversée.",
     indice: "Calcule γ₁ puis γ₂, multiplie-les, puis multiplie par la taille de l'objet."
   },
   {
@@ -528,7 +528,7 @@ QUESTIONS.push(
     ],
     bonne: 0,
     surLaCopie: "Plan des champs (x = 60) au-delà du diaphragme (x = 40) : bords du même côté, (0 ; 9) et (40 ; 5). Pente = [[5 − 9|40]] = −0,1\nEn x = 60 : r = 9 − 0,1 × 60 = 3 mm\nLe champ de pleine lumière a bien un rayon de 3 mm.",
-    explication: "Dans un « Montrer que », la valeur est donnée : les points sont pour la méthode, le calcul et la conclusion. Ici le plan des champs (x = 60) est au-delà du diaphragme (x = 40) : la droite de pleine lumière passe par les bords du même côté. Pente −0,1, donc en x = 60 : 9 − 6 = 3 mm. La droite par le centre de la pupille donne le champ moyen (7,5 mm). Lire la valeur sur le schéma ne démontre rien. S'arrêter à l'équation de la droite ne répond pas à la consigne.",
+    explication: "« Montrer que » : la valeur est donnée, la méthode et le calcul rapportent les points. Plan des champs (x = 60) au-delà du diaphragme (x = 40) : bords du même côté, pente −0,1, donc 9 − 6 = 3 mm en x = 60. Par le centre de la pupille : champ moyen, 7,5 mm. Lire le schéma ou s'arrêter à l'équation ne démontre rien.",
     indice: "Trois temps : quelle droite (et pourquoi celle-là), le calcul jusqu'au plan des champs, puis la phrase qui répond à la consigne."
   },
   {
@@ -542,7 +542,7 @@ QUESTIONS.push(
     ],
     bonne: 1,
     surLaCopie: "Plan des champs entre la pupille et le diaphragme : bords opposés, (0 ; −2) et (100 ; 5). Pente = [[7|100]] = 0,07\nEn x = 80 : r = −2 + 0,07 × 80 = 3,6 mm\nLe champ de pleine lumière a un rayon de 3,6 mm (4,4 mm est le champ total).",
-    explication: "Ici le plan des champs (x = 80) est ENTRE la pupille (x = 0) et le diaphragme de champ (x = 100). Les rayons se croisent dans ce plan avant d'atteindre le diaphragme : celui qui limite la pleine lumière joint les bords opposés, (0 ; −2) et (100 ; 5). Pente = 7/100 = 0,07, donc en x = 80 : −2 + 0,07 × 80 = 3,6 mm. Les 4,4 mm de la copie sont la limite du champ total. Méthode sûre : trace les deux droites qui s'appuient sur les bords ; celle qui donne le plus petit champ limite la pleine lumière. La règle « bords du même côté » vaut quand le plan des champs est en dehors de l'intervalle pupille-diaphragme, le cas le plus fréquent.",
+    explication: "Le plan des champs (x = 80) est ENTRE la pupille et le diaphragme : « bords du même côté » ne s'applique plus. Bords opposés : (0 ; −2) et (100 ; 5), pente 0,07. En x = 80 : −2 + 0,07 × 80 = 3,6 mm. Le calcul de la copie est juste, mais sur la mauvaise droite : 4,4 mm est le champ total.",
     indice: "Regarde où se trouve le plan des champs par rapport à la pupille et au diaphragme de champ. Les rayons se croisent-ils avant d'atteindre le diaphragme ?",
     schema: "img/schemas/U42/champs-plan-entre-pupille-diaphragme.svg",
     schemaTexte: "Pupille de rayon 2 mm, diaphragme de champ de rayon 5 mm, plan des champs placé entre les deux. Le faisceau converge en B puis s'ouvre jusqu'au diaphragme : la droite par les bords opposés donne 3,6 mm (pleine lumière), celle par les bords du même côté 4,4 mm (champ total)."
@@ -776,7 +776,7 @@ QUESTIONS.push(
       "AB en F₁ → A₁B₁ à l'infini → A'B' en F'₂"
     ],
     bonne: 0,
-    explication: "L'objet est à l'infini : son image par l'objectif se forme dans le plan focal image, en F'₁. La cliente est emmétrope et n'accommode pas : l'image finale doit être à l'infini. Pour cela, A₁B₁ doit se trouver au foyer OBJET de l'oculaire, F₂. Donc F'₁ = F₂ : les jumelles sont afocales, et la distance entre les lentilles vaut f'₁ + f'₂ = 120 − 40 = 80 mm, comme sur la notice. Piège : pour une lentille divergente, F₂ est après la lentille et F'₂ avant.",
+    explication: "L'objet est à l'infini : l'objectif en donne une image dans son plan focal image, en F'₁. La cliente, emmétrope, n'accommode pas : l'image finale doit être à l'infini, donc A₁B₁ au foyer OBJET de l'oculaire, F₂. F'₁ = F₂ : les jumelles sont afocales, et les lentilles sont à f'₁ + f'₂ = 120 − 40 = 80 mm. Lentille divergente : F₂ est après elle, F'₂ avant.",
     indice: "Deux questions à te poser : où se forme l'image d'un objet à l'infini ? Et où doit se trouver un objet pour que l'oculaire renvoie son image à l'infini ?"
   },
   {
@@ -790,7 +790,7 @@ QUESTIONS.push(
       "G = +1/3 : la scène paraît 3 fois plus petite"
     ],
     bonne: 1,
-    explication: "Pour une lunette afocale : G = −f'₁ / f'₂ = −120 / (−40) = +3. C'est bien le « 3× » de la notice. Le signe + veut dire que l'image est droite : pas besoin de prismes pour la redresser, c'est pour cela que des jumelles de théâtre sont si courtes. Avec deux lentilles convergentes (lunette de Kepler), G serait négatif et l'image renversée. Le « 2 » vient de la formule de la loupe (Gc = P/4), qui ne s'applique pas à une lunette.",
+    explication: "Lunette afocale : G = −f'₁ / f'₂ = −120 / (−40) = +3, le « 3× » de la notice. G positif : l'image est droite sans prisme, d'où des jumelles de théâtre courtes. Avec deux lentilles convergentes (lunette de Kepler), G serait négatif et l'image renversée. Le « 2 » vient de la formule de la loupe (Gc = P/4), qui ne s'applique pas à une lunette.",
     indice: "Pour une lunette afocale, le grossissement est le rapport des deux focales, avec un signe moins devant. Garde le signe de f'₂ : l'oculaire est divergent."
   },
   {
@@ -800,7 +800,7 @@ QUESTIONS.push(
     question: "Quel est le rayon du champ de pleine lumière dans le plan de l'image intermédiaire ?",
     choix: ["10 mm", "15 mm", "5 mm", "25 mm"],
     bonne: 2,
-    explication: "Le plan des champs (x = 120) est au-delà du diaphragme de champ (x = 80) : la droite de pleine lumière passe par les bords du même côté, (0 ; 20) et (80 ; 10). Pente = (10 − 20)/80 = −0,125. En x = 120 : 20 − 0,125 × 120 = 5 mm. Par le centre de l'objectif, on trouve le champ moyen (15 mm) ; par les bords opposés, le champ total (25 mm). 10 mm est seulement le rayon de l'oculaire.",
+    explication: "Le plan des champs (x = 120) est au-delà du diaphragme de champ (x = 80) : bords du même côté, (0 ; 20) et (80 ; 10). Pente = −10/80 = −0,125. En x = 120 : 20 − 0,125 × 120 = 5 mm. Par le centre de l'objectif : champ moyen, 15 mm. Bords opposés : champ total, 25 mm. 10 mm est le rayon de l'oculaire.",
     indice: "Place l'objectif en x = 0, l'oculaire en x = 80 et le plan des champs en x = 120. Quelle droite, appuyée sur deux bords, limite la pleine lumière ?",
     schema: "img/schemas/U42/cas-jumelles-champ.svg",
     schemaTexte: "Objectif de rayon 20 mm, oculaire de rayon 10 mm placé 80 mm plus loin, plan de l'image intermédiaire à 120 mm. Trois droites passent par le bord de l'oculaire : bords du même côté (5 mm, pleine lumière), centre de l'objectif (15 mm, champ moyen), bords opposés (25 mm, champ total)."
@@ -812,7 +812,7 @@ QUESTIONS.push(
     question: "Depuis sa place, à 24 m, quelle largeur de scène la cliente voit-elle en pleine lumière ?",
     choix: ["1 m", "6 m", "8 m", "2 m"],
     bonne: 3,
-    explication: "Le rayon du champ dans le plan focal de l'objectif donne l'angle : tan ω = 5 / 120 ≈ 0,042, soit ω ≈ 2,4°. À 24 m : demi-largeur = 24 × 5 / 120 = 1 m, donc largeur = 2 × 1 = 2 m. Elle voit un chanteur en entier, mais pas toute la scène d'un seul regard. Pièges : oublier de doubler (1 m), diviser par la focale de l'oculaire (6 m), ou partir du rayon de l'objectif au lieu du rayon du champ (8 m).",
+    explication: "Le rayon du champ dans le plan focal de l'objectif donne l'angle : tan ω = 5 / 120. À 24 m, demi-largeur = 24 × 5 / 120 = 1 m, donc largeur = 2 m : un chanteur en entier, pas toute la scène d'un regard. Pièges : oublier de doubler (1 m), diviser par la focale de l'oculaire (6 m), partir du rayon de l'objectif (8 m).",
     indice: "Le rayon du champ et la focale de l'objectif donnent la tangente du demi-champ. Reporte cet angle à 24 m, et pense que la largeur vaut deux fois la demi-largeur."
   },
   {
@@ -822,7 +822,7 @@ QUESTIONS.push(
     question: "Avec les jumelles, quel est le plus petit détail qu'elle peut distinguer sur la scène, à 24 m ?",
     choix: ["7,2 mm", "2,4 mm", "0,4 mm", "21,6 mm"],
     bonne: 1,
-    explication: "Les jumelles grossissent 3 fois : ramenée dans l'espace objet, la limite de l'œil vaut 3 × 10⁻⁴ / 3 = 1 × 10⁻⁴ rad. Elle est plus grande que la limite de diffraction (1,7 × 10⁻⁵ rad) : c'est donc l'œil qui limite. À 24 m : 24 × 1 × 10⁻⁴ = 2,4 × 10⁻³ m, soit 2,4 mm. Sans jumelles, elle ne séparerait que 24 × 3 × 10⁻⁴ m, soit 7,2 mm. 0,4 mm est la limite de diffraction seule ; 21,6 mm vient d'une multiplication par 3 au lieu d'une division.",
+    explication: "Les jumelles grossissent 3 fois : côté scène, la limite de l'œil devient 3 × 10⁻⁴ / 3 = 10⁻⁴ rad. Elle dépasse la diffraction (1,7 × 10⁻⁵ rad) : l'œil limite. À 24 m : 24 × 10⁻⁴ m = 2,4 mm. À l'œil nu : 7,2 mm. 0,4 mm est la diffraction seule ; 21,6 mm multiplie par 3 au lieu de diviser.",
     indice: "Ramène d'abord la limite de l'œil dans l'espace objet en la divisant par le grossissement. Compare-la à la limite de diffraction : laquelle commande ?"
   },
   {
@@ -838,7 +838,7 @@ QUESTIONS.push(
     ],
     bonne: 3,
     surLaCopie: "Elle sépare des détails de 2,4 mm : ceux de 5 mm sont visibles (7,2 mm à l'œil nu).\nLe champ de 2 m montre un chanteur en entier, mais pas les 12 m de scène à la fois.\nLes jumelles conviennent, à condition de les déplacer sur la scène.",
-    explication: "Une conclusion complète fait trois choses : elle répond à la question du client, elle s'appuie sur les chiffres trouvés et elle signale la limite de l'appareil. Ici : détails de 2,4 mm séparés, donc ceux de 5 mm aussi, alors qu'à l'œil nu elle s'arrête à 7,2 mm ; champ de 2 m, donc un chanteur en entier, mais pas les 12 m de scène à la fois. Écrire seulement « elles conviennent » ne rapporte pas les points. Aligner les chiffres sans conclure non plus. Et un petit champ n'empêche pas de voir les chanteurs : il oblige seulement à déplacer les jumelles.",
+    explication: "Une conclusion complète répond à la cliente, s'appuie sur les chiffres et signale la limite. Détails de 2,4 mm séparés, donc ceux de 5 mm aussi (7,2 mm à l'œil nu). Champ de 2 m : un chanteur en entier, pas les 12 m de scène à la fois. « Elles conviennent » seul, ou des chiffres sans conclusion, ne suffit pas. Un petit champ oblige juste à les déplacer.",
     indice: "Une bonne conclusion répond à la question du client, s'appuie sur les chiffres trouvés et signale la limite de l'appareil."
   }
 ,

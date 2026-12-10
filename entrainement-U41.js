@@ -735,7 +735,7 @@ QUESTIONS.push(
     question: "Quelle est l'abscisse de D pour que (A, B ; C, D) soit une division harmonique ?",
     choix: ["16", "20", "24", "32"],
     bonne: 2,
-    explication: "On cherche D tel que [[CA|CB]] = [[DA|DB]] en distances. CA = 8 et CB = 4, donc [[CA|CB]] = 2.\nC est à l'intérieur de [AB], D est à l'extérieur, du côté de B (rapport plus grand que 1). Si DB = y, alors DA = 12 + y.\n[[12 + y|y]] = 2, donc 12 + y = 2y et y = 12. D = 12 + 12 = 24.\nContrôle : DA = 24 et DB = 12, rapport 2.",
+    explication: "On cherche D tel que [[CA|CB]] = [[DA|DB]]. CA = 8 et CB = 4 : le rapport vaut 2.\nIl dépasse 1, donc D est hors de [AB], du côté de B. Avec DB = y : DA = 12 + y.\n[[12 + y|y]] = 2, donc y = 12 et D = 12 + 12 = 24.\nContrôle : [[24|12]] = 2.",
     indice: "Calcule le rapport CA ÷ CB. D est du côté de B si ce rapport dépasse 1."
   },
   {
@@ -794,7 +794,7 @@ QUESTIONS.push(
     question: "Dans cette résolution d'équation différentielle, quelle est la première ligne fausse, et pourquoi ?",
     choix: ["Ligne 2 : l'exposant est −b/a = −12/3 = −4, pas −a/b : les solutions sans second membre sont k e^(−4t).", "Ligne 1 : la constante vaut c = 24 ÷ 3 = 8, car on divise par le coefficient de y', pas par celui de y.", "Ligne 3 : il faut soustraire la constante 2 et non l'ajouter, car la solution générale est k e^(−0,25t) − 2.", "Il n'y a aucune erreur : la copie est correcte du début à la fin, et la solution proposée vérifie l'équation."],
     bonne: 0,
-    explication: "Pour a y' + b y = c, les solutions sans second membre sont k e^(−(b/a)t). Ici b/a = [[12|3]] = 4, donc k e^(−4t), et la solution constante vaut [[24|12]] = 2. La solution correcte est y(t) = k e^(−4t) + 2. La ligne 1 est juste : on divise par b = 12, le coefficient de y. La ligne 3 est cohérente avec la ligne 2 et ajoute bien la constante : seule l'erreur d'exposant en ligne 2 est à corriger.",
+    explication: "Pour a y' + b y = c, les solutions sans second membre sont k e^(−(b/a)t). Ici b/a = [[12|3]] = 4, donc k e^(−4t), et la solution constante vaut [[24|12]] = 2 : y(t) = k e^(−4t) + 2. La ligne 1 divise bien par b = 12, le coefficient de y, et la ligne 3 ajoute bien la constante : seule la ligne 2 est fausse.",
     indice: "Vérifie l'exposant : c'est −b/a, avec a devant y' et b devant y. Teste ensuite la solution dans l'équation."
   },
   {
