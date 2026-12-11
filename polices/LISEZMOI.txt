@@ -4,6 +4,8 @@ Polices du site Opticonversion (fichiers libres, hébergés ici : aucun appel à
   (https://github.com/indestructible-type/Bodoni), licence SIL Open Font License 1.1.
 - Atkinson Hyperlegible Next (variable) : Copyright 2020-2024 The Atkinson Hyperlegible Next Project Authors
   (https://github.com/googlefonts/atkinson-hyperlegible-next), licence SIL Open Font License 1.1.
+- Nunito (variable, sous-ensemble latin fait avec fontTools, sans autre modification) : Copyright 2014 The Nunito Project Authors
+  (https://github.com/googlefonts/nunito), licence SIL Open Font License 1.1. Fichier source : github.com/google/fonts, ofl/nunito.
 - Public Sans (variable, espace des profs seulement) : Copyright 2015 The Public Sans Project Authors
   (https://github.com/uswds/public-sans), licence SIL Open Font License 1.1. Sous-ensemble « latin » de Fontsource
   (@fontsource-variable/public-sans 5.2.7), sans modification.

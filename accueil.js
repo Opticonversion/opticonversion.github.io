@@ -28,13 +28,19 @@ if (typeof Series !== "undefined") Series.afficherAFaire(document.getElementById
   });
 }
 // Première ouverture : l'écran « Cinq questions pour commencer » (rythme.js)
-if (document.documentElement.dataset.accueil === "premier") preparerPremiersPas(document.getElementById("premiers-pas"));
+if (document.documentElement.dataset.accueil === "premier") {
+  preparerPremiersPas(document.getElementById("premiers-pas"));
+  // Le démarrage plein écran (demarrage.js) : DioSL se présente, puis 4 questions. L'écran ci-dessus reste dessous, en secours.
+  if (typeof Demarrage !== "undefined") Demarrage.ouvrir();
+}
 // Les jours suivants : l'écran de la séance du jour, tant qu'elle n'est ni faite ni passée (rythme.js)
 const ecranDuJourMontre = preparerEcranDuJour(document.getElementById("ecran-jour"));
+// La phrase du jour du compagnon, dans sa bulle : une seule fois par jour (rythme.js)
+if (typeof afficherBulleAccueil === "function") afficherBulleAccueil();
 // Le compagnon choisi dans le profil (DioSL par défaut) accueille l'élève
 montrerCompagnon(document.querySelector(".hero-diosl img"), "clin-doeil");
 // Petit mot d'accueil si l'élève a choisi un pseudo
-{ const p = lireProfil(); if (p.pseudo) document.getElementById("salut").textContent = "Content de te revoir, " + p.pseudo; }
+{ const p = String(lireProfil().pseudo || "").trim(); if (p) document.getElementById("salut").textContent = "Content de te revoir, " + p; }
 if (typeof QUESTIONS !== "undefined") {
   // Un seul total partout : les questions de « Tous » (comme la page QCM et les cartes), les cas pratiques à part
   const base = Catalogue.ordinaires();
@@ -86,7 +92,7 @@ if (typeof QUESTIONS !== "undefined") {
       document.getElementById("atouts").hidden = true;
       document.getElementById("bloc-progression").hidden = false;
       // Haut de page compact : un titre court, la suite à faire tout de suite visible
-      const pseudo = lireProfil().pseudo;
+      const pseudo = String(lireProfil().pseudo || "").trim();
       document.querySelector(".hero").classList.add("hero-retour");
       document.querySelector(".hero h1").textContent = pseudo ? "On continue, " + pseudo + " ?" : "On continue ?";
       document.getElementById("salut").textContent = "Content de te revoir";
@@ -146,6 +152,27 @@ if (typeof QUESTIONS !== "undefined") {
         " : " + prochaine.nombre + (prochaine.nombre > 1 ? " questions." : " question.");
       carte.href = "qcm.html";
       carte.querySelector(".fleche").textContent = "✓";
+    }
+  }
+
+  // « Reprendre » (la dernière série laissée en cours) et les missions du jour (rythme.js) : dans l'écran de la séance du
+  // jour, sinon autour de la carte du jour. Rien pour un nouveau venu (ni l'un ni l'autre n'est affiché).
+  {
+    const ecran = ecranDuJourMontre ? document.getElementById("ecran-jour") : null, carteJour = document.getElementById("jour");
+    if (ecran || !carteJour.hidden) {
+      const reprise = creerCarteReprise(), missions = creerMissions({ aide: "Elles changent chaque jour." });
+      if (ecran) {
+        if (reprise) ecran.querySelector(".tete-page").after(reprise);
+        document.getElementById("ecran-jour-reglages").after(missions);
+        // « Passer pour aujourd'hui » referme l'écran : les deux blocs vont autour de la carte du jour
+        document.getElementById("ecran-jour-passer").addEventListener("click", () => { if (reprise) carteJour.before(reprise); carteJour.after(missions); });
+      } else {
+        if (reprise) carteJour.before(reprise);
+        // Séance du jour faite : elle n'est plus le but, les missions (et la prochaine monture, collée dessous) passent
+        // au-dessus d'elle (David, 11 déc. 2026). Pas faite : « Commencer ma séance » reste en premier.
+        const faite = typeof calculerRythme === "function" && calculerRythme().aujourdhui.atteint;
+        if (faite) carteJour.before(missions); else carteJour.after(missions);
+      }
     }
   }
 

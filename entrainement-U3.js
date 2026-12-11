@@ -304,7 +304,7 @@ QUESTIONS.push(
     question: "Une ville de 60 000 habitants compte 24 magasins d'optique. La moyenne du département est de 3 magasins pour 10 000 habitants. Quel commentaire est le plus juste ?",
     choix: ["4 magasins pour 10 000 habitants : plus dense que la moyenne, marché plus concurrentiel", "Un magasin pour 2 500 habitants : zone moins concurrentielle que la moyenne", "2,5 magasins pour 10 000 habitants : zone un peu moins dense que la moyenne", "La densité ne peut pas se comparer à une moyenne départementale"],
     bonne: 0,
-    explication: "Densité = [[24|60 000]] × 10 000 = 4 magasins pour 10 000 habitants, contre 3 en moyenne : la zone est plus dense, donc plus concurrentielle.\nPiège de la 2e réponse : [[60 000|24]] = 2 500 habitants par magasin, ce qui correspond bien à 4 magasins pour 10 000, donc à plus de concurrence, pas à moins.",
+    explication: "Densité = [[24|60 000]] × 10 000 = 4 magasins pour 10 000 habitants, contre 3 en moyenne : la zone est plus dense, donc plus concurrentielle.\nPiège de « un magasin pour 2 500 habitants » : [[60 000|24]] = 2 500 habitants par magasin, ce qui correspond bien à 4 magasins pour 10 000, donc à plus de concurrence, pas à moins.",
     indice: "Ramène le nombre de magasins à 10 000 habitants avant de comparer avec la référence."
   },
   {

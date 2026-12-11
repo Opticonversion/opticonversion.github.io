@@ -493,7 +493,7 @@ QUESTIONS.push(
     question: "Quelle justification est juste pour affirmer que X suit une loi binomiale ?",
     choix: ["On répète 50 fois, de façon identique et indépendante, une épreuve à deux issues de probabilité 0,02 ; X compte les succès, donc X suit B(50 ; 0,02).", "On répète 50 fois une épreuve à deux issues (défectueuse ou non) de probabilité 0,02, donc X suit une loi normale d'espérance 1.", "X suit une loi binomiale, car c'est un nombre de lentilles prélevées au hasard, sans qu'il faille vérifier l'indépendance des prélèvements.", "Les 50 prélèvements sont identiques et indépendants, et chacun a deux issues de probabilité 0,02."],
     bonne: 0,
-    explication: "Une justification complète donne les trois conditions (épreuves identiques, indépendantes, à deux issues), le paramètre p, ce que compte X, et conclut avec la loi et ses paramètres B(50 ; 0,02). La 2e conclut sur la mauvaise loi, la 3e n'a aucun argument, la 4e oublie la conclusion.",
+    explication: "Une justification complète donne les trois conditions (épreuves identiques, indépendantes, à deux issues), le paramètre p, ce que compte X, et conclut avec la loi et ses paramètres B(50 ; 0,02). « Une loi normale d'espérance 1 » se trompe de loi. Des lentilles « prélevées au hasard » ne sont pas un argument : l'indépendance se vérifie. Lister les conditions sans conclure ne suffit pas.",
     indice: "Une justification complète a deux parties : les conditions (combien d'épreuves, comment, quelles issues, quelle probabilité), puis une conclusion avec le nom de la loi et ses paramètres."
   },
   {
@@ -503,7 +503,7 @@ QUESTIONS.push(
     question: "Quelle est la règle de décision correctement énoncée ?",
     choix: ["Si la moyenne est comprise entre 13,90 et 14,10, on ne rejette pas H0 ; sinon, on rejette H0 au seuil de 5 %.", "Si la moyenne de l'échantillon vaut exactement 14, on accepte H0 ; sinon, on la rejette, quelle que soit la taille de l'écart.", "On rejette H0 si la moyenne de l'échantillon est trop éloignée de 14, sans préciser de seuil de risque.", "La région de rejet est formée des moyennes inférieures à 13,90 ou supérieures à 14,10."],
     bonne: 0,
-    explication: "La règle de décision dit quoi conclure dans chaque cas, avec les bornes chiffrées et le seuil. La 2e est fausse (une moyenne d'échantillon ne vaut presque jamais exactement 14), la 3e ne donne pas les bornes, la 4e décrit la région de rejet sans dire ce qu'on décide.",
+    explication: "La règle de décision dit quoi conclure dans chaque cas, avec les bornes chiffrées et le seuil. « Exactement 14 » est faux : une moyenne d'échantillon ne vaut presque jamais exactement 14. « Trop éloignée de 14 » ne donne ni bornes ni seuil. Décrire la région de rejet ne dit pas ce qu'on décide.",
     indice: "Une règle de décision commence par « Si… » : elle donne les bornes chiffrées, puis dit ce qu'on décide dans chacun des deux cas."
   },
   {
@@ -513,7 +513,7 @@ QUESTIONS.push(
     question: "Quelle justification est juste pour dire si un ajustement affine de z en x est pertinent ?",
     choix: ["|r| ≈ 0,995 est très proche de 1 : les points (x ; z) sont presque alignés, donc un ajustement affine est pertinent.", "r est négatif, donc un ajustement affine de z en x n'est pas pertinent, quelle que soit sa valeur absolue.", "Un ajustement affine de z en x est pertinent, car les points forment un nuage régulier.", "|r| ≈ 0,995 est très proche de 1, ce qui est une bonne valeur."],
     bonne: 0,
-    explication: "On s'appuie sur |r|, pas sur son signe, puis on conclut. La 2e est fausse (un r négatif veut seulement dire que z diminue), la 3e affirme sans argument, la 4e donne l'argument sans conclure.",
+    explication: "On s'appuie sur |r|, pas sur son signe, puis on conclut. « r est négatif » ne rend pas l'ajustement mauvais : un r négatif veut seulement dire que z diminue. « Un nuage régulier » affirme sans argument. « Une bonne valeur » donne l'argument sans conclure.",
     indice: "Une bonne justification a un argument chiffré, ce qu'il signifie pour le nuage, et une conclusion. Regarde la valeur absolue de r, pas son signe."
   },
   {
@@ -523,7 +523,7 @@ QUESTIONS.push(
     question: "On demande : « La proportion p de clients satisfaits appartient-elle de façon certaine à cet intervalle ? Justifier. » Quelle réponse est juste et complète ?",
     choix: ["Non : la méthode contient p pour environ 95 % des échantillons, donc pour celui-ci on n'en est pas certain.", "Oui, car l'intervalle a été calculé avec un niveau de confiance de 95 %, ce qui garantit que p y est.", "Non, ce n'est pas certain, car l'échantillon est trop petit.", "La méthode donne un intervalle qui contient p pour environ 95 % des échantillons, ce qui répond en partie à la question."],
     bonne: 0,
-    explication: "La réponse complète dit « non », donne la raison (la méthode échoue pour environ 5 % des échantillons) et conclut pour cet intervalle-là. La 2e est fausse, la 3e n'a pas d'argument, la 4e donne l'argument sans répondre à la question.",
+    explication: "La réponse complète dit « non », donne la raison (la méthode échoue pour environ 5 % des échantillons) et conclut pour cet intervalle-là. « Ce qui garantit que p y est » est faux. « L'échantillon est trop petit » n'est pas la raison. « En partie » donne l'argument sans répondre à la question.",
     indice: "Réponds d'abord par oui ou par non, puis explique sur quoi porte le « 95 % » : sur la méthode, pas sur un intervalle en particulier."
   },
 
@@ -533,7 +533,7 @@ QUESTIONS.push(
     difficulte: "facile",
     contexte: "5 % des montures d'un lot ont un défaut. On en prélève 40 au hasard, ce qu'on assimile à un tirage avec remise. X est le nombre de montures avec un défaut.",
     question: "À la calculatrice, calcule P(X = 3).",
-    reponse: {"valeur": 0.185, "unite": "", "decimales": 3, "signe": true},
+    reponse: {"valeur": 0.185, "unite": "", "decimales": 3, "signe": false},
     explication: "X suit la loi binomiale B(40 ; 0,05). À la calculatrice (probabilité binomiale en un point) : P(X = 3) ≈ 0,18511, soit 0,185 arrondi à 10⁻³.",
     indice: "Repère n et p, puis utilise la probabilité binomiale « en un point » (X = k), pas la cumulée."
   },
@@ -542,7 +542,7 @@ QUESTIONS.push(
     difficulte: "facile",
     contexte: "Le temps X (en minutes) d'un ajustement de monture suit la loi normale de moyenne 50 et d'écart type 4.",
     question: "À la calculatrice, calcule P(45 ≤ X ≤ 55).",
-    reponse: {"valeur": 0.789, "unite": "", "decimales": 3, "signe": true},
+    reponse: {"valeur": 0.789, "unite": "", "decimales": 3, "signe": false},
     explication: "Loi normale cumulée entre 45 et 55, avec μ = 50 et σ = 4 : P(45 ≤ X ≤ 55) ≈ 0,7887, soit 0,789 arrondi à 10⁻³.",
     indice: "Utilise la loi normale entre deux bornes : borne basse 45, borne haute 55, puis μ et σ (l'écart type, pas la variance)."
   },
@@ -551,7 +551,7 @@ QUESTIONS.push(
     difficulte: "moyen",
     contexte: "Le temps X (en minutes) d'un ajustement de monture suit la loi normale de moyenne 50 et d'écart type 4.",
     question: "À la calculatrice, trouve la durée t telle que P(X ≤ t) = 0,95.",
-    reponse: {"valeur": 56.58, "unite": "min", "decimales": 2, "signe": true},
+    reponse: {"valeur": 56.58, "unite": "min", "decimales": 2, "signe": false},
     explication: "On cherche la valeur inverse de la loi normale pour une aire de 0,95 à gauche, avec μ = 50 et σ = 4 : t ≈ 56,579, soit 56,58 min. 95 % des ajustements durent moins de 56,58 minutes.",
     indice: "C'est l'opération inverse : tu connais la probabilité (aire à gauche) et tu cherches la borne. Utilise la fonction inverse de la loi normale."
   },
@@ -560,7 +560,7 @@ QUESTIONS.push(
     difficulte: "moyen",
     contexte: "Le temps d'attente T (en minutes) au comptoir suit la loi exponentielle de paramètre λ = 0,2.",
     question: "Calcule P(3 ≤ T ≤ 6).",
-    reponse: {"valeur": 0.248, "unite": "", "decimales": 3, "signe": true},
+    reponse: {"valeur": 0.248, "unite": "", "decimales": 3, "signe": false},
     explication: "P(3 ≤ T ≤ 6) = P(T ≤ 6) − P(T ≤ 3) = (1 − e^(−1,2)) − (1 − e^(−0,6)) = e^(−0,6) − e^(−1,2) ≈ 0,5488 − 0,3012 = 0,2476, soit 0,248.",
     indice: "P(a ≤ T ≤ b) = P(T ≤ b) − P(T ≤ a), avec P(T ≤ t) = 1 − e^(−λt)."
   },
@@ -569,7 +569,7 @@ QUESTIONS.push(
     difficulte: "moyen",
     contexte: "u0 = 200 et, pour tout n, u(n+1) = 0,9 u(n) + 40.",
     question: "Avec le tableau de valeurs de la calculatrice, trouve le premier rang n tel que u(n) > 350.",
-    reponse: {"valeur": 14, "unite": "", "decimales": 0, "signe": true},
+    reponse: {"valeur": 14, "unite": "", "decimales": 0, "signe": false},
     erreurs: [
       { valeur: 13, type: "notion", message: "u13 ≈ 349,2 ne dépasse pas encore 350. On cherche le premier rang où u(n) est strictement plus grand que 350." },
       { valeur: 15, type: "notion", message: "Ton tableau commence sans doute à n = 1. Ici le premier terme est u0 : règle le rang de départ à 0." }
@@ -596,7 +596,7 @@ QUESTIONS.push(
     difficulte: "moyen",
     contexte: "Les ventes journalières d'un modèle de verre sont modélisées par f(x) = 40 − 8 e^(−0,5x) sur [0 ; 5].",
     question: "À la calculatrice, calcule la valeur moyenne de f sur [0 ; 5], arrondie à 10⁻².",
-    reponse: {"valeur": 37.06, "unite": "", "decimales": 2, "signe": true},
+    reponse: {"valeur": 37.06, "unite": "", "decimales": 2, "signe": false},
     explication: "Valeur moyenne = [[1|5 − 0]] × ∫ de 0 à 5 de f(t) dt\nLa calculatrice donne l'intégrale ≈ 185,313.\nValeur moyenne = [[185,313|5]] ≈ 37,063, soit 37,06.\nÀ la main : l'intégrale vaut 40 × 5 − 16 (1 − e^(−2,5)) ≈ 185,31.",
     indice: "Calcule d'abord l'intégrale entre 0 et 5 à la calculatrice, puis n'oublie pas de diviser par la longueur de l'intervalle."
   },
@@ -1043,7 +1043,7 @@ QUESTIONS.push(
     difficulte: "moyen",
     contexte: "La concentration y (en g/L) d'un colorant dans un bain vérifie y' = −0,3y avec y(0) = 80, où t est en heures.",
     question: "Calcule y(2), arrondi à 10⁻¹.",
-    reponse: {"valeur": 43.9, "unite": "", "decimales": 1, "signe": true},
+    reponse: {"valeur": 43.9, "unite": "", "decimales": 1, "signe": false},
     erreurs: [
       { valeur: 145.8, type: "signe", message: "Tu as pris e^(+0,6). La concentration diminue : y(t) = 80 e^(−0,3t)." },
       { valeur: 59.3, type: "notion", message: "Tu as calculé y(1). Ici t = 2, donc l'exposant est −0,3 × 2 = −0,6." }
@@ -1056,7 +1056,7 @@ QUESTIONS.push(
     difficulte: "difficile",
     contexte: "La température y (en °C) d'un verre sorti d'un four vérifie y' + 0,1y = 2 (t en minutes). À t = 0, y(0) = 100.",
     question: "Calcule y(10), arrondie à 10⁻¹.",
-    reponse: {"valeur": 49.4, "unite": "", "decimales": 1, "signe": true},
+    reponse: {"valeur": 49.4, "unite": "", "decimales": 1, "signe": false},
     erreurs: [
       { valeur: 29.4, type: "notion", message: "Tu as oublié la solution constante : y(t) = C e^(−0,1t) + 20, pas seulement C e^(−0,1t)." },
       { valeur: 36.8, type: "notion", message: "Tu as pris C = y(0) = 100 et oublié la constante. Avec y = C e^(−0,1t) + 20, y(0) = 100 donne C = 80." }
@@ -1147,7 +1147,7 @@ QUESTIONS.push(
     difficulte: "moyen",
     contexte: "Les ventes d'un modèle suivent u(n+1) = 1,1 × u(n) avec u0 = 100.",
     question: "À la calculatrice, trouve le plus petit rang n tel que u(n) > 200.",
-    reponse: {"valeur": 8, "unite": "", "decimales": 0, "signe": true},
+    reponse: {"valeur": 8, "unite": "", "decimales": 0, "signe": false},
     erreurs: [
       { valeur: 7, type: "notion", message: "u7 = 100 × 1,1⁷ ≈ 194,9 ne dépasse pas 200. Il faut le premier rang où u(n) est strictement supérieur à 200." }
     ],
@@ -1404,7 +1404,7 @@ QUESTIONS.push(
     difficulte: "moyen",
     contexte: "Avec z = ln(y), la droite de régression de z en x est z = 0,2x + 1,5.",
     question: "Estime y pour x = 5, arrondi à 10⁻¹.",
-    reponse: {"valeur": 12.2, "unite": "", "decimales": 1, "signe": true},
+    reponse: {"valeur": 12.2, "unite": "", "decimales": 1, "signe": false},
     erreurs: [
       { valeur: 2.5, type: "notion", message: "2,5 est la valeur de z. Comme z = ln(y), il reste à calculer y = e^z." }
     ],
@@ -1706,7 +1706,7 @@ QUESTIONS.push(
     difficulte: "moyen",
     contexte: "Le temps de polissage X (en minutes) suit la loi normale de moyenne 30 et d'écart type 2,5. On cherche t tel que P(X ≤ t) = 0,975.",
     question: "Calcule t, arrondi à 10⁻¹.",
-    reponse: {"valeur": 34.9, "unite": "min", "decimales": 1, "signe": true},
+    reponse: {"valeur": 34.9, "unite": "min", "decimales": 1, "signe": false},
     erreurs: [
       { valeur: 1.96, type: "notion", message: "1,96 est la valeur pour la loi centrée réduite. Il faut revenir à X : t = 30 + 1,96 × 2,5." }
     ],
@@ -1762,7 +1762,7 @@ QUESTIONS.push(
     difficulte: "moyen",
     contexte: "On contrôle 20 montures. Chacune a un défaut avec la probabilité 0,3, indépendamment des autres. X suit B(20 ; 0,3).",
     question: "À la calculatrice, calcule P(X ≤ 5), arrondie à 10⁻³.",
-    reponse: {"valeur": 0.416, "unite": "", "decimales": 3, "signe": true},
+    reponse: {"valeur": 0.416, "unite": "", "decimales": 3, "signe": false},
     erreurs: [
       { valeur: 0.238, type: "notion", message: "0,238 est P(X ≤ 4), c'est-à-dire P(X < 5). L'inégalité X ≤ 5 comprend aussi X = 5." }
     ],
@@ -1853,7 +1853,7 @@ QUESTIONS.push(
     difficulte: "difficile",
     contexte: "Test unilatéral à droite au seuil de 5 %. H0 : μ = 80 g. Sous H0, la moyenne d'un échantillon de 36 boîtiers suit la loi normale de moyenne 80 et d'écart type 0,5. On rejette H0 si la moyenne observée dépasse un seuil s, avec P(moyenne ≤ s) = 0,95. On donne 1,645 pour la loi centrée réduite.",
     question: "Calcule le seuil s, arrondi à 10⁻².",
-    reponse: {"valeur": 80.82, "unite": "g", "decimales": 2, "signe": true},
+    reponse: {"valeur": 80.82, "unite": "g", "decimales": 2, "signe": false},
     erreurs: [
       { valeur: 80.98, type: "notion", message: "Tu as utilisé 1,96, valeur d'un test bilatéral. Le test est unilatéral : on prend 1,645." }
     ],
@@ -1897,7 +1897,7 @@ QUESTIONS.push(
     difficulte: "moyen",
     contexte: "Sur 500 porteurs de lentilles, 100 sont satisfaits de leur adaptation : f = 0,2. L'intervalle de confiance à 95 % est [f − 1,96 √(f(1 − f)/n) ; f + 1,96 √(f(1 − f)/n)].",
     question: "Calcule la borne inférieure de cet intervalle, arrondie à 10⁻³.",
-    reponse: {"valeur": 0.165, "unite": "", "decimales": 3, "signe": true},
+    reponse: {"valeur": 0.165, "unite": "", "decimales": 3, "signe": false},
     erreurs: [
       { valeur: 0.235, type: "notion", message: "0,235 est la borne supérieure (f + 1,96 √…). On te demande la borne inférieure." }
     ],
@@ -1920,7 +1920,7 @@ QUESTIONS.push(
     difficulte: "difficile",
     contexte: "Test bilatéral au seuil de 5 %. H0 : μ = 60 g. Sous H0, la moyenne d'un échantillon suit la loi normale de moyenne 60 et d'écart type 0,5. On accepte H0 si la moyenne observée est dans [60 − 1,96 × 0,5 ; 60 + 1,96 × 0,5].",
     question: "Calcule la borne supérieure de cette zone d'acceptation, arrondie à 10⁻².",
-    reponse: {"valeur": 60.98, "unite": "g", "decimales": 2, "signe": true},
+    reponse: {"valeur": 60.98, "unite": "g", "decimales": 2, "signe": false},
     erreurs: [
       { valeur: 60.82, type: "notion", message: "Tu as utilisé 1,645, valeur d'un test unilatéral. Pour un test bilatéral à 5 %, on utilise 1,96." }
     ],
@@ -1978,7 +1978,7 @@ QUESTIONS.push(
     difficulte: "difficile",
     contexte: "Le niveau de stock d'un produit est modélisé par f(x) = 50 − 10 e^(−0,2x) sur [0 ; 10].",
     question: "Calcule la valeur moyenne de f sur [0 ; 10], arrondie à 10⁻².",
-    reponse: {"valeur": 45.68, "unite": "", "decimales": 2, "signe": true},
+    reponse: {"valeur": 45.68, "unite": "", "decimales": 2, "signe": false},
     erreurs: [
       { valeur: 456.77, type: "notion", message: "456,77 est l'intégrale. La valeur moyenne s'obtient en divisant par 10 (la longueur de l'intervalle)." },
       { valeur: 54.32, type: "signe", message: "54,32 correspond à f(x) = 50 + 10 e^(−0,2x). Le terme −10 e^(−0,2x) se retranche : la moyenne vaut 50 − 4,32 = 45,68." }
@@ -2024,7 +2024,7 @@ QUESTIONS.push(
     difficulte: "moyen",
     contexte: "Sur [0 ; 1], on compare f(x) = e^x et g(x) = 1. La courbe de f est au-dessus de celle de g.",
     question: "Calcule l'aire du domaine compris entre les deux courbes, arrondie à 10⁻².",
-    reponse: {"valeur": 0.72, "unite": "", "decimales": 2, "signe": true},
+    reponse: {"valeur": 0.72, "unite": "", "decimales": 2, "signe": false},
     erreurs: [
       { valeur: 1.72, type: "notion", message: "1,72 est l'aire sous la courbe de f seule (e − 1). Il faut retrancher l'aire sous g, qui vaut 1." }
     ],
@@ -2069,7 +2069,7 @@ QUESTIONS.push(
     difficulte: "moyen",
     contexte: "Une quantité y vérifie y' + 0,4y = 0 avec y(0) = 50 (x en heures).",
     question: "Calcule y(5), arrondi à 10⁻¹.",
-    reponse: {"valeur": 6.8, "unite": "", "decimales": 1, "signe": true},
+    reponse: {"valeur": 6.8, "unite": "", "decimales": 1, "signe": false},
     erreurs: [
       { valeur: 369.5, type: "signe", message: "Tu as pris e^(+2). L'équation y' + 0,4y = 0 donne y = 50 e^(−0,4x) : la quantité diminue." }
     ],
@@ -2149,7 +2149,7 @@ QUESTIONS.push(
     difficulte: "difficile",
     contexte: "Une quantité y vérifie y' + 0,25y = 2 avec y(0) = 0, donc y(x) = 8 (1 − e^(−0,25x)).",
     question: "Calcule y(4), arrondi à 10⁻².",
-    reponse: {"valeur": 5.06, "unite": "", "decimales": 2, "signe": true},
+    reponse: {"valeur": 5.06, "unite": "", "decimales": 2, "signe": false},
     erreurs: [
       { valeur: 2.94, type: "notion", message: "2,94 est 8 e^(−1), la partie à retrancher. y(4) = 8 − 8 e^(−1)." }
     ],
@@ -2236,7 +2236,7 @@ QUESTIONS.push(
     difficulte: "moyen",
     contexte: "Un opticien place 1 000 € à 3 % d'intérêts composés par an (les intérêts sont ajoutés au capital chaque année).",
     question: "Quel capital a-t-il au bout de 10 ans ? Arrondis à l'euro.",
-    reponse: {"valeur": 1344, "unite": "€", "decimales": 0, "signe": true},
+    reponse: {"valeur": 1344, "unite": "€", "decimales": 0, "signe": false},
     erreurs: [
       { valeur: 1300, type: "notion", message: "1 300 € correspond à des intérêts simples (30 € par an pendant 10 ans). Avec des intérêts composés, le capital est multiplié par 1,03 chaque année." }
     ],
@@ -2259,7 +2259,7 @@ QUESTIONS.push(
     difficulte: "difficile",
     contexte: "Le nombre de passages en magasin d'un client baisse de 5 % par mois : u(n) = u0 × 0,95ⁿ.",
     question: "Au bout de combien de mois, au minimum, a-t-il été divisé par plus de 2 (u(n) < u0 / 2) ?",
-    reponse: {"valeur": 14, "unite": "", "decimales": 0, "signe": true},
+    reponse: {"valeur": 14, "unite": "", "decimales": 0, "signe": false},
     erreurs: [
       { valeur: 13, type: "notion", message: "0,95¹³ ≈ 0,513 est encore > 0,5. Il faut le premier entier n avec 0,95ⁿ < 0,5 : arrondis ln(0,5)/ln(0,95) ≈ 13,5 vers le haut." }
     ],
@@ -2281,7 +2281,7 @@ QUESTIONS.push(
     difficulte: "difficile",
     contexte: "Chaque année, un opticien verse 100 € sur un compte à 5 % par an, le premier versement ayant lieu à t = 0. Le capital s'écrit 100 + 100 × 1,05 + 100 × 1,05² + … + 100 × 1,05⁹ (10 termes).",
     question: "Calcule ce capital, arrondi au centime.",
-    reponse: {"valeur": 1257.79, "unite": "€", "decimales": 2, "signe": true},
+    reponse: {"valeur": 1257.79, "unite": "€", "decimales": 2, "signe": false},
     erreurs: [
       { valeur: 1000, type: "notion", message: "1 000 € = 10 × 100 : les intérêts sont oubliés. Chaque versement est multiplié par 1,05 plusieurs fois." }
     ],
@@ -2477,7 +2477,7 @@ QUESTIONS.push(
     difficulte: "moyen",
     contexte: "Parmi 200 clients : 120 femmes (dont 40 portent des lentilles) et 80 hommes (dont 20 portent des lentilles).",
     question: "On choisit une femme au hasard. Quelle est la probabilité qu'elle porte des lentilles ? Arrondis à 10⁻².",
-    reponse: {"valeur": 0.33, "unite": "", "decimales": 2, "signe": true},
+    reponse: {"valeur": 0.33, "unite": "", "decimales": 2, "signe": false},
     erreurs: [
       { valeur: 0.67, type: "notion", message: "0,67 est la probabilité que ce soit une femme parmi les porteurs de lentilles (40/60). Ici on part des 120 femmes." }
     ],
@@ -2514,7 +2514,7 @@ QUESTIONS.push(
     difficulte: "difficile",
     contexte: "Mêmes fournisseurs : F1 (50 %, 1 % défectueux), F2 (30 %, 2 %), F3 (20 %, 4 %). On a trouvé P(D) = 0,019. Un verre défectueux est tiré au hasard.",
     question: "Quelle est la probabilité qu'il vienne de F3 ? Arrondis à 10⁻².",
-    reponse: {"valeur": 0.42, "unite": "", "decimales": 2, "signe": true},
+    reponse: {"valeur": 0.42, "unite": "", "decimales": 2, "signe": false},
     erreurs: [
       { valeur: 0.2, type: "notion", message: "0,2 est P(F3), avant de savoir que le verre est défectueux. Il faut diviser P(F3 ∩ D) par P(D)." },
       { valeur: 0.04, type: "notion", message: "0,04 est P(D sachant F3). On te demande F3 sachant D, qui se calcule avec la formule de Bayes." }
@@ -2589,7 +2589,7 @@ QUESTIONS.push(
     difficulte: "moyen",
     contexte: "Le nombre de réclamations reçues par semaine suit une loi de Poisson de paramètre 2. On donne e⁻² ≈ 0,1353.",
     question: "Calcule P(X ≤ 1), arrondie à 10⁻³.",
-    reponse: {"valeur": 0.406, "unite": "", "decimales": 3, "signe": true},
+    reponse: {"valeur": 0.406, "unite": "", "decimales": 3, "signe": false},
     erreurs: [
       { valeur: 0.271, type: "notion", message: "0,271 est P(X = 1). L'inégalité X ≤ 1 comprend aussi X = 0 : on additionne P(X = 0) et P(X = 1)." }
     ],
@@ -2615,7 +2615,7 @@ QUESTIONS.push(
     difficulte: "moyen",
     contexte: "La durée d'une réparation T (en heures) suit la loi exponentielle de paramètre λ = 0,5. On donne e^(−1,5) ≈ 0,2231.",
     question: "Calcule P(T ≤ 3), arrondie à 10⁻³.",
-    reponse: {"valeur": 0.777, "unite": "", "decimales": 3, "signe": true},
+    reponse: {"valeur": 0.777, "unite": "", "decimales": 3, "signe": false},
     erreurs: [
       { valeur: 0.223, type: "notion", message: "0,223 est P(T > 3) = e^(−λt). P(T ≤ 3) est son complémentaire : 1 − e^(−1,5)." }
     ],
@@ -2638,7 +2638,7 @@ QUESTIONS.push(
     difficulte: "moyen",
     contexte: "On contrôle 10 verres. Chacun est défectueux avec la probabilité 0,1, indépendamment des autres. X suit B(10 ; 0,1).",
     question: "Quelle est la probabilité qu'au moins un verre soit défectueux ? Arrondis à 10⁻³.",
-    reponse: {"valeur": 0.651, "unite": "", "decimales": 3, "signe": true},
+    reponse: {"valeur": 0.651, "unite": "", "decimales": 3, "signe": false},
     erreurs: [
       { valeur: 0.349, type: "notion", message: "0,349 = 0,9¹⁰ est la probabilité qu'aucun verre ne soit défectueux. « Au moins un » est son contraire." }
     ],
@@ -2663,7 +2663,7 @@ QUESTIONS.push(
     difficulte: "difficile",
     contexte: "On souhaite estimer une proportion proche de 0,5 par un intervalle de confiance à 95 % d'amplitude totale 0,04 au plus. L'amplitude est 2 × 1,96 × √(0,5 × 0,5 / n).",
     question: "Quelle taille minimale n d'échantillon faut-il ?",
-    reponse: {"valeur": 2401, "unite": "", "decimales": 0, "signe": true},
+    reponse: {"valeur": 2401, "unite": "", "decimales": 0, "signe": false},
     erreurs: [
       { valeur: 601, type: "notion", message: "601 correspond à une demi-largeur de 0,04. Ici l'amplitude totale (2 × la demi-largeur) est de 0,04 : la demi-largeur est 0,02." }
     ],
@@ -2685,7 +2685,7 @@ QUESTIONS.push(
     difficulte: "moyen",
     contexte: "Test bilatéral à 5 % de H0 : p = 0,8, avec des échantillons de n = 400. L'intervalle de fluctuation est [p − 1,96 √(p(1 − p)/n) ; p + 1,96 √(p(1 − p)/n)].",
     question: "Calcule la borne inférieure de l'intervalle de fluctuation, arrondie à 10⁻³.",
-    reponse: {"valeur": 0.761, "unite": "", "decimales": 3, "signe": true},
+    reponse: {"valeur": 0.761, "unite": "", "decimales": 3, "signe": false},
     erreurs: [
       { valeur: 0.839, type: "notion", message: "0,839 est la borne supérieure. On te demande la borne inférieure : p − 1,96 √(…)." }
     ],
@@ -2707,7 +2707,7 @@ QUESTIONS.push(
     difficulte: "difficile",
     contexte: "Sur un échantillon de 10 verres, l'écart type de la série des diamètres est σx = 2 (calculé avec la division par n).",
     question: "Quelle est l'estimation ponctuelle de l'écart type de la population, c'est-à-dire σ̂ = √(n/(n − 1)) × σx ? Arrondis à 10⁻².",
-    reponse: {"valeur": 2.11, "unite": "", "decimales": 2, "signe": true},
+    reponse: {"valeur": 2.11, "unite": "", "decimales": 2, "signe": false},
     erreurs: [
       { valeur: 2, type: "notion", message: "2 est l'écart type de l'échantillon σx. Pour estimer celui de la population, on multiplie par √(n/(n − 1)) = √(10/9)." }
     ],

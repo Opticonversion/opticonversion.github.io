@@ -135,15 +135,32 @@ function calculerRythme() {
     return { k, nom, numero: d.getDate(), etat, estAujourdhui: k === auj, dansSerie: chaine.has(k) };
   });
   const cleLundi = rythmeCle(lundi);
+  // L'écran de la flamme (demande de David, 10 déc. 2026) : 7 jours qui commencent au premier jour de la série (ou il y a
+  // 6 jours si elle est plus longue), puis les jours à venir. Jamais de jour vide avant le début de la série.
+  const debutSerie = [...chaine.keys()].sort()[0] || auj;
+  const depart = rythmeMidi(0);
+  depart.setDate(depart.getDate() - 6);
+  if (rythmeCle(depart) < debutSerie) depart.setTime(new Date(debutSerie + "T12:00:00").getTime());
+  const fenetre = [0, 1, 2, 3, 4, 5, 6].map(i => {
+    const d = new Date(depart);
+    d.setDate(d.getDate() + i);
+    const k = rythmeCle(d);
+    const etat = k > auj ? "futur" : chaine.get(k) || (valide(k) ? "ok" : k === auj ? "aujourdhui" : "vide");
+    return { k, nom: NOMS[(d.getDay() + 6) % 7], numero: d.getDate(), etat, estAujourdhui: k === auj, dansSerie: chaine.has(k) };
+  });
 
   const n = jours[auj] ? jours[auj].n : 0, justes = jours[auj] ? jours[auj].justes : 0;
+  noterSeriePourMenu(serie, auj);
   return {
     serie,
     aujourdhui: { n, justes, faux: Math.max(0, n - justes), aRevoir: aRevoirDuJour(), objectif, atteint: valide(auj) },
     semaine,
+    fenetre,
     pauseHier: chaine.get(rythmeCle(rythmeMidi(-1))) === "pause",
     serieAvantLundi: [...chaine.keys()].some(k => k < cleLundi),
-    repart: serie === 0 && Object.keys(jours).some(k => k < auj && valide(k))
+    repart: serie === 0 && Object.keys(jours).some(k => k < auj && valide(k)),
+    // La série reprend aujourd'hui après s'être cassée : 1 jour, et un jour fait plus tôt qui n'est plus dans la série
+    repartie: serie === 1 && Object.keys(jours).some(k => k < auj && valide(k) && !chaine.has(k))
   };
 }
 
@@ -206,6 +223,8 @@ function phraseRythmeObjectif(rythme) {
 function phraseSerie(r) {
   // Une série = les jours de suite où l'objectif est atteint (un jour de pause par semaine permis) : réviser sans
   // atteindre l'objectif ne la fait pas avancer, d'où « premier jour » même si l'élève a révisé la veille
+  // Une série de 1 jour peut être celle d'hier (rien encore aujourd'hui) : ne pas dire « atteint aujourd'hui » à tort
+  if (r.serie === 1 && !(r.aujourdhui && r.aujourdhui.atteint)) return "Ta série a commencé hier\u00a0: ton objectif d'aujourd'hui la fait passer à 2 jours";
   if (r.serie > 0) return (r.serie > 1 ? r.serie + " jours de suite à ton objectif" : "Premier jour de ta série\u00a0: objectif atteint aujourd'hui") + (r.pauseHier ? " (hier\u00a0: jour de pause)" : "");
   if (r.repart) return "On repart\u00a0? Ta série reprend dès que l'objectif du jour est atteint.";
   return "Ta série compte les jours de suite où tu atteins ton objectif.";
@@ -237,6 +256,368 @@ function questionsRateesDuJour() {
   if (typeof QUESTIONS === "undefined") return [];
   const ids = new Set(idsRatesDuJour());
   return QUESTIONS.filter(q => ids.has(idQuestion(q)));
+}
+
+// ---------- La flamme de la série (choisie par David le 10 déc. 2026 : « allumée au foyer ») ----------
+// La lumière traverse une lentille convergente et la flamme s'allume au foyer image F'. Or jusqu'à 6 jours,
+// cuivre à partir de 7. localStorage « flamme » : { vu: jour où l'écran de la série a été montré, n: série connue,
+// le: jour où elle a été calculée }. n et le servent à la petite flamme du menu (compte.js, sur toutes les pages,
+// même celles qui ne chargent pas rythme.js) ; le dessin de la flamme y est recopié (FLAMME_MENU).
+const FLAMME_CUIVRE = 7;
+const CHEMIN_FLAMME = "M50 120C27 120 15 104 17 86C19 68 33 59 37 42C39 32 37 23 33 14C50 21 61 35 63 51C67 45 69 38 69 31C80 44 84 61 82 81C80 104 68 120 50 120Z";
+const CHEMIN_FLAMME_MILIEU = "M50 120C35 120 27 109 29 96C31 83 41 77 44 64C46 56 45 49 43 42C55 50 61 62 60 74C64 70 66 65 66 60C73 70 75 82 73 95C71 110 62 120 50 120Z";
+const CHEMIN_FLAMME_COEUR = "M50 120C42 120 37 114 38 106C39 98 45 93 47 84C53 90 59 97 60 106C60 114 57 120 50 120Z";
+// Les trois langues de feu (de l'extérieur au cœur), l'éclat des étincelles et le centre du halo
+function couleursFlamme(n) {
+  return n >= FLAMME_CUIVRE ? { langues: ["#b4592a", "#e08648", "#ffe2c4"], etincelle: "#ffd2a8", halo: ["#f09a5a", "#c8783f"] }
+    : { langues: ["#c9923f", "#e9bd6c", "#fff3d6"], etincelle: "#ffe7b0", halo: ["#f3c674", "#d9b26f"] };
+}
+function lireFlamme() { return typeof Coffre !== "undefined" ? Coffre.lireJson("flamme") : {}; }
+function ecrireFlamme(f) { if (typeof Coffre !== "undefined") Coffre.ecrireJson("flamme", f); }
+function noterSeriePourMenu(n, auj) {
+  const f = lireFlamme();
+  if (f.n === n && f.le === auj) return;
+  ecrireFlamme(Object.assign(f, { n, le: auj }));
+  document.dispatchEvent(new CustomEvent("serie-jours-modifiee"));     // compte.js remet la petite flamme à jour
+}
+// La scène (version « la lumière », choisie par David le 10 déc. 2026) : axe optique, trois rayons parallèles qui
+// s'éclairent en approchant du foyer, la lentille (avec son reflet), F', un halo chaud qui respire autour du foyer,
+// la flamme faite de trois langues qui ondulent chacune à son rythme, et quelques étincelles. Pas de contour.
+function svgSceneFlamme(n) {
+  const c = couleursFlamme(n), chemins = [CHEMIN_FLAMME, CHEMIN_FLAMME_MILIEU, CHEMIN_FLAMME_COEUR];
+  const rayon = d => '<path class="rayon" d="' + d + '"/>';
+  return '<svg class="flamme-scene" viewBox="0 50 260 158" aria-hidden="true" focusable="false"><defs>' +
+      '<linearGradient id="flamme-rayon" gradientUnits="userSpaceOnUse" x1="8" y1="0" x2="205" y2="0"><stop offset="0" stop-color="#ecd3a0" stop-opacity=".35"/><stop offset=".45" stop-color="#ecd3a0" stop-opacity=".75"/><stop offset="1" stop-color="#fff4dc"/></linearGradient>' +
+      '<radialGradient id="flamme-halo"><stop offset="0" stop-color="' + c.halo[0] + '" stop-opacity=".55"/><stop offset=".45" stop-color="' + c.halo[1] + '" stop-opacity=".18"/><stop offset="1" stop-color="' + c.halo[1] + '" stop-opacity="0"/></radialGradient></defs>' +
+    '<line x1="6" y1="150" x2="254" y2="150" stroke="#5b6375" stroke-width="1.4" stroke-dasharray="6 5"/>' +
+    '<circle class="flamme-halo" cx="205" cy="132" r="58" fill="url(#flamme-halo)"/>' +
+    '<g fill="none" stroke="url(#flamme-rayon)" stroke-width="2.2" stroke-linecap="round">' + rayon("M8 112H95L205 150") + rayon("M8 150H205") + rayon("M8 188H95L205 150") + '</g>' +
+    '<path d="M95 102C108 126 108 174 95 198C82 174 82 126 95 102Z" fill="rgba(170,205,230,.14)" stroke="#c9dbe8" stroke-width="1.6"/>' +
+    '<path d="M97 112C102 128 102 150 99 168" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1.4" stroke-linecap="round"/>' +
+    '<text x="200" y="176" fill="#b8b2a6" font-family="Bodoni Moda, Georgia, serif" font-style="italic" font-size="19">F\u2032</text>' +
+    '<g class="flamme-feu"><g transform="translate(165 54) scale(.8)">' +
+      chemins.map((d, i) => '<path class="flamme-langue l' + (i + 1) + '" d="' + d + '" fill="' + c.langues[i] + '"/>').join("") + '</g>' +
+      [[200, 70, 1.6, -6], [210, 74, 1.3, 7], [205, 66, 1.1, -2]].map(([x, y, r, dx], i) =>
+        '<circle class="flamme-etincelle e' + (i + 1) + '" style="--dx:' + dx + 'px" cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + c.etincelle + '"/>').join("") +
+    '</g></svg>';
+}
+// L'écran de la série se montre une fois par jour, à la fin de la série qui fait atteindre l'objectif du jour
+// (c'est ce jour-là que la série avance). Renvoie le rythme du jour, ou null.
+function flammeDuJour() {
+  const r = calculerRythme();
+  if (!r.aujourdhui.atteint || r.serie < 1) return null;
+  return lireFlamme().vu === rythmeCle(rythmeMidi(0)) ? null : r;
+}
+function noterFlammeVue() { ecrireFlamme(Object.assign(lireFlamme(), { vu: rythmeCle(rythmeMidi(0)) })); }
+// Le petit mot sous la semaine : la pause qui a gardé la série, ou la règle de la pause pour les débutants
+function phrasePauseFlamme(r) {
+  const pause = (r.fenetre || r.semaine).filter(j => j.etat === "pause" && j.dansSerie).pop();   // le jour de pause visible dans la rangée
+  if (pause) return (pause.k === rythmeCle(rythmeMidi(-1)) ? "Hier" : pause.nom.charAt(0).toUpperCase() + pause.nom.slice(1)) + ", ta pause de la semaine a gardé ta série.";
+  if (r.serie <= 2) return "Un jour sans révision par semaine ne casse pas ta série.";
+  return "";
+}
+
+// ---------------- Ce que dit le compagnon dans sa bulle (chantier des bulles, validé par David le 10 déc. 2026) ----------------
+// TOUTES les phrases sont ici, à modifier librement (brouillon du coordinateur, pas encore relu par David :
+// notes/coordination/phrases-diosl-bulles.md). Une version tirée au hasard, jamais la même deux fois de suite.
+// Repères remplacés au moment de parler : {n} bonnes réponses, {total} questions, {theme} thème de la série,
+// {faible} thème le plus raté de la série, {jours} jours d'affilée, {objectif} questions par jour.
+// Une version dont un repère manque (pas de thème le plus raté, par exemple) n'est pas tirée.
+// {, pseudo} : le pseudo du profil précédé d'une virgule (« 10 sur 10, Léa. »), ou rien s'il n'y en a pas : la phrase
+// reste alors sans nom. Seulement dans quelques versions, pour que le compagnon ne dise pas le nom à chaque fois.
+const PHRASES_DIOSL = {
+  // Fin de série (qcm.html), au-dessus du score
+  "fin-tres-bien": [                 // 80 % et plus
+    "{n} sur {total}. {theme}, c'est réglé pour aujourd'hui.",
+    "{n} sur {total}. Je n'ai rien à redire, et pourtant j'aime bien redire.",
+    "{n} sur {total}. Garde ce rythme, le jury ne verra rien venir.",
+    "{n} sur {total}{, pseudo}. Tes réponses sont plus nettes que mes verres."
+  ],
+  "fin-moyen": [                     // 50 à 79 %
+    "{n} sur {total}. Il reste {faible} à revoir, le reste tient.",
+    "{n} sur {total}. Les ratées reviendront dans À revoir, on les aura.",
+    "{n} sur {total}. Une deuxième série et ça passe au-dessus de 8.",
+    "{n} sur {total}. Pas mal{, pseudo}. {faible} mérite encore un tour."
+  ],
+  "fin-difficile": [                 // moins de 50 %
+    "{n} sur {total}. {theme} est dur, c'est pour ça qu'il tombe au BTS.",
+    "{n} sur {total}. Lis les corrections une fois, puis on recommence.",
+    "{n} sur {total}. Mieux vaut rater ici qu'en mai.",
+    "{n} sur {total}. Les ratées reviennent dans À revoir : rien n'est perdu."
+  ],
+  // Accueil : la première visite de la journée
+  "accueil": [
+    "Te revoilà{, pseudo}. On reprend où tu t'étais arrêté ?",
+    "Une série de {objectif} et ta flamme tient un jour de plus.",
+    "{?ratees}J'ai gardé tes questions ratées au chaud. On y va ?",
+    "Dix minutes aujourd'hui, c'est déjà dix de plus que le jury."
+  ],
+  // Accueil : une seule fois, à la première visite après la sortie du 19 décembre (SORTIE_FLAMME)
+  "annonce-flamme": ["Le site a changé : ta série a maintenant sa flamme."],
+  // Écran de la flamme : les paliers
+  "flamme-3": ["3 jours d'affilée{, pseudo}. C'est comme ça que ça rentre.", "3 jours. Ta flamme commence à chauffer."],
+  "flamme-7": ["Une semaine sans rater un jour{, pseudo}. Note-le quelque part.", "7 jours d'affilée. Même mon cristallin est impressionné."],
+  "flamme-30": ["30 jours{, pseudo}. Un mois entier, ça se voit dans tes résultats.", "Un mois d'affilée. Le BTS a du souci à se faire."],
+  "flamme-100": ["100 jours d'affilée{, pseudo}. Je n'ai plus rien à t'apprendre, ou presque."],
+  // La série s'est cassée (sans reproche) : sur l'accueil, et sur l'écran de la flamme quand elle repart à 1
+  "serie-cassee": [
+    "Ta série repart à 1. On s'y remet ?",
+    "Hier, pas de révision. Aujourd'hui compte autant.",
+    "Ta flamme est repartie de zéro. Les questions, elles, sont toujours là.",
+    "Un jour de pause, ça arrive. On recommence ?"
+  ]
+};
+const PALIERS_FLAMME = [3, 7, 30, 100];
+const SORTIE_FLAMME = "2026-12-19";          // l'annonce de la flamme : seulement pour qui révisait avant, pendant un mois
+// localStorage « bulles » : { der: { situation: dernière version dite }, accueil: jour de la dernière phrase d'accueil, annonce: 1 }
+function lireBulles() { return typeof Coffre !== "undefined" ? Coffre.lireJson("bulles") : {}; }
+function ecrireBulles(b) { if (typeof Coffre !== "undefined") Coffre.ecrireJson("bulles", b); }
+// La phrase d'une situation, repères remplacés ; null si aucune version n'a tous ses repères
+function phraseDioSL(situation, valeurs) {
+  valeurs = valeurs || {};
+  const versions = (PHRASES_DIOSL[situation] || []).map((t, i) => [t, i])
+    .filter(([t]) => (t.match(/\{\w+\}/g) || []).every(r => { const v = valeurs[r.slice(1, -1)]; return v !== undefined && v !== null && v !== ""; }))
+    // {?nom} : version dite seulement si nom est vrai (« questions ratées au chaud » : seulement s'il y en a)
+    .filter(([t]) => (t.match(/\{\?\w+\}/g) || []).every(r => !!valeurs[r.slice(2, -1)]));
+  if (!versions.length) return null;
+  const b = lireBulles(), der = (b.der || {})[situation];
+  const possibles = versions.length > 1 ? versions.filter(([, i]) => i !== der) : versions;
+  const [texte, i] = possibles[Math.floor(Math.random() * possibles.length)];
+  ecrireBulles(Object.assign(b, { der: Object.assign({}, b.der, { [situation]: i }) }));
+  const pseudo = pseudoBulle();
+  return texte.replace(/\{\?\w+\}/g, "").replace(/\{, pseudo\}/g, pseudo ? ", " + pseudo : "").replace(/\{(\w+)\}/g, (m, k) => String(valeurs[k]));
+}
+// Le pseudo du profil pour les bulles ({, pseudo}), ou "" (rangé par l'écran « Comment je t'appelle ? » de qcm.html, ou le profil)
+function pseudoBulle() {
+  try { return typeof lireProfil === "function" ? String(lireProfil().pseudo || "").trim() : ""; } catch (e) { return ""; }
+}
+// La phrase de l'accueil : une seule fois par jour (null ensuite). L'annonce de la flamme passe d'abord, une seule fois ;
+// une série cassée a sa phrase sans reproche.
+function phraseAccueilDuJour() {
+  const auj = rythmeCle(rythmeMidi(0)), b = lireBulles();
+  if (b.accueil === auj) return null;
+  ecrireBulles(Object.assign(b, { accueil: auj }));
+  const r = calculerRythme(), jours = reponsesParJour();
+  const fin = rythmeMidi(0); fin.setMonth(fin.getMonth() - 1);
+  if (!b.annonce && auj >= SORTIE_FLAMME && rythmeCle(fin) < SORTIE_FLAMME && Object.keys(jours).some(k => k < SORTIE_FLAMME)) {
+    ecrireBulles(Object.assign(lireBulles(), { annonce: 1 }));
+    return phraseDioSL("annonce-flamme");
+  }
+  if (r.repart) return phraseDioSL("serie-cassee");
+  let ratees = 0;
+  try { ratees = typeof nombreARevoir === "function" ? nombreARevoir() : 0; } catch (e) {}
+  return phraseDioSL("accueil", { objectif: lireObjectif() || OBJECTIFS[1], ratees });
+}
+// La phrase de l'écran de la flamme : un palier (3, 7, 30, 100 jours), ou la série qui repart ; sinon null
+function phraseFlamme(r) {
+  if (PALIERS_FLAMME.includes(r.serie)) return phraseDioSL("flamme-" + r.serie, { jours: r.serie });
+  if (r.repartie) return phraseDioSL("serie-cassee");
+  return null;
+}
+// La phrase de la fin de série, selon le score (80 % et plus, 50 à 79 %, moins de 50 %).
+// faible : le thème le plus raté de la série (facultatif) ; theme : le thème de la série (facultatif).
+function phraseFinSerie(n, total, theme, faible) {
+  if (!(total > 0)) return null;
+  const p = n / total, situation = p >= 0.8 ? "fin-tres-bien" : p >= 0.5 ? "fin-moyen" : "fin-difficile";
+  return phraseDioSL(situation, { n, total, theme, faible });
+}
+// Le compagnon choisi qui parle dans sa bulle : son dessin animé s'il est chargé sur la page (DioSL, Linouche, personnages
+// ronds), sinon son image ; la bulle s'écrit alors mot à mot sans bouche qui bouge (tout d'un coup si l'élève coupe les
+// animations). Renvoie le dessin animé (ou null). place : où poser le personnage ; bulle : le <p class="bulle-diosl">.
+function parlerCompagnon(place, bulle, texte, pose) {
+  const qui = typeof compagnon === "function" ? compagnon() : null;
+  let d = null;
+  if (!qui && window.DioSL) d = DioSL.creer(place, { bulle });
+  else if (qui === "renarde" && window.Linouche) d = Linouche.creer(place, { bulle });
+  else if (qui && window.Compagnons && Compagnons.existe(qui)) d = Compagnons.creer(qui, place, { bulle });
+  if (d) { d.dire(texte); d.tic(true); return d; }
+  const img = Object.assign(document.createElement("img"), { alt: "", width: 120, height: 132 });
+  montrerCompagnon(img, pose || "bouche-ouverte");
+  place.appendChild(img);
+  const phrase = Object.assign(document.createElement("span"), { className: "bulle-texte" });
+  String(texte).split(" ").forEach((m, i) => { if (i) phrase.append(" "); phrase.appendChild(Object.assign(document.createElement("span"), { className: "mot", textContent: m })); });
+  bulle.replaceChildren(phrase);
+  const mots = [...phrase.children], calme = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  setTimeout(() => {
+    bulle.classList.add("vue");
+    if (calme) { mots.forEach(m => m.classList.add("dit")); return; }
+    let i = 0;
+    const minuteur = setInterval(() => { if (i < mots.length) mots[i++].classList.add("dit"); else clearInterval(minuteur); }, 230);
+  }, calme ? 0 : 300);
+  return null;
+}
+// Un toucher sur une bulle qui s'écrit : toute la phrase d'un coup (la bouche finit sa phrase, sans la retarder)
+document.addEventListener("click", e => {
+  const bulle = e.target.closest && e.target.closest(".bulle-diosl");
+  if (bulle) bulle.querySelectorAll(".mot:not(.dit)").forEach(m => m.classList.add("dit"));
+});
+// L'accueil (index.html) : la phrase du jour, en haut de l'écran de la séance du jour s'il est là, sinon du haut de page
+function afficherBulleAccueil() {
+  const ecranJour = document.documentElement.dataset.accueil === "jour" ? document.getElementById("ecran-jour") : null;
+  const avant = ecranJour ? ecranJour.querySelector(".tete-page") : document.querySelector(".hero-texte > h1");
+  // Pas pour le nouvel élève (le démarrage le présente) ni pour qui n'a encore jamais répondu
+  if (!avant || document.querySelector(".bulle-accueil") || document.documentElement.dataset.accueil === "premier" || !Object.keys(reponsesParJour()).length) return;
+  const texte = phraseAccueilDuJour();
+  if (!texte) return;
+  const rangee = document.createElement("div");
+  rangee.className = "diosl-cote bulle-accueil";
+  rangee.innerHTML = '<div class="bulle-accueil-perso"></div><p class="bulle-diosl" aria-live="polite"></p>';
+  avant.before(rangee);
+  if (ecranJour) ecranJour.classList.add("avec-bulle");     // un seul personnage : celui qui parle
+  parlerCompagnon(rangee.firstChild, rangee.lastChild, texte, "clin-doeil");
+}
+
+// ---------------- Missions du jour ----------------
+// Trois petites missions par jour, tirées de quatre (une revient chaque jour à tour de rôle en repos) : il y a toujours
+// au moins une mission de QCM. Comptées sur cet appareil : bonnes réponses du jour (« jours »), définitions récitées
+// aujourd'hui (« definitions »), niveaux de l'Atelier et meilleure suite de justes (« missions », essentiel.js).
+const ICONES_MISSION = {
+  juste: '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/>',
+  affilee: '<path d="M5 17l4-5 3 3 6-8"/><path d="M14 7h4v4"/>',
+  atelier: '<path d="M3 12h18M12 4c2.5 2.5 2.5 13.5 0 16M12 4c-2.5 2.5-2.5 13.5 0 16"/>',
+  definitions: '<rect x="7" y="3" width="12" height="15" rx="2.5"/><path d="M5 7v11.5A2.5 2.5 0 0 0 7.5 21H15"/>',
+  fait: '<path d="M6 12.5l4 4 8-9"/>'
+};
+function missionsDuJour() {
+  const k = jourLocal(), m = Coffre.lireJson("missions"), compte = m.le === k ? m : {};
+  const jour = Coffre.lireJson("jours")[k] || {};
+  const debut = new Date(); debut.setHours(0, 0, 0, 0);
+  const defs = Object.values(Coffre.lireJson("definitions")).filter(d => d && d.t >= debut.getTime()).length;
+  const juste = 5;                     // des missions faciles (David, 10 déc. 2026) : 5 justes, 3 d'affilée, 2 définitions, 1 niveau
+  const toutes = [
+    // lien : où mène la ligne (demandé par David le 11 déc. 2026) ; va : ce que le lecteur d'écran en dit
+    { id: "juste", texte: "Réponds juste à " + juste + " questions", n: Number(jour.j) || 0, cible: juste, lien: "qcm.html#seance", va: "lance une série de questions" },
+    { id: "affilee", texte: "Réussis 3 questions d'affilée", n: Number(compte.affilee) || 0, cible: 3, lien: "qcm.html#seance", va: "lance une série de questions" },
+    { id: "atelier", texte: "Réussis 1 niveau de l'Atelier", n: Number(compte.atelier) || 0, cible: 1, lien: "traces.html#suivant", va: "ouvre ton prochain niveau de l'Atelier" },
+    { id: "definitions", texte: "Récite 2 définitions", n: defs, cible: 2, lien: "definitions.html#reviser", va: "ouvre la révision des définitions" }
+  ];
+  const repos = Math.floor(rythmeMidi(0).getTime() / 86400000) % toutes.length;
+  return toutes.filter((x, i) => i !== repos).map(x => Object.assign(x, { faite: x.n >= x.cible }));
+}
+// Le bloc « Missions du jour » (accueil et écran de la flamme). options.aide : la petite phrase sous le titre.
+function creerMissions(options) {
+  options = options || {};
+  const liste = missionsDuJour(), toutesFaites = liste.every(x => x.faite);
+  const sec = document.createElement("section");
+  sec.className = "missions";
+  sec.setAttribute("aria-labelledby", "titre-missions");
+  sec.innerHTML = '<h2 id="titre-missions"></h2><p class="missions-aide"></p><ol></ol>';
+  sec.querySelector("h2").textContent = toutesFaites ? "Missions du jour : toutes faites" : "Missions du jour";
+  const aide = toutesFaites ? "Reviens demain pour les suivantes." : options.aide || "";
+  if (aide) sec.querySelector(".missions-aide").textContent = aide; else sec.querySelector(".missions-aide").remove();
+  liste.forEach(x => {
+    const li = document.createElement("li");
+    if (x.faite) li.className = "faite";
+    // Toute la ligne est un lien, même la mission faite (discrète) : le chevron à droite dit qu'elle mène quelque part
+    const corps = document.createElement(x.lien ? "a" : "div");
+    corps.className = "mission";
+    if (x.lien) corps.href = x.lien;
+    const n = Math.min(x.n, x.cible);
+    corps.innerHTML = '<span class="m-ico" aria-hidden="true"><svg viewBox="0 0 24 24">' + ICONES_MISSION[x.faite ? "fait" : x.id] + '</svg></span>' +
+      '<span class="m-texte"></span><span class="m-compte" aria-hidden="true"></span>' +
+      (x.lien ? '<span class="m-aller" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></span>' : "") +
+      '<span class="m-barre" aria-hidden="true"><i></i></span>';
+    corps.querySelector(".m-texte").textContent = x.texte;
+    corps.querySelector(".m-texte").appendChild(Object.assign(document.createElement("span"), { className: "visuellement-cache",
+      textContent: (x.faite ? " : faite" : " : " + n + " sur " + x.cible) + (x.va ? ". " + x.va.charAt(0).toUpperCase() + x.va.slice(1) + "." : "") }));
+    corps.querySelector(".m-compte").textContent = n + "/" + x.cible;
+    corps.querySelector(".m-barre i").style.width = Math.round(n / x.cible * 100) + "%";
+    li.appendChild(corps);
+    sec.querySelector("ol").appendChild(li);
+  });
+  // La prochaine monture à collectionner, sous les missions (montures.js, s'il est chargé sur la page)
+  if (typeof Montures !== "undefined" && Montures.blocProchaine) {
+    let p = Montures.blocProchaine(); if (p) sec.appendChild(p);
+    // Le jour de missions est compté un peu après l'affichage (montures.js, verifier) : la phrase se refait aussitôt,
+    // sans attendre un rechargement (« Finis les 3 missions… » restait affiché alors qu'elles étaient faites)
+    document.addEventListener("montures-gagnees", () => {
+      if (!sec.isConnected) return;
+      const neuf = Montures.blocProchaine();
+      if (p && neuf) p.replaceWith(neuf); else if (p) p.remove(); else if (neuf) sec.appendChild(neuf);
+      p = neuf;
+    });
+  }
+  return sec;
+}
+
+// ---------------- Objectif de série (7, 14 ou 30 jours d'affilée) ----------------
+// Choisi sur l'écran de la flamme, gardé sur cet appareil (localStorage « objectif-serie » = { j, le }).
+const OBJECTIFS_SERIE = [7, 14, 30];
+function lireObjectifSerie() { const o = Coffre.lireJson("objectif-serie"); return OBJECTIFS_SERIE.includes(o.j) ? o.j : 0; }
+function choisirObjectifSerie(j) { Coffre.ecrireJson("objectif-serie", { j, le: jourLocal() }); }
+// Le bloc de l'écran de la flamme : le choix (rien de choisi, objectif atteint, ou « Changer »), sinon la barre
+function creerObjectifSerie(n, changer) {
+  const obj = lireObjectifSerie(), atteint = obj && n >= obj;
+  const plusGrands = OBJECTIFS_SERIE.filter(j => j > (atteint ? obj : 0) && (changer || !obj || atteint || j !== obj));
+  const bloc = document.createElement(obj && !atteint && !changer ? "div" : "fieldset");
+  bloc.className = "objectif-serie";
+  const refaire = (ch, focus) => {
+    const nouveau = creerObjectifSerie(n, ch);
+    bloc.replaceWith(nouveau);
+    const cible = nouveau.querySelector(focus);
+    if (cible) cible.focus({ preventScroll: true });
+  };
+  if (bloc.tagName === "DIV") {
+    const reste = obj - n;
+    bloc.innerHTML = '<div class="obj-ligne"><strong></strong><span></span></div><div class="obj-barre" aria-hidden="true"><i></i></div>' +
+      '<button type="button" class="bouton-discret obj-changer">Changer d\'objectif</button>';
+    bloc.querySelector("strong").textContent = "Objectif : " + obj + " jours";
+    bloc.querySelector(".obj-ligne span").textContent = "encore " + reste + (reste > 1 ? " jours" : " jour");
+    const barre = bloc.querySelector(".obj-barre");
+    barre.querySelector("i").style.width = Math.round(n / obj * 100) + "%";
+    if (obj <= 14) for (let k = 1; k < obj; k++) barre.insertAdjacentHTML("beforeend", '<b style="left:' + (k / obj * 100) + '%"></b>');
+    bloc.querySelector(".obj-changer").addEventListener("click", () => refaire(true, "input"));
+    return bloc;
+  }
+  if (atteint && !plusGrands.length) {
+    bloc.innerHTML = '<legend></legend><p></p>';
+    bloc.querySelector("legend").textContent = "Objectif atteint : " + obj + " jours";
+    bloc.querySelector("p").textContent = "Tu as tenu " + n + " jours d'affilée. Garde ta flamme allumée.";
+    return bloc;
+  }
+  bloc.innerHTML = '<legend></legend><p></p><div class="choix-obj"></div>';
+  bloc.querySelector("legend").textContent = atteint ? "Objectif atteint : " + obj + " jours" : "Ton objectif de série";
+  bloc.querySelector("p").textContent = atteint ? "Un nouvel objectif ?" : "Combien de jours d'affilée veux-tu tenir ?";
+  (atteint ? plusGrands : OBJECTIFS_SERIE).forEach(j => {
+    const l = document.createElement("label");
+    l.innerHTML = '<input type="radio" name="objectif-serie" class="visuellement-cache"><span></span>';
+    l.querySelector("input").value = j;
+    l.querySelector("input").checked = j === obj && !atteint;
+    l.querySelector("span").innerHTML = j + "<small>jours</small>";
+    l.querySelector("input").addEventListener("change", () => { choisirObjectifSerie(j); refaire(false, ".obj-changer"); });
+    bloc.querySelector(".choix-obj").appendChild(l);
+  });
+  return bloc;
+}
+
+// ---------------- Reprendre la dernière série du QCM ----------------
+// qcm.html garde la série par thème, le cas ou l'entraînement laissé en cours (localStorage « reprise »,
+// même contenu que la place gardée pour l'onglet, avec l'épreuve, le titre et l'heure). L'accueil le propose 7 jours.
+function lireReprise() {
+  const p = Coffre.lireJson("reprise");
+  if (!p.adresse || !Array.isArray(p.ids) || !(p.numero > 0) || p.numero >= p.ids.length) return null;
+  if (!(Date.now() - (p.t || 0) < 7 * 86400000)) return null;
+  return p;
+}
+function creerCarteReprise() {
+  const p = lireReprise();
+  if (!p) return null;
+  const a = document.createElement("a");
+  a.className = "reprise";
+  a.href = "qcm.html" + p.adresse;
+  if (p.epreuve) a.dataset.epreuve = p.epreuve;
+  const m = MATIERES_SEANCE.find(x => x[0] === p.epreuve);
+  const le = new Date(p.t); le.setHours(12, 0, 0, 0);
+  const ecart = Math.round((rythmeMidi(0) - le) / 86400000);
+  const quand = ecart <= 0 ? "tout à l'heure" : ecart === 1 ? "hier" : "il y a " + ecart + " jours";
+  a.innerHTML = '<span class="reprise-texte"><small></small><strong></strong><span class="reprise-ou"></span></span><span class="reprise-bouton" aria-hidden="true">Reprendre</span>' +
+    '<span class="reprise-barre" aria-hidden="true"><i></i></span>';
+  a.querySelector("small").textContent = "Tu t'étais arrêté ici, " + quand;
+  a.querySelector("strong").textContent = p.titre || "Ta série";
+  a.querySelector(".reprise-ou").textContent = (m ? m[1] + " · " : "") + "question " + (p.numero + 1) + " sur " + p.ids.length;
+  a.querySelector(".reprise-barre i").style.width = Math.round(p.numero / p.ids.length * 100) + "%";
+  a.setAttribute("aria-label", "Reprendre " + (p.titre || "ta série") + (m ? ", " + m[2] : "") + ", question " + (p.numero + 1) + " sur " + p.ids.length);
+  return a;
 }
 
 // Pour le bilan d'une série du QCM : où en est l'objectif du jour (null si aucun objectif choisi).
@@ -591,9 +972,7 @@ function creerInvitationCompte(inv, avecCompagnon, apresPlusTard) {
   const plusTard = creer("button", "bouton-discret", "Plus tard");
   plusTard.type = "button";
   plusTard.addEventListener("click", () => {
-    const etat = lireInvitation();
-    etat.plusTard = (etat.plusTard || 0) + 1;
-    ecrireInvitation(etat);
+    noterPlusTard();
     bloc.remove();
     if (apresPlusTard) apresPlusTard();
   });
@@ -601,15 +980,23 @@ function creerInvitationCompte(inv, avecCompagnon, apresPlusTard) {
   corps.append(message, detail, actions);
   bloc.appendChild(corps);
 
-  // Montrée = ce moment est passé, et c'est la proposition du jour
+  noterInvitationMontree(inv.moment);
+  return bloc;
+}
+// Montrée = ce moment est passé, et c'est la proposition du jour (aussi « Garde ta série », fin de la première série du QCM)
+function noterInvitationMontree(moment) {
   const etat = lireInvitation(), auj = rythmeCle(rythmeMidi(0));
   etat.vus = etat.vus || {};
-  etat.vus[inv.moment] = auj;
+  etat.vus[moment] = auj;
   if (!etat.vus.premiere) etat.vus.premiere = auj;   // le premier contact est fait, quel que soit le moment
   etat.dernier = auj;
   ecrireInvitation(etat);
   reserverInvitation("compte");
-  return bloc;
+}
+function noterPlusTard() {
+  const etat = lireInvitation();
+  etat.plusTard = (etat.plusTard || 0) + 1;
+  ecrireInvitation(etat);
 }
 
 // ---------------- Une seule invitation par jour ----------------
@@ -777,7 +1164,7 @@ function preparerEcranDuJour(el) {
   html.dataset.accueil = "jour";
   const r = calculerRythme(), a = r.aujourdhui, form = el.querySelector("form");
   // Le titre, et dessous : la dernière séance, ce qui est déjà fait aujourd'hui, la série
-  const pseudo = lireProfil().pseudo;
+  const pseudo = String(lireProfil().pseudo || "").trim();
   el.querySelector("h1").textContent = pseudo ? "On continue, " + pseudo + "\u00a0?" : "On continue\u00a0?";
   const mot = messageCompagnon(r), serie = phraseSerie(r), phrases = [];
   // Les questions à revoir aujourd'hui d'abord : c'est ce que la séance reprendra en premier
@@ -1519,8 +1906,22 @@ function calculerResumeAmi() {
   }
   const jour = Object.keys(jours).filter(k => jours[k].n > 0).sort().pop() || "";
   return Object.assign({ questions, reussite, serie: calculerRythme().serie, semaine: { lundi: rythmeCle(lundi), questions: q, jours: j } },
-    jour ? { jour } : {});
+    jour ? { jour } : {}, vitrinePourAutres());
 }
+// Ce que voient les amis (resumes) et la classe (liste des élèves qui se montrent) : les montures gagnées, celle que
+// le compagnon porte, et les thèmes réussis (une série du thème finie à 80 % ou plus), sans aucun pourcentage
+// (décisions de David, 10 déc. 2026). Lu directement dans le coffre : montures.js n'a pas besoin d'être chargé.
+function vitrinePourAutres() {
+  const m = Coffre.lireJson("montures"), g = m.g && typeof m.g === "object" ? m.g : {};
+  const montures = Object.keys(g).map(Number).filter(n => Number.isInteger(n) && n >= 1 && n <= 50).sort((a, b) => a - b);
+  const portee = montures.includes(Number(m.p)) ? Number(m.p) : 0;
+  const records = Coffre.lireJson("records");
+  const themes = [...new Set(Catalogue.ordinaires().map(x => x.epreuve + "/" + x.theme))].filter(k => Number(records[k]) >= 80).sort();
+  let texte = themes.join("|");
+  while (texte.length > 8000) { themes.pop(); texte = themes.join("|"); }
+  return { montures, portee, themes: texte };
+}
+window.vitrinePourAutres = vitrinePourAutres;
 
 // Espace prof : résumé envoyé aux profs de la classe de l'élève (compte.js : Classe.envoyer). Des totaux, jamais
 // le détail des réponses : réussite par épreuve et par thème [réussies, faites], réponses des 28 derniers jours

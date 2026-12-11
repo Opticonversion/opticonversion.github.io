@@ -12,6 +12,8 @@
 @font-face { font-family: "Bodoni Moda"; src: url("polices/bodoni-moda-italique.woff2") format("woff2"); font-weight: 400 900; font-style: italic; font-display: swap; }
 @font-face { font-family: "Atkinson Hyperlegible Next"; src: url("polices/atkinson-hyperlegible-next.woff2") format("woff2"); font-weight: 200 800; font-style: normal; font-display: swap; }
 @font-face { font-family: "Public Sans"; src: url("polices/public-sans.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; }
+/* Nunito (titres, boutons, chiffres, bulles) : déclarée de 800 à 1000 seulement, donc toujours très grasse, même là où une règle demande 600 ou 700 */
+@font-face { font-family: "Nunito"; src: url("polices/nunito.woff2") format("woff2"); font-weight: 800 1000; font-style: normal; font-display: swap; }
 
 /* ---------- 1. Les couleurs et réglages (variables) ---------- */
 :root {
@@ -39,8 +41,8 @@
 
   --accent-rgb: 217, 178, 111;   /* couleur de l'épreuve en cours (or par défaut) */
 
-  /* Titres en Public Sans (choix de David, 4 déc. 2026 : la Bodoni à traits fins se lisait mal) ; la Bodoni reste pour le logo */
-  --titre: "Public Sans", "Atkinson Hyperlegible Next", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, Roboto, sans-serif;
+  /* Titres, boutons, chiffres et bulles en Nunito très gras (choix de David, 10 déc. 2026 : ronde comme DioSL) ; la Bodoni reste pour le logo, Atkinson pour le texte */
+  --titre: "Nunito", "Atkinson Hyperlegible Next", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, Roboto, sans-serif;
   --marque: "Bodoni Moda", "Bodoni 72", Didot, "Iowan Old Style", Georgia, serif;
   --corps: "Atkinson Hyperlegible Next", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, Roboto, sans-serif;
 
@@ -80,7 +82,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible, [tabindex]:focus-v
 main { max-width: var(--lecture); margin: 0 auto; padding: 28px 18px 72px; }
 main.large, main.vaste { max-width: var(--large); }
 
-h1, h2 { font-family: var(--titre); font-weight: 700; letter-spacing: -0.022em; line-height: 1.08; text-wrap: balance; font-optical-sizing: auto; }
+h1, h2 { font-family: var(--titre); font-weight: 900; letter-spacing: -0.022em; line-height: 1.08; text-wrap: balance; font-optical-sizing: auto; }
 /* Les titres de page sont en or (la lumière du site) ; dans une épreuve du QCM, à la couleur de l'épreuve */
 h1 { font-size: clamp(2.3rem, 5vw + 0.9rem, 4.4rem); margin: 0 0 14px; overflow-wrap: anywhere; color: var(--or-clair); }
 main[data-epreuve] > h1 { color: rgb(var(--accent-rgb)); }
@@ -281,7 +283,7 @@ section { margin-bottom: 20px; }
 .bouton {
   position: relative; overflow: hidden;
   display: inline-flex; align-items: center; gap: 8px; margin-top: 18px; padding: 13px 24px; min-height: 48px;
-  font: inherit; font-weight: 700; line-height: 1.2; color: var(--encre); text-decoration: none;
+  font: inherit; font-family: var(--titre); font-weight: 800; line-height: 1.2; color: var(--encre); text-decoration: none;
   background: var(--or); border: none; border-radius: 999px; cursor: pointer;
   transition: transform 260ms var(--sortie), background var(--vite);
 }
@@ -933,6 +935,7 @@ figure.schema object, figure.schema img { display: block; width: 100%; height: a
 .bilan.palier-bronze { --c-palier: #d08a5c; --c-palier-clair: #f0bf9c; }
 .bilan-tete { position: relative; width: 210px; margin: 0 auto 8px; }
 .bilan-nounours { position: absolute; right: -92px; bottom: -8px; width: 104px; height: auto; filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.45)); animation: saute 800ms 450ms var(--rebond) both; }
+.bilan-pantin svg.diosl { overflow: hidden; }   /* le compagnon animé à côté de l'anneau : coupé au buste, comme son image */
 .bilan-titre { font-size: clamp(1.9rem, 4vw + 0.8rem, 2.8rem); margin: 12px 0 8px; color: var(--c-palier-clair); animation: net 600ms 250ms var(--sortie) both; }
 .bilan-sous { color: var(--doux); margin: 0 auto 18px; max-width: 46ch; animation: net 600ms 350ms var(--sortie) both; }
 .bilan-stats { display: flex; flex-direction: column; align-items: center; gap: 4px; margin: 0 0 20px; }
@@ -1084,6 +1087,7 @@ main.serie-lancee #lien-entrainement, main.serie-lancee #aide-erreurs { display:
 .bs-changer { flex: none; min-height: 44px; padding: 8px 14px; font: inherit; font-size: 0.88rem; color: var(--texte); background: transparent; border: 1px solid var(--bord-fort); border-radius: 999px; cursor: pointer; }
 .bs-changer:hover { border-color: var(--or); }
 .barre-serie .bouton-son { margin-left: 0; }
+@media (max-width: 400px) { .bs-changer .bs-et-outils { display: none; } }   /* « Thèmes » seul : le thème de la série garde sa place */
 .spec-retour { grid-column: 1 / -1; margin: 0; }
 .spec-retour button { min-height: 44px; padding: 8px 0; font: inherit; font-size: 0.92rem; font-weight: 700; color: rgb(var(--accent-rgb)); background: none; border: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 main.serie-lancee .progression .numero-question { display: none; }
@@ -1091,7 +1095,6 @@ main.serie-lancee .progression .numero-question { display: none; }
 main.serie-lancee > #titre { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 /* Un piège ouvert par son lien arrive sous le menu et la ligne de la série collante */
 #specificites .piege, main.serie-lancee .explication { scroll-margin-top: calc(var(--haut-entete, 64px) + 70px); }
-main.serie-lancee #zone > .barre { display: none; }   /* la ligne de la série montre déjà où on en est */
 /* Premiers pas sur la page QCM : l'accueil a déjà présenté les 5 questions ; titre gardé pour les lecteurs d'écran */
 main.premiers-pas-qcm > #titre { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); }
 main.premiers-pas-qcm > #sous-titre { display: none; }
@@ -1105,6 +1108,19 @@ main.vue-specificites #lien-entrainement { display: none; }   /* le numéro est 
 /* « Revoir la situation », « Le piège : … » : des liens discrets sous la correction */
 .lien-correction { display: block; min-height: 44px; margin: 6px 0 0; padding: 6px 0; font: inherit; font-size: 0.9rem; text-align: left; color: var(--texte); background: none; border: 0; cursor: pointer; text-decoration: underline; text-decoration-color: rgba(217, 178, 111, 0.6); text-underline-offset: 3px; }
 .lien-correction:hover { color: var(--or-clair); }
+/* Bas de la correction (10 déc. 2026) : « Elle reviendra… » sur sa ligne, puis les liens à la suite (« Revoir la notion », « Le piège ») */
+.liens-correction { display: flex; flex-wrap: wrap; align-items: center; column-gap: 20px; margin-top: 10px; }
+.liens-correction > * { margin: 0; }
+.liens-correction .info-revision { flex-basis: 100%; margin: 0 0 2px; }
+.liens-correction .lien-correction { display: inline-flex; align-items: center; margin: 0; }
+/* « Pourquoi ? » : l'explication repliée quand « Sur la copie » dit déjà la même chose */
+details.pourquoi { margin: 6px 0 0; }
+details.pourquoi > summary { list-style: none; display: inline-flex; align-items: center; min-height: 44px; cursor: pointer; color: var(--or-clair); font-size: 0.95rem; text-decoration: underline; text-decoration-color: rgba(217, 178, 111, 0.6); text-underline-offset: 3px; }
+details.pourquoi > summary::-webkit-details-marker { display: none; }
+details.pourquoi > summary:hover { text-decoration-color: currentColor; }
+details.pourquoi > summary:focus-visible { outline: 2px solid var(--or); outline-offset: 3px; border-radius: 4px; }
+details.pourquoi[open] > summary { margin-bottom: 4px; }
+.liens-correction + .signalement { margin-top: 2px; }
 /* La situation d'un cas, dans une fenêtre par-dessus la page (la place dans la correction ne bouge pas) */
 .fenetre-situation { width: min(92vw, 40rem); max-height: 86vh; padding: 20px; color: var(--texte); background: var(--carte); border: 1px solid rgba(var(--accent-rgb), 0.5); border-radius: var(--rayon); }
 .fenetre-situation::backdrop { background: rgba(5, 7, 10, 0.72); }
@@ -1287,6 +1303,7 @@ kbd.touche { display: inline-block; min-width: 1.9em; margin: 0 1px; padding: 0 
 /* Recherche et filtres : sous le bouton de révision, juste au-dessus de la liste qu'ils trient */
 .def-tri { display: grid; gap: 14px; margin-top: 26px; }
 .def-tri > * { min-width: 0; }
+.def-tri + #def-compte { margin-top: 14px; }   /* le nombre de définitions ne colle plus aux interrupteurs */
 .def-effacer { margin: 0 0 8px; }
 .def-themes .theme:disabled { opacity: 0.45; cursor: default; }
 .def-groupe-nom { margin: 0; font: inherit; color: inherit; }
@@ -1570,7 +1587,8 @@ main.en-jeu .tete-page > h1 { position: absolute; width: 1px; height: 1px; paddi
 .jeu-table { padding: 10px; background: var(--carte); border: 1px solid var(--bord-fort); border-radius: var(--rayon); }
 .jeu-table .jeu-commandes { margin-top: 10px; padding: 2px 4px 4px; }
 .jeu-table .jeu-commandes:has(> .jeu-retour:empty):has(> .jeu-actions:empty) { display: none; }
-@media (min-width: 1000px) {
+/* (Aussi le téléphone tenu à l'horizontale, large mais bas : la feuille à gauche, l'étape et les réponses à droite) */
+@media (min-width: 1000px), (min-width: 721px) and (max-height: 500px) {
   .jeu-corps { grid-template-columns: minmax(0, 1fr) 368px; grid-template-rows: repeat(6, auto) 1fr; column-gap: 18px; row-gap: 0; align-items: start; }
   /* À droite, de haut en bas : l'énoncé (schéma de l'examen), l'étape, ce qui est déjà trouvé (pour un calcul),
      la réponse à donner, la règle, ce qui est déjà trouvé. Les rangées vides ne prennent pas de place. */
@@ -2165,18 +2183,22 @@ main.en-jeu .tete-page > h1 { position: absolute; width: 1px; height: 1px; paddi
 .profil-tete { position: relative; display: flex; align-items: center; gap: 20px; margin-bottom: 22px; }
 .profil-avatar { width: 104px; height: 104px; border-radius: 50%; object-fit: cover; object-position: center 20%; background: rgba(217, 178, 111, 0.12); border: 2px solid var(--or); flex: none; }
 .profil-pseudo { font-family: var(--titre); font-size: 2rem; font-weight: 600; line-height: 1.1; margin: 0 0 4px; overflow-wrap: anywhere; }
-/* Les trois mesures du profil, lues sur une règle comme sur l'accueil */
-.profil-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-bottom: 8px; padding-top: 14px; border-top: 1px solid var(--bord-fort); }
-.tuile { position: relative; padding: 2px 10px 0 14px; }
-.tuile::before { content: ""; position: absolute; left: 0; top: -14px; width: 1px; height: 26px; background: var(--or); }
-.tuile strong { display: block; font-family: var(--titre); font-size: clamp(1.05rem, 3.4vw + 0.4rem, 1.9rem); font-weight: 600; line-height: 1.1; color: var(--or-clair); white-space: nowrap; font-variant-numeric: lining-nums tabular-nums; }
-.tuile span { display: block; color: var(--doux); font-size: 0.82rem; line-height: 1.35; margin-top: 4px; }
-.profil-modifier { border-top: 1px solid var(--bord); margin-top: 18px; padding-top: 4px; }
-.profil-modifier summary { cursor: pointer; list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 0; color: var(--doux); font-weight: 700; font-size: 0.97rem; }
-.profil-modifier summary::-webkit-details-marker { display: none; }
-.profil-modifier summary::after { content: "+"; color: var(--or); font-size: 1.4rem; line-height: 1; transition: transform 320ms var(--sortie); }
-.profil-modifier[open] summary::after { transform: rotate(45deg); }
-.profil-modifier summary:hover { color: var(--texte); }
+/* Profil court (11 déc. 2026) : le crayon « Modifier » en haut à droite de la carte, les trois mesures dans trois cases */
+section.profil .profil-tete { padding-right: 56px; margin-bottom: 18px; }
+.profil-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.tuile { padding: 12px 8px 11px; border-radius: 14px; background: var(--fond-2); border: 1px solid var(--bord-fort); text-align: center; }
+.tuile:first-child { border-color: rgba(217, 178, 111, 0.55); }
+.tuile strong { display: block; font-family: var(--titre); font-size: clamp(1.2rem, 1.6vw + 0.9rem, 1.7rem); font-weight: 900; line-height: 1.1; color: var(--or-clair); white-space: nowrap; font-variant-numeric: lining-nums tabular-nums; }
+.tuile span { display: block; color: var(--doux); font-size: 0.8rem; line-height: 1.3; margin-top: 4px; }
+.profil-sauvegarde { display: flex; align-items: center; gap: 8px; margin: 14px 0 0; color: var(--doux); font-size: 0.9rem; line-height: 1.4; }
+.profil-sauvegarde .ico { color: var(--vert, #6fcf97); width: 18px; height: 18px; }
+.profil-modifier > summary { position: absolute; top: 22px; right: 20px; display: grid; place-items: center; width: 44px; height: 44px; cursor: pointer; list-style: none;
+  color: var(--texte); background: var(--fond-2); border: 1px solid var(--bord-fort); border-radius: 50%; transition: border-color var(--vite), color var(--vite); }
+.profil-modifier > summary::-webkit-details-marker { display: none; }
+.profil-modifier > summary .ico { width: 19px; height: 19px; }
+.profil-modifier > summary:hover { border-color: var(--or); color: var(--or-clair); }
+.profil-modifier[open] > summary { color: var(--fond); background: var(--or); border-color: var(--or); }
+.profil-modifier[open] { margin-top: 18px; padding-top: 6px; border-top: 1px solid var(--bord); }
 .profil-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
 .profil-form label, .profil-form .label { color: var(--doux); font-size: 0.9rem; margin-top: 8px; }
 .profil-form input, .profil-form select { width: 100%; max-width: 380px; margin-top: 0; }
@@ -2191,6 +2213,7 @@ main.en-jeu .tete-page > h1 { position: absolute; width: 1px; height: 1px; paddi
 .choix-avatar button:focus-visible .rond { outline: 2px solid var(--or); outline-offset: 2px; }
 .profil-epreuves { display: grid; gap: 0; }
 .profil-epreuve { display: block; padding: 14px 6px; border-top: 1px solid var(--bord); border-radius: 10px; color: var(--texte); text-decoration: none; transition: background var(--vite), padding 320ms var(--sortie); }
+.profil-epreuve .nom-court { display: none; }
 .profil-epreuve:hover { color: var(--texte); background: rgba(var(--accent-rgb), 0.07); padding-left: 12px; }
 .profil-epreuve-nom { display: flex; align-items: baseline; gap: 10px; margin-bottom: 8px; font-size: 0.97rem; }
 .profil-epreuve-nom b { color: rgb(var(--accent-rgb)); font-size: 0.9rem; }
@@ -2206,9 +2229,106 @@ main.en-jeu .tete-page > h1 { position: absolute; width: 1px; height: 1px; paddi
 @media (max-width: 520px) {
   .profil-avatar { width: 84px; height: 84px; }
   .profil-pseudo { font-size: 1.6rem; }
-  .tuile { padding-left: 10px; padding-right: 4px; }
+  section.profil .profil-tete { gap: 16px; }
+  .profil-modifier > summary { top: 18px; right: 16px; }
+  .tuile { padding-inline: 4px; }
   .tuile span { font-size: 0.76rem; }
 }
+/* Au téléphone, chaque épreuve sur une ligne : nom court à gauche, barre à droite (le nom complet reste lu) */
+@media (max-width: 720px) {
+  .profil-epreuve { display: grid; grid-template-columns: minmax(0, 9.2em) minmax(0, 1fr); align-items: center; column-gap: 12px; padding: 11px 6px; }
+  .profil-epreuve-nom { margin: 0; }
+  .profil-epreuve .nom-long { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .profil-epreuve .nom-court { display: inline; }
+  .profil-epreuve .progression-detail { margin-top: 5px; }
+}
+
+/* La carte « Garde ta progression » (sans compte), juste sous le profil ; connecté, elle disparaît (Mon compte est dans Réglages) */
+.carte-compte { border-color: rgba(217, 178, 111, 0.55); }
+.carte-compte h2 { font-size: 1.35rem; margin: 0 0 6px; }
+.carte-compte-texte { margin: 0 0 16px; color: var(--doux); max-width: 36em; }
+.carte-compte-boutons { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 10px; max-width: 560px; }
+.carte-compte-boutons .bouton { margin: 0; justify-content: center; white-space: nowrap; }
+.carte-compte .form-compte { margin-top: 18px; }
+#creer-compte:has(> #compte-deconnecte[hidden]) { display: none; }
+.compte-etat { margin: 14px 0 0; }
+.compte-etat:empty { display: none; }
+
+/* Ma classe et Mes amis : une ligne chacun (icône, titre et phrase, bouton) */
+.ligne-profil { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 14px; padding: 16px 18px; }
+.ligne-ico { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: var(--fond-2); border: 1px solid var(--bord-fort); color: var(--or-clair); }
+.ligne-ico .ico { width: 22px; height: 22px; }
+.ligne-texte { flex: 1 1 0; min-width: 6em; }
+.ligne-texte h2 { margin: 0; font-size: 1.1rem; }
+.ligne-texte p { margin: 2px 0 0; color: var(--doux); font-size: 0.9rem; line-height: 1.35; }
+.ligne-texte p:empty { display: none; }
+.ligne-profil > .bouton { flex: none; margin: 0; padding-inline: 18px; }
+.ligne-profil > .form-ajout { flex: 1 1 100%; }
+@media (max-width: 360px) { .ligne-ico { display: none; } }
+
+/* Ton rythme : replié, la flamme, la séance et la semaine ; « Objectif, plan de la semaine, rappel » ouvre le reste */
+.tete-bloc { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.tete-bloc h2 { margin: 0; }
+.rythme-profil .tete-bloc { margin-bottom: 16px; }
+.flamme-profil { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px 4px 9px; border-radius: 999px; background: rgba(217, 178, 111, 0.14);
+  border: 1px solid rgba(217, 178, 111, 0.5); color: var(--or-clair); font-family: var(--titre); font-weight: 900; font-size: 1.05rem; font-variant-numeric: lining-nums; }
+.flamme-profil .ico { width: 19px; height: 19px; }
+/* (objectif pas encore choisi : pas de séance, le choix de l'objectif reste visible) */
+.rythme-profil:not(.ouvert) #rythme:has(> .jour-ligne) > :not(.jour-ligne), .rythme-profil:not(.ouvert) #rappel { display: none; }
+.rythme-profil:not(.ouvert) .jour-profil .jour-ligne { margin-top: 0; padding-top: 0; border-top: 0; }
+.volet-profil { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; margin-top: 18px; min-height: 48px; padding: 10px 16px;
+  font: inherit; font-family: var(--titre); font-weight: 800; font-size: 0.95rem; text-align: left; color: var(--texte); background: var(--fond-2);
+  border: 1px solid var(--bord-fort); border-radius: 14px; cursor: pointer; transition: border-color var(--vite); }
+@media (max-width: 400px) { .volet-profil { padding-inline: 14px; font-size: 0.88rem; } }
+.volet-profil:hover { border-color: var(--or); }
+.volet-profil::after { content: "+"; flex: none; color: var(--or); font-size: 1.35rem; line-height: 1; }
+.volet-profil[aria-expanded="true"]::after { content: "−"; }
+
+/* Mes montures : la carte courte (montures-vitrine.js, court) */
+.montures-court { display: grid; grid-template-columns: 118px minmax(0, 1fr); gap: 16px; align-items: center; }
+.mc-figure { display: grid; place-items: end center; height: 128px; overflow: hidden; border-radius: 16px; background: var(--fond-2); border: 1px solid var(--bord-fort); }
+.mc-figure img { width: 118px; height: auto; margin-bottom: -6px; }
+.mc-compte { margin: 0 0 6px; font-family: var(--titre); font-weight: 900; color: var(--doux); }
+.mc-compte b { margin-right: 4px; font-size: 2.1rem; line-height: 1; color: var(--or-clair); font-variant-numeric: lining-nums; }
+.mc-portee { margin: 0; color: var(--doux); font-size: 0.92rem; line-height: 1.4; }
+.mc-portee b { color: var(--texte); }
+.mc-sous { margin: 18px 0 8px; font-family: var(--titre); font-weight: 800; font-size: 0.92rem; color: var(--doux); }
+.mc-dernieres { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; max-width: 420px; }
+.mc-dernieres li { display: grid; justify-items: center; gap: 2px; padding: 10px 4px 8px; border-radius: 14px; background: var(--fond-2); border: 1px solid var(--bord-fort); }
+.mc-dernieres li.mc-prochaine { border-style: dashed; }
+.mc-dernieres svg.monture-seule { width: min(86px, 100%); }
+.mc-dernieres small { font-size: 0.78rem; line-height: 1.25; color: var(--doux); text-align: center; }
+.montures-court-vitrine { display: flex; justify-content: center; width: 100%; max-width: 420px; margin-top: 14px; }
+
+/* La vitrine complète, sur son propre écran (compte.html#vitrine ou #montures) */
+.vitrine-retour { display: none; }
+html:not(.vue-vitrine) #montures .vitrine-complete { display: none; }
+html.vue-vitrine main > :not(#montures), html.vue-vitrine footer { display: none !important; }
+html.vue-vitrine #montures { padding: 0; background: none; border: 0; }
+html.vue-vitrine #montures-court { display: none; }
+html.vue-vitrine .vitrine-retour { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin: 0 0 14px; padding: 0 18px 0 10px; font-family: var(--titre);
+  font-weight: 800; font-size: 0.95rem; color: var(--texte); text-decoration: none; background: var(--fond-2); border: 1px solid var(--bord-fort); border-radius: 999px; }
+html.vue-vitrine .vitrine-retour:hover { border-color: var(--or); }
+html.vue-vitrine .vitrine-retour .ico { width: 18px; height: 18px; }
+html.vue-vitrine #titre-montures { font-size: clamp(1.8rem, 3vw + 1rem, 2.6rem); color: var(--or-clair); outline: none; }
+
+/* Réglages : tout en bas, un volet fermé */
+.reglages-profil { padding: 0; overflow: hidden; }
+.reglages-profil > details > summary { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 10px 20px; cursor: pointer; list-style: none; }
+.reglages-profil > details > summary::-webkit-details-marker { display: none; }
+.reglages-profil > details > summary::after { content: "+"; margin-left: auto; color: var(--or); font-size: 1.4rem; line-height: 1; }
+.reglages-profil > details[open] > summary::after { content: "−"; }
+.reglages-profil > details > summary > .ico { width: 22px; height: 22px; color: var(--or-clair); }
+.reglages-titre { font-family: var(--titre); font-weight: 900; font-size: 1.2rem; }
+.reglages-quoi { color: var(--doux); font-size: 0.85rem; }
+.reglages-dedans { padding: 0 20px 20px; }
+.reglage { padding: 18px 0; border-top: 1px solid var(--bord); }
+.reglage h3 { margin: 0 0 6px; }
+.reglages-dedans .lettre { margin: 0; padding: 18px 0; background: none; border: 0; border-top: 1px solid var(--bord); border-radius: 0; }
+.reglages-dedans .lettre h2 { font-size: 1.2rem; }
+.reglages-dedans .compte-prof { margin-top: 0; }
+.reglage-confidentialite { margin: 0; padding-top: 18px; border-top: 1px solid var(--bord); }
+@media (max-width: 400px) { .reglages-quoi { display: none; } }
 
 /* Interrupteur (le point glisse) */
 .interrupteur-ligne { display: flex; align-items: center; gap: 12px; }
@@ -2276,12 +2396,13 @@ footer .pied-liens { margin-left: auto; }
 @keyframes flotte { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-6px) rotate(-1.5deg); } }
 
 /* D'une page à l'autre : l'ancienne page devient floue, la nouvelle se met au point. L'onglet doré du menu glisse. */
-@view-transition { navigation: auto; }
+@view-transition { navigation: none; } /* Coupé le 11 déc. 2026 (choix de David) : l animation entre les pages faisait un flash blanc. Les règles ci-dessous ne servent plus tant que c est « none ». */
 /* Pendant le fondu, les deux pages sont à moitié transparentes : derrière, notre fond, pas le blanc du navigateur */
 ::view-transition { background: var(--fond); }
 ::view-transition-old(root) { animation: 220ms ease-in both flou-part; }
 ::view-transition-new(root) { animation: 480ms var(--sortie) both net-arrive; }
-@keyframes flou-part { to { opacity: 0; filter: blur(12px); transform: scale(1.02); } }
+/* L'ancienne page reste opaque (floue) sous la nouvelle jusqu'à la fin : jamais d'instant où les deux sont transparentes (flash blanc vu par David le 11 déc.) */
+@keyframes flou-part { to { filter: blur(12px); transform: scale(1.02); } }
 @keyframes net-arrive { from { opacity: 0; filter: blur(16px); transform: scale(0.985); } }
 ::view-transition-group(onglet) { animation-duration: 420ms; animation-timing-function: var(--sortie); }
 
@@ -2340,6 +2461,13 @@ html[data-fond="clair"] .atelier:disabled { opacity: 0.56; }
   .progression { flex-wrap: nowrap; gap: 8px; white-space: nowrap; }
   .progression > * { flex: none; }
   .progression .pastille-theme { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  /* La session (« Type BTS 2024 et 2025 », « Hors annales ») se raccourcit aussi ; une ancienne erreur qui revient la laisse de côté
+     (« Ancienne erreur », thème, « Précédente » : la ligne ne dépasse plus l'écran) */
+  .progression > .pastille:not(.ancienne-erreur):not(.pastille-theme) { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .progression:has(.ancienne-erreur) > .pastille:not(.ancienne-erreur):not(.pastille-theme):not(.entrainement) { display: none; }
+  /* Ligne collante de la série : le thème sur sa propre ligne, le numéro et le score dessous (il n'est plus coupé à « U. ») */
+  .barre-serie-texte { flex-wrap: wrap; gap: 0 8px; line-height: 1.25; }
+  .barre-serie-texte .bs-lieu { flex: 1 0 100%; }
   .bs-score .bs-long { display: none; }
   .bs-score .bs-court { display: inline; }
   .lien-precedente .prec-long { display: none; }
@@ -2836,12 +2964,6 @@ button.atc-onglet { min-height: 32px; cursor: pointer; }
 .sur-la-copie-ligne { color: var(--texte); line-height: 1.55; }
 .sur-la-copie-ligne + .sur-la-copie-ligne { margin-top: 2px; }
 
-/* Profil : où est gardée la progression, avec le chemin vers la création du compte (compte.js, ui.sauvegarde) */
-.profil-sauvegarde { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 18px; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--bord); }
-.profil-sauvegarde p { margin: 0; color: var(--doux); flex: 1 1 14em; }
-.profil-sauvegarde .bouton { flex: none; margin-top: 0; }
-.profil-sauvegarde .bouton[hidden] { display: none; }
-@media (max-width: 480px) { .profil-sauvegarde .bouton { flex: 1 1 100%; justify-content: center; text-align: center; padding-inline: 14px; white-space: nowrap; } }
 #creer-compte { scroll-margin-top: 84px; }
 /* « Vous êtes prof ? » à la fin de « Crée ton compte » (compte.html) */
 .compte-prof { margin-top: 26px; border-top: 1px solid var(--bord); }
@@ -3630,3 +3752,534 @@ html.recherche-ouverte { overflow: hidden; }
 /* Définitions : la définition ouverte depuis la recherche (definitions.html#D-U5-027) est mise en valeur un instant */
 .def.def-cible { outline: 2px solid var(--or); outline-offset: 2px; animation: def-cible 2.4s var(--sortie) both; }
 @keyframes def-cible { from { background: var(--or-fond); } }
+
+/* ---------- DioSL animé (diosl-anime.js), démarrage plein écran, séries (10 déc. 2026) ---------- */
+/* Le pantin : il respire, cligne, arrive du bas ou glisse du bord ; les gestes des bras sont posés par le script */
+.diosl { display: block; width: 100%; height: auto; overflow: visible; }
+.diosl .corps, .diosl .ombre, .diosl .yeux { transform-box: view-box; }
+.diosl .corps { transform-origin: 150px 330px; }
+.diosl .corps.arrive { animation: diosl-arrive .7s cubic-bezier(.2,.9,.25,1.3) both; }
+.diosl .corps.saute { animation: diosl-saute .7s cubic-bezier(.3,.7,.4,1) both; }
+.diosl .corps.respire { animation: diosl-respire 2.6s ease-in-out infinite; }
+.diosl .corps.glisse { animation: diosl-glisse .6s cubic-bezier(.2,.9,.25,1.15) both; }
+.diosl .yeux { transform-origin: 150px 117px; animation: diosl-cligne 4.6s infinite; }
+.diosl .ombre { transform-origin: 150px 334px; }
+.diosl .corps.saute ~ .ombre { animation: diosl-ombre .7s ease both; }
+@keyframes diosl-arrive { from { transform: translateY(60%) scale(.8, 1.1); opacity: 0; } 55% { transform: translateY(-6%) scale(.96, 1.05); opacity: 1; } 75% { transform: scale(1.06, .94); } }
+@keyframes diosl-saute { 0% { transform: none; } 20% { transform: scale(1.1, .88); } 50% { transform: translateY(-22%) scale(.94, 1.08); } 78% { transform: scale(1.08, .92); } 100% { transform: none; } }
+@keyframes diosl-ombre { 50% { transform: scale(.6); opacity: .4; } }
+@keyframes diosl-respire { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.015, .985); } }
+@keyframes diosl-cligne { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.1); } }
+@keyframes diosl-glisse { from { transform: translateX(-120%) rotate(-14deg); } 70% { transform: translateX(4%) rotate(3deg); } }
+/* Sa bulle : s'écrit mot à mot (la phrase entière est lue d'un coup par les lecteurs d'écran) */
+/* Bulle ivoire (choisie par David le 10 déc. 2026, maquette notes/maquettes/bulles-diosl.png) : fond clair, texte foncé, elle ressort sur le fond sombre */
+.bulle-diosl { --bulle-fond: #f3eee4; --bulle-encre: #1b1f27; position: relative; max-width: 300px; margin: 0; padding: 12px 18px; color: var(--bulle-encre); background: var(--bulle-fond); border: 0; border-radius: 18px; font-family: var(--titre); font-size: 1.18rem; font-weight: 600; line-height: 1.32; text-align: center; text-wrap: pretty; opacity: 0; transform: scale(.85); transition: opacity .2s, transform .25s var(--rebond); }
+.bulle-diosl.vue { opacity: 1; transform: none; }
+/* Une seule pointe pour toutes les bulles (choix de David, 11 déc. 2026, piste A de notes/maquettes/bulles-pointe/planche-bulles-pointe.png) :
+   un petit triangle arrondi de 12 px, qui vise la bouche du personnage et s'arrête à 8 px de lui. Ici, sous la bulle (démarrage) ;
+   à côté du personnage, il est tourné vers lui (plus bas, « Bulle à côté du personnage ») */
+:root { --pointe: 12px; --pointe-y: 24px; --pointe-ecart: 8px; }
+.bulle-diosl::after { content: ""; position: absolute; left: calc(50% - 9px); top: calc(100% - 1px); width: 18px; height: 13px; background: var(--bulle-fond); clip-path: path("M0 0 L18 0 L10.8 10.4 Q9 13 7.2 10.4 Z"); }
+.bulle-diosl .mot { opacity: 0; transition: opacity 90ms; }
+.bulle-diosl .mot.dit { opacity: 1; }
+.bulle-diosl .bulle-etiquette { display: block; margin-bottom: 4px; color: #7a5418; font-family: var(--corps); font-size: .8rem; font-weight: 700; }
+.bulle-diosl .bulle-titre { display: block; margin-bottom: 4px; color: var(--bulle-encre); font-size: 1.02rem; }
+.bulle-diosl .bulle-avant { display: block; margin-bottom: 6px; color: #565c68; font-family: var(--corps); font-size: .86rem; font-weight: 400; line-height: 1.35; }
+/* Bulle à côté du personnage (démarrage : les questions ; entre deux questions ; accueil ; fin de série) : partout le même
+   texte, la même marge, la même pointe. La pointe est à --pointe-y du haut de la bulle, à hauteur de la bouche (--bouche ×
+   la largeur du personnage --w, sous le haut de son dessin) ; sa joue, à cette hauteur, est à --joue × --w du bord du dessin
+   (--joue-d : côté droit, s'il diffère). La bulle se place pour que la pointe s'arrête à --pointe-ecart de la joue.
+   Chiffres de chaque personnage animé, mesurés par notes/maquettes/bulles-pointe/mesurer-persos.mjs (à relancer pour un nouveau). */
+.diosl-cote { display: flex; align-items: flex-start; gap: 0; }
+.diosl-cote, .dm-scene, .bilan-dit { --bouche: .587; --joue: .213; }
+:is(.diosl-cote, .dm-scene, .bilan-dit):has(svg.linouche) { --bouche: .617; --joue: .143; }
+:is(.diosl-cote, .dm-scene, .bilan-dit):has(svg[data-perso="chat"]) { --bouche: .603; --joue: .227; }
+:is(.diosl-cote, .dm-scene, .bilan-dit):has(svg[data-perso="hibou"]) { --bouche: .526; --joue: .151; }
+:is(.diosl-cote, .dm-scene, .bilan-dit):has(svg[data-perso="panda"]) { --bouche: .589; --joue: .213; }
+:is(.diosl-cote, .dm-scene, .bilan-dit):has(svg[data-perso="lapin"]) { --bouche: .607; --joue: .234; }
+:is(.diosl-cote, .dm-scene, .bilan-dit):has(svg[data-perso="grenouille"]) { --bouche: .559; --joue: .097; }
+:is(.diosl-cote, .dm-scene, .bilan-dit):has(svg[data-perso="chien"]) { --bouche: .612; --joue: .236; }
+:is(.diosl-cote, .dm-scene, .bilan-dit):has(svg[data-perso="koala"]) { --bouche: .645; --joue: .281; }
+:is(.diosl-cote, .dm-scene, .bilan-dit):has(svg[data-perso="pingouin"]) { --bouche: .526; --joue: .167; }
+:is(.diosl-cote, .dm-scene, .bilan-dit):has(svg[data-perso="tigre"]) { --bouche: .607; --joue: .232; }
+:is(.diosl-cote, .dm-scene, .bilan-dit):has(svg[data-perso="lion"]) { --bouche: .615; --joue: .123; }
+:is(.diosl-cote, .dm-scene, .bilan-dit):has(svg[data-perso="elephant"]) { --bouche: .687; --joue: .229; }
+:is(.diosl-cote, .dm-scene, .bilan-dit):has(svg[data-perso="girafe"]) { --bouche: .631; --joue: .259; }
+:is(.diosl-cote, .dm-scene, .bilan-dit):has(svg[data-perso="singe"]) { --bouche: .623; --joue: .248; }
+:is(.diosl-cote, .dm-scene, .bilan-dit):has(svg[data-perso="souris"]) { --bouche: .607; --joue: .232; }
+:is(.diosl-cote, .dm-scene, .bilan-dit):has(svg[data-perso="herisson"]) { --bouche: .615; --joue: .238; }
+:is(.diosl-cote, .dm-scene, .bilan-dit):has(svg[data-perso="loup"]) { --bouche: .615; --joue: .238; }
+:is(.diosl-cote, .dm-scene, .bilan-dit):has(svg[data-perso="raton"]) { --bouche: .619; --joue: .243; }
+:is(.diosl-cote, .dm-scene, .bilan-dit):has(svg[data-perso="mouton"]) { --bouche: .615; --joue: .08; }
+:is(.diosl-cote, .dm-scene, .bilan-dit):has(svg[data-perso="cochon"]) { --bouche: .653; --joue: .293; }
+:is(.diosl-cote, .dm-scene, .bilan-dit):has(svg[data-perso="vache"]) { --bouche: .657; --joue: .267; }
+:is(.diosl-cote, .dm-scene, .bilan-dit):has(svg[data-perso="ecureuil"]) { --bouche: .628; --joue: .258; --joue-d: .052; }
+:is(.diosl-cote, .dm-scene, .bilan-dit):has(svg[data-perso="poussin"]) { --bouche: .526; --joue: .167; }
+:is(.diosl-cote, .dm-scene, .bilan-dit):has(svg[data-perso="alpaga"]) { --bouche: .619; --joue: .243; }
+:is(.diosl-cote, .dm-scene, .bilan-dit):has(svg[data-perso="paresseux"]) { --bouche: .611; --joue: .236; }
+:is(.diosl-cote, .dm-scene, .bilan-dit):has(svg[data-perso="loutre"]) { --bouche: .603; --joue: .227; }
+:is(.diosl-cote, .dm-scene, .bilan-dit):has(svg[data-perso="dragon"]) { --bouche: .629; --joue: .257; }
+:is(.diosl-cote, .dm-scene.petit, .bilan-dit) .bulle-diosl { flex: 1; max-width: none; margin-top: calc(var(--bouche) * var(--w) - var(--pointe-y)); padding: 12px 16px; font-size: 1.05rem; text-align: left; }
+:is(.diosl-cote, .dm-scene.petit) .bulle-diosl { margin-left: calc(var(--pointe-ecart) + var(--pointe) - var(--joue-d, var(--joue)) * var(--w)); }
+.bilan-dit .bulle-diosl { margin-right: calc(var(--pointe-ecart) + var(--pointe) - var(--joue) * var(--w)); }
+:is(.diosl-cote, .dm-scene.petit, .bilan-dit) .bulle-diosl::after { left: -12px; top: calc(var(--pointe-y) - 9px); width: 13px; height: 18px; clip-path: path("M13 0 L2.6 7.2 Q0 9 2.6 10.8 L13 18 Z"); }
+.bilan-dit.bilan-dit .bulle-diosl::after { left: auto; right: -12px; transform: scaleX(-1); }
+
+/* Démarrage (index.html, demarrage.js) : plein écran, sans menu, une colonne de téléphone même sur ordinateur.
+   Tant qu'il n'est pas ouvert (scripts en defer), la page reste cachée un instant : pas d'accueil qui clignote avant lui.
+   S'il ne s'ouvre pas, l'écran « Cinq questions pour commencer » apparaît (secours). */
+html[data-accueil="premier"]:not(.demarrage-ouvert) body > * { animation: dm-attente 0s 1.2s backwards; }
+@keyframes dm-attente { from, to { visibility: hidden; } }
+html.demarrage-ouvert { overflow: hidden; }
+html.demarrage-ouvert body > :not(.demarrage) { visibility: hidden; }
+.demarrage { position: fixed; inset: 0; z-index: 1000; overflow-y: auto; background: var(--fond); overscroll-behavior: contain; }
+.dm-colonne { display: flex; flex-direction: column; width: 100%; max-width: 460px; min-height: 100%; margin: 0 auto; padding: max(14px, env(safe-area-inset-top)) 18px max(18px, env(safe-area-inset-bottom)); }
+.dm-haut { display: flex; align-items: center; gap: 10px; min-height: 44px; margin-bottom: 14px; }
+.dm-haut[hidden] { display: flex; visibility: hidden; }
+.dm-retour { display: grid; place-items: center; flex: none; width: 44px; height: 44px; margin-left: -10px; padding: 0; color: var(--doux); background: none; border: 0; border-radius: 50%; cursor: pointer; }
+.dm-retour:hover { color: var(--or); }
+.dm-retour svg { width: 22px; height: 22px; }
+.dm-barre { flex: 1; height: 12px; overflow: hidden; background: rgba(255, 255, 255, .08); border-radius: 8px; }
+.dm-barre[hidden] { display: block; visibility: hidden; }
+.dm-barre i { display: block; width: 0; height: 100%; background: var(--or); border-radius: 8px; transition: width 500ms var(--sortie); }
+/* Les deux premiers écrans : DioSL en grand au milieu, sa bulle au-dessus */
+.dm-scene { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 8px 0 18px; }
+.dm-ourson { width: min(230px, 58vw); }
+/* DioSL centré sous sa bulle, la petite pointe vers le bas : elle s'arrête à 8 px du haut de sa tête (à 0,075 × sa largeur
+   sous le haut du dessin, au milieu) */
+.dm-scene:not(.petit) { --w: min(210px, 50vw); gap: calc(var(--pointe) + var(--pointe-ecart) - .075 * var(--w)); }
+.dm-scene:not(.petit) .dm-ourson { width: var(--w); }
+@media (max-width: 360px) { .dm-scene:not(.petit) .bulle-diosl { padding: 12px 12px; font-size: 1.06rem; } }   /* deux lignes au plus à 320 px */
+/* Les questions : DioSL petit à gauche, la question dans sa bulle à droite */
+.dm-scene.petit { --w: 92px; flex: none; flex-direction: row-reverse; justify-content: flex-end; align-items: flex-start; gap: 0; padding: 0 0 18px; }
+.dm-scene.petit .dm-ourson { flex: none; width: var(--w); }
+.dm-options { display: grid; gap: 10px; min-width: 0; margin: 0 0 18px; padding: 0; border: 0; }
+.dm-options:focus { outline: none; }
+.dm-libelle { flex: 1 1 auto; text-align: left; }
+.dm-options[hidden] { display: none; }
+.dm-options label { position: relative; display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 12px; min-height: 54px; margin: 0; padding: 12px 16px; color: var(--texte); background: transparent; border: 1.5px solid var(--bord-fort); border-radius: 14px; font-size: 1rem; font-weight: 700; cursor: pointer; transition: border-color var(--vite), background-color var(--vite), transform 200ms var(--sortie); }
+.dm-options label:hover { border-color: var(--or); }
+.dm-options label:active { transform: scale(.98); }
+.dm-options input { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; border: 0; opacity: 0; pointer-events: none; }
+.dm-options small { color: var(--doux); font-size: .88rem; font-weight: 400; text-align: right; }
+.dm-options label:has(input:checked) { background: var(--or-fond); border-color: var(--or); }
+.dm-options label:has(input:focus-visible) { outline: 2px solid var(--or); outline-offset: 2px; }
+.dm-pied { position: sticky; bottom: 0; display: grid; gap: 6px; margin-top: auto; padding-top: 10px; background: var(--fond); }
+.dm-pied .bouton { width: 100%; justify-content: center; text-align: center; }
+.dm-pied .bouton:disabled { color: var(--tres-doux); background: rgba(255, 255, 255, .08); box-shadow: none; opacity: 1; }
+.dm-liens { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0 10px; margin: 4px 0 0; color: var(--doux); font-size: .92rem; }
+.dm-liens[hidden] { display: flex; visibility: hidden; }
+.dm-liens a, .dm-connais { display: inline-flex; align-items: center; min-height: 44px; padding: 0; color: var(--doux); background: none; border: 0; font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.dm-liens a:hover, .dm-connais:hover { color: var(--or); }
+/* Un écran qui arrive : mise au point (flou puis net), de droite, ou de gauche quand on revient */
+.demarrage.dm-entre .dm-options, .demarrage.dm-recule .dm-options { animation: dm-net 380ms var(--sortie) both; }
+.demarrage.dm-recule .dm-options { animation-name: dm-net-retour; }
+@keyframes dm-net { from { opacity: 0; filter: blur(4px); transform: translateX(24px); } }
+@keyframes dm-net-retour { from { opacity: 0; filter: blur(4px); transform: translateX(-24px); } }
+@media (max-height: 640px) { .dm-ourson { width: min(180px, 46vw); } .dm-scene:not(.petit) { --w: min(170px, 44vw); } .dm-scene.petit { --w: 76px; } .dm-options label { min-height: 48px; padding: 10px 14px; } }
+
+/* Pendant une série (qcm.html) : « N d'affilée » au-dessus de la barre ; la barre est grise, passe à l'or à 5 bonnes
+   réponses d'affilée et au cuivre à 10 (choix de David, 10 déc. 2026 : elle ne prend plus la couleur de l'épreuve) */
+#zone > .barre-serie-q { position: relative; margin-bottom: 14px; padding-top: 20px; }
+#zone > .barre-serie-q .barre { height: 10px; margin: 0; border-radius: 8px; }
+#zone > .barre-serie-q .barre-remplie, main[data-epreuve] #zone > .barre-serie-q .barre-remplie { background: #8a93a5; border-radius: 8px; transition: width 700ms var(--sortie), background-color 400ms; }
+main #zone > .barre-serie-q[data-affilee="or"] .barre-remplie { background: var(--or); }
+main #zone > .barre-serie-q[data-affilee="cuivre"] .barre-remplie { background: #c8783f; }
+.affilee { position: absolute; top: 0; left: 0; margin: 0; color: var(--doux); font-family: var(--titre); font-size: .8rem; font-weight: 700; line-height: 18px; font-variant-numeric: tabular-nums; }
+.barre-serie-q[data-affilee="or"] .affilee { color: var(--or-clair); }
+.barre-serie-q[data-affilee="cuivre"] .affilee { color: #e3a06d; }
+.affilee.monte { animation: affilee-monte 420ms var(--rebond); }
+@keyframes affilee-monte { 40% { transform: scale(1.25); } }
+/* DioSL entre deux questions : il glisse du bord gauche, sa bulle à droite */
+.interlude { --w: 150px; display: flex; flex-direction: column; min-height: 340px; }
+.interlude .diosl-cote { flex: 1; margin: 10px 0 22px -14px; }
+.interlude .interlude-ourson { flex: none; width: var(--w); }
+.interlude .interlude-ourson img { display: block; width: 100%; height: auto; animation: diosl-glisse .6s cubic-bezier(.2,.9,.25,1.15) both; }
+.interlude .interlude-ourson img.saute { animation: diosl-saute .7s cubic-bezier(.3,.7,.4,1) both; }
+.interlude .bouton { align-self: stretch; justify-content: center; }
+@media (max-width: 400px) { .interlude { --w: 120px; } }
+/* Accueil : la phrase du jour du compagnon (rythme.js, afficherBulleAccueil), une fois par jour : petit à gauche, sa bulle
+   à droite, en haut de l'écran de la séance du jour (il remplace alors le compagnon du titre) ou du haut de page */
+.bulle-accueil { --w: 92px; max-width: 34rem; margin: 0 0 14px -6px; }
+.bulle-accueil .bulle-accueil-perso { flex: none; width: var(--w); }
+.bulle-accueil .bulle-accueil-perso img { display: block; width: 100%; height: auto; }
+.ecran-jour.avec-bulle .tete-compagnon { display: none; }
+.bulle-diosl:has(.mot:not(.dit)) { cursor: pointer; }   /* un toucher affiche toute la phrase */
+/* Fin de série (qcm.html, afficherBilan) : le compagnon au-dessus de l'anneau, sa bulle à gauche, la pointe vers sa bouche */
+.bilan-dit { --w: 92px; display: flex; align-items: flex-start; justify-content: center; gap: 0; max-width: 26rem; margin: 0 auto 10px; text-align: left; }
+.bilan-dit .bilan-dit-perso { flex: none; width: var(--w); }
+.bilan-dit .bilan-dit-perso img { display: block; width: 100%; height: auto; }
+/* Fin de la première série : le personnage, puis « Garde ta série » */
+.fin-premiers { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 10px 0 4px; text-align: center; }
+.fin-premiers h2 { margin: 0; color: var(--or-clair); font-size: 1.6rem; }
+.fin-premiers .fin-texte { max-width: 26rem; margin: 0; color: var(--doux); }
+.fin-premiers .choix-perso { margin: 4px 0 0; }
+.fin-premiers .choix-perso legend { width: 100%; text-align: center; }
+.fin-premiers .perso-rangee { grid-template-columns: repeat(5, minmax(0, 60px)); gap: 10px; justify-content: center; }
+/* Le personnage choisi en grand, animé (qcm.html, afficherChoixPersonnage) : à côté de la grille sur ordinateur, au-dessus sur
+   téléphone, où la grille se resserre (7 ronds par ligne, 6 à 340 px) pour garder « Continuer » en vue */
+.premiers-choix { display: flex; align-items: center; justify-content: center; gap: 28px; width: 100%; }
+.premiers-grand { flex: none; width: 190px; cursor: pointer; }
+.premiers-grand svg.diosl { overflow: hidden; }
+@media (max-width: 620px) {
+  .premiers-choix { flex-direction: column; gap: 6px; }
+  .premiers-grand { width: 128px; }
+  .fin-premiers .perso-rangee { grid-template-columns: repeat(7, minmax(0, 44px)); gap: 6px; }
+}
+@media (max-width: 340px) { .fin-premiers .perso-rangee { grid-template-columns: repeat(6, minmax(0, 42px)); } .premiers-grand { width: 108px; } }
+.fin-premiers > .bouton-suivant { align-self: stretch; justify-content: center; width: 100%; max-width: 22rem; margin: 0 auto; }
+.progression .pastille.ancienne-erreur { color: var(--or-clair); border: 1px solid rgba(217, 178, 111, .5); border-radius: 999px; padding: 2px 10px; background: var(--or-fond); }
+.fin-premiers .fin-compagnon { width: 120px; height: auto; }
+.fin-premiers .fin-compagnon-place { width: 130px; }
+.fin-premiers .fin-compagnon-place .fin-compagnon { display: block; margin: 0 auto; }
+.fin-cartes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; max-width: 22rem; }
+.fin-carte { overflow: hidden; margin: 0; border: 1.5px solid var(--or); border-radius: 14px; }
+.fin-carte span { display: block; padding: 4px; color: var(--encre); background: var(--or); font-size: .8rem; font-weight: 700; }
+.fin-carte strong { display: block; padding: 8px 0 10px; color: var(--or-clair); font-family: var(--titre); font-size: 1.5rem; font-variant-numeric: tabular-nums; }
+.fin-premiers .fin-actions { display: grid; gap: 6px; width: 100%; max-width: 22rem; }
+.fin-premiers .fin-actions .bouton { justify-content: center; }
+.fin-premiers .fin-note { margin: 0; color: var(--tres-doux); font-size: .84rem; }
+
+/* ---------- La série du jour : la flamme allumée au foyer (qcm.html, afficherFlamme ; rythme.js, svgSceneFlamme) ----------
+   La lumière traverse la lentille (les rayons se dessinent), puis la flamme s'allume en F' (mise au point).
+   Or jusqu'à 6 jours, cuivre à partir de 7. Les animations sont coupées par prefers-reduced-motion. */
+.ecran-flamme { --feu: var(--or); --feu-clair: var(--or-clair); display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 4px 0; text-align: center; }
+.ecran-flamme.cuivre { --feu: #c8783f; --feu-clair: #e3a06d; }
+.flamme-scene { width: min(100%, 300px); height: auto; overflow: visible; }
+.flamme-scene .rayon { stroke-dasharray: 260; stroke-dashoffset: 0; animation: flamme-rayon .9s ease-out both; }
+.flamme-scene .flamme-feu { transform-box: view-box; transform-origin: 205px 150px; animation: flamme-allume .7s .75s cubic-bezier(.2, .9, .3, 1.25) both; }
+.flamme-scene .flamme-halo { transform-box: view-box; transform-origin: 205px 132px; animation: flamme-halo .9s .8s ease-out both, flamme-respire 2.6s 1.7s ease-in-out infinite alternate; }
+/* Chaque langue de feu ondule à son rythme, depuis le pied de la flamme ; les étincelles montent */
+.flamme-scene .flamme-langue { transform-box: view-box; transform-origin: 50px 120px; }
+.flamme-scene .l1 { animation: flamme-danse 1.9s ease-in-out infinite alternate; }
+.flamme-scene .l2 { animation: flamme-danse-2 1.4s ease-in-out infinite alternate; }
+.flamme-scene .l3 { animation: flamme-danse 1.1s .2s ease-in-out infinite alternate; }
+.flamme-scene .flamme-etincelle { transform-box: view-box; opacity: 0; animation: flamme-monte 1.8s 1.2s ease-out infinite; }
+.flamme-scene .e2 { animation-delay: 1.9s; } .flamme-scene .e3 { animation-delay: 2.5s; }
+@keyframes flamme-rayon { from { stroke-dashoffset: 260; } }
+@keyframes flamme-allume { from { opacity: 0; filter: blur(6px); transform: scale(.35); } }
+@keyframes flamme-halo { from { opacity: 0; transform: scale(.4); } }
+@keyframes flamme-respire { to { opacity: .72; transform: scale(.92); } }
+@keyframes flamme-danse { 0% { transform: skewX(-2.5deg) scaleY(.97); } 100% { transform: skewX(2.5deg) scaleY(1.04); } }
+@keyframes flamme-danse-2 { 0% { transform: skewX(3deg) scaleY(1.03); } 100% { transform: skewX(-2deg) scaleY(.96); } }
+@keyframes flamme-monte { 0% { opacity: 0; transform: translate(0, 0); } 20% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx), -38px); } }
+.ecran-flamme h2 { display: flex; flex-direction: column; gap: 4px; margin: 0; }
+.ecran-flamme h2:focus { outline: none; }
+.flamme-nombre { color: var(--feu-clair); font-family: var(--titre); font-size: clamp(3rem, 12vw, 4.4rem); font-weight: 600; line-height: 1; font-variant-numeric: lining-nums; }
+.flamme-sous { color: var(--texte); font-family: var(--corps); font-size: 1.08rem; font-weight: 500; }
+.flamme-semaine { width: 100%; max-width: 22rem; padding: 14px 12px 12px; border: 1px solid var(--ligne, rgba(255,255,255,.08)); border-radius: 18px; background: var(--fond-2); }
+.flamme-semaine ol { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin: 0; padding: 0; list-style: none; }
+.flamme-semaine li { display: flex; flex-direction: column; align-items: center; gap: 6px; color: var(--doux); font-size: .78rem; font-weight: 600; }
+.flamme-semaine .rond { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; border: 2px solid #343c4c; }
+.flamme-semaine .fait .rond { border-color: var(--feu); background: var(--feu); }
+.flamme-semaine .rond svg { width: 18px; height: 18px; fill: none; stroke: var(--encre); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.flamme-semaine .pause .rond { border: 2px dashed var(--doux); }
+.flamme-semaine .auj .rond { box-shadow: 0 0 0 3px var(--fond-2), 0 0 0 5px var(--feu-clair); }
+.flamme-semaine p { margin: 10px 0 0; color: var(--doux); font-size: .88rem; }
+.flamme-phrase { margin: 0; color: var(--texte); }
+.ecran-flamme > .bouton-suivant { align-self: stretch; justify-content: center; width: 100%; max-width: 22rem; margin: 6px auto 0; }
+.ecran-flamme.cuivre > .bouton-suivant { background: var(--feu-clair); }
+.ecran-flamme .fait .rond, .ecran-flamme .auj .rond { animation: mise-au-point .5s both; }
+.ecran-flamme li:nth-child(2) .rond { animation-delay: .05s; } .ecran-flamme li:nth-child(3) .rond { animation-delay: .1s; }
+.ecran-flamme li:nth-child(4) .rond { animation-delay: .15s; } .ecran-flamme li:nth-child(5) .rond { animation-delay: .2s; }
+.ecran-flamme li:nth-child(6) .rond { animation-delay: .25s; } .ecran-flamme li:nth-child(7) .rond { animation-delay: .3s; }
+
+/* La petite flamme du menu (compte.js, majIcone) : posée sur le bas du personnage du profil, avec le nombre de jours
+   de la série. Dans le lien du profil, pour ne rien ajouter au menu (déjà plein à 320 px). */
+nav a.lien-compte .flamme-compte { position: absolute; left: 18px; bottom: -3px; display: inline-flex; align-items: center; gap: 1px; padding: 1px 5px 1px 2px; border-radius: 999px; background: var(--fond); color: var(--or-clair); font-size: .7rem; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; pointer-events: none; }
+nav a.lien-compte .flamme-compte svg { width: 11px; height: 15px; flex: none; }
+nav a.lien-compte .flamme-compte.cuivre { color: #e3a06d; }
+nav a.lien-compte:not(.avec-avatar) .flamme-compte { left: 14px; }
+
+/* ---------- Reprendre, missions du jour, objectif de série, étape après un calcul raté (10 déc. 2026) ---------- */
+/* Reprendre : la dernière série laissée en cours, en haut de l'accueil (rythme.js, creerCarteReprise) */
+.reprise { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 10px 14px; margin: 0 0 22px; padding: 16px 16px 14px;
+  border-radius: 18px; background: rgba(var(--accent-rgb), .10); box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb), .38); color: var(--texte); text-decoration: none;
+  transition: box-shadow var(--vite), background-color var(--vite); }
+.reprise:hover { color: var(--texte); background: rgba(var(--accent-rgb), .14); box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb), .7); }
+.reprise:focus-visible { outline: 3px solid var(--or-clair); outline-offset: 3px; }
+.reprise small { display: block; color: var(--doux); font-size: .86rem; }
+.reprise strong { display: block; margin: 2px 0; font-family: var(--titre); font-size: 1.25rem; line-height: 1.2; color: rgb(var(--accent-rgb)); }
+.reprise .reprise-ou { color: var(--doux); font-size: .92rem; }
+.reprise .reprise-bouton { display: inline-flex; align-items: center; min-height: 48px; padding: 0 20px; border-radius: 999px; font-weight: 700; color: var(--encre); background: rgb(var(--accent-rgb)); }
+.reprise .reprise-barre { grid-column: 1 / -1; height: 8px; border-radius: 8px; background: rgba(255, 255, 255, .08); overflow: hidden; }
+.reprise .reprise-barre i { display: block; height: 100%; border-radius: 8px; background: rgb(var(--accent-rgb)); }
+@media (max-width: 360px) { .reprise { grid-template-columns: 1fr; } .reprise .reprise-bouton { justify-content: center; } }
+
+/* Missions du jour (rythme.js, creerMissions) : accueil et écran de la flamme */
+.missions { margin: 26px 0 8px; padding: 16px 16px 6px; border-radius: 18px; background: var(--fond-2); box-shadow: inset 0 0 0 1px var(--bord); text-align: left; }
+.missions h2 { margin: 0 0 4px; font-family: var(--titre); font-size: 1.1rem; color: var(--or-clair); }
+.missions .missions-aide { margin: 0 0 10px; color: var(--doux); font-size: .88rem; }
+.missions ol { margin: 0; padding: 0; list-style: none; }
+.missions li { border-top: 1px solid var(--bord); }
+.missions li:first-child { border-top: 0; }
+.missions .mission { display: grid; grid-template-columns: 34px 1fr auto; align-items: center; gap: 4px 12px; padding: 10px 0; color: var(--texte); text-decoration: none; }
+.missions a.mission:hover .m-texte { color: var(--or-clair); }
+.missions a.mission:focus-visible { outline: 3px solid var(--or-clair); outline-offset: 2px; border-radius: 10px; }
+.missions .m-ico { grid-row: span 2; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: rgba(255, 255, 255, .06); color: var(--or-clair); }
+.missions .m-ico svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.missions .m-texte { font-weight: 600; font-size: .96rem; }
+.missions .m-compte { color: var(--doux); font-size: .88rem; font-variant-numeric: tabular-nums; }
+.missions .m-barre { grid-column: 2 / -1; height: 7px; border-radius: 7px; background: rgba(255, 255, 255, .08); overflow: hidden; }
+.missions .m-barre i { display: block; height: 100%; border-radius: 7px; background: var(--or); }
+.missions .faite .m-ico { background: var(--or); color: var(--encre); }
+.missions .faite .m-texte { color: var(--doux); }
+.missions .faite .m-compte { color: var(--or-clair); font-weight: 700; }
+.ecran-flamme .missions { width: 100%; max-width: 22rem; margin: 0; }
+.ecran-flamme .missions h2 { font-size: 1.05rem; }
+
+/* Objectif de série (rythme.js, creerObjectifSerie), sur l'écran de la flamme */
+.objectif-serie { width: 100%; max-width: 22rem; margin: 0; padding: 14px 16px; border: 0; border-radius: 18px; background: var(--fond-2); box-shadow: inset 0 0 0 1px var(--bord); text-align: left; }
+.objectif-serie legend { float: left; width: 100%; margin: 0 0 4px; padding: 0; font-family: var(--titre); font-size: 1.05rem; font-weight: 700; color: var(--texte); }
+.objectif-serie p { clear: both; margin: 0 0 12px; color: var(--doux); font-size: .88rem; }
+.objectif-serie .choix-obj { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 10px; }
+.objectif-serie .choix-obj label { cursor: pointer; }
+.objectif-serie .choix-obj span { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 64px; border-radius: 14px;
+  box-shadow: inset 0 0 0 1.5px var(--bord-fort); font-weight: 700; font-size: 1.3rem; line-height: 1.1; transition: background-color var(--vite), box-shadow var(--vite); }
+.objectif-serie .choix-obj small { font-size: .78rem; font-weight: 600; color: var(--doux); }
+.objectif-serie .choix-obj label:hover span { box-shadow: inset 0 0 0 1.5px var(--feu-clair); }
+.objectif-serie .choix-obj input:checked + span { background: var(--feu); color: var(--encre); box-shadow: none; }
+.objectif-serie .choix-obj input:checked + span small { color: var(--encre); }
+.objectif-serie .choix-obj input:focus-visible + span { outline: 3px solid var(--or-clair); outline-offset: 2px; }
+.objectif-serie .obj-ligne { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 8px; }
+.objectif-serie .obj-ligne strong { font-family: var(--titre); font-size: 1.05rem; }
+.objectif-serie .obj-ligne span { color: var(--doux); font-size: .9rem; }
+.objectif-serie .obj-barre { position: relative; height: 12px; border-radius: 12px; background: rgba(255, 255, 255, .08); overflow: hidden; }
+.objectif-serie .obj-barre i { position: absolute; inset: 0 auto 0 0; border-radius: 12px; background: var(--feu); }
+.objectif-serie .obj-barre b { position: absolute; top: 50%; width: 2px; height: 6px; margin-top: -3px; background: rgba(0, 0, 0, .35); }
+.objectif-serie .obj-changer { margin-top: 10px; font-size: .88rem; }
+
+/* Entraînement : « Pas encore », la première étape d'un calcul raté et le deuxième essai (qcm.html, proposerEtape) */
+.pas-encore .expl-tete strong { color: var(--or-clair); }
+.pas-encore .expl-tete strong:focus { outline: none; }
+.pas-encore .pas-encore-texte { margin: 6px 0 14px; color: var(--texte); }
+.pas-encore .pas-encore-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.etape-revelee { margin: 14px 0 6px; padding: 12px 14px; border-radius: 14px; background: var(--or-fond); box-shadow: inset 3px 0 0 var(--or); }
+.etape-revelee strong { display: block; margin-bottom: 4px; color: var(--or-clair); font-size: .9rem; }
+.etape-revelee span { font-size: 1.05rem; }
+.explication .deuxieme-essai { margin: 6px 0 4px; font-weight: 600; }
+.explication .deuxieme-essai.juste { color: var(--vert); }
+
+/* Clavier de chiffres du site, téléphone et tablette (qcm.html, ajouterPave) : à la place du clavier du téléphone */
+.saisie-calcul.avec-pave > button[type="submit"] { display: none; }
+.pave { flex: 1 0 100%; width: 100%; max-width: 420px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 2px 0 4px; }
+.pave button { min-height: 54px; border: 0; border-radius: 12px; background: var(--carte-survol); box-shadow: inset 0 0 0 1px var(--bord-fort); color: var(--texte);
+  font: inherit; font-size: 1.4rem; font-weight: 700; font-variant-numeric: tabular-nums; cursor: pointer; touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+.pave button:active { background: var(--fond-2); }
+.pave button:focus-visible { outline: 3px solid var(--or-clair); outline-offset: 2px; }
+.pave button:disabled { opacity: .4; }
+.pave .signe { color: var(--or-clair); }
+.pave .effacer svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; vertical-align: middle; }
+.pave .zero { grid-column: span 2; }
+.pave .valider { grid-column: span 2; background: var(--or); color: var(--encre); box-shadow: none; font-size: 1.1rem; }
+.saisie-calcul.repondu .pave { display: none; }
+
+/* Réaction animée du compagnon dans la correction (qcm.html, poserReaction) : DioSL ou Linouche en dessin animé */
+.expl-pantin { display: block; height: 64px; }
+.expl-pantin svg { display: block; width: 100%; height: 100%; overflow: hidden; }
+
+/* Piège du BTS dans l'interlude du QCM (qcm.html, afficherInterlude) : la bulle dit le titre, le faux et le juste sont dans cet encadré */
+.interlude.avec-piege .diosl-cote { flex: none; }
+.piege-fiche { margin: 0 0 22px; padding: 14px 16px; background: var(--fond-2); border: 1px solid var(--bord-fort); border-radius: 14px; }
+.piege-fiche p { margin: 0; line-height: 1.45; }
+.piege-fiche .fiche-faux { margin-bottom: 8px; color: var(--doux); font-size: .95rem; }
+.piege-fiche .fiche-faux b { color: var(--rouge); }
+.piege-fiche .fiche-juste { color: var(--texte); font-size: 1rem; }
+.piege-fiche .fiche-juste b { color: var(--vert); }
+
+/* ---------------- Montures à collectionner (montures.js, montures-anime.js) ---------------- */
+/* L'écran « Nouvelle monture » : une scène de 375 × 640 mise à l'échelle au milieu d'un fond uni */
+html.ecran-monture-ouvert { overflow: hidden; }
+.ecran-monture { position: fixed; inset: 0; z-index: 1000; overflow: hidden; color: var(--texte); }
+.em-scene { position: absolute; left: 50%; top: 50%; width: 375px; height: 640px; transform-origin: 50% 50%; }
+.em-scene > * { position: absolute; }
+.em-fx, .em-fx2 { left: 0; top: 0; width: 375px; height: 640px; pointer-events: none; overflow: visible; }
+.em-haut { left: 0; right: 0; top: 26px; text-align: center; }
+.em-petit { margin: 0; font-size: 15px; color: #e6dfd2; opacity: 0; }
+.em-titre { margin: 4px 0 0; font: 600 30px/1.15 var(--marque); color: var(--or-clair); opacity: 0; }
+.em-nom { margin: 4px 0 0; font: 600 22px/1.2 var(--marque); color: var(--texte); opacity: 0; }
+.ecran-monture.feuille .em-petit { color: #555c6c; }
+.ecran-monture.feuille .em-titre, .ecran-monture.feuille .em-nom { color: #161a23; }
+.em-perso { left: 72px; top: 150px; width: 231px; opacity: 0; }
+/* la fête du rang (confettis, étoiles, Miroir) : sur le personnage, sous le titre et les boutons */
+.em-fete { left: 0; top: 0; width: 375px; height: 640px; pointer-events: none; z-index: 2; }
+.em-haut, .em-bas { z-index: 3; }
+.em-perso svg { width: 100%; height: auto; display: block; }
+.em-flotte { left: 47px; top: 240px; width: 280px; opacity: 0; transform-origin: 50% 50%; pointer-events: none; }   /* décor : le toucher passe au compagnon dessous */
+.em-flotte svg { width: 100%; height: auto; display: block; overflow: visible; }
+.em-banc { width: 84px; transform-origin: 50% 50%; }
+.em-banc svg { width: 100%; height: auto; display: block; overflow: visible; }
+.em-bas { left: 22px; right: 22px; bottom: 22px; text-align: center; opacity: 0; display: grid; gap: 10px; }
+.em-phrase { margin: 0 0 4px; font-size: 15.5px; line-height: 1.4; }
+.em-bas .bouton { justify-content: center; width: 100%; box-sizing: border-box; }
+.em-bas .bouton.secondaire { color: var(--or-clair); box-shadow: inset 0 0 0 2px rgba(217, 178, 111, 0.55); }
+.em-fermer { position: absolute; top: max(10px, env(safe-area-inset-top)); right: 10px; width: 44px; height: 44px; border: 0; border-radius: 50%;
+  background: rgba(0, 0, 0, 0.22); color: var(--texte); font-size: 26px; line-height: 1; cursor: pointer; }
+.ecran-monture.feuille .em-fermer { color: #161a23; background: rgba(0, 0, 0, 0.08); }
+.em-fermer:focus-visible, .em-bas .bouton:focus-visible { outline: 3px solid var(--or-clair); outline-offset: 3px; }
+
+/* La monture seule (vitrine, accueil) */
+svg.monture-seule { display: block; width: 100%; height: auto; overflow: visible; }
+
+/* Accueil : la prochaine monture, sous les missions du jour */
+.prochaine-monture { display: grid; grid-template-columns: 92px 1fr; gap: 12px; align-items: center; margin: 10px 0 4px; padding: 10px 12px;
+  border-radius: 14px; background: var(--fond); box-shadow: inset 0 0 0 1px var(--bord); color: var(--texte); text-decoration: none; }
+a.prochaine-monture:hover { box-shadow: inset 0 0 0 1px var(--or); }
+.prochaine-monture p { margin: 0; font-size: 0.95rem; line-height: 1.35; }
+.prochaine-monture p b { color: var(--or-clair); }
+.prochaine-monture .points { display: flex; gap: 6px; margin-top: 7px; }
+.prochaine-monture .points i { width: 22px; height: 7px; border-radius: 7px; background: rgba(255, 255, 255, 0.12); }
+.prochaine-monture .points i.ok { background: var(--or); }
+
+/* Profil : « Mes montures » (l'essayage et la vitrine d'opticien) */
+.montures-essai { display: grid; grid-template-columns: 140px 1fr; gap: 6px 14px; align-items: center; background: var(--carte); border-radius: 18px;
+  padding: 10px 14px 14px 6px; box-shadow: inset 0 0 0 1px var(--bord); }
+.montures-essai .figure svg { width: 140px; height: auto; display: block; }
+.montures-essai h3 { font: 600 1.35rem/1.2 var(--marque); color: var(--or-clair); margin: 0; }
+.montures-essai .quand { font-size: 0.85rem; color: var(--doux); margin: 2px 0 10px; }
+.montures-essai .porte { font-size: 0.85rem; color: var(--doux); margin: 10px 0 0; }
+.montures-essai .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.vitrine-montures { margin-top: 16px; border-radius: 20px; background: #2a3040; padding: 7px; }
+.vitrine-montures .enseigne { margin: 0; display: flex; justify-content: space-between; align-items: baseline; padding: 6px 10px 9px; }
+.vitrine-montures .enseigne b { font: 600 1.1rem var(--marque); color: var(--or-clair); }
+.vitrine-montures .enseigne span { font-size: 0.9rem; }
+.fond-vitrine { background: #1a2030; border-radius: 14px; padding: 6px 8px 18px; }
+.fond-vitrine::before { content: ""; display: block; height: 4px; border-radius: 4px; background: var(--or-clair); opacity: 0.55; margin: 0 30px 4px; }
+.etagere { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; align-items: end; padding: 6px 2px 0; position: relative; margin: 0; list-style: none; }
+.etagere::after { content: ""; position: absolute; left: -8px; right: -8px; bottom: -9px; height: 9px; background: #4a5468; border-top: 2px solid #7d88a0; }
+.etagere + .etagere { margin-top: 16px; }
+.place-monture { position: relative; text-align: center; border-radius: 12px; padding: 6px 2px 4px; }
+.place-monture button { all: unset; display: block; width: 100%; cursor: pointer; border-radius: 12px; padding: 2px 0; }
+.place-monture button:focus-visible { outline: 3px solid var(--or-clair); outline-offset: 1px; }
+.place-monture .ombre { height: 5px; width: 62%; margin: 0 auto; border-radius: 50%; background: #000; opacity: 0.45; }
+.place-monture small { display: block; font-size: 0.75rem; line-height: 1.2; color: var(--doux); margin-top: 3px; min-height: 1.2em; }
+.place-monture.touchee { background: rgba(217, 178, 111, 0.16); box-shadow: inset 0 0 0 2px var(--or); }
+.place-monture.portee small { color: var(--or-clair); font-weight: 700; }
+.place-monture.prochaine small { color: var(--texte); }
+/* les montures sombres ressortent mieux sur un petit halo clair */
+.place-monture.gagnee svg.monture-seule { filter: drop-shadow(0 0 3px rgba(243, 238, 228, 0.35)); }
+/* Les rangs (par rareté, 11 déc. 2026) : fond de la case, socle et nom à la couleur du rang ; Commune (argent) sans fond.
+   --rang : sur la vitrine sombre ; --rang-ecran : plus clair, pour les fonds de couleur de l'écran « Nouvelle monture ». */
+.rang-commune { --rang: #c9ced8; }
+.rang-rare { --rang: #5ea6ff; --rang-fond: rgba(94, 166, 255, 0.16); --rang-bord: rgba(94, 166, 255, 0.33); --rang-ecran: #a9cfff; }
+.rang-epique { --rang: #b98cf5; --rang-fond: rgba(185, 140, 245, 0.16); --rang-bord: rgba(185, 140, 245, 0.33); --rang-ecran: #d6bcff; }
+.rang-legendaire { --rang: #f2c14e; --rang-fond: rgba(242, 193, 78, 0.16); --rang-bord: rgba(242, 193, 78, 0.33); --rang-ecran: #f7d57a; }
+.rang-mythique { --rang: #ff6b70; --rang-fond: rgba(255, 107, 112, 0.16); --rang-bord: rgba(255, 107, 112, 0.33); --rang-ecran: #ffa3a6; }
+.rang-secrete { --rang: #f6bfd6; --rang-fond: rgba(246, 191, 214, 0.16); --rang-bord: rgba(246, 191, 214, 0.33); }
+.place-monture.gagnee:not(.rang-commune) { background: var(--rang-fond); box-shadow: inset 0 0 0 1px var(--rang-bord); }
+.place-monture.gagnee.touchee { box-shadow: inset 0 0 0 2px var(--or); }
+.place-monture.gagnee .ombre { height: 6px; width: 64%; border-radius: 3px; background: var(--rang); opacity: 1; margin-top: 1px; }
+.place-monture.gagnee small, .mc-dernieres li[class^="rang-"] small { color: var(--rang); font-weight: 700; }
+.place-monture.gagnee.portee small { color: var(--or-clair); }
+.montures-essai .rang { margin: 2px 0 0; font: 800 0.85rem/1.2 var(--titre); color: var(--rang); }
+.montures-essai .rang + .quand { margin-top: 2px; }
+.em-titre[class*="rang-"] { color: var(--rang-ecran, var(--or-clair)); }
+.ecran-monture.feuille .em-titre.rang-mythique { color: #b3262c; }
+.titre-rares { display: flex; justify-content: space-between; font-size: 0.82rem; color: var(--or-clair); margin: 30px 4px 0; font-weight: 700; }
+.titre-rares span { color: var(--doux); font-weight: 400; }
+
+/* Amis et classe : la monture portée sur la petite image, la vitrine et les thèmes réussis d'un ami */
+.dessin-monture { display: inline-block; line-height: 0; }
+.dessin-monture svg { width: 100%; height: 100%; display: block; }
+.vitrine-ami { margin-top: 10px; }
+.demande > .vitrine-ami { flex: 1 1 100%; margin-top: 0; }
+.vitrine-ami summary { cursor: pointer; color: var(--or-clair); font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+.vitrine-ami .aide { margin: 6px 0; }
+.vitrine-ami .fond-vitrine { padding: 4px 8px 16px; }
+.vitrine-ami .fond-vitrine::before { display: none; }
+.vitrine-ami .etagere { grid-template-columns: repeat(6, 1fr); }
+.themes-reussis { margin: 6px 0 0; padding: 0; list-style: none; font-size: 0.9rem; color: var(--doux); }
+.themes-reussis li { margin: 3px 0; }
+.themes-reussis b { color: var(--texte); font-weight: 600; }
+@media (prefers-reduced-motion: reduce) { .em-perso, .em-bas, .em-titre, .em-nom { transition: none; } }
+/* Fin de la première série : « Au fait, comment je t'appelle ? » (qcm.html, afficherPseudo). Le compagnon pose la question
+   dans sa bulle, puis le champ, « C'est moi » et « Passer ». */
+.fin-pseudo .bilan-dit { width: 100%; margin-bottom: 0; }
+.pseudo-form { display: grid; gap: 8px; width: 100%; max-width: 22rem; text-align: left; }
+.pseudo-form label { font-weight: 700; }
+.pseudo-form input { width: 100%; margin-top: 0; font-size: 1.1rem; }
+.pseudo-form .pseudo-aide { margin: 0 0 6px; color: var(--tres-doux); font-size: .84rem; }
+.pseudo-form .bouton { justify-content: center; }
+.pseudo-form .pseudo-passer { justify-self: center; }
+/* Missions du jour : chaque ligne est un lien (David, 11 déc. 2026), chevron à droite ; zone de 44 px au moins.
+   Mission faite : toujours cliquable, plus discrète. */
+.missions a.mission { grid-template-columns: 34px 1fr auto 18px; min-height: 44px; border-radius: 10px; }
+.missions a.mission .m-barre { grid-column: 2 / -2; }
+.missions .m-aller { grid-row: span 2; display: grid; place-items: center; color: var(--doux); }
+.missions .m-aller svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.missions a.mission:hover .m-aller { color: var(--or-clair); }
+.missions .faite a.mission .m-aller { opacity: .55; }
+.missions .faite a.mission .m-barre { opacity: .6; }
+
+/* Définitions : corrections des testeurs (11 déc. 2026, definitions.js).
+   Téléphone : « Retourner la carte », puis « Je savais / À revoir », restent collés en bas, au-dessus de la barre
+   d'onglets, même sur les écrans bas (375x667, 320x568) ; la carte se fait plus compacte sous 760 px de haut. */
+@media (max-width: 720px) {
+  .def-revision .def-actions { position: sticky; bottom: calc(78px + env(safe-area-inset-bottom)); z-index: 5; margin: 0 -16px; padding: 10px 16px; background: var(--fond); }
+  .raccourcis { display: none; }                         /* les touches du clavier : inutiles sur téléphone */
+}
+@media (max-width: 720px) and (max-height: 760px) {
+  .def-revision .barre { margin: 4px 0 10px; }
+  .def-face { min-height: 180px; padding: 16px 14px; gap: 8px; }
+  .def-carte { margin-bottom: 6px; }
+  .def-carte-terme { font-size: 1.7rem; }
+  .def-carte-definition { font-size: 1rem; line-height: 1.5; }
+  .def-carte-explication { font-size: 0.86rem; line-height: 1.45; padding-top: 8px; }
+}
+/* Les interrupteurs de filtre : toute la ligne fait 44 px de haut, le texte se touche aussi */
+.def-filtres .interrupteur-ligne { min-height: 44px; }
+.def-filtres .interrupteur-texte { padding: 10px 0; }
+/* Double appui : pas de zoom du navigateur sur les boutons (iPhone), le second toucher reste un clic */
+button, .bouton, .exo-carte, .def-carte { touch-action: manipulation; }
+/* Le pseudo (20 caractères sans espace) ne déborde jamais d'un titre à 320 px */
+.fin-premiers h2, .bilan-titre { overflow-wrap: anywhere; }
+.pseudo-form .pseudo-vide { margin: -2px 0 4px; color: var(--rouge); font-size: .88rem; font-weight: 600; }
+
+/* Atelier : téléphone tenu à l'horizontale (812x375, 844x390 ; corrections des testeurs, 11 déc. 2026).
+   L'en-tête du site s'efface pendant un niveau, le titre tient sur une ligne, la feuille à gauche est assez petite pour
+   tenir en hauteur, l'étape et les réponses à droite (même plan que sur grand écran, section 13.2). */
+@media (min-width: 721px) and (max-height: 500px) {
+  body.en-niveau .entete { display: none; }
+  main.page-atelier.en-jeu { max-width: none; padding: 8px 16px 16px; }
+  .jeu-corps { grid-template-columns: minmax(0, 1fr) minmax(250px, 330px); column-gap: 14px; }
+  #ecran-jeu .jeu-tete { margin: 0 0 8px; gap: 10px; }
+  #ecran-jeu .jeu-tete .retour { min-height: 40px; padding: 6px 12px 6px 8px; }
+  #ecran-jeu h2 { font-size: 1.05rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #ecran-jeu .jeu-tete .jeu-niveau { margin: 1px 0 0; font-size: 0.82rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .jeu-chapitre, .jeu-enjeu-mot { display: none; }
+  .etoiles-enjeu .ico { width: 20px; height: 20px; }
+  #ecran-jeu[data-zone="volet"] .jeu-dessin { top: 8px; padding: 6px; }
+  .jeu-dessin, #ecran-jeu[data-zone="feuille"] .jeu-table { max-width: calc((100vh - 96px) * 1.6); }
+  .jeu-table { padding: 6px; }
+  .jeu-etape { padding: 11px 13px 12px; }
+  .consigne { font-size: 1rem; }
+  .jeu-savoir { padding: 11px 13px 12px; }
+}
+/* Un niveau demandé par son adresse, pas encore ouvert (traces.js, direVerrouille) */
+.niveau-verrouille { margin: 0 0 14px; padding: 12px 16px; border-radius: 14px; background: var(--carte); border: 1px solid var(--bord-fort); color: var(--texte); }
+
+/* Définitions simplifiées (11 déc. 2026) : un seul gros bouton « Réviser » (ou « Reprendre ma révision »),
+   le nombre de cartes dessous ; à la fin d'un tour, l'exercice est proposé en une phrase */
+.def-boutons .def-gros, .def-reprise .def-gros { width: 100%; justify-content: center; font-size: 1.2rem; min-height: 58px; }
+.def-sous-bouton { width: 100%; margin: 8px 0 0; text-align: center; }
+.def-reprise { padding: 0; background: none; border: 0; text-align: center; }
+.def-reprise .def-sous-bouton { margin: 8px 0 0; font-weight: 400; }
+.def-reprise .def-abandonner { margin-top: 2px; }
+.def-fin .def-fin-exo { margin: 14px auto 10px; max-width: 34ch; }
+
+/* Définitions, 2e passe des testeurs (11 déc. 2026)
+   Une définition trop longue pour tenir avec ses boutons (320x568, longues cartes U42/U43) : les boutons viennent
+   après le texte au lieu de le recouvrir (definitions.js, montrerBoutonsCarte) */
+@media (max-width: 720px) {
+  .def-revision.carte-longue #def-actions-verso { position: static; margin: 4px 0 0; padding: 0; background: none; }
+}
+@media (max-width: 360px) {
+  .def-actions .bouton { flex-basis: 110px; padding-left: 10px; padding-right: 10px; }   /* « Je savais » et « À revoir » côte à côte */
+}
+/* L'interrupteur « déjà tombées » fait 44 px de haut : le bouton est plus haut, la piste dessinée garde ses 32 px */
+.def-filtres .interrupteur { height: 44px; background: none; border: 0; }
+.def-filtres .interrupteur::after { content: ""; position: absolute; left: 0; right: 0; top: 6px; height: 32px; box-sizing: border-box; border-radius: 999px; background: #0d1016; border: 1px solid rgba(255, 255, 255, 0.42); transition: background var(--doux-anim), border-color var(--vite); }
+.def-filtres .interrupteur:hover::after { border-color: var(--doux); }
+.def-filtres .interrupteur[aria-checked="true"] { background: none; }
+.def-filtres .interrupteur[aria-checked="true"]::after { background: var(--or-fond); border-color: var(--or); }
+.def-filtres .interrupteur-point { top: 10px; left: 4px; z-index: 1; }

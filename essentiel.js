@@ -151,6 +151,19 @@ function compterJour(juste) {
   } catch (e) {}
 }
 
+// Missions du jour (rythme.js, missionsDuJour) : ce que les autres données ne disent pas, compté pour aujourd'hui
+// seulement (localStorage « missions » = { le: "AAAA-MM-JJ", atelier: niveaux réussis, affilee: meilleure suite de justes }).
+// Les bonnes réponses viennent de « jours », les définitions de « definitions ».
+function compterMission(type, valeur) {
+  try {
+    const k = jourLocal();
+    let m = Coffre.lireJson("missions");
+    if (m.le !== k) m = { le: k };
+    m[type] = type === "affilee" ? Math.max(Number(m[type]) || 0, valeur || 0) : (Number(m[type]) || 0) + 1;
+    Coffre.ecrireJson("missions", m);
+  } catch (e) {}
+}
+
 // Au chargement : on passe les anciennes données (repérées par l'énoncé) sous les identifiants stables,
 // dans ce navigateur et dans ce qui attend d'être envoyé en ligne.
 (function () {
@@ -567,7 +580,11 @@ document.querySelectorAll("img[data-pose]").forEach(img => {
 // Lit un nombre écrit à la française : virgule ou point, − ou -, espaces, 2,5e-3. Sinon null.
 function lireNombre(texte) {
   if (typeof texte !== "string") return null;
-  const s = texte.trim().replace(/[\s  ]/g, "").replace(/[−–—]/g, "-").replace(",", ".");
+  let s = texte.trim().replace(/[\s  ]/g, "").replace(/[−–—]/g, "-").replace(",", ".");
+  // Une unité écrite après le nombre, comme sur une copie (« 25 mm », « −20 δ », « 733,93 € », « 27° ») : ignorée.
+  // Elle commence par une lettre ou un symbole d'unité (jamais un chiffre, un signe ou « x » : « 12x3 » reste refusé).
+  const avecUnite = s.match(/^([+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)((?![x×]|e[+-]?\d)[a-zµμ°%‰€$£δΔ'’"][a-zµμ°%‰€$£δΔ'’"\/²³⁻¹·.\-\d]*)$/i);
+  if (avecUnite) s = avecUnite[1];
   if (!/^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(s)) return null;
   const v = parseFloat(s);
   return isFinite(v) ? v : null;
@@ -583,25 +600,35 @@ function ecrireNombre(v, decimales, avecSigne) {
   if (v < 0 && Number(t.replace(",", ".").replace(/ /g, "")) !== 0) return "−" + t;
   return (avecSigne && v > 0 ? "+" : "") + t;
 }
-// Corrige une valeur tapée. reponse = { valeur, unite, decimales, tolerance | toleranceRelative, signe }.
+// Corrige une valeur tapée. reponse = { valeur, unite, decimales, tolerance | toleranceRelative, signe, signeLibre }.
+// Le signe est toujours contrôlé (−0,185 pour 0,185 : « juste au signe près », compté faux) ; « + » affiché seulement si signe: true.
+// signeLibre: true (Atelier, grandeur « sans le signe ») : seule la valeur absolue compte.
 // Renvoie { etat: "vide" | "juste" | "signe" | "unite" | "faux", arrondi (juste mais pas à l'arrondi demandé), valeur }
 function corrigerCalcul(reponse, texte) {
   const v = lireNombre(texte);
   if (v === null) return { etat: "vide" };
-  const V = reponse.valeur, avecSigne = reponse.signe !== false;
+  const resultat = corrigerValeur(reponse, v, texte);
+  resultat.plus = /^\s*\+/.test(String(texte));        // « + » tapé par l'élève (redit tel quel dans « Tu as tapé »)
+  return resultat;
+}
+function corrigerValeur(reponse, v, texte) {
+  const V = reponse.valeur, avecSigne = !reponse.signeLibre;
   const dec = reponse.decimales === undefined ? 2 : reponse.decimales;
   const tol = (reponse.tolerance !== undefined ? reponse.tolerance
     : reponse.toleranceRelative !== undefined ? Math.abs(V) * reponse.toleranceRelative
     : 0.5 * 10 ** -dec) + 1e-9;
   const proche = x => avecSigne ? Math.abs(x - V) <= tol : Math.abs(Math.abs(x) - Math.abs(V)) <= tol;
   if (proche(v)) {
-    const partie = String(texte).trim().replace(/[eE].*$/, "").split(/[.,]/)[1] || "";
+    const partie = String(texte).trim().replace(/[eE][+-−]?\d.*$/, "").split(/[.,]/)[1] || "";
     const decTapees = partie.replace(/\D/g, "").length;
     return { etat: "juste", valeur: v, arrondi: reponse.decimales !== undefined && decTapees !== reponse.decimales };
   }
   if (avecSigne && Math.abs(-v - V) <= tol && V !== 0) return { etat: "signe", valeur: v };
+  // « Bonne valeur, mauvaise unité » : seulement si, ramenée à la bonne puissance de 10, la valeur est vraiment la
+  // bonne (à 5 % près en plus de la tolérance). Sinon 15 passait pour « 2 m à un facteur 10 près » (1,5 ≈ 2 ± 0,5).
   for (const k of [1, 2, 3, 6, 9, -1, -2, -3, -6, -9]) {
-    if (V !== 0 && proche(v / 10 ** k)) return { etat: "unite", valeur: v };
+    const x = v / 10 ** k;
+    if (V !== 0 && proche(x) && Math.abs(Math.abs(x) - Math.abs(V)) <= 0.05 * Math.abs(V) + 1e-9) return { etat: "unite", valeur: v };
   }
   return { etat: "faux", valeur: v };
 }
@@ -613,9 +640,11 @@ function messageCalcul(reponse, resultat) {
 function messageCalculBrut(reponse, resultat) {
   const unite = reponse.unite ? " " + reponse.unite : "";
   const dec = reponse.decimales === undefined ? 2 : reponse.decimales;
-  const attendu = ecrireNombre(reponse.valeur, dec, reponse.signe !== false) + unite;
+  const attendu = ecrireNombre(reponse.valeur, dec, reponse.signe === true) + unite;
   const arrondi = dec === 0 ? "à l'unité" : "à " + ecrireNombre(10 ** -dec, dec) + " près";
   if (resultat.etat === "juste") return resultat.arrondi ? "Juste. Pense à arrondir " + arrondi + " comme demandé : " + attendu + "." : "Juste : " + attendu + ".";
+  // Sans « signe: true », la grandeur est positive (probabilité, durée, montant…) : pas de « mesure algébrique »
+  if (resultat.etat === "signe" && reponse.signe !== true && reponse.valeur > 0) return "Cette grandeur ne peut pas être négative. La réponse est " + attendu + ".";
   if (resultat.etat === "signe") return "Ta valeur est juste au signe près : attention au sens (mesure algébrique). La réponse est " + attendu + ".";
   if (resultat.etat === "unite") return reponse.unite
     ? "Ta valeur est juste mais pas dans la bonne unité : la réponse est attendue en " + reponse.unite + " : " + attendu + "."

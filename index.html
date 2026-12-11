@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Révise le BTS Opticien-Lunetier en t'entraînant : plus de 1 000 questions corrigées et expliquées sur les 5 épreuves, à partir des sujets officiels, des tracés et des calculateurs d'optique. Gratuit.">
 <meta name="theme-color" content="#13171f">
+<meta name="color-scheme" content="dark"><style>html { background: #13171f; }</style><!-- fond sombre dès la première image : pas de flash blanc entre deux pages -->
 <!-- Ces balises "og" règlent l'aperçu quand on partage le lien (WhatsApp, Discord, Messenger…) -->
 <title>Opticonversion · Révise le BTS OL en t'entraînant</title>
 <!-- Partage d'un lien (ajouter-balises-partage.py) -->
@@ -25,7 +26,7 @@
 <script>/* Première ouverture : aucune réponse, pas de compte, écran pas encore passé (rythme.js, preparerPremiersPas). Les robots d'indexation voient la page normale. */ try { var pr = localStorage.getItem("progression"), robot = /bot|crawl|spider|lighthouse/i.test(navigator.userAgent); if ((!pr || pr === "{}") && !localStorage.getItem("compte-uid") && localStorage.getItem("accueil") !== "passe" && !robot) document.documentElement.dataset.accueil = "premier"; else if (pr && pr !== "{}" && !robot) { /* Les jours suivants : l'écran de la séance du jour, tant qu'elle n'est ni faite ni passée (rythme.js, preparerEcranDuJour, qui confirme ou corrige) */ var d = new Date(), k = d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2), j = JSON.parse(localStorage.getItem("jours") || "{}") || {}, o = Number(localStorage.getItem("objectif")) || 10, e = j[k] || {}; if (Object.keys(j).some(function (x) { return x < k && j[x] && j[x].n > 0; }) && localStorage.getItem("seance-passee") !== k && !e.ok && !(e.n >= o)) document.documentElement.dataset.accueil = "jour"; } } catch (e) {}</script>
 <link rel="preload" href="polices/bodoni-moda.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="polices/atkinson-hyperlegible-next.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="polices/public-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="polices/nunito.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="manifest" href="manifest.webmanifest">
 <!-- Pages du menu chargées d'avance quand le doigt ou la souris s'en approche (Chrome, Edge ; les autres l'ignorent). Seulement le HTML : aucun script n'y tourne, rien n'est compté. -->
 <script type="speculationrules">{"prefetch": [{"where": {"and": [{"href_matches": "/*"}, {"selector_matches": "nav a, .pied-liens a[href$='.html']"}]}, "eagerness": "moderate"}]}</script>
@@ -34,7 +35,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Opticonversion">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<link rel="stylesheet" href="style.css?v=df6e67ec">
+<link rel="stylesheet" href="style.css?v=f018e6be">
 </head>
 <body data-rafraichir="oui">
 
@@ -260,10 +261,10 @@
      puis ces fichiers s'exécutent dans cet ordre, avant accueil.js, banc.js… et compte.js (module, toujours en dernier). -->
 <script src="epreuves.js?v=0ffb53e9" defer></script>
 <script src="catalogue.js?v=c675bf30" defer></script>
-<script src="questions-U41.js?v=4c05ff1c" defer></script>
-<script src="questions-U42.js?v=f125429a" defer></script>
+<script src="questions-U41.js?v=c4cc0500" defer></script>
+<script src="questions-U42.js?v=a126920c" defer></script>
 <script src="questions-U43.js?v=3f0f4a4d" defer></script>
-<script src="questions-U5.js?v=d8c7c46e" defer></script>
+<script src="questions-U5.js?v=a63541d3" defer></script>
 <script src="questions-U3.js?v=da1c7e07" defer></script>
 <!-- Sujets blancs : leurs questions ratées comptent dans « À revoir » comme sur qcm.html (un fichier absent ne casse rien) -->
 <script src="sujets-U5.js?v=cdb57d8d" defer></script>
@@ -271,18 +272,25 @@
 <script src="sujets-U42.js?v=c6f50368" defer></script>
 <script src="sujets-U43.js?v=dfefbcf9" defer></script>
 <script src="sujets-U41.js?v=85599410" defer></script>
-<script src="coffre.js?v=31a47983" defer></script>
-<script src="essentiel.js?v=dafce974" defer></script>
-<script src="rythme.js?v=65c2c865" defer></script>
+<script src="coffre.js?v=b12d82ab" defer></script>
+<script src="essentiel.js?v=d0859f51" defer></script>
+<script src="rythme.js?v=7ff783a5" defer></script>
 <script src="series.js?v=428d3e77" defer></script>
-<script src="accueil.js?v=bc5c9e3b" defer></script>
-<script src="banc.js?v=7a80e12d" defer></script>
+<script src="diosl-anime.js?v=2b13088f" defer></script>
+<script src="linouche-anime.js?v=17d020ed" defer></script>
+<script src="compagnons-anime.js?v=925b6dae" defer></script>
+<script src="montures.js?v=3aa16adb" defer></script>
+<script src="demarrage.js?v=036acb1f" defer></script>
+<script src="accueil.js?v=c44b59e8" defer></script>
+<script src="banc.js?v=1b98b871" defer></script>
+<script src="montures-anime.js?v=bc126cc3" defer></script>
+<script src="sons.js?v=ca2ddcaa" defer></script>
 <script src="compter.js?v=234d3f31" defer></script>
-<script src="vivant.js?v=0b03b85f" defer></script>
+<script src="vivant.js?v=8de46d26" defer></script>
 <script src="recherche.js?v=cf3074dd" defer></script>
 <script src="appli.js?v=d46115d9" defer></script>
 <script src="lettre.js?v=19f9a41a" defer></script>
-<script type="module" src="compte.js?v=a0cb35e6"></script>
+<script type="module" src="compte.js?v=fab12c0f"></script>
 <!-- Mesure d'audience anonyme, sans cookies (GoatCounter) -->
 <script data-goatcounter="https://opticonversion.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>

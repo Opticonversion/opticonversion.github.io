@@ -14,7 +14,7 @@ service cloud.firestore {
     match /eleves/{uid} {
       allow read, delete: if request.auth != null && request.auth.uid == uid;
       allow create, update: if request.auth != null && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(["progression", "progressionT", "records", "revisions", "profil", "maj", "jours", "objectif", "traces", "pasVu"])
+        && request.resource.data.keys().hasOnly(["progression", "progressionT", "records", "revisions", "profil", "maj", "jours", "objectif", "traces", "pasVu", "montures", "definitions"])
         && request.resource.data.progression is string && request.resource.data.progression.size() < 200000
         && request.resource.data.get("progressionT", "") is string && request.resource.data.get("progressionT", "").size() < 200000
         && request.resource.data.records is string && request.resource.data.records.size() < 50000
@@ -25,7 +25,11 @@ service cloud.firestore {
         && request.resource.data.get("objectif", "") is string && request.resource.data.get("objectif", "").size() < 200
         && request.resource.data.get("traces", "") is string && request.resource.data.get("traces", "").size() < 20000
         // Depuis le 3 déc. 2026 : thèmes cochés « Pas encore vu en cours » (300 au plus, coffre.js)
-        && request.resource.data.get("pasVu", "") is string && request.resource.data.get("pasVu", "").size() < 30000;
+        && request.resource.data.get("pasVu", "") is string && request.resource.data.get("pasVu", "").size() < 30000
+        // Depuis le 19 déc. 2026 : montures à collectionner (gagnées, jours de missions finies, portée ; coffre.js)
+        && request.resource.data.get("montures", "") is string && request.resource.data.get("montures", "").size() < 20000
+        // Depuis le 19 déc. 2026 : définitions sues ou à revoir (tiroir et heure de chaque carte, 1500 au plus ; coffre.js)
+        && request.resource.data.get("definitions", "") is string && request.resource.data.get("definitions", "").size() < 120000;
     }
 
     // ---------- Mes amis (amis.html) ----------
@@ -50,8 +54,22 @@ service cloud.firestore {
         && s.lundi is string && s.lundi.size() == 10
         && nombreValide(s.questions) && s.jours is int && s.jours >= 0 && s.jours <= 7;
     }
+    // La vitrine (19 déc. 2026, décision de David) : numéros des montures gagnées (1 à 50), celle que porte le
+    // compagnon (0 = ses lunettes d'origine), noms des thèmes réussis « U5/Worth|U3/… » (aucun pourcentage). Champs
+    // facultatifs : les résumés et les listes de classe d'avant restent valables.
+    // Numéros 1 à 50 (42 montures depuis les paliers du 10 déc. 2026, place pour quelques autres)
+    function monturesValides(d) {
+      return (!("montures" in d) || (d.montures is list && d.montures.size() <= 50
+          && d.montures.hasOnly([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50])))
+        && (!("portee" in d) || (d.portee is int && d.portee >= 0 && d.portee <= 50));
+    }
+    function vitrineValide(d) {
+      return monturesValides(d)
+        && (!("themes" in d) || (d.themes is string && d.themes.size() <= 8000));
+    }
     function resumeValide(d) {
-      return d.keys().hasOnly(["code", "pseudo", "avatar", "annee", "questions", "reussite", "serie", "semaine", "jour", "maj"])
+      return d.keys().hasOnly(["code", "pseudo", "avatar", "annee", "questions", "reussite", "serie", "semaine", "jour", "maj", "montures", "portee", "themes"])
+        && vitrineValide(d)
         && d.code is string && d.code.matches('^[A-HJ-NP-Z2-9]{6}$')
         && d.get("pseudo", "") is string && d.get("pseudo", "").size() <= 20
         && d.get("avatar", "") is string && d.get("avatar", "").size() <= 20
@@ -208,7 +226,7 @@ service cloud.firestore {
     }
     // Ce que l'élève envoie à sa classe (calculerResumeClasse, rythme.js)
     function membreValide(d) {
-      return d.keys().hasOnly(["prenom", "pseudo", "avatar", "rejoint", "questions", "reussite", "themes", "jours", "notes", "cas", "maj"])
+      return d.keys().hasOnly(["prenom", "pseudo", "avatar", "rejoint", "questions", "reussite", "themes", "jours", "notes", "cas", "montures", "portee", "maj"])
         && texteValide(d.prenom, 1, 30)
         && texteValide(d.get("pseudo", ""), 0, 20) && texteValide(d.get("avatar", ""), 0, 20)
         && nombreValide(d.get("questions", 0))
@@ -218,6 +236,9 @@ service cloud.firestore {
         && d.get("notes", {}) is map && d.get("notes", {}).size() <= 30
         // cas (5 déc. 2026) : meilleur score de chaque cas pratique, { "U5/CAS-U5-01": 72 }, le score seulement
         && d.get("cas", {}) is map && d.get("cas", {}).size() <= 60
+        // montures, portee (10 déc. 2026) : sa vitrine de montures, vue par les profs dans sa fiche ; facultatifs
+        // (les fiches d'avant restent valables). « themes » reste la réussite par thème, pas la liste des thèmes réussis.
+        && monturesValides(d)
         && d.maj == request.time;
     }
 
@@ -305,7 +326,7 @@ service cloud.firestore {
 
       // La liste de la classe pour les élèves (3 déc. 2026, choix de David) : un élève de la classe qui coche « Me
       // montrer à ma classe » y publie son pseudo, son personnage et son code ami (le sien : vérifié dans codes), pour
-      // que ses camarades le demandent en ami. Jamais le prénom ni le résumé. Lue seulement par les élèves de la classe
+      // que ses camarades le demandent en ami, et depuis le 19 déc. sa vitrine (vitrineValide). Jamais le prénom ni le résumé. Lue seulement par les élèves de la classe
       // qui se montrent eux-mêmes ; effacée par l'élève (se cacher, quitter) ou par un prof de la classe (retirer).
       match /visibles/{uid} {
         allow get: if request.auth != null && (request.auth.uid == uid
@@ -314,7 +335,8 @@ service cloud.firestore {
           && exists(cheminVisible(code, request.auth.uid));
         allow create, update: if request.auth != null && request.auth.uid == uid
           && exists(cheminMembre(code, uid))
-          && request.resource.data.keys().hasOnly(["pseudo", "avatar", "code", "maj"])
+          && request.resource.data.keys().hasOnly(["pseudo", "avatar", "code", "maj", "montures", "portee", "themes"])
+          && vitrineValide(request.resource.data)
           && texteValide(request.resource.data.get("pseudo", ""), 0, 20)
           && texteValide(request.resource.data.get("avatar", ""), 0, 20)
           && request.resource.data.code is string && request.resource.data.code.matches('^[A-HJ-NP-Z2-9]{6}$')

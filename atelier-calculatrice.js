@@ -480,7 +480,7 @@
       form.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
     }
     // Le signe ne compte (et ne s'écrit) que pour une réponse négative : « 0,883 », pas « +0,883 »
-    function rep(r) { return { valeur: r.valeur, decimales: r.decimales, unite: "", signe: r.valeur < 0 }; }
+    function rep(r) { return { valeur: r.valeur, decimales: r.decimales, unite: "", signe: r.valeur < 0, signeLibre: r.valeur >= 0 }; }
     function suite(tout) {
       const bilan = el("p", "atc-bilan");
       if (partie + 1 < exo.parties.length) {

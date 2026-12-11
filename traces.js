@@ -29,11 +29,37 @@
   const bas = ["₀", "₁", "₂", "₃", "₄"];
 
   // ---------------- Progression (gardée dans le navigateur) ----------------
-  const lireEtoiles = () => { try { return JSON.parse(localStorage.getItem("traces") || "{}") || {}; } catch (e) { return {}; } };
+  // Les étoiles, de 1 à 3 par niveau. Une valeur abîmée (texte, 3.5, −1) est ignorée. etoilesSeance : une copie en mémoire,
+  // pour que l'élève avance quand même si le navigateur refuse de rien garder (Safari « bloquer tous les cookies »).
+  const etoilesSeance = {};
+  const lireEtoiles = () => {
+    let t = null;
+    try { t = JSON.parse(localStorage.getItem("traces") || "{}"); } catch (e) {}
+    const propre = {};
+    [t && typeof t === "object" ? t : {}, etoilesSeance].forEach(o => {
+      for (const [k, v] of Object.entries(o)) { const n = typeof v === "number" ? v : NaN; if (Number.isInteger(n) && n >= 1 && n <= 3 && !(propre[k] >= n)) propre[k] = n; }
+    });
+    return propre;
+  };
   function noterEtoiles(id, etoiles) {
     const t = lireEtoiles();
     if (!t[id] || etoiles > t[id]) t[id] = etoiles;
+    if (!(etoilesSeance[id] >= t[id])) etoilesSeance[id] = t[id];
     try { localStorage.setItem("traces", JSON.stringify(t)); } catch (e) {}
+    // Le compte (compte.js) envoie les étoiles tout de suite, comme pour le QCM, sans attendre la page suivante
+    try { window.dispatchEvent(new Event("progression-modifiee")); } catch (e) {}
+    if (etoiles > 0 && typeof compterMission === "function") compterMission("atelier");     // mission du jour (essentiel.js)
+    // Montures à collectionner (montures-anime.js) : dernière mission du jour, ou tout l'Atelier en 3 étoiles. L'écran attend
+    // la fin du niveau : si l'élève a déjà ouvert le suivant, il vient à la fin de celui-ci, ou au retour à la liste.
+    if ((etoiles > 0 || montureDifferee) && window.EcranMonture) setTimeout(montrerMontureSiLibre, 2200);
+  }
+  let montureDifferee = false;
+  function montrerMontureSiLibre() {
+    if (!window.EcranMonture) return;
+    const jeu = $("ecran-jeu");
+    if (jeu && !jeu.hidden && !jeu.classList.contains("termine")) { montureDifferee = true; return; }      // un niveau se joue
+    montureDifferee = false;
+    EcranMonture.verifierEtMontrer(0);
   }
   // Les niveaux d'une épreuve dans l'ordre où la liste les montre (chapitre par chapitre) : la même numérotation partout
   const niveauxDe = code => {
@@ -634,7 +660,8 @@
   // Au téléphone, la correction qui arrive est ramenée à l'écran (sans cacher le dessin plus que nécessaire)
   // garderDessin : pendant un 2e essai, le dessin doit rester à l'écran (on y rejoue), quitte à laisser une partie du message dessous
   function montrerRetour(garderDessin) {
-    const large = typeof matchMedia === "function" && matchMedia("(min-width: 1000px)").matches;   // dessin dans sa colonne, collant
+    // dessin dans sa colonne, collant : grand écran, ou téléphone tenu à l'horizontale (même règle que style.css, 13.2)
+    const large = typeof matchMedia === "function" && matchMedia("(min-width: 1000px), (min-width: 721px) and (max-height: 500px)").matches;
     if (garderDessin && !large) cadrer(document.querySelector(".jeu-dessin"), true, true, "milieu");
     else cadrer(garderDessin ? $("jeu-consigne") : $("jeu-retour"), true, true, garderDessin ? true : false);
   }
@@ -1829,15 +1856,16 @@
       if (b === null) return null;
       const u = E.unite !== undefined ? E.unite : Mecanique.UNITES[E.grandeur] || "", MM = { mm: 1, cm: 0.1, m: 0.001, "µm": 1000 };
       const base = Mecanique.UNITES[E.grandeur], f = base === "mm" ? MM[u] || 1 : base === "µm" ? (MM[u] || 1000) / 1000 : 1;
-      return { valeur: b * f, unite: u, decimales: E.decimales !== undefined ? E.decimales : 1, signe: false, tolerance: E.tolerance, toleranceRelative: E.toleranceRelative };
+      return { valeur: b * f, unite: u, decimales: E.decimales !== undefined ? E.decimales : 1, signe: false, signeLibre: true, tolerance: E.tolerance, toleranceRelative: E.toleranceRelative };
     }
     const brute = S.schema ? Optique.grandeurSchema(S.schema, E.grandeur) : Optique.grandeur(S.sys, E.grandeur, { apres: E.apres, champ: E.champ, espace: S.N.espaceChamps && S.N.espaceChamps.apres });
     if (brute === null) return null;
     const unite = E.unite !== undefined ? E.unite : UNITE_PAR_DEFAUT[E.grandeur] || "";
     const longueur = ["FA", "OA'", "A'B'", "f-systeme", "rayon-champ", "remotum", "punctum"].includes(E.grandeur);
     const facteur = longueur && !S.schema ? ({ mm: 1, cm: 0.1, m: 0.001 }[unite] || 1) : 1;     // les schémas donnent déjà des cm
+    const signe = E.signe !== undefined ? E.signe : SIGNE_PAR_DEFAUT[E.grandeur] !== false;
     return { valeur: brute * facteur, unite, decimales: E.decimales !== undefined ? E.decimales : 1,
-      signe: E.signe !== undefined ? E.signe : SIGNE_PAR_DEFAUT[E.grandeur] !== false,
+      signe, signeLibre: !signe,                // « sans le signe » : seule la valeur absolue compte (essentiel.js)
       tolerance: E.tolerance, toleranceRelative: E.toleranceRelative };
   }
   function gesteCalcul(E, fini) {
@@ -3724,6 +3752,7 @@
   function ouvrir(N) {
     if (!N || !debloque(N)) return;
     niveau = N;
+    const verrou = document.getElementById("niveau-verrouille"); if (verrou) verrou.remove();
     const liste = niveauxDe(N.epreuve);
     history.replaceState(null, "", "#" + N.id);
     choisirAtelier(N.epreuve, true);
@@ -4270,6 +4299,7 @@
     clearTimeout(b.minuterie); b.minuterie = setTimeout(() => b.classList.remove("verrou-dit"), 3500);
   }
   function afficherNiveaux() {
+    if (montureDifferee) setTimeout(montrerMontureSiLibre, 300);      // l'écran de monture attendait la fin du niveau
     nettoyerGlisser();
     remettreActions();
     const quitte = !$("ecran-jeu").hidden && niveau ? niveau.id : null;      // on revient d'un niveau : le focus y retourne
@@ -4374,20 +4404,38 @@
   construireOnglets();
   if (integre) demarrerIntegre();
   else {
+  // Un niveau demandé par son adresse mais pas encore ouvert (lien de la recherche du site) : on le dit au-dessus de la liste
+  function direVerrouille(N) {
+    const liste = $("niveaux");
+    if (!liste) return;
+    const ancien = document.getElementById("niveau-verrouille");
+    if (ancien) ancien.remove();
+    const p = document.createElement("p");
+    p.id = "niveau-verrouille";
+    p.className = "niveau-verrouille";
+    p.setAttribute("role", "status");
+    const memes = niveauxDe(N.epreuve).filter(x => (x.chapitre || "") === (N.chapitre || "")), avant = memes[memes.indexOf(N) - 1];
+    p.textContent = "Le niveau « " + N.titre + " » n'est pas encore ouvert" + (avant ? " : réussis d'abord « " + avant.titre + " »." : ".");
+    liste.before(p);
+  }
   // Adresses : #U42-5 (un niveau), #U43 (un onglet), #5 (ancienne adresse = U42-5)
   const h = decodeURIComponent(location.hash.slice(1));
   const id = /^\d+$/.test(h) ? "U42-" + h : h;
-  const demande = NIVEAUX.find(N => N.id === id);
+  // #suivant (mission « Réussis 1 niveau de l'Atelier » de l'accueil) : le premier niveau ouvert et pas encore réussi,
+  // onglet après onglet (OGP, ETSO, Vision) ; tout réussi : l'onglet OGP
+  const suivant = h === "suivant" ? ATELIERS.flatMap(a => niveauxDe(a.code)).find(N => debloque(N) && !lireEtoiles()[N.id]) : null;
+  if (h === "suivant") history.replaceState(null, "", suivant ? "#" + suivant.id : "#U42");
+  const demande = suivant || NIVEAUX.find(N => N.id === id);
   if (ATELIERS.some(a => a.code === h) && niveauxDe(h).length) choisirAtelier(h);
   else if (demande && debloque(demande)) { choisirAtelier(demande.epreuve); ouvrir(demande); }
-  else choisirAtelier(demande ? demande.epreuve : "U42");
+  else { choisirAtelier(demande ? demande.epreuve : "U42"); if (demande) direVerrouille(demande); }
 
   // Bouton « précédent » du navigateur ou adresse changée à la main : on suit l'adresse
   addEventListener("hashchange", () => {
     const h2 = decodeURIComponent(location.hash.slice(1)), N2 = NIVEAUX.find(N => N.id === h2);
     if (N2 && debloque(N2)) ouvrir(N2);
     else if (ATELIERS.some(a => a.code === h2) && niveauxDe(h2).length) choisirAtelier(h2);
-    else if (N2) choisirAtelier(N2.epreuve);        // niveau pas encore ouvert (recherche du site) : son onglet, comme à l'arrivée
+    else if (N2) { choisirAtelier(N2.epreuve); direVerrouille(N2); }      // niveau pas encore ouvert (recherche du site) : son onglet, comme à l'arrivée
   });
   }
 

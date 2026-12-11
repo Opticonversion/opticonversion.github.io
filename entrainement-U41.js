@@ -89,7 +89,7 @@ QUESTIONS.push(
     question: "La température y d'un verre vérifie y' + 0,25y = 5, avec y(0) = 60. Quelle est la solution ?",
     choix: ["y = 20 + 40 e^(−0,25t)", "y = 20 + 60 e^(−0,25t)", "y = 60 e^(−0,25t)", "y = 5 + 55 e^(−0,25t)"],
     bonne: 0,
-    explication: "Solution constante : 0,25 c = 5, donc c = 20. Les solutions sont y = k e^(−0,25t) + 20. Condition initiale : y(0) = k + 20 = 60, donc k = 40. La dernière réponse oublie de diviser 5 par 0,25 pour trouver la constante.",
+    explication: "Solution constante : 0,25 c = 5, donc c = 20. Les solutions sont y = k e^(−0,25t) + 20. Condition initiale : y(0) = k + 20 = 60, donc k = 40. 5 + 55 e^(−0,25t) oublie de diviser 5 par 0,25. 20 + 60 e^(−0,25t) oublie de retirer 20 de y(0). 60 e^(−0,25t) oublie la solution constante.",
     indice: "Cherche d'abord la solution constante, écris la forme générale, puis utilise y(0) = 60 pour trouver k."
   },
   {
@@ -348,7 +348,7 @@ QUESTIONS.push(
     difficulte: "moyen",
     question: "Un ajustement donne z = ln y = 0,2x + 3, où x est le rang de l'année. Quelle valeur de y prévoit-on pour x = 5 ? (arrondie au dixième)",
     reponse: {"valeur": 54.6, "unite": "", "decimales": 1, "signe": false},
-    explication: "Pour x = 5 : z = 0,2 × 5 + 3 = 4. Comme z = ln y, on a y = e⁴ ≈ 54,6. La réponse 4 est la valeur de z, pas celle de y.",
+    explication: "Pour x = 5 : z = 0,2 × 5 + 3 = 4. Comme z = ln y, on a y = e⁴ ≈ 54,6. Répondre 4, c'est donner z, pas y.",
     indice: "Calcule z, puis reviens à y avec la fonction exponentielle."
   },
   {

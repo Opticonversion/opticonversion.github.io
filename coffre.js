@@ -22,9 +22,16 @@ const Coffre = (() => {
     "profil":               { efface: true,  synchro: true, quoi: "pseudo, année, personnage (profil)" },
     "attente":              { efface: true,  quoi: "changements pas encore envoyés en ligne" },
     "compte-uid":           { efface: true,  quoi: "compte avec lequel ce navigateur s'est synchronisé en dernier" },
+    "compte-precedent":     { efface: true,  quoi: "compte déconnecté de ce navigateur : son travail resté ici n'ira jamais dans un autre compte" },
     "compte-connu":         { efface: true,  quoi: "ce navigateur s'est déjà connecté à un compte (formulaire sur « J'ai un compte »)" },
     "jours":                { efface: true,  quoi: "réponses données chaque jour (série de jours)" },
     "objectif":             { efface: true,  quoi: "objectif du jour (5, 10 ou 20)" },
+    "flamme":               { efface: true,  quoi: "série de jours connue pour la petite flamme du menu, et jour où l'écran de la série a été montré" },
+    "missions":             { efface: true,  quoi: "missions du jour : niveaux de l'Atelier réussis et meilleure suite de bonnes réponses, pour aujourd'hui seulement" },
+    "montures":             { efface: true,  synchro: true, quoi: "montures à collectionner : montures gagnées, jours où les 3 missions ont été faites, monture portée, meilleure flamme (montures)" },
+    "objectif-serie":       { efface: true,  quoi: "objectif de série choisi (7, 14 ou 30 jours d'affilée)" },
+    "bulles":               { efface: true,  quoi: "phrases de ton personnage déjà dites (pour ne pas redire la même), jour de la dernière phrase de l'accueil, et si ton prénom t'a déjà été demandé" },
+    "reprise":              { efface: true,  quoi: "dernière série du QCM laissée en cours (adresse, questions, réponse en cours), pour la reprendre depuis l'accueil" },
     "objectif-choisi-le":   { efface: true,  quoi: "jour où l'objectif a été choisi" },
     "objectif-t":           { efface: true,  quoi: "heure du choix de l'objectif : le plus récent gagne entre appareils (objectif)" },
     "jours-autres":         { efface: true,  quoi: "réponses données chaque jour sur tes autres appareils, additionnées (jours)" },
@@ -38,7 +45,7 @@ const Coffre = (() => {
     "accueil":              { efface: true,  quoi: "première ouverture de l'accueil déjà faite" },
     "decouverte":           { efface: true,  quoi: "cartes de découverte déjà vues" },
     "traces":               { efface: true,  quoi: "étoiles de l'Atelier des tracés (traces)" },
-    "definitions":          { efface: true,  quoi: "définitions sues ou à revoir" },
+    "definitions":          { efface: true,  synchro: true, quoi: "définitions sues ou à revoir : tiroir et heure de la dernière réponse de chaque carte (definitions)" },
     "definitions-seances":  { efface: true,  quoi: "révision de définitions en cours" },
     "examen-en-cours":      { efface: true,  quoi: "examen blanc commencé" },
     "examen-dernier":       { efface: true,  quoi: "dernière copie d'examen blanc corrigée" },
@@ -71,9 +78,11 @@ const Coffre = (() => {
   };
   // Les données copiées en ligne : clé du navigateur → champ Firestore
   const SYNCHRO = { "progression": "progression", "progression-t": "progressionT", "records": "records", "revisions": "revisions", "profil": "profil",
-    "jours": "jours", "objectif": "objectif", "traces": "traces", "pas-vu": "pasVu" };
+    "jours": "jours", "objectif": "objectif", "traces": "traces", "pas-vu": "pasVu", "definitions": "definitions" };
   // Série de jours en ligne : 70 jours par appareil (comme « jours » dans essentiel.js), 6 appareils au plus
   const JOURS_GARDES = 70, APPAREILS_GARDES = 6;
+  // Cartes de définitions gardées en ligne (le site en a environ 260 ; les ids retirés ne sont jamais réutilisés)
+  const DEFINITIONS_GARDEES = 1500;
 
   // ---------- 2. Lire et écrire sans jamais planter ----------
   const stockage = () => { try { return typeof localStorage === "undefined" ? null : localStorage; } catch (e) { return null; } };
@@ -200,7 +209,11 @@ const Coffre = (() => {
     for (const [k, v] of Object.entries(objet(local.traces))) if (typeof v === "number" && (traces[k] === undefined || v > traces[k])) traces[k] = v;
     // Thèmes « Pas encore vu en cours » : pour chaque thème, le choix le plus récent gagne
     const pasVu = fusionnerPasVu(texteJson(d.pasVu), local.pasVu);
-    return { jours, joursAutres, objectif, traces, pasVu };
+    // Montures à collectionner : rien de gagné ne se perd, la monture choisie le plus récemment gagne
+    const montures = fusionnerMontures(texteJson(d.montures), local.montures);
+    // Définitions : pour chaque carte, la réponse la plus récente gagne
+    const definitions = fusionnerDefinitions(texteJson(d.definitions), local.definitions);
+    return { jours, joursAutres, objectif, traces, pasVu, montures, definitions };
   }
   // { "U41/Suites": { v: 1 coché | 0 décoché, t: heure du choix } } : le plus récent gagne, thème par thème.
   // Au plus 300 thèmes, noms de 120 caractères au plus (le site en a une soixantaine).
@@ -215,11 +228,55 @@ const Coffre = (() => {
     cles.sort().forEach(k => { garde[k] = r[k]; });
     return garde;
   }
+  // { g: { "n": jour gagné }, j: [jours de missions finies], v: [montures déjà montrées], p: portée, pt: heure du choix,
+  //   s: meilleure flamme, h: 1 } (montures.js). Gagnées : le jour le plus ancien ; jours et vues : réunis ; portée : la plus récente.
+  function fusionnerMontures(a, b) {
+    a = objet(a); b = objet(b);
+    const n = x => Number.isInteger(Number(x)) && Number(x) >= 1 && Number(x) <= 50;
+    const jour = x => typeof x === "string" && /^\d{4}-\d{2}-\d{2}$/.test(x);
+    const g = {};
+    for (const src of [objet(a.g), objet(b.g)]) for (const [k, v] of Object.entries(src)) if (n(k) && jour(v) && (!g[k] || v < g[k])) g[k] = v;
+    const liste = (x, ok) => (Array.isArray(x) ? x.filter(ok) : []);
+    const j = [...new Set([...liste(a.j, jour), ...liste(b.j, jour)])].sort().slice(-400);
+    const v = [...new Set([...liste(a.v, n), ...liste(b.v, n)].map(Number))].sort((x, y) => x - y);
+    const pa = Number(a.pt) || 0, pb = Number(b.pt) || 0, choix = pb > pa ? b : a;
+    const r = { g, j, v, p: n(choix.p) ? Number(choix.p) : 0, pt: Math.max(pa, pb), s: Math.max(Number(a.s) || 0, Number(b.s) || 0) };
+    if (a.h || b.h) r.h = 1;
+    return r;
+  }
+  // Définitions (definitions.js) : { "D-U5-001": { s: 1 sue | 0 à revoir, t: heure de la réponse, b: tiroir 1 à 3, m?: heure d'une annulation } }.
+  // Pour chaque carte, la plus récente gagne (m si la réponse a été annulée, sinon t). Une réponse annulée sur une carte
+  // jamais vue laisse { m } sans s : la carte redevient « pas encore vue » partout, au lieu de revenir de l'autre appareil.
+  // À heure égale (anciennes données sans heure), la règle la plus sûre : le tiroir le plus bas gagne (la carte revient plus tôt).
+  // Au plus 1500 cartes (les plus récentes), ids de 16 caractères au plus (« D-U41-001 » en a 9) ; seuls s, t, b, m sont gardés.
+  function fusionnerDefinitions(a, b) {
+    const heure = e => Number(e.m) || Number(e.t) || 0;
+    const tiroir = e => (e.s === undefined ? 0 : e.b >= 1 ? e.b : e.s ? 2 : 1);
+    const propre = e => {
+      if (!e || typeof e !== "object" || Array.isArray(e)) return null;
+      const r = {};
+      if (e.s !== undefined) r.s = e.s ? 1 : 0;
+      if (Number(e.t) > 0) r.t = Number(e.t);
+      if (r.s !== undefined && Number.isInteger(Number(e.b)) && Number(e.b) >= 1 && Number(e.b) <= 9) r.b = Number(e.b);
+      if (Number(e.m) > 0) r.m = Number(e.m);
+      return r.s !== undefined || r.m ? r : null;
+    };
+    const r = {};
+    for (const source of [objet(a), objet(b)]) for (const [k, brut] of Object.entries(source)) {
+      const e = propre(brut);
+      if (!e || k.length > 16) continue;
+      const deja = r[k];
+      if (!deja || heure(e) > heure(deja) || (heure(e) === heure(deja) && tiroir(e) < tiroir(deja))) r[k] = e;
+    }
+    const cles = Object.keys(r).sort((x, y) => heure(r[y]) - heure(r[x]) || x.localeCompare(y)).slice(0, DEFINITIONS_GARDEES), garde = {};
+    cles.sort().forEach(k => { garde[k] = r[k]; });
+    return garde;
+  }
   // L'état de ce navigateur pour fusionnerExtras (crée le numéro d'appareil la première fois)
   function extrasLocaux() {
     let appareil = lireTexte("appareil");
     if (!appareil) { appareil = "a" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36); ecrireTexte("appareil", appareil); }
-    return { appareil, jours: lireJson("jours"), objectif: lireTexte("objectif"), objectifT: lireTexte("objectif-t"), traces: lireJson("traces"), pasVu: lireJson("pas-vu") };
+    return { appareil, jours: lireJson("jours"), objectif: lireTexte("objectif"), objectifT: lireTexte("objectif-t"), traces: lireJson("traces"), pasVu: lireJson("pas-vu"), montures: lireJson("montures"), definitions: lireJson("definitions") };
   }
   // Réponses de chaque jour, tous appareils réunis : ce navigateur (« jours ») + les autres (« jours-autres »).
   // ok = objectif atteint sur un appareil, ou total du jour au moins égal à l'objectif actuel.
@@ -230,7 +287,7 @@ const Coffre = (() => {
   }
 
   // La progression fusionnée → les champs du document Firestore (même format qu'avant le coffre ; « maj » est ajouté par compte.js)
-  // Les champs en plus (jours, objectif, traces, pasVu) n'existent que si la fusion les a calculés.
+  // Les champs en plus (jours, objectif, traces, pasVu, montures, definitions) n'existent que si la fusion les a calculés.
   const versEnLigne = f => Object.assign({
     progression: JSON.stringify(f.progression),
     progressionT: JSON.stringify(f.temps),
@@ -241,15 +298,37 @@ const Coffre = (() => {
     jours: JSON.stringify(f.extras.jours),
     objectif: JSON.stringify(f.extras.objectif),
     traces: JSON.stringify(f.extras.traces),
-    pasVu: JSON.stringify(f.extras.pasVu || {})
+    pasVu: JSON.stringify(f.extras.pasVu || {}),
+    montures: JSON.stringify(f.extras.montures || {}),
+    definitions: JSON.stringify(f.extras.definitions || {})
   } : {});
 
   // ---------- 4. La synchronisation ----------
+  // Appareil prêté ou partagé (CDI, iPad familial) : le travail resté dans ce navigateur appartient au dernier compte
+  // connecté ici (« compte-uid », ou « compte-precedent » après une déconnexion). Un AUTRE compte qui se connecte ne le
+  // récupère jamais : il est effacé d'ici (il reste dans le compte en ligne de son propriétaire), puis le nouveau compte
+  // arrive tel qu'il est en ligne. Un élève qui n'a jamais eu de compte ici garde tout : son travail part dans le compte créé.
+  function dernierCompte() { return lireTexte("compte-uid") || lireTexte("compte-precedent"); }
+  function travailDUnAutreCompte(uid) { const d = dernierCompte(); return !!d && d !== uid; }
+  // À la connexion, avant toute lecture du travail local (compte.js). Rend true si le travail d'un autre compte a été effacé.
+  function preparerCompte(uid) {
+    if (!uid || !travailDUnAutreCompte(uid)) return false;
+    effacerTravail();
+    return true;
+  }
+  // À la déconnexion : ce navigateur n'est plus connecté, mais se souvient à qui appartient le travail resté ici
+  function quitterCompte(uid) {
+    const d = uid || lireTexte("compte-uid");
+    if (d) ecrireTexte("compte-precedent", d);
+    ecrireTexte("compte-uid", null);
+  }
+
   // transaction(miseAJour) : lit le document en ligne, appelle miseAJour(documentOuNull) qui rend les champs
   // à écrire, les écrit, et rend { nouveau: true si le document n'existait pas }. Elle peut appeler miseAJour
   // plusieurs fois (Firestore recommence une transaction gênée) : miseAJour ne modifie donc rien en dehors.
   // Rend { nouveau, change } : change = un autre appareil a apporté du nouveau.
   async function synchroniser(uid, transaction, migrer) {
+    preparerCompte(uid);                     // déjà fait par compte.js à la connexion ; ici par sécurité (et pour les tests)
     const premiereFois = lireTexte("compte-uid") !== uid;
     const attente = premiereFois
       ? { progression: lireJson("progression"), "progression-t": lireJson("progression-t"), records: lireJson("records"), profil: lireJson("profil"), revisions: lireJson("revisions") }
@@ -257,11 +336,17 @@ const Coffre = (() => {
     const attenteAvant = lireTexte("attente"), extras = extrasLocaux();
     let fusion = null;
     const r = await transaction(enLigne => {
-      fusion = fusionner(enLigne, attente, migrer, extras);
+      // Premier envoi depuis ce navigateur : si le compte a déjà un pseudo, son profil gagne (pseudo, personnage tapés ici
+      // avant de se connecter ne l'écrasent pas) ; le profil d'ici ne remplit que ce que le compte n'a pas.
+      // Ensuite, un changement fait ici (crayon du profil) passe par « attente » et gagne, comme avant.
+      const profilEnLigne = objet(objet(enLigne).profil);
+      const a = premiereFois && String(profilEnLigne.pseudo || "").trim()
+        ? Object.assign({}, attente, { profil: Object.assign({}, objet(attente.profil), profilEnLigne) }) : attente;
+      fusion = fusionner(enLigne, a, migrer, extras);
       return versEnLigne(fusion);
     });
 
-    const autresAvant = () => [lireJson("jours-autres"), lireTexte("objectif"), lireJson("traces"), lireJson("pas-vu")];
+    const autresAvant = () => [lireJson("jours-autres"), lireTexte("objectif"), lireJson("traces"), lireJson("pas-vu"), lireJson("montures"), lireJson("definitions")];
     const avant = JSON.stringify([lireJson("progression"), lireJson("records"), lireJson("profil"), lireJson("revisions"), autresAvant()]);
     // Une réponse donnée PENDANT l'envoi est dans « attente » mais pas dans la fusion : on la remet par-dessus,
     // et on garde l'attente pour le prochain envoi (renvoyer un changement déjà parti ne change rien).
@@ -285,12 +370,19 @@ const Coffre = (() => {
     ecrireJson("traces", etoiles);
     // Thèmes pas encore vus : une case cochée ici pendant l'envoi est plus récente, elle est gardée
     ecrireJson("pas-vu", fusionnerPasVu(x.pasVu, lireJson("pas-vu")));
+    // Montures : une monture gagnée ou choisie ici pendant l'envoi est gardée
+    const montures = fusionnerMontures(x.montures, lireJson("montures"));
+    if (lireTexte("montures") !== null || Object.keys(montures.g).length || montures.j.length) ecrireJson("montures", montures);
+    // Définitions : une carte notée ici pendant l'envoi est plus récente, elle est gardée
+    const definitions = fusionnerDefinitions(x.definitions, lireJson("definitions"));
+    if (lireTexte("definitions") !== null || Object.keys(definitions).length) ecrireJson("definitions", definitions);
     ecrireTexte("compte-uid", uid);
+    ecrireTexte("compte-precedent", null);
     if (!bouge) ecrireJson("attente", {});
     const apres = JSON.stringify([local.progression, local.records, local.profil, local.revisions, autresAvant()]);
     return { nouveau: !!(r && r.nouveau), change: avant !== apres };
   }
 
-  return { CLES, SYNCHRO, lireTexte, ecrireTexte, lireJson, ecrireJson, marquerEnAttente, effacerTravail,
-    fusionner, fusionnerDonnees, versEnLigne, synchroniser, fusionnerExtras, additionnerJours, lireJoursTous };
+  return { CLES, SYNCHRO, lireTexte, ecrireTexte, lireJson, ecrireJson, marquerEnAttente, effacerTravail, preparerCompte, quitterCompte,
+    fusionner, fusionnerDonnees, versEnLigne, synchroniser, fusionnerExtras, fusionnerMontures, fusionnerDefinitions, additionnerJours, lireJoursTous };
 })();

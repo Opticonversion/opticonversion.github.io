@@ -1737,7 +1737,7 @@ QUESTIONS.push(
     question: "Quelle est la relation de conjugaison de Newton pour une lentille mince, avec les origines aux foyers F et F' ?",
     choix: ["FA × F'A' = +f'²", "FA + F'A' = f'", "FA × F'A' = −f'²", "[[1|FA]] − [[1|F'A']] = [[1|f']]"],
     bonne: 2,
-    explication: "Avec les origines aux foyers, la relation de Newton s'écrit FA × F'A' = −f'² (c'est le produit f × f', avec f = −f').\nLe produit est négatif : FA et F'A' sont de signes contraires.\nLa dernière formule est un mélange : celle de Descartes utilise OA et OA' (origine en O), pas FA et F'A'.",
+    explication: "Avec les origines aux foyers, la relation de Newton s'écrit FA × F'A' = −f'² (c'est le produit f × f', avec f = −f').\nLe produit est négatif : FA et F'A' sont de signes contraires.\nLa formule en [[1|FA]] − [[1|F'A']] est un mélange : celle de Descartes utilise OA et OA' (origine en O), pas FA et F'A'.",
     indice: "Les origines sont aux foyers : FA part de F, F'A' part de F'. Le produit vaut f × f'.",
     erreurs: {
       0: { type: "signe", message: "Le produit FA × F'A' est négatif : f × f' = −f'² puisque f = −f'." }

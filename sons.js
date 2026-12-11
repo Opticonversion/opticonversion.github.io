@@ -11,6 +11,11 @@
 //                                rien sous 50 % : pas de son joyeux sur une série ratée).
 //                                « attendre » = vrai : il passe après le son
 //                                en cours au lieu de le couper.
+//   (au toucher du personnage)   un petit bruit par famille, tout seul : sons.js écoute les clics
+//                                sur le personnage (voir « Le toucher » plus bas) ;
+//   Sons.monture(nom)            une nouvelle monture (normale, perles, prisme,
+//                                or, etoiles, epreuves, miroir) ; Sons.yay() son « Yay ! »
+//                                au saut de joie de la fin ; Sons.couper().
 // Le bouton « Son » est ajouté dans la barre du haut d'une série (QCM,
 // Atelier, révision des définitions). Le choix est gardé dans localStorage
 // « son » ("non" = coupé ; actif par défaut).
@@ -37,13 +42,42 @@
     fin80:  { fichier: "fin-80.mp3",  debut: 0.064, fin: 1.1,  volume: 0.82 },
     fin60:  { fichier: "fin-60.mp3",  debut: 0.02,  fin: 1.52, volume: 0.62 },
     fin40:  { fichier: "fin-40.mp3",  debut: 0.124, fin: 0.95, volume: 0.52 },
-    fin0:   { fichier: "fin-0.mp3",   debut: 0.119, fin: 1.75, volume: 2.1 }
+    fin0:   { fichier: "fin-0.mp3",   debut: 0.119, fin: 1.75, volume: 2.1 },
+    // Les montures à collectionner (montures-anime.js) : coupés et mis à −16 LUFS, joués à 0,8 (le niveau des autres)
+    "monture-normale":  { fichier: "monture-normale.mp3",  debut: 0, fin: 2.06, volume: 0.8 },
+    "monture-perles":   { fichier: "monture-perles.mp3",   debut: 0, fin: 4,    volume: 0.8 },
+    "monture-prisme":   { fichier: "monture-prisme.mp3",   debut: 0, fin: 6,    volume: 0.8 },
+    "monture-or":       { fichier: "monture-or.mp3",       debut: 0, fin: 3.81, volume: 0.8 },
+    "monture-etoiles":  { fichier: "monture-etoiles.mp3",  debut: 0, fin: 5.2,  volume: 0.8 },
+    "monture-epreuves": { fichier: "monture-epreuves.mp3", debut: 0, fin: 6.48, volume: 0.8 },
+    "monture-miroir":   { fichier: "monture-miroir.mp3",   debut: 0, fin: 6.1,  volume: 0.8 },
+    // Le « Yay ! » de toutes les nouvelles montures, au saut de joie de la fin, par-dessus le son de l'écran (choisi par
+    // David le 11 déc. 2026, « yay » de freesound_community sur Pixabay) : coupé à 1,3 s, fondu de fin, mis à −16 LUFS
+    "monture-yay":      { fichier: "monture-yay.mp3",      debut: 0, fin: 1.3,  volume: 0.8 },
+    // Quand on touche le personnage (son tic) : un vrai bruit court par famille (Pixabay, 10 déc. 2026), déjà coupé
+    // (0,3 s, fondu de fin) et mis à −20 LUFS : un peu plus doux que les sons d'une réponse
+    "toucher-pop":      { fichier: "toucher-pop.mp3",      debut: 0, fin: 0.28, volume: 1 },     // un « pop » fait avec la bouche
+    "toucher-voix":     { fichier: "toucher-voix.mp3",     debut: 0, fin: 0.26, volume: 1 },     // un petit « hm ! » bouche fermée (choisi par David le 11 déc. 2026, à la place du clic de lunettes)
+    "toucher-hmpf":     { fichier: "toucher-hmpf.mp3",     debut: 0, fin: 0.4,  volume: 1 },     // un « hmpf », souffle avec un peu de voix grave (choisi par David le 11 déc. 2026, à la place du coussin)
+    // Quand on clique sur le personnage et qu'il saute (vivant.js) : il retombe dans l'herbe (Pixabay, choisi par David le
+    // 11 déc. 2026). Coupé (0,4 s), mis à −24 LUFS : plus doux que le toucher. Joué au moment où il retombe (voir bruit()).
+    saut:               { fichier: "saut.mp3",             debut: 0, fin: 0.4,  volume: 1 }
   };
+  // La famille de chaque personnage (les autres, DioSL compris : « voix »)
+  const FAMILLE = {
+    souris: "pop", poussin: "pop", hibou: "pop", grenouille: "pop", ecureuil: "pop", herisson: "pop",
+    lapin: "pop", pingouin: "pop", chat: "pop", loutre: "pop", raton: "pop", renarde: "pop",
+    elephant: "hmpf", panda: "hmpf", vache: "hmpf", lion: "hmpf", tigre: "hmpf", girafe: "hmpf",
+    paresseux: "hmpf", mouton: "hmpf", alpaga: "hmpf", dragon: "hmpf", koala: "hmpf"
+  };
+  const sonDe = qui => "toucher-" + (FAMILLE[qui] || "voix");
+  // Sur les pages sans série (Essentiel, Calculs, profil), sons.js ne sert qu'au toucher : pas de sons de réponse téléchargés
+  const toucherSeul = !!(document.currentScript && document.currentScript.hasAttribute("data-toucher-seul"));
   const FINS = ["fin100", "fin80", "fin60", "fin40"];       // fin0 n'est plus joué (rien sous 50 %)
 
   // ---------------- Téléchargement et lecture ----------------
   const octets = {}, tampons = {};      // promesses : le fichier téléchargé, puis le son prêt à être joué
-  let ctx = null, enCours = [], finDuDernier = 0;
+  let ctx = null, enCours = [], finDuDernier = 0, bruitEnCours = null;
 
   function telecharger(nom) {
     if (!octets[nom]) {
@@ -76,7 +110,7 @@
     });
     enCours = [];
   }
-  function jouer(nom, attendre) {
+  function jouer(nom, attendre, pardessus) {
     if (!actif || !contexte()) return;
     const demande = ctx.currentTime;
     tampon(nom).then(son => {
@@ -86,15 +120,31 @@
       const r = SONS[nom];
       let quand = maintenant;
       if (attendre) quand = Math.max(maintenant, finDuDernier + 0.1);
-      else couper();
+      else if (!pardessus) couper();
       const source = ctx.createBufferSource(), gain = ctx.createGain();
       source.buffer = son;
       gain.gain.value = r.volume * VOLUME;
       source.connect(gain);
       gain.connect(ctx.destination);
       source.start(quand, r.debut);
-      finDuDernier = quand + (r.fin - r.debut);
       const piste = { source, gain };
+      if (!pardessus) finDuDernier = quand + (r.fin - r.debut);
+      else {                                          // un son par-dessus (le toucher) : coupé à sa « fin », en fondu, sans « clac »
+        const t1 = quand + (r.fin - r.debut);
+        gain.gain.setValueAtTime(r.volume * VOLUME, quand);
+        gain.gain.setTargetAtTime(0, Math.max(quand, t1 - 0.08), 0.025);
+        source.stop(t1 + 0.06);
+        // on retouche le personnage : le bruit précédent s'efface très vite (pas de vacarme), le nouveau part.
+        // Le « Yay ! » d'une monture (pardessus = "fete") n'entre pas dans ce jeu : un toucher ne le coupe pas.
+        if (pardessus === true && bruitEnCours) {
+          const { source: s0, gain: g0 } = bruitEnCours;
+          try { g0.gain.cancelScheduledValues(maintenant); g0.gain.setTargetAtTime(0, maintenant, 0.012); s0.stop(maintenant + 0.06); } catch (e) {}
+        }
+        if (pardessus === true) {
+          bruitEnCours = piste;
+          source.addEventListener("ended", () => { if (bruitEnCours === piste) bruitEnCours = null; });
+        }
+      }
       enCours.push(piste);
       source.onended = () => { enCours = enCours.filter(p => p !== piste); };
     }).catch(() => {});
@@ -103,7 +153,58 @@
   }
 
   const juste = () => jouer("juste");
+  // L'écran « Nouvelle monture » : son fichier est téléchargé d'avance (prechargerMonture), il part avec l'animation
+  const monture = nom => { if (SONS["monture-" + nom]) jouer("monture-" + nom); };
+  const prechargerMonture = nom => {
+    if (!actif || !SONS["monture-" + nom]) return;
+    ["monture-" + nom, "monture-yay"].forEach(n => { telecharger(n); if (contexte()) tampon(n); });   // le « Yay ! » de la fin avec
+  };
+  // Le « Yay ! » au saut de joie de la fin (montures-anime.js, joie) : par-dessus le son de l'écran, sans le couper
+  const yay = () => jouer("monture-yay", false, "fete");
+  const arreter = () => { if (ctx) couper(); };
   const faux = () => jouer("faux");
+  // Le toucher : un petit bruit quand on touche le personnage et qu'il fait son tic. Par-dessus le son en cours
+  // (il ne coupe pas celui d'une réponse), jamais si les animations sont coupées (pas de tic, donc pas de bruit).
+  // L'élève peut toucher le personnage autant qu'il veut (David, 11 déc. 2026) : chaque toucher a son bruit, qui coupe
+  // le précédent, et le geste en cours file vers sa fin pour laisser partir le nouveau (diosl-anime.js, animateur).
+  // Sauf dans une classe de l'espace prof (clé « classe ») : « ça peut être pénible pour la classe », donc un toucher
+  // (bruit et geste) toutes les 0,8 s au plus, comme avant.
+  let dernierToucher = 0;
+  const calme = () => window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const enClasse = () => { try { return !!JSON.parse(localStorage.getItem("classe") || "{}").code; } catch (e) { return false; } };
+  // Vrai si ce toucher passe ; dans une classe, un seul toutes les 0,8 s
+  function permis() {
+    if (!enClasse()) return true;
+    const t = Date.now();
+    if (t - dernierToucher < 800) return false;
+    dernierToucher = t;
+    return true;
+  }
+  function bruit(nom, apres) {
+    if (!actif) return;
+    if (apres) setTimeout(() => jouer(nom, false, true), apres); else jouer(nom, false, true);
+  }
+  const quiEstLa = () => { try { return typeof compagnon === "function" ? compagnon() : null; } catch (e) { return null; } };
+  // Les endroits où le personnage fait son tic quand on le touche : haut des pages et profil (compagnon-vivant.js),
+  // écran « Choisis qui t'accompagne » et correction du QCM (qcm.html). Écouté à la capture : ces endroits arrêtent le clic.
+  // Dans une classe, un toucher trop rapproché est arrêté ici, avant le personnage : ni bruit, ni tic, ni saut.
+  document.addEventListener("click", e => {
+    const el = e.target && e.target.closest ? e.target : null;
+    if (!el || calme()) return;
+    const vignette = el.closest(".perso-rangee input, #choix-avatar button[data-avatar]");
+    // une vignette sert à choisir : le clic passe toujours, seul le bruit peut sauter
+    if (vignette) { if (!vignette.disabled && permis()) bruit(sonDe(vignette.value || vignette.dataset.avatar)); return; }
+    // + les endroits du toucher commun de diosl-anime.js (démarrage, bulle de l'accueil, interlude, bilan, monture une fois l'animation finie)
+    const tic = el.closest(".tete-pantin, .presentation-perso .figure, .premiers-grand, .expl-pantin, " +
+      ".dm-ourson, .bulle-accueil-perso, .interlude-ourson, .bilan-dit-perso, [data-toucher]");
+    // Ailleurs, le personnage saute au clic (vivant.js, même liste) : le bruit du saut.
+    // Jamais les deux : là où il fait son tic, il ne saute pas (son clic s'arrête avant vivant.js).
+    const saut = !tic && el.closest(".expl-diosl, .bilan-nounours, .jeu-compagnon, .def-fin-compagnon, .profil-avatar, .tete-compagnon, .jour-compagnon");
+    if (!tic && !saut) return;
+    if (!permis()) { e.stopImmediatePropagation(); return; }
+    if (tic) bruit(sonDe(quiEstLa()));
+    else bruit("saut", 290);   // il retombe à 60 % des 620 ms du saut (style.css, saut-perso)
+  }, true);
   function fin(pourcent, attendre) {
     const p = Number(pourcent) || 0;
     // Moins de la moitié : pas de son de fin (les sons de fin sont joyeux) ; le son de la dernière réponse suffit
@@ -115,12 +216,16 @@
   // de l'élève : la toute première réponse a déjà son son.
   function preparer() {
     if (!actif) return;
+    if (!calme()) { telecharger(sonDe(quiEstLa())); telecharger("saut"); }     // le toucher du personnage choisi et le saut (quelques Ko)
+    if (toucherSeul) return;
     telecharger("juste"); telecharger("faux");
   }
   function premierGeste() {
     document.removeEventListener("pointerdown", premierGeste, true);
     document.removeEventListener("keydown", premierGeste, true);
     if (!actif || !contexte()) return;
+    if (!calme()) { tampon(sonDe(quiEstLa())); tampon("saut"); }    // prêts avant le premier toucher ou le premier saut
+    if (toucherSeul) return;
     tampon("juste"); tampon("faux");
   }
   if ("requestIdleCallback" in window) requestIdleCallback(preparer, { timeout: 3000 }); else setTimeout(preparer, 1200);
@@ -161,5 +266,5 @@
     mettreAJour();
   });
 
-  window.Sons = { juste, faux, fin, actif: () => actif, basculer };
+  window.Sons = { juste, faux, fin, monture, yay, prechargerMonture, couper: arreter, actif: () => actif, basculer };
 })();

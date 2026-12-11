@@ -201,7 +201,7 @@
       const id = paire(moi, c.uid);
       const li = creer("li", "demande");
       const img = creer("img", "demande-avatar");
-      img.src = image(c.avatar); img.alt = ""; img.width = 48; img.height = 48;
+      img.src = srcMonture(c.avatar, c.portee) || image(c.avatar); img.alt = ""; img.width = 48; img.height = 48;
       const texte = creer("p", "demande-texte");
       texte.appendChild(creer("b", "", c.pseudo || "Un élève sans pseudo"));
       const actions = creer("div", "demande-actions");
@@ -217,6 +217,8 @@
         actions.appendChild(bouton);
       }
       li.append(img, texte, actions);
+      const vitrine = vitrineDe(c);                  // ses montures et ses thèmes réussis (montures-vitrine.js)
+      if (vitrine) li.appendChild(vitrine);
       zone.appendChild(li);
     });
   }
@@ -311,7 +313,7 @@
     const carte = creer("li", "ami");
     const tete = creer("div", "ami-tete");
     const img = creer("img", "ami-avatar");
-    img.src = image(r ? r.avatar : ami.avatar); img.alt = ""; img.width = 64; img.height = 64;
+    img.src = (r && srcMonture(r.avatar, r.portee)) || image(r ? r.avatar : ami.avatar); img.alt = ""; img.width = 64; img.height = 64;
     const qui = creer("div", "ami-qui");
     qui.appendChild(creer("p", "ami-pseudo", (r && r.pseudo) || ami.pseudo || "Sans pseudo"));
     if (r && r.annee) qui.appendChild(creer("p", "ami-annee", r.annee));
@@ -343,8 +345,13 @@
       epreuves.appendChild(ligne);
     });
     if (epreuves.children.length) carte.appendChild(epreuves);
+    const vitrine = vitrineDe(r);
+    if (vitrine) carte.appendChild(vitrine);
     return carte;
   }
+  // Montures à collectionner (montures-vitrine.js) : la monture portée sur la photo, la vitrine et les thèmes réussis
+  function srcMonture(avatar, portee) { try { return window.MonturesVitrine ? MonturesVitrine.src(avatar, portee) : null; } catch (e) { return null; } }
+  function vitrineDe(r) { try { return window.MonturesVitrine ? MonturesVitrine.ami(r) : null; } catch (e) { return null; } }
 
   function afficherAmis() {
     const zone = $("liste-amis");

@@ -2112,7 +2112,7 @@ QUESTIONS.push(
     question: "Quels éléments de l'histoire de cas font suspecter une forte myopie ?",
     choix: ["Ne lit pas les panneaux, téléphone à 15 cm, lunettes depuis l'école primaire, frère très myope", "Bonne vue de loin mais fatigue en lecture en fin de journée, maux de tête devant l'écran", "Vue qui baisse de loin et de près, avec halos et nausées, œil rouge et douloureux", "Vue de près qui s'améliore avec l'âge, sans lunettes, avec une bonne vue de loin"],
     bonne: 0,
-    explication: "Le myope fort voit flou de loin, mieux de près (son remotum est proche), se rapproche des objets, a souvent porté ses lunettes tôt, et un parent très myope augmente le risque. La deuxième réponse évoque plutôt une hypermétropie ou un défaut de convergence, la troisième une urgence de type glaucome aigu.",
+    explication: "Le myope fort voit flou de loin, mieux de près (son remotum est proche), se rapproche des objets, a souvent porté ses lunettes tôt, et un parent très myope augmente le risque. « Bonne vue de loin mais fatigue en lecture » évoque plutôt une hypermétropie ou un défaut de convergence ; « œil rouge et douloureux », une urgence de type glaucome aigu.",
     indice: "Le myope voit mieux de près : son remotum est devant l'œil."
   },
   {

@@ -382,7 +382,7 @@ QUESTIONS.push(
     "valeur": 5,
     "unite": "",
     "decimales": 0,
-    "signe": true
+    "signe": false
   },
   "explication": "N = [[focale|diamètre de la pupille d'entrée]] = [[150|30]] = 5\nL'objectif s'ouvre à f/5.",
   "indice": "N = focale ÷ diamètre de la pupille d'entrée, les deux dans la même unité."

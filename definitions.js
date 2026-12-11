@@ -13,7 +13,9 @@
 // à revoir (tout de suite), demain (1 jour de repos), acquis (elle repasse au bout de 3 jours, pour vérifier).
 // À la fin d'un tour, un exercice : pour un terme, choisir la bonne définition parmi quatre cartes.
 // Mémoire : localStorage « definitions » = { "D-U5-001": { s: 1 (je savais) ou 0 (à revoir), t: horodatage, b: tiroir 1 à 5 } }
-// Gardée dans ce navigateur seulement (pas encore synchronisée avec le compte élève).
+// Synchronisée avec le compte élève (coffre.js, champ « definitions ») : pour chaque carte, la plus récente gagne entre appareils.
+// Une réponse annulée garde l'heure de l'annulation (m) ; sur une carte jamais vue, elle laisse { m } seul (sans s), que la
+// page lit comme « pas encore vue » : ainsi la réponse annulée ne revient pas d'un autre appareil.
 // Révision en cours : localStorage « definitions-seances » = { "U42": { pile: [ids qui restent], toutes: [ids], sues1, ratees: [ids] } }.
 // Une révision quittée (changement de matière, « Arrêter », page fermée) reste en pause : la page de sa matière
 // propose de la reprendre là où l'élève s'était arrêté.
@@ -24,7 +26,13 @@
   const DEFS = typeof DEFINITIONS !== "undefined" ? DEFINITIONS : [];
 
   // ---------------- Mémoire de révision ----------------
-  const lireMemoire = () => { try { return JSON.parse(localStorage.getItem("definitions") || "{}"); } catch (e) { return {}; } };
+  // lireBrut : tout ce qui est rangé (pour réécrire) ; lireMemoire : les cartes vues seulement (sans les { m } d'une annulation)
+  const lireBrut = () => { try { const m = JSON.parse(localStorage.getItem("definitions") || "{}"); return m && typeof m === "object" && !Array.isArray(m) ? m : {}; } catch (e) { return {}; } };
+  const lireMemoire = () => { const m = lireBrut(); for (const id in m) if (!m[id] || m[id].s === undefined) delete m[id]; return m; };
+  // Prévient compte.js qu'il y a du nouveau à envoyer en ligne (synchronisation un peu plus tard)
+  const signaler = () => { try { window.dispatchEvent(new Event("progression-modifiee")); } catch (e) {} };
+  // Une synchronisation (compte.js) a apporté les cartes d'un autre appareil : la liste est redessinée si elle est à l'écran
+  window.addEventListener("progression-synchronisee", e => { if (e.detail && e.detail.change && !$("ecran-liste").hidden) afficherListe(); });
   // Les tiroirs : trois seulement, pour qu'une définition soit acquise vite (deux bonnes réponses, sur deux jours).
   // Tiroir 1 : à revoir tout de suite. Tiroir 2 : revient demain. Tiroir 3 : acquis, repasse au bout de 3 jours.
   // Pour changer le rythme, il suffit de changer « jours » (ou d'ajouter un tiroir à la liste).
@@ -35,20 +43,22 @@
   // Une carte est « à voir » si elle est nouvelle, dans le tiroir 1, ou si son repos est fini
   const aVoir = (etat, maintenant) => tiroirDe(etat) <= 1 || maintenant - (etat.t || 0) >= TIROIRS[tiroirDe(etat)].jours * 86400000;
   function noter(id, savait) {
-    const m = lireMemoire();
-    const b = savait ? Math.min(DERNIER, Math.max(1, tiroirDe(m[id])) + 1) : 1;      // sue : un tiroir de plus ; à revoir : retour au tiroir 1
+    const m = lireBrut();
+    const b = savait ? Math.min(DERNIER, Math.max(1, tiroirDe(m[id] && m[id].s !== undefined ? m[id] : null)) + 1) : 1;      // sue : un tiroir de plus ; à revoir : retour au tiroir 1
     m[id] = { s: savait ? 1 : 0, t: Date.now(), b };
     try { localStorage.setItem("definitions", JSON.stringify(m)); } catch (e) {}
+    signaler();
   }
 
   // ---------------- État de l'affichage ----------------
   const epreuvesAvecDefs = EPREUVES.filter(e => DEFS.some(d => d.epreuve === e.code));
-  let epreuve = null, theme = "Tous", recherche = "", tombeesSeules = false, parCoeurSeules = false;
+  let epreuve = null, theme = "Tous", recherche = "", tombeesSeules = false;
   const parCoeur = d => d.indispensable === true;
   const MENTION = "À savoir par cœur";
 
   // Lecture de l'adresse : definitions.html#U5 ou #U5/Réfraction ; #D-U5-027 = une définition précise
   // (liens de la recherche du site, recherche.js) : sa matière et son thème s'ouvrent, la page descend jusqu'à elle.
+  const veutReviser = location.hash === "#reviser";        // lu avant que la liste ne réécrive l'adresse
   const defDeLAdresse = () => /^#D-/.test(location.hash) ? DEFS.find(d => d.id === decodeURIComponent(location.hash.slice(1))) : null;
   {
     const d = defDeLAdresse();
@@ -56,21 +66,38 @@
     if (d) { epreuve = d.epreuve; theme = d.theme; }
     else if (epreuvesAvecDefs.some(e => e.code === code)) { epreuve = code; if (th) theme = decodeURIComponent(th); }
   }
-  if (!epreuve && epreuvesAvecDefs.length) epreuve = epreuvesAvecDefs[0].code;
+  // Sans épreuve dans l'adresse : celle de la dernière carte révisée (mémoire « definitions »), sinon U5, la plus
+  // demandée à l'écrit (coef 6) ; jamais U41 (Maths, CCF) par défaut, juste parce qu'elle est la première de la liste
+  if (!epreuve && epreuvesAvecDefs.length) epreuve = epreuveDeLEleve();
+  function epreuveDeLEleve() {
+    const m = lireMemoire();
+    let derniere = null, t = 0;
+    for (const id in m) {
+      const d = m[id] && m[id].t > t ? DEFS.find(x => x.id === id) : null;
+      if (d && epreuvesAvecDefs.some(e => e.code === d.epreuve)) { derniere = d.epreuve; t = m[id].t; }
+    }
+    return derniere || (epreuvesAvecDefs.some(e => e.code === "U5") ? "U5" : epreuvesAvecDefs[0].code);
+  }
 
   // Recherche sans tenir compte des accents ni des majuscules
-  const simplifier = t => String(t).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+  const simplifier = t => String(t).toLowerCase().replace(/œ/g, "oe").replace(/æ/g, "ae").normalize("NFD").replace(/[̀-ͯ]/g, "");
   const echapper = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   // Surligne le mot cherché dans un texte (en ignorant les accents)
   const avecMath = t => typeof t === "string" && (t.indexOf("[[") >= 0 || t.indexOf("\n") >= 0);
   function surligner(texte) {
     const q = simplifier(recherche.trim());
     if (q.length < 2) return echapper(texte);
-    const simple = simplifier(texte);
-    let res = "", i = 0, k;
-    while ((k = simple.indexOf(q, i)) !== -1) {
-      res += echapper(texte.slice(i, k)) + "<mark>" + echapper(texte.slice(k, k + q.length)) + "</mark>";
-      i = k + q.length;
+    // Le texte simplifié lettre par lettre, et pour chaque lettre sa place dans le texte d'origine (« œ » donne
+    // « oe » : deux lettres pour une), pour surligner le bon morceau du texte d'origine
+    let simple = "";
+    const origine = [];
+    for (let j = 0; j < texte.length; j++) for (const c of simplifier(texte[j])) { simple += c; origine.push(j); }
+    let res = "", i = 0, s = 0, k;
+    while ((k = simple.indexOf(q, s)) !== -1) {
+      const debut = origine[k], fin = origine[k + q.length - 1] + 1;
+      res += echapper(texte.slice(i, debut)) + "<mark>" + echapper(texte.slice(debut, fin)) + "</mark>";
+      i = fin; s = k + q.length;
+      while (s < origine.length && origine[s] < i) s++;
     }
     return res + echapper(texte.slice(i));
   }
@@ -81,16 +108,14 @@
     const q = simplifier(recherche.trim());
     return defsEpreuve().filter(d =>
       (!tombeesSeules || (Array.isArray(d.sessions) && d.sessions.length > 0)) &&
-      (!parCoeurSeules || parCoeur(d)) &&
       (!q || simplifier(d.terme + " " + d.definition + " " + (d.explication || "") + " " + d.theme).includes(q)));
   }
-  const filtresActifs = () => !!recherche.trim() || tombeesSeules || parCoeurSeules;
+  const filtresActifs = () => !!recherche.trim() || tombeesSeules;
   function defsAffichees() {
     const q = simplifier(recherche.trim());
     const defs = defsEpreuve().filter(d =>
       (theme === "Tous" || d.theme === theme) &&
       (!tombeesSeules || (Array.isArray(d.sessions) && d.sessions.length > 0)) &&
-      (!parCoeurSeules || parCoeur(d)) &&
       (!q || simplifier(d.terme + " " + d.definition + " " + (d.explication || "") + " " + d.theme).includes(q)));
     // Les « à savoir par cœur » d'abord, les autres ensuite (l'ordre du fichier est gardé dans chaque groupe)
     return defs.filter(parCoeur).concat(defs.filter(d => !parCoeur(d)));
@@ -103,24 +128,15 @@
     s.append(MENTION);
     return s;
   }
+  // « ★ Tombée en 2022 » : seulement pour une définition déjà demandée au BTS (plus de « Pas encore tombée »
+  // ni de « Sert dans le sujet… » depuis la page simplifiée du 11 déc. 2026 ; le champ utilise reste dans les données)
   function badge(d) {
-    const tombee = Array.isArray(d.sessions) && d.sessions.length > 0;
+    if (!Array.isArray(d.sessions) || !d.sessions.length) return null;
     const s = document.createElement("span");
-    s.className = "def-badge " + (tombee ? "tombee" : "probable");
-    s.textContent = tombee ? "★ Tombée en " + d.sessions.slice().sort().join(", ") : "Pas encore tombée";
-    s.title = tombee ? "Déjà demandée à l'écrit du BTS" : "Au programme, mais pas encore demandée à l'écrit du BTS";
+    s.className = "def-badge tombee";
+    s.textContent = "★ Tombée en " + d.sessions.slice().sort().join(", ");
+    s.title = "Déjà demandée au BTS";
     return s;
-  }
-
-  // « Utilisée dans les sujets 2018, 2021 » : la notion sert dans le sujet sans qu'on demande de la définir.
-  // (N'influence ni le badge « Tombée » ni le filtre « déjà tombées », qui ne regardent que sessions.)
-  function mentionUtilise(d) {
-    if (!Array.isArray(d.utilise) || !d.utilise.length) return null;
-    const p = document.createElement("span");
-    p.className = "def-utilise";
-    p.textContent = "Sert dans " + (d.utilise.length > 1 ? "les sujets " : "le sujet ") + d.utilise.slice().sort().join(", ");
-    p.title = "La notion sert dans le sujet, sans qu'on demande de la définir";
-    return p;
   }
 
   // ---------------- Les onglets d'épreuves et de thèmes ----------------
@@ -184,7 +200,7 @@
     $("def-compte").textContent = defs.length === 0
       ? "Aucune définition ne correspond. Essaie un autre mot, ou enlève un filtre."
       : defs.length + " définition" + (defs.length > 1 ? "s" : "") + (tombeesSeules ? " déjà tombée" + (defs.length > 1 ? "s" : "") : "")
-        + (parCoeurSeules ? " à savoir par cœur" : nbCoeur ? ", dont " + nbCoeur + " à savoir par cœur" : "");
+        + (nbCoeur ? ", dont " + nbCoeur + " à savoir par cœur" : "");
     // Deux groupes, chacun avec son titre, dès que la liste mélange les deux
     const deuxGroupes = nbCoeur > 0 && nbCoeur < defs.length;
     const titreGroupe = (nom, nombre) => {
@@ -214,9 +230,8 @@
       li.querySelector(".def-texte").innerHTML = avecMath(d.definition) ? texteMathHTML(d.definition) : surligner(d.definition);
       li.querySelector(".def-theme").textContent = d.theme;
       if (parCoeur(d)) li.querySelector(".def-bas").prepend(mentionParCoeur());
-      li.querySelector(".def-haut").appendChild(badge(d));
-      const utilise = mentionUtilise(d);
-      if (utilise) li.querySelector(".def-haut").after(utilise);
+      const b = badge(d);
+      if (b) li.querySelector(".def-haut").appendChild(b);
       const etat = m[d.id];
       if (etat) {
         const e = document.createElement("span");
@@ -256,25 +271,18 @@
       });
       zone.appendChild(rangee);
     }
-    // Une révision en pause dans cette matière : on propose de la reprendre (c'est alors le bouton doré)
+    // Un seul gros bouton : « Réviser » (les cartes à voir aujourd'hui, voir paquetPropose), le nombre de cartes dessous ;
+    // une révision en pause dans cette matière prend sa place (« Reprendre ma révision », ou « L'abandonner »)
     const pause = seanceEnPause(epreuve);
     $("def-reprise").hidden = !pause;
-    if (pause) $("def-reprise-texte").textContent = "Révision en pause : il te reste " + pause.pile.length + (pause.pile.length > 1 ? " cartes" : " carte") + " sur " + pause.toutes.length + ".";
-    $("def-reviser").classList.toggle("secondaire", !!pause);
-    // Deux boutons quand la liste mélange les deux groupes : les « à savoir par cœur » en premier (bouton doré), puis tout
-    const icone = '<span class="ico i-cartes" aria-hidden="true"></span> ';
-    // Le bouton doré ne prend que les cartes « à voir » (nouvelles, tiroir 1, ou repos fini) : c'est le principe des
-    // tiroirs. « Tout réviser » reprend tout, cartes au repos comprises.
+    if (pause) $("def-reprise-texte").textContent = "Il te reste " + pause.pile.length + (pause.pile.length > 1 ? " cartes" : " carte") + " sur " + pause.toutes.length + ".";
     const choix = paquetPropose(defs, m, maintenant), n = choix.cartes.length;
     // Aucune définition : pas de bouton de révision, mais un bouton pour tout effacer
-    $("def-reviser").hidden = defs.length === 0;
+    $("def-reviser").parentElement.hidden = defs.length === 0 || !!pause;
     $("def-effacer").hidden = !(defs.length === 0 && (filtresActifs() || theme !== "Tous"));
-    $("def-reviser").innerHTML = icone + "Réviser " + (choix.parCoeur ? (n > 1 ? "les " + n : "la définition") + " à savoir par cœur" : n > 1 ? "ces " + n + " définitions" : "cette définition");
-    $("def-reviser-tout").hidden = n === defs.length;
-    $("def-reviser-tout").textContent = "Tout réviser (" + defs.length + ")";
-    $("def-repos").hidden = !choix.repos;
-    $("def-repos").textContent = choix.toutAuRepos ? "Tu sais déjà tout pour aujourd'hui : rien à revoir, mais tu peux quand même faire un tour."
-      : choix.repos + (choix.repos > 1 ? " définitions déjà sues ne sont pas dans ce tour : elles reviendront" : " définition déjà sue n'est pas dans ce tour : elle reviendra") + " plus tard, pour vérifier.";
+    const cartes = n > 1 ? n + " cartes" : "1 carte";
+    $("def-reviser-aide").textContent = choix.toutAuRepos ? "Rien à revoir aujourd'hui : un tour libre de " + cartes + "."
+      : choix.parCoeur ? (n > 1 ? cartes + ", les « par cœur » d'abord" : "1 carte à savoir par cœur") : cartes;
   }
   // Ce que le bouton doré fait réviser, dans l'ordre : les « à savoir par cœur » à voir aujourd'hui ; sinon toutes
   // les cartes à voir aujourd'hui ; et si tout est au repos, un tour libre (les « à savoir par cœur », ou tout).
@@ -325,6 +333,7 @@
 
   function lancerRevision(defs, reprise) {
     annulable = null;
+    exoMax = Infinity;                    // remis à 3 par reviserDepuisMission, juste après
     if (reprise) {
       // On reprend là où l'élève s'était arrêté : même pile, même carte
       pile = reprise.pile; toutes = reprise.toutes; sues1 = reprise.sues1; ratees = reprise.ratees;
@@ -343,11 +352,18 @@
     montrerCarte();
     $("ecran-revision").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
   }
+  // Double appui : la 2e touche tombe sur le bouton qui vient d'apparaître au même endroit (« Retourner la carte » après
+  // « Je savais », une carte de l'exercice après « Question suivante »). Rien ne répond pendant ce court moment.
+  const PAUSE_APPUI = 400;
+  let calmeJusqua = 0;
+  const tropTot = () => Date.now() < calmeJusqua;
   function montrerCarte() {
+    calmeJusqua = Date.now() + PAUSE_APPUI;
     const d = pile[0], revient = ratees.includes(d);
     $("def-avancement").textContent = "Reste " + pile.length + (pile.length > 1 ? " cartes" : " carte");
     $("def-barre").style.width = Math.round((toutes.length - pile.length) / toutes.length * 100) + "%";
     $("def-carte").classList.remove("retournee");
+    $("ecran-revision").classList.remove("carte-longue");
     $("def-annonce").textContent = "";
     $("def-carte").classList.toggle("par-coeur", parCoeur(d));
     $("def-carte-theme").textContent = $("def-carte-theme-2").textContent = d.theme + (parCoeur(d) ? " · " + MENTION : "");
@@ -355,7 +371,7 @@
     ecrireTexteMath($("def-carte-definition"), d.definition);
     $("def-carte-explication").hidden = !d.explication;
     ecrireTexteMath($("def-carte-explication"), d.explication ? "Pour comprendre : " + d.explication : "");
-    $("def-carte-badge").replaceChildren(...[badge(d), mentionUtilise(d)].filter(Boolean));
+    $("def-carte-badge").replaceChildren(...[badge(d)].filter(Boolean));
     $("def-carte-retour").hidden = !revient;          // « Elle revient » : la carte n'était pas sue tout à l'heure
     $("def-actions-recto").hidden = false;
     $("def-actions-verso").hidden = true;
@@ -371,23 +387,26 @@
     $("def-annuler-fin").hidden = true;
   }
   function annulerReponse() {
-    if (!annulable) return;
+    if (!annulable || tropTot()) return;          // « Annuler » apparaît là où était « Je savais » : pas sur un double appui
     const a = annulable;
     annulable = null;
     // La mémoire de la carte redevient ce qu'elle était (ou rien, si elle n'avait jamais été vue)
-    const m = lireMemoire();
-    if (a.avant) m[a.id] = a.avant; else delete m[a.id];
+    // m = heure de l'annulation : elle l'emporte sur la réponse annulée si celle-ci est déjà partie en ligne (coffre.js)
+    const m = lireBrut();
+    m[a.id] = Object.assign({}, a.avant || {}, { m: Date.now() });
     try { localStorage.setItem("definitions", JSON.stringify(m)); } catch (e) {}
+    signaler();
     pile = a.pile; toutes = a.toutes; sues1 = a.sues1; ratees = a.ratees;
     garderSeance();
     $("ecran-fin").hidden = true;
     $("ecran-revision").hidden = false;
     montrerCarte();
-    retourner();                        // la carte revient retournée : l'élève choisit à nouveau
+    retourner(true);                    // la carte revient retournée : l'élève choisit à nouveau
     $("def-annonce").textContent = "Réponse annulée. " + $("def-annonce").textContent;
   }
-  function retourner() {
-    if ($("ecran-revision").hidden || $("def-carte").classList.contains("retournee")) return;
+  // force : sans attendre la fin de la pause du double appui (annulation d'une réponse)
+  function retourner(force) {
+    if ($("ecran-revision").hidden || $("def-carte").classList.contains("retournee") || (force !== true && tropTot())) return;
     $("def-carte").classList.add("retournee");
     montrerAnnuler(false);              // la carte suivante est retournée : on ne peut plus annuler la précédente
     annulable = null;
@@ -395,9 +414,28 @@
     $("def-actions-recto").hidden = true;
     $("def-actions-verso").hidden = false;
     $("def-savais").focus({ preventScroll: true });
+    calmeJusqua = Date.now() + PAUSE_APPUI;      // un double appui sur la carte ne choisit pas « Je savais » à sa place
+    montrerBoutonsCarte();
+  }
+  // Petits écrans (moins de ~700 px de haut) : la carte et ses boutons doivent tenir au-dessus de la barre d'onglets.
+  // Les boutons sont collés en bas (style.css) ; ici, la page remonte juste ce qu'il faut pour voir le haut de la carte.
+  // Une définition trop longue pour tenir avec ses boutons au-dessus de la barre d'onglets (320x568, longues cartes
+  // U42/U43) : les boutons ne sont plus collés, ils viennent après le texte, qu'ils ne cachent plus (style.css, .carte-longue).
+  function montrerBoutonsCarte() {
+    const ecran = $("ecran-revision"), telephone = matchMedia("(max-width: 720px)").matches, haut = telephone ? 70 : 90;
+    ecran.classList.remove("carte-longue");
+    let carte = $("def-carte").getBoundingClientRect();
+    if (carte.top < haut || carte.top > window.innerHeight * 0.4) { window.scrollBy({ top: carte.top - haut, behavior: "auto" }); carte = $("def-carte").getBoundingClientRect(); }
+    if (!telephone) return;
+    // Le bas de la définition passe-t-il sous les boutons collés ? On remonte la carte tout en haut ; si elle ne tient
+    // toujours pas, les boutons viennent après le texte
+    const boutons = () => $("def-actions-verso").getBoundingClientRect().top;
+    if (carte.bottom <= boutons() + 1) return;
+    window.scrollBy({ top: carte.top - haut, behavior: "auto" });
+    if ($("def-carte").getBoundingClientRect().bottom > boutons() + 1) ecran.classList.add("carte-longue");
   }
   function repondre(savait) {
-    if (!$("def-carte").classList.contains("retournee")) return;
+    if (!$("def-carte").classList.contains("retournee") || tropTot()) return;
     // Ce qu'il faut pour annuler cette réponse : la révision et la mémoire de cette carte, telles qu'avant
     annulable = { pile: pile.slice(), toutes: toutes.slice(), sues1, ratees: ratees.slice(), id: pile[0].id, avant: lireMemoire()[pile[0].id] };
     const d = pile.shift();
@@ -415,7 +453,7 @@
   function boutonsFin(liste) {
     const actions = $("def-fin-actions");
     actions.innerHTML = "";
-    liste.forEach(([texte, classe, action]) => { const b = document.createElement("button"); b.type = "button"; b.className = "bouton " + classe; b.textContent = texte; b.onclick = action; actions.appendChild(b); });
+    liste.forEach(([texte, classe, action]) => { const b = document.createElement("button"); b.type = "button"; b.className = "bouton " + classe; b.textContent = texte; b.onclick = () => { if (!tropTot()) action(); }; actions.appendChild(b); });
     // Le focus va sur le titre du résultat (lu par les lecteurs d'écran), Tab mène ensuite aux boutons
     $("def-fin-titre").focus({ preventScroll: true });
     $("ecran-fin").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
@@ -437,22 +475,31 @@
     oublierSeance(toutes[0].epreuve);      // tour fini : plus rien à reprendre
     window.compter?.("definitions-finies-" + toutes[0].epreuve, "Révision de définitions finie (" + toutes[0].epreuve + ")");     // statistiques anonymes (compter.js)
     $("ecran-revision").hidden = true;
+    $("ecran-fin").style.minHeight = "";
     $("ecran-fin").hidden = false;
+    calmeJusqua = Date.now() + PAUSE_APPUI;      // un double appui sur la dernière réponse ne lance pas l'exercice
     const total = toutes.length, parfait = sues1 === total, n = ratees.length;
     if (window.Sons) Sons.fin(Math.round((sues1 / total) * 100));
+    // Montures « paliers » : 20, 80, 160 définitions sues (montures.js) ; l'écran vient après le bilan
+    if (window.EcranMonture) EcranMonture.verifierEtMontrer(1800);
     $("def-fin-titre").textContent = parfait ? (total > 1 ? "Toutes sues du premier coup" : "Sue du premier coup") : sues1 + " / " + total + " sues du premier coup";
-    $("def-fin-texte").textContent = (parfait
-      ? (total > 1 ? "Elles reviendront plus tard, pour vérifier que tu les sais toujours." : "Elle reviendra plus tard, pour vérifier que tu la sais toujours.")
-      : (n > 1 ? "Les " + n + " autres sont revenues" : "L'autre est revenue") + " quelques cartes plus loin, jusqu'à ce que tu " + (n > 1 ? "les" : "la") + " saches. Tu " + (n > 1 ? "les" : "la") + " reverras demain.")
-      + " Vérifie maintenant avec l'exercice : pour chaque terme, retrouve la bonne définition parmi quatre cartes.";
-    listeFin(n > 1 ? "Les " + n + " qui sont revenues :" : "Celle qui est revenue :", ratees);
+    // Deux phrases : ce qui s'est passé, puis quand les cartes reviennent (une carte sue revient demain, ou dans 3 jours
+    // si elle était déjà « sue une fois » : TIROIRS)
+    $("def-fin-texte").textContent = parfait
+      ? (total > 1 ? "Elles reviendront demain ou dans quelques jours." : "Elle reviendra demain ou dans quelques jours.") + " Tu verras si tu " + (total > 1 ? "les" : "la") + " sais toujours."
+      : (sues1 === 0 ? (n > 1 ? "Elles sont toutes revenues" : "Elle est revenue") : n > 1 ? "Les " + n + " autres sont revenues" : "L'autre est revenue") + " jusqu'à ce que tu " + (n > 1 ? "les" : "la") + " saches."
+        + " Tu " + (total > 1 ? "les reverras toutes" : "la reverras") + " demain ou dans quelques jours.";
+    listeFin("", []);
     if (typeof montrerCompagnon === "function") montrerCompagnon($("def-fin-compagnon"), parfait ? "choque" : sues1 / total >= 0.6 ? "bouche-ouverte" : "pensif");
     const nbQuestions = nbExercice();
     $("def-annuler").hidden = true;
     $("def-annuler-fin").hidden = !annulable;
+    // L'exercice est proposé, pas imposé : son nombre de questions est annoncé, « J'ai fini » ramène à la liste
+    $("def-fin-exo").hidden = false;
+    $("def-fin-exo").textContent = "Envie de vérifier\u00a0? " + nbQuestions + (nbQuestions > 1 ? " questions pour retrouver chaque définition parmi quatre." : " question pour retrouver la définition parmi quatre.");
     boutonsFin([
-      ["Faire l'exercice (" + nbQuestions + (nbQuestions > 1 ? " questions)" : " question)"), "", lancerExercice],
-      ["Retour à la liste", "secondaire", retourListe]
+      ["Faire l'exercice", "", lancerExercice],
+      ["J'ai fini", "secondaire", retourListe]
     ]);
   }
   function retourListe() {
@@ -471,7 +518,10 @@
   // Nombre de questions selon la matière : 15 pour celles qui ont le plus de définitions à savoir, 10 pour les autres.
   // Jamais plus que le nombre de cartes du tour : un tour de 6 cartes donne 6 questions. Pour changer : ces nombres.
   const NB_EXERCICE = { U3: 15, U5: 15, U43: 15, U42: 10, U41: 10 }, NB_EXERCICE_AUTRE = 10;
-  const nbExercice = () => Math.min(NB_EXERCICE[toutes[0].epreuve] || NB_EXERCICE_AUTRE, toutes.length);
+  // Un tour lancé par la mission « Récite 2 définitions » (definitions.html#reviser) : exercice de 3 questions au plus
+  const EXO_MISSION = 3;
+  let exoMax = Infinity;
+  const nbExercice = () => Math.min(NB_EXERCICE[toutes[0].epreuve] || NB_EXERCICE_AUTRE, toutes.length, exoMax);
   let exo = null;       // { questions: [définitions], rang, justes, ratees: [définitions], repondu }
   function lancerExercice() {
     annulable = null;
@@ -481,6 +531,7 @@
     const autres = melanger(sues.filter(parCoeur)).concat(melanger(sues.filter(d => !parCoeur(d))));
     exo = { questions: melanger(ratees.slice()).concat(autres).slice(0, nbExercice()), rang: 0, justes: 0, ratees: [], repondu: false };
     exo.questions = melanger(exo.questions);
+    $("ecran-exercice").style.minHeight = "";
     $("ecran-fin").hidden = true;
     $("ecran-revision").hidden = true;
     $("ecran-exercice").hidden = false;
@@ -490,6 +541,11 @@
   function montrerQuestion() {
     const d = exo.questions[exo.rang];
     exo.repondu = false;
+    calmeJusqua = Date.now() + PAUSE_APPUI;
+    // La page garde sa hauteur pendant l'exercice : la question suivante, plus courte (sans verdict), ne fait pas
+    // remonter le pied de page sous le doigt (un double appui sur « Question suivante » ouvrait les mentions légales)
+    const ecran = $("ecran-exercice");
+    if (!ecran.hidden) ecran.style.minHeight = Math.max(ecran.offsetHeight, parseFloat(ecran.style.minHeight) || 0) + "px";
     $("exo-avancement").textContent = "Question " + (exo.rang + 1) + " / " + exo.questions.length;
     $("exo-barre").style.width = Math.round(exo.rang / exo.questions.length * 100) + "%";
     $("exo-terme").textContent = d.terme;
@@ -518,7 +574,7 @@
     if (premier) premier.focus({ preventScroll: true });
   }
   function choisirCarte(c, bouton, evenement) {
-    if (!exo || exo.repondu) return;
+    if (!exo || exo.repondu || tropTot()) return;
     exo.repondu = true;
     const d = exo.questions[exo.rang], juste = c.id === d.id;
     [...$("exo-choix").children].forEach(b => {
@@ -542,6 +598,7 @@
     $("exo-suivant").textContent = dernier ? "Voir mon résultat" : "Question suivante";
     $("exo-suivant").hidden = false;
     $("exo-suivant").focus({ preventScroll: true });
+    calmeJusqua = Date.now() + PAUSE_APPUI;      // un double appui sur une carte ne passe pas la correction
     montrerRetour();
   }
   // Après une réponse, descend juste ce qu'il faut pour voir le verdict et « Question suivante » au-dessus de la
@@ -555,15 +612,22 @@
     if (dy > 0) window.scrollBy({ top: dy, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   }
   function questionSuivante() {
-    if (!exo || !exo.repondu) return;
+    if (!exo || !exo.repondu || tropTot()) return;
     exo.rang++;
     if (exo.rang < exo.questions.length) montrerQuestion();
     else finirExercice();
   }
   function finirExercice() {
     const total = exo.questions.length, justes = exo.justes, aRevoir = exo.ratees.slice();
+    // L'écran de fin garde la hauteur de l'exercice : le pied de page ne remonte pas sous le doigt (un double appui
+    // sur « Voir mon résultat » ouvrait les mentions légales), et ses boutons attendent la fin de la pause
+    const hauteur = $("ecran-exercice").offsetHeight;
+    calmeJusqua = Date.now() + PAUSE_APPUI;
     $("ecran-exercice").hidden = true;
+    $("ecran-exercice").style.minHeight = "";
+    $("ecran-fin").style.minHeight = hauteur + "px";
     $("ecran-fin").hidden = false;
+    $("def-fin-exo").hidden = true;
     if (window.Sons) Sons.fin(Math.round((justes / total) * 100), true);
     $("def-fin-titre").textContent = "Exercice : " + justes + " / " + total;
     $("def-fin-texte").textContent = justes === total
@@ -582,30 +646,25 @@
   function poserFiltres() {
     $("def-tombees").setAttribute("aria-checked", tombeesSeules);
     $("def-tombees-texte").classList.toggle("actif", tombeesSeules);
-    $("def-coeur").setAttribute("aria-checked", parCoeurSeules);
-    $("def-coeur-texte").classList.toggle("actif", parCoeurSeules);
     afficherThemes(); afficherListe();
   }
   $("def-tombees").addEventListener("click", () => { tombeesSeules = !tombeesSeules; poserFiltres(); });
   $("def-tombees-texte").addEventListener("click", () => $("def-tombees").click());
-  $("def-coeur").addEventListener("click", () => { parCoeurSeules = !parCoeurSeules; poserFiltres(); });
   // « Effacer la recherche et les filtres » : tout revient à la liste complète de la matière
   $("def-effacer").onclick = () => {
-    recherche = ""; $("def-recherche").value = ""; tombeesSeules = parCoeurSeules = false; theme = "Tous";
+    recherche = ""; $("def-recherche").value = ""; tombeesSeules = false; theme = "Tous";
     majAdresse(); poserFiltres();
     $("def-reviser").focus({ preventScroll: true });
   };
-  $("def-coeur-texte").addEventListener("click", () => $("def-coeur").click());
   // Bouton doré : les cartes à voir aujourd'hui (voir paquetPropose)
   $("def-reviser").onclick = () => {
     const defs = defsAffichees();
     if (defs.length) lancerRevision(paquetPropose(defs, lireMemoire(), Date.now()).cartes);
   };
-  $("def-reviser-tout").onclick = () => { const defs = defsAffichees(); if (defs.length) lancerRevision(defs); };
   $("def-reprendre").onclick = () => { const pause = seanceEnPause(epreuve); if (pause) lancerRevision(null, pause); else afficherListe(); };
   $("def-abandonner").onclick = () => { oublierSeance(epreuve); afficherListe(); $("def-reviser").focus({ preventScroll: true }); };
-  $("def-carte").addEventListener("click", retourner);
-  $("def-retourner").onclick = retourner;
+  $("def-carte").addEventListener("click", () => retourner());
+  $("def-retourner").onclick = () => retourner();
   $("def-savais").onclick = () => repondre(true);
   $("def-arevoir").onclick = () => repondre(false);
   $("def-annuler").onclick = annulerReponse;
@@ -635,7 +694,7 @@
   // Montre une définition précise (#D-U5-027) : liste de sa matière et de son thème, sans recherche ni filtre,
   // puis la page descend jusqu'à elle et la met en valeur un instant (style.css, .def-cible)
   function montrerDefinition(d) {
-    epreuve = d.epreuve; theme = d.theme; recherche = ""; $("def-recherche").value = ""; tombeesSeules = parCoeurSeules = false;
+    epreuve = d.epreuve; theme = d.theme; recherche = ""; $("def-recherche").value = ""; tombeesSeules = false;
     $("ecran-revision").hidden = true; $("ecran-exercice").hidden = true; $("ecran-fin").hidden = true; $("ecran-liste").hidden = false;
     toutAfficher(); poserFiltres();
     const li = document.getElementById(d.id);
@@ -645,7 +704,29 @@
     li.tabIndex = -1;                                 // le lecteur d'écran arrive sur la définition
     setTimeout(() => { li.scrollIntoView({ block: "center" }); li.focus({ preventScroll: true }); }, 0);
   }
-  window.addEventListener("hashchange", () => { const d = defDeLAdresse(); if (d) montrerDefinition(d); });
+  // L'adresse change sans recharger (lien dans la page, retour arrière) : #D-… (une définition), #reviser, #U5 ou #U5/thème
+  window.addEventListener("hashchange", () => {
+    const d = defDeLAdresse();
+    if (d) { montrerDefinition(d); return; }
+    if (location.hash === "#reviser") { reviserDepuisMission(); return; }
+    const [code, th] = location.hash.slice(1).split("/");
+    if (!epreuvesAvecDefs.some(e => e.code === code)) return;
+    epreuve = code;
+    try { theme = th ? decodeURIComponent(th) : "Tous"; } catch (e) { theme = "Tous"; }
+    if (theme !== "Tous" && !defsEpreuve().some(x => x.theme === theme)) theme = "Tous";
+    annulable = null; exo = null;
+    $("ecran-revision").hidden = true; $("ecran-exercice").hidden = true; $("ecran-fin").hidden = true; $("ecran-liste").hidden = false;
+    toutAfficher();
+  });
+  // definitions.html#reviser (mission « Récite 2 définitions » de l'accueil) : la révision laissée en pause, sinon un tour
+  // court de cartes à voir aujourd'hui dans l'épreuve de l'élève (pas 15 cartes d'un coup pour une mission de 2)
+  const TOUR_MISSION = 5;
+  function reviserDepuisMission() {
+    const pause = seanceEnPause(epreuve);
+    if (pause) { lancerRevision(null, pause); exoMax = EXO_MISSION; return; }
+    const defs = defsEpreuve();
+    if (defs.length) { lancerRevision(paquetPropose(defs, lireMemoire(), Date.now()).cartes.slice(0, TOUR_MISSION)); exoMax = EXO_MISSION; }
+  }
 
   if (!epreuvesAvecDefs.length) {
     $("ecran-liste").innerHTML = '<p class="aide">Les définitions arrivent très bientôt.</p>';
@@ -653,5 +734,8 @@
     toutAfficher();
     const d = defDeLAdresse();
     if (d) montrerDefinition(d);
+    // definitions.html#reviser (mission « Récite 2 définitions » de l'accueil) : droit en révision, sur les cartes à voir
+    // aujourd'hui (comme le bouton doré), ou la révision laissée en pause
+    else if (veutReviser) reviserDepuisMission();
   }
 })();

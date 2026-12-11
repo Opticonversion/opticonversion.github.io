@@ -186,7 +186,12 @@
   // ---------------- Déplacer le personnage : glisser, flèches du clavier, boutons ----------------
   let glisse = null;
   const borner = v => Math.max(R.min, Math.min(R.max, v));
-  const aller = v => { arreter(); OA = borner(v); tracer(); };
+  // La monture secrète (montures.js) : le personnage posé pile à 2f (γ = −1 à 0,02 près), par l'élève lui-même
+  function secret() {
+    const g = (1 / (1 / R.f + 1 / OA)) / OA;
+    if (g >= -1.02 && g <= -0.98 && window.Montures && Montures.gagnerSecrete() && window.EcranMonture) setTimeout(() => EcranMonture.montrer(), 700);
+  }
+  const aller = v => { arreter(); OA = borner(v); tracer(); secret(); };
   objet.addEventListener("pointerdown", e => {
     arreter();
     glisse = { x: e.clientX, OA };
@@ -198,7 +203,7 @@
     OA = borner(glisse.OA + (e.clientX - glisse.x) / R.k);
     tracer();
   });
-  const lacher = () => { glisse = null; };
+  const lacher = () => { if (glisse) secret(); glisse = null; };
   objet.addEventListener("pointerup", lacher);
   objet.addEventListener("pointercancel", lacher);
   objet.addEventListener("focus", arreter);

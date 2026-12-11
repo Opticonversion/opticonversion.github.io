@@ -19,11 +19,12 @@
 <meta name="twitter:card" content="summary_large_image">
 <!-- fin du partage -->
 <meta name="theme-color" content="#13171f">
+<meta name="color-scheme" content="dark"><style>html { background: #13171f; }</style><!-- fond sombre dès la première image : pas de flash blanc entre deux pages -->
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='none' stroke='%23d9b26f' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23d9b26f'/%3E%3C/svg%3E">
 <script>/* Fond choisi par l'élève (profil), appliqué avant l'affichage */ try { if (localStorage.getItem("fond") === "clair") { document.documentElement.dataset.fond = "clair"; var m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = "#1a1f2a"; } } catch (e) {}</script>
 <link rel="preload" href="polices/bodoni-moda.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="polices/atkinson-hyperlegible-next.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="polices/public-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="polices/nunito.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="manifest" href="manifest.webmanifest">
 <!-- Pages du menu chargées d'avance quand le doigt ou la souris s'en approche (Chrome, Edge ; les autres l'ignorent). Seulement le HTML : aucun script n'y tourne, rien n'est compté. -->
 <script type="speculationrules">{"prefetch": [{"where": {"and": [{"href_matches": "/*"}, {"selector_matches": "nav a, .pied-liens a[href$='.html']"}]}, "eagerness": "moderate"}]}</script>
@@ -36,10 +37,10 @@
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js">
-<link rel="stylesheet" href="style.css?v=df6e67ec">
+<link rel="stylesheet" href="style.css?v=f018e6be">
 <!-- Espace prof en clair (4 déc. 2026) : l'écran où un prof crée ou modifie une série de classe (#creer/classe/CODE, #mes-series/classe/CODE,
      #modifier/classe/CODE/id) passe dans le monde clair de prof.html. La feuille ne compte que sur ces adresses. -->
-<link rel="stylesheet" href="prof.css?v=55eb2c7a" media="not all" id="feuille-prof">
+<link rel="stylesheet" href="prof.css?v=6de73342" media="not all" id="feuille-prof">
 <script>(function () { function monde() { var c = /^#(creer|modifier|mes-series)\/classe\//.test(location.hash), h = document.documentElement, l = document.getElementById("feuille-prof"); if (c) h.setAttribute("data-monde", "classe"); else h.removeAttribute("data-monde"); if (l) l.media = c ? "all" : "not all"; } monde(); addEventListener("hashchange", monde); })();</script>
 </head>
 <body>
@@ -86,7 +87,7 @@
          se replient dans cette seule ligne collante (replierPage). Le bouton « Son » y est aussi ajouté par sons.js. -->
     <div class="barre-outils barre-serie" id="barre-serie" hidden>
       <p class="barre-serie-texte"><span class="bs-lieu"></span><span class="bs-num"></span><span class="bs-score"></span></p>
-      <button type="button" class="bs-changer" id="changer-theme" >Thèmes et outils</button>
+      <button type="button" class="bs-changer" id="changer-theme" aria-label="Thèmes et outils">Thèmes<span class="bs-et-outils" aria-hidden="true"> et outils</span></button>
     </div>
 
     <!-- Au début d'une séance (matière choisie ou « Aléatoire ») : penser à la calculatrice. Un bandeau bien visible,
@@ -129,10 +130,10 @@
 <script src="videos.js?v=ee4a2b14"></script>
 <script src="epreuves.js?v=0ffb53e9"></script>
 <script src="catalogue.js?v=c675bf30"></script>
-<script src="questions-U41.js?v=4c05ff1c"></script>
-<script src="questions-U42.js?v=f125429a"></script>
+<script src="questions-U41.js?v=c4cc0500"></script>
+<script src="questions-U42.js?v=a126920c"></script>
 <script src="questions-U43.js?v=3f0f4a4d"></script>
-<script src="questions-U5.js?v=d8c7c46e"></script>
+<script src="questions-U5.js?v=a63541d3"></script>
 <script src="questions-U3.js?v=da1c7e07"></script>
 <!-- Sujets blancs (#U5/sujet) : un fichier par épreuve, après les questions ; un fichier absent ne casse rien -->
 <script src="sujets-U5.js?v=cdb57d8d"></script>
@@ -141,11 +142,11 @@
 <script src="sujets-U43.js?v=dfefbcf9"></script>
 <script src="sujets-U41.js?v=85599410"></script>
 <!-- Questions d'entraînement (mêmes notions, autres chiffres) : chargées ici seulement, hors Essentiel -->
-<script src="entrainement-U41.js?v=244b2988"></script>
+<script src="entrainement-U41.js?v=51bc6f4f"></script>
 <script src="entrainement-U42.js?v=b8336c15"></script>
-<script src="entrainement-U43.js?v=9bea084c"></script>
-<script src="entrainement-U5.js?v=a3c094da"></script>
-<script src="entrainement-U3.js?v=a830cd93"></script>
+<script src="entrainement-U43.js?v=0c8da342"></script>
+<script src="entrainement-U5.js?v=4f975c1e"></script>
+<script src="entrainement-U3.js?v=86634a25"></script>
 <!-- Fiches « Spécificités » (facultatives : la page marche sans elles) -->
 <!-- Niveaux de l'Atelier (pour compter niveaux et étoiles sur la page de l'épreuve) -->
 <script src="traces-U42.js?v=6b6df119"></script>
@@ -156,13 +157,18 @@
 <script src="specificites-U43.js?v=d64dab99"></script>
 <script src="specificites-U5.js?v=5c9dc658"></script>
 <script src="specificites-U3.js?v=719774fd"></script>
-<script src="coffre.js?v=31a47983"></script>
-<script src="essentiel.js?v=dafce974"></script>
-<script src="rythme.js?v=65c2c865"></script>
+<script src="coffre.js?v=b12d82ab"></script>
+<script src="essentiel.js?v=d0859f51"></script>
+<script src="rythme.js?v=7ff783a5"></script>
+<script src="diosl-anime.js?v=2b13088f"></script>
+<script src="linouche-anime.js?v=17d020ed"></script>
+<script src="compagnons-anime.js?v=925b6dae"></script>
+<script src="montures.js?v=3aa16adb"></script>
+<script src="montures-anime.js?v=bc126cc3"></script>
 <!-- Examen blanc chronométré (#U5/examen) : avant le script de la page, qui l'ouvre dès le chargement -->
-<script src="examen.js?v=2c862fb8"></script>
+<script src="examen.js?v=93b82d38"></script>
 <script src="calculette.js?v=481476d2"></script>
-<script src="atelier-calculatrice.js?v=6e07c21a"></script>
+<script src="atelier-calculatrice.js?v=971627ff"></script>
 <script src="optique.js?v=968042ca"></script>
 <script src="traces-controle.js?v=1abad619"></script>
 <script src="creer-trace.js?v=fbb47353"></script>
@@ -827,7 +833,16 @@
   let serieArretee = false;   // « Arrêter ici et voir mon bilan » : pas de record sur une série coupée
   let serieSpeciale = null;
   let serieEnCours = 0;      // bonnes réponses d'affilée en ce moment
+  let fautesDeSuite = 0;     // réponses fausses d'affilée (réaction du compagnon : il encourage à partir de 3)
   let meilleureSerie = 0;    // meilleure suite de bonnes réponses de la partie
+  // Les questions ratées reviennent à la fin, sans compter dans la note (10 déc. 2026) : elles sont ajoutées au bout de
+  // la série (q.retour). serieNotee = le nombre de questions de la série elle-même, les seules notées.
+  let serieNotee = 0;
+  let retoursFaits = false;
+  let finPremiersFaite = false;    // fin de la première série : personnage puis « Garde ta série », une fois
+  let flammeMontree = false;       // l'écran de la série du jour (rythme.js), une fois par série au plus
+  const ECART_PIEGES = 5;          // un piège du BTS au plus toutes les 5 questions (choix de David, 10 déc. 2026)
+  let avantInterlude = ECART_PIEGES;   // questions avant le prochain piège de DioSL (interludeDu)
   // « Question précédente » : les éléments de chaque question déjà corrigée de la série, gardés tels quels
   // (choix, correction, boutons). Pas gardé au rechargement de la page : la première question reprise n'a pas de « précédente ».
   let dejaFaites = [];
@@ -852,12 +867,18 @@
     score = 0;
     erreurs = [];
     detailReponses = [];
-    serieEnCours = 0;
+    serieEnCours = 0; fautesDeSuite = 0;
     meilleureSerie = 0;
     serieArretee = false;
     dejaFaites = [];
+    retoursFaits = false;
+    finPremiersFaite = false;
+    flammeMontree = false;
+    avantInterlude = ECART_PIEGES;
     if (repriseAuChargement) reprendrePosition(choisies);
+    serieNotee = serie.length;
     if (numero > 0) replierPage(true);
+    if (numero >= serieNotee && serieNotee > 0) { finDeSerie(); return; }     // rechargée après la dernière réponse
     afficherQuestion();
   }
 
@@ -880,7 +901,7 @@
     barre.querySelector(".bs-lieu").textContent = (estGlobal(themeChoisi) && onglet === "theme" && !modeRevision) || onglet === "selection" || modeRevision ? epreuveChoisie + " · " + lieu : lieu;
     barre.querySelector(".bs-lieu").title = epreuveChoisie + " · " + lieu;
     const fini = numero >= serie.length;
-    barre.querySelector(".bs-num").textContent = fini ? "Terminé" : (cas ? "Étape " : "") + (numero + 1) + "/" + serie.length;
+    barre.querySelector(".bs-num").textContent = fini ? "Terminé" : serie[numero].retour ? "Erreurs à revoir" : (cas ? "Étape " : "") + Math.min(numero + 1, serieNotee) + "/" + serieNotee;
     // « 2 justes » sur ordinateur, « 2 ✓ » au téléphone (CSS)
     barre.querySelector(".bs-score").innerHTML = '<span class="bs-long"></span><span class="bs-court" aria-hidden="true"></span>';
     barre.querySelector(".bs-score .bs-long").textContent = score + (score > 1 ? " justes" : " juste");
@@ -906,27 +927,49 @@
   // sont gardés pour cet onglet (sessionStorage, une clé par adresse : qcm-position:#U5/Worth), et repris au rechargement de la même adresse. Pas pour les séances
   // (À revoir, séance du jour…), dont les questions changent d'un moment à l'autre, ni pour l'examen (examen.js garde le sien).
   const CLE_POSITION = "qcm-position";
+  // Une adresse coupée par une appli de messagerie (« #U5/Worth%E0 », « #U5/% ») : on garde le texte tel quel
+  // au lieu de planter (« URI malformed ») ; le thème inconnu ramène ensuite à la page de l'épreuve
+  function decoderAdresse(t) { try { return decodeURIComponent(t); } catch (e) { return String(t).replace(/%(?![0-9a-f]{2})/gi, ""); } }
   let repriseAuChargement = false;            // vrai seulement pendant l'ouverture d'une série par son adresse
   let pageChargee = false;                     // après le premier affichage : le focus suit les nouvelles questions              // seulement pour la première série ouverte après le chargement
   function sauverPosition(prochaine) {
     try {
-      const garder = !seanceRevision && !modeRevision && (onglet === "theme" || onglet === "cas" || onglet === "entrainement") && prochaine < serie.length;
-      if (!garder) { if (!seanceRevision && !modeRevision) sessionStorage.removeItem(CLE_POSITION + ":" + location.hash); return; }
-      sessionStorage.setItem(CLE_POSITION + ":" + location.hash, JSON.stringify({
-        adresse: location.hash, ids: serie.map(q => q.id), ordres: serie.map(q => (q.reponses ? q.reponses.map(r => r.i) : null)),
-        numero: prochaine, score, erreurs: erreurs.map(q => q.id), serieEnCours, meilleureSerie
-      }));
+      // La dernière question répondue (prochaine = serieNotee, ou au-delà pendant les erreurs revues) : la place est
+      // gardée jusqu'au bilan, sinon recharger juste après relançait la série à 0 (score et record perdus). Le bilan l'efface.
+      const garder = !seanceRevision && !modeRevision && (onglet === "theme" || onglet === "cas" || onglet === "entrainement");
+      if (!garder) { if (!seanceRevision && !modeRevision) { sessionStorage.removeItem(CLE_POSITION + ":" + location.hash); oublierReprise(); } return; }
+      const finie = prochaine >= serieNotee;
+      const place = {
+        adresse: location.hash, ids: serie.slice(0, serieNotee).map(q => q.id), ordres: serie.slice(0, serieNotee).map(q => (q.reponses ? q.reponses.map(r => r.i) : null)),
+        numero: Math.min(prochaine, serieNotee), score, erreurs: erreurs.map(q => q.id), serieEnCours, meilleureSerie
+      };
+      sessionStorage.setItem(CLE_POSITION + ":" + location.hash, JSON.stringify(place));
+      if (finie) { oublierReprise(); return; }        // plus rien à « Reprendre » depuis l'accueil : il ne reste que le bilan
+      // Aussi pour l'accueil (« Reprendre », rythme.js) : la dernière série laissée en cours, dès la 2e question
+      if (prochaine > 0 && !(serieSpeciale && (serieSpeciale.ami || serieSpeciale.questions))) {
+        const casId = onglet === "cas" && decoderAdresse(location.hash).split("/cas:")[1];
+        const unCas = casId && CAS.find(c => c.id === casId);
+        const titre = unCas ? unCas.titre : onglet === "entrainement" ? "Entraînement" + (themeEntrainement ? " : " + themeEntrainement : "")
+          : themeChoisi === "Tous" ? "Toute l'épreuve" : themeChoisi;
+        Coffre.ecrireJson("reprise", Object.assign(place, { epreuve: epreuveChoisie, titre, t: Date.now() }));
+      }
     } catch (e) {}
+  }
+  // La série de l'accueil (« Reprendre ») est finie ou abandonnée à cette adresse : on l'oublie
+  function oublierReprise() {
+    if (Coffre.lireJson("reprise").adresse === location.hash) Coffre.ecrireTexte("reprise", null);
   }
   function reprendrePosition(choisies) {
     repriseAuChargement = false;
     try {
-      const p = JSON.parse(sessionStorage.getItem(CLE_POSITION + ":" + location.hash) || "null");
+      // La place gardée pour cet onglet, sinon celle de l'accueil (« Reprendre » : une autre visite, même adresse)
+      let p = JSON.parse(sessionStorage.getItem(CLE_POSITION + ":" + location.hash) || "null");
+      if (!p) { const r = Coffre.lireJson("reprise"); if (r.adresse === location.hash) p = r; }
       if (!p || p.adresse !== location.hash || seanceRevision || modeRevision || !Array.isArray(p.ids) || !p.ids.length) return;
       const entr = serieSpeciale && serieSpeciale.entrainement;
       const reserve = new Set((entr ? entrainementDe(epreuveChoisie, themeEntrainement) : choisies).map(q => q.id));
       if (!entr && reserve.size !== p.ids.length) return;          // le thème a changé depuis : on repart de zéro
-      if (!(p.numero >= 0 && p.numero < p.ids.length)) return;
+      if (!(p.numero >= 0 && p.numero <= p.ids.length)) return;     // = longueur : toutes répondues, on va au bilan
       const qs = p.ids.map(id => (reserve.has(id) ? QUESTIONS.find(q => q.id === id) : null));
       if (qs.some(q => !q)) return;
       const repris = qs.map((q, k) => {
@@ -962,7 +1005,7 @@
     const q = serie[numero];
     zone.classList.remove("zone-liste", "en-revue");
     enRevue = null;
-    const pourcent = Math.round((numero / serie.length) * 100);
+    const pourcent = Math.min(100, Math.round((numero / serieNotee) * 100));
     let pastilleSession = "";
     if (q.session) {
       pastilleSession = q.session === "complément"
@@ -970,8 +1013,9 @@
         : '<span class="pastille bts">Type BTS ' + q.session + "</span>";
     }
     zone.innerHTML =
-      '<div class="barre"><div class="barre-remplie" style="width:' + pourcent + '%"></div></div>' +
-      '<div class="progression"><span class="numero-question"><span class="mot-question">' + (serieSpeciale && serieSpeciale.cas ? "Étape " : "Question ") + "</span>" + (numero + 1) + " / " + serie.length + "</span>" +
+      htmlBarre(pourcent) +
+      '<div class="progression">' + (q.retour ? '<span class="pastille ancienne-erreur">Ancienne erreur</span>'
+        : '<span class="numero-question"><span class="mot-question">' + (serieSpeciale && serieSpeciale.cas ? "Étape " : "Question ") + "</span>" + (numero + 1) + " / " + serieNotee + "</span>") +
       (q.entrainement ? '<span class="pastille entrainement">Entraînement</span>' : "") +
       '<span class="pastille pastille-theme"></span>' + pastilleSession + "</div>" +
       '<h2 class="enonce" tabindex="-1"></h2><div class="choix"></div>';
@@ -1145,6 +1189,53 @@
     return form;
   }
 
+  // Téléphone et tablette : un clavier de chiffres dessiné par le site (0 à 9, virgule, moins, effacer, Valider) à la place
+  // de celui du téléphone (en mode chiffres, celui de l'iPhone n'a pas de « − »). Sur ordinateur : rien, on tape au clavier.
+  const ICONE_EFFACER = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5h11v14H9l-6-7z"/><path d="M12.5 9.5l5 5M17.5 9.5l-5 5"/></svg>';
+  function ajouterPave(form) {
+    if (!matchMedia("(pointer: coarse)").matches) return;
+    const champ = form.querySelector("input"), valider = form.querySelector('button[type="submit"]');
+    champ.setAttribute("inputmode", "none");                 // le clavier du téléphone ne s'ouvre plus
+    form.classList.add("avec-pave");                         // « Valider » de la case est caché : celui du clavier le remplace
+    const pave = document.createElement("div");
+    pave.className = "pave";
+    pave.setAttribute("role", "group");
+    pave.setAttribute("aria-label", "Clavier de chiffres");
+    const NOMS = { "−": "Moins", ",": "Virgule", effacer: "Effacer" };
+    ["7", "8", "9", "effacer", "4", "5", "6", "−", "1", "2", "3", ",", "0", "Valider"].forEach(t => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = t === "effacer" ? "effacer" : t === "Valider" ? "valider" : t === "0" ? "zero" : NOMS[t] ? "signe" : "";
+      if (t === "effacer") b.innerHTML = ICONE_EFFACER; else b.textContent = t;
+      if (NOMS[t]) b.setAttribute("aria-label", NOMS[t]);
+      b.addEventListener("pointerdown", e => e.preventDefault());      // le curseur reste dans la case
+      b.addEventListener("click", () => {
+        if (champ.disabled) return;
+        if (t === "Valider") { form.requestSubmit(); return; }
+        const v = champ.value, dedans = document.activeElement === champ;
+        let a = dedans ? champ.selectionStart : v.length;
+        const z = dedans ? champ.selectionEnd : v.length;
+        if (t === "effacer") { if (a === z && a > 0) a--; champ.value = v.slice(0, a) + v.slice(z); }
+        else { champ.value = v.slice(0, a) + t + v.slice(z); a += t.length; }
+        if (dedans) champ.setSelectionRange(a, a);
+        champ.dispatchEvent(new Event("input", { bubbles: true }));
+        voirValider();
+      });
+      pave.appendChild(b);
+    });
+    valider.after(pave);
+    // Dès que l'élève touche la case ou le clavier : la page remonte juste assez pour voir « Valider » au-dessus de la
+    // barre d'onglets (il était caché dessous à 375x812, sous le bas de l'écran à 320x640), sans cacher la case
+    // (à l'affichage de la question : sans faire sortir l'énoncé par le haut)
+    function voirValider(garder) {
+      const r = pave.getBoundingClientRect(), bas = window.innerHeight - basOnglets() - 8;
+      const haut = garder instanceof Element ? garder : champ;
+      if (r.bottom > bas) window.scrollBy({ top: Math.min(r.bottom - bas, Math.max(0, haut.getBoundingClientRect().top - 80)), behavior: "auto" });
+    }
+    champ.addEventListener("focus", () => voirValider());
+    form.voirValider = voirValider;
+  }
+
   // Question « calcul » : une case où taper la valeur, l'unité à droite, l'arrondi demandé dessous.
   // Corrigée par corrigerCalcul (essentiel.js) : virgule acceptée, messages si le signe ou l'unité est faux.
   function creerSaisie(q, place) {
@@ -1158,10 +1249,11 @@
     form.querySelector(".saisie-unite").textContent = r.unite || "";
     form.querySelector(".saisie-unite").setAttribute("aria-hidden", "true");      // déjà dit par l'étiquette cachée
     // Le clavier « décimal » de l'iPhone n'a pas de signe moins : clavier normal si la réponse a un signe
-    form.querySelector("input").inputMode = r.signe === false ? "decimal" : "text";
+    form.querySelector("input").inputMode = r.signe !== true ? "decimal" : "text";
     const dec = r.decimales === undefined ? 2 : r.decimales;
-    form.querySelector(".saisie-aide").textContent = "Arrondi " + (dec === 0 ? "à l'unité" : "à " + ecrireNombre(10 ** -dec, dec) + " près") + (r.signe !== false ? " · avec son signe" : "") + ". Un seul essai, comme à l'examen.";
+    form.querySelector(".saisie-aide").textContent = "Arrondi " + (dec === 0 ? "à l'unité" : "à " + ecrireNombre(10 ** -dec, dec) + " près") + (r.signe === true ? " · avec son signe" : "") + ". Un seul essai, comme à l'examen.";
     ajouterAideUnite(form, r, q.question + " " + (q.contexte || ""), { seulementSiUtile: true });   // « Quelle unité ? » (essentiel.js), seulement s'il faut convertir
+    ajouterPave(form);
     form.onsubmit = e => {
       e.preventDefault();
       const champ = form.querySelector("input");
@@ -1173,7 +1265,10 @@
       repondre({ juste: res.etat === "juste", i: null, calcul: res }, null);
     };
     place.replaceWith(form);
-    setTimeout(() => { if (!matchMedia("(pointer: coarse)").matches) form.querySelector("input").focus({ preventScroll: true }); });
+    setTimeout(() => {
+      if (!matchMedia("(pointer: coarse)").matches) form.querySelector("input").focus({ preventScroll: true });
+      else if (form.voirValider) form.voirValider(document.querySelector("#zone .enonce") || form);
+    });
     return form;
   }
 
@@ -1228,7 +1323,8 @@
       f.querySelector(".visuellement-cache").textContent = "Étape " + (etape + 1) + " : " + texteMathLu(e.consigne) + (e.reponse.unite ? ", en " + e.reponse.unite : "");
       f.querySelector(".saisie-unite").textContent = e.reponse.unite || "";
       f.querySelector(".saisie-unite").setAttribute("aria-hidden", "true");     // déjà dit par l'étiquette cachée
-      f.querySelector("input").inputMode = e.reponse.signe === false ? "decimal" : "text";   // le « − » de l'iPhone
+      f.querySelector("input").inputMode = e.reponse.signe !== true ? "decimal" : "text";   // le « − » de l'iPhone
+      ajouterPave(f);                                       // téléphone : le clavier de chiffres du site
       // La valeur de l'étape est donnée et on continue : au 2e essai manqué, ou tout de suite avec « Je ne sais pas »
       function donner(texte) {
         etats[etape] = "donne";
@@ -1346,9 +1442,11 @@
       if (nsp && !zone.querySelector(".choix.repondu, .saisie-qcm.repondu, .pose-liste.repondu")) { e.preventDefault(); nsp.click(); }
       return;
     }
+    // Entrée pendant le court délai d'un choix (touche « b » puis Entrée) : le choix part tout de suite
+    if (e.key === "Enter" && choixEnAttente && !e.target.closest("a, button, summary")) { e.preventDefault(); choixEnAttente.valider(); return; }
     // Entrée après une réponse, le focus posé sur rien de précis (clic à côté) : question suivante
     if (e.key === "Enter" && !e.target.closest("a, button, summary, [tabindex]")) {
-      const suivant = zone.querySelector(".bouton-suivant");
+      const suivant = zone.querySelector(".bouton-suivant:not([hidden])");
       if (suivant && !document.getElementById("ecran-qcm").hidden) { e.preventDefault(); suivant.click(); return; }
     }
     const bloc = zone.querySelector(".choix:not(.repondu)");
@@ -1385,6 +1483,17 @@
     choixEnAttente = { bouton: b, valider, minuteur: setTimeout(valider, DELAI_CHOIX) };
   }
 
+  // Correction plus courte (étude du 10 déc. 2026, notes/coordination/corrections-longueur-2026-12-10.md) :
+  // la phrase « Hors annales » et l'invite de « Sur la copie » ne sont dites qu'une fois par série (la série = le tableau serie)
+  let horsAnnalesDitPour = null, inviteCopieDitePour = null;
+  // « Sur la copie » redit-il l'explication ? Oui si au moins 60 % de ses mots (4 lettres et plus, ou nombres) sont aussi
+  // dans l'explication : environ 127 des 149 questions qui en ont (10 déc. 2026). En dessous, l'explication apporte autre chose
+  // (souvent pourquoi les autres propositions sont fausses, ex. U5-056) : les deux textes restent ouverts.
+  function copieRepeteExplication(q) {
+    const mots = t => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").match(/[a-z0-9]{4,}|\d+(?:[,.]\d+)?/g) || [];
+    const copie = mots(q.surLaCopie), expl = new Set(mots(q.explication));
+    return copie.length > 0 && copie.filter(m => expl.has(m)).length / copie.length >= 0.6;
+  }
   function repondre(reponse, boutonClique) {
     const q = serie[numero];
     const blocChoix = zone.querySelector(".pose-liste, .choix, .saisie-qcm");
@@ -1400,31 +1509,37 @@
     });
 
     if (window.Sons && !reponse.nsp) Sons[reponse.juste ? "juste" : "faux"]();   // petit son (sons.js), coupé si l'élève l'a coupé ; aucun pour « Je ne sais pas »
+    // Une ancienne erreur revue à la fin (q.retour) : ni dans la note, ni dans les erreurs, ni dans la progression
     if (reponse.juste) {
-      score++;
+      if (!q.retour) score++;
+      else q.rattrapee = true;
       serieEnCours++;
+      fautesDeSuite = 0;
       meilleureSerie = Math.max(meilleureSerie, serieEnCours);
+      if (!q.retour && !q.eleve && typeof compterMission === "function") compterMission("affilee", serieEnCours);   // mission du jour (essentiel.js)
     } else {
       if (boutonClique) boutonClique.classList.add("faux");
-      erreurs.push({ ...q, maReponse: maReponseDe(reponse, q), nsp: !!reponse.nsp });
+      if (!q.retour) erreurs.push({ ...q, maReponse: maReponseDe(reponse, q), nsp: !!reponse.nsp });
       serieEnCours = 0;
+      fautesDeSuite++;
     }
     // jauge « Essentiel » + révision espacée ; le détail range l'erreur par type dans « À revoir »
     // « Je ne sais pas » : erreur de notion. Un piège prévu (champ erreurs, essentiel.js) : sa phrase s'affiche sous le verdict.
     const detail = reponse.nsp ? {} : reponse.calcul ? { calcul: reponse.calcul } : reponse.erreurPose ? reponse.erreurPose : { choix: reponse.i };
     if (!reponse.juste && !reponse.nsp && !reponse.pose) reponse.piege = piegeDe(q, detail);   // y compris l'opposé de la réponse (piège de signe)
-    detailReponses[numero] = codeReponse(reponse);
+    if (!q.retour) detailReponses[numero] = codeReponse(reponse);
     // Série du prof (#devoir/…) : il voit à quelle question en est l'élève, le numéro seulement (choix de David, 4 déc. 2026)
     if (serieSpeciale && serieSpeciale.ami && serieSpeciale.ami.devoir && typeof Series !== "undefined") Series.envoyerAvancement(serieSpeciale.ami, numero + 1, serie.length);
-    const suite = q.eleve ? null : noterReponse(q, reponse.juste, detail);     // question écrite par un élève (series.js) : ni progression ni « À revoir »
+    const suite = q.eleve || q.retour ? null : noterReponse(q, reponse.juste, detail);     // question écrite par un élève (series.js) : ni progression ni « À revoir »
 
-    // La barre avance dès qu'on a répondu
-    zone.querySelector(".barre-remplie").style.width = Math.round(((numero + 1) / serie.length) * 100) + "%";
+    // La barre avance dès qu'on a répondu, et prend la couleur des bonnes réponses d'affilée
+    zone.querySelector(".barre-remplie").style.width = Math.min(100, Math.round(((numero + 1) / serieNotee) * 100)) + "%";
+    majAffilee(reponse.juste);
 
     const expl = document.createElement("div");
     expl.className = "explication " + (reponse.juste ? "bien" : "mal");
     expl.innerHTML = '<div class="expl-tete"><img class="expl-diosl" alt="" width="52" height="57"><strong></strong></div><span></span>';
-    montrerCompagnon(expl.querySelector(".expl-diosl"), reponse.juste ? "bouche-ouverte" : "pensif");
+    poserReaction(expl.querySelector(".expl-diosl"), reponse);
     // Le titre dit tout de suite la bonne réponse (elle peut être sortie de l'écran sur téléphone)
     const titreCorrection = titreDeCorrection(reponse, q);
     ecrireTexteMath(expl.querySelector("strong"), titreCorrection);
@@ -1446,7 +1561,7 @@
       ecrireTexteMath(mot, reponse.piege.message);
       (expl.querySelector(".ta-reponse") || expl.querySelector(".expl-tete")).after(mot);
     }
-    ecrireTexteMath(expl.querySelector("span"), q.explication);   // calcul posé : une étape par ligne, vraies fractions
+    ecrireTexteMath(expl.querySelector(":scope > span"), q.explication);   // calcul posé : une étape par ligne, vraies fractions
     if (q.type === "redaction" && reponse.nsp) {
       // « Je ne sais pas » : la réponse modèle et ce que la grille attend, dans la correction
       const m = document.createElement("div");
@@ -1454,7 +1569,7 @@
       m.innerHTML = "<p></p><h3>Ce qu'on attend</h3><ul></ul>";      // le titre de la correction dit déjà « Réponse modèle »
       ecrireTexteMath(m.querySelector("p"), q.modele);
       q.grille.forEach(point => { const li = document.createElement("li"); ecrireTexteMath(li, point); m.querySelector("ul").appendChild(li); });
-      expl.querySelector("span").before(m);
+      expl.querySelector(":scope > span").before(m);
     }
     if (reponse.pose) {
       // Calcul posé : l'étape où l'élève bloque, ou celle où il a eu besoin de l'aide
@@ -1464,14 +1579,14 @@
       if (b >= 0) ecrireTexteMath(msg, "L'étape " + (b + 1) + " (" + q.etapes[b].consigne + ") t'a été donnée. " + q.etapes[b].aide);
       else if (h >= 0) ecrireTexteMath(msg, "Tu as eu besoin de l'aide à l'étape " + (h + 1) + " (" + q.etapes[h].consigne + ").");
       else msg.textContent = "Juste du début à la fin.";
-      expl.querySelector("span").before(msg);
+      expl.querySelector(":scope > span").before(msg);
     }
     if (reponse.calcul) {
       // La bonne valeur, et ce qui cloche (signe, unité, arrondi)
       const msg = document.createElement("p");
       msg.className = "correction-calcul";
       msg.textContent = messageCalcul(q.reponse, reponse.calcul);
-      expl.querySelector("span").before(msg);
+      expl.querySelector(":scope > span").before(msg);
       if (reponse.calcul.etat === "unite") {          // la bonne valeur, mais pas dans la bonne unité : la règle à retenir
         const regle = document.createElement("p");
         regle.className = "aide-unite dans-correction";
@@ -1480,28 +1595,66 @@
       }
     }
     if (q.schema) expl.appendChild(creerSchema(q.schema, q.schemaTexte, reponse.juste ? null : reponse.i));
-    if (q.session === "complément") {
+    // « Hors annales » : la phrase une seule fois par série (étude du 10 déc. 2026 : elle revenait sur 3 questions sur 4) ;
+    // ensuite, l'étiquette « Hors annales » au-dessus de l'énoncé suffit (son infobulle dit la même chose)
+    if (q.session === "complément" && horsAnnalesDitPour !== serie) {
+      horsAnnalesDitPour = serie;
       const hors = document.createElement("p");
       hors.className = "info-hors-annales";
       hors.textContent = "Hors annales : la notion est au programme, mais cette question n'est pas encore tombée telle quelle au BTS.";
       expl.appendChild(hors);
     }
+    if (q.retour) expl.appendChild(Object.assign(document.createElement("p"), { className: "info-revision", textContent: "Ancienne erreur : elle ne compte pas dans ta note." }));
+    // Le bas de la correction (quand elle reviendra, puis les liens) est rangé sur une ou deux lignes dans .liens-correction
+    const basCorrection = document.createElement("div");
+    basCorrection.className = "liens-correction";
     if (suite) {
       const info = document.createElement("p");
       info.className = "info-revision";
       info.textContent = suite.acquise
         ? "Question acquise : elle ne reviendra plus dans « À revoir »."
         : "Elle reviendra " + (suite.jours === 1 ? "demain" : "dans " + suite.jours + " jours") + " dans «\u00a0À revoir\u00a0».";
-      expl.appendChild(info);
+      basCorrection.appendChild(info);
     }
     // Calcul raté sur un sujet de la fiche gratuite (Prentice, aniséiconie…) : une ligne vers elle (lettre.js, seulement une fois la fiche ouverte)
     if ((q.type === "calcul" || q.type === "pose") && !reponse.juste) {
       const ligneFiche = window.ligneFicheGratuite?.(q);
       if (ligneFiche) expl.appendChild(ligneFiche);
     }
-    // « Sur la copie » (examen.js) : la rédaction modèle, juste avant l'explication, que la réponse soit juste ou non
+    // « Sur la copie » (examen.js) : la rédaction modèle, juste avant l'explication, que la réponse soit juste ou non.
+    // Sa phrase d'invite seulement la première fois de la série. Quand l'explication redit la même chose
+    // (copieRepeteExplication), « Sur la copie » devient la correction et l'explication passe sous « Pourquoi ? ».
     const copieModele = creerSurLaCopie(q);
-    if (copieModele) expl.querySelector(":scope > span").before(copieModele);
+    if (copieModele) {
+      if (inviteCopieDitePour === serie) copieModele.querySelector(".sur-la-copie-invite")?.remove();
+      inviteCopieDitePour = serie;
+      const texteExpl = expl.querySelector(":scope > span");
+      texteExpl.before(copieModele);
+      if (copieRepeteExplication(q)) {
+        const pourquoi = document.createElement("details");
+        pourquoi.className = "pourquoi";
+        pourquoi.innerHTML = "<summary>Pourquoi ? L'explication en détail</summary>";
+        texteExpl.replaceWith(pourquoi);
+        pourquoi.appendChild(texteExpl);
+        compterPourquoi(pourquoi);
+      }
+    }
+    // Bonne réponse : l'explication (et son schéma) se replie sous « Voir l'explication », comme chez Khan Academy.
+    // « Sur la copie » reste ouvert. Une réponse fausse garde tout ouvert.
+    if (reponse.juste && !expl.querySelector("details.pourquoi")) {
+      const texteExpl = expl.querySelector(":scope > span");
+      if (texteExpl && texteExpl.textContent.trim()) {
+        const pourquoi = document.createElement("details");
+        pourquoi.className = "pourquoi";
+        pourquoi.innerHTML = "<summary></summary>";
+        pourquoi.firstChild.textContent = copieModele ? "Pourquoi ? L'explication en détail" : "Voir l'explication";
+        texteExpl.replaceWith(pourquoi);
+        pourquoi.appendChild(texteExpl);
+        compterPourquoi(pourquoi);
+        const schema = expl.querySelector(":scope > .schema, :scope > figure");
+        if (schema) pourquoi.appendChild(schema);
+      }
+    }
     zone.appendChild(expl);
 
     // En cas d'erreur : un bouton pour voir le Short du thème, seulement s'il existe (videos.js)
@@ -1521,7 +1674,7 @@
       b.className = "lien-correction";
       b.textContent = "Revoir la situation";
       b.onclick = () => montrerSituation(casQ, b);
-      expl.appendChild(b);
+      basCorrection.appendChild(b);
     }
     // « Revoir la notion » : la page du thème (définitions et questions corrigées), dans un nouvel onglet pour ne pas
     // perdre la série. Adresse calculée comme dans .claude/scripts/generer-notions.js (fichierNotion et slug).
@@ -1530,24 +1683,27 @@
         .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
       const a = document.createElement("a");
       a.className = "lien-correction";
-      a.style.cssText = "display: flex; align-items: center; width: fit-content;";
       a.href = "notion-" + q.epreuve.toLowerCase() + "-" + slug(q.theme) + ".html";
       a.target = "_blank";
       a.rel = "noopener";
-      a.textContent = "Revoir la notion « " + q.theme + " »";
-      a.setAttribute("aria-label", a.textContent + ", dans un nouvel onglet");
-      expl.appendChild(a);
+      a.textContent = "Revoir la notion";                       // court, pour tenir sur la ligne ; le thème est lu et en infobulle
+      a.title = "Revoir la notion «\u00a0" + q.theme + "\u00a0»";
+      a.setAttribute("aria-label", a.title + ", dans un nouvel onglet");
+      basCorrection.appendChild(a);
     }
-    // La question est liée à un piège des Spécificités : un lien discret vers ce piège
+    // La question est liée à un piège des Spécificités : un lien discret vers ce piège (son titre est lu et en infobulle)
     const piege = PIEGES_PAR_QUESTION()[q.id];
     if (piege) {
       const b = document.createElement("button");
       b.type = "button";
       b.className = "lien-correction";
-      b.textContent = "Le piège\u00a0: " + piege.titre;
+      b.textContent = "Le piège";
+      b.title = "Le piège\u00a0: " + piege.titre;
+      b.setAttribute("aria-label", b.title);
       b.onclick = () => ouvrirPiege(piege, b);
-      expl.appendChild(b);
+      basCorrection.appendChild(b);
     }
+    if (basCorrection.childElementCount) expl.appendChild(basCorrection);
     expl.appendChild(creerSignalement(q));
 
     const suivant = creerSuivant();
@@ -1558,11 +1714,98 @@
       document.getElementById("lecteur").scrollIntoView({ behavior: mouvementDoux(), block: "nearest" });
       suivant.focus({ preventScroll: true });
     };
+    // Entraînement : un calcul raté propose d'abord une étape et un deuxième essai, avant la correction.
+    // Le premier essai reste celui qui compte (progression et score déjà notés ci-dessus).
+    const etape = !reponse.juste && !reponse.nsp && reponse.calcul && q.type === "calcul" && q.entrainement && !q.retour ? etapeApresErreur(q) : null;
+    if (etape) {
+      majBarreSerie();
+      sauverPosition(numero + 1);
+      proposerEtape(q, reponse, expl, suivant, etape);
+      return;
+    }
     suivant.focus({ preventScroll: true });
     majBarreSerie();                                       // le score suit dès la réponse
     sauverPosition(numero + 1);
     annoncerCorrection(reponse, q, expl);
     montrerCorrection(expl, suivant);
+  }
+
+  // La première étape d'un calcul : la formule écrite au début de la correction, sans les nombres
+  // (« Acc = R − 1/HT »), sinon l'indice de la question s'il n'a pas déjà été ouvert. null : rien à proposer.
+  function etapeApresErreur(q) {
+    const chiffre = t => /\d/.test(t.replace(/\[\[1\|/g, "[[")) || !/\p{L}/u.test(t);
+    const equilibre = t => [["(", ")"], ["[[", "]]"]].every(([a, b]) => t.split(a).length === t.split(b).length);
+    for (const ligne of String(q.explication || "").split("\n").slice(0, 2)) {
+      const morceaux = ligne.split(" = ");
+      if (morceaux.length < 2) continue;
+      const garde = [];
+      for (const m of morceaux) { if (chiffre(garde.length ? m : m.replace(/^.*: /, ""))) break; garde.push(m); }
+      if (garde.length < 2) continue;
+      if (garde.length < morceaux.length) garde[garde.length - 1] = garde[garde.length - 1].replace(/(,? donc| avec| et) [^=]*$/, "");
+      const t = garde.join(" = ").trim().replace(/[.,;:]$/, "");
+      if (t.length > 90 || !equilibre(t) || /^(Pour|On |Cela|Une primitive|Donc)|posons/i.test(t)) continue;
+      return t;
+    }
+    return q.indice && !zone.querySelector(".indice") ? q.indice : null;
+  }
+  function proposerEtape(q, reponse, expl, suivant, etape) {
+    const form = zone.querySelector("form.saisie-calcul"), champ = form.querySelector("input"), aide = form.querySelector(".saisie-aide");
+    expl.hidden = true;
+    suivant.hidden = true;
+    const panneau = document.createElement("div");
+    panneau.className = "explication pas-encore";
+    panneau.innerHTML = '<div class="expl-tete"><img class="expl-diosl" alt="" width="52" height="57"><strong tabindex="-1">Pas encore</strong></div><p class="ta-reponse"></p>' +
+      '<p class="pas-encore-texte">Tu veux voir la première étape du calcul et réessayer\u00a0?</p>' +
+      '<div class="pas-encore-actions"><button class="bouton" type="button">Afficher une étape</button><button class="bouton secondaire" type="button">Voir la correction</button></div>';
+    montrerCompagnon(panneau.querySelector(".expl-diosl"), "pensif");
+    ecrireTexteMath(panneau.querySelector(".ta-reponse"), "Tu as tapé " + maReponseDe(reponse, q).replace(/ \(erreur [^)]*\)$/, "") + ".");
+    expl.before(panneau);
+    const zoneAnnonce = document.getElementById("annonce-correction");
+    zoneAnnonce.textContent = "";
+    setTimeout(() => { zoneAnnonce.textContent = "Pas encore. Tu as tapé " + texteMathLu(maReponseDe(reponse, q)) + ". Tu peux afficher une étape et réessayer, ou voir la correction."; }, 60);
+    const [boutonEtape, boutonCorrection] = panneau.querySelectorAll(".pas-encore-actions button");
+    boutonEtape.focus({ preventScroll: true });
+    montrerCorrection(panneau, boutonCorrection);
+    const montrer = () => {
+      expl.hidden = false;
+      suivant.hidden = false;
+      suivant.focus({ preventScroll: true });
+      annoncerCorrection(reponse, q, expl);
+      montrerCorrection(expl, suivant);
+    };
+    boutonCorrection.onclick = () => { panneau.remove(); montrer(); };
+    boutonEtape.onclick = () => {
+      panneau.remove();
+      const boite = document.createElement("div");
+      boite.className = "etape-revelee";
+      boite.innerHTML = "<strong>Première étape</strong><span></span>";
+      ecrireTexteMath(boite.querySelector("span"), etape);
+      form.before(boite);
+      aide.textContent = aide.textContent.replace(" Un seul essai, comme à l'examen.", "") + " Deuxième essai\u00a0: ton premier essai reste celui qui compte.";
+      form.classList.remove("faux", "repondu");
+      champ.disabled = false;
+      champ.value = "";
+      form.querySelector('button[type="submit"]').disabled = false;
+      champ.focus({ preventScroll: true });
+      zoneAnnonce.textContent = "";
+      setTimeout(() => { zoneAnnonce.textContent = "Première étape : " + texteMathLu(etape) + ". Deuxième essai."; }, 60);
+      montrerCorrection(boite, form);
+      form.onsubmit = e => {
+        e.preventDefault();
+        const res = corrigerCalcul(q.reponse, champ.value);
+        if (res.etat === "vide") { aide.textContent = "Écris un nombre (ex. −12,5 ou 0,25)."; champ.focus(); return; }
+        champ.disabled = true;
+        form.querySelector('button[type="submit"]').disabled = true;
+        form.classList.add("repondu", res.etat === "juste" ? "juste" : "faux");
+        if (window.Sons) Sons[res.etat === "juste" ? "juste" : "faux"]();
+        const mot = document.createElement("p");
+        mot.className = "deuxieme-essai " + (res.etat === "juste" ? "juste" : "faux");
+        const tape = champ.value.trim() + (q.reponse.unite ? "\u00a0" + q.reponse.unite : "");
+        mot.textContent = "Deuxième essai (" + tape + ")\u00a0: " + (res.etat === "juste" ? "juste. Ton premier essai reste compté faux." : "encore faux.");
+        (expl.querySelector(".ta-reponse") || expl.querySelector(".expl-tete")).after(mot);
+        montrer();
+      };
+    };
   }
 
   // Un tracé fabriqué par le prof ou un pote (creer-trace.js) : une carte « Faire le tracé », l'Atelier s'ouvre en plein
@@ -1588,13 +1831,13 @@
     if (carte) carte.querySelectorAll("button").forEach(b => b.remove());
     detailReponses[numero] = "t" + r.etoiles + (r.ratees.length ? "." + r.ratees.join(".") : "");
     if (serieSpeciale && serieSpeciale.ami && serieSpeciale.ami.devoir && typeof Series !== "undefined") Series.envoyerAvancement(serieSpeciale.ami, numero + 1, serie.length);
-    zone.querySelector(".barre-remplie").style.width = Math.round(((numero + 1) / serie.length) * 100) + "%";
+    zone.querySelector(".barre-remplie").style.width = Math.min(100, Math.round(((numero + 1) / serieNotee) * 100)) + "%";
     const expl = document.createElement("div");
     expl.className = "explication " + (r.etoiles === 3 ? "bien" : "mal");
     expl.innerHTML = '<div class="expl-tete"><img class="expl-diosl" alt="" width="52" height="57"><strong></strong></div><span></span>';
     montrerCompagnon(expl.querySelector(".expl-diosl"), r.etoiles === 3 ? "bouche-ouverte" : "pensif");
     expl.querySelector("strong").textContent = "Tracé terminé : " + r.etoiles + (r.etoiles > 1 ? " étoiles" : " étoile") + " sur 3.";
-    expl.querySelector("span").textContent = CreerTrace.texteRatees(r.ratees) + " Le tracé ne compte pas dans le score des questions.";
+    expl.querySelector(":scope > span").textContent = CreerTrace.texteRatees(r.ratees) + " Le tracé ne compte pas dans le score des questions.";
     zone.appendChild(expl);
     const suivant = creerSuivant();
     suivant.focus({ preventScroll: true });
@@ -1608,7 +1851,10 @@
     const suivant = document.createElement("button");
     suivant.className = "bouton";
     const enCas = serieSpeciale && serieSpeciale.cas;
-    suivant.textContent = numero + 1 < serie.length ? (enCas ? "Étape suivante" : "Question suivante") : "Voir mon score";
+    // La dernière : « Voir mon score », sauf si les erreurs reviennent ou si c'est la première série (personnage, compte)
+    const apres = retoursPossibles() || (seanceRevision && seanceMode === "premiers" && !finPremiersFaite) ||
+      (numero + 1 >= serie.length && !flammeMontree && typeof flammeDuJour === "function" && !!flammeDuJour());   // l'écran de la série du jour suit
+    suivant.textContent = numero + 1 < serie.length ? (enCas ? "Étape suivante" : "Question suivante") : apres ? "Continuer" : "Voir mon score";
     suivant.className = "bouton bouton-suivant";
     suivant.onclick = () => {
       if (enRevue) return;
@@ -1617,22 +1863,24 @@
       faite.append(...zone.childNodes);
       dejaFaites[numero] = faite;
       numero++;
-      if (numero < serie.length) afficherQuestion();
-      else afficherBilan();
+      if (numero < serie.length) {
+        const inter = interludeDu();
+        if (inter) afficherInterlude(inter, afficherQuestion); else afficherQuestion();
+      } else finDeSerie();
       // Dans un cas : on arrive sur ce que l'étape apporte de nouveau (ou sur l'énoncé), pas sur le haut du cas
       const cible = numero < serie.length && enCas ? zone.querySelector(".contexte-etape.nouveau") || zone.querySelector(".difficulte, .enonce") : zone;
       cible.scrollIntoView({ behavior: mouvementDoux(), block: "start" });
     };
     zone.appendChild(suivant);
     // Une série longue : on peut s'arrêter à tout moment et voir son bilan sur les questions faites
-    if (numero + 1 < serie.length && numero >= 2 && !enCas) {
+    if (numero + 1 < serieNotee && numero >= 2 && !enCas) {
       const arreter = document.createElement("button");
       arreter.type = "button";
       arreter.className = "lien-arreter";
       arreter.textContent = "Arrêter ici et voir mon bilan (" + (numero + 1) + (numero ? " questions faites)" : " question faite)");
       arreter.onclick = () => {
         serie = serie.slice(0, numero + 1);
-        numero = serie.length;
+        numero = serieNotee = serie.length;
         serieArretee = true;
         afficherBilan();
         zone.scrollIntoView({ behavior: mouvementDoux(), block: "start" });
@@ -1726,7 +1974,7 @@
       if (q.type === "redaction") return "Réponse modèle";
       if (q.reponses) return "Réponse : " + "ABCD"[q.reponses.findIndex(r => r.juste)];
       const r = q.reponse;
-      return "Réponse : " + ecrireNombre(r.valeur, r.decimales === undefined ? 2 : r.decimales, r.signe !== false) + (r.unite ? " " + r.unite : "");
+      return "Réponse : " + ecrireNombre(r.valeur, r.decimales === undefined ? 2 : r.decimales, r.signe === true) + (r.unite ? " " + r.unite : "");
     }
     if (reponse.piege && reponse.piege.message) return "Faux · piège connu";
     if (reponse.redaction) return (reponse.juste ? "Juste" : "À retravailler") + " · " + reponse.redaction.n + (reponse.redaction.n > 1 ? " points" : " point") + " sur " + reponse.redaction.sur;
@@ -1766,7 +2014,9 @@
     if (reponse.texteChoisi !== undefined) return reponse.lettre + (reponse.texteChoisi ? " : " + reponse.texteChoisi : "");
     if (reponse.calcul && reponse.calcul.valeur !== undefined) {
       const r = q.reponse || {}, v = reponse.calcul.valeur;
-      return ecrireNombre(v, Math.max(0, (String(v).split(".")[1] || "").length), r.signe !== false && v > 0) + (r.unite ? "\u00a0" + r.unite : "") +
+      // Le nombre tel que l'élève l'a tapé : ni « + » qu'il n'a pas mis, ni espace des milliers (« 123456 », pas « +123 456 »)
+      const tape = (v < 0 ? "−" : reponse.calcul.plus ? "+" : "") + String(Math.abs(v)).replace(".", ",");
+      return tape + (r.unite ? "\u00a0" + r.unite : "") +
         (reponse.calcul.etat === "signe" ? " (erreur de signe)" : reponse.calcul.etat === "unite" ? " (erreur d'unité)" : "");
     }
     if (reponse.pose && reponse.pose.bloquee >= 0) return "eu besoin de la valeur à l'étape " + (reponse.pose.bloquee + 1);
@@ -1795,8 +2045,15 @@
       copie.querySelectorAll("[aria-hidden]").forEach(x => x.remove());   // les fractions dessinées : on garde leur texte lu
       morceaux.push(copie.textContent);
     });
-    morceaux.push(texteMathLu(q.explication));
-    if (q.surLaCopie) morceaux.push("Sur la copie : " + texteMathLu(q.surLaCopie.replace(/\n/g, " ")));
+    // « Sur la copie » repliant l'explication (copieRepeteExplication) : on lit la rédaction, et on dit où est le détail
+    const pli = expl.querySelector("details.pourquoi");
+    if (pli) {
+      if (q.surLaCopie) morceaux.push("Sur la copie : " + texteMathLu(q.surLaCopie.replace(/\n/g, " ")));
+      morceaux.push("L'explication en détail est sous le bouton " + (q.surLaCopie ? "Pourquoi." : "Voir l'explication."));
+    } else {
+      morceaux.push(texteMathLu(q.explication));
+      if (q.surLaCopie) morceaux.push("Sur la copie : " + texteMathLu(q.surLaCopie.replace(/\n/g, " ")));
+    }
     clearTimeout(minuteurAnnonce);
     minuteurAnnonce = setTimeout(() => { zoneAnnonce.textContent = morceaux.join(" "); }, 120);
   }
@@ -1818,14 +2075,14 @@
     const titre = document.createElement("h2");
     titre.textContent = cas.titre;
     d.appendChild(titre);
-    if (cas.contexte) { const p = document.createElement("p"); p.textContent = cas.contexte; d.appendChild(p); }
+    if (cas.contexte) { const p = document.createElement("p"); ecrireTexteMath(p, cas.contexte); d.appendChild(p); }
     const annexe = creerAnnexe(cas.annexe);
     if (annexe) d.appendChild(annexe);
     questionsDuCas(cas.id).filter(x => x.contexte && x.etape <= serie[numero].etape).forEach(x => {
       const p = document.createElement("p");
       p.innerHTML = "<b></b> <span></span>";
       p.querySelector("b").textContent = "Étape " + x.etape + " :";
-      p.querySelector("span").textContent = x.contexte;
+      ecrireTexteMath(p.querySelector("span"), x.contexte);
       d.appendChild(p);
     });
     const fermer = document.createElement("button");
@@ -1921,7 +2178,7 @@
     const texte = (t, classe) => {
       const p = document.createElement("p");
       if (classe) p.className = classe;
-      p.textContent = t;
+      ecrireTexteMath(p, t);                  // une fraction [[a|b]] s'affiche en fraction
       boite.appendChild(p);
       return p;
     };
@@ -1945,7 +2202,7 @@
         t.className = "contexte-titre";
         t.textContent = cas.titre;
         det.appendChild(t);
-        if (cas.contexte) { const c = document.createElement("p"); c.textContent = cas.contexte; det.appendChild(c); }
+        if (cas.contexte) { const c = document.createElement("p"); ecrireTexteMath(c, cas.contexte); det.appendChild(c); }
         boite.appendChild(det);
       } else {
         texte(cas.titre, "contexte-titre");
@@ -1960,7 +2217,7 @@
         const p = document.createElement("p");
         p.innerHTML = "<b></b> <span></span>";
         p.querySelector("b").textContent = x.etape === q.etape ? "Nouveau :" : "Étape " + x.etape + " :";
-        p.querySelector("span").textContent = x.contexte || "";
+        ecrireTexteMath(p.querySelector("span"), x.contexte || "");
         bloc.appendChild(p);
         const f = creerAnnexe(x.annexe);
         if (f) bloc.appendChild(f);
@@ -2622,16 +2879,354 @@
     return bloc;
   }
 
+  // ---------------- Pendant une série : la barre, DioSL entre deux questions, les erreurs qui reviennent ----------------
+  // (mécaniques validées par David le 10 déc. 2026, maquette notes/maquettes/demarrage-duolingo.html)
+  // La barre : grise, or à 5 bonnes réponses d'affilée, cuivre à 10 ; « N d'affilée » au-dessus dès 2.
+  function niveauAffilee() { return serieEnCours >= 10 ? "cuivre" : serieEnCours >= 5 ? "or" : ""; }
+  function htmlBarre(pourcent) {
+    const n = niveauAffilee();
+    return '<div class="barre-serie-q"' + (n ? ' data-affilee="' + n + '"' : "") + '><p class="affilee"' + (serieEnCours >= 2 ? "" : " hidden") + ">" + serieEnCours + " d'affilée</p>" +
+      '<div class="barre"><div class="barre-remplie" style="width:' + pourcent + '%"></div></div></div>';
+  }
+  function majAffilee(monte) {
+    const b = zone.querySelector(".barre-serie-q");
+    if (!b) return;
+    const n = niveauAffilee(), a = b.querySelector(".affilee");
+    if (n) b.dataset.affilee = n; else delete b.dataset.affilee;
+    a.hidden = serieEnCours < 2;
+    a.textContent = serieEnCours + " d'affilée";
+    if (monte && !a.hidden) { a.classList.remove("monte"); void a.offsetWidth; a.classList.add("monte"); }
+  }
+  // DioSL en grand et les erreurs qui reviennent : pas dans un cas pratique, ni dans une série du prof ou d'un pote
+  function dioslPossible() { return !(serieSpeciale && (serieSpeciale.cas || serieSpeciale.ami)) && onglet !== "examen"; }
+  function retoursPossibles() {
+    return !retoursFaits && !serieArretee && dioslPossible() && erreurs.some(e => e.type !== "redaction" && e.type !== "trace");
+  }
+  // Les pièges du BTS (blocs « pieges » des Spécificités) déjà dits dans cet onglet : pas deux fois le même
+  const piegesDits = new Set((() => { try { return JSON.parse(sessionStorage.getItem("pieges-dits") || "[]"); } catch (e) { return []; } })());
+  function piegeAuHasard(q) {
+    const tous = SPECIFICITES.filter(sp => sp.epreuve === q.epreuve).flatMap(sp => sp.blocs.filter(b => b.type === "pieges").flatMap(b => b.items || []))
+      .filter(p => p.juste && p.titre && p.faux && (p.faux + " " + p.juste).split(" ").length <= 55);
+    if (!tous.length) return null;
+    // Le thème de la série d'abord, même déjà dit (un piège d'un autre thème déroute) ; sinon un piège qui cite une
+    // question de ce thème ; sinon, seulement en dernier, un autre thème. Dans chaque groupe, un pas encore dit si possible.
+    const choisi = onglet === "entrainement" ? themeEntrainement : themeChoisi;
+    const theme = choisi && choisi !== "Tous" && choisi !== PREMIERE && choisi !== DEUXIEME ? choisi : q.theme;
+    const citeTheme = p => (p.questions || []).some(id => { const x = QUESTIONS.find(y => y.id === id); return x && x.theme === theme; });
+    const groupe = [tous.filter(p => p.theme === theme), tous.filter(citeTheme), tous].find(g => g.length);
+    let libres = groupe.filter(p => !piegesDits.has(p.id));
+    if (!libres.length) { groupe.forEach(p => piegesDits.delete(p.id)); libres = groupe; }
+    const p = libres[Math.floor(Math.random() * libres.length)];
+    piegesDits.add(p.id);
+    try { sessionStorage.setItem("pieges-dits", JSON.stringify([...piegesDits])); } catch (e) {}
+    return p;
+  }
+  // Avant la question numero : DioSL vient-il ? 5 et 10 d'affilée, sinon un piège du BTS toutes les 2 ou 3 réponses
+  function interludeDu() {
+    const q = serie[numero], prec = serie[numero - 1];
+    if (!dioslPossible() || !prec || q.retour || prec.retour) return null;
+    avantInterlude--;
+    if (serieEnCours === 5 || serieEnCours === 10) {
+      avantInterlude = ECART_PIEGES;              // pas de piège dans les 5 questions qui suivent
+      return serieEnCours === 5 ? { texte: "5 d'affilée. Ta barre passe à l'or.", geste: "sauteOr", pose: "bouche-ouverte" }
+        : { texte: "10 d'affilée. Ta barre passe au cuivre.", geste: "sauteOr", pose: "choque" };
+    }
+    if (avantInterlude > 0) return null;
+    avantInterlude = ECART_PIEGES;
+    const p = typeof SPECIFICITES !== "undefined" ? piegeAuHasard(prec) : null;
+    if (!p) return null;
+    // La bulle : une seule phrase ; le faux et le juste vont dans un encadré sous DioSL (afficherInterlude)
+    return { texte: "Piège du BTS : " + p.titre, piege: p, geste: "deTravers", pose: "pensif" };   // titre tel quel (Prentice, Worth…)
+  }
+  // Compteur anonyme (compter.js, validé par David le 10 déc. 2026) : un élève ouvre l'explication repliée, une fois par correction
+  function compterPourquoi(pli) {
+    pli.addEventListener("toggle", () => {
+      if (pli.open && !pli.dataset.compte) { pli.dataset.compte = "1"; window.compter?.("pourquoi-ouvert", "« Pourquoi ? » ouvert dans une correction"); }
+    });
+  }
+  // Réaction du compagnon dans la correction (validée par David le 10 déc. 2026, notes/maquettes/reactions-diosl.png) :
+  // un groupe selon la réponse, puis une expression au hasard dans ce groupe, jamais la même deux fois de suite.
+  // DioSL et Linouche : le dessin animé (expressions de diosl-anime.js) ; les autres personnages : leurs images.
+  const REACTIONS = {
+    juste: { expr: ["ravi", "fier", "clinDoeil", "rigole"], poses: ["bouche-ouverte", "clin-doeil"] },
+    serie: { expr: ["emerveille", "amoureux", "idee"], poses: ["bouche-ouverte", "choque"] },          // 3 justes d'affilée ou plus
+    faux: { expr: ["pensif", "perplexe", "oups", "sceptique"], poses: ["pensif", "bouche-fermee"] },
+    peu: { expr: ["gene", "oups"], poses: ["choque", "pensif"] },                                       // faux de peu : signe ou unité
+    encourage: { expr: ["attendri", "decide"], poses: ["clin-doeil", "bouche-fermee"] }                 // « Je ne sais pas », 3 fautes de suite
+  };
+  let derniereReaction = null;
+  function groupeReaction(reponse) {
+    if (reponse.juste) return serieEnCours >= 3 ? "serie" : "juste";
+    if (reponse.nsp || fautesDeSuite >= 3) return "encourage";
+    const etat = reponse.calcul && reponse.calcul.etat, piege = reponse.piege && reponse.piege.type;
+    return etat === "signe" || etat === "unite" || piege === "signe" || piege === "unite" ? "peu" : "faux";
+  }
+  function auHasardSauf(liste, sauf) {
+    const reste = liste.filter(x => x !== sauf);
+    const dans = reste.length ? reste : liste;
+    return dans[Math.floor(Math.random() * dans.length)];
+  }
+  function poserReaction(img, reponse) {
+    const g = REACTIONS[groupeReaction(reponse)];
+    const hote = document.createElement("div");          // pas un <span> : le texte de l'explication va dans le premier <span>
+    hote.className = "expl-diosl expl-pantin";
+    hote.setAttribute("aria-hidden", "true");
+    img.replaceWith(hote);
+    const pantin = pantinCompagnon(hote, {});
+    if (pantin) {
+      // le buste (et la place des étoiles au-dessus), comme les images img/nounours-*.svg ; plus haut pour les grandes oreilles (Pompon, Pelote)
+      const hautCadre = window.Compagnons && Compagnons.existe(compagnon()) ? Math.min(0, Number(Compagnons.cadre(compagnon()).split(" ")[1])) : 0;
+      pantin.svg.setAttribute("viewBox", "20 " + hautCadre + " 260 " + (293 - hautCadre));
+      derniereReaction = auHasardSauf(g.expr, derniereReaction);
+      pantin.expression(derniereReaction);
+      hote.dataset.reaction = derniereReaction;
+      // Un clic sur le compagnon : son tic (DioSL et Linouche remontent leurs lunettes), à la place du petit saut de vivant.js
+      // (voulu par David le 10 déc. 2026 ; jamais de tic tout seul pendant une correction : ça gênerait la lecture)
+      hote.addEventListener("click", e => { e.stopPropagation(); (pantin.monTic || pantin.remonterLunettes)(); });
+      return;
+    }
+    hote.replaceWith(img);
+    derniereReaction = auHasardSauf(g.poses, derniereReaction);
+    img.dataset.reaction = derniereReaction;
+    montrerCompagnon(img, derniereReaction);
+  }
+  // Le compagnon en dessin animé : DioSL, Linouche, ou l'un des 26 personnages ronds (compagnons-anime.js) si l'élève l'a choisi ;
+  // null seulement si son dessin animé n'est pas chargé (alors son image)
+  function pantinCompagnon(place, opt) {
+    const qui = compagnon();
+    if (!qui && window.DioSL) return DioSL.creer(place, opt);
+    if (qui === "renarde" && window.Linouche) return Linouche.creer(place, opt);
+    if (qui && window.Compagnons && Compagnons.existe(qui)) return Compagnons.creer(qui, place, opt);
+    return null;
+  }
+  // Le compagnon (DioSL, Linouche ou un personnage rond) glisse du bord gauche, dit sa phrase, puis « Continuer ». Si son dessin animé manque :
+  // son image, qui glisse et saute.
+  function afficherInterlude(inter, ensuite) {
+    zone.classList.remove("zone-liste", "en-revue");
+    zone.innerHTML = htmlBarre(Math.min(100, Math.round((numero / serieNotee) * 100))) +
+      '<div class="interlude"><div class="diosl-cote"><div class="interlude-ourson"></div><p class="bulle-diosl" aria-live="polite"></p></div></div>';
+    const boite = zone.querySelector(".interlude"), bulle = boite.querySelector(".bulle-diosl"), place = boite.querySelector(".interlude-ourson");
+    // Piège du BTS : le faux et le juste dans un encadré, affiché d'un coup (l'élève lit à son rythme, sans attendre la bulle)
+    if (inter.piege) {
+      const fiche = document.createElement("div");
+      fiche.className = "piege-fiche";
+      fiche.innerHTML = '<p class="fiche-faux"><b>Faux :</b> </p><p class="fiche-juste"><b>Juste :</b> </p>';
+      fiche.querySelector(".fiche-faux").append(inter.piege.faux.replace(/^Faux\s*:\s*/i, ""));
+      fiche.querySelector(".fiche-juste").append(inter.piege.juste);
+      boite.querySelector(".diosl-cote").after(fiche);
+      boite.classList.add("avec-piege");
+    }
+    const pantin = pantinCompagnon(place, { bulle });
+    if (pantin) {
+      pantin.glisse().then(() => pantin[inter.geste] && pantin[inter.geste]());
+      pantin.dire(inter.texte, { etiquette: inter.etiquette, titre: inter.titre, avant: inter.avant });
+    } else {
+      const img = document.createElement("img");
+      img.alt = "";
+      img.width = 150;
+      img.height = 165;
+      montrerCompagnon(img, inter.pose);
+      place.appendChild(img);
+      if (inter.geste === "sauteOr") setTimeout(() => img.classList.add("saute"), 650);
+      if (inter.etiquette) bulle.appendChild(Object.assign(document.createElement("span"), { className: "bulle-etiquette", textContent: inter.etiquette }));
+      if (inter.titre) bulle.appendChild(Object.assign(document.createElement("strong"), { className: "bulle-titre", textContent: inter.titre }));
+      if (inter.avant) bulle.appendChild(Object.assign(document.createElement("span"), { className: "bulle-avant", textContent: inter.avant }));
+      bulle.append(inter.texte);
+      requestAnimationFrame(() => bulle.classList.add("vue"));
+    }
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "bouton bouton-suivant";
+    b.textContent = "Continuer";
+    b.onclick = () => {
+      if (pantin) pantin.arreter();
+      ensuite();
+      zone.scrollIntoView({ behavior: mouvementDoux(), block: "start" });
+    };
+    boite.appendChild(b);
+    majBarreSerie();
+    b.focus({ preventScroll: true });
+    rejouerAnimation(zone);
+  }
+  // Fin de la série : d'abord les questions ratées reviennent (hors note), puis, la toute première fois, le personnage
+  // et « Garde ta série », puis le bilan
+  function finDeSerie() {
+    if (retoursPossibles()) {
+      retoursFaits = true;
+      const retours = erreurs.filter(e => e.type !== "redaction" && e.type !== "trace").map(e => {
+        const q = QUESTIONS.find(x => idQuestion(x) === idQuestion(e)) || e;
+        const reponses = Array.isArray(q.choix) ? melanger(q.choix.map((texte, i) => ({ texte, i, juste: i === q.bonne }))) : null;
+        return { ...q, reponses, retour: true, maReponse: undefined, nsp: undefined };
+      });
+      serie = serie.concat(retours);
+      const n = retours.length;
+      afficherInterlude({ texte: n > 1 ? "Avant de finir, on revoit de près les " + n + " questions ratées. Elles ne comptent pas dans ta note."
+        : "Avant de finir, on revoit de près la question ratée. Elle ne compte pas dans ta note.", geste: "loupe", pose: "pensif" }, afficherQuestion);
+      return;
+    }
+    // La série du jour (rythme.js) : une fois par jour, quand cette série fait atteindre l'objectif du jour
+    const r = !flammeMontree && typeof flammeDuJour === "function" ? flammeDuJour() : null;
+    if (r) { afficherFlamme(r); return; }
+    if (seanceRevision && seanceMode === "premiers" && !finPremiersFaite && !serieArretee) { afficherChoixPersonnage(); return; }
+    afficherBilan();
+  }
+  // L'écran de la série du jour : la lumière traverse la lentille, la flamme s'allume au foyer (or, cuivre dès 7 jours),
+  // le nombre de jours, la semaine (pause en pointillé), puis la suite de la fin de série.
+  function afficherFlamme(r) {
+    flammeMontree = true;
+    noterFlammeVue();
+    const n = r.serie, cuivre = n >= FLAMME_CUIVRE;
+    const sous = n === 1 ? "Premier jour de ta série" : n === FLAMME_CUIVRE ? "Ta flamme passe au cuivre." : "de révision d'affilée";
+    const ETATS = { ok: ["fait", "fait"], pause: ["pause", "jour de pause"], futur: ["futur", "à venir"], aujourdhui: ["vide", "pas encore fait"], vide: ["vide", "pas fait"] };
+    const jours = (r.fenetre || r.semaine).map(j => {   // 7 jours depuis le début de la série, puis ceux à venir (rythme.js)
+      const [classe, dit] = ETATS[j.etat] || ETATS.vide;
+      return '<li class="' + classe + (j.estAujourdhui ? " auj" : "") + '"><span aria-hidden="true">' + j.nom.charAt(0).toUpperCase() + '</span>' +
+        '<span class="rond" aria-hidden="true">' + (j.etat === "ok" ? '<svg viewBox="0 0 20 20"><path d="M4 10.5 8.3 14.5 16 5.5"/></svg>' : "") + '</span>' +
+        '<span class="visuellement-cache">' + j.nom + (j.estAujourdhui ? " (aujourd'hui)" : "") + " : " + dit + '</span></li>';
+    }).join("");
+    const note = phrasePauseFlamme(r);
+    zone.innerHTML = '<div class="ecran-flamme' + (cuivre ? " cuivre" : "") + '">' + svgSceneFlamme(n) +
+      '<h2 tabindex="-1"><span class="flamme-nombre">' + n + (n > 1 ? " jours" : " jour") + '</span><span class="flamme-sous">' + sous + '</span></h2>' +
+      '<div class="flamme-semaine"><ol aria-label="Ta série, jour par jour">' + jours + '</ol>' + (note ? '<p>' + note + '</p>' : "") + '</div>' +
+      '<button type="button" class="bouton bouton-suivant">Continuer</button></div>';
+    // Le compagnon parle au-dessus de la flamme : un palier (3, 7, 30, 100 jours) ou la série qui repart (rythme.js, phraseFlamme)
+    const texteFlamme = typeof phraseFlamme === "function" ? phraseFlamme(r) : null;
+    if (texteFlamme) {
+      const rangee = document.createElement("div");
+      rangee.className = "bilan-dit";
+      rangee.innerHTML = '<p class="bulle-diosl" aria-live="polite"></p><div class="bilan-dit-perso"></div>';
+      zone.querySelector(".ecran-flamme").prepend(rangee);
+      parlerCompagnon(rangee.lastChild, rangee.firstChild, texteFlamme, "bouche-ouverte");
+    }
+    // L'objectif de série (7, 14 ou 30 jours) et les missions du jour, sous la semaine (rythme.js)
+    const bouton = zone.querySelector(".ecran-flamme > .bouton-suivant");
+    if (typeof creerObjectifSerie === "function") bouton.before(creerObjectifSerie(n));
+    if (typeof creerMissions === "function") bouton.before(creerMissions());
+    zone.querySelector(".bouton-suivant").onclick = () => { finDeSerie(); zone.scrollIntoView({ behavior: mouvementDoux(), block: "start" }); };
+    majBarreSerie();
+    zone.scrollIntoView({ behavior: mouvementDoux(), block: "start" });
+    zone.querySelector("h2").focus({ preventScroll: true });
+  }
+  // Fin de la première série (1) : le personnage. Sept ronds, DioSL coché ; un toucher l'enregistre dans le profil
+  // (rythme.js, preparerChoixPersonnage). Il remplace DioSL partout, et reste modifiable dans le profil.
+  function afficherChoixPersonnage() {
+    finPremiersFaite = true;
+    const suite = () => (doitDemanderPseudo() ? afficherPseudo() : suiteFinPremiers());
+    if (!window.AVATARS || !window.AVATARS.length) { suite(); return; }
+    zone.innerHTML = htmlBarre(100) +
+      '<div class="fin-premiers"><h2 tabindex="-1">Choisis qui t\'accompagne</h2>' +
+      '<p class="fin-texte">Il sera là à chaque correction. Tu pourras le changer dans ton profil.</p>' +
+      '<div class="premiers-choix"><div class="premiers-grand" aria-hidden="true"></div>' +
+      '<fieldset class="choix-perso" id="premiers-perso" hidden><legend>Ton personnage\u00a0: <span id="premiers-perso-nom">DioSL</span></legend><div class="perso-rangee"></div></fieldset></div>' +
+      '<button type="button" class="bouton bouton-suivant">Continuer</button></div>';
+    // Le personnage choisi, en grand et animé (voulu par David le 10 déc. 2026) : une vignette touchée le change
+    // aussitôt et il fait son tic ; toucher le grand personnage refait le tic. Animations coupées : il change, c'est tout.
+    const grand = zone.querySelector(".premiers-grand");
+    let pantinGrand = null;
+    const ticGrand = () => { if (pantinGrand && mouvementDoux() === "smooth") (pantinGrand.monTic || pantinGrand.remonterLunettes)(); };
+    function montrerGrand(avecTic) {
+      if (pantinGrand) pantinGrand.arreter();
+      grand.innerHTML = "";
+      pantinGrand = pantinCompagnon(grand, {});
+      if (!pantinGrand) return;
+      const qui = compagnon();
+      const cadre = window.Compagnons && Compagnons.existe(qui) ? Compagnons.cadre(qui) : "20 2 260 286";
+      pantinGrand.svg.setAttribute("viewBox", cadre);
+      if (avecTic) ticGrand();
+    }
+    grand.addEventListener("click", ticGrand);
+    preparerChoixPersonnage(zone.querySelector("#premiers-perso"), () => montrerGrand(true));
+    montrerGrand(false);
+    zone.querySelector(".bouton-suivant").onclick = () => { suite(); zone.scrollIntoView({ behavior: mouvementDoux(), block: "start" }); };
+    majBarreSerie();
+    zone.querySelector("h2").focus({ preventScroll: true });
+    rejouerAnimation(zone);
+  }
+  // Après le personnage et le pseudo : « Garde ta série » sans compte, sinon le bilan
+  function suiteFinPremiers() { if (window.compteUid || compteConnecte()) afficherBilan(); else afficherGardeSerie(); }
+  // Fin de la première série (2) : « Au fait, comment je t'appelle ? » (voulu par David le 11 déc. 2026 : le pseudo après la
+  // première série, plus avant). Le compagnon choisi le demande dans sa bulle. Une seule fois : « Passer » ne redemande pas
+  // (localStorage « bulles », pseudo: 1) ; le profil permet toujours de le mettre. Rangé dans profil.pseudo, nettoyé comme
+  // dans le profil (espaces resserrés, 20 caractères). Jamais sur le même écran que l'invitation à créer un compte.
+  function doitDemanderPseudo() {
+    try { return !String(lireProfil().pseudo || "").trim() && !lireBulles().pseudo; } catch (e) { return false; }
+  }
+  function afficherPseudo() {
+    try { ecrireBulles(Object.assign(lireBulles(), { pseudo: 1 })); } catch (e) {}
+    zone.innerHTML = htmlBarre(100) +
+      '<div class="fin-premiers fin-pseudo"><h2 class="visuellement-cache" tabindex="-1">Comment je t\'appelle ?</h2>' +
+      '<div class="bilan-dit"><p class="bulle-diosl" aria-live="polite"></p><div class="bilan-dit-perso"></div></div>' +
+      '<form class="pseudo-form" autocomplete="off" novalidate>' +
+        '<label for="premiers-pseudo">Ton prénom ou un pseudo</label>' +
+        '<input id="premiers-pseudo" maxlength="20" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" aria-describedby="premiers-pseudo-aide">' +
+        '<p class="pseudo-aide" id="premiers-pseudo-aide">Seuls toi et les amis que tu acceptes le voient.</p>' +
+        '<p class="pseudo-vide" id="premiers-pseudo-vide" role="alert" hidden>Écris un prénom ou un pseudo, ou touche «\u00a0Passer\u00a0».</p>' +
+        '<button type="submit" class="bouton">C\'est moi</button>' +
+        '<button type="button" class="bouton-discret pseudo-passer">Passer</button>' +
+      '</form></div>';
+    const rangee = zone.querySelector(".bilan-dit");
+    const perso = parlerCompagnon(rangee.lastChild, rangee.firstChild, "Au fait, comment je t'appelle ?", "bouche-ouverte");
+    const champ = zone.querySelector("#premiers-pseudo");
+    const ensuite = () => { if (perso) perso.arreter(); suiteFinPremiers(); zone.scrollIntoView({ behavior: mouvementDoux(), block: "start" }); };
+    zone.querySelector(".pseudo-form").addEventListener("submit", e => {
+      e.preventDefault();
+      const pseudo = champ.value.trim().replace(/\s+/g, " ").slice(0, 20);
+      // Vide ou fait d'espaces : on le dit, au lieu de ne rien faire
+      if (!pseudo) { champ.value = ""; zone.querySelector("#premiers-pseudo-vide").hidden = false; champ.setAttribute("aria-invalid", "true"); champ.focus(); return; }
+      enregistrerProfil(Object.assign(lireProfil(), { pseudo }));
+      ensuite();
+    });
+    zone.querySelector(".pseudo-passer").onclick = ensuite;
+    majBarreSerie();
+    zone.querySelector("h2").focus({ preventScroll: true });
+    rejouerAnimation(zone);
+  }
+  // Fin de la première série (3) : « Garde ta série », la proposition de compte (rythme.js garde la trace : pas d'autre
+  // proposition aujourd'hui). « Plus tard » : le bilan habituel des premiers pas.
+  function afficherGardeSerie() {
+    const notees = serie.slice(0, serieNotee).filter(q => q.type !== "trace").length;
+    const pseudo = String(lireProfil().pseudo || "").trim();
+    zone.innerHTML =
+      '<div class="fin-premiers"><div class="fin-compagnon-place"></div><h2 tabindex="-1">Garde ta série' + (pseudo ? ", " : "") + '<span class="garde-pseudo"></span>.</h2>' +
+      '<p class="fin-texte">Avec un compte gratuit, ta progression te suit sur ton téléphone et ton ordinateur.</p>' +
+      '<div class="fin-cartes"><p class="fin-carte"><span>Justes</span><strong></strong></p><p class="fin-carte"><span>D\'affilée</span><strong></strong></p></div>' +
+      '<div class="fin-actions"><a class="bouton" href="compte.html#creer-compte">Créer mon compte</a><button type="button" class="bouton secondaire">Plus tard</button></div>' +
+      '<p class="fin-note">Avec Google ou ton e-mail. Tu peux le supprimer en un clic.</p></div>';
+    // DioSL ou Linouche : le dessin animé, qui saute et allume ses verres ; un autre personnage : son image
+    zone.querySelector(".garde-pseudo").textContent = pseudo;     // textContent : le pseudo tapé n'est jamais lu comme du HTML
+    const place = zone.querySelector(".fin-compagnon-place");
+    const d = pantinCompagnon(place, {});
+    if (d) { d.arrive().then(d.sauteOr); d.tic(true); }
+    else {
+      const img = Object.assign(document.createElement("img"), { className: "fin-compagnon", alt: "", width: 120, height: 132 });
+      montrerCompagnon(img, "bouche-ouverte");
+      place.appendChild(img);
+    }
+    const cartes = zone.querySelectorAll(".fin-carte strong");
+    cartes[0].textContent = score + " / " + Math.max(1, notees);
+    cartes[1].textContent = meilleureSerie;
+    if (typeof noterInvitationMontree === "function") noterInvitationMontree("premiere");
+    zone.querySelector(".fin-actions .secondaire").onclick = () => {
+      if (typeof noterPlusTard === "function") noterPlusTard();
+      afficherBilan();
+      zone.scrollIntoView({ behavior: mouvementDoux(), block: "start" });
+    };
+    majBarreSerie();
+    zone.querySelector("h2").focus({ preventScroll: true });
+    rejouerAnimation(zone);
+  }
+
   // ---------------- Les réglages des premiers pas (bilan des 5 premières questions) ----------------
-  // Le personnage (rythme.js, preparerChoixPersonnage : DioSL coché au départ), l'année, l'objectif du jour (10 au départ).
+  // L'année et l'objectif du jour se choisissent au démarrage de l'accueil (demarrage.js), le personnage à la fin de
+  // la série (afficherChoixPersonnage). Ce formulaire ne sert plus qu'à l'élève arrivé ici sans le démarrage
+  // (lien direct, écran de secours) : il n'est montré que s'il manque l'année ou l'objectif.
   // Chaque choix est enregistré tout de suite, comme dans le profil, où ils restent modifiables.
-  function creerReglagesPremiersPas(apresObjectif, pose) {
+  function creerReglagesPremiersPas(apresObjectif) {
     const form = document.createElement("form");
     form.className = "premiers-reglages reglages-bilan";
     form.addEventListener("submit", e => e.preventDefault());
     form.innerHTML =
       '<h3>Règle la suite</h3>' +
-      '<fieldset class="choix-perso" id="premiers-perso" hidden><legend>Ton personnage\u00a0: <span id="premiers-perso-nom">DioSL</span></legend><div class="perso-rangee"></div></fieldset>' +
       '<fieldset class="choix-pastilles"><legend>Où tu en es</legend>' +
         ["1re année de BTS|1re année", "2e année de BTS|2e année", "Déjà opticien, je révise|Déjà opticien"].map(x => '<label><input type="radio" name="annee" value="' + x.split("|")[0] + '"><span>' + x.split("|")[1] + "</span></label>").join("") +
       "</fieldset>" +
@@ -2650,11 +3245,6 @@
       i.checked = Number(i.value) === objectif;
       i.addEventListener("change", () => { choisirObjectif(Number(i.value)); apresObjectif(); });
     });
-    const poser = () => preparerChoixPersonnage(form.querySelector("#premiers-perso"), () => {
-      const tete = zone.querySelector(".bilan-nounours");
-      if (tete) montrerCompagnon(tete, pose);
-    });
-    if (window.AVATARS) poser(); else window.addEventListener("load", poser, { once: true });
     return form;
   }
 
@@ -2731,9 +3321,9 @@
 
   function afficherBilan() {
     // Les tracés d'une série (creer-trace.js) ne comptent pas dans le score : seulement les questions
-    const tracesFaits = serie.filter(q => q.type === "trace"), nbNotees = Math.max(1, serie.length - tracesFaits.length);
+    const tracesFaits = serie.slice(0, serieNotee).filter(q => q.type === "trace"), nbNotees = Math.max(1, serieNotee - tracesFaits.length);
     zone.classList.remove("zone-liste");
-    try { if (!seanceRevision && !modeRevision) sessionStorage.removeItem(CLE_POSITION + ":" + location.hash); } catch (e) {}
+    try { if (!seanceRevision && !modeRevision) { sessionStorage.removeItem(CLE_POSITION + ":" + location.hash); oublierReprise(); } } catch (e) {}
     montrerPasser(null);                                          // séance finie : plus rien à passer
     const pourcent = Math.round((score / nbNotees) * 100);
     let palier = palierDe(pourcent);
@@ -2744,6 +3334,9 @@
     const casFini = serieSpeciale && serieSpeciale.cas;
     const cle = epreuveChoisie + "/" + (casFini ? casFini.id : themeChoisi);
     const record = modeRevision || serieArretee || (serieSpeciale && !casFini) ? { nouveau: false } : enregistrerRecord(cle, pourcent);
+    // Montures à collectionner (montures.js) : un jour de missions fini, une flamme, tous les thèmes réussis… l'écran
+    // « Nouvelle monture » s'ouvre par-dessus le bilan, après le son de fin
+    if (window.EcranMonture) EcranMonture.verifierEtMontrer(1800);
     // Statistiques d'usage anonymes (compter.js)
     if (casFini) window.compter?.("cas-fini-" + epreuveChoisie, "Cas pratique fini (" + epreuveChoisie + ")");
     else window.compter?.("serie-finie-" + epreuveChoisie, "Série de QCM finie (" + epreuveChoisie + ")");
@@ -2761,7 +3354,43 @@
         '<div class="bilan-actions"></div>' +
       "</div>";
     montrerCompagnon(zone.querySelector(".bilan-nounours"), palier.nounours);
-    const pseudo = lireProfil().pseudo;
+    let persoBilan = null;           // le compagnon animé du bilan (il saute à 100 %, voir l'anneau plus bas)
+    // La phrase du compagnon au-dessus du score (rythme.js, PHRASES_DIOSL : 80 % et plus, 50 à 79 %, moins de 50 %) :
+    // séries ordinaires et séances, pas les 5 premières questions, un cas pratique ni « Revoir mes erreurs ».
+    // Il quitte alors le côté de l'anneau et parle au-dessus, sa bulle à gauche.
+    if (!premiers && !casFini && !modeRevision && !serieArretee && typeof phraseFinSerie === "function") {
+      const notees = serie.slice(0, serieNotee).filter(q => q.type !== "trace");
+      const themesSerie = new Set(notees.map(q => q.theme));
+      const ratesParTheme = {};
+      erreurs.forEach(q => { ratesParTheme[q.theme] = (ratesParTheme[q.theme] || 0) + 1; });
+      const faible = themesSerie.size > 1 ? Object.keys(ratesParTheme).sort((a, b) => ratesParTheme[b] - ratesParTheme[a])[0] : null;
+      const theme = !seanceRevision && !serieSpeciale && !estGlobal(themeChoisi) ? themeChoisi : null;
+      const texte = phraseFinSerie(score, nbNotees, theme, faible);
+      if (texte) {
+        const rangee = document.createElement("div");
+        rangee.className = "bilan-dit";
+        rangee.innerHTML = '<p class="bulle-diosl" aria-live="polite"></p><div class="bilan-dit-perso"></div>';
+        zone.querySelector(".bilan-nounours").remove();
+        zone.querySelector(".bilan-tete").before(rangee);
+        zone.querySelector(".bilan").classList.add("avec-bulle");
+        persoBilan = parlerCompagnon(rangee.lastChild, rangee.firstChild, texte, palier.nounours);
+      }
+    }
+    // Sans bulle (premiers pas, cas pratique, révision…) : le compagnon à côté de l'anneau devient lui aussi le dessin animé
+    const imageBilan = zone.querySelector("img.bilan-nounours");
+    if (imageBilan) {
+      const place = document.createElement("div");
+      place.className = "bilan-nounours bilan-pantin";
+      place.setAttribute("aria-hidden", "true");
+      imageBilan.replaceWith(place);
+      persoBilan = pantinCompagnon(place, {});
+      if (persoBilan) {
+        const qui = compagnon();
+        persoBilan.svg.setAttribute("viewBox", window.Compagnons && Compagnons.existe(qui) ? Compagnons.cadre(qui) : "20 2 260 286");
+        persoBilan.expression({ "bouche-ouverte": "ravi", "clin-doeil": "clinDoeil", pensif: "pensif", choque: "choque" }[palier.nounours] || "neutre");
+      } else place.replaceWith(imageBilan);
+    }
+    const pseudo = String(lireProfil().pseudo || "").trim();       // un pseudo fait d'espaces ne donne pas « Sans faute,  ! »
     zone.querySelector(".bilan-titre").textContent = pseudo && palier.titre.endsWith(" !") ? palier.titre.slice(0, -2) + ", " + pseudo + " !" : palier.titre;
     // Le résultat d'abord, dit simplement ; l'objectif du jour vient en dessous, plus discret.
     // Les questions ratées reviennent demain dans « À revoir » (sauf l'entraînement, qui n'y revient pas).
@@ -2797,6 +3426,9 @@
       stats.appendChild(s);
     };
     if (meilleureSerie >= 3) medaille(meilleureSerie + " bonnes réponses d'affilée");
+    // Les erreurs revues à la fin (hors note)
+    const revues = serie.slice(serieNotee);
+    if (revues.length) medaille("Erreurs revues à la fin\u00a0: " + revues.filter(q => q.rattrapee).length + " sur " + revues.length);
     if (record.nouveau) medaille("Nouveau record (avant : " + record.ancien + " %)", "or");
     if (!modeRevision && !serieSpeciale && !estGlobal(themeChoisi) && estEssentiel(epreuveChoisie, themeChoisi) && etatNotion(epreuveChoisie, themeChoisi).maitrisee) {
       const faites = ESSENTIEL.filter(n => etatNotion(n.epreuve, n.theme).maitrisee).length;
@@ -2839,6 +3471,7 @@
     if (seanceRevision && seanceMode === "premiers") {
       // Après les 5 premières questions : les réglages (personnage, année, objectif du jour), puis la suite de la
       // séance du jour jusqu'à l'objectif, ou l'accueil. Le bouton suit l'objectif choisi.
+      const manque = !lireProfil().annee || !lireObjectif();
       if (!lireObjectif()) choisirObjectif(OBJECTIFS[1]);      // même valeur par défaut qu'avant : 10 par jour
       const continuer = bouton("", "", () => { ouvrirRevision("seance", seanceMatiere); zone.scrollIntoView({ behavior: mouvementDoux(), block: "start" }); });
       const versAccueil = bouton("Voir l'accueil", "", () => { location.href = "index.html"; });
@@ -2854,7 +3487,7 @@
         versAccueil.className = "bouton" + (reste > 0 ? " secondaire" : "");
       };
       majSuite();
-      actions.before(creerReglagesPremiersPas(majSuite, palier.nounours));
+      if (manque) actions.before(creerReglagesPremiersPas(majSuite));
     } else if (seanceRevision && (seanceMode === "cinq" || seanceMode === "seance")) {
       bouton("5 minutes de plus", aRevoir.length > 0 ? "secondaire" : "", () => { ouvrirRevision("cinq", seanceMatiere); zone.scrollIntoView({ behavior: "smooth", block: "start" }); });
       bouton("Retour à l'accueil", "secondaire", () => { location.href = "index.html"; });
@@ -2868,7 +3501,7 @@
       bouton(TAILLE_ENTRAINEMENT + " autres questions d'entraînement", aRevoir.length > 0 ? "secondaire" : "", () => { demarrerEntrainement(); zone.scrollIntoView({ behavior: "smooth", block: "start" }); });
       bouton(themeEntrainement ? "Retour au thème" : "Retour à l'épreuve", "secondaire", () => { location.hash = epreuveChoisie + (themeEntrainement ? "/" + encodeURIComponent(themeEntrainement) : ""); });
     } else if (serieSpeciale) {
-      const memes = serie.map(q => QUESTIONS.find(x => idQuestion(x) === idQuestion(q)) || (q.eleve ? q : null)).filter(Boolean);
+      const memes = serie.slice(0, serieNotee).map(q => QUESTIONS.find(x => idQuestion(x) === idQuestion(q)) || (q.eleve ? q : null)).filter(Boolean);
       // Série d'un pote (series.js) : « Renvoyer mon score » en premier ; « Refaire » garde la même série (pas de nouveau score à renvoyer sinon)
       const ami = serieSpeciale.ami;
       if (ami) actions.querySelectorAll("button.bouton").forEach(b => b.classList.add("secondaire"));
@@ -2987,6 +3620,19 @@
       anneau.style.setProperty("--p", valeur);
       texte.firstChild.textContent = premiers ? score + "/" + nbNotees : valeur + " %";   // premiers pas : le compte, pas un pourcentage
       if (avance < 1) requestAnimationFrame(etape);
+      else if (pourcent === 100) sautDeJoie();
+    }
+    // 100 % : le compagnon fait un saut de joie quand l'anneau se ferme (voulu par David le 10 déc. 2026). Un seul saut ;
+    // rien si l'élève a coupé les animations. Le dessin animé saute et allume ses verres ; une image saute (vivant.js).
+    function sautDeJoie() {
+      if (mouvementDoux() !== "smooth") return;
+      if (persoBilan && persoBilan.svg.isConnected) { persoBilan.sauteOr(); return; }
+      const image = zone.querySelector(".bilan-dit-perso img, img.bilan-nounours");
+      if (!image) return;
+      image.classList.remove("perso-saut");
+      void image.offsetWidth;
+      image.classList.add("perso-saut");
+      image.addEventListener("animationend", () => image.classList.remove("perso-saut"), { once: true });
     }
     requestAnimationFrame(etape);
 
@@ -3003,7 +3649,7 @@
         else if (q.maReponse) ecrireTexteMath(li.querySelector(".erreur-tienne"), "✕ " + (q.type === "calcul" ? "Tu as tapé " : q.type === "pose" ? "Tu as " : q.type === "redaction" ? "" : "Ta réponse : ") + q.maReponse); else li.querySelector(".erreur-tienne").remove();
         ecrireTexteMath(li.querySelector(".erreur-reponse"), "✓ " + (q.type === "redaction" ? q.modele : q.type === "pose" ? q.etapes[q.etapes.length - 1].ligne
           : q.type === "calcul"
-          ? ecrireNombre(q.reponse.valeur, q.reponse.decimales === undefined ? 2 : q.reponse.decimales, q.reponse.signe !== false) + (q.reponse.unite ? " " + q.reponse.unite : "")
+          ? ecrireNombre(q.reponse.valeur, q.reponse.decimales === undefined ? 2 : q.reponse.decimales, q.reponse.signe === true) + (q.reponse.unite ? " " + q.reponse.unite : "")
           : q.choix[q.bonne]));
         ecrireTexteMath(li.querySelector(".doux"), q.explication);
         liste.appendChild(li);
@@ -3145,7 +3791,7 @@
   }
   function ouvrirSelonAdresse() {
     const [code, suite] = location.hash.slice(1).split("/");
-    const theme = suite ? decodeURIComponent(suite) : null;
+    const theme = suite ? decoderAdresse(suite) : null;
     document.getElementById("ecran-serie").hidden = true;
     if ((code === "creer" || code === "modifier" || code === "mes-series" || code === "serie" || code === "devoir") && typeof Series !== "undefined") ouvrirEcranSerie(code);
     else if (code === "a-revoir") ouvrirRevision(null, null, theme);      // #a-revoir/signe : seulement les erreurs de signe
@@ -3192,11 +3838,11 @@
 </script>
 <script src="lettre.js?v=19f9a41a" defer></script>
 <script src="compter.js?v=234d3f31" defer></script>
-<script src="vivant.js?v=0b03b85f" defer></script>
+<script src="vivant.js?v=8de46d26" defer></script>
 <script src="recherche.js?v=cf3074dd" defer></script>
 <script src="appli.js?v=d46115d9" defer></script>
-<script src="sons.js?v=355500ef" defer></script>
-<script type="module" src="compte.js?v=a0cb35e6"></script>
+<script src="sons.js?v=ca2ddcaa" defer></script>
+<script type="module" src="compte.js?v=fab12c0f"></script>
 <!-- Mesure d'audience anonyme, sans cookies (GoatCounter) -->
 <script data-goatcounter="https://opticonversion.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>

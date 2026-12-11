@@ -587,10 +587,10 @@ const Examen = (() => {
     form.querySelector(".visuellement-cache").textContent = "Ta réponse" + (r.unite ? " en " + r.unite : "");
     form.querySelector(".saisie-unite").textContent = r.unite || "";
     const dec = r.decimales === undefined ? 2 : r.decimales;
-    form.querySelector(".saisie-aide").textContent = "Arrondi " + (dec === 0 ? "à l'unité" : "à " + ecrireNombre(10 ** -dec, dec) + " près") + (r.signe !== false ? " · avec son signe" : "") + ". Entrée : question suivante.";
+    form.querySelector(".saisie-aide").textContent = "Arrondi " + (dec === 0 ? "à l'unité" : "à " + ecrireNombre(10 ** -dec, dec) + " près") + (r.signe === true ? " · avec son signe" : "") + ". Entrée : question suivante.";
     const champ = form.querySelector("input");
     // Le clavier « décimal » de l'iPhone n'a pas de signe moins : clavier normal si la réponse a un signe
-    champ.inputMode = r.signe === false ? "decimal" : "text";
+    champ.inputMode = r.signe !== true ? "decimal" : "text";
     champ.value = (etat.reponses[q.id] && etat.reponses[q.id].texte) || "";
     champ.oninput = () => {
       if (champ.value.trim()) etat.reponses[q.id] = { texte: champ.value.slice(0, 40) };
@@ -625,10 +625,10 @@ const Examen = (() => {
       const dec = e.reponse.decimales === undefined ? 2 : e.reponse.decimales;
       const aide = form.querySelector(".saisie-aide");
       aide.id = idAide;
-      aide.textContent = "Arrondi " + (dec === 0 ? "à l'unité" : "à " + ecrireNombre(10 ** -dec, dec) + " près") + (e.reponse.signe !== false ? " · avec son signe" : "");
+      aide.textContent = "Arrondi " + (dec === 0 ? "à l'unité" : "à " + ecrireNombre(10 ** -dec, dec) + " près") + (e.reponse.signe === true ? " · avec son signe" : "");
       const champ = form.querySelector("input");
       champ.setAttribute("aria-describedby", idAide);
-      champ.inputMode = e.reponse.signe === false ? "decimal" : "text";
+      champ.inputMode = e.reponse.signe !== true ? "decimal" : "text";
       champ.value = textes()[k] || "";
       champ.oninput = () => {
         const t = q.etapes.map((_, j) => (j === k ? champ.value.slice(0, 40) : textes()[j] || ""));
@@ -988,7 +988,7 @@ const Examen = (() => {
     else { ta.append("Ta réponse : "); const s = el("span"); ecrireTexteMath(s, q.choix[l.r.i]); ta.appendChild(s); }
     if (!l.juste) li.appendChild(ta);
     const bonne = el("span", "erreur-reponse");
-    if (q.type === "calcul") bonne.textContent = l.calcul ? messageCalcul(q.reponse, l.calcul) : "La bonne valeur est " + ecrireNombre(q.reponse.valeur, q.reponse.decimales === undefined ? 2 : q.reponse.decimales, q.reponse.signe !== false) + (q.reponse.unite ? " " + q.reponse.unite : "") + ".";
+    if (q.type === "calcul") bonne.textContent = l.calcul ? messageCalcul(q.reponse, l.calcul) : "La bonne valeur est " + ecrireNombre(q.reponse.valeur, q.reponse.decimales === undefined ? 2 : q.reponse.decimales, q.reponse.signe === true) + (q.reponse.unite ? " " + q.reponse.unite : "") + ".";
     else ecrireTexteMath(bonne, "Bonne réponse : " + q.choix[q.bonne]);
     li.appendChild(bonne);
     const copieModele = creerSurLaCopie(q);

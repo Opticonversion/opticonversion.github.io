@@ -120,7 +120,7 @@ QUESTIONS.push(
     question: "Transpose −3,00 (+1,50) 90° en cylindre négatif.",
     choix: ["−1,50 (−1,50) 180°", "−1,50 (−1,50) 90°", "−4,50 (−1,50) 180°", "−3,00 (−1,50) 180°"],
     bonne: 0,
-    explication: "Transposition : nouvelle sphère = S + C = −3,00 + 1,50 = −1,50 ; nouveau cylindre = −C = −1,50 ; axe tourné de 90°, soit 180°. On a gardé l'axe (deuxième choix), mal additionné la sphère (troisième) ou oublié de changer la sphère (quatrième).",
+    explication: "Transposition : nouvelle sphère = S + C = −3,00 + 1,50 = −1,50 ; nouveau cylindre = −C = −1,50 ; axe tourné de 90°, soit 180°. −1,50 (−1,50) 90° garde l'axe, −4,50 additionne mal la sphère, −3,00 oublie de la changer.",
     indice: "Pour passer du cylindre positif au négatif : S + C, −C, et l'axe tourne de 90°."
   },
   {

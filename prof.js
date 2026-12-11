@@ -1678,6 +1678,9 @@
           el.cas[code + "/" + c.id] = Math.round(borne(base * 100 + (k === 1 ? -22 : 0) + entre(-15, 10), 10, 100));
         });
       });
+      // Leur vitrine de montures (sans tirage au hasard : les chiffres fictifs restent les mêmes)
+      el.montures = Array.from({ length: 2 + (i * 7) % 15 }, (_, k) => k + 1).concat(i % 4 === 0 ? [25, 26] : []);
+      el.portee = i % 3 === 2 ? 0 : el.montures[(i * 5) % el.montures.length];
       const recent = i === 9 ? 12 : Math.floor(entre(0, 4)), nombre = Math.max(1, Math.round(activite * entre(5, 14)));
       for (let n = 0; n < nombre; n++) {
         const recul = n ? recent + 1 + Math.floor(entre(0, 27 - recent)) : recent;
@@ -1720,6 +1723,14 @@
   });
 
   // ---------- Le détail d'un élève ----------
+  // Montures à collectionner (montures.js, montures-vitrine.js, chargés en « defer ») : son personnage porte la monture
+  // qu'il a choisie, et sa vitrine. null si l'élève n'en a pas (ou fiche envoyée avant les montures).
+  function srcAvecMonture(avatar, portee) {
+    try { return window.MonturesVitrine ? MonturesVitrine.src(avatar, portee) : null; } catch (e) { return null; }
+  }
+  function vitrineMontures(el) {
+    try { return window.MonturesVitrine ? MonturesVitrine.ami({ montures: el.montures, portee: el.portee }, { prof: true }) : null; } catch (e) { return null; }
+  }
   let eleveOuvert = null;
   function ouvrirEleve(el) {
     eleveOuvert = el;
@@ -1728,7 +1739,7 @@
     const tete = creer("div", "eleve-tete");
     const img = creer("img", "ami-avatar");
     const avatar = (window.AVATARS || []).some(a => a.id === el.avatar) ? el.avatar : "clin-doeil";
-    img.src = window.cheminAvatar ? window.cheminAvatar(avatar) : "img/nounours-clin-doeil.svg";
+    img.src = srcAvecMonture(avatar, el.portee) || (window.cheminAvatar ? window.cheminAvatar(avatar) : "img/nounours-clin-doeil.svg");
     img.alt = ""; img.width = 64; img.height = 64;
     const qui = creer("div", "ami-qui");
     const h = creer("h2", "ami-pseudo", el.prenom || "Sans prénom");
@@ -1739,6 +1750,10 @@
       (rejoint ? " · dans la classe depuis le " + rejoint.toLocaleDateString("fr-FR", { day: "numeric", month: "long" }) : "")));
     tete.append(img, qui);
     corps.appendChild(tete);
+    // Sa vitrine de montures (10 déc. 2026, choix de David) : à ouvrir d'un clic, en lecture seule, les mêmes étagères
+    // que pour un ami. Rien d'autre (ses thèmes réussis restent chez ses amis : la réussite par thème est plus bas).
+    const vitrine = vitrineMontures(el);
+    if (vitrine) corps.appendChild(vitrine);
 
     // Jours de révision : 4 semaines, une case par jour (la plus à droite : aujourd'hui)
     const j = joursEleve(el), questions = entier(el.questions);

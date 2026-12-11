@@ -73,13 +73,28 @@
   window.etincelles = etincelles;
 
   // ---------------- 3. Un clic sur le compagnon le fait sauter ----------------
+  // On peut le faire sauter autant qu'on veut (David, 11 déc. 2026) : un saut relancé en l'air repart de là où il est
+  // (pas d'à-coup). Mêmes étapes que « saut-perso » de style.css. Dans une classe, sons.js arrête les clics trop rapprochés.
+  const SAUT = ["none", "translateY(-22%) scale(1.06, 0.94) rotate(-6deg)", "translateY(0) scale(0.94, 1.06)", "none"];
+  const sauts = new WeakMap();
   document.addEventListener("click", e => {
     const img = e.target.closest && e.target.closest(".expl-diosl, .bilan-nounours, .jeu-compagnon, .def-fin-compagnon, .profil-avatar, .tete-compagnon, .jour-compagnon");
     if (!img || calme) return;
+    if (typeof img.animate !== "function") {
+      img.classList.remove("perso-saut");
+      void img.offsetWidth;
+      img.classList.add("perso-saut");
+      img.addEventListener("animationend", () => img.classList.remove("perso-saut"), { once: true });
+      return;
+    }
+    const avant = sauts.get(img);
+    const depart = avant ? getComputedStyle(img).transform : "none";
+    if (avant) avant.cancel();
     img.classList.remove("perso-saut");
-    void img.offsetWidth;
-    img.classList.add("perso-saut");
-    img.addEventListener("animationend", () => img.classList.remove("perso-saut"), { once: true });
+    const rebond = getComputedStyle(document.documentElement).getPropertyValue("--rebond").trim() || "ease";
+    const a = img.animate([0, 0.3, 0.6, 1].map((offset, i) => ({ offset, transform: i ? SAUT[i] : depart, easing: rebond })), 620);
+    sauts.set(img, a);
+    a.onfinish = () => { if (sauts.get(img) === a) sauts.delete(img); };
   });
 
   // ---------------- 4. Calculateurs : le résultat se met au point ----------------

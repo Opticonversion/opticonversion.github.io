@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Mentions légales d'Opticonversion : éditeur, hébergeur, contenus et responsabilité.">
 <meta name="theme-color" content="#13171f">
+<meta name="color-scheme" content="dark"><style>html { background: #13171f; }</style><!-- fond sombre dès la première image : pas de flash blanc entre deux pages -->
 <title>Mentions légales · Opticonversion</title>
 <!-- Partage d'un lien (ajouter-balises-partage.py) -->
 <meta property="og:type" content="website">
@@ -23,7 +24,7 @@
 <script>/* Fond choisi par l'élève (profil), appliqué avant l'affichage */ try { if (localStorage.getItem("fond") === "clair") { document.documentElement.dataset.fond = "clair"; var m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = "#1a1f2a"; } } catch (e) {}</script>
 <link rel="preload" href="polices/bodoni-moda.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="polices/atkinson-hyperlegible-next.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="polices/public-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="polices/nunito.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="manifest" href="manifest.webmanifest">
 <!-- Pages du menu chargées d'avance quand le doigt ou la souris s'en approche (Chrome, Edge ; les autres l'ignorent). Seulement le HTML : aucun script n'y tourne, rien n'est compté. -->
 <script type="speculationrules">{"prefetch": [{"where": {"and": [{"href_matches": "/*"}, {"selector_matches": "nav a, .pied-liens a[href$='.html']"}]}, "eagerness": "moderate"}]}</script>
@@ -32,7 +33,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Opticonversion">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<link rel="stylesheet" href="style.css?v=df6e67ec">
+<link rel="stylesheet" href="style.css?v=f018e6be">
 </head>
 <body>
 <header class="entete">
@@ -65,7 +66,7 @@
 
     <h3>Contenus</h3>
     <p>Les questions, explications, schémas, la mascotte et les textes du site sont des créations originales d'Opticonversion. Ils ne reprennent pas les sujets ni les corrigés officiels du BTS Opticien-Lunetier, qui servent seulement à repérer les notions qui tombent et à vérifier les réponses. Toute reproduction des contenus du site sans autorisation est interdite.</p>
-    <p>Les petits sons du site (bonne réponse, erreur, fin de série) viennent de <a href="https://pixabay.com/sound-effects/" rel="noopener">Pixabay</a>, sous la licence de contenu Pixabay. Leurs auteurs : DRAGON-STUDIO, Lesiakower, Universfield et freesound_community.</p>
+    <p>Les petits sons du site (bonne réponse, erreur, fin de série, nouvelle monture, personnage qu'on touche, personnage qui saute) viennent de <a href="https://pixabay.com/sound-effects/" rel="noopener">Pixabay</a>, sous la licence de contenu Pixabay. Leurs auteurs : DRAGON-STUDIO, Lesiakower, Universfield, freesound_community, ShidenBeatsMusic, Liecio et lazychillzone.</p>
     <p>Opticonversion n'est lié ni au ministère de l'Éducation nationale, ni à un établissement de formation, ni à une marque d'optique.</p>
 
     <h3>Responsabilité</h3>
@@ -79,11 +80,11 @@
 <footer><span class="pied-marque"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13" fill="none" stroke="#d9b26f" stroke-width="2.5"/><circle cx="16" cy="16" r="5.5" fill="#d9b26f"/><circle cx="18.5" cy="13.5" r="1.6" fill="#0b0d12"/></svg>Opticonversion</span><span>© 2026</span><span class="pied-liens"><a href="notions.html">Notions</a> <span aria-hidden="true">·</span> <a href="confidentialite.html">Confidentialité</a> <span aria-hidden="true">·</span> <a href="mentions-legales.html">Mentions légales</a> <span aria-hidden="true">·</span> <a href="mailto:opticonversion.bts@gmail.com">Contact</a></span></footer>
 
 <script src="compter.js?v=234d3f31" defer></script>
-<script src="vivant.js?v=0b03b85f" defer></script>
+<script src="vivant.js?v=8de46d26" defer></script>
 <script src="recherche.js?v=cf3074dd" defer></script>
 <script src="appli.js?v=d46115d9" defer></script>
-<script src="coffre.js?v=31a47983"></script>
-<script type="module" src="compte.js?v=a0cb35e6"></script>
+<script src="coffre.js?v=b12d82ab"></script>
+<script type="module" src="compte.js?v=fab12c0f"></script>
 <!-- Mesure d'audience anonyme, sans cookies (GoatCounter) -->
 <script data-goatcounter="https://opticonversion.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>

@@ -39,6 +39,7 @@ function ajouterIcone() {
   if (/(compte|amis)\.html$/.test(location.pathname)) a.classList.add("actif");
   nav.appendChild(a);
   majIcone(a);
+  document.addEventListener("serie-jours-modifiee", () => majIcone(a));
   return a;
 }
 
@@ -83,18 +84,45 @@ function cheminAvatar(id) {
 window.AVATARS = AVATARS;
 window.cheminAvatar = cheminAvatar;
 
+// La série de jours pour le menu : notée par rythme.js (calculerRythme) dans « flamme » { n, le }. Elle reste valable
+// aujourd'hui et demain (une série tient jusqu'à la fin du jour suivant) ; plus vieille, on ne sait pas : rien.
+// FLAMME_MENU : les trois langues de la flamme de l'écran de série (rythme.js, CHEMIN_FLAMME…), sur toutes les pages.
+const FLAMME_MENU = ["M50 120C27 120 15 104 17 86C19 68 33 59 37 42C39 32 37 23 33 14C50 21 61 35 63 51C67 45 69 38 69 31C80 44 84 61 82 81C80 104 68 120 50 120Z",
+  "M50 120C35 120 27 109 29 96C31 83 41 77 44 64C46 56 45 49 43 42C55 50 61 62 60 74C64 70 66 65 66 60C73 70 75 82 73 95C71 110 62 120 50 120Z",
+  "M50 120C42 120 37 114 38 106C39 98 45 93 47 84C53 90 59 97 60 106C60 114 57 120 50 120Z"];
+function serieDuMenu() {
+  const f = lire("flamme"), n = Number(f.n) || 0;
+  if (n < 1 || typeof f.le !== "string") return 0;
+  const cle = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  const hier = new Date(); hier.setHours(12, 0, 0, 0); hier.setDate(hier.getDate() - 1);
+  return f.le >= cle(hier) ? n : 0;
+}
 // L'icône montre l'avatar choisi dans le profil, sinon un petit bonhomme
 function majIcone(a) {
   const p = lire("profil");
   const id = p.avatar && (POSES_DIOSL.includes(p.avatar) || !AVATARS.some(x => x.id === p.avatar)) ? "clin-doeil" : p.avatar;
   if (AVATARS.some(x => x.id === id)) {
-    a.innerHTML = '<img src="' + cheminAvatar(id) + '" alt="">';
+    // la monture portée (montures.js), sur les pages qui chargent le dessin du personnage
+    let src = cheminAvatar(id);
+    try { if (window.Montures && Montures.portee()) src = Montures.srcFixe(id, Montures.estDioSL(id) ? id : "bouche-fermee") || src; } catch (e) {}
+    a.innerHTML = '<img src="' + src + '" alt="">';
     a.classList.add("avec-avatar");
   } else {
     a.innerHTML = ICONE;
     a.classList.remove("avec-avatar");
   }
   a.title = p.pseudo ? "Profil de " + p.pseudo : "Mon profil";
+  // La série de jours (rythme.js, localStorage « flamme ») : une petite flamme et le nombre de jours, sur le personnage
+  const serie = serieDuMenu();
+  if (serie) {
+    const f = document.createElement("span");
+    f.className = "flamme-compte" + (serie >= 7 ? " cuivre" : "");
+    f.setAttribute("aria-hidden", "true");
+    const teintes = serie >= 7 ? ["#b4592a", "#e08648", "#ffe2c4"] : ["#c9923f", "#e9bd6c", "#fff3d6"];
+    f.innerHTML = '<svg viewBox="15 12 70 110">' + FLAMME_MENU.map((d, i) => '<path d="' + d + '" fill="' + teintes[i] + '"/>').join("") + '</svg>';
+    f.appendChild(document.createTextNode(String(serie)));
+    a.appendChild(f);
+  }
   // Mes amis : une pastille quand une demande d'ami attend (nombre gardé dans data-demandes par Amis.apercu)
   const demandes = Number(a.dataset.demandes) || 0;
   if (demandes) {
@@ -112,11 +140,28 @@ function majIcone(a) {
   a.appendChild(texte);
   a.classList.add("avec-texte");
   a.setAttribute("aria-label", (connecte ? "Mon profil, " + texte.textContent : "Mon profil : créer ton compte") +
+    (serie ? ", série de " + serie + (serie > 1 ? " jours" : " jour") : "") +
     (demandes ? (demandes > 1 ? ", " + demandes + " demandes d'ami" : ", une demande d'ami") : ""));
 }
 // ---------- Ce que la page compte.html affiche ----------
+// Les messages du compte (ui.etat) vont là où l'élève regarde : sans compte, sous la carte « Garde ta progression » ;
+// connecté, dans la ligne sous les chiffres du profil (« Sauvegardé en ligne… ») ; pendant une suppression du compte,
+// dans « Mon compte » (volet Réglages). Les autres pages (classe, prof) n'ont que « compte-etat ».
+const SAUVEGARDE_DEFAUT = "Sauvegardé en ligne : tu retrouves tout sur tes autres appareils.";
 const ui = {
-  etat(texte) { const e = document.getElementById("compte-etat"); if (e) e.textContent = texte; },
+  etat(texte) {
+    const id = x => document.getElementById(x);
+    const actif = document.activeElement, reglages = id("compte-etat-reglages"), ligne = id("profil-sauvegarde"), dehors = id("compte-deconnecte");
+    let cible = id("compte-etat");
+    if (reglages && actif && actif.closest && actif.closest("#compte-connecte") && reglages.offsetParent) cible = reglages;
+    else if (ligne && dehors && dehors.hidden) cible = id("profil-sauvegarde-texte");
+    [id("compte-etat"), reglages].forEach(e => { if (e && e !== cible) e.textContent = ""; });
+    if (ligne && cible !== id("profil-sauvegarde-texte")) id("profil-sauvegarde-texte").textContent = SAUVEGARDE_DEFAUT;
+    if (cible && cible.id === "profil-sauvegarde-texte") {
+      cible.textContent = texte || SAUVEGARDE_DEFAUT;
+      if (texte) ligne.hidden = false;
+    } else if (cible) cible.textContent = texte;
+  },
   montrer(connecte, utilisateur) {
     const dehors = document.getElementById("compte-deconnecte");
     const dedans = document.getElementById("compte-connecte");
@@ -127,12 +172,12 @@ const ui = {
     if (qui && utilisateur) qui.textContent = utilisateur.email || "ton compte";
     ui.sauvegarde(connecte);
   },
-  // La ligne sous les chiffres du profil : où est gardée la progression
+  // La ligne sous les chiffres du profil, seulement quand l'élève est connecté (sans compte : la carte du compte)
   sauvegarde(connecte) {
-    const texte = document.getElementById("profil-sauvegarde-texte"), lien = document.getElementById("profil-sauvegarde-lien");
-    if (!texte || !lien) return;
-    texte.textContent = connecte ? "Sauvegardé en ligne : tu retrouves tout sur tes autres appareils." : "Tes réponses restent sur cet appareil.";
-    lien.hidden = connecte;
+    const ligne = document.getElementById("profil-sauvegarde"), texte = document.getElementById("profil-sauvegarde-texte");
+    if (!ligne || !texte) return;
+    ligne.hidden = !connecte;
+    if (connecte) texte.textContent = SAUVEGARDE_DEFAUT;
   }
 };
 // Avant que la connexion réponde : ce navigateur était-il synchronisé ? (évite d'afficher « sur cet appareil » à tort)
@@ -757,6 +802,15 @@ async function demarrer() {
       cree: millis(d.cree), limite: d.limite ? millis(d.limite) : null, modifie: d.modifie ? millis(d.modifie) : null,
       profNom: fiche.nom || "", matiere: fiche.matiere || "" };
   }
+  // Les montures que voient les profs de la classe dans la fiche de l'élève : numéros gagnés (1 à 50) et celle qu'il porte
+  // (0 = lunettes d'origine). Rien d'autre de la vitrine (pas les thèmes réussis). Règles : membreValide.
+  function monturesPourProfs(v) {
+    if (v === undefined) v = typeof window.vitrinePourAutres === "function" ? window.vitrinePourAutres() : null;
+    if (!v) return {};
+    const montures = (Array.isArray(v.montures) ? v.montures : []).filter(n => Number.isInteger(n) && n >= 1 && n <= 50).slice(0, 50);
+    const portee = montures.includes(v.portee) ? v.portee : 0;
+    return { montures, portee };
+  }
   const classesLues = new Map();      // Classe.lire : code → { t, p } (8 secondes)
   const tirerMinuscules = n => Array.from(crypto.getRandomValues(new Uint32Array(n)), x => "abcdefghijkmnpqrstuvwxyz23456789"[x % 32]).join("");
 
@@ -814,7 +868,7 @@ async function demarrer() {
       const resume = typeof window.calculerResumeClasse === "function" ? window.calculerResumeClasse() : {};
       const b = F.writeBatch(db);
       b.set(F.doc(db, "classes", code, "eleves", moi), Object.assign({ prenom: p, pseudo: String(profil.pseudo || "").slice(0, 20),
-        avatar: String(profil.avatar || "").slice(0, 20), rejoint: F.serverTimestamp() }, resume, { maj: F.serverTimestamp() }));
+        avatar: String(profil.avatar || "").slice(0, 20), rejoint: F.serverTimestamp() }, resume, monturesPourProfs(), { maj: F.serverTimestamp() }));
       b.set(F.doc(db, "appartenances", moi), { classe: code, compte: "{}" });
       await b.commit();
       ecrire("classe", { code });
@@ -942,7 +996,10 @@ async function demarrer() {
       const p = lire("profil");
       const resume = Object.assign({ pseudo: String(p.pseudo || "").slice(0, 20), avatar: String(p.avatar || "").slice(0, 20) }, window.calculerResumeClasse());
       const etats = window.etatsQuestionsClasse();
-      const empreinte = empreinteTexte(JSON.stringify(resume) + JSON.stringify(etats));
+      // La vitrine (montures et thèmes réussis) part dans la liste de la classe ; les profs, eux, voient seulement les
+      // montures (gagnées et portée), dans la fiche de l'élève (10 déc. 2026, choix de David) : jamais les thèmes réussis
+      const vitrine = typeof window.vitrinePourAutres === "function" ? window.vitrinePourAutres() : null;
+      const empreinte = empreinteTexte(JSON.stringify(resume) + JSON.stringify(etats) + JSON.stringify(vitrine));
       if (!force && empreinte === local.empreinte) return false;
       const attendre = (local.t || 0) + DELAI_CLASSE - Date.now();
       if (!force && attendre > 0) { minuterieClasse = setTimeout(() => Classe.envoyer().catch(e => console.error(e)), attendre); return false; }
@@ -957,11 +1014,12 @@ async function demarrer() {
         const v = await t.get(refV);
         poserEcarts(t, code, ecartsTotaux(lireCompte(a.data().compte), etats));
         t.update(refA, { compte: JSON.stringify(etats) });
-        t.set(refM, Object.assign({ prenom: m.data().prenom, rejoint: m.data().rejoint }, resume, { maj: F.serverTimestamp() }));
+        t.set(refM, Object.assign({ prenom: m.data().prenom, rejoint: m.data().rejoint }, resume, monturesPourProfs(vitrine), { maj: F.serverTimestamp() }));
         // Visible de sa classe : son pseudo et son personnage suivent ceux du profil (jamais un pseudo vide : profil
         // pas encore arrivé sur cet appareil, ou effacé ; la liste garderait sinon un élève sans nom)
-        if (v.exists() && resume.pseudo && (v.data().pseudo !== resume.pseudo || v.data().avatar !== resume.avatar)) {
-          t.set(refV, { pseudo: resume.pseudo, avatar: resume.avatar, code: v.data().code, maj: F.serverTimestamp() });
+        const memeVitrine = !vitrine || JSON.stringify([v.exists() && v.data().montures, v.exists() && v.data().portee, v.exists() && v.data().themes]) === JSON.stringify([vitrine.montures, vitrine.portee, vitrine.themes]);
+        if (v.exists() && resume.pseudo && (v.data().pseudo !== resume.pseudo || v.data().avatar !== resume.avatar || !memeVitrine)) {
+          t.set(refV, Object.assign({ pseudo: resume.pseudo, avatar: resume.avatar, code: v.data().code }, vitrine || {}, { maj: F.serverTimestamp() }));
         }
         return "ok";
       });
@@ -985,8 +1043,9 @@ async function demarrer() {
       const p = lire("profil");
       if (!String(p.pseudo || "").trim()) throw erreurAmis("sans-pseudo");      // sans pseudo, personne ne le reconnaîtrait
       const codeAmi = await Amis.activer();
-      await F.setDoc(F.doc(db, "classes", code, "visibles", utilisateur.uid), { pseudo: String(p.pseudo || "").slice(0, 20),
-        avatar: String(p.avatar || "").slice(0, 20), code: codeAmi, maj: F.serverTimestamp() });
+      const vitrine = typeof window.vitrinePourAutres === "function" ? window.vitrinePourAutres() : {};
+      await F.setDoc(F.doc(db, "classes", code, "visibles", utilisateur.uid), Object.assign({ pseudo: String(p.pseudo || "").slice(0, 20),
+        avatar: String(p.avatar || "").slice(0, 20), code: codeAmi }, vitrine, { maj: F.serverTimestamp() }));
       window.compter?.("classe-visible", "Visible de sa classe");
     },
     async cacher() {
@@ -994,7 +1053,7 @@ async function demarrer() {
       if (!utilisateur || !code) return;
       await F.deleteDoc(F.doc(db, "classes", code, "visibles", utilisateur.uid));
     },
-    // Les camarades qui se montrent (sans soi) : [{ uid, pseudo, avatar, code }], par pseudo ; null si on est caché
+    // Les camarades qui se montrent (sans soi) : [{ uid, pseudo, avatar, code, montures?, portee?, themes? }], par pseudo ; null si on est caché
     async camarades() {
       const code = lire("classe").code;
       if (!utilisateur || !code || !(await Classe.estVisible())) return null;
@@ -1332,6 +1391,7 @@ async function demarrer() {
 
   let utilisateur = null;
   let minuterie = null;
+  let derniereSynchro = 0;
 
   // Fusionne la progression en ligne et les changements de ce navigateur : tout le calcul est dans
   // Coffre.synchroniser (coffre.js, testé par notes/tests/tester-coffre.js). Ici, seulement l'accès à Firestore :
@@ -1352,6 +1412,9 @@ async function demarrer() {
     if (icone) majIcone(icone);
     // Si un autre appareil a apporté du nouveau, on rafraîchit les pages qui l'affichent
     if (r.change && document.body.dataset.rafraichir === "oui") rafraichirPage();
+    // Les autres pages redessinent elles-mêmes ce qui a changé (definitions.js : la liste des cartes)
+    derniereSynchro = Date.now();
+    window.dispatchEvent(new CustomEvent("progression-synchronisee", { detail: { change: !!r.change } }));
   }
 
   // Recharge la page pour montrer la progression à jour, sauf si l'élève est en train d'écrire :
@@ -1385,8 +1448,16 @@ async function demarrer() {
   }
   window.addEventListener("progression-modifiee", planifier);
   window.addEventListener("online", planifier);   // retour du réseau : on envoie ce qui attendait
+  // Retour sur un onglet ou une appli restés ouverts : on reprend ce que les autres appareils ont fait entre-temps
+  // (au plus une fois par minute, pour ne pas multiplier les lectures)
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && utilisateur && Date.now() - derniereSynchro > 60000) planifier();
+  });
 
   A.onAuthStateChanged(auth, async u => {
+    // Appareil prêté ou partagé : le travail resté ici d'un AUTRE compte est effacé avant tout (Coffre.preparerCompte),
+    // il ne part jamais dans ce compte-ci ; la page est rechargée une fois ce compte-ci arrivé
+    const autreCompteEfface = u ? Coffre.preparerCompte(u.uid) : false;
     utilisateur = u;
     window.compteUid = u ? u.uid : null;
     window.dispatchEvent(new CustomEvent("compte-change", { detail: { uid: window.compteUid } }));
@@ -1417,6 +1488,7 @@ async function demarrer() {
         console.error(e);
         ui.etat("La sauvegarde en ligne n'a pas marché. Ta progression reste gardée dans ce navigateur.");
       }
+      if (autreCompteEfface) location.reload();
     } else {
       ui.etat("");
     }
@@ -1452,8 +1524,9 @@ async function demarrer() {
 
   const bDeconnexion = document.getElementById("bouton-deconnexion");
   if (bDeconnexion) bDeconnexion.addEventListener("click", async () => {
+    const uid = utilisateur ? utilisateur.uid : null;
     await A.signOut(auth);
-    ecrireTexte("compte-uid", null);
+    Coffre.quitterCompte(uid);           // le travail resté ici reste à ce compte : il n'ira jamais dans un autre (coffre.js)
     ui.sauvegarde(false);
     ui.etat("Tu es déconnecté. Ta progression reste gardée dans ce navigateur.");
   });
@@ -1495,8 +1568,6 @@ async function demarrer() {
     // « Créer un compte » d'abord : venu de « Créer mon compte » (accueil, bilan, carte du profil),
     // ou navigateur qui ne s'est jamais connecté. Sinon « J'ai un compte ».
     if (location.hash === "#creer-compte" || lireTexte("compte-connu") !== "1") choisirOnglet(true);
-    const lienProfil = document.getElementById("profil-sauvegarde-lien");
-    if (lienProfil) lienProfil.addEventListener("click", () => choisirOnglet(true));
     document.getElementById("voir-mdp").onclick = () => {
       const visible = champMdp.type === "text";
       champMdp.type = visible ? "password" : "text";
@@ -1507,6 +1578,8 @@ async function demarrer() {
       e.preventDefault();
       const email = champEmail.value.trim(), mdp = champMdp.value;
       if (!email) { ui.etat(MESSAGES["auth/missing-email"]); champEmail.focus(); return; }
+      // « a@b » : refusé ici (le vrai Firebase le refuserait avec un message moins clair)
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@.]{2,}$/.test(email)) { ui.etat("Cette adresse e-mail n'est pas valide. Vérifie-la (exemple : lea@gmail.com)."); champEmail.focus(); return; }
       if (inscription && mdp.length < 8) { ui.etat(MESSAGES["auth/weak-password"]); champMdp.focus(); return; }
       valider.disabled = true;
       ui.etat(inscription ? "Création du compte…" : "Connexion…");
@@ -1557,11 +1630,18 @@ async function demarrer() {
     await Prof.arreter();                // un prof : ses classes et sa fiche prof
     await window.SeriesEnLigne.toutSupprimer();   // ses séries écrites pour un pote (series.js) et leurs photos
     await window.MesSeries.toutSupprimer();       // « Mes séries » : ses séries gardées (prof ou élève) et leurs photos
-    await F.deleteDoc(F.doc(db, "eleves", auth.currentUser.uid));
+    const uid = auth.currentUser.uid;
+    await F.deleteDoc(F.doc(db, "eleves", uid));
     await A.deleteUser(auth.currentUser);
-    ecrireTexte("compte-uid", null);
+    // Navigateur pas effacé : le travail resté ici appartient au compte supprimé. Comme après une déconnexion
+    // (téléphone prêté, coffre.js), il ne passera jamais dans un autre compte ouvert ensuite ici : il en sera effacé.
+    Coffre.quitterCompte(uid);
     ecrire("attente", {});
-    if (effacerNavigateur) Coffre.effacerTravail();     // tout le travail de l'élève (liste dans coffre.js), ses réglages restent
+    if (effacerNavigateur) {
+      Coffre.effacerTravail();     // tout le travail de l'élève (liste dans coffre.js), ses réglages restent
+      window.dispatchEvent(new Event("travail-efface"));      // compte.html redessine le profil, vide
+      if (icone) majIcone(icone);
+    }
     if (formReauth) formReauth.hidden = true;
     ui.etat("Ton compte et ta progression en ligne ont été supprimés.");
   }
