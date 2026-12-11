@@ -27,6 +27,7 @@ const Coffre = (() => {
     "jours":                { efface: true,  quoi: "réponses données chaque jour (série de jours)" },
     "objectif":             { efface: true,  quoi: "objectif du jour (5, 10 ou 20)" },
     "flamme":               { efface: true,  quoi: "série de jours connue pour la petite flamme du menu, et jour où l'écran de la série a été montré" },
+    "record-affilee":       { efface: true,  quoi: "ta meilleure suite de bonnes réponses d'affilée dans le QCM (record de la barre)" },
     "missions":             { efface: true,  quoi: "missions du jour : niveaux de l'Atelier réussis et meilleure suite de bonnes réponses, pour aujourd'hui seulement" },
     "montures":             { efface: true,  synchro: true, quoi: "montures à collectionner : montures gagnées, jours où les 3 missions ont été faites, monture portée, meilleure flamme (montures)" },
     "objectif-serie":       { efface: true,  quoi: "objectif de série choisi (7, 14 ou 30 jours d'affilée)" },

@@ -3882,12 +3882,18 @@ html.demarrage-ouvert body > :not(.demarrage) { visibility: hidden; }
    réponses d'affilée et au cuivre à 10 (choix de David, 10 déc. 2026 : elle ne prend plus la couleur de l'épreuve) */
 #zone > .barre-serie-q { position: relative; margin-bottom: 14px; padding-top: 20px; }
 #zone > .barre-serie-q .barre { height: 10px; margin: 0; border-radius: 8px; }
-#zone > .barre-serie-q .barre-remplie, main[data-epreuve] #zone > .barre-serie-q .barre-remplie { background: #8a93a5; border-radius: 8px; transition: width 700ms var(--sortie), background-color 400ms; }
-main #zone > .barre-serie-q[data-affilee="or"] .barre-remplie { background: var(--or); }
-main #zone > .barre-serie-q[data-affilee="cuivre"] .barre-remplie { background: #c8783f; }
+/* Elle chauffe (choix de David, 11 déc. 2026, maquette notes/maquettes/barre-chauffe/planche-barre-chauffe.png) : la couleur glisse
+   du gris à l'or selon --chaleur (0 à 1, posé par qcm.html) ; liseré or et reflet clair tant que la série est sans faute (rien
+   qui bouge) ; cuivre quand l'élève bat son meilleur « d'affilée » */
+#zone > .barre-serie-q .barre { transition: box-shadow 400ms; }
+#zone > .barre-serie-q .barre-remplie, main[data-epreuve] #zone > .barre-serie-q .barre-remplie { background: #8a93a5; background: color-mix(in oklab, var(--or) calc(var(--chaleur, 0) * 100%), #8a93a5); border-radius: 8px; transition: width 700ms var(--sortie), background-color 400ms, box-shadow 400ms; }
+#zone > .barre-serie-q[data-sans-faute] .barre { box-shadow: 0 0 0 1.5px rgba(217, 178, 111, .55); }
+#zone > .barre-serie-q[data-sans-faute] .barre-remplie { box-shadow: inset 0 2px 0 rgba(255, 244, 220, .45); }
+main #zone > .barre-serie-q[data-record] .barre-remplie { background: #c8783f; }
+#zone > .barre-serie-q[data-record] .barre { box-shadow: 0 0 0 1.5px rgba(200, 120, 63, .6); }
 .affilee { position: absolute; top: 0; left: 0; margin: 0; color: var(--doux); font-family: var(--titre); font-size: .8rem; font-weight: 700; line-height: 18px; font-variant-numeric: tabular-nums; }
-.barre-serie-q[data-affilee="or"] .affilee { color: var(--or-clair); }
-.barre-serie-q[data-affilee="cuivre"] .affilee { color: #e3a06d; }
+.barre-serie-q[data-sans-faute] .affilee { color: var(--or-clair); }
+.barre-serie-q[data-record] .affilee { color: #e8a46f; font-size: .98rem; }
 .affilee.monte { animation: affilee-monte 420ms var(--rebond); }
 @keyframes affilee-monte { 40% { transform: scale(1.25); } }
 /* DioSL entre deux questions : il glisse du bord gauche, sa bulle à droite */

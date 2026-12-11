@@ -37,7 +37,7 @@
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js">
-<link rel="stylesheet" href="style.css?v=f018e6be">
+<link rel="stylesheet" href="style.css?v=1d695282">
 <!-- Espace prof en clair (4 déc. 2026) : l'écran où un prof crée ou modifie une série de classe (#creer/classe/CODE, #mes-series/classe/CODE,
      #modifier/classe/CODE/id) passe dans le monde clair de prof.html. La feuille ne compte que sur ces adresses. -->
 <link rel="stylesheet" href="prof.css?v=6de73342" media="not all" id="feuille-prof">
@@ -157,7 +157,7 @@
 <script src="specificites-U43.js?v=d64dab99"></script>
 <script src="specificites-U5.js?v=5c9dc658"></script>
 <script src="specificites-U3.js?v=719774fd"></script>
-<script src="coffre.js?v=b12d82ab"></script>
+<script src="coffre.js?v=627a412c"></script>
 <script src="essentiel.js?v=d0859f51"></script>
 <script src="rythme.js?v=7ff783a5"></script>
 <script src="diosl-anime.js?v=44cafc12"></script>
@@ -835,6 +835,8 @@
   let serieEnCours = 0;      // bonnes réponses d'affilée en ce moment
   let fautesDeSuite = 0;     // réponses fausses d'affilée (réaction du compagnon : il encourage à partir de 3)
   let meilleureSerie = 0;    // meilleure suite de bonnes réponses de la partie
+  let chaleur = 0;           // couleur de la barre, de 0 (gris) à 1 (or) : voir htmlBarre
+  let recordAvantSuite = 0;  // meilleur « d'affilée » de l'élève quand la suite en cours a commencé (clé « record-affilee »)
   // Les questions ratées reviennent à la fin, sans compter dans la note (10 déc. 2026) : elles sont ajoutées au bout de
   // la série (q.retour). serieNotee = le nombre de questions de la série elle-même, les seules notées.
   let serieNotee = 0;
@@ -869,6 +871,7 @@
     detailReponses = [];
     serieEnCours = 0; fautesDeSuite = 0;
     meilleureSerie = 0;
+    chaleur = 0;
     serieArretee = false;
     dejaFaites = [];
     retoursFaits = false;
@@ -941,7 +944,7 @@
       const finie = prochaine >= serieNotee;
       const place = {
         adresse: location.hash, ids: serie.slice(0, serieNotee).map(q => q.id), ordres: serie.slice(0, serieNotee).map(q => (q.reponses ? q.reponses.map(r => r.i) : null)),
-        numero: Math.min(prochaine, serieNotee), score, erreurs: erreurs.map(q => q.id), serieEnCours, meilleureSerie
+        numero: Math.min(prochaine, serieNotee), score, erreurs: erreurs.map(q => q.id), serieEnCours, meilleureSerie, chaleur
       };
       sessionStorage.setItem(CLE_POSITION + ":" + location.hash, JSON.stringify(place));
       if (finie) { oublierReprise(); return; }        // plus rien à « Reprendre » depuis l'accueil : il ne reste que le bilan
@@ -984,6 +987,8 @@
       erreurs = (p.erreurs || []).map(id => QUESTIONS.find(q => q.id === id)).filter(Boolean);
       serieEnCours = +p.serieEnCours || 0;
       meilleureSerie = +p.meilleureSerie || 0;
+      chaleur = Math.min(1, Math.max(0, +p.chaleur || 0));
+      recordAvantSuite = lireRecordAffilee();
     } catch (e) {}
   }
 
@@ -1514,6 +1519,9 @@
       if (!q.retour) score++;
       else q.rattrapee = true;
       serieEnCours++;
+      if (serieEnCours === 1) recordAvantSuite = lireRecordAffilee();
+      noterRecordAffilee();
+      chaleur = 1 - (1 - chaleur) * PAS_CHALEUR;
       fautesDeSuite = 0;
       meilleureSerie = Math.max(meilleureSerie, serieEnCours);
       if (!q.retour && !q.eleve && typeof compterMission === "function") compterMission("affilee", serieEnCours);   // mission du jour (essentiel.js)
@@ -1521,6 +1529,7 @@
       if (boutonClique) boutonClique.classList.add("faux");
       if (!q.retour) erreurs.push({ ...q, maReponse: maReponseDe(reponse, q), nsp: !!reponse.nsp });
       serieEnCours = 0;
+      chaleur *= 0.4;
       fautesDeSuite++;
     }
     // jauge « Essentiel » + révision espacée ; le détail range l'erreur par type dans « À revoir »
@@ -2881,20 +2890,33 @@
 
   // ---------------- Pendant une série : la barre, DioSL entre deux questions, les erreurs qui reviennent ----------------
   // (mécaniques validées par David le 10 déc. 2026, maquette notes/maquettes/demarrage-duolingo.html)
-  // La barre : grise, or à 5 bonnes réponses d'affilée, cuivre à 10 ; « N d'affilée » au-dessus dès 2.
-  function niveauAffilee() { return serieEnCours >= 10 ? "cuivre" : serieEnCours >= 5 ? "or" : ""; }
+  // La barre chauffe (choix de David, 11 déc. 2026, maquette notes/maquettes/barre-chauffe/planche-barre-chauffe.png) :
+  // chaque bonne réponse d'affilée rapproche sa couleur du gris vers l'or, sans palier et au même pas en 10 ou en 40 questions
+  // (5 d'affilée : 80 % d'or) ; une faute en garde 40 %. Liseré or tant que la série est sans faute. Quand l'élève bat son
+  // meilleur « d'affilée » (à partir de 5, clé « record-affilee »), elle passe au cuivre jusqu'à la faute suivante.
+  // « N d'affilée » au-dessus dès 2.
+  const PAS_CHALEUR = Math.exp(-Math.log(5) / 5);
+  function lireRecordAffilee() { return Number(Coffre.lireTexte("record-affilee")) || 0; }
+  function noterRecordAffilee() { if (serieEnCours > lireRecordAffilee()) Coffre.ecrireTexte("record-affilee", String(serieEnCours)); }
+  function etatBarre() {
+    const record = serieEnCours >= 5 && serieEnCours > recordAvantSuite, sansFaute = serieEnCours > 0 && !erreurs.length;
+    return { record, sansFaute, texte: record ? "Record : " + serieEnCours + " d'affilée" : serieEnCours + " d'affilée" + (sansFaute ? " · sans faute" : "") };
+  }
   function htmlBarre(pourcent) {
-    const n = niveauAffilee();
-    return '<div class="barre-serie-q"' + (n ? ' data-affilee="' + n + '"' : "") + '><p class="affilee"' + (serieEnCours >= 2 ? "" : " hidden") + ">" + serieEnCours + " d'affilée</p>" +
+    const e = etatBarre();
+    return '<div class="barre-serie-q"' + (e.sansFaute ? " data-sans-faute" : "") + (e.record ? " data-record" : "") + ' style="--chaleur:' + chaleur.toFixed(3) + '">' +
+      '<p class="affilee"' + (serieEnCours >= 2 ? "" : " hidden") + ">" + e.texte + "</p>" +
       '<div class="barre"><div class="barre-remplie" style="width:' + pourcent + '%"></div></div></div>';
   }
   function majAffilee(monte) {
     const b = zone.querySelector(".barre-serie-q");
     if (!b) return;
-    const n = niveauAffilee(), a = b.querySelector(".affilee");
-    if (n) b.dataset.affilee = n; else delete b.dataset.affilee;
+    const e = etatBarre(), a = b.querySelector(".affilee");
+    b.style.setProperty("--chaleur", chaleur.toFixed(3));
+    b.toggleAttribute("data-sans-faute", e.sansFaute);
+    b.toggleAttribute("data-record", e.record);
     a.hidden = serieEnCours < 2;
-    a.textContent = serieEnCours + " d'affilée";
+    a.textContent = e.texte;
     if (monte && !a.hidden) { a.classList.remove("monte"); void a.offsetWidth; a.classList.add("monte"); }
   }
   // DioSL en grand et les erreurs qui reviennent : pas dans un cas pratique, ni dans une série du prof ou d'un pote
@@ -2928,8 +2950,8 @@
     avantInterlude--;
     if (serieEnCours === 5 || serieEnCours === 10) {
       avantInterlude = ECART_PIEGES;              // pas de piège dans les 5 questions qui suivent
-      return serieEnCours === 5 ? { texte: "5 d'affilée. Ta barre passe à l'or.", geste: "sauteOr", pose: "bouche-ouverte" }
-        : { texte: "10 d'affilée. Ta barre passe au cuivre.", geste: "sauteOr", pose: "choque" };
+      return serieEnCours === 5 ? { texte: "5 d'affilée. Ta barre chauffe.", geste: "sauteOr", pose: "bouche-ouverte" }
+        : { texte: "10 d'affilée. Ta barre est presque en or.", geste: "sauteOr", pose: "choque" };
     }
     if (avantInterlude > 0) return null;
     avantInterlude = ECART_PIEGES;
