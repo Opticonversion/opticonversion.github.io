@@ -297,11 +297,12 @@
       '<g class="corps" data-p="corps"><g data-p="pose">' +
         '<rect x="102" y="262" width="38" height="58" rx="18" fill="#b9793f"/><rect x="160" y="262" width="38" height="58" rx="18" fill="#b9793f"/>' +
         '<ellipse cx="120" cy="320" rx="25" ry="13" fill="' + POIL + '"/><ellipse cx="180" cy="320" rx="25" ry="13" fill="' + POIL + '"/>' +
-        '<g data-p="bras-g">' + BRAS_SVG + "</g>" +
         '<rect x="86" y="176" width="128" height="114" rx="48" fill="#2b303b"/>' +
         '<path d="M110 192 Q150 220 190 192" fill="none" stroke="#d9b26f" stroke-width="7" stroke-linecap="round"/>' +
         '<path d="M140 206 L138 232 M160 206 L162 232" stroke="#ecd3a0" stroke-width="5" stroke-linecap="round"/>' +
         '<circle cx="138" cy="236" r="5" fill="#d9b26f"/><circle cx="162" cy="236" r="5" fill="#d9b26f"/>' +
+        // les deux bras passent devant le sweat : derrière, son coin arrondi coupait la patte baissée (remarque de David, 11 déc. 2026)
+        '<g data-p="bras-g">' + BRAS_SVG + "</g>" +
         '<g data-p="bras-d">' + BRAS_SVG + "</g>" +
         '<g data-p="tete">' +
           '<g class="oreille"><circle cx="76" cy="58" r="30" fill="' + POIL + '"/><circle cx="78" cy="61" r="15" fill="#efc896"/></g>' +
@@ -545,7 +546,8 @@
     // un bras passe devant le visage (lunettes, loupe), puis revient à sa place
     function devant(c, oui) {
       const el = $("bras-" + c);
-      if (oui) $("devant").appendChild(el); else pose.insertBefore(el, c === "g" ? pose.children[4] : $("tete"));
+      const brasD = $("bras-d");
+      if (oui) $("devant").appendChild(el); else pose.insertBefore(el, c === "g" && brasD.parentNode === pose ? brasD : $("tete"));
     }
     function poserLunettes() { $("lunettes").setAttribute("transform", "translate(0 " + n1(LUN.dy + E.lun) + ") rotate(" + n1(LUN.r) + " 150 107)"); }
     function lunettes(dy, r, ms) { const d0 = LUN.dy, r0 = LUN.r; return anim(ms, t => { LUN.dy = entre(d0, dy, t); LUN.r = entre(r0, r, t); poserLunettes(); }); }
