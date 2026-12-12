@@ -16,6 +16,7 @@
 //   Sons.monture(nom)            une nouvelle monture (normale, perles, prisme,
 //                                or, etoiles, epreuves, miroir) ; Sons.yay() son « Yay ! »
 //                                au saut de joie de la fin ; Sons.couper().
+//   Sons.vibrer(juste)           une vibration légère dans le QCM (voir « La vibration » plus bas).
 // Le bouton « Son » est ajouté dans la barre du haut d'une série (QCM,
 // Atelier, révision des définitions). Le choix est gardé dans localStorage
 // « son » ("non" = coupé ; actif par défaut).
@@ -163,6 +164,35 @@
   const yay = () => jouer("monture-yay", false, "fete");
   const arreter = () => { if (ctx) couper(); };
   const faux = () => jouer("faux");
+
+  // ---- La vibration (David, 12 déc. 2026 : « faut que ça soit léger », comme Duolingo) ----
+  // Dans le QCM seulement (qcm.html, à chaque réponse). Elle suit le bouton « Son » : son coupé, pas de vibration ; aucun
+  // réglage à elle. Bonne réponse : 20 ms ; erreur : 35 ms (choix de David, 12 déc.) ; rien d'autre (fin de série, record…).
+  // Android : navigator.vibrate. iPhone (Safari n'a pas navigator.vibrate) : depuis iOS 18, un interrupteur
+  // <input type="checkbox" switch> qui bascule donne un petit « tac » : on en bascule un, caché, puis on le retire.
+  // Ailleurs (ordinateur, iPhone plus ancien) : rien, sans erreur. Elle double seulement la couleur et le son.
+  const IOS = (() => { try { return /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1); } catch (e) { return false; } })();
+  function tacIos() {
+    try {
+      const l = document.createElement("label"), i = document.createElement("input");
+      l.setAttribute("aria-hidden", "true");
+      l.style.display = "none";
+      i.type = "checkbox";
+      i.setAttribute("switch", "");
+      i.tabIndex = -1;
+      l.appendChild(i);
+      document.head.appendChild(l);
+      l.click();
+      l.remove();
+    } catch (e) {}
+  }
+  function vibrer(juste) {
+    if (!actif) return;
+    try {
+      if (typeof navigator.vibrate === "function") navigator.vibrate(juste ? 20 : 35);
+      else if (IOS) { tacIos(); if (!juste) setTimeout(tacIos, 90); }
+    } catch (e) {}
+  }
   // Le toucher : un petit bruit quand on touche le personnage et qu'il fait son tic. Par-dessus le son en cours
   // (il ne coupe pas celui d'une réponse), jamais si les animations sont coupées (pas de tic, donc pas de bruit).
   // L'élève peut toucher le personnage autant qu'il veut (David, 11 déc. 2026) : chaque toucher a son bruit, qui coupe
@@ -266,5 +296,5 @@
     mettreAJour();
   });
 
-  window.Sons = { juste, faux, fin, monture, yay, prechargerMonture, couper: arreter, actif: () => actif, basculer };
+  window.Sons = { juste, faux, fin, monture, yay, prechargerMonture, couper: arreter, actif: () => actif, basculer, vibrer };
 })();

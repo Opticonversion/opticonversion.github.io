@@ -1514,6 +1514,7 @@
     });
 
     if (window.Sons && !reponse.nsp) Sons[reponse.juste ? "juste" : "faux"]();   // petit son (sons.js), coupé si l'élève l'a coupé ; aucun pour « Je ne sais pas »
+    if (window.Sons && Sons.vibrer && !reponse.nsp) Sons.vibrer(reponse.juste);   // et une vibration légère sur téléphone, coupée avec le son
     // Une ancienne erreur revue à la fin (q.retour) : ni dans la note, ni dans les erreurs, ni dans la progression
     if (reponse.juste) {
       if (!q.retour) score++;
@@ -3863,7 +3864,7 @@
 <script src="vivant.js?v=8de46d26" defer></script>
 <script src="recherche.js?v=cf3074dd" defer></script>
 <script src="appli.js?v=d46115d9" defer></script>
-<script src="sons.js?v=ca2ddcaa" defer></script>
+<script src="sons.js?v=a95ba623" defer></script>
 <script type="module" src="compte.js?v=fab12c0f"></script>
 <!-- Mesure d'audience anonyme, sans cookies (GoatCounter) -->
 <script data-goatcounter="https://opticonversion.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
