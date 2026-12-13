@@ -650,8 +650,17 @@ main .tete-page + .premiers-reglages { margin-top: 6px; }
 .ecran-jour { display: none; }
 html[data-accueil="jour"] .ecran-jour { display: block; max-width: var(--lecture); margin: 0 auto; padding: 18px 0 0; background: none; border: 0; border-radius: 0; }
 html[data-accueil="jour"] main > :not(.ecran-jour, .a-faire-accueil) { display: none; }
-.ecran-jour .premiers-reglages { margin-top: 6px; }
-.ecran-jour-plan { margin: 0 0 22px; }
+.ecran-jour .flamme-jour { display: flex; flex-wrap: wrap; align-items: center; gap: 0 6px; margin-top: 6px; color: var(--doux); font-size: 0.95rem; }
+.ecran-jour .flamme-jour .ico { width: 18px; height: 18px; color: var(--or); }
+.ecran-jour .sep { margin: 0 6px; color: var(--tres-doux); }
+.ecran-jour .premiers-reglages { margin-top: 26px; }
+.ecran-jour .premiers-actions-haut { display: block; }
+.ecran-jour .premiers-actions-haut .bouton-grand { width: 100%; min-height: 64px; justify-content: center; font-size: 1.25rem; }
+.ecran-jour .passer-ligne { justify-content: center; align-items: center; margin-top: 18px; font-size: 0.92rem; }
+@media (min-width: 721px) {
+  .ecran-jour .premiers-actions-haut .bouton-grand { width: auto; min-width: 360px; }
+  .ecran-jour .passer-ligne { justify-content: flex-start; }
+}
 .ecran-jour .bouton-grand.secondaire { color: var(--texte); }
 .ecran-jour-compte { margin-top: 26px; padding-top: 20px; border-top: 1px solid var(--bord); }
 .ecran-jour-compte .jour-mot { margin: 0; padding: 0; border: 0; }
@@ -3781,6 +3790,8 @@ html.recherche-ouverte { overflow: hidden; }
 :root { --pointe: 12px; --pointe-y: 24px; --pointe-ecart: 8px; }
 .bulle-diosl::after { content: ""; position: absolute; left: calc(50% - 9px); top: calc(100% - 1px); width: 18px; height: 13px; background: var(--bulle-fond); clip-path: path("M0 0 L18 0 L10.8 10.4 Q9 13 7.2 10.4 Z"); }
 .bulle-diosl .mot { opacity: 0; transition: opacity 90ms; }
+/* Un toucher sur la bulle affiche la phrase : il ne doit pas sélectionner le texte (or sur ivoire, illisible) */
+.bulle-diosl { -webkit-user-select: none; user-select: none; }
 .bulle-diosl .mot.dit { opacity: 1; }
 .bulle-diosl .bulle-etiquette { display: block; margin-bottom: 4px; color: #7a5418; font-family: var(--corps); font-size: .8rem; font-weight: 700; }
 .bulle-diosl .bulle-titre { display: block; margin-bottom: 4px; color: var(--bulle-encre); font-size: 1.02rem; }
@@ -3908,6 +3919,8 @@ main #zone > .barre-serie-q[data-record] .barre-remplie { background: #c8783f; }
    à droite, en haut de l'écran de la séance du jour (il remplace alors le compagnon du titre) ou du haut de page */
 .bulle-accueil { --w: 92px; max-width: 34rem; margin: 0 0 14px -6px; }
 .bulle-accueil .bulle-accueil-perso { flex: none; width: var(--w); }
+/* La bulle prend la largeur de sa phrase : une phrase courte dans une bande ivoire très large faisait « surligné » (13 déc. 2026) */
+.diosl-cote.bulle-accueil .bulle-diosl { flex: 0 1 auto; }
 .bulle-accueil .bulle-accueil-perso img { display: block; width: 100%; height: auto; }
 .ecran-jour.avec-bulle .tete-compagnon { display: none; }
 .bulle-diosl:has(.mot:not(.dit)) { cursor: pointer; }   /* un toucher affiche toute la phrase */

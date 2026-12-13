@@ -40,7 +40,7 @@ if (typeof afficherBulleAccueil === "function") afficherBulleAccueil();
 // Le compagnon choisi dans le profil (DioSL par défaut) accueille l'élève
 montrerCompagnon(document.querySelector(".hero-diosl img"), "clin-doeil");
 // Petit mot d'accueil si l'élève a choisi un pseudo
-{ const p = String(lireProfil().pseudo || "").trim(); if (p) document.getElementById("salut").textContent = "Content de te revoir, " + p; }
+{ const p = pseudoBulle(); if (p) document.getElementById("salut").textContent = "Content de te revoir, " + p; }
 if (typeof QUESTIONS !== "undefined") {
   // Un seul total partout : les questions de « Tous » (comme la page QCM et les cartes), les cas pratiques à part
   const base = Catalogue.ordinaires();
@@ -92,7 +92,7 @@ if (typeof QUESTIONS !== "undefined") {
       document.getElementById("atouts").hidden = true;
       document.getElementById("bloc-progression").hidden = false;
       // Haut de page compact : un titre court, la suite à faire tout de suite visible
-      const pseudo = String(lireProfil().pseudo || "").trim();
+      const pseudo = pseudoBulle();
       document.querySelector(".hero").classList.add("hero-retour");
       document.querySelector(".hero h1").textContent = pseudo ? "On continue, " + pseudo + " ?" : "On continue ?";
       document.getElementById("salut").textContent = "Content de te revoir";

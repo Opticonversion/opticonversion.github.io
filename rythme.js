@@ -387,15 +387,31 @@ function phraseDioSL(situation, valeurs) {
   const pseudo = pseudoBulle();
   return texte.replace(/\{\?\w+\}/g, "").replace(/\{, pseudo\}/g, pseudo ? ", " + pseudo : "").replace(/\{(\w+)\}/g, (m, k) => String(valeurs[k]));
 }
-// Le pseudo du profil pour les bulles ({, pseudo}), ou "" (rangé par l'écran « Comment je t'appelle ? » de qcm.html, ou le profil)
+// Le pseudo du profil pour les bulles ({, pseudo}) et les titres de l'accueil, ou "" (rangé par l'écran « Comment je
+// t'appelle ? » de qcm.html, ou le profil). Affiché avec une majuscule au début (« david » → « David ») ; le pseudo
+// enregistré ne change pas (David, 13 déc. 2026).
 function pseudoBulle() {
-  try { return typeof lireProfil === "function" ? String(lireProfil().pseudo || "").trim() : ""; } catch (e) { return ""; }
+  try {
+    const p = typeof lireProfil === "function" ? String(lireProfil().pseudo || "").trim() : "";
+    return p ? p.charAt(0).toLocaleUpperCase("fr") + p.slice(1) : "";
+  } catch (e) { return ""; }
+}
+// La bulle de l'écran de la séance du jour : une phrase courte, qui dit ce que « Continuer » va faire
+function phraseCourteSeance() {
+  const r = calculerRythme(), a = r.aujourdhui, reste = Math.max(1, a.objectif - a.n);
+  let dues = 0;
+  try { dues = typeof questionsARevoir === "function" ? questionsARevoir().length : 0; } catch (e) {}
+  if (a.n > 0) return "Encore " + reste + (reste > 1 ? " questions" : " question") + " et ta séance est faite.";
+  if (dues) return dues > reste ? "On commence par tes questions à revoir." : dues > 1 ? "J'ai glissé tes " + dues + " questions à revoir dedans." : "J'ai glissé ta question à revoir dedans.";
+  return reste + " questions et ta flamme " + (r.serie > 0 ? "tient." : "s'allume.");
 }
 // La phrase de l'accueil : une seule fois par jour (null ensuite). L'annonce de la flamme passe d'abord, une seule fois ;
 // une série cassée a sa phrase sans reproche.
-function phraseAccueilDuJour() {
+// court = vrai (écran de la séance du jour) : une phrase est toujours dite, courte (phraseCourteSeance), sauf les deux
+// annonces de la première visite du jour (la flamme du 19 décembre, la série qui repart).
+function phraseAccueilDuJour(court) {
   const auj = rythmeCle(rythmeMidi(0)), b = lireBulles();
-  if (b.accueil === auj) return null;
+  if (b.accueil === auj) return court ? phraseCourteSeance() : null;
   ecrireBulles(Object.assign(b, { accueil: auj }));
   const r = calculerRythme(), jours = reponsesParJour();
   const fin = rythmeMidi(0); fin.setMonth(fin.getMonth() - 1);
@@ -404,6 +420,7 @@ function phraseAccueilDuJour() {
     return phraseDioSL("annonce-flamme");
   }
   if (r.repart) return phraseDioSL("serie-cassee");
+  if (court) return phraseCourteSeance();
   let ratees = 0;
   try { ratees = typeof nombreARevoir === "function" ? nombreARevoir() : 0; } catch (e) {}
   return phraseDioSL("accueil", { objectif: lireObjectif() || OBJECTIFS[1], ratees });
@@ -457,7 +474,7 @@ function afficherBulleAccueil() {
   const avant = ecranJour ? ecranJour.querySelector(".tete-page") : document.querySelector(".hero-texte > h1");
   // Pas pour le nouvel élève (le démarrage le présente) ni pour qui n'a encore jamais répondu
   if (!avant || document.querySelector(".bulle-accueil") || document.documentElement.dataset.accueil === "premier" || !Object.keys(reponsesParJour()).length) return;
-  const texte = phraseAccueilDuJour();
+  const texte = phraseAccueilDuJour(!!ecranJour);
   if (!texte) return;
   const rangee = document.createElement("div");
   rangee.className = "diosl-cote bulle-accueil";
@@ -1145,9 +1162,11 @@ function creerOutilDuJour(d, apresFermeture) {
 
 // ---------------- Les jours suivants : l'écran de la séance du jour (index.html) ----------------
 // À partir du deuxième jour de révision, tant que la séance du jour n'est ni faite ni passée, l'accueil ne montre que
-// cela (html[data-accueil="jour"], posé dans le <head> avant l'affichage, confirmé ou corrigé ici) : combien de
-// questions (le dernier choix reste coché), sur quelle matière, « Commencer ma séance ». « Passer pour aujourd'hui »
-// rend l'accueil habituel. Le menu reste : l'élève peut toujours aller ailleurs.
+// cela (html[data-accueil="jour"], posé dans le <head> avant l'affichage, confirmé ou corrigé ici). Un seul bouton,
+// comme Duolingo (David, 13 déc. 2026) : la bulle courte du personnage, la flamme et l'objectif en petit, « Continuer »
+// (la séance du jour : l'objectif choisi, toutes les matières, les questions à revoir d'abord). Le nombre et la matière
+// se règlent dans l'onglet QCM (lien « Changer la séance »). « Passer pour aujourd'hui » rend l'accueil habituel.
+// Le menu reste : l'élève peut toujours aller ailleurs.
 // Le jour où un outil se présente (Atelier au 3e jour, définitions au 4e), sa grande carte est en tête d'écran et
 // porte le bouton or ; les jours où c'est le tour du compte, sa proposition est sous les boutons, discrète.
 function ecranDuJourVoulu() {
@@ -1163,36 +1182,19 @@ function preparerEcranDuJour(el) {
   }
   html.dataset.accueil = "jour";
   const r = calculerRythme(), a = r.aujourdhui, form = el.querySelector("form");
-  // Le titre, et dessous : la dernière séance, ce qui est déjà fait aujourd'hui, la série
-  const pseudo = String(lireProfil().pseudo || "").trim();
+  // Le titre, et dessous, en petit : la flamme et l'objectif du jour. Le personnage parle dans sa bulle (afficherBulleAccueil).
+  const pseudo = pseudoBulle();
   el.querySelector("h1").textContent = pseudo ? "On continue, " + pseudo + "\u00a0?" : "On continue\u00a0?";
-  const mot = messageCompagnon(r), serie = phraseSerie(r), phrases = [];
-  // Les questions à revoir aujourd'hui d'abord : c'est ce que la séance reprendra en premier
-  const dues = typeof questionsARevoir === "function" ? questionsARevoir().length : 0;
-  if (dues) phrases.push(dues + (dues > 1 ? " questions à revoir aujourd'hui." : " question à revoir aujourd'hui."));
-  if (mot) phrases.push(mot.phrases[0]);
-  if (a.n > 0) phrases.push("Déjà " + a.n + (a.n > 1 ? " questions" : " question") + " aujourd'hui.");
-  phrases.push(/[.?!]$/.test(serie) ? serie : serie + ".");
-  el.querySelector(".sous-titre").textContent = phrases.join(" ");
-  montrerCompagnon(el.querySelector(".tete-compagnon"), mot ? mot.pose : "clin-doeil");
-  // Les deux choix : le dernier nombre choisi reste coché, « Toutes les matières » au départ
-  const objectif = lireObjectif() || OBJECTIFS[1];
-  form.querySelectorAll('input[name="objectif"]').forEach(i => { i.checked = Number(i.value) === objectif; });
-  remplirChoixMatiere(form.querySelector('select[name="matiere"]'), null);
-  // Les questions à revoir : un accès direct à côté du bouton de séance
-  if (dues) {
-    const seul = el.querySelector("#ecran-jour-revoir");
-    seul.textContent = "Seulement " + (dues > 1 ? "les " + dues + " à revoir" : "celle à revoir");
-    seul.hidden = false;
-  }
+  const sous = el.querySelector(".sous-titre");
+  sous.classList.add("flamme-jour");
+  sous.innerHTML = '<span class="ico i-flamme" aria-hidden="true"></span><span class="visuellement-cache">Ta série\u00a0: </span>' +
+    (r.serie > 0 ? r.serie + (r.serie > 1 ? " jours" : " jour") : "Nouvelle série") +
+    '<span class="sep" aria-hidden="true">·</span>Objectif\u00a0: ' + a.n + "/" + a.objectif + " aujourd'hui";
+  montrerCompagnon(el.querySelector(".tete-compagnon"), "clin-doeil");
   const lancer = form.querySelector('button[type="submit"]');
-  lancer.textContent = a.n > 0 ? "Reprendre ma séance" : "Commencer ma séance";
   form.addEventListener("submit", e => {
     e.preventDefault();
-    const o = form.querySelector('input[name="objectif"]:checked');
-    choisirObjectif(o ? Number(o.value) : objectif);
-    const matiere = matiereSeance(form.querySelector('select[name="matiere"]').value);
-    location.href = "qcm.html#seance" + (matiere ? "/" + matiere : "");
+    location.href = "qcm.html#seance";
   });
   el.querySelector("#ecran-jour-passer").addEventListener("click", () => {
     passerSeance(true);
@@ -1204,12 +1206,9 @@ function preparerEcranDuJour(el) {
     const titre = document.querySelector(".hero h1");
     if (titre) { titre.tabIndex = -1; titre.focus({ preventScroll: true }); }
   });
-  // « Commencer ma séance » reste TOUJOURS le bouton or, en premier. Dessous : le plan de la semaine, les réglages,
-  // puis la proposition du jour : l'examen blanc du plan (près des écrits, une carte à bouton contour), sinon un outil
-  // à découvrir ou le compte, en ligne discrète.
+  // « Continuer » reste TOUJOURS le seul bouton or, en premier. Dessous, la proposition du jour : l'examen blanc du plan
+  // (près des écrits, une carte à bouton contour), sinon un outil à découvrir ou le compte, en ligne discrète.
   const zoneOutil = el.querySelector("#ecran-jour-outil"), zoneCompte = el.querySelector("#ecran-jour-compte");
-  const zonePlan = el.querySelector("#ecran-jour-plan"), blocPlan = creerLignePlan();
-  if (zonePlan && blocPlan) { zonePlan.appendChild(blocPlan); zonePlan.hidden = false; }
   const exam = examenBlancDuJour();
   const dec = exam ? null : decouverteDuJour();
   if (exam) {
