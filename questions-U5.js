@@ -180,11 +180,11 @@ QUESTIONS.push(
   {
     id: "U5-016", epreuve: "U5", theme: "Anisométropie", session: "2024",
     difficulte: "moyen",
-    question: "Anisométropie de puissance : OD −0,50 et OG −5,50 (sphériques), verres à 14 mm de l'œil. Estimation de l'aniséiconie en lunettes ?",
+    question: "Anisométropie de vergence : OD −0,50 et OG −5,50 (sphériques), verres à 14 mm de l'œil. Estimation de l'aniséiconie en lunettes ?",
     choix: ["Environ 1,4 %", "Environ 5 %", "Environ 7 %", "Environ 14 %"],
     bonne: 2,
-    explication: "Anisométropie de puissance : les deux yeux ont la même longueur, l'aniséiconie axile est nulle. Aniséiconie induite ≈ distance verre-œil (en cm) × différence des verres = 1,4 × 5 ≈ 7 %, en faveur de l'OD (le moins myope voit plus gros). Repères : moins de 3 % = pas de gêne ; 3 à 10 % = gêne possible de la fusion ; plus de 10 % = fusion le plus souvent impossible.",
-    surLaCopie: "L'anisométropie est de puissance, donc l'aniséiconie axile est nulle. Aniséiconie induite ≈ distance verre-œil (en cm) × différence des verres = 1,4 × 5 ≈ 7 %, en faveur de l'OD. Elle est entre 3 et 10 % : la fusion peut être gênée.",
+    explication: "Anisométropie de vergence : les deux yeux ont la même longueur, l'aniséiconie axile est nulle. Aniséiconie induite ≈ distance verre-œil (en cm) × différence des verres = 1,4 × 5 ≈ 7 %, en faveur de l'OD (le moins myope voit plus gros). Repères : moins de 3 % = pas de gêne ; 3 à 10 % = gêne possible de la fusion ; plus de 10 % = fusion le plus souvent impossible.",
+    surLaCopie: "L'anisométropie est de vergence, donc l'aniséiconie axile est nulle. Aniséiconie induite ≈ distance verre-œil (en cm) × différence des verres = 1,4 × 5 ≈ 7 %, en faveur de l'OD. Elle est entre 3 et 10 % : la fusion peut être gênée.",
     indice: "Aniséiconie induite ≈ distance verre-œil en cm × différence de puissance des verres. Convertis bien 14 mm en cm.",
     schema: "img/schemas/U5/aniseiconie-7-pourcent.svg",
     schemaTexte: "Images rétiniennes : celle de l'OD est plus grande que celle de l'OG. Calcul 1,4 × 5 = 7 %, placé sur une jauge : moins de 3 % pas de gêne, 3 à 10 % gêne possible, plus de 10 % fusion difficile."
@@ -192,7 +192,7 @@ QUESTIONS.push(
   {
     id: "U5-017", epreuve: "U5", theme: "Anisométropie", session: "2024",
     difficulte: "facile",
-    question: "Pour une anisométropie de PUISSANCE, quel équipement réduit le plus l'aniséiconie ?",
+    question: "Pour une anisométropie de VERGENCE (ou de puissance), quel équipement réduit le plus l'aniséiconie ?",
     choix: ["Des lunettes portées à 15 mm", "Des lentilles de contact", "Des lunettes portées à 25 mm", "Aucun équipement"],
     bonne: 1,
     explication: "L'aniséiconie induite dépend de la distance compensation-œil. En lentilles, cette distance passe d'environ 1,5 cm à quelques dixièmes de millimètre : l'aniséiconie devient beaucoup plus faible. Les lentilles sont donc l'équipement à conseiller. (Pour une anisométropie AXILE, la loi de Knapp favorise au contraire les lunettes placées au foyer objet de l'œil.)",
@@ -397,11 +397,11 @@ QUESTIONS.push(
   {
     id: "U5-037", epreuve: "U5", theme: "Lentilles", session: "2023",
     difficulte: "facile",
-    question: "Selon Harvitt et Bonanno, quelle transmissibilité minimale (Dk/e, en 10⁻⁹ unités Fatt) faut-il pour un port nocturne sans hypoxie ?",
+    question: "Selon le critère de Harvitt-Bonanno, quelle transmissibilité minimale Dk/e faut-il pour un port nocturne sans hypoxie ? (valeurs en 10⁻⁹ unité Fatt)",
     choix: ["24", "35", "87", "125"],
     bonne: 3,
-    explication: "Critère de Harvitt et Bonanno (1999), retenu au BTS : 35 pour le port journalier, 125 pour le port prolongé (nocturne). Les fortes valeurs de Dk/e correspondent aux silicone-hydrogels.",
-    indice: "Le BTS retient Harvitt et Bonanno : une valeur pour le port journalier, une autre bien plus haute pour le port de nuit, paupières fermées."
+    explication: "Critère de Harvitt-Bonanno (1999), retenu au BTS : 35 × 10⁻⁹ unité Fatt pour le port journalier, 125 × 10⁻⁹ unité Fatt pour le port prolongé (nocturne). Les fortes valeurs de Dk/e correspondent aux silicone-hydrogels.",
+    indice: "Le BTS retient le critère de Harvitt-Bonanno : une valeur pour le port journalier, une autre bien plus haute pour le port de nuit, paupières fermées."
   },
   {
     id: "U5-038", epreuve: "U5", theme: "Lentilles", session: "2020",
@@ -472,7 +472,7 @@ QUESTIONS.push(
     indice: "Si le noyau du cristallin devient plus dense, sa puissance augmente. Un œil plus puissant devient plus… ? Et le presbyte retrouve sa vision de près."
   },
 
-  // ---------- Mini-cas 1 : anisométropie de puissance (CAS-U5-01) ----------
+  // ---------- Mini-cas 1 : anisométropie de vergence (CAS-U5-01) ----------
   {
     id: "U5-045",
     difficulte: "moyen",
@@ -539,11 +539,11 @@ QUESTIONS.push(
     session: "2024",
     cas: "CAS-U5-01",
     etape: 5,
-    contexte: "Les verres sont à 15 mm de l'œil. L'anisométropie est de puissance (les deux yeux ont la même longueur).",
+    contexte: "Les verres sont à 15 mm de l'œil. L'anisométropie est de vergence (les deux yeux ont la même longueur).",
     question: "Aniséiconie estimée en lunettes, et conclusion ?",
     choix: ["4,5 % : la fusion peut être gênée", "4,5 % : aucune gêne à prévoir", "0,45 % : aucune gêne à prévoir", "45 % : la fusion est impossible"],
     bonne: 0,
-    explication: "Anisométropie de puissance : l'aniséiconie axile est nulle, il ne reste que l'induite ≈ 1,5 cm × |−1,00 − (−4,00)| = 1,5 × 3 = 4,5 %, en faveur de l'OD. Entre 3 et 10 %, la fusion peut être gênée.",
+    explication: "Anisométropie de vergence : l'aniséiconie axile est nulle, il ne reste que l'induite ≈ 1,5 cm × |−1,00 − (−4,00)| = 1,5 × 3 = 4,5 %, en faveur de l'OD. Entre 3 et 10 %, la fusion peut être gênée.",
     indice: "Aniséiconie induite ≈ distance verre-œil en cm × différence des verres. Puis compare aux repères de 3 % et 10 %."
   },
   {
@@ -669,11 +669,11 @@ QUESTIONS.push(
     epreuve: "U5",
     theme: "Anisométropie",
     session: "complément",
-    question: "OD −1,00, OG −6,00, anisométropie de puissance. Pourquoi conseiller des lentilles ? Quelle rédaction est juste et complète ?",
+    question: "OD −1,00, OG −6,00, anisométropie de vergence. Pourquoi conseiller des lentilles ? Quelle rédaction est juste et complète ?",
     choix: ["Les lentilles corrigent l'anisométropie, car elles modifient la longueur de l'œil.", "L'aniséiconie induite dépend de la distance entre la compensation et l'œil, et la lentille est posée sur la cornée.", "L'aniséiconie induite dépend de la distance compensation-œil : la lentille posée sur la cornée la réduit. Je conseille donc des lentilles.", "Les lentilles sont la meilleure solution pour un anisométrope, quelle que soit la cause de l'anisométropie."],
     bonne: 2,
     explication: "La bonne rédaction relie la cause (distance compensation-œil) à l'effet (aniséiconie réduite) et conclut. La phrase qui explique sans conclure est incomplète, celle qui conclut sans argument n'est pas vraie pour une anisométropie axile, et celle qui parle de longueur de l'œil est fausse : une lentille ne change pas la longueur de l'œil.",
-    surLaCopie: "L'aniséiconie induite par les lunettes dépend de la distance compensation-œil. En lentilles, cette distance est presque nulle : l'aniséiconie est beaucoup plus faible. Je conseille donc les lentilles, pour une anisométropie de puissance.",
+    surLaCopie: "L'aniséiconie induite par les lunettes dépend de la distance compensation-œil. En lentilles, cette distance est presque nulle : l'aniséiconie est beaucoup plus faible. Je conseille donc les lentilles, pour une anisométropie de vergence.",
     indice: "Cherche l'argument (de quoi dépend l'aniséiconie induite) suivi d'une conclusion claire."
   },
   {
@@ -713,7 +713,7 @@ QUESTIONS.push(
     theme: "Anisométropie",
     session: "2024",
     type: "calcul",
-    question: "Anisométropie de puissance : OD +0,50, OG +4,50, verres à 12 mm de l'œil. Calcule l'aniséiconie induite par les lunettes.",
+    question: "Anisométropie de vergence : OD +0,50, OG +4,50, verres à 12 mm de l'œil. Calcule l'aniséiconie induite par les lunettes.",
     reponse: {"valeur": 4.8, "unite": "%", "decimales": 1, "signe": false},
     explication: "Aniséiconie induite ≈ LH (cm) × différence des verres = 1,2 × |0,50 − 4,50| = 1,2 × 4 = 4,8 %. Entre 3 et 10 % : la fusion peut être gênée.",
     indice: "Aniséiconie induite ≈ distance verre-œil en cm × différence de puissance des verres. 12 mm = ? cm."
@@ -1770,9 +1770,9 @@ QUESTIONS.push(
     question: "Un sujet a une anisométropie purement axile : OD −1,00 et OG −5,00. Quelle rédaction est juste et complète pour choisir entre lunettes et lentilles ?",
     choix: ["Les lunettes, près du foyer objet de l'œil, donnent des images presque égales (Knapp) : je les garde ; les lentilles laisseraient environ 7 %", "Les lentilles sont toujours préférables, puisqu'elles réduisent toute aniséiconie quelle que soit la cause de l'anisométropie", "Les lunettes aggravent l'aniséiconie, donc les lentilles sont indispensables dans une anisométropie purement axile", "Les deux équipements donnent exactement le même résultat, à la distance verre-œil près, que l'anisométropie soit axile ou non"],
     bonne: 0,
-    explication: "Anisométropie axile : l'œil le plus long forme une image plus grande. Le verre de lunettes, à 15 mm, la rapetisse presque exactement de ce qu'il faut (loi de Knapp) : l'aniséiconie totale reste faible. En lentilles, la compensation est contre la cornée : il resterait toute l'aniséiconie axile, soit environ 1,7 % × 4 ≈ 7 %. Pour l'anisométropie de puissance, c'est l'inverse : les lentilles sont à conseiller.",
+    explication: "Anisométropie axile : l'œil le plus long forme une image plus grande. Le verre de lunettes, à 15 mm, la rapetisse presque exactement de ce qu'il faut (loi de Knapp) : l'aniséiconie totale reste faible. En lentilles, la compensation est contre la cornée : il resterait toute l'aniséiconie axile, soit environ 1,7 % × 4 ≈ 7 %. Pour l'anisométropie de vergence, c'est l'inverse : les lentilles sont à conseiller.",
     surLaCopie: "Anisométropie axile : la loi de Knapp donne des images égales avec un verre placé près du foyer objet de l'œil. Les lunettes conviennent. Les lentilles laisseraient environ 7 % d'aniséiconie axile, au-dessus de la limite de 3 %.",
-    indice: "Axile ou de puissance ? Dans l'axile, l'œil long agrandit l'image, et c'est le verre éloigné de la cornée qui compense."
+    indice: "Axile ou de vergence ? Dans l'axile, l'œil long agrandit l'image, et c'est le verre éloigné de la cornée qui compense."
   },
   {
     id: "U5-218", epreuve: "U5", theme: "Lentilles", session: "2018",
@@ -2187,7 +2187,7 @@ QUESTIONS.push(
     question: "À partir de quelle différence de réfraction entre les deux yeux parle-t-on d'anisométropie ?",
     choix: ["Environ 1 δ", "Environ 0,12 δ", "Environ 5 δ", "Dès qu'il y a une différence d'acuité"],
     bonne: 0,
-    explication: "Une différence de réfraction de l'ordre de 1 δ entre les deux yeux est considérée comme notable : c'est l'anisométropie. Elle est axile si la longueur des yeux diffère, de puissance (ou de vergence) si ce sont les vergences. Une différence d'acuité n'est pas une définition de l'anisométropie.",
+    explication: "Une différence de réfraction de l'ordre de 1 δ entre les deux yeux est considérée comme notable : c'est l'anisométropie. Elle est axile si la longueur des yeux diffère, de vergence (ou de puissance) si ce sont les vergences. Une différence d'acuité n'est pas une définition de l'anisométropie.",
     indice: "Retiens une valeur d'une dioptrie, pas un détail de quelques centièmes."
   },
   {

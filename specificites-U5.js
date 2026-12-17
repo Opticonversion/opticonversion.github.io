@@ -65,7 +65,7 @@ SPECIFICITES.push({
         { nom: "Ménisque de larmes (lentille rigide)", valeur: "0,10 mm de ro ≈ 0,50 δ" },
         { nom: "Break-Up Time (BUT)", valeur: "10 à 20 s", remarque: "Moins de 10 s : contre-indication aux lentilles souples hydrogel" },
         { nom: "Rivière lacrymale", valeur: "0,2 à 0,4 mm" },
-        { nom: "Dk/e (Harvitt et Bonanno)", valeur: "35 en port journalier · 125 en port nocturne" },
+        { nom: "Dk/e (critère de Harvitt-Bonanno)", valeur: "35 × 10⁻⁹ unité Fatt en port journalier · 125 × 10⁻⁹ unité Fatt en port nocturne" },
         { nom: "Pression intraoculaire", valeur: "Moyenne 16 mmHg, trop forte au-delà de 21 mmHg" }
       ]
     },
@@ -83,7 +83,7 @@ SPECIFICITES.push({
         { id: "P-U5-07", titre: "Prentice et les unités", faux: "Décentrement de 10 mm sur un verre de 4 δ : 40 Δ.", juste: "Le décentrement se met en cm : 1 × 4 = 4 Δ.", theme: "Anisométropie", questions: ["U5-019", "U5-020"] },
         { id: "P-U5-08", titre: "La base du prisme", faux: "Verre convergent, regard sous le centre optique : base inférieure.", juste: "Verre convergent : la base est tournée vers le centre optique (ici base supérieure). Verre divergent : vers le bord.", theme: "Anisométropie", questions: ["U5-020"] },
         { id: "P-U5-09", titre: "Croire l'autoréfractomètre", faux: "L'autoréfractomètre donne la compensation parfaite.", juste: "Le sujet accommode souvent devant l'appareil : la myopie est surestimée. On confronte toujours aux acuités (règle de Swaine).", theme: "Examen préliminaire", questions: ["U5-023"] },
-        { id: "P-U5-10", titre: "Axile ou de puissance ?", faux: "Les lentilles réduisent toujours l'aniséiconie.", juste: "Anisométropie de puissance : les lentilles la réduisent. Axile : les lunettes la compensent presque (loi de Knapp). Lis bien ce que dit le sujet.", theme: "Anisométropie", questions: ["U5-017", "U5-018"] }
+        { id: "P-U5-10", titre: "Axile ou de vergence ?", faux: "Les lentilles réduisent toujours l'aniséiconie.", juste: "Anisométropie de vergence (ou de puissance) : les lentilles la réduisent. Axile : les lunettes la compensent presque (loi de Knapp). Lis bien ce que dit le sujet.", theme: "Anisométropie", questions: ["U5-017", "U5-018"] }
       ]
     },
 
