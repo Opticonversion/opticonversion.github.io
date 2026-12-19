@@ -13,7 +13,7 @@
 // =====================================================================
 
 // <versionner> (partie écrite par versionner.py, ne pas modifier à la main)
-const VERSION = "e022a4f790";
+const VERSION = "4c86d92dbd";
 const FICHIERS = [
   "accueil.js?v=aedfcfb6",
   "amis.html",
@@ -289,7 +289,7 @@ const FICHIERS = [
   "img/schemas/U5/worth-diplopie-homonyme.svg",
   "img/schemas/U5/worth-neutralisation-og.svg",
   "index.html",
-  "lettre.js?v=937e1e46",
+  "lettre.js?v=a251b217",
   "linouche-anime.js?v=17d020ed",
   "manifest.webmanifest",
   "mecanique.js?v=8254878a",

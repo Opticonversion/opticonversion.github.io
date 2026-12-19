@@ -19,7 +19,7 @@ window.TUNNEL = {
     formulaireAstuces: ""      // case cochée : groupes « Fiche Prentice » + « Astuces et offres » (jours 2 et 5, puis les offres)
   },
   vente: {
-    ouverte: false,          // jour de la vente : true (et retirer « noindex » de pieges-vision.html et de pdf-u5.html)
+    ouverte: true,           // vente ouverte le 19 déc. 2026 (noindex retiré de pieges-vision.html et de pdf-u5.html)
     payhip: "https://payhip.com/b/lQyVC",      // lien Payhip du produit « Les pièges de calcul en Vision » (9 €)
     payhipPack: "https://payhip.com/b/6eO8x",  // lien Payhip du « Pack U5 complet » (15 €, guide compris), pour pdf-u5.html
     // Avis d'élèves testeurs (avec leur accord, jamais de nom) : la partie « Ce qu'en disent les élèves »
