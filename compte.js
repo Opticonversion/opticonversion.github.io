@@ -205,6 +205,19 @@ function ajouterLienProf() {
   placer();
   petit.addEventListener("change", placer);
 }
+// « Pack U5 » : lien vers la page de vente des PDF (pdf-u5.html). Visible au téléphone seulement (style.css), sous l'en-tête,
+// où il remplace « Vous êtes prof ? » ; sur ordinateur, « Pack » est dans le menu. Ajouté AVANT le lien prof, pour que celui-ci
+// reste collé à l'en-tête (.entete + .lien-prof). Absent de la page de vente elle-même.
+function ajouterLienPack() {
+  const entete = document.querySelector(".entete");
+  if (!entete || !entete.querySelector("nav") || document.querySelector(".lien-pack") || /pdf-u5\.html$/.test(location.pathname)) return;
+  const a = document.createElement("a");
+  a.href = "pdf-u5.html";
+  a.className = "lien-pack";
+  a.textContent = "Pack U5";
+  entete.after(a);
+}
+ajouterLienPack();
 ajouterLienProf();
 
 // Le lien suit le compte : Prof.estProf (une lecture par onglet, gardée dans sessionStorage « compte-prof »).
