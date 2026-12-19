@@ -33,7 +33,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Opticonversion">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<link rel="stylesheet" href="style.css?v=1e70e016">
+<link rel="stylesheet" href="style.css?v=d9c6a0f7">
 </head>
 <body data-rafraichir="oui">
 <header class="entete">
@@ -44,6 +44,7 @@
   <nav>
     <a href="index.html">Accueil</a>
     <a href="essentiel.html" class="actif">Essentiel</a>
+    <a href="histoire.html">Histoire</a>
     <a href="qcm.html">QCM</a>
     <a href="definitions.html">Définitions</a>
     <a href="traces.html">Tracés</a>
@@ -78,7 +79,7 @@
 
 <footer><span class="pied-marque"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13" fill="none" stroke="#d9b26f" stroke-width="2.5"/><circle cx="16" cy="16" r="5.5" fill="#d9b26f"/><circle cx="18.5" cy="13.5" r="1.6" fill="#0b0d12"/></svg>Opticonversion</span><span>© 2026</span><span class="pied-liens"><a href="notions.html">Notions</a> <span aria-hidden="true">·</span> <a href="confidentialite.html">Confidentialité</a> <span aria-hidden="true">·</span> <a href="mentions-legales.html">Mentions légales</a> <span aria-hidden="true">·</span> <a href="mailto:opticonversion.bts@gmail.com">Contact</a></span></footer>
 
-<script src="videos.js?v=ee4a2b14"></script>
+<script src="videos.js?v=3f2ec5a5"></script>
 <script src="epreuves.js?v=0ffb53e9"></script>
 <script src="catalogue.js?v=c675bf30"></script>
 <script src="questions-U41.js?v=c4cc0500"></script>
@@ -92,7 +93,7 @@
 <script src="sujets-U42.js?v=c6f50368"></script>
 <script src="sujets-U43.js?v=dfefbcf9"></script>
 <script src="sujets-U41.js?v=85599410"></script>
-<script src="coffre.js?v=627a412c"></script>
+<script src="coffre.js?v=6230ed28"></script>
 <script src="essentiel.js?v=d0859f51"></script>
 <script>
   const liste = document.getElementById("notions");
@@ -102,7 +103,7 @@
     const e = EPREUVES.find(x => x.code === n.epreuve);
     const etat = etatNotion(n.epreuve, n.theme);
     if (etat.maitrisee) maitrisees++;
-    const video = (typeof VIDEOS !== "undefined" && VIDEOS[n.epreuve + "/" + n.theme]) || "";
+    const video = typeof shortsDu === "function" && shortsDu(n.epreuve + "/" + n.theme).length > 0;
     const lien = "qcm.html#" + n.epreuve + "/" + encodeURIComponent(n.theme);
 
     const li = document.createElement("li");
@@ -157,13 +158,13 @@
 <script src="diosl-anime.js?v=44cafc12" defer></script>
 <script src="linouche-anime.js?v=17d020ed" defer></script>
 <script src="compagnons-anime.js?v=925b6dae" defer></script>
-<script src="montures.js?v=3aa16adb" defer></script>
+<script src="montures.js?v=7da1b515" defer></script>
 <script src="compagnon-vivant.js?v=d7f64183" defer></script>
 <script src="sons.js?v=a95ba623" data-toucher-seul defer></script>
 <script src="vivant.js?v=8de46d26" defer></script>
 <script src="recherche.js?v=cf3074dd" defer></script>
 <script src="appli.js?v=d46115d9" defer></script>
-<script type="module" src="compte.js?v=028835b6"></script>
+<script type="module" src="compte.js?v=ded63c12"></script>
 <!-- Mesure d'audience anonyme, sans cookies (GoatCounter) -->
 <script data-goatcounter="https://opticonversion.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>

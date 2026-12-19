@@ -1,5 +1,5 @@
 // Montures à collectionner : les vitrines (profil, amis, classe). Dépend de montures.js.
-// - MonturesVitrine.court(zone) : la carte courte du profil (11 déc. 2026) : le compagnon avec sa monture, « 7 sur 42 »,
+// - MonturesVitrine.court(zone) : la carte courte du profil (11 déc. 2026) : le compagnon avec sa monture, « 7 sur 62 »,
 //   la portée, la prochaine, les 3 dernières gagnées (ou la première en silhouette) et « Voir ma vitrine » (compte.html#vitrine).
 // - MonturesVitrine.profil(zone) : la vitrine complète, sur son propre écran. On touche une monture gagnée, le compagnon
 //   l'essaie en haut ; « La porter » la met partout sur le site, « Lunettes d'origine » rend les siennes au compagnon.
@@ -23,6 +23,8 @@
     { a: "definitions", titre: "Les définitions", mots: ["définition", "définitions"], quoi: ["définition sue", "définitions sues"] }
   ];
   const nb = (x, mots) => x + " " + mots[x > 1 ? 1 : 0];
+  // Le mode histoire (n°43 à 62, 20 déc. 2026) : une étagère de 4 par épreuve, dans l'ordre du site
+  const HISTOIRE = [["U5", "Vision"], ["U3", "Économie-gestion"], ["U42", "OGP"], ["U43", "ETSO"], ["U41", "Maths"]];
 
   // ---------------------------------------------------------------- le profil : la carte courte
   function court(zone) {
@@ -64,6 +66,10 @@
       let etiquette = "", cache = "";
       const pal = m.famille === "palier" ? PALIERS.find(x => x.a === m.activite) : null;
       if (portee) etiquette = "Portée";
+      else if (m.famille === "histoire") {
+        etiquette = gagnee ? m.nom : "Palier " + m.palier;
+        cache = "Pas encore gagnée : finis le palier " + m.palier + " du mode histoire, " + m.piece;
+      }
       else if (pal) {
         if (gagnee) etiquette = m.nom;
         else {
@@ -148,6 +154,12 @@
       PALIERS.forEach(x => {
         const liste = (Mo.ACTIVITES && Mo.ACTIVITES[x.a]) || [];
         if (liste.length) h += '<p class="titre-rares">' + x.titre + "<span>" + compte(liste) + " sur " + liste.length + "</span></p>" + etagere(liste, e);
+      });
+      // le mode histoire : une étagère par épreuve
+      if (Mo.histoireDe) HISTOIRE.forEach(([ep, nom]) => {
+        const liste = Mo.histoireDe(ep).map(m => m.n);
+        if (liste.length) h += '<p class="titre-rares">Mode histoire · ' + nom + "<span>" + compte(liste) + " sur " + liste.length + "</span></p>" +
+          etagere(liste, e).replace('class="etagere"', 'class="etagere quatre"');
       });
       // les spéciales tout en bas, sous les définitions (demande de David, 11 déc. 2026)
       h += '<p class="titre-rares">Les spéciales<span>' + compte(SPECIALES) + " sur 3</span></p>" + etagere(SPECIALES, e);

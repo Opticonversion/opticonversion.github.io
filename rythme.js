@@ -1912,7 +1912,7 @@ function calculerResumeAmi() {
 // (décisions de David, 10 déc. 2026). Lu directement dans le coffre : montures.js n'a pas besoin d'être chargé.
 function vitrinePourAutres() {
   const m = Coffre.lireJson("montures"), g = m.g && typeof m.g === "object" ? m.g : {};
-  const montures = Object.keys(g).map(Number).filter(n => Number.isInteger(n) && n >= 1 && n <= 50).sort((a, b) => a - b);
+  const montures = Object.keys(g).map(Number).filter(n => Number.isInteger(n) && n >= 1 && n <= 80).sort((a, b) => a - b);
   const portee = montures.includes(Number(m.p)) ? Number(m.p) : 0;
   const records = Coffre.lireJson("records");
   const themes = [...new Set(Catalogue.ordinaires().map(x => x.epreuve + "/" + x.theme))].filter(k => Number(records[k]) >= 80).sort();

@@ -4065,6 +4065,14 @@
     const debut = morceaux.join(" · ").replace(/^./, x => x.toUpperCase()) + ".";
     return etoiles === 3 ? debut : debut + " Rejoue pour les 3 étoiles.";
   }
+  // Mode histoire (essai du 16 déc. 2026) : ce niveau a-t-il été ouvert par une case du chemin ?
+  // sessionStorage « chemin-en-cours » = { case, niveau: "U5-7", page } (posé par la page du chemin)
+  function cheminDuNiveau(id) {
+    try {
+      const c = JSON.parse(sessionStorage.getItem("chemin-en-cours") || "null");
+      return c && c.niveau === id && typeof c.page === "string" && c.page.startsWith("/") && !c.page.startsWith("//") ? c : null;
+    } catch (e) { return null; }
+  }
   function terminer(message, apresLeSon, ton = "bien", conclusion = "") {
     const etoiles = etoilesDuNiveau();
     // Tracé fabriqué (« Créer un tracé », mode intégré) : les étoiles partent à la page qui l'a ouvert, rien n'est rangé ici
@@ -4105,7 +4113,11 @@
       "fin", etoiles === 3 ? "clin-doeil" : etoiles === 2 ? "bouche-ouverte" : "pensif");
     boutons(integre ? (integre.mode === "essai"
       ? [["Revenir à l'éditeur", () => envoyerAuParent({ type: "trace-fermer" })], ["Rejouer", () => { integre.fini = false; ouvrir(niveau); }, "secondaire"]]
-      : [["Continuer la série", () => envoyerAuParent({ type: "trace-fermer" })]]) : [
+      : [["Continuer la série", () => envoyerAuParent({ type: "trace-fermer" })]]) : cheminDuNiveau(niveau.id) ? [
+      // Mode histoire : le niveau vient d'une case du chemin (qcm.html, « chemin-en-cours »), on y revient
+      ["Continuer le chemin", () => { const c = cheminDuNiveau(niveau.id); try { sessionStorage.removeItem("chemin-en-cours"); } catch (e) {} location.href = c.page; }],
+      ["Rejouer", () => ouvrir(niveau), "secondaire"]
+    ] : [
       suivant ? ["Niveau suivant", () => ouvrir(suivant)] : ["Retour aux niveaux", afficherNiveaux],
       ["Rejouer", () => ouvrir(niveau), "secondaire"]
     ]);

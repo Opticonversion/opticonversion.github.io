@@ -46,6 +46,7 @@ const Coffre = (() => {
     "accueil":              { efface: true,  quoi: "première ouverture de l'accueil déjà faite" },
     "decouverte":           { efface: true,  quoi: "cartes de découverte déjà vues" },
     "traces":               { efface: true,  quoi: "étoiles de l'Atelier des tracés (traces)" },
+    "histoire":             { efface: true,  quoi: "mode histoire : meilleur score de chaque case des chemins et cases déjà fêtées (histoire)" },
     "definitions":          { efface: true,  synchro: true, quoi: "définitions sues ou à revoir : tiroir et heure de la dernière réponse de chaque carte (definitions)" },
     "definitions-seances":  { efface: true,  quoi: "révision de définitions en cours" },
     "examen-en-cours":      { efface: true,  quoi: "examen blanc commencé" },
@@ -79,7 +80,7 @@ const Coffre = (() => {
   };
   // Les données copiées en ligne : clé du navigateur → champ Firestore
   const SYNCHRO = { "progression": "progression", "progression-t": "progressionT", "records": "records", "revisions": "revisions", "profil": "profil",
-    "jours": "jours", "objectif": "objectif", "traces": "traces", "pas-vu": "pasVu", "definitions": "definitions" };
+    "jours": "jours", "objectif": "objectif", "traces": "traces", "pas-vu": "pasVu", "definitions": "definitions", "histoire": "histoire" };
   // Série de jours en ligne : 70 jours par appareil (comme « jours » dans essentiel.js), 6 appareils au plus
   const JOURS_GARDES = 70, APPAREILS_GARDES = 6;
   // Cartes de définitions gardées en ligne (le site en a environ 260 ; les ids retirés ne sont jamais réutilisés)
@@ -214,7 +215,9 @@ const Coffre = (() => {
     const montures = fusionnerMontures(texteJson(d.montures), local.montures);
     // Définitions : pour chaque carte, la réponse la plus récente gagne
     const definitions = fusionnerDefinitions(texteJson(d.definitions), local.definitions);
-    return { jours, joursAutres, objectif, traces, pasVu, montures, definitions };
+    // Mode histoire : le meilleur score de chaque case gagne, les cases déjà fêtées sont réunies
+    const histoire = fusionnerHistoire(texteJson(d.histoire), local.histoire);
+    return { jours, joursAutres, objectif, traces, pasVu, montures, definitions, histoire };
   }
   // { "U41/Suites": { v: 1 coché | 0 décoché, t: heure du choix } } : le plus récent gagne, thème par thème.
   // Au plus 300 thèmes, noms de 120 caractères au plus (le site en a une soixantaine).
@@ -233,7 +236,7 @@ const Coffre = (() => {
   //   s: meilleure flamme, h: 1 } (montures.js). Gagnées : le jour le plus ancien ; jours et vues : réunis ; portée : la plus récente.
   function fusionnerMontures(a, b) {
     a = objet(a); b = objet(b);
-    const n = x => Number.isInteger(Number(x)) && Number(x) >= 1 && Number(x) <= 50;
+    const n = x => Number.isInteger(Number(x)) && Number(x) >= 1 && Number(x) <= 80;   // 62 montures depuis le 20 déc. 2026, place pour d'autres
     const jour = x => typeof x === "string" && /^\d{4}-\d{2}-\d{2}$/.test(x);
     const g = {};
     for (const src of [objet(a.g), objet(b.g)]) for (const [k, v] of Object.entries(src)) if (n(k) && jour(v) && (!g[k] || v < g[k])) g[k] = v;
@@ -273,11 +276,28 @@ const Coffre = (() => {
     cles.sort().forEach(k => { garde[k] = r[k]; });
     return garde;
   }
+  // Mode histoire (histoire.js) : { scores: { "P2-4": 4, "U3-P1-2": 5 }, vus: ["P1-1", …] }. scores = meilleur nombre de bonnes
+  // réponses sur 5 de chaque case de QCM ; vus = cases dont la réussite a déjà été fêtée (le personnage y est déjà passé).
+  // Le meilleur score gagne, les cases vues sont réunies. Ids de 16 caractères au plus (« U43-P4-12 » en a 9), 600 cases au plus.
+  function fusionnerHistoire(a, b) {
+    a = objet(a); b = objet(b);
+    const id = k => typeof k === "string" && k.length <= 16 && /^(U\d{1,2}-)?P\d{1,2}-\d{1,2}$/.test(k);
+    const scores = {};
+    for (const src of [objet(a.scores), objet(b.scores)]) for (const [k, v] of Object.entries(src)) {
+      const n = Number(v);
+      if (id(k) && Number.isInteger(n) && n >= 0 && n <= 5 && (scores[k] === undefined || n > scores[k])) scores[k] = n;
+    }
+    const liste = x => (Array.isArray(x) ? x.filter(id) : []);
+    const vus = [...new Set([...liste(a.vus), ...liste(b.vus)])].sort().slice(0, 600);
+    const garde = {};
+    Object.keys(scores).sort().slice(0, 600).forEach(k => { garde[k] = scores[k]; });
+    return { scores: garde, vus };
+  }
   // L'état de ce navigateur pour fusionnerExtras (crée le numéro d'appareil la première fois)
   function extrasLocaux() {
     let appareil = lireTexte("appareil");
     if (!appareil) { appareil = "a" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36); ecrireTexte("appareil", appareil); }
-    return { appareil, jours: lireJson("jours"), objectif: lireTexte("objectif"), objectifT: lireTexte("objectif-t"), traces: lireJson("traces"), pasVu: lireJson("pas-vu"), montures: lireJson("montures"), definitions: lireJson("definitions") };
+    return { appareil, jours: lireJson("jours"), objectif: lireTexte("objectif"), objectifT: lireTexte("objectif-t"), traces: lireJson("traces"), pasVu: lireJson("pas-vu"), montures: lireJson("montures"), definitions: lireJson("definitions"), histoire: lireJson("histoire") };
   }
   // Réponses de chaque jour, tous appareils réunis : ce navigateur (« jours ») + les autres (« jours-autres »).
   // ok = objectif atteint sur un appareil, ou total du jour au moins égal à l'objectif actuel.
@@ -288,7 +308,7 @@ const Coffre = (() => {
   }
 
   // La progression fusionnée → les champs du document Firestore (même format qu'avant le coffre ; « maj » est ajouté par compte.js)
-  // Les champs en plus (jours, objectif, traces, pasVu, montures, definitions) n'existent que si la fusion les a calculés.
+  // Les champs en plus (jours, objectif, traces, pasVu, montures, definitions, histoire) n'existent que si la fusion les a calculés.
   const versEnLigne = f => Object.assign({
     progression: JSON.stringify(f.progression),
     progressionT: JSON.stringify(f.temps),
@@ -301,7 +321,8 @@ const Coffre = (() => {
     traces: JSON.stringify(f.extras.traces),
     pasVu: JSON.stringify(f.extras.pasVu || {}),
     montures: JSON.stringify(f.extras.montures || {}),
-    definitions: JSON.stringify(f.extras.definitions || {})
+    definitions: JSON.stringify(f.extras.definitions || {}),
+    histoire: JSON.stringify(f.extras.histoire || { scores: {}, vus: [] })
   } : {});
 
   // ---------- 4. La synchronisation ----------
@@ -347,7 +368,7 @@ const Coffre = (() => {
       return versEnLigne(fusion);
     });
 
-    const autresAvant = () => [lireJson("jours-autres"), lireTexte("objectif"), lireJson("traces"), lireJson("pas-vu"), lireJson("montures"), lireJson("definitions")];
+    const autresAvant = () => [lireJson("jours-autres"), lireTexte("objectif"), lireJson("traces"), lireJson("pas-vu"), lireJson("montures"), lireJson("definitions"), lireJson("histoire")];
     const avant = JSON.stringify([lireJson("progression"), lireJson("records"), lireJson("profil"), lireJson("revisions"), autresAvant()]);
     // Une réponse donnée PENDANT l'envoi est dans « attente » mais pas dans la fusion : on la remet par-dessus,
     // et on garde l'attente pour le prochain envoi (renvoyer un changement déjà parti ne change rien).
@@ -377,6 +398,9 @@ const Coffre = (() => {
     // Définitions : une carte notée ici pendant l'envoi est plus récente, elle est gardée
     const definitions = fusionnerDefinitions(x.definitions, lireJson("definitions"));
     if (lireTexte("definitions") !== null || Object.keys(definitions).length) ecrireJson("definitions", definitions);
+    // Mode histoire : une case gagnée ici pendant l'envoi est gardée (le meilleur gagne)
+    const histoire = fusionnerHistoire(x.histoire, lireJson("histoire"));
+    if (lireTexte("histoire") !== null || Object.keys(histoire.scores).length || histoire.vus.length) ecrireJson("histoire", histoire);
     ecrireTexte("compte-uid", uid);
     ecrireTexte("compte-precedent", null);
     if (!bouge) ecrireJson("attente", {});
@@ -385,5 +409,5 @@ const Coffre = (() => {
   }
 
   return { CLES, SYNCHRO, lireTexte, ecrireTexte, lireJson, ecrireJson, marquerEnAttente, effacerTravail, preparerCompte, quitterCompte,
-    fusionner, fusionnerDonnees, versEnLigne, synchroniser, fusionnerExtras, fusionnerMontures, fusionnerDefinitions, additionnerJours, lireJoursTous };
+    fusionner, fusionnerDonnees, versEnLigne, synchroniser, fusionnerExtras, fusionnerMontures, fusionnerDefinitions, fusionnerHistoire, additionnerJours, lireJoursTous };
 })();

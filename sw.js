@@ -13,7 +13,7 @@
 // =====================================================================
 
 // <versionner> (partie écrite par versionner.py, ne pas modifier à la main)
-const VERSION = "1d5199ab85";
+const VERSION = "b385bd2bd2";
 const FICHIERS = [
   "accueil.js?v=aedfcfb6",
   "amis.html",
@@ -28,15 +28,16 @@ const FICHIERS = [
   "catalogue.js?v=c675bf30",
   "classe.html",
   "classe.js?v=7d2052bb",
-  "coffre.js?v=627a412c",
+  "coffre.js?v=6230ed28",
   "compagnon-vivant.js?v=d7f64183",
   "compagnons-anime.js?v=925b6dae",
   "compte.html",
-  "compte.js?v=028835b6",
+  "compte.js?v=ded63c12",
   "compter.js?v=234d3f31",
   "conditions-de-vente.html",
   "confidentialite.html",
   "creer-trace.js?v=fbb47353",
+  "decors.js?v=f103e14a",
   "definitions-U3.js?v=9c9ef1e8",
   "definitions-U41.js?v=6d18ab79",
   "definitions-U42.js?v=32483ce5",
@@ -61,6 +62,10 @@ const FICHIERS = [
   "fiches.css?v=2a483049",
   "gestion.html",
   "gestion.js?v=9ce8d8bf",
+  "histoire.css?v=c28cfa2d",
+  "histoire.html",
+  "histoire.js?v=3dd0be04",
+  "icones-matieres.js?v=22087986",
   "img/avatar-alpaga-bouche-ouverte.svg",
   "img/avatar-alpaga-choque.svg",
   "img/avatar-alpaga-clin-doeil.svg",
@@ -295,8 +300,8 @@ const FICHIERS = [
   "mecanique.js?v=8254878a",
   "mentions-legales.html",
   "montures-anime.js?v=bc126cc3",
-  "montures-vitrine.js?v=7539d352",
-  "montures.js?v=3aa16adb",
+  "montures-vitrine.js?v=2240375a",
+  "montures.js?v=7da1b515",
   "notions.html",
   "optique.js?v=968042ca",
   "pdf-u5.html",
@@ -318,7 +323,7 @@ const FICHIERS = [
   "questions-U43.js?v=3f0f4a4d",
   "questions-U5.js?v=da50a12f",
   "recherche.js?v=cf3074dd",
-  "rythme.js?v=ea449fd4",
+  "rythme.js?v=efd1144a",
   "series.js?v=428d3e77",
   "sons.js?v=a95ba623",
   "sons/faux.mp3",
@@ -345,7 +350,7 @@ const FICHIERS = [
   "specificites-U42.js?v=33080df6",
   "specificites-U43.js?v=d64dab99",
   "specificites-U5.js?v=67020765",
-  "style.css?v=1e70e016",
+  "style.css?v=d9c6a0f7",
   "sujets-U3.js?v=f1429d02",
   "sujets-U41.js?v=85599410",
   "sujets-U42.js?v=c6f50368",
@@ -356,8 +361,8 @@ const FICHIERS = [
   "traces-U5.js?v=6c873d8a",
   "traces-controle.js?v=1abad619",
   "traces.html",
-  "traces.js?v=ec469ff0",
-  "videos.js?v=ee4a2b14",
+  "traces.js?v=14acafe8",
+  "videos.js?v=3f2ec5a5",
   "vivant.js?v=8de46d26"
 ];
 // </versionner>

@@ -186,7 +186,7 @@ ui.sauvegarde(!!lireTexte("compte-uid"));
 const icone = ajouterIcone();
 
 // « Vous êtes prof ? » : mène à pour-les-profs.html. Sur grand écran, dans la barre du haut, à gauche du menu ;
-// jusqu'à 1120 px, sur une ligne juste sous la barre (le menu prend déjà toute la largeur ; sous 961 px, c'est le profil à côté du logo).
+// jusqu’à 1300 px, sur une ligne juste sous la barre (le menu prend déjà toute la largeur ; sous 961 px, c'est le profil à côté du logo).
 // Absent des pages des profs et chez un élève qui a rejoint une classe.
 // Connecté avec un compte prof (4 déc. 2026, demande de David) : le même lien devient « Espace prof », vers prof.html.
 function ajouterLienProf() {
@@ -200,7 +200,7 @@ function ajouterLienProf() {
   a.href = dejaProf ? "prof.html" : "pour-les-profs.html";
   a.className = dejaProf ? "lien-prof espace-prof" : "lien-prof";     // espace-prof : en bouton (style.css)
   a.textContent = dejaProf ? "Espace prof" : "Vous êtes prof ?";
-  const petit = matchMedia("(max-width: 1120px)");
+  const petit = matchMedia("(max-width: 1300px)");   // 1120 px avant l'onglet « Histoire » (19 déc. 2026)
   const placer = () => { if (petit.matches) entete.after(a); else entete.insertBefore(a, nav); };
   placer();
   petit.addEventListener("change", placer);
@@ -815,12 +815,12 @@ async function demarrer() {
       cree: millis(d.cree), limite: d.limite ? millis(d.limite) : null, modifie: d.modifie ? millis(d.modifie) : null,
       profNom: fiche.nom || "", matiere: fiche.matiere || "" };
   }
-  // Les montures que voient les profs de la classe dans la fiche de l'élève : numéros gagnés (1 à 50) et celle qu'il porte
+  // Les montures que voient les profs de la classe dans la fiche de l'élève : numéros gagnés (1 à 80) et celle qu'il porte
   // (0 = lunettes d'origine). Rien d'autre de la vitrine (pas les thèmes réussis). Règles : membreValide.
   function monturesPourProfs(v) {
     if (v === undefined) v = typeof window.vitrinePourAutres === "function" ? window.vitrinePourAutres() : null;
     if (!v) return {};
-    const montures = (Array.isArray(v.montures) ? v.montures : []).filter(n => Number.isInteger(n) && n >= 1 && n <= 50).slice(0, 50);
+    const montures = (Array.isArray(v.montures) ? v.montures : []).filter(n => Number.isInteger(n) && n >= 1 && n <= 80).slice(0, 80);
     const portee = montures.includes(v.portee) ? v.portee : 0;
     return { montures, portee };
   }

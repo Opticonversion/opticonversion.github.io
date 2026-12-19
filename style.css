@@ -157,6 +157,7 @@ main:has(#ecran-jeu:not([hidden])) .tete-compagnon, main:has(#ecran-fin:not([hid
 .i-annuler { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8.500 5L4.500 9l4 4M4.500 9H14a5.500 5.500 0 0 1 0 11H9'/%3E%3C/svg%3E"); }
 .i-boussole { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='8.5'/%3E%3Cpath d='M15.5 8.5l-2 5-5 2 2-5z'/%3E%3C/svg%3E"); }
 
+.i-chemin { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cellipse cx='6.5' cy='19' rx='3' ry='1.8'/%3E%3Cellipse cx='16.5' cy='13.5' rx='3' ry='1.8'/%3E%3Cpath d='M9.2 18 C12 17 14 16.5 14.6 15.1'/%3E%3Cpath d='M16.5 11.7 C15 9.5 12 9.5 10 8.5'/%3E%3Cpath d='M8.5 9V2.8l5 1.9-5 1.9'/%3E%3C/svg%3E"); }
 .i-chrono { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='13.5' r='7.5'/%3E%3Cpath d='M9.5 2.5h5M12 2.5v3.5M12 13.5V10M18 7l1.5-1.5'/%3E%3C/svg%3E"); }
 .i-valide { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E"); }
 /* ---------- 3. En-tête et menu ---------- */
@@ -179,6 +180,10 @@ main:has(#ecran-jeu:not([hidden])) .tete-compagnon, main:has(#ecran-fin:not([hid
 }
 .entete nav a:hover { color: var(--texte); background: rgba(255, 255, 255, 0.06); }
 .entete nav a.actif { color: var(--encre); background: var(--or); font-weight: 700; view-transition-name: onglet; }
+/* Mode histoire (19 déc. 2026, demande de David) : son onglet est turquoise, au menu et dans la barre du bas du téléphone */
+.entete nav a[href="histoire.html"] { color: #5fd6c6; }
+.entete nav a[href="histoire.html"]:hover { color: #8ee6da; background: rgba(95, 214, 198, 0.12); }
+.entete nav a[href="histoire.html"].actif { color: #062224; background: #5fd6c6; }
 /* L'icône du profil (ajoutée par compte.js) */
 nav a.lien-compte { justify-content: center; min-width: 44px; padding: 6px 9px; }
 nav a.lien-compte svg { width: 20px; height: 20px; }
@@ -192,7 +197,7 @@ nav a.lien-compte.avec-texte:not(.avec-avatar) { padding-left: 10px; }
 .lien-compte-texte { max-width: 11em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.88rem; }
 nav a.lien-compte.avec-texte:not(.connecte) .lien-compte-texte { color: var(--or-clair); font-weight: 700; }
 nav a.lien-compte.avec-texte.connecte::after { content: none; }
-/* « Vous êtes prof ? » (compte.js) : dans la barre à gauche du menu au-dessus de 1120 px, sur une ligne sous la barre en dessous */
+/* « Vous êtes prof ? » (compte.js) : dans la barre à gauche du menu au-dessus de 1300 px, sur une ligne sous la barre en dessous */
 .lien-prof { color: var(--texte); font-size: 0.9rem; font-weight: 500; white-space: nowrap; text-decoration: underline; text-decoration-color: var(--bord-fort); text-underline-offset: 4px; }
 .lien-prof:hover { color: var(--or-clair); text-decoration-color: currentColor; }
 .entete > .lien-prof { margin-left: auto; display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; }
@@ -210,6 +215,20 @@ body.en-niveau .lien-prof { display: none; }
 .compte-revoir { display: inline-grid; place-items: center; min-width: 19px; height: 19px; padding: 0 5px; margin-left: 6px; border-radius: 999px; font-size: 0.72rem; font-weight: 800; color: var(--encre); background: var(--or); font-variant-numeric: tabular-nums; }
 nav a.actif .compte-revoir { background: var(--encre); color: var(--or); }
 
+/* Un lien de plus depuis le mode histoire (19 déc. 2026) : les liens se resserrent encore sur les tablettes et petits ordinateurs */
+@media (min-width: 961px) and (max-width: 1100px) {
+  .entete nav a:not(.lien-compte) { padding: 6px 10px; }
+}
+@media (min-width: 721px) and (max-width: 840px) {
+  .entete { gap: 8px; }
+  .entete nav a:not(.lien-compte) { padding: 6px 5px; font-size: 0.86rem; }
+}
+/* « Créer ton compte » ne tient plus sous 1101 px : l'icône seule, le texte reste lu par les lecteurs d'écran */
+@media (min-width: 721px) and (max-width: 1100px) {
+  .lien-compte-texte { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  nav a.lien-compte.avec-texte, nav a.lien-compte.avec-texte.avec-avatar { padding: 4px; }
+  nav a.lien-compte.avec-texte:not(.avec-avatar) { padding: 6px 9px; }
+}
 /* Tablette : le logo ramène déjà à l'accueil, les liens se resserrent un peu */
 @media (max-width: 900px) {
   .entete nav a[href="index.html"] { display: none; }
@@ -229,15 +248,17 @@ nav a.actif .compte-revoir { background: var(--encre); color: var(--or); }
   .entete nav a { flex-direction: column; justify-content: center; gap: 3px; min-height: 54px; padding: 6px 2px 5px; font-size: 0.75rem; letter-spacing: -0.01em; border-radius: 17px; }
   .entete nav a::before { content: ""; width: 22px; height: 22px; background: currentColor; -webkit-mask: var(--i) center / contain no-repeat; mask: var(--i) center / contain no-repeat; }
   .entete nav a[href="index.html"] { display: none; }            /* le logo ramène déjà à l'accueil */
-  .entete nav a[href="pdf-u5.html"] { display: none; }           /* pas de 6e onglet : « Pack U5 » passe en haut (.lien-pack) */
+  .entete nav a[href="pdf-u5.html"] { display: none; }           /* pas de 7e onglet : « Pack U5 » passe en haut (.lien-pack) */
   .entete nav a[href="essentiel.html"] { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linejoin='round'%3E%3Cpath d='M12 3.200l2.700 5.700 6.100.8-4.500 4.200 1.100 6.100-5.400-3-5.400 3 1.100-6.100L3.200 9.700l6.100-.8z'/%3E%3C/svg%3E"); }
   .entete nav a[href="qcm.html"] { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3.5' y='3.5' width='17' height='17' rx='4.5'/%3E%3Cpath d='M8.3 12.4l2.5 2.5 4.9-5.3'/%3E%3C/svg%3E"); }
   .entete nav a[href="definitions.html"] { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='7.5' y='3' width='12.5' height='15.5' rx='2.5'/%3E%3Cpath d='M4.5 7.5v11a2.5 2.5 0 0 0 2.5 2.5h8.5'/%3E%3C/svg%3E"); }
   .entete nav a[href="traces.html"] { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3v18M9.6 5.4L12 3l2.4 2.4M9.6 18.6L12 21l2.4-2.4M2.5 8.5H12l9.5 8'/%3E%3C/svg%3E"); }
+  /* Mode histoire : un chemin qui monte de plateforme en plateforme, jusqu'au drapeau */
+  .entete nav a[href="histoire.html"] { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cellipse cx='6.5' cy='19' rx='3' ry='1.8'/%3E%3Cellipse cx='16.5' cy='13.5' rx='3' ry='1.8'/%3E%3Cpath d='M9.2 18 C12 17 14 16.5 14.6 15.1'/%3E%3Cpath d='M16.5 11.7 C15 9.5 12 9.5 10 8.5'/%3E%3Cpath d='M8.5 9V2.8l5 1.9-5 1.9'/%3E%3C/svg%3E"); }
   .entete nav a[href="calculateurs.html"] { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='3' width='14' height='18' rx='3'/%3E%3Cpath d='M8.5 7.5h7M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01'/%3E%3C/svg%3E"); }
   .entete nav a .compte-revoir { position: absolute; top: 3px; left: calc(50% + 6px); margin: 0; min-width: 18px; height: 18px; font-size: 0.72rem; }
   /* Le profil sort de la barre : il monte en haut à droite de l'écran, à côté du logo.
-     La barre garde ainsi cinq onglets larges (Essentiel, QCM, Définitions, Tracés, Calculs).
+     La barre garde ainsi six onglets (Essentiel, Histoire, QCM, Définitions, Tracés, Outils).
      Pas de flou d'arrière-plan sur la barre : il empêcherait ce lien de se fixer en haut. */
   .entete nav a.lien-compte, .entete nav a.lien-compte.avec-avatar { position: fixed; top: 9px; right: 14px; z-index: 31; flex-direction: row; width: 44px; height: 44px; min-height: 0; padding: 4px; border-radius: 50%; background: rgba(255, 255, 255, 0.05); }
   .entete nav a.lien-compte::before { content: none; }
@@ -270,9 +291,13 @@ nav a.actif .compte-revoir { background: var(--encre); color: var(--or); }
   html:has(body.en-niveau) { scroll-padding-bottom: 16px; }
 }
 
+/* Six onglets depuis le mode histoire (19 déc. 2026) : les noms se resserrent un peu sur les petits téléphones */
+@media (max-width: 420px) {
+  .entete nav a { font-size: 0.71rem; letter-spacing: -0.02em; }
+}
 @media (max-width: 350px) {
   .entete nav { left: 6px; right: 6px; padding: 4px; }
-  .entete nav a { letter-spacing: -0.03em; }
+  .entete nav a { padding-left: 0; padding-right: 0; font-size: 0.68rem; letter-spacing: -0.03em; }
 }
 
 /* ---------- 4. Cartes et sections ---------- */
@@ -1052,6 +1077,9 @@ main.large:has(.vue-qcm) { max-width: var(--lecture); }
 .lien-avant .ico { width: 18px; height: 18px; color: rgb(var(--accent-rgb)); }
 .lien-avant small { color: var(--doux); font-size: 0.82rem; font-variant-numeric: tabular-nums; }
 .lien-avant:hover { color: var(--texte); background: rgba(var(--accent-rgb), 0.1); }
+/* « Mode histoire » (qcm.html) : turquoise, comme son onglet du menu */
+.lien-avant.lien-histoire, .lien-avant.lien-histoire .ico { color: #5fd6c6; }
+.lien-avant.lien-histoire:hover { color: #8ee6da; background: rgba(95, 214, 198, 0.12); }
 .lien-avant[aria-expanded="true"] { background: rgba(var(--accent-rgb), 0.14); }
 .lien-avant:focus-visible { outline: 2px solid var(--or); outline-offset: 1px; }
 .barre-outils .bouton-son { margin-left: auto; }
@@ -4177,6 +4205,7 @@ a.prochaine-monture:hover { box-shadow: inset 0 0 0 1px var(--or); }
 .etagere { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; align-items: end; padding: 6px 2px 0; position: relative; margin: 0; list-style: none; }
 .etagere::after { content: ""; position: absolute; left: -8px; right: -8px; bottom: -9px; height: 9px; background: #4a5468; border-top: 2px solid #7d88a0; }
 .etagere + .etagere { margin-top: 16px; }
+.etagere.quatre { grid-template-columns: repeat(4, 1fr); }   /* mode histoire : 4 paliers par épreuve */
 .place-monture { position: relative; text-align: center; border-radius: 12px; padding: 6px 2px 4px; }
 .place-monture button { all: unset; display: block; width: 100%; cursor: pointer; border-radius: 12px; padding: 2px 0; }
 .place-monture button:focus-visible { outline: 3px solid var(--or-clair); outline-offset: 1px; }
@@ -4368,3 +4397,46 @@ button, .bouton, .exo-carte, .def-carte { touch-action: manipulation; }
   .pv-page { transition: none; }
   .pv-page:hover { transform: none; }
 }
+
+/* ---------- Accueil : la bande du mode histoire (19 déc. 2026, choix de David : discrète, une touche de turquoise) ---------- */
+.bande-histoire { --turquoise: #5fd6c6; display: flex; align-items: center; gap: 14px; margin: 22px 0 18px; padding: 12px 14px; background: var(--carte);
+  border: 1px solid var(--bord); border-left: 4px solid var(--turquoise); border-radius: 16px; color: var(--texte); text-decoration: none;
+  transition: border-color var(--vite), background var(--vite); }
+.bande-histoire:hover { color: var(--texte); background: var(--carte-survol); border-color: rgba(95, 214, 198, 0.45); border-left-color: var(--turquoise); }
+.bande-histoire:focus-visible { outline: 2px solid var(--turquoise); outline-offset: 3px; }
+.pion-histoire { flex: none; width: 52px; height: 52px; border-radius: 50%; background: #1d4a4c; display: grid; place-items: center; overflow: hidden; }
+.pion-histoire img { width: 50px; height: auto; margin-top: 10px; }
+.bande-histoire-texte { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.bande-histoire-texte b { font-family: var(--titre); font-weight: 900; font-size: 1.08rem; color: var(--turquoise); }
+.bande-histoire-texte small { font-size: 0.92rem; color: var(--doux); line-height: 1.35; }
+.bande-histoire-aller { flex: none; font-family: var(--titre); font-weight: 900; color: var(--turquoise); padding: 10px 16px; border: 2px solid var(--turquoise); border-radius: 99px; }
+@media (max-width: 420px) { .bande-histoire-aller { display: none; } }
+
+/* ---------- Les icônes des matières (19 déc. 2026, demande de David : « partout dans le site ») ----------
+   Le rond est posé par icones-matieres.js sur les cartes et onglets des épreuves ; le dessin est à la couleur de l'épreuve. */
+.ico-matiere { --plat: color-mix(in srgb, rgb(var(--accent-rgb)) 17%, var(--carte)); --i2: color-mix(in srgb, rgb(var(--accent-rgb)) 45%, var(--plat));
+  display: inline-grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 50%; background: var(--plat); color: rgb(var(--accent-rgb)); }
+.ico-matiere-svg { width: 64%; height: 64%; overflow: visible; }
+/* Cartes des épreuves (accueil, QCM) : en haut à droite */
+.epreuve > .ico-matiere { position: absolute; top: 18px; right: 18px; width: 50px; height: 50px; }
+.epreuve > .ico-matiere ~ .code, .epreuve > .ico-matiere ~ .nom { margin-right: 56px; }
+@media (max-width: 720px) {
+  #liste-epreuves > .epreuve { padding-right: 72px; }
+  #liste-epreuves > .epreuve > .ico-matiere ~ .code, #liste-epreuves > .epreuve > .ico-matiere ~ .nom { margin-right: 0; }
+  #liste-epreuves > .epreuve > .ico-matiere { top: 50%; right: 14px; width: 44px; height: 44px; margin-top: -22px; }
+}
+/* Onglets de Définitions et de l'Atelier : au-dessus du nom */
+.def-epreuve > .ico-matiere { width: 30px; height: 30px; margin-bottom: 2px; }
+.atelier > .ico-matiere { width: 32px; height: 32px; margin-bottom: 2px; }
+@media (min-width: 721px) {   /* sur ordinateur, l'icône à gauche du nom et des étoiles */
+  .atelier:has(> .ico-matiere) { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 12px; align-items: center; align-content: center; }
+  .atelier > .ico-matiere { grid-row: 1 / 3; width: 42px; height: 42px; margin: 0; }
+}
+.def-epreuve.actif > .ico-matiere { --plat: color-mix(in srgb, rgb(var(--accent-rgb)) 30%, var(--carte)); }
+.atelier.actif > .ico-matiere { --plat: color-mix(in srgb, var(--encre) 16%, rgb(var(--accent-rgb))); --i2: color-mix(in srgb, var(--encre) 45%, var(--plat)); color: var(--encre); }
+/* Mon profil : devant le code de l'épreuve */
+.profil-epreuve-nom { align-items: center; }
+.profil-epreuve-nom > .ico-matiere { width: 32px; height: 32px; }
+/* Page des notions : devant le titre de l'épreuve */
+.fiches-epreuve > h2 { display: flex; align-items: center; gap: 12px; }
+.fiches-epreuve > h2 > .ico-matiere { width: 42px; height: 42px; }
