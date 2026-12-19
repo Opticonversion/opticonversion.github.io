@@ -4308,6 +4308,7 @@ button, .bouton, .exo-carte, .def-carte { touch-action: manipulation; }
    Boutons d'achat ouverts par lettre.js (window.TUNNEL.vente) ; aperçus agrandis dans <dialog class="pv-loupe">. */
 .page-pdf .tete-page h1 { font-size: clamp(2.1rem, 4vw + 0.9rem, 3.8rem); }
 .page-pdf .tete-page .sous-titre { margin-bottom: 26px; }
+.pv-pourquoi { max-width: var(--lecture); margin: 0 0 20px; padding: 12px 16px; border-radius: 10px; background: var(--or-fond); color: var(--or-clair); font-weight: 700; line-height: 1.45; }
 .pv-offres { display: grid; gap: 18px; }
 .pv-offre { display: flex; flex-direction: column; padding: 20px; background: var(--carte); border: 1px solid var(--bord); border-radius: var(--rayon); }
 .pv-pack { order: -1; border: 2px solid var(--or); }
