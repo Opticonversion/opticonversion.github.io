@@ -93,10 +93,10 @@ QUESTIONS.push(
     id: "U5-007", epreuve: "U5", theme: "Masquage et phories", session: "2024",
     difficulte: "difficile",
     question: "Au démasquage de l'OD, l'œil fait un mouvement de bas en haut pour reprendre la fixation. Aucun mouvement au masquage. Conclusion ?",
-    choix: ["Hyperphorie D/G (= hypophorie G/D)", "Hypophorie D/G (= hyperphorie G/D)", "Hypertropie D/G (= hypotropie G/D)", "Hypotropie D/G (= hypertropie G/D)"],
+    choix: ["Hyperphorie D/G", "Hyperphorie G/D", "Hypertropie D/G", "Hypertropie G/D"],
     bonne: 1,
-    explication: "Aucun mouvement au masquage = pas de tropie. Au démasquage, l'œil remonte : derrière le cache, il était en bas. L'OD est plus bas que l'OG : hypophorie D/G, qu'on écrit le plus souvent hyperphorie G/D (on nomme l'œil le plus haut). Le cover test s'interprète dans les deux plans, et la norme verticale est l'orthophorie.",
-    indice: "Si l'OD remonte pour reprendre la fixation, où était-il derrière le cache ? Par convention, on nomme le plus souvent l'œil le plus haut."
+    explication: "Aucun mouvement au masquage : pas de tropie. Au démasquage, l'OD remonte : sous le cache, il était plus bas que l'OG. On nomme l'œil le plus haut : hyperphorie G/D. Dans le plan vertical, la norme est l'orthophorie.",
+    indice: "Si l'OD remonte pour reprendre la fixation, où était-il derrière le cache ? On nomme l'œil le plus haut."
   },
   {
     id: "U5-008", epreuve: "U5", theme: "Masquage et phories", session: "2020",
@@ -183,7 +183,7 @@ QUESTIONS.push(
     question: "Anisométropie de vergence : OD −0,50 et OG −5,50 (sphériques), verres à 14 mm de l'œil. Estimation de l'aniséiconie en lunettes ?",
     choix: ["Environ 1,4 %", "Environ 5 %", "Environ 7 %", "Environ 14 %"],
     bonne: 2,
-    explication: "Anisométropie de vergence : les deux yeux ont la même longueur, l'aniséiconie axile est nulle. Aniséiconie induite ≈ distance verre-œil (en cm) × différence des verres = 1,4 × 5 ≈ 7 %, en faveur de l'OD (le moins myope voit plus gros). Repères : moins de 3 % = pas de gêne ; 3 à 10 % = gêne possible de la fusion ; plus de 10 % = fusion le plus souvent impossible.",
+    explication: "Anisométropie de vergence : les deux yeux ont la même longueur, l'aniséiconie axile est nulle. Aniséiconie induite ≈ LH (cm) × différence des verres, LH étant la distance verre-œil de l'énoncé : 1,4 × 5 ≈ 7 %, en faveur de l'OD (le moins myope voit plus gros). Moins de 3 % : pas de gêne ; 3 à 10 % : fusion parfois gênée ; plus de 10 % : fusion souvent impossible.",
     surLaCopie: "L'anisométropie est de vergence, donc l'aniséiconie axile est nulle. Aniséiconie induite ≈ distance verre-œil (en cm) × différence des verres = 1,4 × 5 ≈ 7 %, en faveur de l'OD. Elle est entre 3 et 10 % : la fusion peut être gênée.",
     indice: "Aniséiconie induite ≈ distance verre-œil en cm × différence de puissance des verres. Convertis bien 14 mm en cm.",
     schema: "img/schemas/U5/aniseiconie-7-pourcent.svg",
@@ -195,8 +195,8 @@ QUESTIONS.push(
     question: "Pour une anisométropie de VERGENCE (ou de puissance), quel équipement réduit le plus l'aniséiconie ?",
     choix: ["Des lunettes portées à 15 mm", "Des lentilles de contact", "Des lunettes portées à 25 mm", "Aucun équipement"],
     bonne: 1,
-    explication: "L'aniséiconie induite dépend de la distance compensation-œil. En lentilles, cette distance passe d'environ 1,5 cm à quelques dixièmes de millimètre : l'aniséiconie devient beaucoup plus faible. Les lentilles sont donc l'équipement à conseiller. (Pour une anisométropie AXILE, la loi de Knapp favorise au contraire les lunettes placées au foyer objet de l'œil.)",
-    surLaCopie: "Les lentilles de contact sont placées presque contre la cornée : la distance compensation-œil passe d'environ 1,5 cm à quelques dixièmes de millimètre. L'aniséiconie induite, proportionnelle à cette distance, devient beaucoup plus faible. Les lentilles sont donc l'équipement à conseiller.",
+    explication: "L'aniséiconie induite dépend de la distance compensation-œil. En lentilles, cette distance passe d'environ 15 mm à environ 1,6 mm (la lentille est sur la cornée : il ne reste que la distance cornée-H) : l'aniséiconie devient beaucoup plus faible. Les lentilles sont donc l'équipement à conseiller. (Pour une anisométropie AXILE, la loi de Knapp favorise au contraire les lunettes placées au foyer objet de l'œil.)",
+    surLaCopie: "Les lentilles de contact sont placées presque contre la cornée : la distance compensation-œil passe d'environ 15 mm à environ 1,6 mm. L'aniséiconie induite, proportionnelle à cette distance, devient beaucoup plus faible. Les lentilles sont donc l'équipement à conseiller.",
     indice: "L'aniséiconie induite dépend de la distance entre la compensation et l'œil. Quel équipement rend cette distance la plus petite ?"
   },
   {
@@ -714,8 +714,8 @@ QUESTIONS.push(
     session: "2024",
     type: "calcul",
     question: "Anisométropie de vergence : OD +0,50, OG +4,50, verres à 12 mm de l'œil. Calcule l'aniséiconie induite par les lunettes.",
-    reponse: {"valeur": 4.8, "unite": "%", "decimales": 1, "signe": false},
-    explication: "Aniséiconie induite ≈ LH (cm) × différence des verres = 1,2 × |0,50 − 4,50| = 1,2 × 4 = 4,8 %. Entre 3 et 10 % : la fusion peut être gênée.",
+    reponse: {"valeur": 4.8, "unite": "%", "decimales": 1, "signe": false, "tolerance": 0.65},
+    explication: "Aniséiconie induite ≈ LH (cm) × différence des verres, avec LH = la distance verre-œil de l'énoncé, prise telle quelle : 1,2 × |0,50 − 4,50| = 1,2 × 4 = 4,8 %. Entre 3 et 10 % : la fusion peut être gênée.",
     indice: "Aniséiconie induite ≈ distance verre-œil en cm × différence de puissance des verres. 12 mm = ? cm."
   },
   {

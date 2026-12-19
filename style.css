@@ -4302,3 +4302,58 @@ button, .bouton, .exo-carte, .def-carte { touch-action: manipulation; }
 .def-filtres .interrupteur[aria-checked="true"] { background: none; }
 .def-filtres .interrupteur[aria-checked="true"]::after { background: var(--or-fond); border-color: var(--or); }
 .def-filtres .interrupteur-point { top: 10px; left: 4px; z-index: 1; }
+
+/* ---------- Page de vente des PDF de l'épreuve U5 (pdf-u5.html) ----------
+   Deux cartes : le guide à 9 € et le pack à 15 € (encadré d'or, en premier sur téléphone).
+   Boutons d'achat ouverts par lettre.js (window.TUNNEL.vente) ; aperçus agrandis dans <dialog class="pv-loupe">. */
+.page-pdf .tete-page h1 { font-size: clamp(2.1rem, 4vw + 0.9rem, 3.8rem); }
+.page-pdf .tete-page .sous-titre { margin-bottom: 26px; }
+.pv-offres { display: grid; gap: 18px; }
+.pv-offre { display: flex; flex-direction: column; padding: 20px; background: var(--carte); border: 1px solid var(--bord); border-radius: var(--rayon); }
+.pv-pack { order: -1; border: 2px solid var(--or); }
+.pv-offre h2 { margin: 0 0 4px; font-size: 1.45rem; line-height: 1.15; }
+.pv-quoi { margin: 0 0 14px; color: var(--doux); }
+.pv-inclus { margin: -6px 0 14px; padding: 10px 12px; border-radius: 10px; background: var(--or-fond); color: var(--or-clair); font-weight: 700; line-height: 1.4; }
+.pv-pages { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0 0 6px; }
+.pv-page { display: block; padding: 0; border: 0; border-radius: 3px; background: #fff; cursor: zoom-in; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12), 0 8px 18px -10px rgba(0, 0, 0, 0.8); transition: transform var(--vite); }
+.pv-page img { display: block; width: 100%; height: auto; border-radius: 3px; }
+.pv-page:hover { transform: translateY(-2px); }
+.pv-page:focus-visible { outline: 3px solid var(--or-clair); outline-offset: 3px; }
+.pv-aide { margin: 0 0 14px; font-size: 0.85rem; color: var(--tres-doux); }
+.pv-apporte { margin: 0 0 18px; padding: 0; list-style: none; display: grid; gap: 9px; line-height: 1.45; }
+.pv-apporte li { position: relative; padding-left: 26px; }
+.pv-apporte li::before { content: ""; position: absolute; left: 2px; top: 0.38em; width: 14px; height: 8px; border-left: 2.5px solid var(--or); border-bottom: 2.5px solid var(--or); transform: rotate(-45deg); }
+.pv-offre .pv-bas { margin-top: auto; }
+.pv-prix { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 0 0 12px; }
+.pv-prix b { font: 900 2.4rem/1 var(--titre); color: var(--or-clair); font-variant-numeric: lining-nums; }
+.pv-prix span { color: var(--doux); font-size: 0.95rem; }
+.pv-bas .bouton { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 54px; margin: 0; text-align: center; }
+.pv-bas .bouton:disabled { opacity: 0.6; }
+.pv-petit { margin: 10px 0 0; font-size: 0.86rem; color: var(--tres-doux); }
+.pv-auteur { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 16px; align-items: center; max-width: 720px; margin: 44px 0 0; }
+.pv-auteur img { width: 72px; height: auto; }
+.pv-auteur p { margin: 0; line-height: 1.55; }
+.pv-faq { max-width: var(--lecture); margin-top: 36px; }
+.pv-faq h3 { margin: 22px 0 4px; font-family: var(--titre); font-weight: 800; font-size: 1.1rem; }
+.pv-faq p { margin: 0; line-height: 1.55; }
+.pv-faq a { overflow-wrap: anywhere; }
+.pv-fin { max-width: var(--lecture); margin: 36px 0 0; padding: 22px 20px; border: 2px solid var(--or); border-radius: var(--rayon); }
+.pv-fin-phrase { margin: 0 0 14px; font: 900 1.35rem/1.2 var(--titre); color: var(--or-clair); text-wrap: balance; }
+.pv-fin .bouton { width: auto; padding-inline: 26px; }
+.pv-loupe { width: min(94vw, 760px); max-height: 94vh; padding: 0; border: 0; border-radius: 6px; background: #fff; overflow: auto; }
+.pv-loupe::backdrop { background: rgba(8, 10, 14, 0.82); }
+.pv-loupe img { display: block; width: 100%; height: auto; }
+.pv-loupe form { position: sticky; top: 0; display: flex; justify-content: flex-end; padding: 8px; margin-bottom: -60px; z-index: 1; }
+.pv-fermer { min-height: 44px; padding: 8px 16px; font: 800 0.95rem var(--titre); color: #fff; background: #1b1f27; border: 0; border-radius: 999px; cursor: pointer; }
+@media (min-width: 900px) {
+  .pv-offres { grid-template-columns: 1fr 1fr; }
+  .pv-pack { order: 0; }
+}
+@media (max-width: 380px) {
+  .pv-offre { padding: 16px 14px; }
+  .pv-fin .bouton { width: 100%; padding-inline: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pv-page { transition: none; }
+  .pv-page:hover { transform: none; }
+}

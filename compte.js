@@ -1076,7 +1076,7 @@ async function demarrer() {
     },
     // Ce compte est-il prof ? Une seule lecture Firestore par onglet : la réponse est gardée dans sessionStorage
     // « compte-prof » ("uid:1" ou "uid:0", liée au compte : un autre compte redemande ; onglet seulement, donc hors
-    // Coffre.CLES). Même clé, même format que le guide à 7 € de qcm.html. Mise à "uid:1" par activer.
+    // Coffre.CLES). Même clé, même format que le guide à 9 € de qcm.html. Mise à "uid:1" par activer.
     async estProf() {
       if (!utilisateur) return false;
       const uid = utilisateur.uid;

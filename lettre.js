@@ -19,8 +19,9 @@ window.TUNNEL = {
     formulaireAstuces: ""      // case cochée : groupes « Fiche Prentice » + « Astuces et offres » (jours 2 et 5, puis les offres)
   },
   vente: {
-    ouverte: false,          // le 25 janvier 2027 : true (et retirer « noindex » de pieges-vision.html)
-    payhip: "",              // lien Payhip du produit « Les pièges de calcul en Vision »
+    ouverte: false,          // jour de la vente : true (et retirer « noindex » de pieges-vision.html et de pdf-u5.html)
+    payhip: "",              // lien Payhip du produit « Les pièges de calcul en Vision » (9 €)
+    payhipPack: "",          // lien Payhip du « Pack U5 complet » (15 €, guide compris), pour pdf-u5.html
     // Avis d'élèves testeurs (avec leur accord, jamais de nom) : la partie « Ce qu'en disent les élèves »
     // de pieges-vision.html n'apparaît que s'il y en a au moins un. Exemple :
     // { texte: "J'avais toujours la base fausse sur Prentice, maintenant je la vérifie.", qui: "Élève de 2e année, BTS OL" }
@@ -39,7 +40,7 @@ window.TUNNEL = {
   const noterEnvoi = () => { try { localStorage.setItem("lettre-envois", JSON.stringify(envoisDuJour().concat(Date.now()))); } catch (e) {} };
 
   // ---------- Correction d'un calcul raté (qcm.html) : une ligne vers la fiche ----------
-  // Seulement en Vision (U5), seulement sur les calculs du produit à 7 € : Prentice et prismes induits,
+  // Seulement en Vision (U5), seulement sur les calculs du produit à 9 € : Prentice et prismes induits,
   // aniséiconie, kératométrie, Dk/e, phories.
   const SUJETS_FICHE = /prentice|d[ée]centr|effet prismatique|prisme induit|anis[ée]i|k[ée]ratom|\bdk\b|phorie|maddox/i;
   window.ligneFicheGratuite = q => {
@@ -66,7 +67,7 @@ window.TUNNEL = {
     form.className = "bilan-guide";
     form.noValidate = true;
     form.innerHTML =
-      '<label for="guide-email">Le guide des pièges de calcul en Vision (7 €) sort le 25 janvier. Laisse ton e-mail pour être prévenu.</label>' +
+      '<label for="guide-email">Le guide des pièges de calcul en Vision (9 €) sort le 25 janvier. Laisse ton e-mail pour être prévenu.</label>' +
       '<div class="bilan-guide-ligne">' +
       '<input id="guide-email" type="email" autocomplete="email" inputmode="email" maxlength="254" required placeholder="prenom@gmail.com" aria-describedby="guide-etat guide-mention">' +
       '<button class="bouton secondaire" type="submit">Préviens-moi</button>' +
@@ -290,5 +291,40 @@ window.TUNNEL = {
       bouton.hidden = false;                                  // en local : on voit le bouton (il ne mène nulle part)
       bouton.addEventListener("click", ev => { ev.preventDefault(); bientot.textContent = "Démonstration : le lien Payhip n'est pas encore collé."; });
     }
+  }
+  // ---------- Page de vente des deux PDF (pdf-u5.html) ----------
+  // Chaque zone [data-achat="guide" | "pack"] a un lien « Acheter » caché et un bouton « Bientôt disponible ».
+  // Vente ouverte et lien Payhip collé : le lien remplace le bouton. En local : le lien se montre mais ne mène nulle part.
+  const liensAchat = { guide: T.vente.payhip, pack: T.vente.payhipPack };
+  document.querySelectorAll(".page-pdf [data-achat]").forEach(zone => {
+    const produit = zone.dataset.achat, lien = liensAchat[produit];
+    const acheter = zone.querySelector(".pv-acheter"), bientot = zone.querySelector(".pv-bientot"), petit = zone.querySelector(".pv-petit");
+    if (!acheter || !bientot) return;
+    if (T.vente.ouverte && lien) {
+      acheter.href = lien;
+      acheter.hidden = false;
+      bientot.hidden = true;
+      acheter.addEventListener("click", () => window.compter?.("vente-acheter-" + produit, "Clic sur Acheter (" + (produit === "pack" ? "pack U5 complet" : "pièges de calcul en Vision") + ")"));
+    } else if (enLocal) {
+      acheter.hidden = false;
+      bientot.hidden = true;
+      acheter.addEventListener("click", ev => { ev.preventDefault(); if (petit) petit.textContent = "Démonstration : le lien Payhip n'est pas encore collé."; });
+    }
+  });
+
+  // Aperçus des PDF : une page touchée s'ouvre en grand ; Échap, « Fermer » ou un clic à côté la referment
+  const loupe = document.querySelector(".pv-loupe");
+  if (loupe && typeof loupe.showModal === "function") {
+    const image = loupe.querySelector("img");
+    let source = null;
+    document.querySelectorAll(".pv-page[data-loupe]").forEach(bouton => bouton.addEventListener("click", () => {
+      source = bouton;
+      image.src = bouton.dataset.loupe;
+      image.alt = (bouton.getAttribute("aria-label") || "").replace(/^Agrandir : /, "");
+      loupe.showModal();
+      loupe.scrollTop = 0;
+    }));
+    loupe.addEventListener("click", ev => { if (ev.target === loupe) loupe.close(); });
+    loupe.addEventListener("close", () => { if (source) source.focus(); });
   }
 })();

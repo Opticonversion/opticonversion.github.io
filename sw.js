@@ -13,7 +13,7 @@
 // =====================================================================
 
 // <versionner> (partie écrite par versionner.py, ne pas modifier à la main)
-const VERSION = "414df67502";
+const VERSION = "5cb4401660";
 const FICHIERS = [
   "accueil.js?v=aedfcfb6",
   "amis.html",
@@ -32,7 +32,7 @@ const FICHIERS = [
   "compagnon-vivant.js?v=d7f64183",
   "compagnons-anime.js?v=925b6dae",
   "compte.html",
-  "compte.js?v=fab12c0f",
+  "compte.js?v=e06e2705",
   "compter.js?v=234d3f31",
   "confidentialite.html",
   "creer-trace.js?v=fbb47353",
@@ -288,7 +288,7 @@ const FICHIERS = [
   "img/schemas/U5/worth-diplopie-homonyme.svg",
   "img/schemas/U5/worth-neutralisation-og.svg",
   "index.html",
-  "lettre.js?v=19f9a41a",
+  "lettre.js?v=d9d24c2b",
   "linouche-anime.js?v=17d020ed",
   "manifest.webmanifest",
   "mecanique.js?v=8254878a",
@@ -298,6 +298,7 @@ const FICHIERS = [
   "montures.js?v=3aa16adb",
   "notions.html",
   "optique.js?v=968042ca",
+  "pdf-u5.html",
   "pieges-vision.html",
   "polices/atkinson-hyperlegible-next.woff2",
   "polices/bodoni-moda-italique.woff2",
@@ -314,7 +315,7 @@ const FICHIERS = [
   "questions-U41.js?v=c4cc0500",
   "questions-U42.js?v=a126920c",
   "questions-U43.js?v=3f0f4a4d",
-  "questions-U5.js?v=82062389",
+  "questions-U5.js?v=da50a12f",
   "recherche.js?v=cf3074dd",
   "rythme.js?v=ea449fd4",
   "series.js?v=428d3e77",
@@ -343,7 +344,7 @@ const FICHIERS = [
   "specificites-U42.js?v=33080df6",
   "specificites-U43.js?v=d64dab99",
   "specificites-U5.js?v=67020765",
-  "style.css?v=fb8e1c68",
+  "style.css?v=4fe9c650",
   "sujets-U3.js?v=f1429d02",
   "sujets-U41.js?v=85599410",
   "sujets-U42.js?v=c6f50368",
