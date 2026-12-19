@@ -13,7 +13,7 @@
 // =====================================================================
 
 // <versionner> (partie écrite par versionner.py, ne pas modifier à la main)
-const VERSION = "4c86d92dbd";
+const VERSION = "1d5199ab85";
 const FICHIERS = [
   "accueil.js?v=aedfcfb6",
   "amis.html",
