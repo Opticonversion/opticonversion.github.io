@@ -13,7 +13,7 @@
 // =====================================================================
 
 // <versionner> (partie écrite par versionner.py, ne pas modifier à la main)
-const VERSION = "7f78fbff30";
+const VERSION = "e022a4f790";
 const FICHIERS = [
   "accueil.js?v=aedfcfb6",
   "amis.html",
@@ -34,6 +34,7 @@ const FICHIERS = [
   "compte.html",
   "compte.js?v=028835b6",
   "compter.js?v=234d3f31",
+  "conditions-de-vente.html",
   "confidentialite.html",
   "creer-trace.js?v=fbb47353",
   "definitions-U3.js?v=9c9ef1e8",
@@ -288,7 +289,7 @@ const FICHIERS = [
   "img/schemas/U5/worth-diplopie-homonyme.svg",
   "img/schemas/U5/worth-neutralisation-og.svg",
   "index.html",
-  "lettre.js?v=d9d24c2b",
+  "lettre.js?v=937e1e46",
   "linouche-anime.js?v=17d020ed",
   "manifest.webmanifest",
   "mecanique.js?v=8254878a",

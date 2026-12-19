@@ -20,8 +20,8 @@ window.TUNNEL = {
   },
   vente: {
     ouverte: false,          // jour de la vente : true (et retirer « noindex » de pieges-vision.html et de pdf-u5.html)
-    payhip: "",              // lien Payhip du produit « Les pièges de calcul en Vision » (9 €)
-    payhipPack: "",          // lien Payhip du « Pack U5 complet » (15 €, guide compris), pour pdf-u5.html
+    payhip: "https://payhip.com/b/lQyVC",      // lien Payhip du produit « Les pièges de calcul en Vision » (9 €)
+    payhipPack: "https://payhip.com/b/6eO8x",  // lien Payhip du « Pack U5 complet » (15 €, guide compris), pour pdf-u5.html
     // Avis d'élèves testeurs (avec leur accord, jamais de nom) : la partie « Ce qu'en disent les élèves »
     // de pieges-vision.html n'apparaît que s'il y en a au moins un. Exemple :
     // { texte: "J'avais toujours la base fausse sur Prentice, maintenant je la vérifie.", qui: "Élève de 2e année, BTS OL" }
