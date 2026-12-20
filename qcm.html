@@ -3602,6 +3602,17 @@
         sessionStorage.setItem("chemin-resultat", JSON.stringify({ case: chemin.case, justes: score, total: nbNotees }));
         sessionStorage.removeItem("chemin-en-cours");
       } catch (e) {}
+      // Le score de la case est rangé TOUT DE SUITE (meilleur score gardé) : si l'élève part ailleurs (Atelier, missions…)
+      // au lieu de « Continuer le chemin », la case reste gagnée et le personnage avance à son prochain passage sur le chemin.
+      // (Avant le 20 déc. 2026, seul le retour par ce bouton l'enregistrait.)
+      try {
+        if (typeof chemin.case === "string" && chemin.case.length < 20 && Number.isFinite(score)) {
+          const h = Coffre.lireJson("histoire"), scores = h.scores && typeof h.scores === "object" ? h.scores : {};
+          scores[chemin.case] = Math.max(Number(scores[chemin.case]) || 0, score);
+          Coffre.ecrireJson("histoire", { scores, vus: Array.isArray(h.vus) ? h.vus : [] });
+          window.dispatchEvent(new Event("progression-modifiee"));     // compte.js : envoi au compte au prochain passage
+        }
+      } catch (e) {}
       actions.querySelectorAll("button.bouton").forEach(b => b.classList.add("secondaire"));
       actions.prepend(bouton("Continuer le chemin", "", () => { location.href = chemin.page; }));
     }

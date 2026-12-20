@@ -101,6 +101,7 @@
   let EP, PALIERS, NOM_EP, CASES;
   function charger(code) {
     EP = CHEMINS[code] ? code : "U5";
+    try { sessionStorage.setItem("chemin-matiere", EP); } catch (e) {}
     PALIERS = CHEMINS[EP];
     NOM_EP = ((typeof EPREUVES !== "undefined" ? EPREUVES : []).find(x => x.code === EP) || {}).nom || EP;
     // Chaque case reçoit son id (« P2-4 »), son palier et son rang dans tout le chemin
@@ -109,7 +110,22 @@
       c.id = (EP === "U5" ? "" : EP + "-") + "P" + (ip + 1) + "-" + (i + 1); c.palier = ip; c.rang = CASES.length; c.i = i; CASES.push(c);
     }));
   }
-  charger(location.hash.slice(1));
+  // Sans matière dans l'adresse (lien « Histoire » du menu) : celle de la case qu'on vient de jouer, sinon la dernière
+  // regardée dans cet onglet, U5 sinon. (20 déc. 2026 : après une case d'une autre matière, un détour par l'Atelier puis
+  // le menu rouvrait la Vision et le score de la case était perdu.)
+  function matiereDeDepart() {
+    const h = location.hash.slice(1);
+    if (CHEMINS[h]) return h;
+    let m = null;
+    try {
+      const lance = sessionStorage.getItem("chemin-lance");
+      m = lance ? (/^(U\d{1,2})-P/.exec(lance) || [null, "U5"])[1] : sessionStorage.getItem("chemin-matiere");
+    } catch (e) {}
+    if (!CHEMINS[m]) return "U5";
+    if (m !== "U5") try { history.replaceState(null, "", location.pathname + location.search + "#" + m); } catch (e) {}
+    return m;
+  }
+  charger(matiereDeDepart());
 
   // ---------- Les questions ----------
   const RANG_DIFF = { facile: 0, moyen: 1, difficile: 2 };
