@@ -592,6 +592,8 @@
       info = { case: c.id, ids, page }; adresse = "/qcm.html#" + EP + "/questions:" + ids.join(",");
     }
     try { sessionStorage.setItem("chemin-en-cours", JSON.stringify(info)); sessionStorage.setItem("chemin-lance", c.id); } catch (e) {}
+    // Statistiques anonymes (compter.js, notes/coordination/stats-usage.md) : seulement l'action et la matière
+    window.compter?.("histoire-case-lancee-" + EP, "Mode histoire : case lancée (" + EP + ")");
     location.href = adresse;
   }
   // Au retour : le score laissé par le QCM devient celui de la case
@@ -667,6 +669,7 @@
     const finDePalier = nouvelles.find(c => c.b);
     if (finDePalier) {
       if (persoCase !== finDePalier) await avancer(persoCase, finDePalier);
+      window.compter?.("histoire-palier-fini-" + EP, "Mode histoire : palier terminé (" + EP + ")");
       await ecranPalier(finDePalier.palier);
       await montrerMonture();
     }
