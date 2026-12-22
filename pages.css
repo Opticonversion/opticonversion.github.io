@@ -323,7 +323,10 @@ body:has(#ecran-liste[hidden]) > :is(.lien-prof, .lien-pack) { display: none; }
 .page-calculs .calculateur > .aide { font-size: 1.05rem; }
 .page-calculs .calculateur .champs { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin: 18px 0; }
 .page-calculs .calculateur .champs label { font-weight: 700; } .page-calculs .calculateur .champs label:has(#pc-oeil, #pd-oeil) { grid-column: auto; }
-.page-calculs .calculateur .champs :is(input, select) { min-height: 54px; font: 900 1.25rem var(--titre); } .page-calculs .calculateur .champs select { font-size: 1.1rem; }
+.page-calculs .calculateur .champs :is(input, select) { min-height: 54px; font: 900 1.25rem var(--titre); }
+/* L'exemple gris ne ressemble plus à une valeur déjà tapée : maigre, plus petit, en italique */
+.page-calculs .calculateur .champs input::placeholder { font: italic 400 1.02rem var(--corps); color: var(--tres-doux); }
+ .page-calculs .calculateur .champs select { font-size: 1.1rem; }
 #prismes-composer .champs { grid-template-columns: 0.75fr 1fr 1.15fr 1fr 1.25fr !important; } .page-calculs #prismes-composer .champs select { padding-left: 10px; font-size: 1rem; }
 .page-calculs .calculateur .resultat { padding: 18px 20px; border-radius: 15px; }
 .page-calculs .calculateur .resultat:has(strong) { background: #fff3cf; border-color: var(--or-vif); }
