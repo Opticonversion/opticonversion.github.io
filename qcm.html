@@ -37,8 +37,8 @@
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js">
-<link rel="stylesheet" href="style.css?v=0ef94a1d">
-<link rel="stylesheet" href="qcm.css?v=6a237c61">
+<link rel="stylesheet" href="style.css?v=d9a4d377">
+<link rel="stylesheet" href="qcm.css?v=89b6b8c6">
 <!-- Espace prof en clair (4 déc. 2026) : l'écran où un prof crée ou modifie une série de classe (#creer/classe/CODE, #mes-series/classe/CODE,
      #modifier/classe/CODE/id) passe dans le monde clair de prof.html. La feuille ne compte que sur ces adresses. -->
 <link rel="stylesheet" href="prof.css?v=dc91661a" media="not all" id="feuille-prof">
@@ -1620,8 +1620,13 @@
     if (serieSpeciale && serieSpeciale.ami && serieSpeciale.ami.devoir && typeof Series !== "undefined") Series.envoyerAvancement(serieSpeciale.ami, numero + 1, serie.length);
     const suite = q.eleve || q.retour ? null : noterReponse(q, reponse.juste, detail);     // question écrite par un élève (series.js) : ni progression ni « À revoir »
 
-    // La barre avance dès qu'on a répondu, et prend la couleur des bonnes réponses d'affilée
+    // La barre avance dès qu'on a répondu, et prend la couleur des bonnes réponses d'affilée. Bonne réponse : un grain de
+    // lumière part de la réponse (vivant.js), la barre et le score s'allument quand il arrive
+    const barreQ = document.getElementById("barre-q"), pasCas = barreQ.querySelector(".pas-cas"), enCas = !pasCas.hidden;
+    const trajet = reponse.juste && window.lumiereVers ? lumiereVers(boutonClique || blocChoix, enCas ? pasCas.children[numero] || pasCas : barreQ.querySelector(".barre-remplie")) : 0;
+    barreQ.style.setProperty("--trajet", trajet + "ms");
     majBarre(numero + 1);
+    if (reponse.juste) [barreQ, document.querySelector("#barre-serie .bs-etat")].forEach(el => { el.style.setProperty("--trajet", trajet + "ms"); el.classList.remove("s-allume"); void el.offsetWidth; el.classList.add("s-allume"); });
     majAffilee(reponse.juste);
 
     const expl = document.createElement("div");
@@ -4005,7 +4010,7 @@
 </script>
 <script src="lettre.js?v=94b55957" defer></script>
 <script src="compter.js?v=234d3f31" defer></script>
-<script src="vivant.js?v=9cb4cddd" defer></script>
+<script src="vivant.js?v=a68ef2c9" defer></script>
 <script src="recherche.js?v=0af7b93d" defer></script>
 <script src="appli.js?v=d46115d9" defer></script>
 <script src="sons.js?v=09bee5ca" defer></script>

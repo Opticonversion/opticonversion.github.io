@@ -2,7 +2,7 @@
 // VIVANT · le mouvement du site (chargé sur toutes les pages)
 // ---------------------------------------------------------------------
 //  1. Relief : les cartes d'épreuve et de niveau s'inclinent sous le pointeur.
-//  2. Étincelles : une bonne réponse fait jaillir quelques grains d'or.
+//  2. Étincelles : une bonne réponse fait jaillir quelques grains d'or ; un grain de lumière va allumer la barre de la série.
 //  3. Personnages : un clic sur le compagnon le fait sauter.
 //  4. Calculateurs : le résultat se « met au point » à chaque calcul.
 //  5. Accueil : le tracé corrigé de la carte de l'Atelier se dessine quand il arrive à l'écran.
@@ -72,6 +72,28 @@
     });
   });
   window.etincelles = etincelles;
+
+  // Le grain de lumière d'une bonne réponse : il part de la réponse et va allumer la barre de la série (qcm.html).
+  // Rien n'attend son arrivée : on peut déjà passer à la suite. Rend sa durée en ms (0 : animations coupées).
+  const DUREE_GRAIN = 420;
+  function lumiereVers(depart, cible) {
+    if (calme || !depart || !cible || !document.body.animate) return 0;
+    const a = depart.getBoundingClientRect(), b = cible.getBoundingClientRect();
+    if (!b.height || b.bottom < 0 || a.top > innerHeight) return 0;
+    const g = document.createElement("span"), x = a.left + Math.min(34, a.width / 2), y = a.top + a.height / 2;
+    g.className = "grain-lumiere";
+    g.style.left = x + "px";
+    g.style.top = y + "px";
+    document.body.appendChild(g);
+    const dx = b.right - x, dy = b.top + b.height / 2 - y;
+    g.animate([
+      { transform: "translate(0, 0) scale(.4)", opacity: 0 },
+      { transform: "translate(" + dx * 0.12 + "px, " + dy * 0.3 + "px) scale(1.25)", opacity: 1, offset: 0.3 },
+      { transform: "translate(" + dx + "px, " + dy + "px) scale(.7)", opacity: 1 }
+    ], { duration: DUREE_GRAIN, easing: "cubic-bezier(.45, 0, .3, 1)" }).onfinish = () => g.remove();
+    return DUREE_GRAIN;
+  }
+  window.lumiereVers = lumiereVers;
 
   // ---------------- 3. Un clic sur le compagnon le fait sauter ----------------
   // On peut le faire sauter autant qu'on veut (David, 11 déc. 2026) : un saut relancé en l'air repart de là où il est

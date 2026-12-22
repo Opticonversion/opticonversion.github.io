@@ -2157,6 +2157,9 @@ footer .pied-liens { margin-left: auto; }
 /* Étincelles d'une bonne réponse (créées par vivant.js) */
 .etincelle { position: fixed; z-index: 60; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: var(--sol-clair); pointer-events: none; }
 
+/* Le grain de lumière qui va de la bonne réponse à la barre de la série (vivant.js, lumiereVers) */
+.grain-lumiere { position: fixed; z-index: 60; width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%; background: #ffe39a; border: 3px solid #e8932b; box-shadow: 0 0 0 5px rgba(255, 207, 90, 0.35); pointer-events: none; }
+
 /* Respecte les personnes qui désactivent les animations dans leur système */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
