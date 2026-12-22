@@ -57,6 +57,8 @@
   let epreuve = null, theme = "Tous", recherche = "", tombeesSeules = false;
   const parCoeur = d => d.indispensable === true;
   const MENTION = "À savoir par cœur";
+  // Toute la matière affichée : la liste se replie par thème. Les thèmes ouverts le restent tant qu'on est sur la page.
+  const themesOuverts = new Set();
 
   // Lecture de l'adresse : definitions.html#U5 ou #U5/Réfraction ; #D-U5-027 = une définition précise
   // (liens de la recherche du site, recherche.js) : sa matière et son thème s'ouvrent, la page descend jusqu'à elle.
@@ -203,8 +205,29 @@
       ? "Aucune définition ne correspond. Essaie un autre mot, ou enlève un filtre."
       : defs.length + " définition" + (defs.length > 1 ? "s" : "") + (tombeesSeules ? " déjà tombée" + (defs.length > 1 ? "s" : "") : "")
         + (nbCoeur ? ", dont " + nbCoeur + " à savoir par cœur" : "");
+    // « Tous », sans recherche ni filtre : un pli par thème (dans chacun, les « à savoir par cœur » d'abord)
+    const noms = [...new Set(defsEpreuve().map(d => d.theme))];
+    const parTheme = theme === "Tous" && !recherche.trim() && !tombeesSeules && noms.length > 1;
+    liste.classList.toggle("pliee", parTheme);
+    const rangees = parTheme ? noms.flatMap(t => defs.filter(d => d.theme === t)) : defs;
+    const pli = t => {
+      const li = document.createElement("li"), cle = epreuve + "/" + t, dedans = defs.filter(d => d.theme === t), coeur = dedans.filter(parCoeur).length;
+      li.className = "def-pli";
+      li.innerHTML = '<h2><button type="button"><span></span><small></small><i aria-hidden="true"></i></button></h2>';
+      const b = li.querySelector("button");
+      b.querySelector("span").textContent = t;
+      b.querySelector("small").textContent = dedans.length + " définition" + (dedans.length > 1 ? "s" : "") + (coeur ? ", " + (coeur === dedans.length ? "à savoir par cœur" : coeur + " par cœur") : "");
+      b.setAttribute("aria-expanded", themesOuverts.has(cle));
+      b.onclick = () => {
+        const oui = !themesOuverts.has(cle);
+        if (oui) themesOuverts.add(cle); else themesOuverts.delete(cle);
+        b.setAttribute("aria-expanded", oui);
+        for (let x = li.nextElementSibling; x && !x.classList.contains("def-pli"); x = x.nextElementSibling) x.hidden = !oui;
+      };
+      liste.appendChild(li);
+    };
     // Deux groupes, chacun avec son titre, dès que la liste mélange les deux
-    const deuxGroupes = nbCoeur > 0 && nbCoeur < defs.length;
+    const deuxGroupes = !parTheme && nbCoeur > 0 && nbCoeur < defs.length;
     const titreGroupe = (nom, nombre) => {
       const li = document.createElement("li");
       li.className = "def-groupe";
@@ -213,14 +236,16 @@
       li.querySelector(".def-groupe-nb").textContent = nombre;
       liste.appendChild(li);
     };
-    defs.forEach((d, rang) => {
+    rangees.forEach((d, rang) => {
+      if (parTheme && (rang === 0 || rangees[rang - 1].theme !== d.theme)) pli(d.theme);
       if (deuxGroupes && rang === 0) titreGroupe(MENTION, nbCoeur);
       if (deuxGroupes && rang === nbCoeur) titreGroupe("Les autres définitions", defs.length - nbCoeur);
       const li = document.createElement("li");
       li.className = "def" + (parCoeur(d) ? " par-coeur" : "");
+      li.hidden = parTheme && !themesOuverts.has(epreuve + "/" + d.theme);
       li.id = d.id;                                   // ancre : definitions.html#D-U5-027
       // Le terme est un titre de niveau 3 quand la liste a ses deux groupes (titres de niveau 2), sinon de niveau 2
-      li.innerHTML = '<div class="def-haut"><h' + (deuxGroupes ? 3 : 2) + ' class="def-terme"></h' + (deuxGroupes ? 3 : 2) + '></div><p class="def-texte"></p><div class="def-bas"><span class="def-theme"></span></div>';
+      li.innerHTML = '<div class="def-haut"><h' + (deuxGroupes || parTheme ? 3 : 2) + ' class="def-terme"></h' + (deuxGroupes || parTheme ? 3 : 2) + '></div><p class="def-texte"></p><div class="def-bas"><span class="def-theme"></span></div>';
       // L'explication : sous la phrase à réciter, plus petite et plus discrète (elle aide à comprendre, on ne la récite pas)
       if (d.explication) {
         const ex = document.createElement("p");
@@ -242,7 +267,7 @@
       }
       li.querySelector(".def-terme").innerHTML = surligner(d.terme);
       li.querySelector(".def-texte").innerHTML = avecMath(d.definition) ? texteMathHTML(d.definition) : surligner(d.definition);
-      li.querySelector(".def-theme").textContent = d.theme;
+      li.querySelector(".def-theme").textContent = parTheme ? "" : d.theme;      // le pli le dit déjà
       if (parCoeur(d) && !deuxGroupes) li.querySelector(".def-bas").prepend(mentionParCoeur());      // sinon le titre du groupe le dit déjà
       const b = badge(d);
       if (b) li.querySelector(".def-haut").appendChild(b);
