@@ -23,6 +23,7 @@
 <!-- fin du partage -->
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='none' stroke='%23d9b26f' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23d9b26f'/%3E%3C/svg%3E">
 <script>/* Première ouverture : aucune réponse, pas de compte, écran pas encore passé (rythme.js, preparerPremiersPas). Les robots d'indexation voient la page normale. */ try { var pr = localStorage.getItem("progression"), robot = /bot|crawl|spider|lighthouse/i.test(navigator.userAgent); if ((!pr || pr === "{}") && !localStorage.getItem("compte-uid") && localStorage.getItem("accueil") !== "passe" && !robot) document.documentElement.dataset.accueil = "premier"; else if (pr && pr !== "{}" && !robot) { /* Les jours suivants : l'écran de la séance du jour, tant qu'elle n'est ni faite ni passée (rythme.js, preparerEcranDuJour, qui confirme ou corrige) */ var d = new Date(), k = d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2), j = JSON.parse(localStorage.getItem("jours") || "{}") || {}, o = Number(localStorage.getItem("objectif")) || 10, e = j[k] || {}; if (Object.keys(j).some(function (x) { return x < k && j[x] && j[x].n > 0; }) && localStorage.getItem("seance-passee") !== k && !e.ok && !(e.n >= o)) document.documentElement.dataset.accueil = "jour"; } } catch (e) {}</script>
+<script>/* Un autre compagnon que DioSL : son dessin arrive avec accueil.js, on ne montre pas DioSL entre-temps */ try { var pf = JSON.parse(localStorage.getItem("profil") || "{}"); if (pf && pf.avatar && !/^(clin-doeil|choque|pensif|bouche-ouverte|bouche-fermee)$/.test(pf.avatar)) document.documentElement.dataset.perso = pf.avatar; } catch (e) {}</script>
 <link rel="preload" href="polices/bodoni-moda.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="polices/atkinson-hyperlegible-next.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="polices/nunito.woff2" as="font" type="font/woff2" crossorigin>
@@ -34,7 +35,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Opticonversion">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<link rel="stylesheet" href="style.css?v=955aeb65">
+<link rel="stylesheet" href="style.css?v=02a24955">
+<link rel="stylesheet" href="accueil.css?v=3b8debac">
 </head>
 <body data-rafraichir="oui">
 
@@ -55,146 +57,152 @@
   </nav>
 </header>
 
-<main class="vaste">
+<main class="accueil">
   <!-- Séries envoyées par le prof de sa classe, pas encore faites (4 déc. 2026, choix de David : « tout de suite, avant
        tout ») : en haut de l'accueil quel que soit l'écran (premiers pas, écran du jour, accueil habituel), seulement pour
        un élève connecté qui a rejoint une classe (series.js, afficherAFaire). Vide et caché pour tous les autres. -->
   <div class="a-faire-accueil" id="a-faire-accueil"></div>
+
+  <!-- LA SALLE (refonte style B, 22 déc. 2026) : la planche d'acuité au milieu dit quoi faire maintenant, un seul bouton
+       principal ; le compagnon de l'élève à gauche, Linouche à droite (accueil.js, poserSalle). Trois contenus possibles
+       sur la planche, un seul à la fois : premiers pas, séance du jour, ou accueil habituel (.hero). -->
+  <div class="salle" id="salle"><div class="salle-dedans">
+    <p class="salle-tel">BTS Opticien-Lunetier</p>
+    <img class="salle-deco cadran" src="img/salle-cadran.svg" alt="" width="76" height="76">
+    <img class="salle-deco diplome" src="img/salle-diplome.svg" alt="" width="112" height="86">
+    <img class="salle-deco plante" src="img/salle-plante.svg" alt="" width="80" height="112">
+    <div class="planche">
+
   <!-- Première ouverture (aucune réponse encore) : une seule action, avant tout le reste (rythme.js) -->
   <section class="premiers-pas" id="premiers-pas" aria-labelledby="titre-premiers-pas">
-    <div class="tete-page">
-      <h1 id="titre-premiers-pas" class="apparait">Cinq questions pour commencer.</h1>
-      <p class="sous-titre apparait" style="--d:1">Faciles, sur les notions qui tombent le plus au BTS OL, avec la correction expliquée. Environ cinq minutes.</p>
-      <p class="promesse apparait" style="--d:1">Le site est gratuit, sans abonnement ni inscription.</p>
-      <img class="tete-compagnon" data-pose="clin-doeil" src="img/nounours-clin-doeil.svg" alt="" width="120" height="132">
-    </div>
+    <h1 id="titre-premiers-pas"><span class="l2">Cinq questions</span><span class="l3">pour commencer.</span></h1>
+    <p class="planche-phrase">Faciles, sur les notions qui tombent le plus au BTS OL, avec la correction expliquée. Environ cinq minutes.</p>
+    <p class="promesse">Le site est gratuit, sans abonnement ni inscription.</p>
     <!-- Une seule question avant de commencer : la matière, en une ligne compacte (« Toutes les matières » par défaut),
          PUIS « Commencer » : le bouton suit le réglage qu'il utilise et reste dans le premier écran.
-         Le personnage, l'année et l'objectif du jour se choisissent APRÈS les 5 questions, à leur bilan (qcm.html).
          Un lien avec ?matiere=U5 (lien d'un Short) choisit la matière d'avance. -->
-    <form class="premiers-reglages apparait" style="--d:2" id="premiers-reglages">
+    <form class="premiers-reglages" id="premiers-reglages">
       <p class="reglage-ligne"><label for="premiers-matiere">Sur quelle matière&nbsp;?</label><select id="premiers-matiere" name="matiere"></select></p>
-      <div class="premiers-actions premiers-actions-haut">
-        <button class="bouton bouton-grand" type="submit">Commencer</button>
-      </div>
+      <button class="bouton bouton-planche" type="submit">Commencer</button>
       <p class="premiers-aide">Ton personnage et ton objectif du jour se choisissent après les 5 questions.</p>
-      <p class="passer-ligne"><button class="bouton-discret" type="button" id="premiers-passer">Passer&nbsp;: je connais déjà le site</button><span class="passer-aide">Cet écran ne reviendra pas ; l'accueil te proposera la suite.</span></p>
+      <p class="planche-liens"><button class="bouton-discret" type="button" id="premiers-passer">Passer&nbsp;: je connais déjà le site</button><span class="passer-aide">Cet écran ne reviendra pas ; l'accueil te proposera la suite.</span></p>
     </form>
   </section>
 
-  <!-- Les jours suivants, tant que la séance du jour n'est ni faite ni passée : le même genre d'écran, seul sur
-       l'accueil (rythme.js, preparerEcranDuJour). Le menu reste ; « Passer pour aujourd'hui » rend l'accueil habituel. -->
+  <!-- Les jours suivants, tant que la séance du jour n'est ni faite ni passée (rythme.js, preparerEcranDuJour).
+       Le reste de l'accueil est en dessous ; « Passer pour aujourd'hui » rend la planche habituelle. -->
   <section class="ecran-jour" id="ecran-jour" aria-labelledby="titre-ecran-jour">
-    <div class="tete-page">
-      <h1 id="titre-ecran-jour" class="apparait">On continue&nbsp;?</h1>
-      <p class="sous-titre apparait" style="--d:1"></p>
-      <img class="tete-compagnon" data-pose="clin-doeil" src="img/nounours-clin-doeil.svg" alt="" width="120" height="132">
-    </div>
+    <h1 id="titre-ecran-jour">On continue&nbsp;?</h1>
+    <div class="planche-semaine" id="ecran-jour-semaine"></div>
     <!-- Un seul bouton, comme Duolingo (David, 13 déc. 2026, maquette notes/maquettes/accueil-un-bouton/) : « Continuer »
          lance la séance du jour (objectif choisi, toutes les matières, les questions à revoir d'abord). Dessous, deux liens
          discrets : « Changer la séance » (l'onglet QCM, où tout se règle) et « Passer pour aujourd'hui ». -->
-    <form class="premiers-reglages apparait" style="--d:2" id="ecran-jour-reglages">
-      <div class="premiers-actions premiers-actions-haut">
-        <button class="bouton bouton-grand" type="submit">Continuer</button>
-      </div>
-      <p class="passer-ligne"><a class="bouton-discret" href="qcm.html">Changer la séance</a><span class="sep" aria-hidden="true">·</span><button class="bouton-discret" type="button" id="ecran-jour-passer">Passer pour aujourd'hui</button></p>
+    <form class="premiers-reglages" id="ecran-jour-reglages">
+      <button class="bouton bouton-planche" type="submit">Continuer</button>
+      <p class="sous-titre"></p>
+      <p class="planche-liens"><a class="bouton-discret" href="qcm.html">Changer la séance</a><span class="sep" aria-hidden="true">·</span><button class="bouton-discret" type="button" id="ecran-jour-passer">Passer pour aujourd'hui</button></p>
     </form>
-    <!-- Près des écrits, l'examen blanc du plan : une carte, SOUS le bouton de séance -->
-    <div class="apparait" style="--d:3" id="ecran-jour-outil" hidden></div>
-    <!-- La proposition du jour, discrète : un outil à découvrir (Atelier, définitions) ou le compte -->
-    <div class="ecran-jour-compte" id="ecran-jour-compte" hidden></div>
   </section>
 
   <div class="hero">
     <div class="hero-texte">
-      <h1 class="apparait">Révise ton BTS en t'entraînant.</h1>
-      <p class="marque apparait" style="--d:1" id="salut">BTS Opticien-Lunetier</p>
-      <p class="accroche apparait" style="--d:2" id="accroche"><span id="nb-questions">Plus de 1 000 questions et des cas pratiques</span> corrigés sur les <span id="nb-epreuves">5</span> épreuves, les définitions à réciter et des tracés à construire, à partir des sujets officiels depuis 2016.</p>
-      <p class="promesse apparait" style="--d:2">Le site est gratuit, sans abonnement ni inscription.</p>
-      <div class="actions apparait" style="--d:3">
+      <h1><span class="l1">Révise</span> <span class="l2">ton BTS</span> <span class="l3">en t'entraînant.</span></h1>
+      <p class="accroche" id="accroche"><span id="nb-questions">Plus de 1 000 questions et des cas pratiques</span> corrigés<span class="grand-ecran"> sur les <span id="nb-epreuves">5</span> épreuves, les définitions à réciter et des tracés à construire</span>, à partir des sujets officiels<span class="grand-ecran"> depuis 2016</span>.</p>
+      <p class="promesse"><span class="marque" id="salut">BTS Opticien-Lunetier.</span> Le site est gratuit, sans abonnement ni inscription.</p>
+      <div class="actions">
         <a class="bouton" href="essentiel.html" id="action-principale">Commencer par l'essentiel</a>
         <a class="bouton secondaire" href="qcm.html" id="action-secondaire">Tous les QCM</a>
       </div>
       <!-- Élève qui revient (séance passée, faite, ou premier jour de retour) : la suite, en une ligne sous le titre -->
-      <p class="ligne-action apparait" style="--d:2" id="ligne-action" hidden></p>
+      <p class="ligne-action" id="ligne-action" hidden></p>
     </div>
-    <!-- Le banc d'optique (banc.js) : le compagnon est l'objet, la lentille forme son image -->
-    <!-- Élève qui a déjà répondu : objectif du jour, série, compte à rebours (rythme.js). AVANT le banc dans le code
-         (clavier, lecteurs d'écran : la séance d'abord) ; sur ordinateur, la grille la met à gauche et le banc à droite. -->
-    <section class="jour apparait" style="--d:5" id="jour" aria-label="Ta révision du jour" hidden></section>
-    <!-- Le banc et ses boutons, dans un même bloc (sur ordinateur, à côté du titre et de la carte du jour) -->
-    <div class="banc-colonne">
-    <div class="banc apparait" style="--d:4" id="banc">
-      <div class="banc-echelle"><div class="banc-scene">
-        <svg aria-hidden="true"></svg>
-        <div class="banc-lentille" aria-hidden="true"></div>
-        <div class="banc-image" aria-hidden="true"><img src="img/nounours-clin-doeil.svg" alt=""></div>
-        <div class="banc-objet" role="slider" tabindex="0" aria-orientation="horizontal" aria-label="Position du personnage sur le banc d'optique" aria-valuemin="-540" aria-valuemax="-285" aria-valuenow="-400"><span class="hero-diosl"><img src="img/nounours-clin-doeil.svg" alt="" width="200" height="220"></span></div>
-      </div></div>
-    </div>
-    <div class="banc-pied apparait" style="--d:5">
-      <div class="banc-commandes" id="banc-commandes" hidden>
-        <button type="button" class="banc-bouton" id="banc-gauche" aria-label="Éloigner le personnage de la lentille"><span class="ico i-gauche" aria-hidden="true"></span></button>
-        <button type="button" class="banc-bouton" id="banc-droite" aria-label="Rapprocher le personnage de la lentille"><span class="ico i-droite" aria-hidden="true"></span></button>
-        <button type="button" class="banc-bouton banc-pause" id="banc-pause"><span class="ico i-pause" aria-hidden="true"></span><span>Pause</span></button>
-      </div>
-      <p class="banc-lecture" id="banc-lecture" hidden></p>
-    </div>
-    </div>
+    <!-- Élève qui a déjà répondu : objectif du jour, série, compte à rebours (rythme.js) -->
+    <section class="jour" id="jour" aria-label="Ta révision du jour" hidden></section>
+    <!-- L'arrivée du titre : flou, puis la lentille passe, puis net (accueil.css ; rien si les animations sont coupées) -->
+    <div class="mise-au-point" aria-hidden="true"><div><span class="l1">Révise</span><span class="l2">ton BTS</span><span class="l3">en t'entraînant.</span></div></div>
   </div>
 
-  <!-- Le mode histoire (19 déc. 2026, choix de David : une bande discrète, seule la touche turquoise la distingue) -->
-  <a class="bande-histoire apparait" style="--d:6" href="histoire.html" id="bande-histoire">
-    <span class="pion-histoire" aria-hidden="true"><img src="img/nounours-clin-doeil.svg" data-pose="clin-doeil" alt="" width="50" height="55"></span>
-    <span class="bande-histoire-texte"><b>Mode histoire</b><small>Avance de case en case avec ton personnage, un chemin par épreuve.</small></span>
-    <span class="bande-histoire-aller" id="bande-histoire-aller" aria-hidden="true">Essayer</span>
-  </a>
-  <script>/* Chemin déjà commencé : « Continuer » au lieu de « Essayer » */ try { var h = JSON.parse(localStorage.getItem("histoire") || "{}"); if (h && h.scores && Object.keys(h.scores).length) document.getElementById("bande-histoire-aller").textContent = "Continuer"; } catch (e) {}</script>
+    </div>
+    <div class="salle-perso gauche" id="salle-gauche" aria-hidden="true"><img src="img/debout-diosl.svg" alt="" width="316" height="380"></div>
+    <p class="bulle-diosl salle-bulle" id="salle-bulle" aria-live="polite" hidden></p>
+    <div class="salle-perso droite" id="salle-droite" aria-hidden="true"><img src="img/debout-renarde.svg" alt="" width="316" height="380"></div>
+  </div></div>
 
-  <section class="carte progression-generale apparait" style="--d:6" aria-labelledby="titre-progression" id="bloc-progression" hidden>
-    <h2 id="titre-progression">Ta progression</h2>
-    <div id="barres-generales"></div>
-    <p class="legende-progression" aria-hidden="true"><span><i class="l-reussies"></i>réussies</span><span><i class="l-ratees"></i>faites mais ratées</span><span><i class="l-vide"></i>à découvrir</span></p>
+  <!-- La suite du jour : la série à reprendre, les missions, l'examen blanc du plan, l'outil à découvrir ou le compte.
+       Vide pour un nouveau venu : la place disparaît (accueil.css). -->
+  <div class="suite-jour bloc" id="suite-jour">
+    <a class="carte carte-revoir" href="qcm.html#a-revoir" id="carte-revoir" hidden>
+      <span><b id="revoir-titre">À revoir aujourd'hui</b><span id="revoir-texte"></span></span>
+      <span class="fleche" aria-hidden="true">→</span>
+    </a>
+    <!-- Près des écrits, l'examen blanc du plan ; sinon la proposition du jour, discrète : un outil à découvrir ou le compte -->
+    <div class="ecran-jour-outil" id="ecran-jour-outil" hidden></div>
+    <div class="ecran-jour-compte" id="ecran-jour-compte" hidden></div>
+  </div>
+
+  <section class="choix-epreuve bloc" aria-labelledby="titre-epreuves">
+    <h2 class="titre-bloc" id="titre-epreuves">Choisis ton épreuve</h2>
+    <div class="epreuves" id="liste-epreuves"></div>
+    <!-- Élève qui a commencé : la légende des barres, et le détail de sa progression, replié -->
+    <div class="progression-generale" id="bloc-progression" hidden>
+      <p class="legende-progression" aria-hidden="true"><span><i class="l-reussies"></i>réussies</span><span><i class="l-ratees"></i>faites mais ratées</span><span><i class="l-vide"></i>à découvrir</span></p>
+      <details class="pli">
+        <summary>Ta progression en détail</summary>
+        <div id="barres-generales"></div>
+      </details>
+    </div>
   </section>
 
-  <a class="carte carte-calc carte-revoir apparait" style="--d:7" href="qcm.html#a-revoir" id="carte-revoir" hidden>
-    <div>
-      <h2 id="revoir-titre">À revoir aujourd'hui</h2>
-      <p id="revoir-texte"></p>
-    </div>
-    <span class="fleche">→</span>
-  </a>
-
-  <div class="titre-section">
-    <h2 id="titre-outils">Pour réviser</h2>
-  </div>
-  <div class="outils" id="outils">
-    <a class="outil outil-vedette" href="essentiel.html">
-      <span class="outil-icone" aria-hidden="true"><span class="ico i-etoile"></span></span>
-      <span class="outil-texte">
-        <b>L'essentiel du BTS OL</b>
-        <span id="essentiel-resume">Les notions qui tombent le plus souvent aux sujets officiels, classées par priorité, avec ta progression.</span>
-      </span>
-      <span class="fleche" aria-hidden="true">→</span>
-    </a>
-    <a class="outil" href="qcm.html">
-      <span class="outil-icone" aria-hidden="true"><span class="ico i-coche"></span></span>
-      <span class="outil-texte"><b>QCM par épreuve</b><span id="outil-qcm">Des questions corrigées et expliquées, épreuve par épreuve.</span></span>
-      <span class="fleche" aria-hidden="true">→</span>
-    </a>
-    <a class="outil" href="definitions.html">
-      <span class="outil-icone" aria-hidden="true"><span class="ico i-cartes"></span></span>
-      <span class="outil-texte"><b>Définitions</b><span>À réciter en cartes, avec celles déjà tombées au BTS.</span></span>
-      <span class="fleche" aria-hidden="true">→</span>
-    </a>
-    <!-- L'Atelier sur toute la largeur, avec un tracé corrigé qui se dessine quand on arrive dessus (vivant.js ;
-         sans vivant.js ou animations coupées, le dessin est déjà fini). Calcul : f' = 60, OA = −100, OA' = 150, γ = −1,5. -->
-    <a class="outil outil-atelier" href="traces.html">
-      <span class="outil-tete">
-        <span class="outil-icone" aria-hidden="true"><span class="ico i-crayon"></span></span>
-        <span class="outil-texte"><b>Atelier des tracés</b><span>Construis l'image d'une lentille, niveau par niveau. Le site vérifie chaque rayon et calcule la bonne réponse.</span></span>
-      </span>
-      <span class="apercu-trace" id="apercu-trace">
+  <section class="reviser bloc" aria-labelledby="titre-outils">
+    <h2 class="titre-bloc" id="titre-outils">Pour réviser</h2>
+    <div class="outils" id="outils">
+      <div class="rayon-outils">
+        <h3>Apprendre</h3>
+        <a class="carte-outil vedette" href="essentiel.html">
+          <span class="vue-outil" aria-hidden="true" id="apercu-essentiel"><span class="notion">Worth<small>4 sujets sur 4</small></span><span class="notion">Anisométropie<small>4 sujets sur 4</small></span><span class="notion">Lentilles<small>4 sujets sur 4</small></span></span>
+          <span class="ico i-etoile" aria-hidden="true"></span>
+          <b>L'essentiel<span class="grand-ecran"> du BTS OL</span></b>
+          <span class="carte-outil-texte" id="essentiel-resume">Les notions qui tombent le plus souvent, classées par priorité.</span>
+        </a>
+        <a class="carte-outil" href="definitions.html">
+          <span class="vue-outil" aria-hidden="true"><span class="pile-cartes"><i></i><i></i><i>Presbytie</i></span></span>
+          <span class="ico i-cartes" aria-hidden="true"></span>
+          <b>Définitions</b>
+          <span class="carte-outil-texte">À réciter en cartes, avec celles déjà tombées au BTS.</span>
+        </a>
+      </div>
+      <div class="rayon-outils">
+        <h3>S'entraîner</h3>
+        <a class="carte-outil" href="qcm.html">
+          <span class="vue-outil" aria-hidden="true"><span class="mini-question">Que mesure le test de Parinaud ?</span><span class="mini-choix ok">L'acuité visuelle de près</span><span class="mini-choix">La vision des couleurs</span></span>
+          <span class="ico i-coche" aria-hidden="true"></span>
+          <b>QCM par épreuve</b>
+          <span class="carte-outil-texte" id="outil-qcm">Des questions corrigées et expliquées, épreuve par épreuve.</span>
+        </a>
+        <!-- Le sujet blanc (à la place de l'examen blanc, choix de David le 23 nov. 2026) : un clic présente les matières
+             qui ont un sujet, chacune mène à son sujet (examen.js, qcm.html#U5/sujet). Durée et matières sans sujet : accueil.js. -->
+        <div class="outil-examen">
+          <button class="carte-outil" type="button" id="examen-ouvrir" aria-expanded="false" aria-controls="examen-matieres">
+            <span class="vue-outil" aria-hidden="true"><span class="mini-sujet"><span>Manon, 31 ans, infirmière de nuit<small>Vision · une situation, des documents</small></span><em>/20</em></span></span>
+            <span class="ico i-chrono" aria-hidden="true"></span>
+            <b>Sujet blanc</b>
+            <span class="carte-outil-texte">Un sujet construit comme celui du BTS, noté sur 20. Choisis ta matière.</span>
+          </button>
+          <div class="examen-matieres" id="examen-matieres" hidden>
+            <a class="jour-matiere" data-epreuve="U5" href="qcm.html#U5/sujet">Vision<small></small></a>
+            <a class="jour-matiere" data-epreuve="U3" href="qcm.html#U3/sujet">Éco<small></small></a>
+            <a class="jour-matiere" data-epreuve="U42" href="qcm.html#U42/sujet">OGP<small></small></a>
+            <a class="jour-matiere" data-epreuve="U43" href="qcm.html#U43/sujet">ETSO<small></small></a>
+            <a class="jour-matiere" data-epreuve="U41" href="qcm.html#U41/sujet">Maths<small></small></a>
+          </div>
+        </div>
+      </div>
+      <div class="rayon-outils">
+        <h3>Tracer et calculer</h3>
+        <!-- L'Atelier, avec un tracé corrigé qui se dessine quand on arrive dessus (vivant.js ; sans vivant.js ou animations
+             coupées, le dessin est déjà fini). Calcul : f' = 60, OA = −100, OA' = 150, γ = −1,5. -->
+        <a class="carte-outil" href="traces.html">
+          <span class="vue-outil feuille apercu-trace" id="apercu-trace" aria-hidden="true">
         <svg class="trace" viewBox="40 20 360 125" aria-hidden="true" focusable="false">
           <defs><pattern id="apercu-grille" width="20" height="20" x="0" y="15" patternUnits="userSpaceOnUse"><path class="t-grille" d="M20 0 V20 M0 20 H20" fill="none"/></pattern></defs>
           <rect x="40" y="20" width="360" height="125" fill="url(#apercu-grille)"/>
@@ -217,42 +225,73 @@
           <path class="t-pointe image" d="M350 122 L345 113 L355 113 Z"/>
           <text class="t-label image" x="358" y="70">A'</text><text class="t-label image" x="358" y="130">B'</text>
         </svg>
-        <span class="apercu-legende">Niveau corrigé : les trois rayons utiles donnent l'image A'B'.</span>
-      </span>
-    </a>
-    <a class="outil" href="calculateurs.html">
-      <span class="outil-icone" aria-hidden="true"><span class="ico i-calcul"></span></span>
-      <span class="outil-texte"><b>Outils de calcul</b><span>Transposition, verre-œil, Prentice, avec le détail.</span></span>
-      <span class="fleche" aria-hidden="true">→</span>
-    </a>
-    <!-- Le sujet blanc (à la place de l'examen blanc, choix de David le 23 nov. 2026) : un clic présente les matières
-         qui ont un sujet, chacune mène à son sujet (examen.js, qcm.html#U5/sujet). Durée et matières sans sujet : script plus bas. -->
-    <div class="outil-examen">
-      <button class="outil" type="button" id="examen-ouvrir" aria-expanded="false" aria-controls="examen-matieres">
-        <span class="outil-icone" aria-hidden="true"><span class="ico i-chrono"></span></span>
-        <span class="outil-texte"><b>Sujet blanc</b><span>Un sujet construit comme celui du BTS : une situation, des documents, des parties notées sur 20. Choisis ta matière.</span></span>
-        <span class="fleche" aria-hidden="true">→</span>
-      </button>
-      <div class="examen-matieres" id="examen-matieres" hidden>
-        <a class="jour-matiere" data-epreuve="U5" href="qcm.html#U5/sujet">Vision<small></small></a>
-        <a class="jour-matiere" data-epreuve="U3" href="qcm.html#U3/sujet">Éco<small></small></a>
-        <a class="jour-matiere" data-epreuve="U42" href="qcm.html#U42/sujet">OGP<small></small></a>
-        <a class="jour-matiere" data-epreuve="U43" href="qcm.html#U43/sujet">ETSO<small></small></a>
-        <a class="jour-matiere" data-epreuve="U41" href="qcm.html#U41/sujet">Maths<small></small></a>
+          </span>
+          <span class="ico i-crayon" aria-hidden="true"></span>
+          <b>Atelier des tracés</b>
+          <span class="carte-outil-texte">Construis l'image d'une lentille. Le site vérifie chaque rayon.</span>
+        </a>
+        <a class="carte-outil" href="calculateurs.html">
+          <span class="vue-outil" aria-hidden="true"><span class="mini-calcul"><span>Formule</span><b>+2,00 (−1,00) 90°</b><span>Transposée</span><b class="resultat-mini">+1,00 (+1,00) 180°</b></span></span>
+          <span class="ico i-calcul" aria-hidden="true"></span>
+          <b>Outils de calcul</b>
+          <span class="carte-outil-texte">Transposition, verre-œil, Prentice, avec le détail.</span>
+        </a>
       </div>
     </div>
-  </div>
+  </section>
 
-  <div class="titre-section">
-    <h2>Choisis ton épreuve</h2>
-  </div>
-  <div class="epreuves" id="liste-epreuves"></div>
+  <!-- Le mode histoire : un chemin, une case par épreuve (toute la bande mène au jeu) -->
+  <section class="bande-chemin" id="bande-histoire" aria-labelledby="titre-histoire"><div class="bloc">
+    <svg class="chemin" viewBox="0 0 1200 436" preserveAspectRatio="none" aria-hidden="true"><path d="M330 330C420 340 430 300 520 262S640 170 720 176S830 300 920 292S1040 160 1130 140S1240 110 1300 60"/></svg>
+    <div class="bande-chemin-texte">
+      <h2 id="titre-histoire">Mode histoire</h2>
+      <p>Avance de case en case avec ton personnage, un chemin par épreuve.</p>
+      <a class="bouton" href="histoire.html" id="bande-histoire-aller">Essayer</a>
+    </div>
+    <div class="cases" id="cases-histoire" aria-hidden="true">
+      <span class="case c1" data-perso=""><img src="img/debout-diosl-ravi.svg" alt="" width="316" height="380" loading="lazy"><i></i>Vision</span>
+      <span class="case c2" data-epreuve="U3"><i></i>Éco</span>
+      <span class="case c3" data-perso="chat"><img src="img/debout-chat.svg" alt="" width="316" height="380" loading="lazy"><i></i>OGP</span>
+      <span class="case c4" data-perso="panda"><img src="img/debout-panda.svg" alt="" width="316" height="380" loading="lazy"><i></i>ETSO</span>
+      <span class="case c5" data-epreuve="U41"><i></i>Maths</span>
+    </div>
+  </div></section>
+  <script>/* Chemin déjà commencé : « Continuer » au lieu de « Essayer » */ try { var h = JSON.parse(localStorage.getItem("histoire") || "{}"); if (h && h.scores && Object.keys(h.scores).length) document.getElementById("bande-histoire-aller").textContent = "Continuer"; } catch (e) {}</script>
 
-  <div class="qui" id="atouts">
-    <p>Je suis opticien, diplômé d'un Master Expert de la vision, et je fais ce site en suivant le programme du BTS OL. Chaque question indique la session où ce genre de question est tombé, et la correction donne le raisonnement et la formule.</p>
-    <p>Tu vois une erreur ? Le lien «&nbsp;Signaler une erreur&nbsp;», sous chaque question, me l'envoie.</p>
+  <!-- Le banc d'optique (banc.js) : le compagnon est l'objet, la lentille forme son image -->
+  <section class="bande-banc" aria-labelledby="banc-titre"><div class="bloc banc-colonne">
+    <div class="banc-cote">
+      <h2 id="banc-titre">Déplace <span id="banc-nom">DioSL</span>&nbsp;: son image se forme en direct.</h2>
+      <p class="banc-lecture" id="banc-lecture" hidden></p>
+      <div class="banc-commandes" id="banc-commandes" hidden>
+        <button type="button" class="banc-bouton" id="banc-gauche" aria-label="Éloigner le personnage de la lentille"><span class="ico i-gauche" aria-hidden="true"></span></button>
+        <button type="button" class="banc-bouton" id="banc-droite" aria-label="Rapprocher le personnage de la lentille"><span class="ico i-droite" aria-hidden="true"></span></button>
+        <button type="button" class="banc-bouton banc-pause" id="banc-pause"><span class="ico i-pause" aria-hidden="true"></span><span>Pause</span></button>
+      </div>
+    </div>
+    <div class="banc" id="banc">
+      <div class="banc-echelle"><div class="banc-scene">
+        <svg aria-hidden="true"></svg>
+        <div class="banc-lentille" aria-hidden="true"></div>
+        <div class="banc-image" aria-hidden="true"><img src="img/nounours-clin-doeil.svg" alt=""></div>
+        <div class="banc-objet" role="slider" tabindex="0" aria-orientation="horizontal" aria-label="Position du personnage sur le banc d'optique" aria-valuemin="-540" aria-valuemax="-285" aria-valuenow="-400"><span class="hero-diosl"><img src="img/nounours-clin-doeil.svg" alt="" width="200" height="220"></span></div>
+      </div></div>
+    </div>
+  </div></section>
+
+  <!-- Qui fait le site, et la lettre des nouveautés. Au téléphone, deux lignes à déplier (script juste après). -->
+  <div class="bas-accueil bloc" id="bas-accueil">
+    <details class="pli" id="atouts" open>
+      <summary>Qui fait ce site&nbsp;?</summary>
+      <p>Je suis opticien, diplômé d'un Master Expert de la vision, et je fais ce site en suivant le programme du BTS OL. Chaque question indique la session où ce genre de question est tombé, et la correction donne le raisonnement et la formule.</p>
+      <p>Tu vois une erreur ? Le lien «&nbsp;Signaler une erreur&nbsp;», sous chaque question, me l'envoie.</p>
+    </details>
+    <details class="pli" open>
+      <summary>Reçois les nouveautés</summary>
+      <div class="lettre" data-lettre="accueil"></div>
+    </details>
   </div>
-  <div class="lettre" data-lettre="accueil"></div>
+  <script>/* Téléphone : les deux blocs du bas sont repliés ; sur grand écran, toujours ouverts (leur ligne de titre y est cachée) */ (function () { var m = matchMedia("(max-width: 720px)"), regler = function () { document.querySelectorAll("#bas-accueil > details").forEach(function (d) { d.open = !m.matches; }); }; regler(); if (m.addEventListener) m.addEventListener("change", regler); })();</script>
 </main>
 
 <footer><span class="pied-marque"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13" fill="none" stroke="#d9b26f" stroke-width="2.5"/><circle cx="16" cy="16" r="5.5" fill="#d9b26f"/><circle cx="18.5" cy="13.5" r="1.6" fill="#0b0d12"/></svg>Opticonversion</span><span>© 2026</span><span class="pied-liens"><a href="notions.html">Notions</a> <span aria-hidden="true">·</span> <a href="confidentialite.html">Confidentialité</a> <span aria-hidden="true">·</span> <a href="mentions-legales.html">Mentions légales</a> <span aria-hidden="true">·</span> <a href="mailto:opticonversion.bts@gmail.com">Contact</a></span></footer>
@@ -275,15 +314,15 @@
 <script src="coffre.js?v=6230ed28" defer></script>
 <script src="icones-matieres.js?v=22087986"></script>
 <script src="essentiel.js?v=d0859f51" defer></script>
-<script src="rythme.js?v=efd1144a" defer></script>
+<script src="rythme.js?v=02cf28d5" defer></script>
 <script src="series.js?v=428d3e77" defer></script>
 <script src="diosl-anime.js?v=dffd9af8" defer></script>
 <script src="linouche-anime.js?v=fdc25189" defer></script>
 <script src="compagnons-anime.js?v=3faac8ae" defer></script>
 <script src="montures.js?v=7da1b515" defer></script>
 <script src="demarrage.js?v=036acb1f" defer></script>
-<script src="accueil.js?v=aedfcfb6" defer></script>
-<script src="banc.js?v=1b98b871" defer></script>
+<script src="accueil.js?v=f219091b" defer></script>
+<script src="banc.js?v=19fe7ae5" defer></script>
 <script src="montures-anime.js?v=bc126cc3" defer></script>
 <script src="sons.js?v=a95ba623" defer></script>
 <script src="compter.js?v=234d3f31" defer></script>

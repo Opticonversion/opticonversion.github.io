@@ -13,14 +13,15 @@
 // =====================================================================
 
 // <versionner> (partie écrite par versionner.py, ne pas modifier à la main)
-const VERSION = "aa4009ab85";
+const VERSION = "9abc65a143";
 const FICHIERS = [
-  "accueil.js?v=aedfcfb6",
+  "accueil.css?v=3b8debac",
+  "accueil.js?v=f219091b",
   "amis.html",
   "amis.js?v=6e3db3c0",
   "appli.js?v=d46115d9",
   "atelier-calculatrice.js?v=971627ff",
-  "banc.js?v=1b98b871",
+  "banc.js?v=19fe7ae5",
   "calculateurs-2.js?v=7d95813a",
   "calculateurs.html",
   "calculateurs.js?v=bf2e2c5b",
@@ -201,6 +202,11 @@ const FICHIERS = [
   "img/avatar-vache-clin-doeil.svg",
   "img/avatar-vache-pensif.svg",
   "img/avatar-vache.svg",
+  "img/debout-chat.svg",
+  "img/debout-diosl-ravi.svg",
+  "img/debout-diosl.svg",
+  "img/debout-panda.svg",
+  "img/debout-renarde.svg",
   "img/icone-192.png",
   "img/icone-512.png",
   "img/icone-apple-180.png",
@@ -212,6 +218,9 @@ const FICHIERS = [
   "img/nounours-pensif.svg",
   "img/partage.png",
   "img/pieges-vision-couverture.png",
+  "img/salle-cadran.svg",
+  "img/salle-diplome.svg",
+  "img/salle-plante.svg",
   "img/schemas/U3/bail-3-6-9.svg",
   "img/schemas/U3/cascade-sig.svg",
   "img/schemas/U3/marche-idc-evasion.svg",
@@ -323,7 +332,7 @@ const FICHIERS = [
   "questions-U43.js?v=3f0f4a4d",
   "questions-U5.js?v=da50a12f",
   "recherche.js?v=cf3074dd",
-  "rythme.js?v=efd1144a",
+  "rythme.js?v=02cf28d5",
   "series.js?v=428d3e77",
   "sons.js?v=a95ba623",
   "sons/faux.mp3",
@@ -350,7 +359,7 @@ const FICHIERS = [
   "specificites-U42.js?v=33080df6",
   "specificites-U43.js?v=d64dab99",
   "specificites-U5.js?v=67020765",
-  "style.css?v=955aeb65",
+  "style.css?v=02a24955",
   "sujets-U3.js?v=f1429d02",
   "sujets-U41.js?v=85599410",
   "sujets-U42.js?v=c6f50368",

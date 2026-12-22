@@ -1,0 +1,373 @@
+/* =====================================================================
+   ACCUEIL (index.html), refonte style B du 22 déc. 2026. Chargé après style.css.
+   Rangement : 1) la salle dorée et sa planche : quoi faire maintenant ; la suite du jour (reprise, missions)
+   2) Choisis ton épreuve  3) Pour réviser, en trois rayons  4) mode histoire, banc d'optique, bas de page.
+   Téléphone (720 px et moins) : version courte, une ligne par épreuve, deux outils par ligne.
+   ===================================================================== */
+main.accueil { max-width: none; padding: 0; }
+main.accueil section { margin: 0; padding: 0; background: none; border: 0; border-radius: 0; box-shadow: none; }
+main.accueil section.bloc { margin: 0 auto; padding-left: 24px; padding-right: 24px; }
+main.accueil .bande-chemin { background: var(--menthe); } main.accueil .bande-banc { background: var(--bleu-pale); }
+/* « Vous êtes prof ? » (ordinateur) et « Pack U5 » (téléphone), posés par compte.js sous l'en-tête : sur l'or, sans décaler la page */
+body:has(> main.accueil) { position: relative; }
+body:has(> main.accueil) > :is(.lien-prof, .lien-pack) { position: absolute; z-index: 6; top: 68px; right: max(24px, 50% - var(--large) / 2); margin: 0; }
+main.accueil > .bandeau-passage { max-width: var(--large); margin: 0 auto; }
+.bloc { max-width: calc(var(--large) + 48px); margin: 0 auto; padding-left: 24px; padding-right: 24px; }
+.titre-bloc { margin: 0 0 22px; font-size: 2.75rem; }
+@media (max-width: 720px) { .grand-ecran { display: none; } }
+
+/* ---------- Les séries du prof : avant tout, sur l'or de la salle ---------- */
+.a-faire-accueil:has(> :not([hidden])) { padding: 18px 24px 8px; background: var(--or-vif); }
+.a-faire-accueil > .carte { max-width: var(--large); margin: 0 auto; }
+
+/* ---------- La salle ---------- */
+.salle { position: relative; overflow: hidden; background: var(--or-vif); }
+.salle::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 92px; background: var(--sol); border-top: 12px solid var(--sol-clair); box-sizing: content-box; }
+.salle-dedans { position: relative; z-index: 1; max-width: calc(var(--large) + 48px); margin: 0 auto; padding: 10px 24px 92px; }
+.salle-tel { display: none; }
+.salle-deco { position: absolute; width: auto; }
+.salle-deco.cadran { left: 88px; top: 44px; height: 108px; }
+.salle-deco.diplome { right: 76px; top: 46px; height: 112px; }
+.salle-deco.plante { left: -30px; bottom: 52px; height: 150px; }
+@media (max-width: 1320px) { .salle-deco.plante { display: none; } }
+.salle-perso { position: absolute; z-index: 4; bottom: 22px; width: 324px; pointer-events: none; }
+.salle-perso svg, .salle-perso img { display: block; width: 100%; height: auto; pointer-events: auto; }
+.salle-perso.gauche { left: 18px; }
+.salle-perso.droite { right: 10px; }
+html[data-perso] .salle-perso.gauche > img, html[data-perso="renarde"] .salle-perso.droite > img { visibility: hidden; }
+
+/* La planche d'acuité sur son pied : trois contenus possibles, un seul à la fois */
+.planche { position: relative; z-index: 3; display: flex; flex-direction: column; justify-content: center; width: 640px; min-height: 540px; margin: 0 auto; padding: 30px 40px 28px; text-align: center; background: var(--carte); border-radius: 26px; }
+.planche::before, .planche::after { content: ""; position: absolute; z-index: -1; left: 50%; background: var(--nuit); }
+.planche::before { top: 100%; width: 18px; height: 58px; margin-left: -9px; }
+.planche::after { top: calc(100% + 46px); width: 218px; height: 13px; margin-left: -109px; border-radius: 8px; }
+.planche h1 { margin: 0; font-size: 3.6rem; font-weight: 1000; letter-spacing: -0.03em; line-height: 0.98; overflow-wrap: anywhere; }
+.planche h1 span, .mise-au-point span { display: block; }
+.l1 { font-size: 8.75rem; } .l2 { font-size: 5.6rem; } .l3 { margin-top: 8px; font-size: 3.55rem; }
+.r1 { font-size: 5.4rem; } .r2 { margin-top: 4px; font-size: 4.1rem; } .r2.tres-long { font-size: 2.6rem; }
+.r1:only-child { font-size: 5.1rem; }
+.planche .accroche, .planche-phrase { max-width: 26em; margin: 20px auto 8px; color: var(--texte); font-family: var(--titre); font-size: 1.28rem; font-weight: 800; line-height: 1.36; text-wrap: pretty; }
+.planche .promesse { margin: 0 0 24px; color: var(--doux); font-size: 1.06rem; }
+.planche .marque { margin: 0; font: inherit; color: inherit; letter-spacing: 0; }
+.planche .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+.planche .actions .bouton { margin: 0; }
+.bouton.bouton-planche { display: flex; justify-content: center; width: 100%; margin: 0; padding: 20px; font-size: 1.68rem; border-radius: 19px; }
+.planche-liens { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0 8px; margin: 6px 0 0; }
+.planche-liens .bouton-discret { font-size: 1.02rem; font-weight: 600; }
+.planche .passer-aide { flex: 1 1 100%; max-width: none; color: var(--doux); font-size: 0.92rem; }
+
+/* Une seule des trois à la fois (html[data-accueil], posé dans le <head> avant l'affichage) */
+.premiers-pas, .ecran-jour { display: none; }
+html[data-accueil="premier"] .premiers-pas, html[data-accueil="jour"] .ecran-jour { display: block; }
+html[data-accueil="premier"] .planche > :not(.premiers-pas), html[data-accueil="jour"] .planche > :not(.ecran-jour) { display: none; }
+/* Première ouverture : la salle seule (comme avant), le reste de l'accueil vient après « Commencer » ou « Passer » */
+html[data-accueil="premier"] main > :not(.salle, .a-faire-accueil) { display: none; }
+html:not([data-accueil="jour"]) :is(.ecran-jour-outil, .ecran-jour-compte) { display: none; }
+
+/* Première ouverture */
+.premiers-pas .l2 { font-size: 4.6rem; } .premiers-pas .l3 { font-size: 3.4rem; }
+.planche .premiers-reglages { margin: 0; }
+.planche .reglage-ligne { justify-content: center; margin: 0 0 14px; }
+.planche .reglage-ligne select { flex: 0 1 20rem; }
+.planche .premiers-aide { margin: 12px 0 0; color: var(--doux); font-size: 0.98rem; }
+
+/* La séance du jour : la flamme et la semaine */
+.planche-semaine { display: grid; grid-template-columns: auto 1fr; gap: 22px; align-items: center; margin: 26px 0 24px; padding: 14px 20px; text-align: left; background: #fff3d6; border-radius: 18px; }
+.planche-flamme { display: flex; align-items: center; gap: 10px; font-family: var(--titre); font-weight: 900; }
+.planche-flamme svg { width: auto; height: 58px; }
+.planche-flamme b { font-size: 2.75rem; font-weight: 900; line-height: 1; }
+.planche-flamme b:empty { display: none; }
+.planche-flamme small { max-width: 4.6em; font-family: var(--corps); font-size: 0.94rem; font-weight: 700; line-height: 1.2; }
+.planche-jours { display: flex; justify-content: space-between; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.planche-jours li { color: var(--doux); font-family: var(--titre); font-size: 0.88rem; font-weight: 800; text-align: center; }
+.planche-jours li::before { content: ""; display: block; width: 30px; height: 30px; margin: 0 auto 5px; border-radius: 50%; background: #ecdcb4; }
+.planche-jours li.ok::before { background: var(--nuit) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.6 10.3 16.8 18 8' fill='none' stroke='%23edc063' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+.planche-jours li.pause::before { background: none; box-shadow: none; border: 2px dashed var(--or); width: 26px; height: 26px; }
+.planche-jours li.est-aujourdhui { color: var(--texte); }
+.planche-jours li.est-aujourdhui:not(.ok)::before { background: #fff; box-shadow: inset 0 0 0 4px var(--or); }
+.planche .ecran-jour .sous-titre { margin: 14px 0 0; color: var(--texte); font-size: 1.06rem; }
+
+/* Séance faite, passée, ou premier jour de retour : la carte du jour (rythme.js) est sur la planche, sans cadre */
+.hero-retour .accroche, .hero-retour .promesse, .hero-retour .actions, .hero-retour .mise-au-point { display: none; }
+.hero-retour .r1 { font-size: 4rem; } .hero-retour .r1:only-child { font-size: 4.4rem; } .hero-retour .r2 { font-size: 3.2rem; } .hero-retour .r2.tres-long { font-size: 2.3rem; }
+.planche .ligne-action { justify-content: center; margin: 8px 0 0; }
+.planche .jour { max-width: none; margin: 18px 0 0; padding: 0; text-align: left; background: none; border: 0; box-shadow: none; }
+.planche .jour-mot:not(.invitation-compte, .decouverte) .jour-compagnon { display: none; }      /* il est déjà là, en grand */
+
+.planche .jour-mot:has(+ .plan-semaine) { margin-bottom: 0; border-bottom: 0; }
+
+/* La bulle du compagnon : au-dessus de sa tête, pointe vers lui */
+.salle-bulle.bulle-diosl { --bulle-fond: #fff; position: absolute; z-index: 5; left: 34px; bottom: 412px; width: max-content; max-width: 248px; transform-origin: 50% 100%; }
+.salle.avec-bulle .cadran { display: none; }
+
+/* L'arrivée du titre : flou, une lentille cerclée de nuit passe dessus, puis net. Une seule fois, au chargement, pour le
+   nouveau venu. Coupée si l'élève réduit les animations, et sans JavaScript. */
+.mise-au-point { display: none; }
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  html:not([data-accueil]) .hero:not(.hero-retour) h1 { animation: titre-net 1.9s linear both; }
+  html:not([data-accueil]) .hero:not(.hero-retour) .mise-au-point { display: block; position: absolute; z-index: 6; left: 50%; top: 4px; width: 372px; height: 372px; margin-left: -186px; overflow: hidden; pointer-events: none;
+    font-family: var(--titre); font-weight: 1000; letter-spacing: -0.03em; line-height: 0.98; background: var(--carte); border: 14px solid var(--nuit); border-radius: 50%; animation: lentille-passe 1.9s var(--sortie) both; }
+  .mise-au-point > div { position: absolute; left: 50%; top: 12px; width: 560px; margin-left: -280px; animation: lentille-dedans 1.9s var(--sortie) both; }
+}
+@keyframes titre-net { 0%, 62% { filter: blur(11px); } 74%, 100% { filter: none; } }
+@keyframes lentille-passe { 0% { transform: translateX(-620px); } 38%, 62% { transform: none; opacity: 1; } 88%, 100% { transform: scale(1.5); opacity: 0; visibility: hidden; } }
+@keyframes lentille-dedans { 0% { transform: translateX(620px); } 38%, 100% { transform: none; } }
+.planche { overflow: visible; }
+
+/* ---------- La suite du jour ---------- */
+.suite-jour { padding-top: 34px; }
+.suite-jour:not(:has(> :not([hidden], .ecran-jour-outil, .ecran-jour-compte))) { display: none; }
+.suite-jour > * { margin: 0 0 16px; }
+.suite-jour .reprise { padding: 16px 20px 14px; background: color-mix(in srgb, rgb(var(--accent-rgb)) 16%, var(--carte)); border: 2px solid rgb(var(--accent-rgb)); border-bottom-width: 6px; border-radius: 20px; box-shadow: none; }
+.suite-jour .reprise strong { font-size: 1.5rem; font-weight: 900; }
+.suite-jour .missions { padding: 18px 20px 12px; background: var(--carte); border: 2px solid var(--bord); border-bottom-width: 6px; border-radius: 20px; box-shadow: none; }
+.suite-jour .missions h2 { color: var(--texte); font-size: 1.5rem; font-weight: 900; }
+.suite-jour .outil-jour { margin: 0; }
+.ecran-jour-compte .jour-mot { margin: 0; padding: 16px 20px; background: var(--carte); border: 2px solid var(--bord); border-bottom-width: 6px; border-radius: 20px; }
+.ecran-jour-compte .decouverte-fermer { top: 4px; right: 4px; }
+.suite-jour .carte-revoir { display: flex; align-items: center; justify-content: space-between; gap: 16px; color: var(--texte); text-decoration: none; }
+.suite-jour .carte-revoir b { display: block; font-family: var(--titre); font-size: 1.36rem; font-weight: 900; }
+@media (min-width: 900px) {
+  .suite-jour .missions { display: grid; grid-template-columns: auto 1fr; align-items: baseline; gap: 0 14px; }
+  .suite-jour .missions > :not(h2, .missions-aide) { grid-column: 1 / -1; }
+  .suite-jour .missions ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 26px; }
+  .suite-jour .missions li { border-top: 0; }
+}
+
+/* ---------- Choisis ton épreuve : une étagère, une couleur chacune ---------- */
+main.accueil .choix-epreuve { padding-top: 60px; }
+.suite-jour:has(> :not([hidden], .ecran-jour-outil, .ecran-jour-compte)) + .choix-epreuve.choix-epreuve { padding-top: 34px; }
+#liste-epreuves { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; }
+#liste-epreuves > .epreuve { grid-column: auto; min-height: 0; padding: 0 17px 16px; background: var(--carte); border: 2px solid rgb(var(--accent-rgb)); border-bottom-width: 8px; border-radius: 22px; }
+#liste-epreuves > .epreuve::before { content: none; }
+#liste-epreuves > .epreuve > .ico-matiere { --plat: rgb(var(--accent-rgb)); --i2: rgba(27, 34, 51, 0.42); position: static; display: grid; width: auto; height: 124px; margin: 0 -17px 14px; color: var(--nuit); background: var(--plat); border-radius: 0; }
+#liste-epreuves > .epreuve .ico-matiere-svg { width: 78px; height: 78px; }
+#liste-epreuves > .epreuve .nom { margin: 0; font-size: 1.8rem; font-weight: 900; }
+#liste-epreuves .complet { min-height: 2.7em; margin: 4px 0 8px; font-size: 0.97rem; font-weight: 600; line-height: 1.35; }
+#liste-epreuves .info { font-size: 0.97rem; line-height: 1.35; }
+#liste-epreuves .poids { margin-top: auto; padding-top: 13px; font-family: var(--titre); font-size: 1.12rem; font-weight: 900; }
+#liste-epreuves .progression-bloc { margin: 0; padding: 4px 0 0; }
+#liste-epreuves .progression-bloc.petite .progression-barre { height: 12px; }
+#liste-epreuves .progression-bloc.petite .progression-detail { font-size: 0.92rem; line-height: 1.35; }
+#liste-epreuves .compte-court { display: none; }
+.progression-generale .legende-progression { justify-content: flex-end; margin: 12px 0 0; font-size: 0.92rem; }
+
+/* Un bloc à déplier : une ligne de titre avec son chevron */
+.pli > summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; padding: 10px 16px; font-family: var(--titre); font-size: 1.12rem; font-weight: 900; list-style: none; cursor: pointer; background: var(--carte); border: 2px solid var(--bord); border-bottom-width: 5px; border-radius: 14px; }
+.pli > summary::-webkit-details-marker { display: none; }
+.pli > summary::after { content: ""; flex: none; width: 10px; height: 10px; margin: -5px 4px 0 0; border: solid var(--nuit); border-width: 0 3px 3px 0; transform: rotate(45deg); }
+.pli[open] > summary::after { margin-top: 5px; transform: rotate(-135deg); }
+.pli > summary:hover { background: var(--carte-survol); }
+.progression-generale .pli { margin-top: 14px; }
+#barres-generales { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 30px; padding: 20px 16px 4px; }
+#barres-generales .progression-bloc { margin: 0; }
+
+/* ---------- Pour réviser : trois rayons, deux outils par rayon ---------- */
+main.accueil .reviser { padding-top: 66px; padding-bottom: 60px; }
+.outils { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; margin: 0; }
+.rayon-outils > h3 { margin: 0 0 14px; padding-bottom: 11px; font-size: 1.56rem; font-weight: 900; border-bottom: 4px solid var(--nuit); }
+.carte-outil { display: block; box-sizing: border-box; width: 100%; min-height: 302px; margin: 0 0 16px; padding: 14px 14px 16px; font: inherit; text-align: left; color: var(--texte); text-decoration: none; cursor: pointer; background: var(--carte); border: 2px solid var(--bord); border-bottom-width: 8px; border-radius: 22px; transition: transform 200ms var(--sortie), border-color var(--vite); }
+.carte-outil:hover { color: var(--texte); border-color: var(--bord-champ); transform: translateY(-3px); }
+.carte-outil > .ico { display: none; }
+.carte-outil > b { display: block; margin: 0 4px 5px; font-family: var(--titre); font-size: 1.56rem; font-weight: 900; line-height: 1.1; letter-spacing: -0.02em; }
+.carte-outil-texte { display: block; margin: 0 4px; color: var(--doux); font-size: 1.02rem; line-height: 1.4; }
+.carte-outil.vedette { background: var(--nuit); border-color: var(--nuit); border-bottom-color: var(--nuit-bord); }
+.carte-outil.vedette > b { color: #ffd98c; }
+.carte-outil.vedette .carte-outil-texte { color: #d9deea; }
+.vue-outil { display: grid; align-content: center; gap: 7px; box-sizing: border-box; height: 160px; margin: 0 0 15px; padding: 14px 16px; overflow: hidden; background: #f6ecd3; border-radius: 13px; }
+.vedette .vue-outil { background: var(--nuit-2); }
+.vue-outil .notion { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 12px; font-family: var(--titre); font-size: 1.03rem; font-weight: 800; color: #fff; background: var(--nuit); border-radius: 9px; white-space: nowrap; }
+.vue-outil .notion small { font-family: var(--corps); font-size: 0.88rem; font-weight: 500; color: #dbe0ec; }
+.pile-cartes { position: relative; justify-self: center; width: 220px; max-width: 100%; height: 104px; }
+.pile-cartes i { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--titre); font-size: 1.56rem; font-style: normal; font-weight: 900; background: #fff; border: 2px solid #c8b88e; border-radius: 12px; }
+.pile-cartes i:nth-child(1) { background: #e6d9b8; transform: rotate(-7deg); }
+.pile-cartes i:nth-child(2) { background: #f0e6cc; transform: rotate(4deg); }
+.mini-question { font-family: var(--titre); font-size: 1.06rem; font-weight: 900; line-height: 1.2; }
+.mini-choix { display: flex; align-items: center; gap: 8px; padding: 6px 11px; font-size: 0.94rem; font-weight: 600; line-height: 1.25; background: #fff; border: 2px solid #d5c9a9; border-radius: 9px; }
+.mini-choix.ok { background: #d8f3e3; border-color: #2c9a63; }
+.mini-choix.ok::before { content: ""; flex: none; width: 5px; height: 10px; margin: -3px 3px 0 4px; border: solid #17693f; border-width: 0 3px 3px 0; transform: rotate(45deg); }
+.mini-sujet { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 12px; padding: 12px 15px; font-family: var(--titre); font-size: 1.08rem; font-weight: 900; line-height: 1.2; background: #fff; border-radius: 7px; border-bottom: 3px solid #d5c9a9; }
+.mini-sujet small { display: block; margin-top: 5px; font-family: var(--corps); font-size: 0.88rem; font-weight: 500; color: var(--doux); }
+.mini-sujet em { font-size: 1.68rem; font-style: normal; color: var(--rouge); }
+.mini-calcul { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 6px 12px; font-size: 0.9rem; color: var(--doux); }
+.mini-calcul b { padding: 7px 12px; font-size: 1.12rem; white-space: nowrap; color: var(--nuit); background: #fff; border: 2px solid #d5c9a9; border-radius: 9px; }
+.mini-calcul .resultat-mini { color: #ffd98c; background: var(--nuit); border-color: var(--nuit); }
+.vue-outil.feuille { align-content: center; padding: 6px; background: #fff; border: 2px solid #eadfc2; box-shadow: none; }
+/* Le sujet blanc : les matières se déplient sous sa carte */
+.outil-examen .carte-outil[aria-expanded="true"] { margin-bottom: 8px; }
+.outil-examen .examen-matieres { display: grid; gap: 8px; grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: none; margin: 0 0 16px; padding: 0; }
+
+/* ---------- Mode histoire : un chemin, cinq épreuves ---------- */
+.bande-chemin { position: relative; overflow: hidden; background: var(--menthe); }
+.bande-chemin > .bloc { position: relative; height: 436px; }
+.chemin { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.chemin path { fill: none; stroke: #8fd8ce; stroke-width: 34; }
+.bande-chemin-texte { width: 330px; padding-top: 52px; }
+.bande-chemin-texte > :not(.bouton) { position: relative; }
+.bande-chemin h2 { margin: 0; font-size: 3.1rem; color: #07393b; }
+.bande-chemin p { margin: 12px 0 22px; font-size: 1.06rem; color: #164a4c; }
+.bande-chemin .bouton { margin: 0; color: #fff; background: #0c6b66; border-color: #063f3d; }
+.bande-chemin .bouton:hover { background: #0a5a56; }
+.bande-chemin .bouton::after { content: ""; position: absolute; inset: 0; z-index: 4; }        /* toute la bande est le lien */
+.bande-chemin .bouton { position: static; }
+.case { position: absolute; width: 138px; margin-left: -10px; font-family: var(--titre); font-size: 1.12rem; font-weight: 900; text-align: center; color: #07393b; }
+.case > i { display: grid; place-items: center; width: 108px; height: 62px; margin: 0 auto 19px; background: #fff; border-radius: 50%; box-shadow: 0 12px 0 #4fb3a6; color: #0c6b66; }
+.case > :is(img, svg) { position: absolute; z-index: 1; left: 0; bottom: 74px; width: 138px; height: auto; }
+.case .ico-matiere { --i2: #8fd8ce; --plat: #fff; width: 58px; height: 58px; color: #0c6b66; background: none; }
+.c1 { left: 31.5%; top: 306px; } .c2 { left: 43%; top: 218px; } .c3 { left: 58%; top: 142px; } .c4 { left: 73%; top: 256px; } .c5 { left: 87.5%; top: 112px; }
+
+/* ---------- Banc d'optique ---------- */
+.bande-banc { background: var(--bleu-pale); }
+.banc-colonne { display: grid; grid-template-columns: 330px minmax(0, 1fr); gap: 40px; align-items: center; padding-top: 40px; padding-bottom: 40px; }
+.bande-banc h2 { margin: 0 0 14px; font-size: 2.12rem; }
+.bande-banc .banc { height: 270px; margin: 0; }
+.bande-banc .banc-lecture { display: grid; gap: 3px; margin: 0 0 18px; font-size: 1.06rem; color: var(--doux); }
+.bande-banc .banc-lecture b { margin-left: 4px; font-family: var(--titre); font-weight: 900; color: var(--texte); }
+.bande-banc .banc-bouton { min-width: 52px; min-height: 50px; background: #fff; border: 0; border-bottom: 5px solid #a9c3e0; border-radius: 14px; }
+.bande-banc .banc-bouton:hover { color: var(--texte); background: #f4f9ff; }
+.bande-banc .banc { --b-rayon: #a8680c; }
+.bande-banc .b-axe { stroke: #5b6b86; stroke-width: 2.4; }
+.bande-banc .b-trait { stroke: #5b6b86; stroke-width: 1.6; }
+.bande-banc .b-halo { display: none; }
+.bande-banc .b-rayon, .bande-banc .b-virtuel { stroke: var(--b-rayon); stroke-width: 3; }
+.bande-banc .b-point { fill: var(--b-rayon); }
+.bande-banc .b-nom.or { fill: #80500a; }
+.bande-banc .banc-lentille { background: rgba(79, 143, 208, 0.3); border: solid #4f8fd0; border-width: 3px 24px; box-shadow: none; }      /* vu presque de profil : les côtés sont écrasés par le relief */
+.bande-banc .banc-image img { filter: none; }
+
+/* ---------- Bas de l'accueil ---------- */
+.bas-accueil { display: grid; grid-template-columns: 5fr 7fr; gap: 60px; padding-top: 60px; padding-bottom: 64px; }
+.bas-accueil:has(> #atouts[hidden]) { grid-template-columns: minmax(0, 1fr); }
+.bas-accueil p { margin: 0 0 14px; }
+.bas-accueil .lettre { margin: 0; padding: 28px 30px; background: #f6e3b8; border: 0; border-radius: 22px; }
+.bas-accueil .lettre h2 { font-size: 1.94rem; }
+.bas-accueil .lettre :is(.lettre-form label, .lettre-mention, .lettre-mention a) { color: #4a4433; }
+@media (min-width: 721px) { .bas-accueil .pli > summary { display: none; } }
+
+/* ---------- Tablette et petit ordinateur : les personnages passent sous la planche ---------- */
+@media (max-width: 1120px) {
+  .salle::after { height: 58px; border-top-width: 9px; }
+  .salle-dedans { padding: 46px 16px 184px; }
+  .salle-deco { display: none; }
+  .planche { width: auto; max-width: 640px; min-height: 0; }
+  .planche::before { height: 148px; } .planche::after { top: calc(100% + 138px); }
+  .salle-perso { bottom: 14px; width: 152px; }
+  .salle-perso.gauche { left: max(16px, 50% - 300px); } .salle-perso.droite { right: max(16px, 50% - 300px); }
+  /* La bulle prend la place du pied et de Linouche, à droite de celui qui parle */
+  .salle-bulle.bulle-diosl { left: max(170px, 50% - 146px); right: 16px; bottom: 62px; width: auto; max-width: 330px; text-align: left; transform-origin: 0 50%; }
+  .salle-bulle.bulle-diosl::after { left: -12px; top: calc(50% - 9px); width: 13px; height: 18px; clip-path: path("M13 0 L2.6 7.2 Q0 9 2.6 10.8 L13 18 Z"); }
+  .salle.avec-bulle .salle-perso.droite, .salle.avec-bulle .planche::before, .salle.avec-bulle .planche::after { display: none; }
+  #liste-epreuves > .epreuve { padding: 0 12px 14px; } #liste-epreuves > .epreuve > .ico-matiere { height: 96px; margin: 0 -12px 12px; }
+  #liste-epreuves > .epreuve .nom { font-size: 1.5rem; } #liste-epreuves { gap: 10px; }
+  .outils { gap: 14px; } .carte-outil { padding: 10px 10px 14px; } .vue-outil { padding: 10px; } .carte-outil > b { font-size: 1.3rem; } .rayon-outils > h3 { font-size: 1.36rem; }
+  .vue-outil .notion { padding: 6px 9px; font-size: 0.92rem; } .vue-outil .notion small { font-size: 0.8rem; }
+  .mini-calcul { grid-template-columns: 1fr; gap: 3px; } .mini-calcul b { font-size: 1rem; padding: 5px 9px; }
+  .banc-colonne { grid-template-columns: 250px minmax(0, 1fr); gap: 24px; } .bande-banc h2 { font-size: 1.7rem; }
+  .bande-chemin-texte { width: 260px; } .bande-chemin h2 { font-size: 2.4rem; } .case { width: 112px; } .case > :is(img, svg) { width: 112px; } .case > i { width: 92px; }
+  .bas-accueil { gap: 34px; }
+}
+@media (min-width: 721px) and (max-width: 940px) {
+  .mini-sujet { padding: 10px; font-size: 0.94rem; } .mini-sujet small { display: none; } .mini-sujet em { font-size: 1.3rem; }
+  .pile-cartes { width: 88%; } .pile-cartes i { font-size: 1.25rem; } .vue-outil .notion small { font-size: 0.74rem; } .vue-outil .notion { padding: 6px 7px; font-size: 0.84rem; gap: 4px; }
+  .c5 { left: 84%; } #liste-epreuves .progression-detail { font-size: 0.86rem; }
+}
+
+/* ---------- Téléphone : version courte ---------- */
+@media (max-width: 720px) {
+  .bloc, main.accueil section.bloc { padding-left: 16px; padding-right: 16px; }
+  body:has(> main.accueil) > .lien-pack { top: 70px; right: 16px; }
+  .titre-bloc { margin-bottom: 11px; font-size: 1.75rem; }
+  .a-faire-accueil:has(> :not([hidden])) { padding: 58px 16px 4px; }
+  .a-faire-accueil:has(> :not([hidden])) + .salle > .salle-dedans { padding-top: 10px; } .a-faire-accueil:has(> :not([hidden])) + .salle .salle-tel { display: none; }
+  .salle::after { height: 42px; border-top-width: 8px; }
+  .salle-dedans { padding: 6px 16px 138px; }
+  .salle-tel { display: flex; align-items: center; min-height: 40px; margin: 0 120px 8px 0; font-size: 0.98rem; font-weight: 700; }
+  .planche { padding: 16px 14px 14px; border-radius: 21px; }
+  .planche::before { width: 12px; margin-left: -6px; height: 116px; } .planche::after { top: calc(100% + 112px); width: 112px; height: 9px; margin-left: -56px; }
+  .planche h1 { font-size: 2.2rem; }
+  .l1 { font-size: 4.6rem; } .l2 { font-size: 3.05rem; } .l3 { margin-top: 5px; font-size: 2rem; }
+  .r1 { font-size: 2.75rem; white-space: nowrap; } .r2 { font-size: 2.25rem; } .r2.tres-long { font-size: 1.5rem; } .r1:only-child { font-size: 2.75rem; }
+  .premiers-pas .l2 { font-size: 2.5rem; } .premiers-pas .l3 { font-size: 2.05rem; }
+  .hero-retour .r1, .hero-retour .r1:only-child { font-size: 2.4rem; } .hero-retour .r2 { font-size: 2rem; } .hero-retour .r2.tres-long { font-size: 1.4rem; }
+  .planche .accroche, .planche-phrase { margin: 9px auto 4px; font-size: 1.03rem; }
+  .planche .promesse { margin-bottom: 12px; font-size: 0.97rem; line-height: 1.35; }
+  .hero:not(.hero-retour) .marque { display: none; }      /* déjà dit par le logo et l'accroche */
+  .planche .actions { gap: 9px; } .planche .actions .bouton { width: 100%; justify-content: center; }
+  .bouton.bouton-planche { padding: 16px; font-size: 1.44rem; }
+  .planche .passer-aide { display: none; }
+  .planche-liens { margin-top: 2px; } .planche-liens .bouton-discret { padding: 10px 2px; font-size: 0.92rem; }
+  .planche-semaine { gap: 12px; margin: 11px 0; padding: 10px 11px; }
+  .planche-flamme { gap: 6px; } .planche-flamme svg { height: 35px; } .planche-flamme b { font-size: 1.8rem; }
+  .planche-flamme b:not(:empty) + small { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .planche-jours li { font-size: 0.78rem; } .planche-jours li::before { width: 25px; height: 25px; margin-bottom: 3px; } .planche-jours li.pause::before { width: 21px; height: 21px; }
+  .planche .ecran-jour .sous-titre { margin-top: 10px; font-size: 1rem; }
+  .salle-perso { bottom: 8px; width: 106px; } .salle-perso.gauche { left: 14px; } .salle-perso.droite { right: 14px; }
+  .salle-bulle.bulle-diosl { left: 126px; right: 14px; bottom: 34px; padding: 10px 14px; font-size: 1rem; }
+  html:not([data-accueil]) .hero:not(.hero-retour) .mise-au-point { width: 210px; height: 210px; top: 0; margin-left: -105px; border-width: 9px; }
+  .mise-au-point > div { top: 5px; width: 340px; margin-left: -170px; }
+
+  .suite-jour { padding-top: 18px; } .suite-jour > * { margin-bottom: 10px; }
+  .suite-jour .reprise { padding: 11px 13px 10px; border-bottom-width: 5px; border-radius: 14px; } .suite-jour .reprise strong { font-size: 1.2rem; }
+  .suite-jour .missions { padding: 12px 13px 4px; border-bottom-width: 5px; border-radius: 14px; } .suite-jour .missions h2 { margin: 0; font-size: 1.16rem; } .suite-jour .missions-aide { display: none; }
+  .suite-jour .missions .mission { padding: 7px 0; }
+
+  main.accueil .choix-epreuve, .suite-jour:has(> :not([hidden], .ecran-jour-outil, .ecran-jour-compte)) + .choix-epreuve.choix-epreuve { padding-top: 22px; }
+  #liste-epreuves { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  #liste-epreuves > .epreuve { display: flex; flex-direction: row; align-items: center; gap: 11px; min-height: 50px; padding: 0 13px 0 0; border-bottom-width: 5px; border-radius: 14px; }
+  #liste-epreuves > .epreuve > .ico-matiere { top: auto; right: auto; align-self: stretch; width: 52px; height: auto; margin: 0; }
+  #liste-epreuves > .epreuve .ico-matiere-svg { width: 33px; height: 33px; }
+  #liste-epreuves > .epreuve .nom { flex: 0 0 66px; font-size: 1.25rem; }
+  #liste-epreuves .complet { display: none; }
+  #liste-epreuves .epreuve .info { display: block; font-size: 0.94rem; }
+  #liste-epreuves .poids { margin: 0 0 0 auto; padding: 0; font-size: 1rem; }
+  #liste-epreuves .commencee .poids, #liste-epreuves .progression-detail { display: none; }
+  #liste-epreuves .epreuve .progression-bloc { flex: 1; padding: 0; } #liste-epreuves .progression-bloc.petite .progression-barre { height: 10px; }
+  #liste-epreuves .compte-court { display: block; font-size: 0.9rem; font-weight: 600; white-space: nowrap; }
+  .progression-generale .legende-progression { justify-content: flex-start; margin-top: 9px; font-size: 0.86rem; }
+  .progression-generale .pli { margin-top: 9px; }
+  #barres-generales { grid-template-columns: minmax(0, 1fr); padding: 14px 4px 0; }
+
+  main.accueil .reviser { padding-top: 26px; padding-bottom: 22px; }
+  .outils { display: block; }
+  .rayon-outils { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; margin-bottom: 17px; }
+  .rayon-outils > h3 { grid-column: 1 / -1; margin: 0; padding: 0; font-size: 1.12rem; border: 0; }
+  .carte-outil { display: flex; align-items: center; gap: 10px; min-height: 62px; margin: 0; padding: 9px 11px 8px; border-bottom-width: 5px; border-radius: 14px; }
+  .carte-outil > .ico { display: block; flex: none; width: 26px; height: 26px; color: var(--or); }
+  .carte-outil.vedette > .ico { color: #ffd98c; }
+  .carte-outil > b { margin: 0; font-size: 1.06rem; }
+  .carte-outil > .carte-outil-texte, .carte-outil > .vue-outil { display: none; }
+  .outil-examen { display: contents; }
+  .outil-examen .carte-outil[aria-expanded="true"] { margin: 0; }
+  .outil-examen .examen-matieres { grid-column: 1 / -1; margin: 0; }
+
+  .bande-chemin > .bloc { height: auto; min-height: 190px; padding-top: 19px; padding-bottom: 22px; }
+  .chemin, .c2, .c3, .c4, .c5 { display: none; }
+  .bande-chemin-texte { width: auto; padding: 0 122px 0 0; }
+  .bande-chemin h2 { font-size: 1.62rem; } .bande-chemin p { margin: 5px 0 11px; font-size: 0.97rem; line-height: 1.35; }
+  .c1 { left: auto; right: 16px; top: auto; bottom: 18px; width: 112px; margin: 0; font-size: 0; } .c1 > i { width: 100px; height: 48px; margin-bottom: 0; box-shadow: 0 10px 0 #4fb3a6; } .c1 > :is(img, svg) { left: 4px; bottom: 16px; width: 104px; }
+
+  .banc-colonne { display: flex; flex-direction: column; align-items: stretch; gap: 8px; padding-top: 22px; padding-bottom: 18px; }
+  .banc-cote { display: contents; }
+  .bande-banc h2 { margin: 0; font-size: 1.44rem; }
+  .bande-banc .banc { order: 1; margin: 0 -16px; }
+  .bande-banc .banc-lecture { order: 2; flex: none; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 10px; margin: 0; font-size: 0.92rem; }
+  .bande-banc .banc-nature { display: none; }
+  /* Les boutons ne prennent pas de place au téléphone (on fait glisser DioSL), mais restent là pour le clavier et les
+     lecteurs d'écran ; « Pause » reste visible, à côté des mesures, tant que le personnage se promène tout seul */
+  .bande-banc .banc-commandes { position: absolute; right: 16px; top: 20px; z-index: 5; } .banc-colonne { position: relative; } .bande-banc h2 { padding-right: 58px; }
+  .bande-banc :is(#banc-gauche, #banc-droite):not(:focus-visible) { position: absolute; width: 1px; height: 1px; min-width: 0; min-height: 0; padding: 0; overflow: hidden; clip-path: inset(50%); }
+  .bande-banc .banc-pause { min-width: 46px; min-height: 46px; padding: 0; font-size: 0; border-bottom-width: 3px; }      /* l'icône seule ; le mot reste lu */
+  .bande-banc .banc-pause .ico { width: 20px; height: 20px; }
+
+  footer .pied-liens { line-height: 1.9; }
+  .bas-accueil, .bas-accueil:has(> #atouts[hidden]) { display: flex; flex-direction: column; gap: 9px; padding-top: 20px; padding-bottom: 20px; }
+  .bas-accueil .pli > p:first-of-type { margin-top: 12px; }
+  .bas-accueil .lettre { margin-top: 9px; padding: 18px 16px; } .bas-accueil .lettre h2 { font-size: 1.36rem; }
+}
+@media (max-width: 350px) {
+  .planche-liens { flex-direction: column; } .planche-liens .sep { display: none; } .planche-liens .bouton-discret { min-height: 40px; padding: 6px 2px; }
+  .r1, .r1:only-child { font-size: 2.3rem; } .l1 { font-size: 4rem; } .l2 { font-size: 2.7rem; } .l3 { font-size: 1.75rem; }
+  .premiers-pas .l2 { font-size: 2.1rem; } .premiers-pas .l3 { font-size: 1.75rem; }
+  .planche-jours li::before { width: 21px; height: 21px; } .planche-jours li.pause::before { width: 17px; height: 17px; }
+  .carte-outil { gap: 7px; padding: 8px 8px 7px; } .carte-outil > b { font-size: 0.97rem; } .carte-outil > .ico { width: 22px; height: 22px; }
+}

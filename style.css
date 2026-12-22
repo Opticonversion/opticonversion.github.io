@@ -430,13 +430,6 @@ select option { background: var(--carte); }
 }
 @media (max-width: 560px) { .epreuves > .epreuve, .epreuves > .epreuve:nth-last-child(-n+2) { grid-column: 1 / -1; min-height: 0; } }
 /* Accueil, téléphone : une épreuve = une ligne compacte (code, nom, barre). La page QCM garde ses cartes. */
-@media (max-width: 720px) {
-  #liste-epreuves { gap: 8px; }
-  #liste-epreuves > .epreuve { grid-column: 1 / -1; display: grid; grid-template-columns: 4.2em minmax(0, 1fr); align-items: baseline; column-gap: 10px; min-height: 0; padding: 14px 16px; }
-  #liste-epreuves .epreuve::before, #liste-epreuves .epreuve .info { display: none; }
-  #liste-epreuves .epreuve .nom { margin: 0; font-size: 1.15rem; }
-  #liste-epreuves .epreuve .progression-bloc { grid-column: 1 / -1; margin: 0; padding-top: 10px; }
-}
 .epreuve {
   position: relative; display: flex; flex-direction: column; align-items: stretch; min-height: 196px; padding: 22px; overflow: hidden;
   font: inherit; text-align: left; color: var(--texte); text-decoration: none; cursor: pointer;
@@ -463,10 +456,6 @@ select option { background: var(--carte); }
 .epreuve .part-ratees { background: rgba(var(--accent-rgb), 0.3); }
 
 /* ---------- 9. Accueil ---------- */
-.hero { position: relative; display: grid; gap: 2px; padding: 26px 0 24px; }
-.hero-texte { position: relative; z-index: 2; max-width: 660px; }
-.hero h1 { font-size: clamp(2.6rem, 6.4vw + 0.7rem, 5.4rem); line-height: 0.98; margin-bottom: 18px; }
-.accroche { font-size: 1.14rem; color: var(--doux); max-width: 54ch; margin: 0 0 24px; text-wrap: pretty; }
 .actions { display: flex; flex-wrap: wrap; gap: 12px; }
 .actions .bouton { margin-top: 0; }
 
@@ -507,38 +496,13 @@ select option { background: var(--carte); }
 /* Ancien emplacement de la mascotte : elle vit maintenant sur le banc */
 .hero-diosl { display: contents; }
 
-.carte-calc { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 16px; text-decoration: none; color: var(--texte); transition: transform 320ms var(--sortie), border-color var(--vite); }
-.carte-calc:hover { color: var(--texte); transform: translateY(-3px); border-color: rgba(var(--or-rgb), 0.5); }
-.carte-calc h2 { font-size: 1.45rem; }
-.carte-calc p { margin: 4px 0 0; color: var(--doux); font-size: 0.95rem; }
-.carte-calc .fleche { color: var(--or); font-size: 1.5rem; transition: transform 320ms var(--sortie); }
-.carte-calc:hover .fleche { transform: translateX(5px); }
 .carte.carte-revoir { border-color: rgba(var(--or-rgb), 0.5); }
 
 /* « Pour réviser » : l'essentiel en grand, puis les quatre autres outils en liste */
-.outils { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 28px; margin: 0 0 8px; }
-.outil { position: relative; display: flex; align-items: flex-start; gap: 16px; padding: 20px 4px; min-width: 0; color: var(--texte); text-decoration: none; border-top: 1px solid var(--bord); transition: padding 320ms var(--sortie); }
-.outil:hover { color: var(--texte); padding-left: 12px; }
-.outil-icone { flex: none; width: 30px; height: 30px; margin-top: 2px; color: var(--or); display: grid; place-items: center; }
-.outil-icone .ico { width: 28px; height: 28px; }
-.outil-texte { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.outil-texte b { font-family: var(--titre); font-size: 1.36rem; font-weight: 700; line-height: 1.15; }
-.outil-texte > span { color: var(--doux); font-size: 0.93rem; line-height: 1.45; }
-.outil .fleche { margin-left: auto; align-self: center; flex: none; color: var(--or); font-size: 1.4rem; opacity: 0; transform: translateX(-8px); transition: opacity var(--vite), transform 320ms var(--sortie); }
-.outil:hover .fleche, .outil-vedette .fleche { opacity: 1; transform: none; }
-.outil-vedette { grid-column: 1 / -1; align-items: center; margin-bottom: 10px; padding: 26px 26px; border: 1px solid rgba(var(--or-rgb), 0.45); border-radius: var(--rayon); background: var(--carte); }
-.outil-vedette:hover { padding-left: 26px; border-color: var(--or); }
-.outil-vedette .outil-icone { width: 54px; height: 54px; margin: 0; border-radius: 50%; color: var(--encre); background: var(--or-vif); }
-.outil-vedette b { font-size: clamp(1.6rem, 2.6vw + 0.9rem, 2.3rem); }
-.outil-vedette .outil-texte > span:last-child { font-size: 1rem; }
 /* Atelier des tracés sur l'accueil : toute la largeur, texte à gauche, tracé corrigé à droite (dessous au téléphone).
    Le dessin se fait une fois quand la carte arrive à l'écran (vivant.js pose .apercu-pret puis .dessine) :
    rayons l'un après l'autre, puis l'image A'B' mise au point. Sans vivant.js ou animations coupées : dessin déjà fini. */
-.outil-atelier { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); align-items: center; gap: 12px 28px; }
-.outil-tete { display: flex; align-items: flex-start; gap: 16px; min-width: 0; }
 .apercu-trace { display: block; border-radius: 10px; overflow: hidden; background: var(--f-papier); box-shadow: 0 10px 26px -14px rgba(0, 0, 0, 0.8); }
-.apercu-legende { display: block; padding: 7px 14px 8px; color: var(--f-encre-2); font-size: 0.84rem; line-height: 1.4; border-top: 1px solid var(--f-grille-fort); }
-@media (max-width: 720px) { .outil-atelier { grid-template-columns: minmax(0, 1fr); } }
 .apercu-pret .t-rayon line, .apercu-pret .t-image line { stroke-dasharray: var(--l) var(--l); stroke-dashoffset: var(--l); }
 .apercu-pret .t-pointe.image, .apercu-pret .t-label.image { opacity: 0; }
 .apercu-pret.dessine .t-rayon line, .apercu-pret.dessine .t-image line { animation: apercu-trait 700ms ease-out var(--t) forwards; }
@@ -552,15 +516,8 @@ select option { background: var(--carte); }
 @media (max-width: 520px) { .apercu-trace .trace .t-label { font-size: 20px; } .apercu-trace .trace .t-label.repere { font-size: 18px; } }
 
 /* Qui fait le site : un petit paragraphe signé, en bas de l'accueil */
-.qui { max-width: 62ch; margin: 56px 0 0; padding-top: 20px; border-top: 1px solid var(--bord); color: var(--doux); font-size: 0.97rem; }
-.qui p { margin: 0 0 8px; }
 
 /* Accueil d'un élève qui revient : haut de page plus court */
-.hero-retour { padding-top: 16px; }
-.hero-retour h1 { font-size: clamp(2.2rem, 5vw + 0.6rem, 4rem); }
-.hero-retour .accroche { margin-bottom: 18px; }
-.hero-retour .marque, .hero-retour .accroche, .hero-retour .promesse, .hero-retour .actions { display: none; }
-.hero-retour .jour { margin-top: 18px; }
 /* La ligne d'action sous le titre d'un élève qui revient (séance passée, faite, 1er jour de retour) : des liens, pas d'or */
 .ligne-action { display: flex; flex-wrap: wrap; gap: 0 22px; margin: 2px 0 8px; }
 .ligne-action a { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; font-weight: 700; color: var(--texte); text-decoration: underline; text-decoration-color: rgba(var(--or-rgb), 0.6); text-underline-offset: 4px; }
@@ -569,20 +526,8 @@ select option { background: var(--carte); }
 /* Ordinateur : la carte du jour à côté du banc d'optique (le banc reste dans le premier écran) */
 @media (min-width: 1000px) {
   /* Le banc et ses boutons forment un seul bloc (.banc-colonne) : plus de vide entre eux */
-  .hero-retour { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); column-gap: 40px; align-items: start; }
-  .hero-retour .hero-texte { grid-column: 1; grid-row: 1; }
-  .hero-retour .jour { grid-column: 1; grid-row: 2; margin-top: 8px; }
-  .hero-retour .banc-colonne { grid-column: 2; grid-row: 1 / span 2; }
-  .hero-retour .banc { margin: 0 0 0 -18px; }      /* ne dépasse plus du bord droit */
 }
 /* Téléphone et tablette : la carte de la séance est avant le banc d'optique, dans le code comme à l'écran */
-.outils-discrets .outil-vedette { grid-column: auto; align-items: flex-start; margin-bottom: 0; padding: 20px 4px; border: 0; border-top: 1px solid var(--bord); border-radius: 0; background: none; }
-.outils-discrets .outil-vedette:hover { padding-left: 12px; }
-.outils-discrets .outil-vedette .outil-icone { width: 30px; height: 30px; margin-top: 2px; border-radius: 0; color: var(--or); background: none; }
-.outils-discrets .outil-vedette b { font-size: 1.36rem; }
-.outils-discrets .outil-vedette .outil-texte > span:last-child { font-size: 0.93rem; }
-.outils-discrets .outil-vedette .fleche { opacity: 0; transform: translateX(-8px); }
-.outils-discrets .outil-vedette:hover .fleche { opacity: 1; transform: none; }
 
 /* Rythme (rythme.js) : objectif du jour avec son anneau, série de jours, compte à rebours des écrits.
    Accueil : carte sous les boutons du haut (élève qui a déjà répondu) ; profil : bloc « Ton rythme ». */
@@ -676,22 +621,12 @@ select option { background: var(--carte); }
 
 /* Première ouverture (index.html, html[data-accueil="premier"]) : un écran, une action (« Commencer », juste sous la
    phrase d'accueil), et seulement la matière à choisir dessous. Le menu (et la barre d'onglets du téléphone) reste visible. */
-.premiers-pas { display: none; }
-html[data-accueil="premier"] .premiers-pas { display: block; max-width: var(--lecture); margin: 0 auto; padding: 18px 0 0; background: none; border: 0; border-radius: 0; }
-html[data-accueil="premier"] main > :not(.premiers-pas, .a-faire-accueil) { display: none; }
-.premiers-actions-haut { margin: 4px 0 14px; }
 /* Réglages compacts, AVANT le bouton qu'ils servent : une ligne chacun (accueil : premiers pas, écran du jour) */
 .reglage-ligne { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 0 0 18px; }
 .reglage-ligne label { color: var(--texte); font-size: 1.02rem; font-weight: 700; }
 .reglage-ligne select { flex: 1 1 16rem; min-width: 0; width: 100%; max-width: 26rem; min-height: 48px; margin: 0; font-size: 1rem; text-overflow: ellipsis; }
-.choix-compact { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; margin-bottom: 10px; }
-@media (max-width: 400px) { .choix-compact { gap: 0 8px; } .choix-pastilles.choix-compact label { margin-right: 6px; } .choix-pastilles.choix-compact span { min-width: 50px; padding: 8px 12px; } }
-.choix-compact legend { float: left; margin: 0 4px 8px 0; }
-.choix-compact label { margin-bottom: 8px; }
 /* « Passer » et, à côté, ce que ça veut dire */
-.passer-ligne { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; margin: 0 0 22px; }
 .passer-aide { max-width: 32em; color: var(--tres-doux); font-size: 0.86rem; text-wrap: pretty; }
-.lien-seulement { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; color: var(--texte); text-decoration: underline; text-underline-offset: 3px; }
 .choix-pastilles legend small { color: var(--doux); font-size: 0.86rem; font-weight: 400; }
 /* Le nom complet sous l'abréviation (OGP, ETSO…) */
 .choix-matiere span small { display: block; margin-top: 1px; font-size: 0.74rem; font-weight: 400; line-height: 1.2; opacity: 0.85; }
@@ -701,25 +636,8 @@ html[data-accueil="premier"] main > :not(.premiers-pas, .a-faire-accueil) { disp
 .reglages-bilan h3 { margin: 0 0 14px; }
 main .tete-page + .premiers-reglages { margin-top: 6px; }
 /* « Cinq questions pour commencer. » : deux lignes au téléphone (à côté du compagnon), sans mot seul */
-@media (max-width: 520px) { #titre-premiers-pas { font-size: 1.8rem; } }
 /* Les jours suivants (index.html, html[data-accueil="jour"]) : l'écran de la séance du jour, seul sur l'accueil.
    Le menu reste ; « Passer pour aujourd'hui » rend l'accueil habituel. */
-.ecran-jour { display: none; }
-html[data-accueil="jour"] .ecran-jour { display: block; max-width: var(--lecture); margin: 0 auto; padding: 18px 0 0; background: none; border: 0; border-radius: 0; }
-html[data-accueil="jour"] main > :not(.ecran-jour, .a-faire-accueil) { display: none; }
-.ecran-jour .flamme-jour { display: flex; flex-wrap: wrap; align-items: center; gap: 0 6px; margin-top: 6px; color: var(--doux); font-size: 0.95rem; }
-.ecran-jour .flamme-jour .ico { width: 18px; height: 18px; color: var(--or); }
-.ecran-jour .sep { margin: 0 6px; color: var(--tres-doux); }
-.ecran-jour .premiers-reglages { margin-top: 26px; }
-.ecran-jour .premiers-actions-haut { display: block; }
-.ecran-jour .premiers-actions-haut .bouton-grand { width: 100%; min-height: 64px; justify-content: center; font-size: 1.25rem; }
-.ecran-jour .passer-ligne { justify-content: center; align-items: center; margin-top: 18px; font-size: 0.92rem; }
-@media (min-width: 721px) {
-  .ecran-jour .premiers-actions-haut .bouton-grand { width: auto; min-width: 360px; }
-  .ecran-jour .passer-ligne { justify-content: flex-start; }
-}
-.ecran-jour .bouton-grand.secondaire { color: var(--texte); }
-.ecran-jour-compte { margin-top: 26px; padding-top: 20px; border-top: 1px solid var(--bord); }
 .ecran-jour-compte .jour-mot { margin: 0; padding: 0; border: 0; }
 /* L'outil du jour (Atelier des tracés au 3e jour, définitions au 4e) : une grande carte teintée d'or en tête d'écran,
    avec son dessin ou son icône, son titre et le bouton or du jour */
@@ -764,7 +682,6 @@ html[data-accueil="jour"] main > :not(.ecran-jour, .a-faire-accueil) { display: 
 .perso-rangee input:focus-visible + .rond { outline: 2px solid var(--or); outline-offset: 2px; }
 @media (max-width: 340px) { .perso-rangee { grid-template-columns: repeat(4, minmax(0, 56px)); gap: 8px; } }   /* très petit écran : deux lignes, des ronds assez grands pour le doigt */
 .premiers-aide { margin: -6px 0 26px; color: var(--tres-doux); font-size: 0.9rem; text-wrap: pretty; }
-.premiers-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; }
 .bouton-grand { margin-top: 0; min-height: 56px; padding: 16px 44px; font-size: 1.1rem; }
 .jour-rappel a { font-weight: 700; }
 .rappel { margin-top: 22px; padding-top: 20px; border-top: 1px solid var(--bord); }
@@ -790,7 +707,6 @@ html[data-accueil="jour"] main > :not(.ecran-jour, .a-faire-accueil) { display: 
   .semaine { --l: 22px; --pas: 24px; }
   .jour .jour-action { flex: 1 1 100%; justify-content: center; }
   .rappel-ligne .bouton { flex: 1 1 100%; justify-content: center; padding-left: 16px; padding-right: 16px; }
-  .premiers-actions .bouton-grand { flex: 1 1 100%; justify-content: center; }
   .outil-jour { padding: 18px 16px 20px; }
   .outil-jour-titre { font-size: 1.4rem; }
   .outil-jour .bouton-grand { display: flex; justify-content: center; }
@@ -2441,7 +2357,6 @@ html.vue-vitrine #titre-montures { font-size: clamp(1.8rem, 3vw + 1rem, 2.6rem);
 .invitation-appli .ico-partager { width: 18px; height: 18px; vertical-align: -3px; color: var(--or); }
 .bouton-discret { background: none; border: 0; color: var(--doux); font: inherit; font-size: 0.9rem; cursor: pointer; padding: 10px 6px; min-height: 44px; white-space: nowrap; text-decoration: underline; text-underline-offset: 3px; }
 .bouton-discret:hover { color: var(--or); }
-.passer-ligne .bouton-discret { padding-left: 0; padding-right: 0; }   /* aligné sur le reste de la colonne */
 
 /* ---------- 15. Pied de page ---------- */
 footer { margin: 0; padding: 26px max(18px, calc((100% - var(--large)) / 2 + 18px)); color: #d6dbe6; background: #1b2233; font-size: 0.9rem; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; line-height: 1.5; }
@@ -2526,10 +2441,6 @@ html[data-fond="sombre"] [data-epreuve] { --accent-texte: rgb(var(--accent-rgb))
   .def-outils .def-themes { margin-right: 0; padding-right: 0; }
   .vue-deux .liste-shorts { margin-right: -16px; padding-right: 16px; }
   .def-badge { white-space: normal; text-align: center; }
-  .outils { grid-template-columns: minmax(0, 1fr); }
-  .outil-vedette { padding: 20px 18px; gap: 14px; }
-  .outil-vedette:hover { padding-left: 18px; }
-  .outil-vedette .outil-icone { width: 44px; height: 44px; }
   .choix button { padding-left: 56px; }
   .choix button::before { left: 13px; }
   .specificites > summary { padding-left: 16px; }
@@ -2806,7 +2717,6 @@ html:has(body.en-examen) { scroll-padding-top: 150px; }
 /* ---------- Plan de révision (rythme.js, creerLignePlan) : « Cette semaine : … » et « Pourquoi ces thèmes ? » ---------- */
 /* Sur la carte du jour (accueil, profil) : une ligne sous la semaine ; sur l'écran du jour : juste au-dessus des choix */
 .plan-semaine { margin: 16px 0 0; padding-top: 14px; border-top: 1px solid var(--bord); }
-.ecran-jour .plan-semaine { margin: 0 0 20px; padding: 0; border: 0; }
 .plan-ligne { margin: 0; max-width: 32em; color: var(--texte); font-size: 1rem; line-height: 1.5; text-wrap: pretty; }
 .plan-ligne b { color: var(--or-clair); font-weight: 700; }
 .plan-raisons, .plan-regle { max-width: 36em; text-wrap: pretty; }   /* ~70 signes par ligne */
@@ -2825,18 +2735,10 @@ html:has(body.en-examen) { scroll-padding-top: 150px; }
 }
 
 /* ---------- Accueil : la case « Examen blanc » des outils (index.html) : un clic présente les 5 matières ---------- */
-.outil-examen { min-width: 0; }
-.outil-examen > .outil { width: 100%; margin: 0; font: inherit; text-align: left; background: none; border: 0; border-top: 1px solid var(--bord); border-radius: 0; cursor: pointer; }
-.outil-examen > .outil[aria-expanded="true"] .fleche { opacity: 1; transform: rotate(90deg); }
 /* Ouverte : la case prend toute la largeur, les 5 matières sur une ligne (3 + 2 sur un écran étroit) */
-.outil-examen:has(> .examen-matieres:not([hidden])) { grid-column: 1 / -1; }
-.examen-matieres { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; max-width: 640px; margin: -4px 0 20px; padding-left: 46px; }
 .examen-matieres[hidden] { display: none; }
 .examen-matieres .jour-matiere { flex-direction: column; gap: 1px; text-decoration: none; }
 .examen-matieres .jour-matiere small { color: var(--doux); font-size: 0.78rem; font-weight: 400; }
-@media (max-width: 620px) {
-  .examen-matieres { grid-template-columns: repeat(3, minmax(0, 1fr)); padding-left: 0; }
-}
 
 /* ---------- « À revoir » trié par type d'erreur (qcm.html, afficherFiltresErreurs) ---------- */
 .aide-erreurs { margin: -8px 0 22px; max-width: 62ch; color: var(--doux); font-size: 0.95rem; line-height: 1.5; }
@@ -3986,12 +3888,7 @@ main #zone > .barre-serie-q[data-record] .barre-remplie { background: #c8783f; }
 @media (max-width: 400px) { .interlude { --w: 120px; } }
 /* Accueil : la phrase du jour du compagnon (rythme.js, afficherBulleAccueil), une fois par jour : petit à gauche, sa bulle
    à droite, en haut de l'écran de la séance du jour (il remplace alors le compagnon du titre) ou du haut de page */
-.bulle-accueil { --w: 92px; max-width: 34rem; margin: 0 0 14px -6px; }
-.bulle-accueil .bulle-accueil-perso { flex: none; width: var(--w); }
 /* La bulle prend la largeur de sa phrase : une phrase courte dans une bande ivoire très large faisait « surligné » (13 déc. 2026) */
-.diosl-cote.bulle-accueil .bulle-diosl { flex: 0 1 auto; }
-.bulle-accueil .bulle-accueil-perso img { display: block; width: 100%; height: auto; }
-.ecran-jour.avec-bulle .tete-compagnon { display: none; }
 .bulle-diosl:has(.mot:not(.dit)) { cursor: pointer; }   /* un toucher affiche toute la phrase */
 /* Fin de série (qcm.html, afficherBilan) : le compagnon au-dessus de l'anneau, sa bulle à gauche, la pointe vers sa bouche */
 .bilan-dit { --w: 92px; display: flex; align-items: flex-start; justify-content: center; gap: 0; max-width: 26rem; margin: 0 auto 10px; text-align: left; }
@@ -4430,18 +4327,6 @@ button, .bouton, .exo-carte, .def-carte { touch-action: manipulation; }
 }
 
 /* ---------- Accueil : la bande du mode histoire (19 déc. 2026, choix de David : discrète, une touche de turquoise) ---------- */
-.bande-histoire { --turquoise: #5fd6c6; display: flex; align-items: center; gap: 14px; margin: 22px 0 18px; padding: 12px 14px; background: var(--carte);
-  border: 1px solid var(--bord); border-left: 4px solid var(--turquoise); border-radius: 16px; color: var(--texte); text-decoration: none;
-  transition: border-color var(--vite), background var(--vite); }
-.bande-histoire:hover { color: var(--texte); background: var(--carte-survol); border-color: rgba(95, 214, 198, 0.45); border-left-color: var(--turquoise); }
-.bande-histoire:focus-visible { outline: 2px solid var(--turquoise); outline-offset: 3px; }
-.pion-histoire { flex: none; width: 52px; height: 52px; border-radius: 50%; background: #1d4a4c; display: grid; place-items: center; overflow: hidden; }
-.pion-histoire img { width: 50px; height: auto; margin-top: 10px; }
-.bande-histoire-texte { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.bande-histoire-texte b { font-family: var(--titre); font-weight: 900; font-size: 1.08rem; color: var(--turquoise); }
-.bande-histoire-texte small { font-size: 0.92rem; color: var(--doux); line-height: 1.35; }
-.bande-histoire-aller { flex: none; font-family: var(--titre); font-weight: 900; color: var(--turquoise); padding: 10px 16px; border: 2px solid var(--turquoise); border-radius: 99px; }
-@media (max-width: 420px) { .bande-histoire-aller { display: none; } }
 
 /* ---------- Les icônes des matières (19 déc. 2026, demande de David : « partout dans le site ») ----------
    Le rond est posé par icones-matieres.js sur les cartes et onglets des épreuves ; le dessin est à la couleur de l'épreuve. */
@@ -4451,11 +4336,6 @@ button, .bouton, .exo-carte, .def-carte { touch-action: manipulation; }
 /* Cartes des épreuves (accueil, QCM) : en haut à droite */
 .epreuve > .ico-matiere { position: absolute; top: 18px; right: 18px; width: 50px; height: 50px; }
 .epreuve > .ico-matiere ~ .code, .epreuve > .ico-matiere ~ .nom { margin-right: 56px; }
-@media (max-width: 720px) {
-  #liste-epreuves > .epreuve { padding-right: 72px; }
-  #liste-epreuves > .epreuve > .ico-matiere ~ .code, #liste-epreuves > .epreuve > .ico-matiere ~ .nom { margin-right: 0; }
-  #liste-epreuves > .epreuve > .ico-matiere { top: 50%; right: 14px; width: 44px; height: 44px; margin-top: -22px; }
-}
 /* Onglets de Définitions et de l'Atelier : au-dessus du nom */
 .def-epreuve > .ico-matiere { width: 30px; height: 30px; margin-bottom: 2px; }
 .atelier > .ico-matiere { width: 32px; height: 32px; margin-bottom: 2px; }
