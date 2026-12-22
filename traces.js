@@ -1003,6 +1003,44 @@
     return pts;
   }
 
+  // ---------- La loupe : au doigt, on voit ce qu'il cache ----------
+  // Une copie grossie du dessin, dans un rond au-dessus du doigt, centrée sur le point qu'on tient (ou sur le bout du rayon
+  // qu'on tire). Elle ne montre que ce qui est déjà sur la feuille : aucune aide à trouver la réponse.
+  const loupe = (() => {
+    const D = 124, FOIS = 2;                         // son diamètre en pixels ; le grossissement, par rapport à la feuille à l'écran
+    let boite = null, copie = null, vieille = true, cote = 0;
+    function cacher() { if (boite) boite.remove(); boite = copie = null; vieille = true; cote = 0; }
+    // p : le centre à montrer (unités du dessin) ; e : le doigt ; accroche : le point tient sur un repère
+    function montrer(p, e, accroche) {
+      const l = svg.getBoundingClientRect();
+      if (!l.width) return;
+      if (!boite) {
+        boite = document.createElement("div");
+        boite.className = "loupe-trace"; boite.setAttribute("aria-hidden", "true");
+        $("ecran-jeu").appendChild(boite);
+      }
+      if (vieille) {
+        copie = svg.cloneNode(true);
+        ["id", "role", "tabindex", "style", "aria-labelledby", "aria-describedby"].forEach(a => copie.removeAttribute(a));
+        copie.setAttribute("class", "trace");
+        boite.replaceChildren(copie);
+        vieille = false;
+      }
+      const g = svg.querySelector(".t-cible"), g2 = copie.querySelector(".t-cible");
+      if (g && g2) g2.setAttribute("transform", g.getAttribute("transform") || "");
+      const c = D / FOIS * W / l.width;              // la largeur de feuille vue dans la loupe
+      copie.setAttribute("viewBox", (p.x - c / 2) + " " + (p.y - c / 2) + " " + c + " " + c);
+      boite.classList.toggle("accroche", !!accroche);
+      // Au-dessus du doigt ; sous la barre du haut il n'y a pas la place : à côté, du côté libre, et elle y reste
+      const barre = document.querySelector(".jeu-tete").getBoundingClientRect().bottom, haut = e.clientY - D - 34;
+      let x = e.clientX, y = haut;
+      if (haut < Math.max(0, barre) + 4) { if (!cote) cote = e.clientX < innerWidth / 2 ? 1 : -1; x += cote * (D / 2 + 46); y = Math.max(Math.max(0, barre) + 4, haut); } else cote = 0;
+      x = Math.max(D / 2 + 4, Math.min(innerWidth - D / 2 - 4, x));
+      boite.style.transform = "translate(" + Math.round(x - D / 2) + "px, " + Math.round(y) + "px)";
+    }
+    return { montrer, cacher, refaire() { vieille = true; } };
+  })();
+
   const TOL_PLACER = 0.35;   // tolérance la plus large acceptée pour un point posé (en carreaux), hors Vision
   function gestePlacer(E, fini) {
     const c = cible(E);
@@ -1092,6 +1130,7 @@
       if (origine) rond(origine, 10, "choisi");
       if (survol) rond(survol, 10, "survol");
       if (bEffacer) bEffacer.disabled = !actes.length && !depart;
+      loupe.refaire();
       dire();
     }
     // Le point le plus proche d'un endroit touché : d'abord les points du dessin et les croisements, sinon le quadrillage
@@ -1342,6 +1381,7 @@
       if (appui.deplace) {
         // Le réticule suit le déplacement du doigt (ou de la souris quand on l'a attrapé) sans sauter dessous ; sinon il suit la souris
         if (appui.bouge) poser(appui.doigt || appui.quoi === "cible" ? { x: appui.pos0.x + p.x - appui.p0.x, y: appui.pos0.y + p.y - appui.p0.y } : p);
+        if (appui.bouge && e.pointerType === "touch") loupe.montrer({ x: X(posMm.x), y: Y(posMm.y) }, e, sur && sur !== "le quadrillage" && sur !== "l'axe");
       } else if (trace && appui.bouge) {
         // Glisser d'un point à l'autre : aperçu du rayon
         const vise = candidatPres(p, appui.cand), a = ecran(appui.cand), b = vise && !meme(vise, appui.cand) ? ecran(vise) : p;
@@ -1350,6 +1390,7 @@
         const cible2 = vise && !meme(vise, appui.cand) ? vise : null;
         if (!meme(glisseDe, appui.cand) || !meme(survol, cible2) || (survol && !cible2)) { glisseDe = appui.cand; survol = cible2; redessiner(); }
         dire("De " + appui.cand.nom + (cible2 ? " vers " + cible2.nom + "." : " vers…"));
+        if (e.pointerType === "touch") { loupe.refaire(); loupe.montrer(b, e, !!cible2); }
       }
       e.preventDefault();
     };
@@ -1357,6 +1398,7 @@
       if (!appui) return;
       const a = appui, p = versSvg(e);
       appui = null;
+      loupe.cacher();
       aide.setAttribute("aria-live", "polite");
       apercu.setAttribute("visibility", "hidden");
       viseur.setAttribute("visibility", "hidden");
@@ -1380,7 +1422,7 @@
       // Le point est posé : au téléphone, « Valider » vient à l'écran s'il était resté dessous
       if (bouge && etroit() && bValider && bValider.getBoundingClientRect().bottom > innerHeight - 4) cadrerSousDessin(true, "");
     };
-    const surAnnule = () => { appui = null; glisseDe = null; survol = null; survolRayon = null; svg.classList.remove("saisi"); svg.style.cursor = ""; apercu.setAttribute("visibility", "hidden"); viseur.setAttribute("visibility", "hidden"); };
+    const surAnnule = () => { appui = null; loupe.cacher(); glisseDe = null; survol = null; survolRayon = null; svg.classList.remove("saisi"); svg.style.cursor = ""; apercu.setAttribute("visibility", "hidden"); viseur.setAttribute("visibility", "hidden"); };
     const surSortie = () => { if (!appui && !fait && (survol || survolRayon)) { survol = null; survolRayon = null; redessiner(); } };
     // Échap : on lâche le départ en cours. Ctrl+Z (ou Cmd+Z) : on efface le dernier tracé.
     const surTouche = e => {
@@ -1395,6 +1437,7 @@
       svg.removeEventListener("pointerdown", surAppui); svg.removeEventListener("pointermove", surBouge);
       svg.removeEventListener("pointerup", surLache); svg.removeEventListener("pointercancel", surAnnule); svg.removeEventListener("pointerleave", surSortie);
       document.removeEventListener("keydown", surTouche);
+      loupe.cacher();
       svg.onkeydown = null; svg.onfocus = null; svg.onblur = null; svg.setAttribute("aria-describedby", "trace-legende"); svg.removeAttribute("tabindex"); svg.style.touchAction = ""; svg.style.cursor = ""; svg.classList.remove("saisi");
       majRoleDessin();
       nettoyerGlisser = () => {};
