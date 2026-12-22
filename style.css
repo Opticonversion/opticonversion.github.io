@@ -1296,7 +1296,9 @@ kbd.touche { display: inline-block; min-width: 1.9em; margin: 0 1px; padding: 0 
 .def-carte:not(.retournee) .def-verso, .def-carte.retournee .def-recto { visibility: hidden; transition: transform 720ms var(--sortie), visibility 0s 320ms; }
 .def-carte:not(.retournee):hover .def-recto { transform: rotateY(-7deg) rotateX(3deg); }
 .def-carte.retournee { cursor: default; }
+#ecran-revision { overflow-anchor: none; }      /* le navigateur ne rattrape pas le défilement quand la carte change de hauteur */
 .def-carte.sans-tour .def-face { transition: none; }
+html.carte-en-vol { overflow-x: hidden; } html.carte-en-vol body { overflow-x: clip; }
 .def-carte.carte-partie { position: fixed; z-index: 5; margin: 0; pointer-events: none; } .def-carte.carte-partie .def-face { transition: none; }
 .def-carte.retournee .def-recto { transform: rotateY(-180deg); }
 .def-carte.retournee .def-verso { transform: rotateY(0); }

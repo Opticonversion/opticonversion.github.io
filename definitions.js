@@ -405,6 +405,9 @@
     $("def-actions-verso").hidden = true;
     $("def-retourner").focus({ preventScroll: true });
     montrerAnnuler(!!annulable);
+    // Petit téléphone : après une longue définition, la page restait descendue et le terme suivant passait au-dessus de l'écran
+    const haut = matchMedia("(max-width: 720px)").matches ? 70 : 90, y = carte.getBoundingClientRect().top;
+    if (y < haut) window.scrollBy({ top: y - haut, behavior: "auto" });
   }
   // ----- Annuler la dernière réponse (« Je savais » ou « À revoir » touché trop vite) -----
   let annulable = null;      // { pile, toutes, sues1, ratees, id, avant } : l'état juste avant la réponse
@@ -482,13 +485,14 @@
     Object.assign(v.style, { left: r.left + "px", top: r.top + "px", width: r.width + "px", height: r.height + "px" });
     document.querySelectorAll(".carte-partie").forEach(x => x.remove());
     return () => {
+      document.documentElement.classList.add("carte-en-vol");      // elle sort par le côté sans élargir la page (style.css)
       $("ecran-revision").appendChild(v);
       const o = v.getBoundingClientRect();      // l'écran de révision a son propre repère : on remet la copie pile sur la carte
       v.style.left = 2 * r.left - o.left + "px"; v.style.top = 2 * r.top - o.top + "px";
       v.animate(savait
         ? [{ transform: "none", opacity: 1 }, { transform: "translateX(" + Math.round(innerWidth * 0.75) + "px) rotate(9deg)", opacity: 0 }]
         : [{ transform: "none", opacity: 1 }, { transform: "translateY(34px) scale(0.9)", opacity: 0 }],
-      { duration: savait ? 380 : 320, easing: "cubic-bezier(.4, 0, .7, .4)", fill: "forwards" }).onfinish = () => v.remove();
+      { duration: savait ? 380 : 320, easing: "cubic-bezier(.4, 0, .7, .4)", fill: "forwards" }).onfinish = () => { v.remove(); document.documentElement.classList.toggle("carte-en-vol", !!document.querySelector(".carte-partie")); };
     };
   }
   function repondre(savait) {
