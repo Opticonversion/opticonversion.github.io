@@ -13,16 +13,16 @@
   margin-right: calc(-1 * clamp(14px, (100vw - 640px) / 2 + 6px, 76px)); pointer-events: none; }
 .matieres-histoire a { flex: none; pointer-events: auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; width: 46px; min-height: 46px; margin-top: 2px; border-radius: 14px; color: var(--doux); text-decoration: none; }
 .rond-matiere { display: grid; width: 44px; height: 44px; padding: 3px; border-radius: 50%;
-  background: conic-gradient(rgb(var(--accent-rgb)) var(--p), #2a303c 0); box-shadow: 0 3px 0 rgba(0, 0, 0, 0.3); transition: transform var(--vite); }
-.disque-matiere { --plat: #1d2330; --i2: color-mix(in srgb, currentColor 42%, var(--plat)); display: grid; place-items: center; border-radius: 50%;
-  background: var(--plat); color: rgb(var(--accent-rgb)); box-shadow: 0 0 0 2px var(--fond); transition: background 260ms var(--sortie), color 260ms var(--sortie); }
+  background: conic-gradient(rgb(var(--accent-rgb)) var(--p), var(--creux) 0); box-shadow: 0 3px 0 rgba(0, 0, 0, 0.2); transition: transform var(--vite); }
+.disque-matiere { --plat: var(--carte); --i2: color-mix(in srgb, currentColor 42%, var(--plat)); display: grid; place-items: center; border-radius: 50%;
+  background: var(--plat); color: var(--accent-texte); box-shadow: 0 0 0 2px var(--fond); transition: background 260ms var(--sortie), color 260ms var(--sortie); }
 .disque-matiere .ico-matiere-svg { width: 23px; height: 23px; }
 .nom-matiere { display: none; font-family: var(--titre); font-weight: 900; font-size: 0.78rem; }
 .matieres-histoire a:hover { color: var(--texte); }
 .matieres-histoire a:hover .rond-matiere { transform: scale(1.06); }
-.matieres-histoire a[aria-current] { color: rgb(var(--accent-rgb)); }
+.matieres-histoire a[aria-current] { color: var(--accent-texte); }
 .matieres-histoire a[aria-current] .disque-matiere { --plat: rgb(var(--accent-rgb)); --i2: color-mix(in srgb, var(--encre) 45%, var(--plat)); color: var(--encre); }
-.matieres-histoire a:focus-visible { outline: 2px solid rgb(var(--accent-rgb)); outline-offset: 2px; }
+.matieres-histoire a:focus-visible { outline: 3px solid var(--or); outline-offset: 2px; }
 @media (min-width: 721px) { .matieres-histoire { top: 84px; } }
 /* téléphone peu haut : ronds un peu plus petits, pour que les cinq tiennent entre l'en-tête et la barre de la case */
 @media (max-width: 720px) and (max-height: 560px) { .matieres-histoire { gap: 0; } .matieres-histoire a { min-height: 42px; margin-top: 0; } .rond-matiere { width: 40px; height: 40px; } .disque-matiere .ico-matiere-svg { width: 21px; height: 21px; } }
@@ -42,6 +42,8 @@ main.arrive .plateau { animation-duration: 640ms; }
 @keyframes net-chemin { from { opacity: 0; filter: blur(9px); } }
 
 /* ---------- La carte ---------- */
+/* Les pièces du chemin restent sombres, même sur le site clair : leurs textes et leurs ors gardent les teintes d'avant */
+.plateau { --texte: #f3eee4; --or: #d9b26f; --or-clair: #ecd3a0; }
 .plateau { position: relative; margin: 0 -18px; overflow: hidden; display: flex; flex-direction: column-reverse; }   /* paliers rangés 1 → 4, le 1er en bas */
 .plateau .palier { position: relative; margin: 0; padding: 0; background: transparent; border: none; border-radius: 0; box-shadow: none; max-width: none; }
 .plateau .palier::before, .plateau .palier::after { content: none; }
@@ -211,24 +213,23 @@ main.arrive .plateau { animation-duration: 640ms; }
 
 /* ---------- La barre du bas (façon panneau de jeu) ---------- */
 .barre-case { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; padding: 10px 14px calc(12px + env(safe-area-inset-bottom));
-  background: var(--fond-2); border-top: 1px solid var(--bord-fort); }
+  background: var(--carte); border-top: 2px solid var(--bord); }
 .barre-dedans { max-width: 640px; margin: 0 auto; }
 .progres-palier { display: flex; align-items: center; gap: 12px; font-family: var(--titre); font-weight: 800; font-size: 0.85rem; color: var(--doux); }
 .progres-palier > span:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.jauge { flex: 1; min-width: 60px; height: 10px; border-radius: 99px; background: #2a303c; overflow: hidden; }
-.jauge i { display: block; height: 100%; background: var(--or); border-radius: 99px; transition: width 600ms var(--sortie); }
+.jauge { flex: 1; min-width: 60px; height: 10px; border-radius: 99px; background: var(--creux); overflow: hidden; }
+.jauge i { display: block; height: 100%; background: var(--sol); border-radius: 99px; transition: width 600ms var(--sortie); }
 .ligne-jouer { display: flex; align-items: center; gap: 12px; margin-top: 8px; }
 /* l'icône de la case choisie, sur un petit jeton (ivoire : à jouer ; or : déjà faite) */
 .pion-barre { --plat: #fdf9f0; --i2: color-mix(in srgb, currentColor 42%, var(--plat)); flex: none; display: grid; place-items: center; width: 48px; height: 48px;
   border-radius: 50%; background: var(--plat); color: var(--mur); box-shadow: 0 4px 0 #a99c85; }
-.pion-barre.faite { --plat: var(--or-clair); color: #3b2a0f; box-shadow: 0 4px 0 #8a6630; }
+.pion-barre.faite { --plat: var(--or-vif); color: #3b2a0f; box-shadow: 0 4px 0 #8a6630; }
 .pion-barre .ico-case { width: 31px; height: 31px; overflow: visible; }
 .pion-barre .num { font-size: 1.25rem; }
 .info-case { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .nom-case { font-family: var(--titre); font-weight: 900; font-size: 1.1rem; line-height: 1.2; color: var(--texte); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
 .detail-case { font-size: 0.9rem; color: var(--doux); }
-.ligne-jouer .bouton { margin-top: 0; padding: 13px 30px; font-size: 1.05rem; box-shadow: 0 5px 0 #8a6630; }
-.ligne-jouer .bouton:active { transform: translateY(3px); box-shadow: 0 2px 0 #8a6630; }
+.ligne-jouer .bouton { margin-top: 0; padding: 13px 30px; font-size: 1.05rem; }
 .barre-case.refus .info-case { animation: secoue 420ms; }
 .lien-rester { position: relative; margin-left: 6px; padding: 0; background: none; border: none; font: inherit; color: var(--or); text-decoration: underline; cursor: pointer; }
 

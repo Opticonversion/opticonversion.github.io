@@ -9,8 +9,8 @@
   "scope": "/",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#13171f",
-  "theme_color": "#13171f",
+  "background_color": "#fff8ea",
+  "theme_color": "#edc063",
   "categories": ["education"],
   "icons": [
     { "src": "img/icone-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },

@@ -13,7 +13,7 @@
 // =====================================================================
 
 // <versionner> (partie écrite par versionner.py, ne pas modifier à la main)
-const VERSION = "55a3510dee";
+const VERSION = "aa4009ab85";
 const FICHIERS = [
   "accueil.js?v=aedfcfb6",
   "amis.html",
@@ -62,7 +62,7 @@ const FICHIERS = [
   "fiches.css?v=2a483049",
   "gestion.html",
   "gestion.js?v=9ce8d8bf",
-  "histoire.css?v=c28cfa2d",
+  "histoire.css?v=3b792a96",
   "histoire.html",
   "histoire.js?v=6d69a863",
   "icones-matieres.js?v=22087986",
@@ -312,7 +312,7 @@ const FICHIERS = [
   "polices/nunito.woff2",
   "polices/public-sans.woff2",
   "pour-les-profs.html",
-  "prof.css?v=6de73342",
+  "prof.css?v=dc91661a",
   "prof.html",
   "prof.js?v=b85bc9b4",
   "qcm.html",
@@ -350,7 +350,7 @@ const FICHIERS = [
   "specificites-U42.js?v=33080df6",
   "specificites-U43.js?v=d64dab99",
   "specificites-U5.js?v=67020765",
-  "style.css?v=08117798",
+  "style.css?v=955aeb65",
   "sujets-U3.js?v=f1429d02",
   "sujets-U41.js?v=85599410",
   "sujets-U42.js?v=c6f50368",
@@ -443,10 +443,10 @@ async function fichier(event, versionne) {
 function horsLigne() {
   return new Response(
     '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">' +
-    '<title>Hors ligne</title><body style="background:#13171f;color:#f3eee4;font-family:system-ui,sans-serif;padding:32px 20px;line-height:1.5">' +
-    '<h1 style="color:#ecd3a0;font-size:1.4rem">Pas de connexion</h1>' +
+    '<title>Hors ligne</title><body style="background:#fff8ea;color:#1b2233;font-family:system-ui,sans-serif;padding:32px 20px;line-height:1.5">' +
+    '<h1 style="font-size:1.4rem">Pas de connexion</h1>' +
     "<p>Cette page n'a pas encore été gardée sur ton appareil. Reviens quand internet est revenu.</p>" +
-    '<p><a href="./" style="color:#d9b26f">Retour à l\'accueil</a></p>',
+    '<p><a href="./" style="color:#8a5f10">Retour à l\'accueil</a></p>',
     { status: 503, headers: { "Content-Type": "text/html; charset=utf-8" } });
 }
 

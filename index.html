@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Révise le BTS Opticien-Lunetier en t'entraînant : plus de 1 000 questions corrigées et expliquées sur les 5 épreuves, à partir des sujets officiels, des tracés et des calculateurs d'optique. Gratuit.">
-<meta name="theme-color" content="#13171f">
-<meta name="color-scheme" content="dark"><style>html { background: #13171f; }</style><!-- fond sombre dès la première image : pas de flash blanc entre deux pages -->
+<meta name="theme-color" content="#edc063">
+<meta name="color-scheme" content="light"><style>html { background: #fff8ea; }</style><!-- fond crème dès la première image : pas de flash entre deux pages -->
 <!-- Ces balises "og" règlent l'aperçu quand on partage le lien (WhatsApp, Discord, Messenger…) -->
 <title>Opticonversion · Révise le BTS OL en t'entraînant</title>
 <!-- Partage d'un lien (ajouter-balises-partage.py) -->
@@ -22,7 +22,6 @@
 <meta name="twitter:card" content="summary_large_image">
 <!-- fin du partage -->
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='none' stroke='%23d9b26f' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23d9b26f'/%3E%3C/svg%3E">
-<script>/* Fond choisi par l'élève (profil), appliqué avant l'affichage */ try { if (localStorage.getItem("fond") === "clair") { document.documentElement.dataset.fond = "clair"; var m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = "#1a1f2a"; } } catch (e) {}</script>
 <script>/* Première ouverture : aucune réponse, pas de compte, écran pas encore passé (rythme.js, preparerPremiersPas). Les robots d'indexation voient la page normale. */ try { var pr = localStorage.getItem("progression"), robot = /bot|crawl|spider|lighthouse/i.test(navigator.userAgent); if ((!pr || pr === "{}") && !localStorage.getItem("compte-uid") && localStorage.getItem("accueil") !== "passe" && !robot) document.documentElement.dataset.accueil = "premier"; else if (pr && pr !== "{}" && !robot) { /* Les jours suivants : l'écran de la séance du jour, tant qu'elle n'est ni faite ni passée (rythme.js, preparerEcranDuJour, qui confirme ou corrige) */ var d = new Date(), k = d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2), j = JSON.parse(localStorage.getItem("jours") || "{}") || {}, o = Number(localStorage.getItem("objectif")) || 10, e = j[k] || {}; if (Object.keys(j).some(function (x) { return x < k && j[x] && j[x].n > 0; }) && localStorage.getItem("seance-passee") !== k && !e.ok && !(e.n >= o)) document.documentElement.dataset.accueil = "jour"; } } catch (e) {}</script>
 <link rel="preload" href="polices/bodoni-moda.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="polices/atkinson-hyperlegible-next.woff2" as="font" type="font/woff2" crossorigin>
@@ -35,7 +34,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Opticonversion">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<link rel="stylesheet" href="style.css?v=08117798">
+<link rel="stylesheet" href="style.css?v=955aeb65">
 </head>
 <body data-rafraichir="oui">
 
