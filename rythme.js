@@ -269,8 +269,8 @@ const CHEMIN_FLAMME_MILIEU = "M50 120C35 120 27 109 29 96C31 83 41 77 44 64C46 5
 const CHEMIN_FLAMME_COEUR = "M50 120C42 120 37 114 38 106C39 98 45 93 47 84C53 90 59 97 60 106C60 114 57 120 50 120Z";
 // Les trois langues de feu (de l'extérieur au cœur), l'éclat des étincelles et le centre du halo
 function couleursFlamme(n) {
-  return n >= FLAMME_CUIVRE ? { langues: ["#b4592a", "#e08648", "#ffe2c4"], etincelle: "#ffd2a8", halo: ["#f09a5a", "#c8783f"] }
-    : { langues: ["#c9923f", "#e9bd6c", "#fff3d6"], etincelle: "#ffe7b0", halo: ["#f3c674", "#d9b26f"] };
+  return n >= FLAMME_CUIVRE ? { langues: ["#d14f1c", "#ff8a3d", "#ffe08a"], etincelle: "#ffb26b", halo: ["#ff9a4d", "#e0662a"] }
+    : { langues: ["#ee8a1d", "#ffbd3a", "#fff0b3"], etincelle: "#ffc94d", halo: ["#ffc34a", "#f0a030"] };
 }
 function lireFlamme() { return typeof Coffre !== "undefined" ? Coffre.lireJson("flamme") : {}; }
 function ecrireFlamme(f) { if (typeof Coffre !== "undefined") Coffre.ecrireJson("flamme", f); }

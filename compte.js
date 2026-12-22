@@ -118,7 +118,7 @@ function majIcone(a) {
     const f = document.createElement("span");
     f.className = "flamme-compte" + (serie >= 7 ? " cuivre" : "");
     f.setAttribute("aria-hidden", "true");
-    const teintes = serie >= 7 ? ["#b4592a", "#e08648", "#ffe2c4"] : ["#c9923f", "#e9bd6c", "#fff3d6"];
+    const teintes = serie >= 7 ? ["#d14f1c", "#ff8a3d", "#ffe08a"] : ["#ee8a1d", "#ffbd3a", "#fff0b3"];
     f.innerHTML = '<svg viewBox="15 12 70 110">' + FLAMME_MENU.map((d, i) => '<path d="' + d + '" fill="' + teintes[i] + '"/>').join("") + '</svg>';
     f.appendChild(document.createTextNode(String(serie)));
     a.appendChild(f);
