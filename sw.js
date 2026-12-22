@@ -13,7 +13,7 @@
 // =====================================================================
 
 // <versionner> (partie écrite par versionner.py, ne pas modifier à la main)
-const VERSION = "4a058d4178";
+const VERSION = "d77afcc352";
 const FICHIERS = [
   "accueil.css?v=05ac823d",
   "accueil.js?v=f219091b",
@@ -384,7 +384,7 @@ const FICHIERS = [
   "traces-U5.js?v=6c873d8a",
   "traces-controle.js?v=1abad619",
   "traces.html",
-  "traces.js?v=7d91f615",
+  "traces.js?v=ed4331b2",
   "videos.js?v=3f2ec5a5",
   "vivant.js?v=a68ef2c9"
 ];

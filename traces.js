@@ -4096,7 +4096,7 @@
     // Les étoiles gagnées arrivent une à une, chacune avec son tintement (style.css, .etoiles-fin), puis le son de fin (1, 2
     // ou 3 étoiles). Animations coupées, ou dernière étape fausse (son d'erreur en cours) : le son de fin seul, comme avant.
     if (window.Sons) {
-      if (!apresLeSon && Sons.etoile && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      if (ton === "bien" && Sons.etoile && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
         for (let k = 0; k < etoiles; k++) Sons.etoile(k, 0.2 + 0.24 * k);
         const ici = niveau;
         setTimeout(() => { if (niveau === ici && $("ecran-jeu").classList.contains("termine")) Sons.fin([60, 60, 80, 100][etoiles]); }, 260 + 240 * etoiles);
