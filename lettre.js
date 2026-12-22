@@ -23,11 +23,21 @@ window.TUNNEL = {
     payhip: "https://payhip.com/b/lQyVC",      // lien Payhip du produit « Les pièges de calcul en Vision » (9 €)
     payhipPack: "https://payhip.com/b/6eO8x",  // lien Payhip du « Pack U5 complet » (15 €, guide compris), pour pdf-u5.html
     // PDF de l'épreuve U42 (pdf-u42.html) : leur propre interrupteur. S'il vaut false, la page montre
-    // « Bientôt disponible » et le lien vers elle, sur pdf-u5.html, est caché.
+    // « Bientôt disponible » et l'épreuve est cachée dans la liste « Choisis ton épreuve ».
     ouverteOgp: true,          // vente ouverte le 22 déc. 2026
     payhipGuideOgp: "https://payhip.com/b/TwQMN",  // « Les pièges de calcul en OGP » (7 €)
     payhipPackOgp: "https://payhip.com/b/kxalM",   // « Pack OGP complet » (12 €, guide compris)
     payhipLot: "https://payhip.com/b/e6miz",       // « Pack Vision (U5) + pack OGP (U42) » (22 €, quatre PDF)
+    // Pack de l'épreuve U43 (pdf-u43.html) : son propre interrupteur, même règle que l'OGP.
+    ouverteEtso: false,
+    payhipPackEtso: "",        // « Pack ETSO complet » (12 €, un PDF)
+    // PDF de l'épreuve U3 (pdf-u3.html) et de l'épreuve U41 (pdf-u41.html) : même règle.
+    ouverteEco: false,
+    payhipGuideEco: "",        // « Les calculs du magasin » (9 €)
+    payhipPackEco: "",         // « Pack Éco-gestion complet » (15 €, guide compris)
+    ouverteMaths: false,
+    payhipGuideMaths: "",      // « Ta calculatrice en maths » (5 €)
+    payhipPackMaths: "",       // « Pack Maths complet » (9 €, guide compris)
     // Avis d'élèves testeurs (avec leur accord, jamais de nom) : la partie « Ce qu'en disent les élèves »
     // de pieges-vision.html n'apparaît que s'il y en a au moins un. Exemple :
     // { texte: "J'avais toujours la base fausse sur Prentice, maintenant je la vérifie.", qui: "Élève de 2e année, BTS OL" }
@@ -255,7 +265,7 @@ window.TUNNEL = {
       bouton.addEventListener("click", ev => { ev.preventDefault(); bientot.textContent = "Démonstration : le lien Payhip n'est pas encore collé."; });
     }
   }
-  // ---------- Pages de vente des PDF (pdf-u5.html et pdf-u42.html) ----------
+  // ---------- Pages de vente des PDF (pdf-u5, pdf-u42, pdf-u43, pdf-u3 et pdf-u41.html) ----------
   // Chaque zone [data-achat="…"] (un des produits ci-dessous) a un lien « Acheter » caché et un bouton « Bientôt disponible ».
   // Vente ouverte et lien Payhip collé : le lien remplace le bouton. En local : le lien se montre mais ne mène nulle part.
   const PRODUITS = {
@@ -263,10 +273,15 @@ window.TUNNEL = {
     pack: { nom: "pack U5 complet", lien: T.vente.payhipPack, ouvert: T.vente.ouverte },
     "guide-ogp": { nom: "pièges de calcul en OGP", lien: T.vente.payhipGuideOgp, ouvert: T.vente.ouverteOgp },
     "pack-ogp": { nom: "pack OGP complet", lien: T.vente.payhipPackOgp, ouvert: T.vente.ouverteOgp },
-    lot: { nom: "pack U5 + pack OGP", lien: T.vente.payhipLot, ouvert: T.vente.ouverteOgp }
+    lot: { nom: "pack U5 + pack OGP", lien: T.vente.payhipLot, ouvert: T.vente.ouverteOgp },
+    "pack-etso": { nom: "pack ETSO complet", lien: T.vente.payhipPackEtso, ouvert: T.vente.ouverteEtso },
+    "guide-eco": { nom: "calculs du magasin", lien: T.vente.payhipGuideEco, ouvert: T.vente.ouverteEco },
+    "pack-eco": { nom: "pack Éco-gestion complet", lien: T.vente.payhipPackEco, ouvert: T.vente.ouverteEco },
+    "guide-maths": { nom: "calculatrice en maths", lien: T.vente.payhipGuideMaths, ouvert: T.vente.ouverteMaths },
+    "pack-maths": { nom: "pack Maths complet", lien: T.vente.payhipPackMaths, ouvert: T.vente.ouverteMaths }
   };
-  // Le lien de pdf-u5.html vers pdf-u42.html : une fois la vente OGP ouverte (et en local, pour le voir)
-  document.querySelectorAll("[data-vente-ogp]").forEach(el => { el.hidden = !(T.vente.ouverteOgp || enLocal); });
+  // La liste des packs (« Choisis ton épreuve ») : une épreuve se montre une fois sa vente ouverte (et en local, pour la voir)
+  document.querySelectorAll("[data-vente]").forEach(el => { el.hidden = !(T.vente["ouverte" + el.dataset.vente] || enLocal); });
   document.querySelectorAll(".page-pdf [data-achat]").forEach(zone => {
     const produit = zone.dataset.achat, { nom, lien, ouvert } = PRODUITS[produit] || {};
     const acheter = zone.querySelector(".pv-acheter"), bientot = zone.querySelector(".pv-bientot"), petit = zone.querySelector(".pv-petit");
