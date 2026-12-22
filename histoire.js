@@ -338,7 +338,8 @@
     perso.className = "perso";
     perso.setAttribute("aria-hidden", "true");
     // son ombre est à nous (celle du dessin est cachée, histoire.css) : elle reste au sol quand il saute
-    perso.innerHTML = '<span class="ombre-perso"></span><div class="pas-perso"></div>';
+    // la bulle « Jouer » : au-dessus de sa tête quand il attend sur une case à jouer (bulle, plus bas)
+    perso.innerHTML = '<span class="ombre-perso"></span><span class="bulle-jouer" hidden>Jouer</span><div class="pas-perso"></div>';
     carte.appendChild(perso);
     const qui = idCompagnon(), hote = perso.lastChild;
     try {
@@ -363,7 +364,8 @@
         perso.style.setProperty("--plie", (0.3 * parseFloat(jambes[0].getAttribute("height"))).toFixed(1) + "px");
       }
     } catch (e) {}
-    perso.addEventListener("click", () => pantin && pantin.coucou && pantin.coucou());
+    // Il cache la plateforme où il se tient : le toucher, lui ou sa bulle, c'est toucher la plateforme (David, 22 déc. 2026)
+    perso.addEventListener("click", () => { if (!anime && persoCase) choisir(persoCase); });
   }
   function centre(c) { return { x: c.x, y: c.bande.offsetTop + c.y }; }
   function poser(x, y) { perso.style.transform = "translate(" + x + "px," + y + "px)"; }
@@ -392,7 +394,9 @@
   }
   // La plateforme où il se tient change de couleur (turquoise : « tu es ici ») et ne montre pas son icône (ses pieds seraient
   // dessus) ; elle reprend sa couleur et son icône dès qu'il s'en va
-  function occuper(c) { carte.querySelectorAll(".case").forEach(b => b.classList.toggle("occupee", !!c && b.dataset.id === c.id)); }
+  function occuper(c) { carte.querySelectorAll(".case").forEach(b => b.classList.toggle("occupee", !!c && b.dataset.id === c.id)); bulle(c); }
+  // Cachée pendant qu'il marche et pendant la fête d'une case ; rien non plus sur une case déjà faite (tout le chemin est fini)
+  function bulle(c) { perso.querySelector(".bulle-jouer").hidden = anime || !c || estFaite(c, lire()); }
   // La caméra suit doucement le personnage pendant qu'il avance : elle le ramène vers le milieu de l'écran.
   // Réglée sur le temps écoulé, pas sur le nombre d'images : même allure sur un écran rapide ou un téléphone lent.
   let dernierSuivi = 0;
@@ -558,7 +562,7 @@
       return;
     }
     selection = c; majBarre();
-    if (window.innerWidth < 720) jouer(c);
+    jouer(c);                                     // toucher une plateforme entre tout de suite dans ses questions, sur tous les écrans
   }
   function majBarre() {
     const e = lire(), c = selection; if (!c) return;
@@ -583,8 +587,8 @@
   // Rien n'est refait ici : la case ouvre qcm.html (#U5/questions:…) ou traces.html (#U5-7). Progression, « À revoir »,
   // missions du jour, étoiles : tout compte comme d'habitude. Ils lisent « chemin-en-cours » (sessionStorage) et, en fin de
   // série ou de niveau, leur bouton principal « Continuer le chemin » ramène ici ; le QCM laisse son score dans
-  // « chemin-resultat ». « chemin-lance » dit à cette page, au retour, qu'on revient d'une case : après la marche, la case
-  // suivante se lance toute seule.
+  // « chemin-resultat ». « chemin-lance » dit à cette page, au retour, de quelle case on revient. La suivante ne se lance
+  // pas toute seule (jusqu'au 22 déc. 2026, elle partait après 1,6 s) : le personnage s'y pose, sa bulle dit « Jouer ».
   function jouer(c) {
     const page = location.pathname + "#" + EP;          // on revient sur le chemin de cette épreuve
     let info, adresse;
@@ -631,21 +635,10 @@
     retourFocus && retourFocus.focus && retourFocus.focus();
   }
 
-  // Après la marche, la case suivante se lance d'elle-même (un court instant pour voir où l'on est, et pouvoir rester)
-  let minuteurSuite = null;
   let echec = null;              // { id, texte } : la case dont la série vient d'être ratée
-  function enchainer(c) {
-    selection = c; majBarre();
-    if (!c || calme()) return;                    // mouvement réduit : rien ne part tout seul, l'élève appuie sur « Jouer »
-    const info = barre.querySelector(".info-case");
-    info.innerHTML = '<span class="nom-case">' + titreCase(c) + '</span><span class="detail-case">La suite arrive… <button type="button" class="lien-rester">Rester ici</button></span>';
-    info.querySelector(".lien-rester").addEventListener("click", () => { clearTimeout(minuteurSuite); majBarre(); });
-    annoncer(titreCase(c) + ". La suite arrive.");
-    minuteurSuite = setTimeout(() => jouer(c), 1600);
-  }
 
   // ---------- Fêter les cases gagnées : le personnage avance, la case devient dorée ----------
-  async function celebrer(lance) {
+  async function celebrer() {
     if (anime) return;
     const e = lire();
     const nouvelles = CASES.filter(c => estFaite(c, e) && !e.vus.includes(c.id));
@@ -688,9 +681,7 @@
     expression("fier", 300);
     setTimeout(() => expression("neutre", 500), 1400);
     anime = false;
-    // on revient d'une case qu'on vient de gagner : la suivante se lance toute seule
-    if (lance && nouvelles.includes(lance) && premiereAFaire(lire())) enchainer(cible);
-    else { selection = cible; majBarre(); }
+    selection = cible; majBarre(); bulle(persoCase);
   }
 
   // La monture du palier (montures.js, n°43 à 62, une par palier, 20 déc. 2026) : gagnée avec la case de fin, montrée
@@ -764,7 +755,7 @@
     if (anime || !fenetre.hidden) { location.reload(); return; }     // en pleine fête d'une case : on repart de la page, comme avant
     visee = code;
     const tour = ++tourMatiere;
-    clearTimeout(minuteurSuite); echec = null;                       // la case suivante de l'ancien chemin ne se lance plus toute seule
+    echec = null;
     document.querySelectorAll("#matieres a").forEach(a => {
       if (a.dataset.epreuve === code) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
     });
@@ -810,10 +801,10 @@
       selection = retour.lance; majBarre();
     }
     // cases gagnées (QCM, Atelier) depuis la dernière visite : le personnage avance
-    setTimeout(() => celebrer(retour.lance), 450);
+    setTimeout(celebrer, 450);
   }
   // retour depuis l'Atelier (bouton Précédent, ou onglet remis au premier plan)
-  window.addEventListener("pageshow", ev => { if (ev.persisted) { const r = lireRetour(); celebrer(r.lance); } });
+  window.addEventListener("pageshow", ev => { if (ev.persisted) { lireRetour(); celebrer(); } });
   document.addEventListener("visibilitychange", () => { if (!document.hidden) celebrer(); });
   document.addEventListener("keydown", ev => {
     if (ev.key !== "Escape" || fenetre.hidden) return;

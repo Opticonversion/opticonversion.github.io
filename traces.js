@@ -3768,6 +3768,11 @@
      ["jeu-position", integre ? (integre.mode === "essai" ? " · essai de ton tracé" : " · tracé de la série") : " · " + placeNiveau(N)]
     ].forEach(([classe, t]) => { if (!t) return; const m = document.createElement("span"); m.className = classe; m.textContent = t; ligne.appendChild(m); });
     $("jeu-titre").textContent = insecable(N.titre);
+    if (!integre) {                      // la flèche du haut : le chemin du mode histoire si le niveau en vient, la liste des niveaux sinon
+      const r = $("retour-niveaux"), chemin = !!cheminDuNiveau(N.id);
+      r.setAttribute("aria-label", chemin ? "Revenir au chemin" : "Retour aux niveaux");
+      r.querySelector(".retour-mot").textContent = chemin ? "Revenir au chemin" : "Niveaux";
+    }
     // Ce qu'il faut savoir (la règle du niveau). Schéma de l'examen : l'énoncé, qui reste sous les yeux pendant toutes les étapes
     const situation = N.schema ? N.consigne : N.regle;
     const regle = $("jeu-regle"), savoir = $("jeu-savoir"), longue = (situation || "").length > 140;
@@ -4073,6 +4078,12 @@
       return c && c.niveau === id && typeof c.page === "string" && c.page.startsWith("/") && !c.page.startsWith("//") ? c : null;
     } catch (e) { return null; }
   }
+  // À la fin du niveau (« Continuer le chemin ») ou avant (la flèche en haut du niveau) : on retrouve son chemin
+  function revenirAuChemin() {
+    const c = cheminDuNiveau(niveau.id);
+    try { sessionStorage.removeItem("chemin-en-cours"); } catch (e) {}
+    location.href = c ? c.page : "histoire.html";
+  }
   function terminer(message, apresLeSon, ton = "bien", conclusion = "") {
     const etoiles = etoilesDuNiveau();
     // Tracé fabriqué (« Créer un tracé », mode intégré) : les étoiles partent à la page qui l'a ouvert, rien n'est rangé ici
@@ -4115,7 +4126,7 @@
       ? [["Revenir à l'éditeur", () => envoyerAuParent({ type: "trace-fermer" })], ["Rejouer", () => { integre.fini = false; ouvrir(niveau); }, "secondaire"]]
       : [["Continuer la série", () => envoyerAuParent({ type: "trace-fermer" })]]) : cheminDuNiveau(niveau.id) ? [
       // Mode histoire : le niveau vient d'une case du chemin (qcm.html, « chemin-en-cours »), on y revient
-      ["Continuer le chemin", () => { const c = cheminDuNiveau(niveau.id); try { sessionStorage.removeItem("chemin-en-cours"); } catch (e) {} location.href = c.page; }],
+      ["Continuer le chemin", revenirAuChemin],
       ["Rejouer", () => ouvrir(niveau), "secondaire"]
     ] : [
       suivant ? ["Niveau suivant", () => ouvrir(suivant)] : ["Retour aux niveaux", afficherNiveaux],
@@ -4367,7 +4378,7 @@
     const b = [...document.querySelectorAll("#jeu-actions .choix-rayon, #jeu-actions .etiquette-schema")][n - 1];
     if (b && !b.disabled) { b.click(); b.focus(); e.preventDefault(); }
   });
-  $("retour-niveaux").onclick = () => { if (integre) { envoyerAuParent({ type: "trace-fermer" }); return; } history.replaceState(null, "", "#" + atelier); afficherNiveaux(); };
+  $("retour-niveaux").onclick = () => { if (integre) { envoyerAuParent({ type: "trace-fermer" }); return; } if (niveau && cheminDuNiveau(niveau.id)) { revenirAuChemin(); return; } history.replaceState(null, "", "#" + atelier); afficherNiveaux(); };
   construireOnglets();
   if (integre) demarrerIntegre();
   else {

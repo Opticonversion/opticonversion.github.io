@@ -210,7 +210,11 @@ main.accueil .reviser { padding-top: 66px; padding-bottom: 60px; }
 .bande-chemin .bouton:hover { background: #0a5a56; }
 .bande-chemin .bouton::after { content: ""; position: absolute; inset: 0; z-index: 4; }        /* toute la bande est le lien */
 .bande-chemin .bouton { position: static; }
-.case { position: absolute; width: 138px; margin-left: -10px; font-family: var(--titre); font-size: 1.12rem; font-weight: 900; text-align: center; color: #07393b; }
+.case { position: absolute; z-index: 5; width: 138px; margin-left: -10px; font-family: var(--titre); font-size: 1.12rem; font-weight: 900; text-align: center; text-decoration: none; color: #07393b; }      /* au-dessus du lien de la bande */
+.case > * { transition: transform var(--vite); }
+.case:hover > * { transform: translateY(-5px); }
+.case:active > * { transform: translateY(3px); }
+.case:focus-visible { outline: 3px solid #07393b; outline-offset: 6px; border-radius: 16px; }
 .case > i { display: grid; place-items: center; width: 108px; height: 62px; margin: 0 auto 19px; background: #fff; border-radius: 50%; box-shadow: 0 12px 0 #4fb3a6; color: #0c6b66; }
 .case > :is(img, svg) { position: absolute; z-index: 1; left: 0; bottom: 74px; width: 138px; height: auto; }
 .case .ico-matiere { --i2: #8fd8ce; --plat: #fff; width: 58px; height: 58px; color: #0c6b66; background: none; }
@@ -391,6 +395,7 @@ html[data-fond="nuit"] .mini-choix.ok::before { border-color: var(--vert); }
 html[data-fond="nuit"] .mini-calcul .resultat-mini { color: var(--sur-nuit); border-color: var(--nuit); }
 html[data-fond="nuit"] .vue-outil.feuille { background: #dce5f1; border-color: #46536f; }
 html[data-fond="nuit"] .chemin path { stroke: #2f6b68; }
+html[data-fond="nuit"] .bande-chemin .case:focus-visible { outline-color: #d9f5f0; }
 html[data-fond="nuit"] .bande-chemin h2, html[data-fond="nuit"] .bande-chemin .case { color: #d9f5f0; }
 html[data-fond="nuit"] .bande-chemin p { color: #b4d9d4; }
 html[data-fond="nuit"] .bande-chemin .bouton { color: #0b2f2d; background: #86ddd0; border-color: #3d8a80; box-shadow: 0 5px 0 #3d8a80; }
