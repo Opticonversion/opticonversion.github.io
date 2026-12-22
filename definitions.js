@@ -387,7 +387,10 @@
     $("def-carte").classList.toggle("paquet", pile.length > 1);      // le bord des cartes suivantes dépasse derrière
     $("def-avancement").textContent = "Reste " + pile.length + (pile.length > 1 ? " cartes" : " carte");
     $("def-barre").style.width = Math.round((toutes.length - pile.length) / toutes.length * 100) + "%";
-    $("def-carte").classList.remove("retournee");
+    // La nouvelle carte est posée côté terme, sans se retourner : en tournant, elle montrait sa définition un instant
+    const carte = $("def-carte");
+    carte.classList.add("sans-tour"); carte.classList.remove("retournee");
+    void carte.offsetWidth; carte.classList.remove("sans-tour");
     $("ecran-revision").classList.remove("carte-longue");
     $("def-annonce").textContent = "";
     $("def-carte").classList.toggle("par-coeur", parCoeur(d));
@@ -433,6 +436,7 @@
   function retourner(force) {
     if ($("ecran-revision").hidden || $("def-carte").classList.contains("retournee") || (force !== true && tropTot())) return;
     $("def-carte").classList.add("retournee");
+    window.Sons?.carte?.();             // un bruit de page
     montrerAnnuler(false);              // la carte suivante est retournée : on ne peut plus annuler la précédente
     annulable = null;
     $("def-annonce").textContent = pile[0].terme + " : " + texteMathLu(pile[0].definition) + (pile[0].explication ? " Pour comprendre : " + texteMathLu(pile[0].explication) : "");
@@ -459,6 +463,34 @@
     window.scrollBy({ top: carte.top - haut, behavior: "auto" });
     if ($("def-carte").getBoundingClientRect().bottom > boutons() + 1) ecran.classList.add("carte-longue");
   }
+  // Le grain de lumière d'une bonne réponse (vivant.js) : la barre attend son arrivée pour avancer
+  function allumer(barre, depart) {
+    const t = window.lumiereVers ? lumiereVers(depart, barre) : 0, trait = barre.parentElement;
+    barre.style.setProperty("--trajet", t + "ms"); trait.style.setProperty("--trajet", t + "ms");
+    trait.classList.remove("s-allume"); void trait.offsetWidth; trait.classList.add("s-allume");
+  }
+  // La carte à laquelle on vient de répondre s'en va : à droite si elle est sue, sous le paquet sinon (elle reviendra).
+  // C'est une copie, posée par-dessus : la carte suivante est déjà là dessous, rien n'attend. Animations coupées : pas de copie.
+  // Appelée avant montrerCarte (la copie se prend à ce moment-là) ; rend la fonction qui la fait partir, après (la page peut défiler).
+  function envoyerCarte(savait) {
+    const c = $("def-carte"), r = c.getBoundingClientRect();
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches || !c.animate) return () => {};
+    const v = c.cloneNode(true);
+    [v, ...v.querySelectorAll("[id]")].forEach(x => x.removeAttribute("id"));
+    v.setAttribute("aria-hidden", "true");
+    v.classList.add("carte-partie");
+    Object.assign(v.style, { left: r.left + "px", top: r.top + "px", width: r.width + "px", height: r.height + "px" });
+    document.querySelectorAll(".carte-partie").forEach(x => x.remove());
+    return () => {
+      $("ecran-revision").appendChild(v);
+      const o = v.getBoundingClientRect();      // l'écran de révision a son propre repère : on remet la copie pile sur la carte
+      v.style.left = 2 * r.left - o.left + "px"; v.style.top = 2 * r.top - o.top + "px";
+      v.animate(savait
+        ? [{ transform: "none", opacity: 1 }, { transform: "translateX(" + Math.round(innerWidth * 0.75) + "px) rotate(9deg)", opacity: 0 }]
+        : [{ transform: "none", opacity: 1 }, { transform: "translateY(34px) scale(0.9)", opacity: 0 }],
+      { duration: savait ? 380 : 320, easing: "cubic-bezier(.4, 0, .7, .4)", fill: "forwards" }).onfinish = () => v.remove();
+    };
+  }
   function repondre(savait) {
     if (!$("def-carte").classList.contains("retournee") || tropTot()) return;
     // Ce qu'il faut pour annuler cette réponse : la révision et la mémoire de cette carte, telles qu'avant
@@ -471,8 +503,16 @@
       if (!ratees.includes(d)) ratees.push(d);
       pile.splice(Math.min(RETOUR_CARTE, pile.length), 0, d);
     }
-    if (pile.length) { garderSeance(); if (savait && window.Sons) Sons.juste(); montrerCarte(); }
-    else terminer();
+    if (pile.length) {
+      garderSeance();
+      // Sue : le son monte d'une note à chaque carte de suite (sons.js), un grain de lumière va remplir la barre.
+      // À revoir : un simple bruit de carte, la suite repart de la première note
+      if (savait) { window.Sons?.juste(); allumer($("def-barre"), $("def-savais")); }
+      else { window.Sons?.rompre?.(); window.Sons?.carte?.(); }
+      const partir = envoyerCarte(savait);
+      montrerCarte();
+      partir();
+    } else terminer();
   }
   // Boutons de l'écran de fin
   function boutonsFin(liste) {
@@ -617,6 +657,8 @@
       noter(d.id, false);              // elle n'était pas vraiment sue : retour au tiroir 1
     }
     if (window.Sons) Sons[juste ? "juste" : "faux"]();
+    if (juste) allumer($("exo-barre"), bouton); else $("exo-barre").style.removeProperty("--trajet");
+    $("exo-barre").style.width = Math.round((exo.rang + 1) / exo.questions.length * 100) + "%";      // la barre avance dès la réponse, comme au QCM
     $("exo-retour").className = "exo-retour " + (juste ? "bien" : "mal");
     $("exo-retour").textContent = juste ? "C'est la bonne définition." : "Ce n'est pas celle-là : la bonne est entourée en vert. Cette définition repasse dans « à revoir ».";
     $("exo-explication").hidden = !d.explication;

@@ -241,7 +241,8 @@ body:has(#ecran-liste[hidden]) > :is(.lien-prof, .lien-pack) { display: none; }
 .barre-doree { display: flex; align-items: center; gap: 18px; padding: 11px 0; font: 900 1.14rem var(--titre); color: var(--encre); background: var(--or-vif); position: relative; box-shadow: 0 0 0 100vmax var(--or-vif); clip-path: inset(0 -100vmax); }
 /* Le filet va d'un bord à l'autre par border-image : un bloc plus large que l'écran décalerait la barre d'onglets du téléphone */
 .barre-doree::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 2px; border-image: linear-gradient(rgba(var(--voile), 0.18), rgba(var(--voile), 0.18)) fill 0 / 0 / 0 100vw; }
-.bd-trait { flex: 1; min-width: 40px; height: 14px; overflow: hidden; background: var(--fond-2); border-radius: 8px; } .bd-trait i { display: block; height: 100%; background: var(--nuit); border-radius: 8px; transition: width 500ms var(--sortie); }
+.bd-trait { flex: 1; min-width: 40px; height: 14px; overflow: hidden; background: #1b2233; border-radius: 8px; } .bd-trait i { display: block; height: 100%; background: #ffcf5a; border-radius: 8px; transition: width 500ms var(--trajet, 0ms) var(--sortie); }
+.bd-trait.s-allume { animation: trait-allume 420ms var(--trajet, 0ms) ease-out; } @keyframes trait-allume { 30% { transform: scaleY(1.45); } }
 .bd-reste { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .bd-arreter { min-height: 44px; margin: 0; padding: 8px 17px; font: 700 1rem var(--corps); color: var(--encre); background: var(--carte); border: 2px solid var(--bord-froid); border-radius: 13px; cursor: pointer; } .bd-arreter:hover { border-color: var(--nuit); }
 .bd-arreter:focus-visible { outline: 3px solid var(--nuit); outline-offset: 2px; }

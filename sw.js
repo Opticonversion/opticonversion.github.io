@@ -13,7 +13,7 @@
 // =====================================================================
 
 // <versionner> (partie écrite par versionner.py, ne pas modifier à la main)
-const VERSION = "eb1f589594";
+const VERSION = "4a058d4178";
 const FICHIERS = [
   "accueil.css?v=05ac823d",
   "accueil.js?v=f219091b",
@@ -45,7 +45,7 @@ const FICHIERS = [
   "definitions-U43.js?v=135a6649",
   "definitions-U5.js?v=128830a3",
   "definitions.html",
-  "definitions.js?v=58614e27",
+  "definitions.js?v=8db2e412",
   "demarrage.js?v=036acb1f",
   "dessins-chapitres.js?v=50facbd3",
   "diosl-anime.js?v=dffd9af8",
@@ -315,7 +315,7 @@ const FICHIERS = [
   "montures.js?v=7da1b515",
   "notions.html",
   "optique.js?v=968042ca",
-  "pages.css?v=d20924bb",
+  "pages.css?v=e7e32772",
   "pdf-u3.html",
   "pdf-u41.html",
   "pdf-u42.html",
@@ -373,7 +373,7 @@ const FICHIERS = [
   "specificites-U42.js?v=33080df6",
   "specificites-U43.js?v=d64dab99",
   "specificites-U5.js?v=67020765",
-  "style.css?v=5fba6faa",
+  "style.css?v=e361a0a6",
   "sujets-U3.js?v=f1429d02",
   "sujets-U41.js?v=85599410",
   "sujets-U42.js?v=c6f50368",
