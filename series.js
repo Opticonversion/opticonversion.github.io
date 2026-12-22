@@ -503,7 +503,7 @@ const Series = (() => {
       const r = el("input");
       r.type = "radio"; r.name = "serie-epreuve"; r.value = e.code; r.checked = e.code === etat.epreuve;
       r.onchange = () => { etat.epreuve = e.code; etat.theme = ""; etat.montrees = PAR_PAGE; remplirThemes(); afficherListe(); };
-      const s = el("span", null, e.code);
+      const m = typeof MATIERES_SEANCE !== "undefined" && MATIERES_SEANCE.find(x => x[0] === e.code), s = el("span", null, m ? m[1] : e.code);   // « Vision », comme partout
       s.title = e.nom;
       l.append(r, s);
       choixEp.appendChild(l);
