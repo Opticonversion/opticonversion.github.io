@@ -8,7 +8,7 @@ main.accueil { max-width: none; padding: 0; }
 main.accueil section { margin: 0; padding: 0; background: none; border: 0; border-radius: 0; box-shadow: none; }
 main.accueil section.bloc { margin: 0 auto; padding-left: 24px; padding-right: 24px; }
 main.accueil .bande-chemin { background: var(--menthe); } main.accueil .bande-banc { background: var(--bleu-pale); }
-/* « Vous êtes prof ? » (ordinateur) et « Pack U5 » (téléphone), posés par compte.js sous l'en-tête : sur l'or, sans décaler la page */
+/* « Vous êtes prof ? » (ordinateur) et « Packs » (téléphone), posés par compte.js sous l'en-tête : sur l'or, sans décaler la page */
 body:has(> main.accueil) { position: relative; }
 body:has(> main.accueil) > :is(.lien-prof, .lien-pack) { position: absolute; z-index: 6; top: 68px; right: max(24px, 50% - var(--large) / 2); margin: 0; }
 main.accueil > .bandeau-passage { max-width: var(--large); margin: 0 auto; }

@@ -71,7 +71,7 @@ main.qcm:has(> #ecran-serie:not([hidden])) .tete-qcm .sous-titre { max-width: 46
 /* Série lancée (et premiers pas) : l'en-tête disparaît, son titre reste lu (il reste un h1) */
 main.serie-lancee .tete-qcm { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 main.serie-lancee .tete-dedans > :not(h1) { display: none; }
-/* « Vous êtes prof ? » et « Pack U5 », posés par compte.js sous l'en-tête : sur l'or, sans décaler la page */
+/* « Vous êtes prof ? » et « Packs », posés par compte.js sous l'en-tête : sur l'or, sans décaler la page */
 body:has(> main.qcm) { position: relative; }
 html:not([data-monde="classe"]) body:has(> main.qcm) > :is(.lien-prof, .lien-pack) { position: absolute; z-index: 6; top: 72px; right: max(24px, 50% - var(--large) / 2); margin: 0; }
 body:has(> main.qcm.serie-lancee) > :is(.lien-prof, .lien-pack), body:has(> main.qcm.en-seance) > :is(.lien-prof, .lien-pack) { display: none; }
