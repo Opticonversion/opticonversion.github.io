@@ -13,7 +13,7 @@
 // =====================================================================
 
 // <versionner> (partie écrite par versionner.py, ne pas modifier à la main)
-const VERSION = "a4ac4ddeb6";
+const VERSION = "8acceea2e5";
 const FICHIERS = [
   "accueil.css?v=3b8debac",
   "accueil.js?v=f219091b",
@@ -39,7 +39,7 @@ const FICHIERS = [
   "confidentialite.html",
   "creer-trace.js?v=fbb47353",
   "decors.js?v=f103e14a",
-  "definitions-U3.js?v=9c9ef1e8",
+  "definitions-U3.js?v=1072ce69",
   "definitions-U41.js?v=6d18ab79",
   "definitions-U42.js?v=32483ce5",
   "definitions-U43.js?v=135a6649",
@@ -330,7 +330,7 @@ const FICHIERS = [
   "qcm.css?v=3004a0bd",
   "qcm.html",
   "qr.js?v=bc3e300c",
-  "questions-U3.js?v=8ccd49e0",
+  "questions-U3.js?v=984188c6",
   "questions-U41.js?v=66230174",
   "questions-U42.js?v=a126920c",
   "questions-U43.js?v=95eb1936",
@@ -358,7 +358,7 @@ const FICHIERS = [
   "sons/toucher-hmpf.mp3",
   "sons/toucher-pop.mp3",
   "sons/toucher-voix.mp3",
-  "specificites-U3.js?v=719774fd",
+  "specificites-U3.js?v=df9dbcdc",
   "specificites-U41.js?v=bd5cd703",
   "specificites-U42.js?v=33080df6",
   "specificites-U43.js?v=d64dab99",

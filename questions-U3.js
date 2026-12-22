@@ -292,7 +292,7 @@ QUESTIONS.push(
     question: "Un opticien veut embaucher un monteur pour un poste permanent en atelier. Il hésite à proposer d'abord un CDD « pour voir ». Est-ce possible ?",
     choix: ["Oui, le CDD est libre dès que le salarié l'accepte et le signe", "Oui, à condition de ne pas dépasser 3 ans au total", "Non, pas pour un emploi durable et permanent", "Non, le CDD est interdit dans tout le commerce de détail"],
     bonne: 2,
-    explication: "Le CDI est le contrat normal (article L1242-1 du Code du travail pour l'interdiction). Le CDD n'est permis que pour des cas précis : remplacer un salarié absent, accroissement temporaire d'activité, emploi saisonnier… Pour tester le salarié, le bon outil est la période d'essai du CDI.",
+    explication: "Le CDI est le contrat normal : un CDD ne peut pas pourvoir durablement un emploi permanent (article L1242-1 du Code du travail). Le CDD n'est permis que pour des cas précis : remplacer un salarié absent, accroissement temporaire d'activité, emploi saisonnier… Pour tester le salarié, le bon outil est la période d'essai du CDI.",
     surLaCopie: "Règle : un CDD ne peut pas pourvoir durablement un emploi lié à l'activité normale de l'entreprise (article L1242-1 du Code du travail).\nIci, le poste en atelier est permanent : l'opticien doit proposer un CDI. Pour évaluer le monteur, il prévoit une période d'essai.",
     indice: "Le CDD n'est autorisé que pour des motifs précis et temporaires. Un poste permanent en fait-il partie ? Quel outil sert à tester un salarié ?"
   },
@@ -301,7 +301,7 @@ QUESTIONS.push(
     question: "En CDI, quelle est la durée maximale de la période d'essai d'un EMPLOYÉ fixée par le Code du travail (hors renouvellement) ?",
     choix: ["1 mois", "2 mois", "3 mois", "4 mois"],
     bonne: 1,
-    explication: "Code du travail (L1221-19) : 2 mois pour les ouvriers et employés, 3 mois pour les agents de maîtrise et techniciens, 4 mois pour les cadres. Un seul renouvellement est possible, renouvellement compris 4, 6 ou 8 mois au plus, et seulement si un accord de branche étendu le prévoit, si le contrat l'écrit et si le salarié l'accepte par écrit. Intérêt pour les deux : l'employeur juge les compétences, le salarié juge le poste, et chacun peut rompre simplement.",
+    explication: "Code du travail (L1221-19) : 2 mois pour les ouvriers et employés, 3 mois pour les agents de maîtrise et techniciens, 4 mois pour les cadres. Un seul renouvellement est possible (4, 6 ou 8 mois au plus, renouvellement compris), et seulement si un accord de branche étendu le prévoit, si le contrat l'écrit et si le salarié l'accepte par écrit. Intérêt pour les deux : l'employeur juge les compétences, le salarié juge le poste, et chacun peut rompre simplement.",
     indice: "Le Code du travail fixe trois durées selon la catégorie : ouvriers et employés, agents de maîtrise et techniciens, cadres."
   },
   {
@@ -2182,15 +2182,15 @@ QUESTIONS.push(
   {
     id: "U3-264", difficulte: "moyen", epreuve: "U3", theme: "Droit des entreprises", session: "complément",
     question: "Quelles règles s'appliquent au capital et au nombre d'associés d'une SARL ?",
-    choix: ["Capital minimum de 37 000 € et 2 associés minimum", "Capital librement fixé (1 € possible) et de 1 à 100 associés", "Capital minimum de 1 500 € et nombre d'associés illimité, comme en SA", "Pas de capital et un seul associé"],
+    choix: ["Capital minimum de 37 000 € et 2 associés minimum", "Capital librement fixé (1 € possible) et de 2 à 100 associés", "Capital minimum de 1 500 € et nombre d'associés illimité, comme en SA", "Pas de capital et un seul associé"],
     bonne: 1,
-    explication: "Le capital d'une SARL est librement fixé, 1 € suffit. Elle compte de 1 à 100 associés (avec un seul associé, on parle d'EURL). Le minimum de 37 000 € est celui d'une société anonyme.",
+    explication: "Le capital d'une SARL est librement fixé, 1 € suffit. Elle compte de 2 à 100 associés ; avec un seul associé, on parle d'EURL. Le minimum de 37 000 € est celui d'une société anonyme.",
     indice: "Le capital n'a plus de minimum élevé depuis 2003."
   },
   {
     id: "U3-265", difficulte: "moyen", epreuve: "U3", theme: "Droit des entreprises", session: "complément",
     question: "Depuis 2022, un entrepreneur individuel a une dette professionnelle. Que peut saisir le créancier professionnel ?",
-    choix: ["Seulement les biens professionnels, sauf exceptions comme la fraude ou une garantie donnée sur ses biens personnels", "Tous ses biens, personnels compris, car la loi ne protège le patrimoine personnel que de l'entrepreneur individuel qui a choisi de créer une société", "Seulement sa résidence principale", "Rien : l'entrepreneur individuel n'a aucune dette personnelle"],
+    choix: ["Seulement les biens professionnels, sauf exceptions comme la fraude ou une garantie donnée sur ses biens personnels", "Tous ses biens, personnels compris, car la loi protège seulement ceux qui ont créé une société", "Seulement sa résidence principale", "Rien : l'entrepreneur individuel n'a aucune dette personnelle"],
     bonne: 0,
     erreurs: {
       1: { type: "notion", message: "C'était le cas avant 2022. Depuis, le patrimoine professionnel et le patrimoine personnel sont séparés par la loi." }
