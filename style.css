@@ -2194,7 +2194,8 @@ html[data-fond="nuit"] .entete nav a:hover, html[data-fond="nuit"] .entete nav a
 html[data-fond="nuit"] .entete nav a.actif:not(.lien-compte):hover { color: var(--sur-nuit); background: var(--nuit); }
 html[data-fond="nuit"] .entete nav a[href="histoire.html"] { color: var(--menthe-texte); }
 html[data-fond="nuit"] .entete nav a[href="histoire.html"].actif { color: #0b2f2d; background: #86ddd0; }
-html[data-fond="nuit"] :is(.barre-serie .barre, .barre-serie .pas-cas i:not(.ici, .ok), .bd-trait) { background-color: #3a4869; }
+html[data-fond="nuit"] :is(.barre-serie .barre, .barre-serie .pas-cas i:not(.ici, .ok)) { background-color: #0f1523; }
+html[data-fond="nuit"] .bd-trait { background-color: #3a4869; }
 /* La feuille de l'Atelier reste une feuille, moins éblouissante */
 html[data-fond="nuit"] { --f-papier: #e2dac8; }
 html[data-fond="nuit"] footer { background: #0b101a; }
