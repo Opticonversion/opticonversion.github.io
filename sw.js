@@ -13,12 +13,12 @@
 // =====================================================================
 
 // <versionner> (partie écrite par versionner.py, ne pas modifier à la main)
-const VERSION = "e96c013fe9";
+const VERSION = "b2b44dedda";
 const FICHIERS = [
   "accueil.css?v=59428cda",
   "accueil.js?v=f219091b",
   "amis.html",
-  "amis.js?v=6e3db3c0",
+  "amis.js?v=717d3ab8",
   "appli.js?v=d46115d9",
   "atelier-calculatrice.js?v=e8bc793f",
   "banc.js?v=19fe7ae5",
@@ -26,7 +26,7 @@ const FICHIERS = [
   "calculateurs.html",
   "calculateurs.js?v=bf2e2c5b",
   "calculette.js?v=481476d2",
-  "catalogue.js?v=c675bf30",
+  "catalogue.js?v=9842205d",
   "classe.html",
   "classe.js?v=7d2052bb",
   "coffre.js?v=159f3452",
@@ -45,7 +45,7 @@ const FICHIERS = [
   "definitions-U43.js?v=135a6649",
   "definitions-U5.js?v=128830a3",
   "definitions.html",
-  "definitions.js?v=3a2b841a",
+  "definitions.js?v=58614e27",
   "demarrage.js?v=036acb1f",
   "dessins-chapitres.js?v=50facbd3",
   "diosl-anime.js?v=dffd9af8",

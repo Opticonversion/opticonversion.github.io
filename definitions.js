@@ -145,7 +145,7 @@
   function afficherEpreuves() {
     const zone = $("def-epreuves");
     zone.innerHTML = "";
-    EPREUVES.forEach(e => {
+    Catalogue.epreuves().forEach(e => {
       const n = DEFS.filter(d => d.epreuve === e.code).length;
       const b = document.createElement("button");
       b.type = "button";

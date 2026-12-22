@@ -23,6 +23,10 @@ const Catalogue = (() => {
   const listeSujets = () => (typeof SUJETS === "undefined" ? [] : SUJETS);
   const selon = (epreuve, theme) => q => (!epreuve || q.epreuve === epreuve) && (!theme || q.theme === theme);
 
+  // Les épreuves dans l'ordre du site : le coefficient le plus fort d'abord, les maths (CCF) en dernier (accueil, QCM, Définitions, profil…)
+  const ORDRE = ["U5", "U3", "U42", "U43", "U41"], rang = e => (ORDRE.includes(e.code) ? ORDRE.indexOf(e.code) : ORDRE.length);
+  const epreuves = () => (typeof EPREUVES === "undefined" ? [] : EPREUVES.slice().sort((a, b) => rang(a) - rang(b)));
+
   const casParId = id => listeCas().find(c => c.id === id);
   // Une question est « dans un cas » si son cas existe (le vérificateur interdit déjà un cas inconnu)
   const dansUnCas = q => !!(q && q.cas && casParId(q.cas));
@@ -48,6 +52,6 @@ const Catalogue = (() => {
   };
   const sujets = epreuve => listeSujets().filter(s => s && (!epreuve || s.epreuve === epreuve) && toutes().some(q => q.sujet === s.id));
 
-  return { base, ordinaires, entrainement, cas, casParId, questionsDuCas, questionsDesCas, dansUnCas,
+  return { epreuves, base, ordinaires, entrainement, cas, casParId, questionsDuCas, questionsDesCas, dansUnCas,
     sujets, sujetParId, questionsDuSujet, dansUnSujet };
 })();

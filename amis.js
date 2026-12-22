@@ -331,7 +331,7 @@
     const serie = phraseSerie(r);
     carte.appendChild(creer("p", "ami-detail", pluriel(r.questions || 0, "question") + " faite" + ((r.questions || 0) > 1 ? "s" : "") + " en tout." + (serie ? " " + serie : "")));
     const epreuves = creer("div", "ami-epreuves");
-    EPREUVES.forEach(e => {
+    Catalogue.epreuves().forEach(e => {
       const p = r.reussite && r.reussite[e.code];
       if (!p || !p[1]) return;
       const ligne = creer("div", "ami-epreuve");

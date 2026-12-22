@@ -278,7 +278,7 @@
 <footer><span class="pied-marque"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13" fill="none" stroke="#d9b26f" stroke-width="2.5"/><circle cx="16" cy="16" r="5.5" fill="#d9b26f"/><circle cx="18.5" cy="13.5" r="1.6" fill="#0b0d12"/></svg>Opticonversion</span><span>© 2026</span><span class="pied-liens"><a href="notions.html">Notions</a> <span aria-hidden="true">·</span> <a href="confidentialite.html">Confidentialité</a> <span aria-hidden="true">·</span> <a href="mentions-legales.html">Mentions légales</a> <span aria-hidden="true">·</span> <a href="mailto:opticonversion.bts@gmail.com">Contact</a></span></footer>
 
 <script src="epreuves.js?v=0ffb53e9"></script>
-<script src="catalogue.js?v=c675bf30"></script>
+<script src="catalogue.js?v=9842205d"></script>
 <script src="questions-U41.js?v=66230174"></script>
 <script src="questions-U42.js?v=a126920c"></script>
 <script src="questions-U43.js?v=95eb1936"></script>
@@ -328,7 +328,7 @@
   function afficherEpreuvesEtRecords() {
     const zone = $("profil-epreuves");
     zone.innerHTML = "";
-    EPREUVES.forEach(e => {
+    Catalogue.epreuves().forEach(e => {
       const a = document.createElement("a");
       a.className = "profil-epreuve";
       a.dataset.epreuve = e.code;
@@ -338,7 +338,7 @@
       a.querySelector(".nom-long").textContent = e.nom;
       a.querySelector(".nom-court").textContent = NOMS_COURTS[e.code] || e.nom;
       const bilan = bilanQuestions(Catalogue.ordinaires(e.code));
-      const detail = bilan.faites === 0 ? "Pas commencé" : bilan.faites < bilan.total ? bilan.faites + " / " + bilan.total + " · " + motReussies(bilan.reussies) : undefined;
+      const detail = bilan.faites === 0 ? "Pas encore commencé" : bilan.faites < bilan.total ? bilan.faites + " / " + bilan.total + " · " + motReussies(bilan.reussies) : undefined;
       a.appendChild(creerBarreProgression(bilan, { petite: true, detail }));
       zone.appendChild(a);
     });
