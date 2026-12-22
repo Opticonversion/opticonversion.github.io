@@ -13,7 +13,7 @@
 // =====================================================================
 
 // <versionner> (partie écrite par versionner.py, ne pas modifier à la main)
-const VERSION = "9f86ea8659";
+const VERSION = "07eddc06d3";
 const FICHIERS = [
   "accueil.css?v=3b8debac",
   "accueil.js?v=f219091b",
@@ -45,7 +45,7 @@ const FICHIERS = [
   "definitions-U43.js?v=135a6649",
   "definitions-U5.js?v=128830a3",
   "definitions.html",
-  "definitions.js?v=6e545e26",
+  "definitions.js?v=3a2b841a",
   "demarrage.js?v=036acb1f",
   "dessins-chapitres.js?v=50facbd3",
   "diosl-anime.js?v=dffd9af8",
@@ -314,7 +314,7 @@ const FICHIERS = [
   "montures.js?v=7da1b515",
   "notions.html",
   "optique.js?v=968042ca",
-  "pages.css?v=0e1e5421",
+  "pages.css?v=5bb1ef2a",
   "pdf-u5.html",
   "pieges-vision.html",
   "polices/atkinson-hyperlegible-next.woff2",
@@ -362,7 +362,7 @@ const FICHIERS = [
   "specificites-U42.js?v=33080df6",
   "specificites-U43.js?v=d64dab99",
   "specificites-U5.js?v=67020765",
-  "style.css?v=fa5f677b",
+  "style.css?v=7e6177a1",
   "sujets-U3.js?v=f1429d02",
   "sujets-U41.js?v=85599410",
   "sujets-U42.js?v=c6f50368",
