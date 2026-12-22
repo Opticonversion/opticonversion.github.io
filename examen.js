@@ -193,7 +193,6 @@ const Examen = (() => {
   let etat = null;          // l'examen en cours (sauvegardé à chaque changement)
   let questions = [];       // ses questions (objets de QUESTIONS), dans l'ordre de l'examen
   let minuteur = null, finPrevue = 0;
-  let vuesCachees = false;  // les boutons « QCM / Shorts » cachés pendant l'examen
 
   // ---------- Petits outils ----------
   const lire = cle => { try { return JSON.parse(localStorage.getItem(cle) || "{}") || {}; } catch (e) { return {}; } };
@@ -321,15 +320,9 @@ const Examen = (() => {
   // ---------- La page autour de l'examen ----------
   // Pendant l'examen (et sur son écran d'accueil) : seulement l'examen. Ni thèmes, ni Shorts, ni Spécificités.
   function preparerPage(code, nom) {
-    ["themes", "mise-en-avant", "specificites", "titre-echauffement", "progression-epreuve", "lien-entrainement", "lien-atelier"].forEach(id => {
-      const x = document.getElementById(id);
-      if (x) x.hidden = true;
-    });
-    const dispo = document.getElementById("disposition");
-    dispo.classList.remove("vue-qcm", "vue-deux", "vue-shorts");
-    dispo.classList.add("vue-qcm");
-    document.querySelector(".vues").hidden = true;
-    vuesCachees = true;
+    // La page de l'épreuve (en-tête, thèmes, outils) se replie toute seule : qcm.html, replierPage
+    const spec = document.getElementById("specificites");
+    if (spec) spec.hidden = true;
     document.getElementById("sous-titre").textContent = code + " · " + (nom || FORMATS_EXAMEN.blanc.nom);
   }
 
@@ -339,20 +332,6 @@ const Examen = (() => {
     if (etat) sauver();
     etat = null;
     document.body.classList.remove("en-examen", "en-sujet");
-    const themes = document.getElementById("themes");
-    if (themes) themes.hidden = false;
-    if (vuesCachees && typeof appliquerVue === "function") {
-      vuesCachees = false;
-      appliquerVue();                         // qcm.html : sélecteur de vue seulement si l'épreuve a des Shorts
-    } else if (vuesCachees) {
-      vuesCachees = false;
-      document.querySelector(".vues").hidden = false;
-      let v = "deux";
-      try { v = localStorage.getItem("vue") || "deux"; } catch (e) {}
-      const dispo = document.getElementById("disposition");
-      dispo.classList.remove("vue-qcm", "vue-deux", "vue-shorts");
-      dispo.classList.add("vue-" + (["qcm", "deux", "shorts"].includes(v) ? v : "deux"));
-    }
   }
 
   // ---------- Écran 1 : présentation ----------

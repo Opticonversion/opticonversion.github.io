@@ -946,11 +946,7 @@ figure.schema object, figure.schema img { display: block; width: 100%; height: a
 .erreurs .erreur-reponse { display: block; margin-bottom: 6px; color: var(--vert); font-weight: 700; font-size: 0.94rem; }
 .erreurs li .doux { display: block; font-size: 0.94rem; }
 
-/* Page d'une épreuve : Shorts + QCM */
 .barre-outils { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 8px 10px; margin-bottom: 12px; }
-/* Page d'une épreuve : un titre un peu moins haut, pour que la première question arrive dans le premier écran */
-main:has(#ecran-qcm:not([hidden])) > h1 { font-size: clamp(2.1rem, 3vw + 1rem, 3.3rem); }
-main:has(#ecran-qcm:not([hidden])) > .sous-titre { margin-bottom: 18px; }
 .barre-outils .retour { margin: 0; }
 /* « Sors ta calculatrice » au début d'une séance : un bandeau teinté d'or, comme l'outil du jour, avec son bouton « Je l'ai » */
 .rappel-calculatrice { display: flex; align-items: center; gap: 14px; margin: -2px 0 20px; padding: 12px 14px 12px 16px;
@@ -966,73 +962,7 @@ main:has(#ecran-qcm:not([hidden])) > .sous-titre { margin-bottom: 18px; }
 .rappel-calculatrice .ico { width: 24px; height: 24px; }
 .rappel-calculatrice b { display: inline; margin-right: 6px; font-size: 1rem; }
 @media (max-width: 520px) { .rappel-calculatrice p span { display: none; } }
-.vues { display: inline-flex; padding: 4px; border-radius: 999px; border: 1px solid var(--bord-fort); background: var(--fond-2); }
-.vues button { padding: 7px 15px; min-height: 44px; font: inherit; font-size: 0.87rem; color: var(--doux); background: transparent; border: none; border-radius: 999px; cursor: pointer; transition: color var(--vite), background var(--vite); }
-.vues button:hover { color: var(--texte); }
-.vues button.actif { color: var(--encre); background: var(--or-vif); font-weight: 700; }
-.disposition { display: grid; gap: 22px; align-items: start; }
-.vue-deux { grid-template-columns: 290px minmax(0, 1fr); }
-.vue-qcm { grid-template-columns: minmax(0, 1fr); }
-.vue-qcm .colonne-shorts { display: none; }
-.vue-shorts { grid-template-columns: minmax(0, 1fr); }
-.vue-shorts .colonne-qcm { display: none; }
-.vue-shorts .liste-shorts { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); }
-.vue-shorts .lecteur iframe { max-width: 360px; }
-main.large:has(.vue-qcm) { max-width: var(--lecture); }
-.colonne-shorts { position: static; }
-.titre-colonne { margin: 0 0 10px; color: var(--or); font-size: 0.95rem; font-weight: 700; }
-.liste-shorts { display: flex; flex-direction: column; gap: 8px; }
-.short { display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px; font: inherit; text-align: left; color: var(--texte); background: var(--carte); border: 1px solid var(--bord); border-radius: 12px; cursor: pointer; transition: border-color var(--vite), transform 320ms var(--sortie); }
-.short:hover { border-color: rgba(var(--or-rgb), 0.45); transform: translateX(3px); }
-.short.actif { border-color: var(--or); background: var(--carte-survol); }
-.short .vignette { flex: none; width: 40px; height: 64px; border-radius: 8px; display: grid; place-items: center; font-size: 1rem; color: var(--encre); background: var(--or-vif); }
-/* Avec la couverture du Short : l'image remplit la vignette, le ▶ dans une petite pastille par-dessus */
-.short .vignette.avec-couverture { width: 54px; height: 96px; background: #000 center / cover no-repeat; font-size: 0; position: relative; }
-.short .vignette.avec-couverture::after { content: "▶"; position: absolute; right: 4px; bottom: 4px; width: 22px; height: 22px; display: grid; place-items: center; padding-left: 2px; font-size: 0.7rem; color: var(--encre); background: var(--or-vif); border-radius: 50%; box-shadow: 0 1px 6px rgba(0, 0, 0, 0.5); }
-.short.a-venir .vignette { color: var(--doux); background: transparent; border: 1px dashed var(--bord-fort); }
-.short strong { display: block; font-size: 0.94rem; font-weight: 700; line-height: 1.3; }
-.short small { color: var(--doux); font-size: 0.8rem; }
-.lecteur { position: relative; margin-bottom: 14px; padding: 12px; border-radius: 14px; background: var(--carte); border: 1px solid var(--or); animation: net 520ms var(--sortie) both; }
-.lecteur-titre { margin: 0 46px 10px 2px; font-family: var(--titre); font-weight: 600; font-size: 1.1rem; }
-.lecteur-fermer { position: absolute; top: 4px; right: 4px; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--bord-fort); background: var(--fond-2); color: var(--doux); cursor: pointer; }
-.lecteur iframe { display: block; width: 100%; aspect-ratio: 9 / 16; border: 0; border-radius: 10px; background: #000; }
-.lecteur .bouton { margin-top: 0; }
-.lecteur p.doux { margin: 0; font-size: 0.94rem; }
-@media (max-width: 860px) {
-  .vue-deux { grid-template-columns: minmax(0, 1fr); }
-  .colonne-shorts { position: static; }
-  .vue-deux .liste-shorts { flex-direction: row; overflow-x: auto; margin-right: -18px; padding: 0 18px 4px 0; scrollbar-width: none; }
-  .vue-deux .liste-shorts::-webkit-scrollbar { display: none; }
-  .vue-deux .short { flex: none; width: 214px; }
-  .lecteur iframe { width: auto; height: min(62vh, 520px); max-width: 100%; margin: 0 auto; }
-  .vues button { padding: 7px 11px; }
-}
-
-/* Autour du QCM d'une épreuve : Atelier, Examen blanc, Spécificités sur une seule ligne discrète, dans la barre du haut
-   (entre « Toutes les épreuves » et « Son »). Sur téléphone, la ligne passe dessous et défile de côté. */
-.mise-en-avant { flex: 0 1 auto; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 0; }
-.lien-avant { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 8px; border-radius: 10px; font: inherit; font-size: 0.9rem; text-decoration: none; white-space: nowrap; color: var(--texte); background: transparent; border: 0; cursor: pointer; transition: color var(--vite), background var(--vite); }
-.lien-avant .ico { width: 18px; height: 18px; color: var(--accent-texte); }
-.lien-avant small { color: var(--doux); font-size: 0.82rem; font-variant-numeric: tabular-nums; }
-.lien-avant:hover { color: var(--texte); background: rgba(var(--accent-rgb), 0.1); }
-/* « Mode histoire » (qcm.html) : turquoise, comme son onglet du menu */
-.lien-avant.lien-histoire, .lien-avant.lien-histoire .ico { color: #5fd6c6; }
-.lien-avant.lien-histoire:hover { color: #8ee6da; background: rgba(95, 214, 198, 0.12); }
-.lien-avant[aria-expanded="true"] { background: rgba(var(--accent-rgb), 0.14); }
-.lien-avant:focus-visible { outline: 2px solid var(--or); outline-offset: 1px; }
 .barre-outils .bouton-son { margin-left: auto; }
-.barre-outils .vues:not([hidden]) ~ .bouton-son { margin-left: 0; }
-@media (max-width: 760px) {
-  .barre-outils { row-gap: 2px; }
-  /* Sous « Toutes les épreuves » ; passe sur 2 lignes s'il le faut (rien de caché hors de l'écran) */
-  .mise-en-avant { order: 5; flex: 1 0 100%; margin-left: -8px; }
-  .lien-avant { flex: none; }
-}
-@media (max-width: 520px) {
-  .lien-avant .mot-long, .lien-avant small { display: none; }
-}
-/* « Autres thèmes (n) » : les thèmes qui ne sont pas « Essentiel », repliés derrière une pastille */
-.theme.theme-autres { border-style: dashed; color: var(--texte); }
 /* Thèmes pas encore vus en cours, thèmes de 2e année (élève de 1re année) : en fin de liste, derrière un petit titre */
 .themes-groupe { flex: 0 0 100%; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin: 14px 0 2px; padding-top: 14px; border-top: 1px solid var(--bord-fort); }
 .themes-groupe b { font-family: var(--titre); font-size: 1.15rem; font-weight: 600; color: var(--or-clair); }
@@ -1054,40 +984,12 @@ main.large:has(.vue-qcm) { max-width: var(--lecture); }
 .vu-liste input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--or); }
 .vu-liste small { color: var(--doux); }
 .vu-en-cours .vu-fermer { margin-top: 10px; }
-main.serie-lancee .vu-en-cours { display: none; }
-/* « ★ = tombe souvent au BTS » : la légende de l'étoile des pastilles */
-.legende-etoile { margin: -12px 0 16px; color: var(--doux); font-size: 0.82rem; }
-.legende-etoile span { color: var(--or); }
-
-/* La série lancée (replierPage) : titre, liens, thèmes et barre de l'épreuve repliés dans une ligne collée sous le menu */
-main.serie-lancee > #sous-titre,
-main.serie-lancee .barre-outils:not(.barre-serie), main.serie-lancee:not(.vue-specificites) #specificites,
-main.serie-lancee #themes, main.serie-lancee #legende-etoile, main.serie-lancee #progression-epreuve,
-main.serie-lancee #lien-entrainement, main.serie-lancee #aide-erreurs { display: none; }
-.barre-serie { position: sticky; top: var(--haut-entete, 64px); z-index: 5; flex-wrap: nowrap; gap: 8px; margin: -8px 0 14px; padding: 6px 0; background: var(--fond); border-bottom: 1px solid var(--bord); }
-.barre-serie-texte { flex: 1 1 auto; min-width: 0; display: flex; align-items: baseline; gap: 10px; margin: 0; white-space: nowrap; font-size: 0.92rem; }
-.bs-lieu { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-weight: 700; color: var(--accent-texte); }
-.bs-score .bs-court { display: none; }
-.bs-num, .bs-score { flex: none; color: var(--doux); font-variant-numeric: tabular-nums; }
-.bs-changer { flex: none; min-height: 44px; padding: 8px 14px; font: inherit; font-size: 0.88rem; color: var(--texte); background: transparent; border: 1px solid var(--bord-fort); border-radius: 999px; cursor: pointer; }
-.bs-changer:hover { border-color: var(--or); }
-.barre-serie .bouton-son { margin-left: 0; }
-@media (max-width: 400px) { .bs-changer .bs-et-outils { display: none; } }   /* « Thèmes » seul : le thème de la série garde sa place */
 .spec-retour { grid-column: 1 / -1; margin: 0; }
 .spec-retour button { min-height: 44px; padding: 8px 0; font: inherit; font-size: 0.92rem; font-weight: 700; color: var(--accent-texte); background: none; border: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
-main.serie-lancee .progression .numero-question { display: none; }
-/* Série lancée : le titre de l'épreuve est caché à l'écran mais toujours lu (il reste un h1) */
-main.serie-lancee > #titre { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 /* Un piège ouvert par son lien arrive sous le menu et la ligne de la série collante */
 #specificites .piege, main.serie-lancee .explication { scroll-margin-top: calc(var(--haut-entete, 64px) + 70px); }
-/* Premiers pas sur la page QCM : l'accueil a déjà présenté les 5 questions ; titre gardé pour les lecteurs d'écran */
-main.premiers-pas-qcm > #titre { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); }
-main.premiers-pas-qcm > #sous-titre { display: none; }
 .bilan-actions-fin { margin: 18px 0 0; }
 .continuer-haut { margin: 0 auto 18px; }
-/* Spécificités ouvertes : la fiche remplace les questions (et les thèmes) jusqu'à « Revenir aux questions » */
-main.vue-specificites #disposition, main.vue-specificites #legende-etoile, main.vue-specificites #progression-epreuve,
-main.vue-specificites #lien-entrainement { display: none; }   /* le numéro est déjà dans la ligne de la série */
 .message-vide { grid-column: 1 / -1; margin: 0 0 4px; padding: 14px 18px; border-radius: var(--rayon); background: var(--carte); border: 1px solid var(--bord-fort); color: var(--texte); }
 .info-hors-annales { margin: 10px 0 0; color: var(--doux); font-size: 0.88rem; }
 /* « Revoir la situation », « Le piège : … » : des liens discrets sous la correction */
@@ -1119,10 +1021,6 @@ details.pourquoi[open] > summary { margin-bottom: 4px; }
 .case-classe { align-items: center; min-height: 44px; margin: 12px 0 4px; }
 .case-classe input { margin: 0; }
 .zone-pseudo-rejoindre { display: grid; gap: 6px; margin: 4px 0 8px; }
-.theme.theme-revoir { display: inline-flex; align-items: center; gap: 6px; color: var(--texte); }
-.theme.theme-revoir .ico { width: 16px; height: 16px; color: var(--or); }
-main.serie-lancee #zone { scroll-margin-top: calc(var(--haut-entete, 64px) + 70px); }
-
 /* Spécificités de l'épreuve (fichier specificites-XX.js), repliable */
 .specificites { margin: 0 0 22px; scroll-margin-top: 84px; border: 1px solid rgba(var(--accent-rgb), 0.35); border-radius: var(--rayon); background: var(--carte); }
 .specificites > summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; padding: 14px 52px 14px 20px; min-height: 52px; cursor: pointer; list-style: none; position: relative; border-radius: var(--rayon); }
@@ -2439,7 +2337,6 @@ html[data-fond="sombre"] [data-epreuve] { --accent-texte: rgb(var(--accent-rgb))
   .themes::-webkit-scrollbar { display: none; }
   .theme { flex: none; }
   .def-outils .def-themes { margin-right: 0; padding-right: 0; }
-  .vue-deux .liste-shorts { margin-right: -16px; padding-right: 16px; }
   .def-badge { white-space: normal; text-align: center; }
   .choix button { padding-left: 56px; }
   .choix button::before { left: 13px; }
@@ -2454,22 +2351,8 @@ html[data-fond="sombre"] [data-epreuve] { --accent-texte: rgb(var(--accent-rgb))
      (« Ancienne erreur », thème, « Précédente » : la ligne ne dépasse plus l'écran) */
   .progression > .pastille:not(.ancienne-erreur):not(.pastille-theme) { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   .progression:has(.ancienne-erreur) > .pastille:not(.ancienne-erreur):not(.pastille-theme):not(.entrainement) { display: none; }
-  /* Ligne collante de la série : le thème sur sa propre ligne, le numéro et le score dessous (il n'est plus coupé à « U. ») */
-  .barre-serie-texte { flex-wrap: wrap; gap: 0 8px; line-height: 1.25; }
-  .barre-serie-texte .bs-lieu { flex: 1 0 100%; }
-  .bs-score .bs-long { display: none; }
-  .bs-score .bs-court { display: inline; }
   .lien-precedente .prec-long { display: none; }
   .lien-precedente .prec-court { display: inline; }
-  /* Séances (À revoir, séance du jour…) : un en-tête plus court, pour que la question arrive plus haut */
-  main.en-seance > h1 { font-size: 1.9rem; margin-bottom: 6px; }
-  main.en-seance > .sous-titre { font-size: 0.95rem; margin-bottom: 10px; }
-  main.en-seance .barre-outils { margin-bottom: 4px; }
-  main.en-seance #themes { margin-bottom: 8px; }
-  .bs-changer { padding: 8px 11px; font-size: 0.84rem; }
-  /* Page QCM : les thèmes passent à la ligne (plus de ruban qui défile sans le dire) */
-  #themes { flex-wrap: wrap; overflow: visible; margin-right: 0; padding-right: 0; gap: 6px; }
-  #themes .theme { padding: 6px 11px; font-size: 0.86rem; }      /* plus compact, toujours 44 px de haut */
   .progression .mot-question { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); }
   /* Écran de fin : le compagnon à côté de l'anneau, plus par-dessus */
   .bilan-tete { display: flex; justify-content: center; align-items: flex-end; gap: 4px; width: auto; }
@@ -3860,22 +3743,7 @@ html.demarrage-ouvert body > :not(.demarrage) { visibility: hidden; }
 @keyframes dm-net-retour { from { opacity: 0; filter: blur(4px); transform: translateX(-24px); } }
 @media (max-height: 640px) { .dm-ourson { width: min(180px, 46vw); } .dm-scene:not(.petit) { --w: min(170px, 44vw); } .dm-scene.petit { --w: 76px; } .dm-options label { min-height: 48px; padding: 10px 14px; } }
 
-/* Pendant une série (qcm.html) : « N d'affilée » au-dessus de la barre ; la barre est grise, passe à l'or à 5 bonnes
-   réponses d'affilée et au cuivre à 10 (choix de David, 10 déc. 2026 : elle ne prend plus la couleur de l'épreuve) */
-#zone > .barre-serie-q { position: relative; margin-bottom: 14px; padding-top: 20px; }
-#zone > .barre-serie-q .barre { height: 10px; margin: 0; border-radius: 8px; }
-/* Elle chauffe (choix de David, 11 déc. 2026, maquette notes/maquettes/barre-chauffe/planche-barre-chauffe.png) : la couleur glisse
-   du gris à l'or selon --chaleur (0 à 1, posé par qcm.html) ; liseré or et reflet clair tant que la série est sans faute (rien
-   qui bouge) ; cuivre quand l'élève bat son meilleur « d'affilée » */
-#zone > .barre-serie-q .barre { transition: box-shadow 400ms; }
-#zone > .barre-serie-q .barre-remplie, main[data-epreuve] #zone > .barre-serie-q .barre-remplie { background: #8a93a5; background: color-mix(in oklab, var(--or) calc(var(--chaleur, 0) * 100%), #8a93a5); border-radius: 8px; transition: width 700ms var(--sortie), background-color 400ms, box-shadow 400ms; }
-#zone > .barre-serie-q[data-sans-faute] .barre { box-shadow: 0 0 0 1.5px rgba(var(--or-rgb), .55); }
-#zone > .barre-serie-q[data-sans-faute] .barre-remplie { box-shadow: inset 0 2px 0 rgba(255, 244, 220, .45); }
-main #zone > .barre-serie-q[data-record] .barre-remplie { background: #c8783f; }
-#zone > .barre-serie-q[data-record] .barre { box-shadow: 0 0 0 1.5px rgba(200, 120, 63, .6); }
 .affilee { position: absolute; top: 0; left: 0; margin: 0; color: var(--doux); font-family: var(--titre); font-size: .8rem; font-weight: 700; line-height: 18px; font-variant-numeric: tabular-nums; }
-.barre-serie-q[data-sans-faute] .affilee { color: var(--or-clair); }
-.barre-serie-q[data-record] .affilee { color: #e8a46f; font-size: .98rem; }
 .affilee.monte { animation: affilee-monte 420ms var(--rebond); }
 @keyframes affilee-monte { 40% { transform: scale(1.25); } }
 /* DioSL entre deux questions : il glisse du bord gauche, sa bulle à droite */
