@@ -77,7 +77,7 @@
             { but: "Ouvre l'application des régressions.", menu: { grille: 3, items: ACCUEIL_NW, bon: "Régressions" }, apres: TABLE_REG_NW },
             { but: "Les x sont dans X1, les z dans Y1. Va dans l'onglet Graphique.", menu: { onglets: ["Données", "Graphique", "Stats"], onglet: 0, ongletSeul: 1, tableau: TABLE_REG_NW.table }, apres: { lignes: ["Graphique", "nuage de points", { g: "r", d: ecranNW(REG.r) }], onglets: ["Données", "Graphique", "Stats"], onglet: 1 } },
             { but: "Ouvre le choix du modèle.", touches: ["ok"] },
-            { but: "Choisis le modèle linéaire.", menu: { titre: "Régression", items: ["Linéaire", "Proportionnel", "Quadratique", "Cubique", "Exponentielle", "…"], bon: "Linéaire" }, apres: { lignes: ["y=ax+b", { g: "a", d: ecranNW(REG.a) }, { g: "b", d: ecranNW(REG.b) }, { g: "r", d: ecranNW(REG.r) }, { g: "r²", d: ecranNW(REG.r ** 2) }] } }
+            { but: "Choisis le modèle a·x+b. (Sur une version plus ancienne, il s'appelle Linéaire : fie-toi à la formule.)", menu: { titre: "Modèle", items: ["Affine a·x+b", "Linéaire a·x", "Quadratique a·x²+b·x+c", "…"], bon: "Affine a·x+b" }, apres: { lignes: ["y=ax+b", { g: "a", d: ecranNW(REG.a) }, { g: "b", d: ecranNW(REG.b) }, { g: "r", d: ecranNW(REG.r) }, { g: "r²", d: ecranNW(REG.r ** 2) }] } }
           ]
         }
       }]
