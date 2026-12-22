@@ -25,7 +25,7 @@ main.qcm > #ecran-serie { padding-top: 26px; }
 .tete-rang .retour .ico { width: 20px; height: 20px; margin-left: -5px; }
 .tete-rang .retour:hover { color: var(--encre); text-decoration-thickness: 3px; }
 main.qcm:has(> #ecran-epreuves:not([hidden])) #retour { display: none; }   /* la liste des épreuves : on y est déjà */
-.tete-qcm .bouton-son, .barre-serie .bouton-son, .bs-changer { margin: 0; color: var(--encre); background: #fff; border: 2px solid #c9ced8; border-radius: 13px; font-weight: 700; font-size: 1rem; }
+.tete-qcm .bouton-son, .barre-serie .bouton-son, .bs-changer { margin: 0; color: var(--texte); background: var(--carte); border: 2px solid var(--bord-froid); border-radius: 13px; font-weight: 700; font-size: 1rem; }
 .tete-qcm .bouton-son:hover, .barre-serie .bouton-son:hover, .bs-changer:hover { border-color: var(--nuit); }
 .bouton-son[aria-pressed="false"] { border-style: solid; color: var(--doux); }
 .tete-qcm h1 { max-width: 11em; margin: 12px 0 8px; font-size: clamp(2.6rem, 5vw, 4rem); line-height: 1; text-wrap: balance; }
@@ -101,14 +101,14 @@ main.qcm:not(.page-epreuve) .corps-epreuve, main.vue-specificites .corps-epreuve
 #themes .compte-theme .court { display: none; }
 #themes .theme.fini, #themes .theme.fini:not(.actif) { background: #e2f5e9; border-color: #2c9a63; }
 #themes .theme.fini .th-barre i { background: #2c9a63; }
-#themes .theme.fini .compte-theme, #themes .theme.fini:not(.actif) .compte-theme { color: #17573a; font-weight: 600; }
+#themes .theme.fini .compte-theme, #themes .theme.fini:not(.actif) .compte-theme { color: var(--vert-mot); font-weight: 600; }
 #themes .theme.actif { box-shadow: 0 0 0 4px var(--nuit); }     /* le thème de la série en cours */
 #themes .theme.theme-plus-tard { border-style: solid; border-color: var(--bord-fort); }
 #themes .theme.theme-annee { background: var(--or-fond); }
 #themes .themes-groupe { grid-column: 1 / -1; margin: 22px 0 0; }
 #themes .themes-groupe-premier { margin-top: 0; }
 .outils-epreuve { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 36px; }
-.rayon h2 { margin: 0 0 14px; padding-bottom: 11px; font-size: 1.56rem; border-bottom: 4px solid var(--nuit); }
+.rayon h2 { margin: 0 0 14px; padding-bottom: 11px; font-size: 1.56rem; border-bottom: 4px solid var(--trait); }
 .outils-epreuve .lien-avant { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; align-items: center; gap: 4px 15px; width: 100%; margin: 0 0 11px; padding: 12px 17px 11px 14px; text-align: left; white-space: normal; text-decoration: none; font: inherit; cursor: pointer; color: var(--texte); background: var(--carte); border: 2px solid var(--bord); border-bottom-width: 6px; border-radius: 18px; transition: transform 160ms var(--sortie), border-color var(--vite); }
 .outils-epreuve .lien-avant:hover { color: var(--texte); background: var(--carte-survol); border-color: var(--or); transform: translateY(-2px); }
 .outils-epreuve .rond { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 14px; background: #f6ecd3; }
@@ -146,7 +146,7 @@ main.qcm:not(.page-epreuve) .corps-epreuve, main.vue-specificites .corps-epreuve
 .barre-serie p { margin: 0; }
 .bs-lieu { flex: 0 1 auto; min-width: 3em; max-width: 21em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--titre); font-weight: 900; font-size: 1.25rem; }
 .barre-serie-q { flex: 1 1 120px; min-width: 60px; }
-.barre-serie-q .barre { height: 16px; margin: 0; background: #fff3d6; border-radius: 9px; }
+.barre-serie-q .barre { height: 16px; margin: 0; background: var(--fond-2); border-radius: 9px; }
 /* Elle chauffe (choix de David, 11 déc. 2026) : du bleu nuit à l'or foncé selon --chaleur (0 à 1, posé par qcm.html) ; liseré
    tant que la série est sans faute ; cuivre quand l'élève bat son meilleur « d'affilée » */
 .barre-serie-q .barre-remplie { background: var(--nuit); background: color-mix(in oklab, #a4630a calc(var(--chaleur, 0) * 100%), var(--nuit)); border-radius: 9px; transition: width 700ms var(--sortie), background-color 400ms; }
@@ -154,7 +154,7 @@ main.qcm:not(.page-epreuve) .corps-epreuve, main.vue-specificites .corps-epreuve
 .barre-serie-q[data-record] .barre-remplie { background: #b5522a; }
 .barre-serie-q .barre[hidden] { display: none; }
 .pas-cas { display: flex; gap: 7px; } .pas-cas[hidden] { display: none; }
-.pas-cas i { flex: 1; height: 16px; background: #fff3d6; border-radius: 9px; }
+.pas-cas i { flex: 1; height: 16px; background: var(--fond-2); border-radius: 9px; }
 .pas-cas i.ici { background: #fff; box-shadow: inset 0 0 0 4px var(--nuit); } .pas-cas i.ok { background: var(--nuit); }
 .bs-etat { flex: none; font-family: var(--titre); font-weight: 900; font-size: 1.12rem; white-space: nowrap; font-variant-numeric: lining-nums tabular-nums; }
 .bs-num, .bs-score { color: inherit; } .bs-score::before { content: " · "; content: " · " / ""; } .bs-score .bs-court { display: none; }
@@ -194,8 +194,8 @@ main.qcm:not(.serie-lancee) .q-carte .numero-question { display: none; }
 .q-carte .enonce.long { font-size: 1.6rem; font-weight: 800; line-height: 1.28; letter-spacing: 0; }
 .q-carte .contexte { background: var(--fond); border: 2px solid var(--bord); font-size: 1.05rem; }
 .q-carte .choix { gap: 12px; }
-.q-carte .choix button { display: flex; align-items: center; gap: 15px; min-height: 66px; padding: 11px 16px; font-size: 1.25rem; font-weight: 600; line-height: 1.25; background: var(--carte); border: 2px solid #cfc3a3; border-bottom-width: 6px; border-radius: 17px; }
-.q-carte .choix button::before { position: static; flex: none; width: 40px; height: 40px; transform: none; border: 0; border-radius: 12px; background: #f6ecd3; color: var(--encre); font-family: var(--titre); font-size: 1.18rem; font-weight: 900; }
+.q-carte .choix button { display: flex; align-items: center; gap: 15px; min-height: 66px; padding: 11px 16px; font-size: 1.25rem; font-weight: 600; line-height: 1.25; background: var(--carte); border: 2px solid var(--bord-fort); border-bottom-width: 6px; border-radius: 17px; }
+.q-carte .choix button::before { position: static; flex: none; width: 40px; height: 40px; transform: none; border: 0; border-radius: 12px; background: var(--lettre); color: var(--texte); font-family: var(--titre); font-size: 1.18rem; font-weight: 900; }
 .choix-texte { min-width: 0; overflow-wrap: anywhere; }
 .choix-mot { flex: none; margin-left: auto; font-size: 0.97rem; font-weight: 700; white-space: nowrap; }
 .q-carte .choix button:hover:not(:disabled) { border-color: var(--or); background: var(--carte-survol); transform: none; }
@@ -205,16 +205,16 @@ main.qcm:not(.serie-lancee) .q-carte .numero-question { display: none; }
 .q-carte .choix button.choisi::after { display: none; }
 .q-carte .choix.repondu button:not(.juste, .faux) { opacity: 1; color: #626a7b; border-color: #e4dbc4; border-bottom-width: 2px; padding-bottom: 15px; }
 .q-carte .choix.repondu button:not(.juste, .faux)::before { color: #626a7b; }
-.q-carte .choix button.juste { background: #dcf4e5; border-color: #23804f; } .q-carte .choix button.faux { background: #fde6de; border-color: #b8452c; }
+.q-carte .choix button.juste { background: var(--vert-fond); border-color: var(--vert-trait); } .q-carte .choix button.faux { background: var(--rouge-fond); border-color: var(--rouge-trait); }
 .q-carte .choix button.juste::before { background: #1f7a4d; color: #fff; font-size: 1.3rem; } .q-carte .choix button.faux::before { background: #b8452c; color: #fff; font-size: 1.2rem; }
-.juste > .choix-mot { color: #17573a; } .faux > .choix-mot { color: #8d2f1a; }
+.juste > .choix-mot { color: var(--vert-mot); } .faux > .choix-mot { color: var(--rouge-mot); }
 .q-carte .choix.choix-courts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .q-carte .choix.choix-images { display: grid; grid-template-columns: 1fr 1fr; }
 .q-carte .choix.choix-images button { flex-direction: column; align-items: flex-start; gap: 8px; padding: 10px; }
 /* Les aides : indice, « Je ne sais pas », calculette, en boutons clairs */
 .q-aides { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; } .q-aides:empty { display: none; }
 .q-aides > button, .q-aides > .bouton-indice + .bouton-nsp, .q-aides > .bouton-nsp + .bouton-calculette { margin: 0; }
-.q-aides > button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 50px; margin: 0; padding: 11px 18px; font: 700 1.06rem var(--corps); color: var(--texte); text-decoration: none; background: var(--carte); border: 2px solid #c9ced8; border-radius: 14px; cursor: pointer; }
+.q-aides > button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 50px; margin: 0; padding: 11px 18px; font: 700 1.06rem var(--corps); color: var(--texte); text-decoration: none; background: var(--carte); border: 2px solid var(--bord-froid); border-radius: 14px; cursor: pointer; }
 .q-aides > button:hover { border-color: var(--nuit); background: var(--carte); color: var(--texte); }
 .q-aides > .bouton-nsp:disabled { display: none; } .q-aides .ico { width: 21px; height: 21px; }
 .q-carte .indice { padding: 14px 18px; font-size: 1.08rem; background: var(--bleu-pale); border: 0; border-radius: 16px; } .q-carte .indice strong { color: var(--texte); font-size: 1.05rem; } .q-carte .indice small { font-size: 0.95rem; }
@@ -232,11 +232,11 @@ main.qcm .revue-tete { margin: 0 0 14px; color: var(--texte); font-size: 1.1rem;
 .suite-retour { margin-top: 20px; }
 
 /* ---------- 5. La correction ---------- */
-main.qcm #zone .explication { margin: 0; padding: 0 22px 22px; border: 2px solid #23804f; border-bottom-width: 8px; border-radius: 26px; background: #dcf4e5; font-size: 1.05rem; line-height: 1.5; scroll-margin-top: calc(var(--haut-entete, 64px) + 78px); }
-main.qcm #zone .explication.mal { border-color: #b8452c; background: #fde6de; } main.qcm #zone .explication.pas-encore { border-color: #c98a2b; background: #fdf0cf; }
+main.qcm #zone .explication { margin: 0; padding: 0 22px 22px; border: 2px solid var(--vert-trait); border-bottom-width: 8px; border-radius: 26px; background: var(--vert-fond); font-size: 1.05rem; line-height: 1.5; scroll-margin-top: calc(var(--haut-entete, 64px) + 78px); }
+main.qcm #zone .explication.mal { border-color: var(--rouge-trait); background: var(--rouge-fond); } main.qcm #zone .explication.pas-encore { border-color: #c98a2b; background: var(--or-pale); }
 main.qcm .explication .expl-tete { display: flex; align-items: center; gap: 12px; min-height: 98px; margin: 0; }
 main.qcm .explication .expl-tete strong { font-size: 1.85rem; font-weight: 900; line-height: 1.12; color: var(--texte); } main.qcm .expl-tete strong:focus { outline: none; }
-main.qcm .explication.bien .expl-tete strong { color: #125534; } main.qcm .explication.mal .expl-tete strong { color: #8d2f1a; }
+main.qcm .explication.bien .expl-tete strong { color: var(--vert-mot); } main.qcm .explication.mal .expl-tete strong { color: var(--rouge-mot); }
 main.qcm .expl-diosl { align-self: flex-end; width: 92px; height: auto; margin-left: -4px; } main.qcm .expl-diosl svg { display: block; width: 100%; height: auto; }
 .expl-verdict, main.qcm .explication > span, main.qcm .pourquoi[open] > span { display: block; margin: 0 0 12px; padding: 13px 16px; background: var(--carte); border-radius: 9px; }
 main.qcm .explication > span:empty { display: none; }
@@ -247,7 +247,7 @@ main.qcm .explication > span:empty { display: none; }
 .expl-verdict .deuxieme-essai { font-weight: 700; }
 main.qcm .pas-encore .ta-reponse { margin: 0 0 6px; color: var(--texte); } .pas-encore-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 14px; } .pas-encore-actions .bouton { margin: 0; }
 /* « Sur la copie » : une feuille lignée, sa marge rouge */
-main.qcm .sur-la-copie { position: relative; margin: 0 0 13px; padding: 12px 18px 17px 45px; border: 0; border-radius: 9px; font-size: 1.08rem; line-height: 29px; background: var(--carte) repeating-linear-gradient(transparent 0 28px, #c9dcf0 28px 29px) 0 12px; }
+main.qcm .sur-la-copie { position: relative; margin: 0 0 13px; padding: 12px 18px 17px 45px; border: 0; border-radius: 9px; font-size: 1.08rem; line-height: 29px; background: var(--carte) repeating-linear-gradient(transparent 0 28px, var(--ligne-copie) 28px 29px) 0 12px; }
 main.qcm .sur-la-copie::before { content: ""; position: absolute; left: 32px; top: 0; bottom: 0; width: 2px; background: #e8a0a0; }
 main.qcm .sur-la-copie p { margin: 0; line-height: 29px; }
 main.qcm .sur-la-copie .sur-la-copie-titre { color: var(--texte); font-family: var(--titre); font-size: 1.25rem; font-weight: 900; }
@@ -262,7 +262,7 @@ main.qcm .explication .info-hors-annales { margin: 0 0 8px; color: var(--texte);
 main.qcm .explication figure.schema { margin: 0 0 12px; }
 main.qcm .explication .redaction-modele { margin-bottom: 12px; background: var(--carte); }
 .suite-serie { position: sticky; bottom: 0; z-index: 3; margin: 8px -4px -8px; padding: 6px 4px 12px; background: inherit; }
-.explication.bien .suite-serie { background: #dcf4e5; } .explication.mal .suite-serie { background: #fde6de; }
+.explication.bien .suite-serie { background: var(--vert-fond); } .explication.mal .suite-serie { background: var(--rouge-fond); }
 main.qcm #zone .suite-serie .bouton { position: relative; bottom: auto; justify-content: center; width: 100%; margin: 0; padding: 17px; font-size: 1.36rem; box-shadow: 0 5px 0 var(--nuit-bord); }
 main.qcm #zone .suite-serie .bouton:active { box-shadow: 0 1px 0 var(--nuit-bord); }
 .suite-serie.suite-retour { max-width: 440px; margin-left: auto; margin-right: auto; }
@@ -272,29 +272,29 @@ main.qcm .explication .lien-arreter { margin: 8px auto -10px; font-size: 1rem; c
 .q-carte .saisie-aide { color: var(--doux); font-size: 1.06rem; }
 .q-carte .saisie-calcul { gap: 12px 14px; }
 .q-carte .saisie-calcul .saisie-ligne { flex: 0 0 auto; gap: 12px; }
-.q-carte .saisie-ligne input { flex: none; width: 210px; height: 68px; padding: 0 18px; font: 900 1.9rem var(--titre); font-variant-numeric: lining-nums tabular-nums; background: #fffdf6; border: 3px solid var(--nuit); border-radius: 16px; }
+.q-carte .saisie-ligne input { flex: none; width: 210px; height: 68px; padding: 0 18px; font: 900 1.9rem var(--titre); font-variant-numeric: lining-nums tabular-nums; background: var(--champ); border: 3px solid var(--nuit); border-radius: 16px; }
 .q-carte .saisie-ligne input:disabled { opacity: 1; -webkit-text-fill-color: currentColor; }
 /* Nunito n'a pas le Δ : les unités sont écrites dans une police qui l'a */
 .q-carte .saisie-unite { min-width: 0; color: var(--texte); font: 700 1.6rem "Helvetica Neue", Arial, sans-serif; }
 .q-carte .saisie-calcul > .bouton[type="submit"] { min-height: 68px; margin: 0; padding: 0 30px; font-size: 1.3rem; }
 .q-carte .saisie-qcm.repondu > .bouton[type="submit"], .q-carte .saisie-qcm.repondu > .pave { display: none; }
-.q-carte .saisie-qcm.juste input { color: #125534; background: #dcf4e5; border-color: #23804f; } .q-carte .saisie-qcm.faux input { color: #8d2f1a; background: #fde6de; border-color: #b8452c; }
-.saisie-bonne { display: flex; align-items: center; gap: 9px; min-height: 68px; margin: 0; padding: 0 17px; color: #125534; background: #dcf4e5; border: 2px solid #23804f; border-radius: 16px; white-space: nowrap; }
+.q-carte .saisie-qcm.juste input { color: var(--vert-mot); background: var(--vert-fond); border-color: var(--vert-trait); } .q-carte .saisie-qcm.faux input { color: var(--rouge-mot); background: var(--rouge-fond); border-color: var(--rouge-trait); }
+.saisie-bonne { display: flex; align-items: center; gap: 9px; min-height: 68px; margin: 0; padding: 0 17px; color: var(--vert-mot); background: var(--vert-fond); border: 2px solid var(--vert-trait); border-radius: 16px; white-space: nowrap; }
 .saisie-bonne small { font-size: 1rem; font-weight: 600; } .saisie-bonne b { font: 900 1.56rem var(--titre); font-variant-numeric: lining-nums tabular-nums; } .q-carte .saisie-bonne .saisie-unite { color: inherit; font-size: 1.35rem; }
 .q-carte .bouton-unite { color: var(--texte); font-size: 1.04rem; font-weight: 600; text-decoration-style: solid; }
 .etape-revelee { margin: 0 0 14px; padding: 14px 18px; background: var(--bleu-pale); border: 0; border-radius: 16px; }
 .pose-liste { margin-top: 0; }
 .q-carte .pose-etape { padding: 14px 18px 16px; background: var(--fond); border: 2px solid var(--bord); border-radius: 18px; font-size: 1.08rem; }
 .q-carte .pose-etape.fermee { opacity: 1; background: none; border-style: dashed; } .q-carte .pose-etape.fermee .pose-consigne { color: var(--doux); font-weight: 500; }
-.q-carte .pose-etape.juste { background: #dcf4e5; border-color: #23804f; } .q-carte .pose-etape.bloque { background: #fde6de; border-color: #b8452c; }
-.q-carte .pose-num { width: 32px; height: 32px; border: 0; border-radius: 10px; background: #f6ecd3; color: var(--encre); font: 900 1rem var(--titre); }
+.q-carte .pose-etape.juste { background: var(--vert-fond); border-color: var(--vert-trait); } .q-carte .pose-etape.bloque { background: var(--rouge-fond); border-color: var(--rouge-trait); }
+.q-carte .pose-num { width: 32px; height: 32px; border: 0; border-radius: 10px; background: var(--lettre); color: var(--texte); font: 900 1rem var(--titre); }
 .q-carte .pose-etape.juste .pose-num { background: #1f7a4d; color: #fff; } .q-carte .pose-etape.bloque .pose-num { background: #b8452c; color: #fff; }
 .pose-etape .saisie-ligne input { width: 160px; height: 54px; font-size: 1.5rem; } .q-carte .pose-etape .saisie-calcul > .bouton[type="submit"] { min-height: 54px; padding: 0 24px; font-size: 1.12rem; }
 .q-carte .pose-etape .saisie-unite { font-size: 1.3rem; }
 .q-carte .pose-etape .bouton-nsp { color: var(--texte); font-size: 1rem; font-weight: 600; }
 .q-carte .pose-aide { background: var(--carte); border: 0; font-size: 1.05rem; }
 .q-carte .redaction-consigne { font-size: 1.12rem; }
-.q-carte .redaction-case textarea { padding: 14px 18px; font-size: 1.12rem; background: #fffdf6; border: 3px solid var(--nuit); border-radius: 16px; }
+.q-carte .redaction-case textarea { padding: 14px 18px; font-size: 1.12rem; background: var(--champ); border: 3px solid var(--nuit); border-radius: 16px; }
 .q-carte .redaction-case textarea[readonly] { color: var(--texte); border-color: var(--bord-fort); }
 .q-carte .redaction-modele { padding: 14px 18px; background: var(--bleu-pale); border: 0; border-radius: 16px; } .q-carte .redaction-modele h3 { font-size: 1.2rem; }
 .q-carte .redaction-grille :is(legend, label) { font-size: 1.08rem; }
@@ -302,10 +302,10 @@ main.qcm .explication .lien-arreter { margin: 8px auto -10px; font-size: 1rem; c
 /* ---------- 7. Le dossier d'un cas pratique (et la situation d'un sujet blanc) ---------- */
 .q-grille.avec-dossier { grid-template-columns: 440px minmax(0, 1fr); grid-template-rows: auto 1fr; }
 .avec-dossier .q-dossier { grid-row: 1 / span 2; }
-.q-dossier { min-width: 0; padding: 0 24px 24px; background: #fff3d6; border: 2px solid #d9bd7c; border-bottom-width: 8px; border-radius: 26px; }
+.q-dossier { min-width: 0; padding: 0 24px 24px; background: var(--fond-2); border: 2px solid var(--trait-or); border-bottom-width: 8px; border-radius: 26px; }
 .q-dossier:not(:has(.dossier-tete)) { padding-top: 20px; }
 .dossier-tete { display: flex; align-items: center; gap: 12px; min-height: 124px; margin-bottom: 14px; }
-.dossier-perso { flex: none; align-self: flex-end; width: 104px; height: 112px; margin-left: -8px; overflow: hidden; border-bottom: 2px solid #d9bd7c; } .dossier-perso svg { display: block; width: 100%; height: auto; }
+.dossier-perso { flex: none; align-self: flex-end; width: 104px; height: 112px; margin-left: -8px; overflow: hidden; border-bottom: 2px solid var(--trait-or); } .dossier-perso svg { display: block; width: 100%; height: auto; }
 .dossier-titre { margin: 0; font-family: var(--titre); font-size: 1.45rem; font-weight: 900; line-height: 1.16; text-wrap: balance; }
 .q-dossier .contexte { margin: 0; padding: 0; background: none; border: 0; font-size: 1.09rem; line-height: 1.48; }
 .q-dossier .contexte-titre, .q-dossier .contexte-tete { display: none; } .q-dossier:not(:has(.dossier-tete)) :is(.contexte-titre, .contexte-tete) { display: block; }
@@ -313,8 +313,8 @@ main.qcm .explication .lien-arreter { margin: 8px auto -10px; font-size: 1rem; c
 .q-dossier .annexe { margin: 14px 0; } .q-dossier .annexe figcaption { font-size: 0.98rem; color: var(--texte); }
 .q-dossier .annexe-defile { background: var(--carte); border-radius: 12px; }
 .q-dossier .annexe table { font-size: 1.05rem; } .q-dossier .annexe :is(th, td) { padding: 8px 12px; border-color: #eadfc2; }
-.q-dossier .annexe thead th { color: #fff; font-size: 1rem; background: var(--nuit); } .q-dossier .annexe tbody th { color: var(--texte); } .q-dossier .annexe td { font-weight: 700; }
-.q-dossier .contexte-etape { margin-top: 10px; padding-top: 10px; border-color: #d9bd7c; } .q-dossier .contexte-etape b { color: var(--texte); }
+.q-dossier .annexe thead th { color: var(--sur-nuit); font-size: 1rem; background: var(--nuit); } .q-dossier .annexe tbody th { color: var(--texte); } .q-dossier .annexe td { font-weight: 700; }
+.q-dossier .contexte-etape { margin-top: 10px; padding-top: 10px; border-color: var(--trait-or); } .q-dossier .contexte-etape b { color: var(--texte); }
 .q-dossier .contexte-etape.nouveau { margin-top: 14px; padding: 12px 15px; background: var(--carte); border: 2px solid var(--nuit); border-radius: 14px; } .q-dossier .contexte-etape.nouveau b { display: block; font-family: var(--titre); font-weight: 900; }
 .q-dossier .contexte-avant > summary { color: var(--texte); font-size: 1rem; }
 .avec-dossier .q-cote { grid-column: 2; }
@@ -333,7 +333,7 @@ main.qcm .explication .lien-arreter { margin: 8px auto -10px; font-size: 1rem; c
 .bilan-grille.seule { grid-template-columns: minmax(0, 620px); justify-content: center; }
 .bilan-grille .bilan { --c-palier: var(--nuit); --c-palier-clair: var(--encre); padding: 24px 30px 28px; text-align: left; color: var(--encre); background: var(--or-vif); border-bottom: 8px solid #c98f34; border-radius: 26px; }
 .bilan-grille .bilan-tete { display: flex; align-items: flex-end; justify-content: space-around; gap: 12px; width: auto; margin: 0 0 14px; }
-.bilan-grille .anneau { flex: none; align-self: center; width: 196px; height: 196px; margin: 0; background: conic-gradient(var(--nuit) calc(var(--p) * 1%), #fff3d6 0); }
+.bilan-grille .anneau { flex: none; align-self: center; width: 196px; height: 196px; margin: 0; background: conic-gradient(var(--nuit) calc(var(--p) * 1%), var(--fond-2) 0); }
 .bilan-grille .anneau-int { width: 148px; height: 148px; background: var(--or-vif); }
 .bilan-grille .anneau-int { text-align: center; } .bilan-grille .bilan-nounours { filter: none; }
 .bilan-grille .score { color: var(--encre); font-size: 2.8rem; font-weight: 900; } .bilan-grille .score small { color: var(--encre); font-size: 1.1rem; font-weight: 700; margin-top: 5px; }
@@ -343,7 +343,7 @@ main.qcm .explication .lien-arreter { margin: 8px auto -10px; font-size: 1rem; c
 .bilan-grille .bilan-titre { margin: 4px 0 6px; color: var(--encre); font-size: 2.7rem; }
 .bilan-grille .bilan-sous, .bilan-grille .bilan-objectif { max-width: none; margin: 0 0 16px; color: var(--encre); font-size: 1.14rem; } .bilan-grille .bilan-objectif { margin: 16px 0 0; font-size: 1.03rem; }
 .bilan-grille .bilan-stats { display: grid; justify-items: stretch; gap: 8px; margin: 0 0 20px; }
-.bilan-grille .medaille { padding: 9px 14px; color: var(--encre); background: #fff3d6; border-radius: 11px; font-size: 1.05rem; font-weight: 700; }
+.bilan-grille .medaille { padding: 9px 14px; color: var(--encre); background: var(--fond-2); border-radius: 11px; font-size: 1.05rem; font-weight: 700; }
 .bilan-grille .bilan-actions { display: grid; justify-content: stretch; gap: 15px; } .bilan-grille .bilan-actions .bouton { justify-content: center; width: 100%; padding: 16px; font-size: 1.25rem; text-align: center; }
 .bilan-grille .bilan-actions .bouton[hidden] { display: none; } .bilan-grille .continuer-haut:not([hidden]) { display: flex; justify-content: center; width: 100%; padding: 15px; font-size: 1.2rem; }
 .bilan-apres .premiers-reglages { max-width: none; margin-left: 0; margin-right: 0; }
@@ -354,14 +354,14 @@ main.qcm .explication .lien-arreter { margin: 8px auto -10px; font-size: 1rem; c
 .erreurs-pliees summary { display: grid; grid-template-columns: minmax(0, 1fr) 20px; align-items: center; gap: 12px; padding: 12px 16px; list-style: none; cursor: pointer; } .erreurs-pliees summary::-webkit-details-marker { display: none; }
 .erreurs-pliees summary::after { content: ""; justify-self: center; width: 11px; height: 11px; margin-top: -6px; border: solid var(--texte); border-width: 0 3px 3px 0; transform: rotate(45deg); transition: transform 200ms; } .erreurs-pliees details[open] > summary::after { margin-top: 6px; transform: rotate(-135deg); }
 .erreurs-pliees li strong { margin: 0; font-size: 1.06rem; font-weight: 600; line-height: 1.32; }
-.erreurs-pliees details > span { padding: 0 16px; } .erreurs-pliees details > span:last-child { padding-bottom: 14px; } .erreurs-pliees .erreur-reponse { color: #17573a; font-size: 1.04rem; } .erreurs-pliees .doux { color: var(--texte); font-size: 1rem; line-height: 1.5; }
+.erreurs-pliees details > span { padding: 0 16px; } .erreurs-pliees details > span:last-child { padding-bottom: 14px; } .erreurs-pliees .erreur-reponse { color: var(--vert-mot); font-size: 1.04rem; } .erreurs-pliees .doux { color: var(--texte); font-size: 1rem; line-height: 1.5; }
 .bilan-plus { display: flex; flex-wrap: wrap; gap: 0 24px; margin: 0 0 18px; } .bilan-plus .lien-correction, .bilan-plus .bilan-partage { margin: 0; text-align: left; } .bilan-plus .lien-correction { font-size: 1.05rem; font-weight: 700; text-decoration-color: currentColor; text-underline-offset: 4px; }
 .bilan-apres .bilan-guide { max-width: none; margin: 0; padding: 18px 20px; text-align: left; color: var(--texte); background: #f6e3b8; border-radius: 18px; font-size: 1.05rem; }
 .bilan-apres .bilan-actions-fin { margin: 18px 0 0; }
 .bilan-grille .bilan-amis { margin: 14px 0 0; } .bilan-grille .invitation-compte { max-width: none; margin: 6px 0 0; padding: 20px 22px; background: var(--carte); border: 2px solid var(--bord); border-radius: 18px; } .bilan-grille .bilan .invitation-compte { margin-top: 18px; }
 .bilan-grille.seule .bilan-plus { justify-content: center; }
 /* Entre deux questions, la flamme, le personnage : les couleurs du fond clair */
-main.qcm #zone :is(.interlude, .ecran-flamme, .fin-premiers) .bulle-diosl { --bulle-fond: #fff3d6; }
+main.qcm #zone :is(.interlude, .ecran-flamme, .fin-premiers) .bulle-diosl { --bulle-fond: var(--fond-2); }
 main.qcm #zone h2[tabindex="-1"]:focus { outline: none; }
 .fin-premiers h2 { color: var(--texte); font-size: 2rem; } .flamme-semaine .rond { border-color: var(--bord-fort); }
 .ecran-flamme { --feu: #c98a2b; --feu-clair: #8a5f10; } .ecran-flamme.cuivre { --feu: #b5522a; --feu-clair: #9a3f1b; }
@@ -370,14 +370,14 @@ main.qcm #zone > :is(.interlude, .ecran-flamme, .fin-premiers) .bouton-suivant {
 
 /* ---------- 9. Examen blanc et sujet blanc ---------- */
 main.qcm:has(> #ecran-qcm:not([hidden])) #zone:has(> :is(.examen-accueil, .examen-barre, .examen-bilan)) { max-width: 900px; }
-.examen-barre { top: var(--haut-entete, 64px); margin: -26px -28px 20px; padding: 10px 28px; background: #fff3d6; border-bottom: 2px solid #d9bd7c; border-radius: 18px 18px 0 0; }
+.examen-barre { top: var(--haut-entete, 64px); margin: -26px -28px 20px; padding: 10px 28px; background: var(--fond-2); border-bottom: 2px solid var(--trait-or); border-radius: 18px 18px 0 0; }
 .examen-temps { font-family: var(--titre); font-size: 1.6rem; font-weight: 900; } .examen-compte { color: var(--texte); font-size: 1.03rem; } .examen-rendre { min-height: 46px; }
 .examen-numero { color: var(--texte); font-size: 1.5rem; }
 .examen-question .enonce { font-family: var(--titre); font-weight: 800; font-size: 1.6rem; line-height: 1.26; }
 .examen-choix button, .examen-question .saisie-ligne input { background: var(--carte); } .examen-question .difficulte { color: var(--doux); } .examen-retour { color: var(--texte); }
 .examen-question .saisie-ligne input { height: 56px; font: 900 1.5rem var(--titre); border: 3px solid var(--nuit); border-radius: 14px; }
-.examen-choix button { font-size: 1.12rem; font-weight: 600; border: 2px solid #cfc3a3; border-bottom-width: 5px; } .examen-choix button::before { border: 0; border-radius: 10px; background: #f6ecd3; color: var(--encre); font-weight: 900; }
-.examen-choix button[aria-pressed="true"] { border-color: var(--nuit); background: #fff3d6; } .examen-choix button[aria-pressed="true"]::before { background: var(--nuit); color: #fff; }
+.examen-choix button { font-size: 1.12rem; font-weight: 600; border: 2px solid var(--bord-fort); border-bottom-width: 5px; } .examen-choix button::before { border: 0; border-radius: 10px; background: var(--lettre); color: var(--texte); font-weight: 900; }
+.examen-choix button[aria-pressed="true"] { border-color: var(--nuit); background: var(--fond-2); } .examen-choix button[aria-pressed="true"]::before { background: var(--nuit); color: var(--sur-nuit); }
 .examen-case { border: 2px solid var(--bord-fort); } .examen-case.faite { color: var(--encre); background: var(--or-vif); border-color: var(--or); box-shadow: none; } .examen-case.faite::before { color: var(--encre); }
 .examen-legende .l-faite { background: var(--or-vif); border-color: var(--or); }
 main.qcm .examen-bilan { --c-palier: #c98a2b; --c-palier-clair: var(--texte); } .examen-bilan .score { font-weight: 900; } .examen-bilan .bilan-nounours { filter: none; }
@@ -468,7 +468,7 @@ main.qcm .examen-bilan { --c-palier: #c98a2b; --c-palier-clair: var(--texte); } 
   .expl-verdict, main.qcm .explication > span, main.qcm .pourquoi[open] > span { margin-bottom: 10px; padding: 9px 13px; }
   .expl-verdict .bonne-reponse { font-size: 1.14rem; } .expl-verdict :is(.ta-reponse, .piege-message, .info-revision, .deuxieme-essai) { font-size: 1rem; }
   .choix-courts ~ * .ta-reponse { display: block; }
-  main.qcm .sur-la-copie { padding: 9px 11px 12px 36px; font-size: 1rem; line-height: 26px; background: var(--carte) repeating-linear-gradient(transparent 0 25px, #c9dcf0 25px 26px) 0 9px; } main.qcm .sur-la-copie::before { left: 25px; } main.qcm .sur-la-copie p { line-height: 26px; } main.qcm .sur-la-copie .sur-la-copie-titre { font-size: 1.12rem; }
+  main.qcm .sur-la-copie { padding: 9px 11px 12px 36px; font-size: 1rem; line-height: 26px; background: var(--carte) repeating-linear-gradient(transparent 0 25px, var(--ligne-copie) 25px 26px) 0 9px; } main.qcm .sur-la-copie::before { left: 25px; } main.qcm .sur-la-copie p { line-height: 26px; } main.qcm .sur-la-copie .sur-la-copie-titre { font-size: 1.12rem; }
   /* « Question suivante » : fixé en bas, dans une bande blanche au-dessus des onglets */
   .suite-serie, .explication.bien .suite-serie, .explication.mal .suite-serie { position: fixed; left: 0; right: 0; bottom: var(--bas-onglets, 0px); z-index: 14; margin: 0; padding: 11px 16px 15px; background: var(--carte); border-top: 2px solid #e5d8b8; }
   .suite-serie.suite-retour { max-width: none; } main.qcm #zone .suite-serie .bouton { padding: 14px; font-size: 1.25rem; }
@@ -478,7 +478,7 @@ main.qcm .examen-bilan { --c-palier: #c98a2b; --c-palier-clair: var(--texte); } 
   main.qcm #zone.apparait, main.qcm #zone .explication { animation-name: qcm-fondu; animation-duration: 260ms; }
 
   .q-carte .saisie-calcul { gap: 9px; } .q-carte .saisie-calcul .saisie-ligne { flex: 0 1 auto; gap: 9px; } .q-carte .saisie-ligne input { width: 124px; height: 56px; padding: 0 12px; font-size: 1.6rem; } .q-carte .saisie-unite { font-size: 1.35rem; } .q-carte .saisie-calcul > .bouton[type="submit"] { flex: 1; min-height: 56px; padding: 0 10px; font-size: 1.18rem; justify-content: center; }
-  .pave .valider { background: var(--nuit); color: #fff; } .q-carte .avec-pave .saisie-ligne { flex: 1 1 100%; } .q-carte .avec-pave .saisie-ligne input { flex: 1 1 auto; } .q-carte .avec-pave > .bouton[type="submit"] { display: none; }
+  .pave .valider { background: var(--nuit); color: var(--sur-nuit); } .q-carte .avec-pave .saisie-ligne { flex: 1 1 100%; } .q-carte .avec-pave .saisie-ligne input { flex: 1 1 auto; } .q-carte .avec-pave > .bouton[type="submit"] { display: none; }
   .q-carte .avec-pave.repondu .saisie-ligne { flex: 0 1 auto; } .q-carte .avec-pave.repondu .saisie-ligne input { flex: none; }
   .saisie-bonne { flex: 1; justify-content: center; min-height: 56px; padding: 0 10px; gap: 6px; } .saisie-bonne b { font-size: 1.3rem; } .saisie-bonne small { font-size: 0.92rem; } .q-carte .saisie-bonne .saisie-unite { font-size: 1.15rem; }
   .q-carte .saisie-aide { font-size: 0.98rem; } .q-carte .pose-etape { padding: 11px 12px 12px; border-radius: 15px; font-size: 1rem; }
@@ -488,7 +488,7 @@ main.qcm .examen-bilan { --c-palier: #c98a2b; --c-palier-clair: var(--texte); } 
   .q-dossier .contexte-etape.nouveau { margin-top: 9px; padding: 8px 12px; } .q-dossier .contexte-etape.nouveau b { display: inline; }
   #zone.zone-liste .carte-cas { grid-template-columns: minmax(0, 1fr); padding: 13px 15px 15px; } .carte-cas .bouton { grid-column: 1; grid-row: auto; justify-content: center; margin-top: 10px; } #zone.zone-liste .titre-cas { font-size: 1.6rem; } .intro-cas { font-size: 1rem; margin-bottom: 12px; } .carte-cas h3 { font-size: 1.2rem; }
 
-  .bilan-grille { gap: 16px; } .bilan-grille .bilan { padding: 14px 16px 18px; background: #fff3d6; border-bottom: 6px solid #d9bd7c; border-radius: 20px; } .bilan-grille .anneau { width: 126px; height: 126px; background: conic-gradient(var(--nuit) calc(var(--p) * 1%), #ecdcb1 0); } .bilan-grille .anneau-int { width: 96px; height: 96px; background: #fff3d6; }
+  .bilan-grille { gap: 16px; } .bilan-grille .bilan { padding: 14px 16px 18px; background: var(--fond-2); border-bottom: 6px solid var(--trait-or); border-radius: 20px; } .bilan-grille .anneau { width: 126px; height: 126px; background: conic-gradient(var(--nuit) calc(var(--p) * 1%), #ecdcb1 0); } .bilan-grille .anneau-int { width: 96px; height: 96px; background: var(--fond-2); }
   .bilan-grille .score { font-size: 1.85rem; } .bilan-grille .score small { font-size: 0.95rem; margin-top: 2px; } .bilan-grille .bilan-nounours { width: 112px; } .bilan-grille .bilan-tete { margin-bottom: 6px; } .bilan-grille .bilan-dit { --w: 84px; margin-bottom: 8px; }
   .bilan-grille .bilan-titre { font-size: 1.85rem; margin-bottom: 3px; } .bilan-grille .bilan-sous { margin-bottom: 11px; font-size: 1rem; line-height: 1.38; } .bilan-grille .bilan-stats { gap: 6px; margin-bottom: 13px; } .bilan-grille .medaille { padding: 7px 11px; background: var(--carte); font-size: 0.97rem; }
   .bilan-grille .bilan-actions { gap: 12px; } .bilan-grille .bilan-actions .bouton { padding: 13px 10px; font-size: 1.12rem; }
@@ -502,3 +502,29 @@ main.qcm .examen-bilan { --c-palier: #c98a2b; --c-palier-clair: var(--texte); } 
 @media (max-width: 340px) { #themes .theme { padding-left: 10px; padding-right: 8px; } #themes .theme b { font-size: 0.89rem; letter-spacing: -0.015em; } .q-carte .choix.choix-courts { grid-template-columns: 1fr; } .rayon { gap: 7px; } .outils-epreuve .lien-avant { gap: 6px; padding: 7px 4px 6px 5px; } .outils-epreuve .rond { width: 30px; height: 30px; } .outils-epreuve .lien-avant b { font-size: 0.89rem; letter-spacing: -0.01em; } .q-carte .saisie-ligne input { width: 104px; } .bs-score { display: none; } }
 @keyframes qcm-fondu { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { main.qcm *, main.qcm *::before, main.qcm *::after { transition-duration: 0.01ms !important; } }
+
+/* ---------- Fond sombre (fond.js, style.css partie 17) ---------- */
+@media screen {
+html[data-fond="nuit"] #themes .theme.fini, html[data-fond="nuit"] #themes .theme.fini:not(.actif) { background: var(--vert-fond); }
+html[data-fond="nuit"] .outils-epreuve .rond { background: var(--lettre); }
+html[data-fond="nuit"] .outils-epreuve .lien-avant .ico { color: var(--or-clair); }
+html[data-fond="nuit"] .difficulte-traits i { background: #3b475f; }
+html[data-fond="nuit"] .q-carte .affilee[data-record] { color: #ffb08f; }
+html[data-fond="nuit"] .q-carte .choix.repondu button:not(.juste, .faux) { color: #a0aabd; border-color: #2c374d; }
+html[data-fond="nuit"] .q-carte .choix.repondu button:not(.juste, .faux)::before { color: #a0aabd; }
+html[data-fond="nuit"] .q-perso::after { background: #2b364d; }
+html[data-fond="nuit"] main.qcm .sur-la-copie::before { background: #8a5560; }
+html[data-fond="nuit"] .q-dossier .annexe :is(th, td) { border-color: var(--bord-fort); }
+html[data-fond="nuit"] .bilan-grille .bilan { border: 2px solid var(--bord-fort); border-bottom: 8px solid var(--sol-clair); }
+html[data-fond="nuit"] .bilan-grille .anneau { background: conic-gradient(var(--nuit) calc(var(--p) * 1%), var(--creux) 0); }
+html[data-fond="nuit"] .erreurs-pliees li { border-color: #6b4640; }
+html[data-fond="nuit"] .bilan-apres .bilan-guide { background: var(--or-pale); }
+html[data-fond="nuit"] .ecran-flamme { --feu-clair: #f3c76f; }
+html[data-fond="nuit"] .ecran-flamme.cuivre { --feu-clair: #ffb08f; }
+html[data-fond="nuit"] .pas-cas i.ici { background: var(--carte); }
+html[data-fond="nuit"] .barre-serie-q[data-sans-faute] .barre { box-shadow: 0 0 0 2px var(--sol-clair); }
+@media (max-width: 720px) {
+  html[data-fond="nuit"] .bilan-grille .anneau-int { background: var(--or-vif); }
+  html[data-fond="nuit"] :is(.suite-serie, .explication.bien .suite-serie, .explication.mal .suite-serie) { border-top-color: var(--bord); }
+}
+}

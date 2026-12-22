@@ -13,9 +13,9 @@
 // =====================================================================
 
 // <versionner> (partie écrite par versionner.py, ne pas modifier à la main)
-const VERSION = "2c74732404";
+const VERSION = "f8a9cd4f49";
 const FICHIERS = [
-  "accueil.css?v=3b8debac",
+  "accueil.css?v=d0c9e887",
   "accueil.js?v=f219091b",
   "amis.html",
   "amis.js?v=6e3db3c0",
@@ -29,7 +29,7 @@ const FICHIERS = [
   "catalogue.js?v=c675bf30",
   "classe.html",
   "classe.js?v=7d2052bb",
-  "coffre.js?v=6230ed28",
+  "coffre.js?v=159f3452",
   "compagnon-vivant.js?v=453d08be",
   "compagnons-anime.js?v=3faac8ae",
   "compte.html",
@@ -62,9 +62,10 @@ const FICHIERS = [
   "fiche-prentice.html",
   "fiche-reglementation.html",
   "fiches.css?v=2a483049",
+  "fond.js?v=a49cb490",
   "gestion.html",
   "gestion.js?v=9ce8d8bf",
-  "histoire.css?v=5d8ea23f",
+  "histoire.css?v=42d591b0",
   "histoire.html",
   "histoire.js?v=025076b4",
   "icones-matieres.js?v=22087986",
@@ -314,7 +315,7 @@ const FICHIERS = [
   "montures.js?v=7da1b515",
   "notions.html",
   "optique.js?v=968042ca",
-  "pages.css?v=20e3a6ad",
+  "pages.css?v=fe2de479",
   "pdf-u42.html",
   "pdf-u5.html",
   "pieges-vision.html",
@@ -327,7 +328,7 @@ const FICHIERS = [
   "prof.css?v=dc91661a",
   "prof.html",
   "prof.js?v=b85bc9b4",
-  "qcm.css?v=3004a0bd",
+  "qcm.css?v=d4bac0fd",
   "qcm.html",
   "qr.js?v=bc3e300c",
   "questions-U3.js?v=8ccd49e0",
@@ -335,7 +336,7 @@ const FICHIERS = [
   "questions-U42.js?v=a126920c",
   "questions-U43.js?v=95eb1936",
   "questions-U5.js?v=b90dc95d",
-  "recherche.js?v=cf3074dd",
+  "recherche.js?v=0af7b93d",
   "rythme.js?v=02cf28d5",
   "series.js?v=428d3e77",
   "sons.js?v=a95ba623",
@@ -363,7 +364,7 @@ const FICHIERS = [
   "specificites-U42.js?v=33080df6",
   "specificites-U43.js?v=d64dab99",
   "specificites-U5.js?v=67020765",
-  "style.css?v=4da4f21d",
+  "style.css?v=386808b7",
   "sujets-U3.js?v=f1429d02",
   "sujets-U41.js?v=85599410",
   "sujets-U42.js?v=c6f50368",

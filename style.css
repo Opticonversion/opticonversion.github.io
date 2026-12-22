@@ -18,7 +18,7 @@
 /* ---------- 1. Les couleurs et réglages (variables) ---------- */
 :root {
   /* Style B (choisi par David le 22 déc. 2026) : fond crème, or, bleu nuit pour les textes et les boutons.
-     L'ancien fond sombre est gardé plus bas, sous html[data-fond="sombre"] (pas encore proposé dans le profil). */
+     Le fond sombre au choix de l'élève (fond.js) est dans la partie 17, sous html[data-fond="nuit"]. */
   --fond: #fff8ea;            /* crème */
   --fond-2: #fff3d6;          /* crème plus soutenue : cases dans une case */
   --carte: #ffffff;
@@ -26,6 +26,15 @@
   --bord: #dccfae;            /* le trait des cases */
   --bord-fort: #cfc3a3;
   --bord-champ: #857651;      /* contour d'une case où l'on écrit : 3 pour 1 au moins sur le blanc */
+  --trait: #1b2233;           /* les gros contours dessinés (échelle, chapitres, filets sous les titres) */
+  --bord-froid: #c9ced8;      /* contour d'un bouton blanc posé sur l'or */
+  --trait-or: #d9bd7c;        /* contour des dossiers et des encadrés crème */
+  --or-pale: #fdf0cf;         /* encadré doré pâle */
+  --vert-mot: #17573a; --vert-trait: #23804f;
+  --rouge-mot: #8d2f1a; --rouge-trait: #b8452c;
+  --ligne-copie: #c9dcf0;     /* les lignes de la copie d'examen */
+  --lettre: #f6ecd3;          /* la case A, B, C, D d'un choix */
+  --champ: #fffdf6;           /* une case où l'on écrit */
   --creux: #eee7d6;           /* la partie vide d'une barre de progression */
   --voile: 27, 34, 51;        /* une ombre légère sur le fond, en rgba(var(--voile), 0.05) */
 
@@ -224,7 +233,7 @@ nav a.lien-compte.avec-texte.connecte::after { content: none; }
 .entete + .lien-prof { display: flex; align-items: center; width: max-content; min-height: 40px; margin: 2px max(18px, calc((100vw - var(--large)) / 2 + 18px)) -10px auto; padding: 0 2px; }
 body.en-niveau .lien-prof { display: none; }
 /* Compte prof (compte.js) : le même lien devient « Espace prof », en bouton à contour or (demande de David, 4 déc. 2026) */
-.lien-prof.espace-prof { padding: 0 16px; border-radius: 12px; color: var(--encre); font-weight: 700; text-decoration: none; background: var(--carte); box-shadow: inset 0 0 0 2px var(--nuit); transition: color var(--vite), background var(--vite); }
+.lien-prof.espace-prof { padding: 0 16px; border-radius: 12px; color: var(--texte); font-weight: 700; text-decoration: none; background: var(--carte); box-shadow: inset 0 0 0 2px var(--nuit); transition: color var(--vite), background var(--vite); }
 .lien-prof.espace-prof:hover { color: var(--sur-nuit); background: var(--nuit); }
 .lien-prof.espace-prof:focus-visible { outline: 2px solid var(--or); outline-offset: 2px; }
 @media (min-width: 721px) and (max-width: 960px) {
@@ -2153,22 +2162,37 @@ footer .pied-liens { margin-left: auto; }
   .def-carte:not(.retournee) .def-verso { visibility: hidden; }
 }
 
-/* ---------- 17. L'ancien fond sombre, gardé pour plus tard ---------- */
-/* Le style B est clair. Le choix du fond reviendra dans le profil dans un second temps (décision du 22 déc. 2026) :
-   d'ici là, rien ne pose data-fond="sombre", et l'ancien « Plus clair » (data-fond="clair") ne change plus rien. */
-html[data-fond="sombre"] {
-  --fond: #13171f; --fond-2: #181d27; --carte: #1c222d; --carte-survol: #222937;
-  --bord: rgba(255, 255, 255, 0.09); --bord-fort: rgba(255, 255, 255, 0.17); --bord-champ: rgba(255, 255, 255, 0.42); --creux: rgba(255, 255, 255, 0.08); --voile: 255, 255, 255;
-  --texte: #f3eee4; --doux: #a6afc0; --tres-doux: #8d96a8;
-  --nuit: #d9b26f; --nuit-2: #ecd3a0; --nuit-bord: #a47f3f; --sur-nuit: #1a1408;
-  --or-vif: #d9b26f; --sol: #1b202a; --sol-clair: #ecd3a0; --or: #d9b26f; --or-clair: #ecd3a0; --or-rgb: 217, 178, 111; --or-fond: rgba(217, 178, 111, 0.12); --encre: #1a1408;
-  --menthe: #123a38; --menthe-texte: #8ee6da; --bleu-pale: #181d27;
-  --vert: #5fd39a; --vert-rgb: 95, 211, 154; --vert-fond: rgba(95, 211, 154, 0.12);
-  --rouge: #ff7a7a; --rouge-rgb: 255, 122, 122; --rouge-fond: rgba(255, 122, 122, 0.12);
+/* ---------- 17. Le fond sombre, au choix de l'élève ---------- */
+/* fond.js pose data-fond="nuit" (bouton lune de l'en-tête, ou réglage du profil). Seulement à l'écran : une fiche
+   s'imprime toujours en clair. Mêmes dessins et même disposition qu'en clair ; l'or passe des grands aplats aux boutons.
+   Ce qui ne concerne qu'une page est à la fin de son propre fichier (accueil, qcm, pages, histoire). */
+@media screen {
+html[data-fond="nuit"] {
+  --fond: #111722; --fond-2: #263045; --carte: #1b2333; --carte-survol: #222c40;
+  --bord: #34405a; --bord-fort: #46536f; --bord-champ: #8491ab; --creux: #313c54; --voile: 255, 255, 255;
+  --trait: #56648a; --bord-froid: #46536f; --lettre: #33405a; --champ: #141b29;
+  --texte: #f2eadb; --doux: #b9c1d1; --tres-doux: #a0aabd;
+  --nuit: #e3b659; --nuit-2: #f0cb7e; --nuit-bord: #9c7429; --sur-nuit: #1b2233;
+  --or-vif: #e3b659; --sol: #182033; --sol-clair: #b98d3c; --or: #e3b659; --or-clair: #f3d79c; --or-rgb: 227, 182, 89; --or-fond: rgba(227, 182, 89, 0.14); --encre: #1b2233;
+  --menthe: #163b3b; --menthe-texte: #86ddd0; --bleu-pale: #22304a;
+  --vert: #6fd39d; --vert-rgb: 111, 211, 157; --vert-fond: #1c3a31;
+  --rouge: #ff9a84; --rouge-rgb: 255, 140, 116; --rouge-fond: #45282a;
+  --trait-or: #6d5c39; --or-pale: #3a3325; --vert-mot: #9fe3bf; --vert-trait: #3f9b6c; --rouge-mot: #ffc0b1; --rouge-trait: #c9634b; --ligne-copie: #2f3d5a;
   --accent-texte: rgb(var(--accent-rgb)); --ombre: 0 18px 40px -18px rgba(0, 0, 0, 0.7);
   color-scheme: dark;
 }
-html[data-fond="sombre"] [data-epreuve] { --accent-texte: rgb(var(--accent-rgb)); }
+html[data-fond="nuit"] [data-epreuve] { --accent-texte: rgb(var(--accent-rgb)); }
+/* Les grandes surfaces dorées du jour (en-tête, haut de page, écrans de fin) passent en bleu nuit, écrites en ivoire */
+html[data-fond="nuit"] :is(.entete, .tete-doree, .tete-qcm, .salle, .barre-doree, .barre-serie, .page-b #ecran-jeu .jeu-tete, .bilan-grille .bilan, .page-definitions > #ecran-fin, .a-faire-accueil, .fenetre) { --or-vif: #202a40; --encre: #f2eadb; }
+html[data-fond="nuit"] .entete nav a:hover, html[data-fond="nuit"] .entete nav a.lien-compte.actif { background: rgba(255, 255, 255, 0.1); }
+html[data-fond="nuit"] .entete nav a.actif:not(.lien-compte):hover { color: var(--sur-nuit); background: var(--nuit); }
+html[data-fond="nuit"] .entete nav a[href="histoire.html"] { color: var(--menthe-texte); }
+html[data-fond="nuit"] .entete nav a[href="histoire.html"].actif { color: #0b2f2d; background: #86ddd0; }
+html[data-fond="nuit"] :is(.barre-serie .barre, .barre-serie .pas-cas i:not(.ici, .ok), .bd-trait) { background-color: #3a4869; }
+/* La feuille de l'Atelier reste une feuille, moins éblouissante */
+html[data-fond="nuit"] { --f-papier: #e2dac8; }
+html[data-fond="nuit"] footer { background: #0b101a; }
+}
 .bouton:disabled, .atelier:disabled { opacity: 0.56; }
 
 /* ---------- 18. Petits écrans ---------- */
@@ -3362,6 +3386,16 @@ html.trace-plein-ouvert, html.trace-plein-ouvert body { overflow: hidden; }
 .recherche-bouton svg { width: 20px; height: 20px; flex: none; }
 .recherche-bouton kbd { font: inherit; font-size: 0.78rem; line-height: 1.3; color: var(--tres-doux); border: 1px solid var(--bord-fort); border-radius: 6px; padding: 0 6px; }
 .entete > .recherche-bouton ~ .lien-prof { margin-left: 0; }
+/* Le bouton lune / soleil (fond.js), à droite de la loupe : même taille, fond clair ou sombre */
+.fond-bouton { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin: 0 0 0 -4px; padding: 0; color: var(--encre); background: transparent; border: 0; border-radius: 13px; cursor: pointer; transition: background var(--vite); }
+.fond-bouton:hover { background: rgba(255, 255, 255, 0.42); }
+html[data-fond="nuit"] .fond-bouton:hover { background: rgba(255, 255, 255, 0.1); }
+.fond-bouton svg { width: 22px; height: 22px; }
+/* Une place de plus dans l'en-tête : le menu se resserre là où il touchait déjà le bord */
+@media (min-width: 961px) and (max-width: 1010px) { .entete:has(.fond-bouton) nav a:not(.lien-compte) { padding: 6px 8px; } }
+@media (min-width: 721px) and (max-width: 840px) { .entete:has(.fond-bouton) .logo { font-size: 1rem; gap: 7px; } .entete:has(.fond-bouton) nav a:not(.lien-compte) { padding: 6px 4px; } }
+@media (min-width: 721px) and (max-width: 767px) { .entete:has(.fond-bouton) .logo span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
+.fond-bouton:active svg { transform: rotate(-20deg) scale(0.9); }
 /* Quand le menu (et « Vous êtes prof ? ») prend toute la largeur, la loupe seule (recherche.js pose .compacte) */
 .recherche-bouton.compacte { flex: none; width: 44px; padding: 0; justify-content: center; }
 .recherche-bouton.compacte .recherche-bouton-texte, .recherche-bouton.compacte kbd { display: none; }
@@ -3372,12 +3406,14 @@ html.trace-plein-ouvert, html.trace-plein-ouvert body { overflow: hidden; }
 .entete:has(.recherche-bouton) { gap: 12px; }
 /* Téléphone : loupe ronde fixée en haut à droite, juste à gauche du profil (recherche.js calcule --recherche-droite) */
 @media (max-width: 720px) {
+  .fond-bouton { position: fixed; top: 9px; right: calc(var(--recherche-droite, 64px) + 38px); z-index: 31; width: 40px; margin: 0; }
   .recherche-bouton { position: fixed; top: 9px; right: var(--recherche-droite, 64px); z-index: 31; margin: 0; background: transparent; color: var(--encre); }
   .entete:has(.recherche-bouton) nav a.lien-compte.avec-texte,
   .entete:has(.recherche-bouton) nav a.lien-compte.avec-texte.avec-avatar { max-width: calc(100vw - 282px); }
 }
 @media (max-width: 480px) {
   .entete:has(.recherche-bouton) .logo { font-size: 1.08rem; gap: 8px; }
+  .entete:has(.fond-bouton) .logo { font-size: 0.95rem; gap: 6px; } .entete:has(.fond-bouton) .logo svg { width: 26px; height: 26px; }
   .entete:has(.recherche-bouton) nav a.lien-compte.avec-texte,
   .entete:has(.recherche-bouton) nav a.lien-compte.avec-texte.avec-avatar { max-width: calc(100vw - 258px); gap: 5px; padding-right: 9px; }
   .entete:has(.recherche-bouton) nav a.lien-compte .lien-compte-texte { font-size: 0.75rem; line-height: 1.15; white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; }

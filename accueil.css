@@ -72,7 +72,7 @@ html:not([data-accueil="jour"]) :is(.ecran-jour-outil, .ecran-jour-compte) { dis
 .planche .premiers-aide { margin: 12px 0 0; color: var(--doux); font-size: 0.98rem; }
 
 /* La séance du jour : la flamme et la semaine */
-.planche-semaine { display: grid; grid-template-columns: auto 1fr; gap: 22px; align-items: center; margin: 26px 0 24px; padding: 14px 20px; text-align: left; background: #fff3d6; border-radius: 18px; }
+.planche-semaine { display: grid; grid-template-columns: auto 1fr; gap: 22px; align-items: center; margin: 26px 0 24px; padding: 14px 20px; text-align: left; background: var(--fond-2); border-radius: 18px; }
 .planche-flamme { display: flex; align-items: center; gap: 10px; font-family: var(--titre); font-weight: 900; }
 .planche-flamme svg { width: auto; height: 58px; }
 .planche-flamme b { font-size: 2.75rem; font-weight: 900; line-height: 1; }
@@ -84,7 +84,7 @@ html:not([data-accueil="jour"]) :is(.ecran-jour-outil, .ecran-jour-compte) { dis
 .planche-jours li.ok::before { background: var(--nuit) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.6 10.3 16.8 18 8' fill='none' stroke='%23edc063' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
 .planche-jours li.pause::before { background: none; box-shadow: none; border: 2px dashed var(--or); width: 26px; height: 26px; }
 .planche-jours li.est-aujourdhui { color: var(--texte); }
-.planche-jours li.est-aujourdhui:not(.ok)::before { background: #fff; box-shadow: inset 0 0 0 4px var(--or); }
+.planche-jours li.est-aujourdhui:not(.ok)::before { background: var(--carte); box-shadow: inset 0 0 0 4px var(--or); }
 .planche .ecran-jour .sous-titre { margin: 14px 0 0; color: var(--texte); font-size: 1.06rem; }
 
 /* Séance faite, passée, ou premier jour de retour : la carte du jour (rythme.js) est sur la planche, sans cadre */
@@ -165,7 +165,7 @@ main.accueil .choix-epreuve { padding-top: 60px; }
 /* ---------- Pour réviser : trois rayons, deux outils par rayon ---------- */
 main.accueil .reviser { padding-top: 66px; padding-bottom: 60px; }
 .outils { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; margin: 0; }
-.rayon-outils > h3 { margin: 0 0 14px; padding-bottom: 11px; font-size: 1.56rem; font-weight: 900; border-bottom: 4px solid var(--nuit); }
+.rayon-outils > h3 { margin: 0 0 14px; padding-bottom: 11px; font-size: 1.56rem; font-weight: 900; border-bottom: 4px solid var(--trait); }
 .carte-outil { display: block; box-sizing: border-box; width: 100%; min-height: 302px; margin: 0 0 16px; padding: 14px 14px 16px; font: inherit; text-align: left; color: var(--texte); text-decoration: none; cursor: pointer; background: var(--carte); border: 2px solid var(--bord); border-bottom-width: 8px; border-radius: 22px; transition: transform 200ms var(--sortie), border-color var(--vite); }
 .carte-outil:hover { color: var(--texte); border-color: var(--bord-champ); transform: translateY(-3px); }
 .carte-outil > .ico { display: none; }
@@ -174,23 +174,23 @@ main.accueil .reviser { padding-top: 66px; padding-bottom: 60px; }
 .carte-outil.vedette { background: var(--nuit); border-color: var(--nuit); border-bottom-color: var(--nuit-bord); }
 .carte-outil.vedette > b { color: #ffd98c; }
 .carte-outil.vedette .carte-outil-texte { color: #d9deea; }
-.vue-outil { display: grid; align-content: center; gap: 7px; box-sizing: border-box; height: 160px; margin: 0 0 15px; padding: 14px 16px; overflow: hidden; background: #f6ecd3; border-radius: 13px; }
+.vue-outil { display: grid; align-content: center; gap: 7px; box-sizing: border-box; height: 160px; margin: 0 0 15px; padding: 14px 16px; overflow: hidden; background: var(--lettre); border-radius: 13px; }
 .vedette .vue-outil { background: var(--nuit-2); }
 .vue-outil .notion { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 12px; font-family: var(--titre); font-size: 1.03rem; font-weight: 800; color: #fff; background: var(--nuit); border-radius: 9px; white-space: nowrap; }
 .vue-outil .notion small { font-family: var(--corps); font-size: 0.88rem; font-weight: 500; color: #dbe0ec; }
 .pile-cartes { position: relative; justify-self: center; width: 220px; max-width: 100%; height: 104px; }
-.pile-cartes i { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--titre); font-size: 1.56rem; font-style: normal; font-weight: 900; background: #fff; border: 2px solid #c8b88e; border-radius: 12px; }
+.pile-cartes i { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--titre); font-size: 1.56rem; font-style: normal; font-weight: 900; background: var(--carte); border: 2px solid #c8b88e; border-radius: 12px; }
 .pile-cartes i:nth-child(1) { background: #e6d9b8; transform: rotate(-7deg); }
 .pile-cartes i:nth-child(2) { background: #f0e6cc; transform: rotate(4deg); }
 .mini-question { font-family: var(--titre); font-size: 1.06rem; font-weight: 900; line-height: 1.2; }
-.mini-choix { display: flex; align-items: center; gap: 8px; padding: 6px 11px; font-size: 0.94rem; font-weight: 600; line-height: 1.25; background: #fff; border: 2px solid #d5c9a9; border-radius: 9px; }
+.mini-choix { display: flex; align-items: center; gap: 8px; padding: 6px 11px; font-size: 0.94rem; font-weight: 600; line-height: 1.25; background: var(--carte); border: 2px solid #d5c9a9; border-radius: 9px; }
 .mini-choix.ok { background: #d8f3e3; border-color: #2c9a63; }
 .mini-choix.ok::before { content: ""; flex: none; width: 5px; height: 10px; margin: -3px 3px 0 4px; border: solid #17693f; border-width: 0 3px 3px 0; transform: rotate(45deg); }
-.mini-sujet { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 12px; padding: 12px 15px; font-family: var(--titre); font-size: 1.08rem; font-weight: 900; line-height: 1.2; background: #fff; border-radius: 7px; border-bottom: 3px solid #d5c9a9; }
+.mini-sujet { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 12px; padding: 12px 15px; font-family: var(--titre); font-size: 1.08rem; font-weight: 900; line-height: 1.2; background: var(--carte); border-radius: 7px; border-bottom: 3px solid #d5c9a9; }
 .mini-sujet small { display: block; margin-top: 5px; font-family: var(--corps); font-size: 0.88rem; font-weight: 500; color: var(--doux); }
 .mini-sujet em { font-size: 1.68rem; font-style: normal; color: var(--rouge); }
 .mini-calcul { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 6px 12px; font-size: 0.9rem; color: var(--doux); }
-.mini-calcul b { padding: 7px 12px; font-size: 1.12rem; white-space: nowrap; color: var(--nuit); background: #fff; border: 2px solid #d5c9a9; border-radius: 9px; }
+.mini-calcul b { padding: 7px 12px; font-size: 1.12rem; white-space: nowrap; color: var(--nuit); background: var(--carte); border: 2px solid #d5c9a9; border-radius: 9px; }
 .mini-calcul .resultat-mini { color: #ffd98c; background: var(--nuit); border-color: var(--nuit); }
 .vue-outil.feuille { align-content: center; padding: 6px; background: #fff; border: 2px solid #eadfc2; box-shadow: none; }
 /* Le sujet blanc : les matières se déplient sous sa carte */
@@ -223,7 +223,7 @@ main.accueil .reviser { padding-top: 66px; padding-bottom: 60px; }
 .bande-banc .banc { height: 270px; margin: 0; }
 .bande-banc .banc-lecture { display: grid; gap: 3px; margin: 0 0 18px; font-size: 1.06rem; color: var(--doux); }
 .bande-banc .banc-lecture b { margin-left: 4px; font-family: var(--titre); font-weight: 900; color: var(--texte); }
-.bande-banc .banc-bouton { min-width: 52px; min-height: 50px; background: #fff; border: 0; border-bottom: 5px solid #a9c3e0; border-radius: 14px; }
+.bande-banc .banc-bouton { min-width: 52px; min-height: 50px; background: var(--carte); border: 0; border-bottom: 5px solid #a9c3e0; border-radius: 14px; }
 .bande-banc .banc-bouton:hover { color: var(--texte); background: #f4f9ff; }
 .bande-banc .banc { --b-rayon: #a8680c; }
 .bande-banc .b-axe { stroke: #5b6b86; stroke-width: 2.4; }
@@ -370,4 +370,38 @@ main.accueil .reviser { padding-top: 66px; padding-bottom: 60px; }
   .premiers-pas .l2 { font-size: 2.1rem; } .premiers-pas .l3 { font-size: 1.75rem; }
   .planche-jours li::before { width: 21px; height: 21px; } .planche-jours li.pause::before { width: 17px; height: 17px; }
   .carte-outil { gap: 7px; padding: 8px 8px 7px; } .carte-outil > b { font-size: 0.97rem; } .carte-outil > .ico { width: 22px; height: 22px; }
+}
+
+/* ---------- Fond sombre (fond.js, style.css partie 17) ---------- */
+@media screen {
+html[data-fond="nuit"] .planche-jours li::before { background: #3f4c69; }
+html[data-fond="nuit"] .planche-jours li.ok::before { background: var(--nuit) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.6 10.3 16.8 18 8' fill='none' stroke='%231b2233' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+html[data-fond="nuit"] .planche-jours li.est-aujourdhui:not(.ok)::before { background: var(--carte); }
+html[data-fond="nuit"] .planche-jours li.pause::before { background: none; }
+html[data-fond="nuit"] #liste-epreuves > .epreuve > .ico-matiere { color: #1b2233; }
+html[data-fond="nuit"] .carte-outil.vedette { --nuit: #2b3753; --nuit-2: #1f2840; border-color: var(--sol-clair); border-bottom-color: var(--sol-clair); }
+html[data-fond="nuit"] .carte-outil.vedette .vue-outil .notion { color: #fff; }
+html[data-fond="nuit"] .vue-outil .notion { color: var(--sur-nuit); }
+html[data-fond="nuit"] .pile-cartes i { border-color: var(--bord-fort); }
+html[data-fond="nuit"] .pile-cartes i:nth-child(1) { background: #28334a; }
+html[data-fond="nuit"] .pile-cartes i:nth-child(2) { background: #222c41; }
+html[data-fond="nuit"] :is(.mini-choix, .mini-sujet, .mini-calcul b) { border-color: var(--bord-fort); }
+html[data-fond="nuit"] .mini-choix.ok { background: var(--vert-fond); border-color: var(--vert-trait); }
+html[data-fond="nuit"] .mini-choix.ok::before { border-color: var(--vert); }
+html[data-fond="nuit"] .mini-calcul .resultat-mini { color: var(--sur-nuit); border-color: var(--nuit); }
+html[data-fond="nuit"] .vue-outil.feuille { background: #dce5f1; border-color: #46536f; }
+html[data-fond="nuit"] .chemin path { stroke: #2f6b68; }
+html[data-fond="nuit"] .bande-chemin h2, html[data-fond="nuit"] .bande-chemin .case { color: #d9f5f0; }
+html[data-fond="nuit"] .bande-chemin p { color: #b4d9d4; }
+html[data-fond="nuit"] .bande-chemin .bouton { color: #0b2f2d; background: #86ddd0; border-color: #3d8a80; box-shadow: 0 5px 0 #3d8a80; }
+html[data-fond="nuit"] .bande-chemin .case > i { background: #cdebe6; box-shadow: 0 12px 0 #3d8a80; }
+html[data-fond="nuit"] .bande-chemin .case .ico-matiere { --plat: #cdebe6; }
+html[data-fond="nuit"] .bas-accueil .lettre { background: var(--fond-2); }
+html[data-fond="nuit"] .bas-accueil .lettre :is(label, .lettre-mention, .lettre-mention a) { color: var(--doux); }
+html[data-fond="nuit"] .suite-jour .reprise { background: color-mix(in oklab, rgb(var(--accent-rgb)) 9%, var(--carte)); }
+html[data-fond="nuit"] .bande-banc .banc { --b-rayon: #e3b659; }
+html[data-fond="nuit"] .bande-banc :is(.b-axe, .b-trait) { stroke: #8ea0bf; }
+html[data-fond="nuit"] .bande-banc .b-nom.or { fill: #f3d79c; }
+html[data-fond="nuit"] .bande-banc .banc-bouton { border-bottom-color: #46536f; }
+html[data-fond="nuit"] .bande-banc .banc-bouton:hover { background: var(--carte-survol); }
 }

@@ -70,7 +70,7 @@ main.arrive .plateau { animation-duration: 640ms; }
 .decor-stats { --teinte: #4d7d55; }
 .decor-lois { --teinte: #8f7a3a; }
 .tete-palier { position: absolute; z-index: 3; left: 22px; bottom: 22px; max-width: min(42%, 230px); padding: 11px 15px; background: var(--carte); border-radius: 15px; box-shadow: 0 5px 0 rgba(60, 40, 0, 0.14); pointer-events: none; }
-.tete-palier h2 { margin: 0 0 2px; font-family: var(--titre); font-weight: 1000; font-size: clamp(1.15rem, 4.6vw, 1.5rem); line-height: 1.15; color: var(--encre); }
+.tete-palier h2 { margin: 0 0 2px; font-family: var(--titre); font-weight: 1000; font-size: clamp(1.15rem, 4.6vw, 1.5rem); line-height: 1.15; color: var(--texte); }
 .num-palier { font-family: var(--titre); font-weight: 800; font-size: 0.92rem; color: var(--doux); }
 .flou { position: absolute; inset: 0; background: var(--sol); transition: filter 900ms var(--sortie); }
 /* palier fermé : la pièce est pâle et floue, on devine les meubles */
@@ -304,4 +304,21 @@ body.fenetre-ouverte { overflow: hidden; }
 @media (min-width: 721px) and (max-height: 820px) {
   .panneau-histoire { padding-top: 16px; } .titre-page { margin-bottom: 11px; font-size: 2.1rem; } .barre-case { padding: 13px 18px 15px; } .ligne-jouer { margin-top: 10px; gap: 8px 12px; } .ligne-jouer .bouton { padding: 10px; font-size: 1.15rem; }
   .matieres-histoire { gap: 6px; margin-top: 12px; } .matieres-histoire a { min-height: 0; padding: 3px 13px 2px 5px; border-bottom-width: 4px; } .matieres-histoire .rond-matiere, .matieres-histoire .disque-matiere { width: 36px; height: 36px; } .matieres-histoire a { grid-template-columns: 36px minmax(0, 1fr) auto; }
+}
+
+/* ---------- Fond sombre (fond.js, style.css partie 17) : les mêmes pièces, le soir ---------- */
+@media screen {
+html[data-fond="nuit"] .plateau { --texte: #f2eadb; }
+html[data-fond="nuit"] [class*="decor-"] {
+  --sol: color-mix(in srgb, var(--teinte) 36%, #252f45); --lame: color-mix(in srgb, var(--teinte) 48%, #252f45);
+  --mur: color-mix(in srgb, var(--teinte) 74%, #252f45); --plinthe: color-mix(in srgb, var(--teinte) 85%, #182031); --haut-mur: color-mix(in srgb, var(--teinte) 45%, #0d121c);
+  --jeton: color-mix(in srgb, var(--teinte) 70%, #46536f); --jeton-clair: color-mix(in srgb, var(--teinte) 34%, #222c40); --tranche: color-mix(in srgb, var(--teinte) 40%, #0d121c); --chiffre: color-mix(in srgb, var(--teinte) 30%, #fff); }
+html[data-fond="nuit"] .route-fond { stroke: #5d6c75; }
+html[data-fond="nuit"] .route-or { stroke: #b98d3c; }
+html[data-fond="nuit"] .case.actuelle { color: #1b2233; }
+html[data-fond="nuit"] .coche-case { box-shadow: 0 0 0 2px #252f45; }
+html[data-fond="nuit"] .case.choisie:not(.actuelle)::before { border-color: rgba(255, 255, 255, 0.5); }
+html[data-fond="nuit"] .tete-palier { box-shadow: 0 5px 0 rgba(0, 0, 0, 0.35); }
+html[data-fond="nuit"] .pion-barre:not(.faite) { --plat: #2a3b4b; box-shadow: 0 4px 0 #10161f; }
+html[data-fond="nuit"] .matieres-histoire { --encre: #1b2233; }
 }

@@ -54,9 +54,9 @@
     ajusterLargeur();
     const profil = document.querySelector(".entete nav a.lien-compte");
     if (profil && !observe && "ResizeObserver" in window) { observe = new ResizeObserver(placerLoupe); observe.observe(profil); }
-    if (!petit.matches || !profil) { bouton.style.removeProperty("--recherche-droite"); return; }
+    if (!petit.matches || !profil) { entete.style.removeProperty("--recherche-droite"); return; }
     const r = profil.getBoundingClientRect();
-    if (r.width) bouton.style.setProperty("--recherche-droite", Math.round(innerWidth - r.left + 6) + "px");
+    if (r.width) entete.style.setProperty("--recherche-droite", Math.round(innerWidth - r.left + 6) + "px");
   }
   petit.addEventListener("change", placerLoupe);
   addEventListener("resize", placerLoupe);

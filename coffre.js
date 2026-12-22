@@ -64,7 +64,7 @@ const Coffre = (() => {
     "pas-vu":               { efface: true,  quoi: "thèmes cochés « Pas encore vu en cours » : le choix le plus récent gagne entre appareils (pasVu)" },
     "passage-demande":      { efface: true,  quoi: "année scolaire où « Tu passes en 2e année ? » a eu sa réponse" },
     "annee-demandee":       { efface: true,  quoi: "nombre de visites où « Tu es en quelle année ? » a été montré (3 au plus)" },
-    "fond":                 { efface: false, quoi: "fond Sombre ou Plus clair" },
+    "fond":                 { efface: false, quoi: "fond clair (jour) ou sombre (nuit), voir fond.js" },
     "son":                  { efface: false, quoi: "son coupé ou non" },
     "calculatrice":         { efface: false, quoi: "modèle de calculatrice choisi" },
     "vue":                  { efface: false, quoi: "affichage du QCM (questions, Shorts ou les deux)" },
