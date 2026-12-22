@@ -29,15 +29,15 @@ window.TUNNEL = {
     payhipPackOgp: "https://payhip.com/b/kxalM",   // « Pack OGP complet » (12 €, guide compris)
     payhipLot: "https://payhip.com/b/e6miz",       // « Pack Vision (U5) + pack OGP (U42) » (22 €, quatre PDF)
     // Pack de l'épreuve U43 (pdf-u43.html) : son propre interrupteur, même règle que l'OGP.
-    ouverteEtso: false,
-    payhipPackEtso: "",        // « Pack ETSO complet » (12 €, un PDF)
+    ouverteEtso: true,          // vente ouverte le 22 déc. 2026
+    payhipPackEtso: "https://payhip.com/b/85vj1",    // « Pack ETSO complet » (12 €, un PDF)
     // PDF de l'épreuve U3 (pdf-u3.html) et de l'épreuve U41 (pdf-u41.html) : même règle.
-    ouverteEco: false,
-    payhipGuideEco: "",        // « Les calculs du magasin » (9 €)
-    payhipPackEco: "",         // « Pack Éco-gestion complet » (15 €, guide compris)
-    ouverteMaths: false,
-    payhipGuideMaths: "",      // « Ta calculatrice en maths » (5 €)
-    payhipPackMaths: "",       // « Pack Maths complet » (9 €, guide compris)
+    ouverteEco: true,           // vente ouverte le 22 déc. 2026
+    payhipGuideEco: "https://payhip.com/b/gL5JX",    // « Les calculs du magasin » (9 €)
+    payhipPackEco: "https://payhip.com/b/ZMvxE",     // « Pack Éco-gestion complet » (15 €, guide compris)
+    ouverteMaths: true,          // vente ouverte le 22 déc. 2026
+    payhipGuideMaths: "https://payhip.com/b/ODsRK",  // « Ta calculatrice en maths » (5 €)
+    payhipPackMaths: "https://payhip.com/b/VQEnt",   // « Pack Maths complet » (9 €, guide compris)
     // Avis d'élèves testeurs (avec leur accord, jamais de nom) : la partie « Ce qu'en disent les élèves »
     // de pieges-vision.html n'apparaît que s'il y en a au moins un. Exemple :
     // { texte: "J'avais toujours la base fausse sur Prentice, maintenant je la vérifie.", qui: "Élève de 2e année, BTS OL" }
