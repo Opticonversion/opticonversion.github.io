@@ -1519,6 +1519,9 @@ main.page-atelier.en-jeu { max-width: min(1240px, max(940px, calc((100vh - 334px
 .trace .t-candidat.t-faux .t-candidat-trait { stroke: var(--f-rouge); stroke-width: 3; }
 .trace .t-candidat.t-faux .t-numero-fond { fill: var(--f-rouge); }
 .trace .t-candidat.t-ecarte { opacity: 0.25; }
+/* Le doigt est tombé pile entre deux rayons : rien n'est validé, les numéros battent une fois (traces.js, viseur) */
+.trace.t-hesite .t-candidat .t-numero-fond, .trace.t-hesite .t-designable line { transform-box: fill-box; transform-origin: center; animation: numero-bat 520ms ease-in-out; }
+@keyframes numero-bat { 45% { transform: scale(1.4); } }
 .trace .t-candidat.t-corrige .t-candidat-trait { stroke: var(--f-or); stroke-dasharray: none; stroke-width: 2.6; }
 .trace .t-candidat.t-corrige .t-numero-fond { fill: var(--f-or-texte); }
 /* Le point à poser : un réticule doré */

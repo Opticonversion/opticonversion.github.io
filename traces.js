@@ -727,6 +727,31 @@
     };
   }
 
+  // ---------- Viser juste : la réponse la plus proche du doigt ----------
+  // Sur le dessin, les zones à toucher de deux réponses voisines se recouvrent, et c'est la dernière dessinée qui recevait
+  // l'appui : à 8 pixels du centre d'un numéro, un appui sur vingt validait la réponse d'à côté (une étoile perdue à cause
+  // du doigt). On compte donc la réponse la plus proche de l'endroit touché. Pile entre deux rayons, là où ils partent tous
+  // du même point : rien n'est validé, les numéros battent une fois et l'élève touche plus loin.
+  // distances : p => [distance à chaque réponse] ; groupes : les dessins, dans le même ordre.
+  function viseur(groupes, distances, doute) {
+    const viser = p => {
+      const d = distances(p);
+      let i = 0;
+      d.forEach((x, k) => { if (x < d[i]) i = k; });
+      if (doute && d.some((x, k) => k !== i && x - d[i] < doute)) return -1;
+      return groupes[i].classList.contains("t-faux") ? -2 : i;
+    };
+    S.viser = viser;
+    // e : l'appui ; i : la réponse dessinée sous lui ; action(i) : la valider
+    return (e, i, action) => {
+      const p = e.clientX || e.clientY ? pointDessin(e) : null;          // appui sans position (clavier, lecteur d'écran) : la réponse visée
+      const k = p ? viser(p) : i;
+      if (k >= 0) { action(k); return; }
+      if (k === -1) { svg.classList.remove("t-hesite"); void svg.getBoundingClientRect(); svg.classList.add("t-hesite"); }
+    };
+  }
+  const versPoints = pts => p => pts.map(q => Math.hypot(p.x - q.x, p.y - q.y));
+
   // ---------- 1. rayon : choisir le trajet après une lentille ----------
   const TEXTES_RAYON = {
     juste: {
@@ -820,9 +845,18 @@
       occupe.push({ x: lx, y: ly });
       el("circle", { cx: lx, cy: ly, r: 12, class: "t-numero-fond" }, groupe);
       texte(lx, ly + 5, String(i + 1), "centre numero", groupe);
-      groupe.addEventListener("click", () => choisir(i));
+      groupe.addEventListener("click", e => auPlusPres(e, i, choisir));
       return groupe;
     });
+    // Un numéro touché l'emporte ; ailleurs, le rayon le plus proche
+    const auPlusPres = viseur(lignes, p => {
+      const n = versPoints(pastilles)(p), pres = Math.min(...n) < (grosTexte() ? 24 : 17);
+      return pres ? n.map(d => d * 9) : lignes.map(g => {
+        const l = g.querySelector(".t-zone-clic"), [x1, y1, x2, y2] = ["x1", "y1", "x2", "y2"].map(a => +l.getAttribute(a)), dx = x2 - x1, dy = y2 - y1;
+        const t = Math.max(0, Math.min(1, ((p.x - x1) * dx + (p.y - y1) * dy) / (dx * dx + dy * dy || 1)));
+        return Math.hypot(x1 + t * dx - p.x, y1 + t * dy - p.y);
+      });
+    }, 5);
     // Des pastilles se recouvrent (rayons très courts entre deux lentilles proches, éventail serré près du bord au téléphone) :
     // elles cachaient les numéros et les rayons. Elles se rangent en colonne, chacune sur son rayon, à la première abscisse où
     // les rayons se sont assez écartés. Si c'est après la lentille suivante, le rayon proposé s'arrête toujours à cette
@@ -1652,9 +1686,10 @@
       const grp = dessinerImageDiaphragme(enImages ? c.im : { ...c.im, nom: c.nom.replace(/′$/, "") }, "t-designable") || el("g", {});
       if (!enImages) grp.querySelector("text") && (grp.querySelector("text").textContent = c.nom);
       el("rect", { x: X(c.im.x) - 28, y: 0, width: 56, height: H, class: "t-zone-clic-rect" }, grp);
-      grp.addEventListener("click", () => choisir(i));
+      grp.addEventListener("click", e => auPlusPres(e, i, choisir));
       return grp;
     });
+    const auPlusPres = viseur(groupes, p => liste.map(c => Math.abs(p.x - X(c.im.x))), 3);
     if (E.quoi === "lucarne-entree") S.revele.push({ type: "pupille", im: P });
     boutons(liste.map((c, i) => [(i + 1) + ". " + c.label, () => choisir(i), "secondaire choix-rayon"]));
     let repondu = false;
@@ -1709,9 +1744,10 @@
       // Le numéro à droite du point, sauf si une lettre du dessin y est déjà (ou le bord de la feuille) : alors à gauche
       const x = X(p.x), y = Y(p.y), aDroite = x < W - 34 && (!toucheBoite(prises, x + 10, y - 9, x + 30, y + 9) || toucheBoite(prises, x - 30, y - 9, x - 10, y + 9) || x < 34);
       texte(x + (aDroite ? 16 : -16), y + 5, String(poignees.indexOf(p) + 1), "numero-poignee" + (aDroite ? "" : " droite"), g);
-      g.addEventListener("click", () => toucher(p, g));
+      g.addEventListener("click", e => auPlusPres(e, poignees.indexOf(p), k => toucher(poignees[k], ronds[k])));
       return g;
     });
+    const auPlusPres = viseur(ronds, versPoints(poignees.map(p => ({ x: X(p.x), y: Y(p.y) }))));
     // Un point à relier a pu se poser sur un nom du dessin (le nom d'une lentille est écrit juste au-dessus de son bord,
     // où se trouve le bord de la lucarne) : le nom se range à côté du point et de son numéro
     ecarterEtiquettes(ronds.flatMap((g, k) => {
@@ -2230,6 +2266,8 @@
       // Les emplacements libres
       const libres = el("g", { class: "s-emplacements" + (choisie ? " actifs" : "") });
       let n = 0;
+      const dessins = [], formes = [];
+      const auPlusPres = viseur(dessins, p => formes.map(q => q.large ? Math.hypot(Math.max(0, Math.abs(p.x - q.x) - q.large / 2), Math.max(0, Math.abs(p.y - q.y + 3) - 10)) : Math.max(0, Math.hypot(p.x - q.x, p.y - q.y) - 8)));
       const vus = new Set();                     // un emplacement partagé par deux étiquettes (DLD / DLG) n'est dessiné qu'une fois
       liste.forEach(t => {
         if (S.etiq[t.id]) return;
@@ -2241,8 +2279,9 @@
           if (p.large) el("rect", { x: p.x - p.large / 2, y: p.y - 13, width: p.large, height: 20, rx: 6, class: "s-emplacement-forme" }, gr);
           else el("circle", { cx: p.x, cy: p.y, r: 8, class: "s-emplacement-forme" }, gr);
           el("circle", { cx: p.x, cy: p.y - (p.large ? 3 : 0), r: 20, class: "s-emplacement-zone" }, gr);
-          const agir = () => poser(p, gr);
-          gr.addEventListener("click", agir);
+          const agir = () => poser(p, gr), rang = dessins.push(gr) - 1;
+          formes.push(p);
+          gr.addEventListener("click", e => auPlusPres(e, rang, k => poser(formes[k], dessins[k])));
           gr.addEventListener("keydown", ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); agir(); } });
         });
       });
