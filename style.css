@@ -1838,7 +1838,7 @@ main.page-atelier.en-jeu { max-width: min(1240px, max(940px, calc((100vh - 334px
 .verif { color: var(--doux); font-size: 0.93rem; font-variant-numeric: tabular-nums; }
 .etoiles-gagnees { margin-top: 12px !important; }
 .etoiles-gagnees .etoiles { gap: 8px; }
-.etoiles-gagnees .ico { width: 30px; height: 30px; animation: net 560ms var(--sortie) backwards; animation-delay: calc(var(--n, 0) * 170ms + 250ms); }
+.etoiles-gagnees .ico { width: 30px; height: 30px; animation: etoile-arrive 420ms var(--rebond) backwards; animation-delay: calc(var(--n, 0) * 240ms + 200ms); }
 .etoiles-gagnees .ico.vide { animation: none; }
 /* Pendant un 2e essai, le message passe sous les outils : rien ne saute sous le pointeur */
 .jeu-commandes.deuxieme-essai { display: flex; flex-direction: column; }
@@ -1858,8 +1858,9 @@ main.page-atelier.en-jeu { max-width: min(1240px, max(940px, calc((100vh - 334px
 .jeu-retour .fin-titre { grid-column: 2; align-self: end; margin: 0; font-family: var(--titre); font-size: 1.38rem; font-weight: 700; line-height: 1.15; color: var(--or-clair); text-wrap: balance; }
 .fin-niveau.parfait .fin-titre { color: var(--or); }
 .etoiles-fin { grid-column: 2; align-self: start; display: inline-flex; gap: 8px; margin: 4px 0 0; }
-.etoiles-fin .ico { width: 40px; height: 40px; animation: net 560ms var(--sortie) backwards; animation-delay: calc(var(--n, 0) * 170ms + 250ms); }
+.etoiles-fin .ico { width: 40px; height: 40px; animation: etoile-arrive 420ms var(--rebond) backwards; animation-delay: calc(var(--n, 0) * 240ms + 200ms); }
 .etoiles-fin .ico.vide { animation: none; }
+@keyframes etoile-arrive { from { opacity: 0; transform: scale(0.2) rotate(-40deg); } }
 .fin-niveau.parfait .etoiles-fin .ico { width: 46px; height: 46px; }
 .jeu-retour .fin-bilan, .jeu-retour .fin-image, .jeu-retour .fin-conclusion { grid-column: 1 / -1; margin: 8px 0 0; color: var(--texte); }
 .jeu-retour .fin-image { margin-top: 2px; font-variant-numeric: tabular-nums; }

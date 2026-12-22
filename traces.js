@@ -4093,7 +4093,15 @@
       noterEtoiles(niveau.id, etoiles);
       window.compter?.("atelier-reussi-" + niveau.epreuve, "Niveau de l'Atelier réussi (" + niveau.epreuve + ")");     // statistiques anonymes (compter.js)
     }
-    if (window.Sons) Sons.fin([60, 60, 80, 100][etoiles], apresLeSon);     // 1, 2 ou 3 étoiles
+    // Les étoiles gagnées arrivent une à une, chacune avec son tintement (style.css, .etoiles-fin), puis le son de fin (1, 2
+    // ou 3 étoiles). Animations coupées, ou dernière étape fausse (son d'erreur en cours) : le son de fin seul, comme avant.
+    if (window.Sons) {
+      if (!apresLeSon && Sons.etoile && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        for (let k = 0; k < etoiles; k++) Sons.etoile(k, 0.2 + 0.24 * k);
+        const ici = niveau;
+        setTimeout(() => { if (niveau === ici && $("ecran-jeu").classList.contains("termine")) Sons.fin([60, 60, 80, 100][etoiles]); }, 260 + 240 * etoiles);
+      } else Sons.fin([60, 60, 80, 100][etoiles], apresLeSon);
+    }
     const liste = niveauxDe(niveau.epreuve), i = liste.indexOf(niveau);
     const suivant = liste[i + 1] && debloque(liste[i + 1]) ? liste[i + 1] : null;
     const lien = niveau.theme ? '<p class="lien-qcm"><a href="qcm.html#' + niveau.epreuve + "/" + encodeURIComponent(niveau.theme) + '">S\'entraîner au QCM : ' + echapper(niveau.theme) + "</a></p>" : "";
