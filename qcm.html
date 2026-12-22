@@ -38,7 +38,7 @@
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js">
 <link rel="stylesheet" href="style.css?v=168e25b8">
-<link rel="stylesheet" href="qcm.css?v=e9d54d26">
+<link rel="stylesheet" href="qcm.css?v=b7c5e95e">
 <!-- Espace prof en clair (4 déc. 2026) : l'écran où un prof crée ou modifie une série de classe (#creer/classe/CODE, #mes-series/classe/CODE,
      #modifier/classe/CODE/id) passe dans le monde clair de prof.html. La feuille ne compte que sur ces adresses. -->
 <link rel="stylesheet" href="prof.css?v=dc91661a" media="not all" id="feuille-prof">
@@ -791,6 +791,7 @@
   let serieEnCours = 0;      // bonnes réponses d'affilée en ce moment
   let fautesDeSuite = 0;     // réponses fausses d'affilée (réaction du compagnon : il encourage à partir de 3)
   let meilleureSerie = 0;    // meilleure suite de bonnes réponses de la partie
+  let gainDepart = null;     // les questions réussies du thème (ou de l'épreuve) au début de la série : voir gainSerie
   let chaleur = 0;           // couleur de la barre, de 0 (gris) à 1 (or) : voir majBarre
   let recordAvantSuite = 0;  // meilleur « d'affilée » de l'élève quand la suite en cours a commencé (clé « record-affilee »)
   // Les questions ratées reviennent à la fin, sans compter dans la note (10 déc. 2026) : elles sont ajoutées au bout de
@@ -841,6 +842,16 @@
     (passer.hidden ? document.getElementById("retour") : passer).click();
   };
 
+  // Ce que la série fait avancer : son thème si toutes ses questions en sont, sinon son épreuve. Le bilan montre le chemin
+  // fait depuis le début de la série. null : entraînement, série d'un pote ou d'un prof, plusieurs épreuves à la fois.
+  function gainSerie() {
+    const qs = serie.slice(0, serieNotee);
+    if (!qs.length || (serieSpeciale && serieSpeciale.ami) || !qs.every(q => QUESTIONS.some(x => x.id === q.id && !x.entrainement && !x.cas && !x.eleve))) return null;
+    const epreuves = new Set(qs.map(q => q.epreuve)), themes = new Set(qs.map(q => q.theme));
+    if (epreuves.size > 1) return null;
+    const code = qs[0].epreuve, theme = themes.size === 1 ? qs[0].theme : null, b = bilanQuestions(theme ? questionsOrdinaires(code, theme) : ordinairesDe(code));
+    return { nom: theme || (Catalogue.epreuves().find(e => e.code === code) || {}).nom || code, reussies: b.reussies, total: b.total };
+  }
   function demarrer(liste, speciale) {
     serieSpeciale = speciale || null;
     modeRevision = Array.isArray(liste) && !serieSpeciale;
@@ -872,6 +883,7 @@
     avantInterlude = ECART_PIEGES;
     if (repriseAuChargement) reprendrePosition(choisies);
     serieNotee = serie.length;
+    gainDepart = gainSerie();
     majRetourChemin();
     if (numero > 0) replierPage(true);
     if (numero >= serieNotee && serieNotee > 0) { finDeSerie(); return; }     // rechargée après la dernière réponse
@@ -3569,6 +3581,19 @@
     if (!modeRevision && !serieSpeciale && !estGlobal(themeChoisi) && estEssentiel(epreuveChoisie, themeChoisi) && etatNotion(epreuveChoisie, themeChoisi).maitrisee) {
       const faites = ESSENTIEL.filter(n => etatNotion(n.epreuve, n.theme).maitrisee).length;
       medaille("Notion essentielle maîtrisée (" + faites + " / " + ESSENTIEL.length + ")", "or");
+    }
+    // « Worth : 7 sur 10 réussies, 3 de plus » : la part gagnée pendant la série se remplit sous les yeux de l'élève
+    const gain = gainDepart && gainSerie(), plus = gain ? gain.reussies - gainDepart.reussies : 0;
+    if (gain && gain.nom === gainDepart.nom && plus > 0) {
+      const s = document.createElement("span"), part = n => (n / gain.total * 100).toFixed(1) + "%";
+      s.className = "medaille gain-theme";
+      s.innerHTML = '<span class="gain-ligne"><b></b> <span class="gain-plus"></span></span><span class="gain-barre" aria-hidden="true"><i></i><i class="neuf"></i></span>';
+      s.querySelector("b").textContent = gain.nom + " : " + gain.reussies + (gain.reussies > 1 ? " réussies sur " : " réussie sur ") + gain.total;
+      s.querySelector(".gain-plus").textContent = "+ " + plus;
+      s.querySelector(".gain-plus").setAttribute("aria-label", ", " + plus + " de plus");
+      s.querySelector("i").style.width = part(gainDepart.reussies);
+      s.querySelector(".neuf").style.width = part(plus);
+      stats.prepend(s);
     }
     if (!stats.children.length) stats.remove();
     // Où en est l'objectif du jour (rythme.js), si l'élève en a choisi un : une ligne discrète sous le résultat,

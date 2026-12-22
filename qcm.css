@@ -372,6 +372,14 @@ main.qcm .explication .lien-arreter { margin: 8px auto -10px; font-size: 1rem; c
 .bilan-grille .medaille:nth-child(2) { --rang: 1; } .bilan-grille .medaille:nth-child(3) { --rang: 2; } .bilan-grille .medaille:nth-child(n + 4) { --rang: 3; }
 .bilan-grille .monte .medaille { animation: none; opacity: 0; }
 .bilan-grille .anneau { transition: scale 260ms var(--rebond); } .bilan-grille .monte .anneau { scale: 0.94; }
+/* Ce que la série a fait avancer : en bleu nuit ce qui était acquis, en or ce qui vient d'être gagné */
+.gain-theme { display: grid; gap: 8px; } .gain-ligne { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.gain-plus { flex: none; padding: 1px 10px 2px; color: #1b2233; background: #ffcf5a; border-radius: 99px; font: 900 1rem/1.35 var(--titre); }
+.gain-barre { display: flex; height: 14px; overflow: hidden; background: var(--creux); border-radius: 99px; }
+.gain-barre i { flex: none; background: var(--nuit); } .gain-barre .neuf { background: #ffb52e; box-shadow: inset 2px 0 0 var(--carte); transform-origin: left; animation: gain-remplit 800ms 500ms var(--sortie) both; }
+.monte .gain-barre .neuf { animation: none; transform: scaleX(0); }
+@keyframes gain-remplit { from { transform: scaleX(0); } }
+.bilan-grille .medaille.or { color: #1b2233; background: #ffcf5a; }
 @keyframes gain-arrive { from { opacity: 0; transform: translateY(14px) scale(0.92); } }
 .bilan-grille .bilan-actions { display: grid; justify-content: stretch; gap: 15px; } .bilan-grille .bilan-actions .bouton { justify-content: center; width: 100%; padding: 16px; font-size: 1.25rem; text-align: center; }
 .bilan-grille .bilan-actions .bouton[hidden] { display: none; } .bilan-grille .continuer-haut:not([hidden]) { display: flex; justify-content: center; width: 100%; padding: 15px; font-size: 1.2rem; }
@@ -558,6 +566,7 @@ html[data-fond="nuit"] main.qcm .sur-la-copie::before { background: #8a5560; }
 html[data-fond="nuit"] .q-dossier .annexe :is(th, td) { border-color: var(--bord-fort); }
 html[data-fond="nuit"] .bilan-grille .bilan { border: 2px solid var(--bord-fort); border-bottom: 8px solid var(--sol-clair); }
 html[data-fond="nuit"] .bilan-grille .anneau { background: conic-gradient(var(--nuit) calc(var(--p) * 1%), var(--creux) 0); }
+html[data-fond="nuit"] .gain-barre i:not(.neuf) { background: #8fa0c2; }
 html[data-fond="nuit"] .erreurs-pliees li { border-color: #6b4640; }
 html[data-fond="nuit"] .bilan-apres .bilan-guide { background: var(--or-pale); }
 html[data-fond="nuit"] .ecran-flamme { --feu-clair: #f3c76f; }
