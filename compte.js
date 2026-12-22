@@ -662,9 +662,13 @@ async function demarrer() {
     },
     retenirApercu(l, avecRevises) {
       const a = { uid: utilisateur.uid, t: Date.now(), jour: jourLocalAmis(), demandes: l.recues.length, amis: l.amis.length };
-      if (avecRevises) a.revises = l.amis.filter(x => x.resume && x.resume.jour === a.jour)
+      const actifs = !avecRevises ? [] : l.amis.filter(x => x.resume && x.resume.jour === a.jour)
         .sort((x, y) => (y.resume.semaine && y.resume.semaine.questions || 0) - (x.resume.semaine && x.resume.semaine.questions || 0))
-        .map(x => x.resume.pseudo || x.pseudo || "Un ami");
+        .slice();
+      if (avecRevises) {
+        a.revises = actifs.map(x => x.resume.pseudo || x.pseudo || "Un ami");
+        a.visages = actifs.slice(0, 3).map(x => ({ avatar: x.resume.avatar || "", portee: x.resume.portee || 0 }));   // accueil.js, carteAmis
+      }
       garderApercu(a);
       majPastille(a.demandes);
       return a;

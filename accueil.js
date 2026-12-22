@@ -228,11 +228,33 @@ if (typeof QUESTIONS !== "undefined") {
   });
 }
 
-// Mes amis : « Lina a révisé aujourd'hui » dans la carte du jour (rythme.js, majAmisRevises), d'après l'aperçu
-// de compte.js (gardé 5 minutes). compte.js est chargé après ce fichier : son événement arrive ensuite.
+// Mes amis : sous la salle, une ligne quand il s'est passé quelque chose (« Lina a révisé aujourd'hui », une demande
+// reçue), d'après l'aperçu de compte.js (gardé 5 minutes). Rien à dire : pas de ligne. Jamais de chiffre ni de rang.
+// compte.js est chargé après ce fichier : son événement arrive ensuite.
+function afficherCarteAmis(a) {
+  document.querySelectorAll(".suite-jour .carte-amis").forEach(x => x.remove());
+  const phrase = a.demandes ? (a.demandes > 1 ? a.demandes + " demandes d'ami t'attendent" : "Une demande d'ami t'attend") : phraseAmisRevises(a.revises);
+  if (!phrase || document.querySelector(".hero:not([hidden]) .jour-amis:not([hidden])")?.offsetParent) return;
+  const carte = document.createElement("a");
+  carte.className = "carte-amis" + (a.demandes ? " attente" : "");
+  carte.href = "amis.html";
+  carte.innerHTML = '<span class="carte-amis-visages" aria-hidden="true"></span><b></b><span class="fleche" aria-hidden="true"></span>';
+  const visages = carte.querySelector(".carte-amis-visages");
+  if (a.demandes || !(a.visages || []).length) visages.innerHTML = '<span class="ico i-main"></span>';
+  else a.visages.forEach(v => {
+    const img = document.createElement("img"), connu = (window.AVATARS || []).some(x => x.id === v.avatar) ? v.avatar : "clin-doeil";
+    let src = null;
+    try { if (v.portee && window.Montures) src = Montures.srcFixe(connu === "clin-doeil" ? null : connu, connu === "clin-doeil" ? connu : "bouche-fermee", v.portee); } catch (e) {}
+    img.src = src || cheminAvatar(connu); img.alt = ""; img.width = 44; img.height = 44;
+    visages.appendChild(img);
+  });
+  carte.querySelector("b").textContent = phrase.replace(/\.$/, "");
+  const suite = document.getElementById("suite-jour"), missions = suite.querySelector(".missions");
+  if (missions) missions.before(carte); else suite.prepend(carte);
+}
 window.addEventListener("compte-change", e => {
-  if (!e.detail.uid || !window.Amis) { majAmisRevises([]); return; }
-  Amis.apercu({ revises: true }).then(a => majAmisRevises(a.revises)).catch(err => console.error(err));
+  if (!e.detail.uid || !window.Amis) { majAmisRevises([]); afficherCarteAmis({}); return; }
+  Amis.apercu({ revises: true }).then(a => { majAmisRevises(a.revises, a.demandes); afficherCarteAmis(a); }).catch(err => console.error(err));
 });
 
 // En septembre-octobre, à un élève de 1re année : « Tu passes en 2e année ? » (essentiel.js), en haut de la page

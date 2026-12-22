@@ -2026,7 +2026,9 @@ function phraseAmisRevises(noms) {
 function ligneAmisRevises() {
   const p = document.createElement("p");
   p.className = "jour-amis";
-  const phrase = phraseAmisRevises(window.amisRevises);
+  // Une demande reçue passe avant : quelqu'un attend une réponse
+  const d = window.amisDemandes || 0;
+  const phrase = d ? (d > 1 ? d + " demandes d'ami t'attendent." : "Une demande d'ami t'attend.") : phraseAmisRevises(window.amisRevises);
   p.hidden = !phrase;
   if (phrase) {
     const a = document.createElement("a");
@@ -2037,7 +2039,8 @@ function ligneAmisRevises() {
   return p;
 }
 // Appelée quand compte.js connaît la réponse : met la ligne à jour dans la carte déjà affichée
-function majAmisRevises(noms) {
+function majAmisRevises(noms, demandes) {
   window.amisRevises = noms || [];
+  window.amisDemandes = demandes || 0;
   document.querySelectorAll(".jour-amis").forEach(ancienne => ancienne.replaceWith(ligneAmisRevises()));
 }

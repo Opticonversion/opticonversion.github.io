@@ -122,6 +122,10 @@ html:not([data-accueil="jour"]) :is(.ecran-jour-outil, .ecran-jour-compte) { dis
 .suite-jour .reprise strong { font-size: 1.5rem; font-weight: 900; }
 .suite-jour .missions { padding: 18px 20px 12px; background: var(--carte); border: 2px solid var(--bord); border-bottom-width: 6px; border-radius: 20px; box-shadow: none; }
 .suite-jour .missions h2 { color: var(--texte); font-size: 1.5rem; font-weight: 900; }
+/* Mes amis : une ligne, seulement quand il s'est passé quelque chose (accueil.js, afficherCarteAmis) */
+.carte-amis { display: flex; align-items: center; gap: 14px; min-height: 64px; padding: 10px 20px; color: var(--texte); text-decoration: none; background: var(--carte); border: 2px solid var(--bord); border-bottom-width: 6px; border-radius: 20px; } .carte-amis:hover { color: var(--texte); border-color: var(--or); } .carte-amis.attente { border-color: var(--or); }
+.carte-amis b { flex: 1; min-width: 0; font: 800 1.12rem/1.3 var(--titre); overflow-wrap: anywhere; } .carte-amis .fleche { flex: none; width: 10px; height: 10px; margin-right: 5px; border: solid var(--or-clair); border-width: 3px 3px 0 0; rotate: 45deg; }
+.carte-amis-visages { flex: none; display: flex; } .carte-amis-visages img { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; object-position: center 20%; background: var(--or-fond); box-shadow: 0 0 0 3px var(--carte); } .carte-amis-visages img + img { margin-left: -14px; } .carte-amis-visages .ico { width: 28px; height: 28px; color: var(--or-clair); }
 .suite-jour .outil-jour { margin: 0; }
 .ecran-jour-compte .jour-mot { margin: 0; padding: 16px 20px; background: var(--carte); border: 2px solid var(--bord); border-bottom-width: 6px; border-radius: 20px; }
 .ecran-jour-compte .decouverte-fermer { top: 4px; right: 4px; }
@@ -314,6 +318,7 @@ main.accueil .reviser { padding-top: 66px; padding-bottom: 60px; }
   .suite-jour .reprise { padding: 11px 13px 10px; border-bottom-width: 5px; border-radius: 14px; } .suite-jour .reprise strong { font-size: 1.2rem; }
   .suite-jour .missions { padding: 12px 13px 4px; border-bottom-width: 5px; border-radius: 14px; } .suite-jour .missions h2 { margin: 0; font-size: 1.16rem; } .suite-jour .missions-aide { display: none; }
   .suite-jour .missions .mission { padding: 7px 0; }
+  .carte-amis { min-height: 56px; gap: 11px; padding: 7px 13px; border-bottom-width: 5px; border-radius: 14px; } .carte-amis b { font-size: 1.02rem; } .carte-amis-visages img { width: 38px; height: 38px; }
 
   main.accueil .choix-epreuve, .suite-jour:has(> :not([hidden], .ecran-jour-outil, .ecran-jour-compte)) + .choix-epreuve.choix-epreuve { padding-top: 22px; }
   #liste-epreuves { grid-template-columns: minmax(0, 1fr); gap: 8px; }

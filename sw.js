@@ -13,10 +13,10 @@
 // =====================================================================
 
 // <versionner> (partie écrite par versionner.py, ne pas modifier à la main)
-const VERSION = "60b951e326";
+const VERSION = "95e211ae20";
 const FICHIERS = [
-  "accueil.css?v=05ac823d",
-  "accueil.js?v=f219091b",
+  "accueil.css?v=15c18c11",
+  "accueil.js?v=626c42ff",
   "amis.html",
   "amis.js?v=71cf1fea",
   "appli.js?v=d46115d9",
@@ -33,7 +33,7 @@ const FICHIERS = [
   "compagnon-vivant.js?v=453d08be",
   "compagnons-anime.js?v=3faac8ae",
   "compte.html",
-  "compte.js?v=c7dcd432",
+  "compte.js?v=493f4dbb",
   "compter.js?v=234d3f31",
   "conditions-de-vente.html",
   "confidentialite.html",
@@ -315,7 +315,7 @@ const FICHIERS = [
   "montures.js?v=7da1b515",
   "notions.html",
   "optique.js?v=968042ca",
-  "pages.css?v=933d5c88",
+  "pages.css?v=3490460a",
   "pdf-u3.html",
   "pdf-u41.html",
   "pdf-u42.html",
@@ -340,7 +340,7 @@ const FICHIERS = [
   "questions-U43.js?v=95eb1936",
   "questions-U5.js?v=b90dc95d",
   "recherche.js?v=0af7b93d",
-  "rythme.js?v=05866edc",
+  "rythme.js?v=d067e13b",
   "series.js?v=dae74958",
   "sons.js?v=9205f414",
   "sons/appui.mp3",

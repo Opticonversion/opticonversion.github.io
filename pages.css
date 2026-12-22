@@ -430,7 +430,7 @@ html[data-fond="nuit"] .bande-libre img { filter: brightness(0) invert(1); opaci
   .bande-voir img, .bande-plus { transition: translate 200ms var(--sortie), scale 200ms var(--sortie); } .bande-voir:hover img { translate: 0 -5px; } .bande-inviter:hover .bande-plus { scale: 1.12; }
   .bande-arrive { animation: bande-arrive 620ms var(--sortie) 250ms backwards; } @keyframes bande-arrive { from { opacity: 0; translate: 0 -70px; } 55% { opacity: 1; translate: 0 6px; } to { translate: none; } }
 }
-.page-amis .bloc-attente { border-color: var(--or); } .page-amis .demande-actions .bouton { min-height: 46px; padding-block: 9px; }
+.page-amis .bloc-attente, .ligne-attente.ligne-attente { border-color: var(--or); } .page-amis .demande-actions .bouton { min-height: 46px; padding-block: 9px; }
 .page-amis section > p:not(.aide) { margin: 0 0 14px; }
 .bouton-large { display: flex; justify-content: center; align-items: center; gap: 10px; width: 100%; margin: 6px 0 14px; } .bouton-large .ico { width: 21px; height: 21px; }
 .code-rangee { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 14px; } .code-rangee p { margin: 0; } .code-rangee .lien-correction { display: inline-flex; align-items: center; margin: 0; text-decoration: underline; text-underline-offset: 3px; }
