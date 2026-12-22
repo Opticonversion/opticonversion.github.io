@@ -367,6 +367,12 @@ main.qcm .explication .lien-arreter { margin: 8px auto -10px; font-size: 1rem; c
 .bilan-grille .bilan-sous, .bilan-grille .bilan-objectif { max-width: none; margin: 0 0 16px; color: var(--encre); font-size: 1.14rem; } .bilan-grille .bilan-objectif { margin: 16px 0 0; font-size: 1.03rem; }
 .bilan-grille .bilan-stats { display: grid; justify-items: stretch; gap: 8px; margin: 0 0 20px; }
 .bilan-grille .medaille { padding: 9px 14px; color: var(--encre); background: var(--fond-2); border-radius: 11px; font-size: 1.05rem; font-weight: 700; }
+/* Le score monte d'abord ; ce qui a été gagné arrive ensuite, une ligne après l'autre (classe « monte », afficherBilan) */
+.bilan-grille .medaille { animation: gain-arrive 420ms calc(var(--rang, 0) * 130ms + 120ms) var(--rebond) both; }
+.bilan-grille .medaille:nth-child(2) { --rang: 1; } .bilan-grille .medaille:nth-child(3) { --rang: 2; } .bilan-grille .medaille:nth-child(n + 4) { --rang: 3; }
+.bilan-grille .monte .medaille { animation: none; opacity: 0; }
+.bilan-grille .anneau { transition: scale 260ms var(--rebond); } .bilan-grille .monte .anneau { scale: 0.94; }
+@keyframes gain-arrive { from { opacity: 0; transform: translateY(14px) scale(0.92); } }
 .bilan-grille .bilan-actions { display: grid; justify-content: stretch; gap: 15px; } .bilan-grille .bilan-actions .bouton { justify-content: center; width: 100%; padding: 16px; font-size: 1.25rem; text-align: center; }
 .bilan-grille .bilan-actions .bouton[hidden] { display: none; } .bilan-grille .continuer-haut:not([hidden]) { display: flex; justify-content: center; width: 100%; padding: 15px; font-size: 1.2rem; }
 .bilan-apres .premiers-reglages { max-width: none; margin-left: 0; margin-right: 0; }
