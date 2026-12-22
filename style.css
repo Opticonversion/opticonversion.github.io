@@ -3811,7 +3811,7 @@ html.recherche-ouverte { overflow: hidden; }
 .diosl .corps.glisse { animation: diosl-glisse .6s cubic-bezier(.2,.9,.25,1.15) both; }
 .diosl .yeux { transform-origin: 150px 117px; animation: diosl-cligne 4.6s infinite; }
 .diosl .ombre { transform-origin: 150px 334px; }
-.diosl .corps.saute ~ .ombre { animation: diosl-ombre .7s ease both; }
+.diosl .corps.saute ~ .ombre, .diosl:has(> .corps.saute) > .ombre { animation: diosl-ombre .7s ease both; }
 @keyframes diosl-arrive { from { transform: translateY(60%) scale(.8, 1.1); opacity: 0; } 55% { transform: translateY(-6%) scale(.96, 1.05); opacity: 1; } 75% { transform: scale(1.06, .94); } }
 @keyframes diosl-saute { 0% { transform: none; } 20% { transform: scale(1.1, .88); } 50% { transform: translateY(-22%) scale(.94, 1.08); } 78% { transform: scale(1.08, .92); } 100% { transform: none; } }
 @keyframes diosl-ombre { 50% { transform: scale(.6); opacity: .4; } }

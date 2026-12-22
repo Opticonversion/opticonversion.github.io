@@ -354,7 +354,9 @@
     // ses jambes et ses pieds (les deux premiers rectangles et ovales du dessin) : repérés pour qu'il plie les genoux (plier)
     try {
       const corps = hote.querySelector('[data-p="pose"]'), de = nom => [...corps.children].filter(n => n.tagName.toLowerCase() === nom).slice(0, 2);
-      const jambes = de("rect"), pieds = de("ellipse");
+      // DioSL (22 déc. 2026) et Linouche marquent les leurs (class « jambe » et « pied ») : leurs pieds sont faits de plusieurs formes
+      const marques = c => [...corps.children].filter(n => n.classList.contains(c)), choix = (c, nom) => (marques(c).length === 2 ? marques(c) : de(nom));
+      const jambes = choix("jambe", "rect"), pieds = choix("pied", "ellipse");
       if (jambes.length === 2 && pieds.length === 2) {
         jambes.forEach((n, i) => { n.classList.add("jambe-perso"); n.style.setProperty("--sens", i ? 1 : -1); });
         pieds.forEach((n, i) => { n.classList.add("pied-perso"); n.style.setProperty("--sens", i ? 1 : -1); });

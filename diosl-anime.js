@@ -1,6 +1,7 @@
 // =====================================================================
 // DioSL animé : l'ourson opticien en formes rondes (aplats, sans contour), animé par le code.
-// Repris de l'essai notes/maquettes/diosl-plat.html, validé par David le 10 déc. 2026.
+// Repris de l'essai notes/maquettes/diosl-plat.html, validé le 10 déc. 2026 ; dessin soigné le 22 déc. 2026
+// (capuche, manches, yeux marron, ombres nettes : essais dans notes/maquettes/diosl-silhouette/), mêmes repères qu'avant.
 // Seul DioSL du site : les dessins img/nounours-*.svg sont aussi fabriqués à partir d'ici
 // (notes/diosl/fabriquer-diosl.js, qui appelle DioSL.dessin).
 //
@@ -89,6 +90,7 @@
   // ---- Les bouches : chacune un petit dessin dans le museau ----
   const trait = (d, l) => '<path d="' + d + '" fill="none" stroke="' + SOMBRE + '" stroke-width="' + (l || 5) + '" stroke-linecap="round" stroke-linejoin="round"/>';
   const BOUCHES = {
+    accueil: '<path d="M137 175 Q153 183 166 172 Q165 190 152 190 Q140 189 137 175 Z" fill="' + SOMBRE + '"/><path d="M143 185 Q152 178 161 184 Q157 190 152 190 Q146 190 143 185 Z" fill="#e58a7c"/>' + trait("M131 172 Q153 187 171 168", 4.6),
     sourire: trait("M136 168 Q150 180 164 168"),
     grand: '<path d="M126 161 Q150 169 174 161 Q173 201 150 201 Q127 201 126 161 Z" fill="' + SOMBRE + '"/><ellipse cx="150" cy="192" rx="13" ry="7" fill="#d9705f"/>',
     malin: trait("M136 171 Q152 182 166 163"),
@@ -143,7 +145,14 @@
     perplexe: { hG: 0.16, hD: 0.16, px: -5, py: -5, sgY: -11, sgA: -8, sgK: 1.3, sdY: 3, sdA: 12, sdK: 0.8, bouche: "coin", tete: -9, effets: ["question"] },
     alerte: { hG: -0.1, hD: -0.1, s: 0.62, sgY: -13, sdY: -13, sgK: 1.35, sdK: 1.35, bouche: "petitO", sx: 0.97, sy: 1.04, lun: -4, effets: ["exclamation", "choc"] }
   };
-  const reglages = nom => Object.assign({}, BASE, EXPRESSIONS[nom] || EXPRESSIONS.neutre);
+  // Trois visages réglés pour lui seul (yeux bien fermés quand il sourit, sourire en coin au repos) : EXPRESSIONS est partagé
+  // avec linouche-anime.js et compagnons-anime.js, on n'y touche pas pour lui.
+  const SIENNES = {
+    neutre: { hG: 0.13, hD: 0.13, sgY: -1, sdY: -4, sgA: -3, sdA: -5, tete: 2.5, bouche: "accueil" },
+    ravi: { hG: 0.45, hD: 0.45, bG: 0.66, bD: 0.66, py: -3, sgY: -9, sdY: -9, sgK: 1.3, sdK: 1.3, bouche: "grand", tete: 4, sx: 0.97, sy: 1.04 },
+    clinDoeil: { hG: 0.02, bG: 0.22, hD: 0.45, bD: 0.62, sgY: -7, sdY: 5, sdA: -6, bouche: "malin", tete: -5 }
+  };
+  const reglages = nom => Object.assign({}, BASE, SIENNES[nom] || EXPRESSIONS[nom] || SIENNES.neutre);
 
   // ---- Les yeux spéciaux : remplacent la pupille (cœur qui bat, étoile qui tourne, spirale d'étourdi) ----
   function etoile(r1, r2, n) {
@@ -253,7 +262,7 @@
 
   // ---- Les formes calculées à partir des réglages (servent au dessin animé comme au dessin fixe) ----
   const OEIL = { g: { cx: 113, cote: 1, pupille: 4 }, d: { cx: 187, cote: -1, pupille: -4 } };
-  const CY = 117, RX = 19, RY = 21;
+  const CY = 117, RX = 21, RY = 21;
   function formes(E) {
     const f = {};
     for (const c of ["g", "d"]) {
@@ -275,68 +284,80 @@
   }
 
   // ---- Le dessin ----
+  const OMBRE = "#a5632b", SWEAT = "#363c4a", SWEAT_O = "#262b36", SWEAT_L = "#474e60";
+  const vol = (id, d, base, ombre, dx, dy, dedans) => '<clipPath id="§U§-' + id + '"><path d="' + d + '"/></clipPath><path d="' + d + '" fill="' + ombre + '"/><g clip-path="url(#§U§-' + id + ')"><path d="' + d + '" fill="' + base + '" transform="translate(' + dx + " " + dy + ')"/>' + (dedans || "") + "</g>";
+  const ov = (x, y, a, b) => "M" + (x - a) + " " + y + "A" + a + " " + b + " 0 1 1 " + (x + a) + " " + y + "A" + a + " " + b + " 0 1 1 " + (x - a) + " " + y + "Z";
   // Patte d'ours, dessinée doigts vers le bout du bras : 3 doigts ronds, la paume, le coussinet et 3 petits coussinets clairs
   const PATTE = '<g class="patte">' +
     '<circle cx="-12.5" cy="12.5" r="8.5" fill="' + POIL + '"/><circle cx="0" cy="17.5" r="8.5" fill="' + POIL + '"/><circle cx="12.5" cy="12.5" r="8.5" fill="' + POIL + '"/>' +
     '<circle r="20" fill="' + POIL + '"/>' +
     '<ellipse cx="0" cy="-2" rx="10.5" ry="8.5" fill="#f2d2a8"/><circle cx="-12" cy="14" r="4" fill="#f2d2a8"/><circle cx="0" cy="19" r="4" fill="#f2d2a8"/><circle cx="12" cy="14" r="4" fill="#f2d2a8"/>' +
     "</g>";
-  const BRAS_SVG = '<path class="manche" stroke="#2b303b" stroke-width="34" stroke-linecap="round"/><path class="poignet" stroke="#d9b26f" stroke-width="6" stroke-linecap="round"/>' + PATTE;
+  const BRAS_SVG = '<path class="manche" stroke="#474e60" stroke-width="35" stroke-linecap="round"/><path class="poignet" stroke="#d9b26f" stroke-width="10"/>' + PATTE;
   const UN_OEIL = c => {
     const o = OEIL[c];
-    return '<g data-p="oeil-' + c + '"><clipPath id="§U§-' + c + '"><ellipse cx="' + o.cx + '" cy="' + CY + '" rx="' + RX + '" ry="' + RY + '"/></clipPath>' +
+    return '<g data-p="oeil-' + c + '"><clipPath id="§U§-' + c + '"><ellipse cx="' + o.cx + '" cy="' + CY + '" rx="' + (RX + 1.2) + '" ry="' + (RY + 1.2) + '"/></clipPath>' +
       '<ellipse cx="' + o.cx + '" cy="' + CY + '" rx="' + RX + '" ry="' + RY + '" fill="#fffaf0"/>' +
       '<g clip-path="url(#§U§-' + c + ')">' +
-        '<g data-p="pupille-' + c + '"><ellipse rx="10" ry="12" fill="#21140b"/><circle cx="3" cy="-5" r="3.5" fill="#fff"/><circle class="eclat" cx="-4" cy="5" r="2" fill="#fff" opacity="0"/></g>' +
-        '<path data-p="paupiere-' + c + '" fill="' + POIL + '" stroke="' + SOMBRE + '" stroke-width="3"/>' +
-        '<path data-p="bas-' + c + '" fill="' + POIL + '" stroke="' + SOMBRE + '" stroke-width="3"/>' +
+        '<g data-p="pupille-' + c + '"><ellipse rx="14.2" ry="16.2" fill="#5f3415"/><path d="M-12.2 4 Q0 0 12.2 4 Q10 13.8 0 13.8 Q-10 13.8 -12.2 4 Z" fill="#c98138"/><ellipse cy="-1" rx="9.6" ry="11.4" fill="#1d0f08"/><circle cx="4" cy="-6" r="4.7" fill="#fff"/><circle cx="-4.5" cy="6" r="1.9" fill="#fff" opacity=".8"/><circle class="eclat" cx="-5" cy="6" r="2.6" fill="#fff" opacity="0"/></g>' +
+        '<ellipse cx="' + o.cx + '" cy="' + CY + '" rx="' + RX + '" ry="' + RY + '" fill="none" stroke="' + SOMBRE + '" stroke-width="3.5"/>' +
+        '<path data-p="paupiere-' + c + '" fill="' + POIL + '" stroke="' + SOMBRE + '" stroke-width="4.5"/>' +
+        '<path data-p="bas-' + c + '" fill="' + POIL + '" stroke="' + SOMBRE + '" stroke-width="4.5"/>' +
       "</g></g>";
   };
   const DESSIN =
     '<svg class="diosl" viewBox="20 20 260 330" aria-hidden="true" focusable="false">' +
+      '<ellipse class="ombre" cx="150" cy="334" rx="72" ry="8" fill="#000" opacity=".35"/>' +
       '<g class="corps" data-p="corps"><g data-p="pose">' +
-        '<rect x="102" y="262" width="38" height="58" rx="18" fill="#b9793f"/><rect x="160" y="262" width="38" height="58" rx="18" fill="#b9793f"/>' +
-        '<ellipse cx="120" cy="320" rx="25" ry="13" fill="' + POIL + '"/><ellipse cx="180" cy="320" rx="25" ry="13" fill="' + POIL + '"/>' +
-        '<rect x="86" y="176" width="128" height="114" rx="48" fill="#2b303b"/>' +
-        '<path d="M110 192 Q150 220 190 192" fill="none" stroke="#d9b26f" stroke-width="7" stroke-linecap="round"/>' +
-        '<path d="M140 206 L138 232 M160 206 L162 232" stroke="#ecd3a0" stroke-width="5" stroke-linecap="round"/>' +
-        '<circle cx="138" cy="236" r="5" fill="#d9b26f"/><circle cx="162" cy="236" r="5" fill="#d9b26f"/>' +
+        '<rect class="jambe" x="104" y="268" width="36" height="50" fill="' + OMBRE + '"/><rect class="jambe" x="160" y="268" width="36" height="50" fill="' + OMBRE + '"/>' +
+        '<g class="pied">' + vol("pied-g", ov(118, 319, 28, 14.5), POIL, OMBRE, -3, -4, '<path d="M107 323 v8 M119 325 v8" stroke="' + OMBRE + '" stroke-width="3" stroke-linecap="round"/>') + '</g><g class="pied">' + vol("pied-d", ov(182, 319, 28, 14.5), POIL, OMBRE, -3, -4, '<path d="M181 325 v8 M193 323 v8" stroke="' + OMBRE + '" stroke-width="3" stroke-linecap="round"/>') + "</g>" +
+        '<g class="sweat">' + vol("sweat", "M130 176 H170 C198 178 212 204 216 238 C219 262 218 280 212 290 Q206 298 150 298 Q94 298 88 290 C82 280 81 262 84 238 C88 204 102 178 130 176Z", SWEAT, SWEAT_O, -10, -5,
+          '<g class="ourlet"><path d="M70 283 Q150 299 230 283 V304 H70Z" fill="' + SWEAT_O + '"/><path d="M70 283 Q150 299 230 283" fill="none" stroke="#d9b26f" stroke-width="4.5"/></g>') + "</g>" +
+        '<path d="M116 281 L123 262 Q150 257 177 262 L184 281" fill="none" stroke="' + SWEAT_L + '" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>' +
         // les deux bras passent devant le sweat : derrière, son coin arrondi coupait la patte baissée (remarque de David, 11 déc. 2026)
         '<g data-p="bras-g">' + BRAS_SVG + "</g>" +
         '<g data-p="bras-d">' + BRAS_SVG + "</g>" +
+        '<g data-p="capuche">' + vol("capuche", "M150 160 C216 160 241 176 235 199 C229 221 196 229 170 232 L150 247 L130 232 C104 229 71 221 65 199 C59 176 84 160 150 160Z", SWEAT_L, SWEAT_O, -5, -5) +
+          '<path d="M106 196 H194 L168 225 L150 240 L132 225 Z" fill="#fff3df"/><path d="M106 196 H194 L183 209 Q150 220 117 209 Z" fill="#e3cba6"/>' +
+          '<path d="M66 201 Q74 224 130 232 L150 247 L170 232 Q226 224 234 201" fill="none" stroke="#d9b26f" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></g>' +
+        '<path d="M130 229 L127 254 M170 229 L173 254" stroke="#ecd3a0" stroke-width="5" stroke-linecap="round"/>' +
+        '<circle cx="126.5" cy="257" r="5" fill="#d9b26f"/><circle cx="173.5" cy="257" r="5" fill="#d9b26f"/>' +
         '<g data-p="tete">' +
-          '<g class="oreille"><circle cx="76" cy="58" r="30" fill="' + POIL + '"/><circle cx="78" cy="61" r="15" fill="#efc896"/></g>' +
-          '<g class="oreille droite"><circle cx="224" cy="58" r="30" fill="' + POIL + '"/><circle cx="222" cy="61" r="15" fill="#efc896"/></g>' +
-          '<ellipse cx="150" cy="120" rx="94" ry="82" fill="' + POIL + '"/>' +
-          '<path d="M64 140 Q90 196 150 200 Q210 196 236 140 Q228 186 150 202 Q72 186 64 140 Z" fill="#b9793f"/>' +
-          '<ellipse cx="150" cy="160" rx="42" ry="31" fill="#f2d2a8"/>' +
-          '<rect x="137" y="139" width="26" height="16" rx="8" fill="' + SOMBRE + '"/>' +
+          '<g class="oreille">' + vol("or-g", ov(76, 58, 31, 30), POIL, OMBRE, -3, -4) + vol("in-g", ov(77, 60, 19, 18), "#e8a883", "#c98260", 2, 6, '<path d="M60 90 L66 70 L73 78 L78 63 L85 74 L93 62 L100 84 Z" fill="#f4d8b0"/>') + "</g>" +
+          '<g class="oreille droite">' + vol("or-d", ov(224, 58, 31, 30), POIL, OMBRE, -5, -4) + vol("in-d", ov(223, 60, 19, 18), "#e8a883", "#c98260", 2, 6, '<path d="M240 90 L234 70 L227 78 L222 63 L215 74 L207 62 L200 84 Z" fill="#f4d8b0"/>') + "</g>" +
+          '<g class="meche">' + vol("meche", "M118 60 C114 42 122 27 139 19 C136 27 138 31 143 33 C148 21 160 14 176 15 C167 22 165 28 167 34 C173 29 180 28 188 31 C184 40 182 50 180 62 Z", POIL, OMBRE, -5, 1) + "</g>" +
+          vol("tete", "M150 39 C204 39 239 68 245 112 C246 122 249 130 256 137 C252 140 248 141 244 142 C247 147 250 150 254 153 C247 165 239 173 229 179 L235 184 C215 199 187 206 150 206 C113 206 85 199 65 184 L71 179 C61 173 53 165 46 153 C50 150 53 147 56 142 C52 141 48 140 44 137 C51 130 54 122 55 112 C61 68 96 39 150 39Z", POIL, OMBRE, -9, -8,
+            '<ellipse cx="112" cy="55" rx="25" ry="7.5" fill="#d39858" transform="rotate(-24 112 55)"/>') +
+          vol("museau", "M150 131 C178 131 197 145 201 163 L208 164 L202 172 L206 177 L198 180 C190 194 172 201 150 201 C128 201 110 194 102 180 L94 177 L98 172 L92 164 L99 163 C103 145 122 131 150 131Z", "#f7dfba", "#e0b57f", -3, -5) +
           '<g data-p="bouche"></g>' +
           '<g class="yeux">' + UN_OEIL("g") + UN_OEIL("d") + "</g>" +
           '<g data-p="lunettes">' +
             '<rect class="verre" x="81" y="92" width="64" height="50" rx="15" fill="#d9b26f" fill-opacity="0" stroke="#121316" stroke-width="11"/>' +
             '<rect class="verre" x="155" y="92" width="64" height="50" rx="15" fill="#d9b26f" fill-opacity="0" stroke="#121316" stroke-width="11"/>' +
             '<rect x="140" y="103" width="20" height="9" rx="4.5" fill="#121316"/>' +
-            '<path d="M78 104 L60 98 M222 104 L240 98" stroke="#121316" stroke-width="9" stroke-linecap="round"/>' +
+            '<path d="M78 103 L57 99 M222 103 L243 99" stroke="#121316" stroke-width="9" stroke-linecap="round"/>' +
+            '<path d="M97 90.5 H129 M171 90.5 H203" stroke="#5d626e" stroke-width="2.6" stroke-linecap="round"/>' +
+            '<path d="M79 100 h5 M216 100 h5" stroke="#dfe3ea" stroke-width="4" stroke-linecap="round"/>' +
+            '<path d="M90 126 L97 109 M205 126 L212 109" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".3"/>' +
           "</g>" +
+          '<path d="M131 149 Q150 140 169 149 Q172 160 150 168 Q128 160 131 149Z" fill="' + SOMBRE + '"/><ellipse cx="143" cy="151" rx="6.5" ry="2.6" fill="#a77f63"/>' +
           '<path data-p="sourcil-g" fill="none" stroke="#5a3a22" stroke-width="7" stroke-linecap="round"/>' +
           '<path data-p="sourcil-d" fill="none" stroke="#5a3a22" stroke-width="7" stroke-linecap="round"/>' +
         "</g>" +
         '<g data-p="devant"><g data-p="loupe" opacity="0"><path class="manche-loupe" stroke="' + SOMBRE + '" stroke-width="8" stroke-linecap="round"/>' +
           '<circle class="verre-loupe" r="27" fill="#cfe6ff" fill-opacity=".16" stroke="#d9b26f" stroke-width="6"/></g></g>' +
       "</g></g>" +
-      '<ellipse class="ombre" cx="150" cy="334" rx="72" ry="8" fill="#000" opacity=".35"/>' +
     "</svg>";
 
   // Les bras : épaule fixe, un angle (0 = pendu, 90 = à l'horizontale vers l'extérieur, 180 = levé) et une longueur
   const EPAULES = { d: [205, 200], g: [95, 200] }, COTES = { d: 1, g: -1 };
   function geometrieBras(c, a, L) {
     const r = (a * Math.PI) / 180, dx = COTES[c] * Math.sin(r), dy = Math.cos(r), [x, y] = EPAULES[c];
-    const bout = [x + dx * L, y + dy * L], patte = [x + dx * (L + 8), y + dy * (L + 8)], p = [x + dx * (L - 10), y + dy * (L - 10)];
+    const bout = [x + dx * L, y + dy * L], patte = [x + dx * (L + 8), y + dy * (L + 8)], p = [x + dx * (L - 4), y + dy * (L - 4)];
     return {
       patte,
       manche: "M" + x + " " + (y + 5) + " L" + n1(bout[0]) + " " + n1(bout[1]),
-      poignet: "M" + n1(p[0] - dy * 16) + " " + n1(p[1] + dx * 16) + " L" + n1(p[0] + dy * 16) + " " + n1(p[1] - dx * 16),
+      poignet: "M" + n1(p[0] - dy * 17.5) + " " + n1(p[1] + dx * 17.5) + " L" + n1(p[0] + dy * 17.5) + " " + n1(p[1] - dx * 17.5),
       main: "translate(" + n1(patte[0]) + " " + n1(patte[1]) + ") rotate(" + n1((Math.atan2(-dx, dy) * 180) / Math.PI) + ")"
     };
   }
@@ -371,6 +392,31 @@
     return s;
   }
 
+  // ---- Il suit du regard la souris ou le doigt, puis revient au bout de 1,8 s (22 déc. 2026) ----
+  // poserVisage : redessine le visage ; rend { x, y }, le décalage à ajouter aux pupilles. Rien si les animations sont coupées.
+  function regard(svg, poserVisage) {
+    const G = { x: 0, y: 0 };
+    if (calme() || typeof document === "undefined") return G;
+    let cx = 0, cy = 0, va = false, fin = null;
+    function suivre() {
+      if (!svg.isConnected) { va = false; return; }
+      G.x += (cx - G.x) * 0.16; G.y += (cy - G.y) * 0.16;
+      const fini = Math.abs(cx - G.x) + Math.abs(cy - G.y) < 0.05;
+      if (fini) { G.x = cx; G.y = cy; }
+      poserVisage();
+      if (fini) va = false; else requestAnimationFrame(suivre);
+    }
+    function vers(x, y) { cx = x; cy = y; if (!va) { va = true; requestAnimationFrame(suivre); } }
+    function viser(e) {
+      if (!svg.isConnected) { document.removeEventListener("pointermove", viser); return; }
+      const b = svg.getBoundingClientRect(), dx = e.clientX - (b.left + b.width / 2), dy = e.clientY - (b.top + b.height * 0.32), n = Math.hypot(dx, dy) || 1, f = Math.min(1, n / 160);
+      vers((dx / n) * 5 * f, (dy / n) * 4.5 * f);
+      clearTimeout(fin); fin = setTimeout(() => vers(0, 0), 1800);
+    }
+    document.addEventListener("pointermove", viser, { passive: true });
+    return G;
+  }
+
   function creer(hote, options) {
     options = options || {};
     const A = animateur(), anim = A.anim, pause = A.pause;     // ses gestes à lui (voir animateur)
@@ -388,11 +434,11 @@
     // Un seul minuteur d'image, qui s'arrête de lui-même quand tout est immobile. Rien de tout cela sans mouvement (calme).
     const oreilles = svg.querySelectorAll(".oreille");
     // les deux cordons du sweat deviennent deux pendules (même dessin, même place)
-    const vieuxCordon = pose.querySelector('path[d="M140 206 L138 232 M160 206 L162 232"]');
+    const vieuxCordon = pose.querySelector('path[d="M130 229 L127 254 M170 229 L173 254"]');
     vieuxCordon.insertAdjacentHTML("beforebegin",
-      '<g data-p="cordon-g"><path d="M140 206 L138 232" stroke="#ecd3a0" stroke-width="5" stroke-linecap="round"/><circle cx="138" cy="236" r="5" fill="#d9b26f"/></g>' +
-      '<g data-p="cordon-d"><path d="M160 206 L162 232" stroke="#ecd3a0" stroke-width="5" stroke-linecap="round"/><circle cx="162" cy="236" r="5" fill="#d9b26f"/></g>');
-    pose.querySelectorAll(':scope > circle[cy="236"]').forEach(b => b.remove());
+      '<g data-p="cordon-g"><path d="M130 229 L127 254" stroke="#ecd3a0" stroke-width="5" stroke-linecap="round"/><circle cx="126.5" cy="257" r="5" fill="#d9b26f"/></g>' +
+      '<g data-p="cordon-d"><path d="M170 229 L173 254" stroke="#ecd3a0" stroke-width="5" stroke-linecap="round"/><circle cx="173.5" cy="257" r="5" fill="#d9b26f"/></g>');
+    pose.querySelectorAll(':scope > circle[cy="257"]').forEach(b => b.remove());
     vieuxCordon.remove();
     // chaque pupille reçoit ses formes spéciales, cachées
     for (const c of ["g", "d"]) {
@@ -414,8 +460,8 @@
     function poserRessorts() {
       oreilles[0].setAttribute("transform", "rotate(" + n1(R.og[0]) + " 96 80)");
       oreilles[1].setAttribute("transform", "rotate(" + n1(R.od[0]) + " 204 80)");
-      $("cordon-g").setAttribute("transform", "rotate(" + n1(R.cg[0]) + " 140 206)");
-      $("cordon-d").setAttribute("transform", "rotate(" + n1(R.cd[0]) + " 160 206)");
+      $("cordon-g").setAttribute("transform", "rotate(" + n1(R.cg[0]) + " 130 229)");
+      $("cordon-d").setAttribute("transform", "rotate(" + n1(R.cd[0]) + " 170 229)");
     }
     // un choc vertical (saut, atterrissage) : les oreilles s'écartent (force > 0) ou se serrent, les cordons balancent
     function pousser(force) { R.og[1] -= force; R.od[1] += force; R.cg[1] += force * 0.9; R.cd[1] -= force * 0.7; reveiller(); }
@@ -496,8 +542,9 @@
     }, 4500);
 
     // ---- Le visage ----
+    const REG = regard(svg, () => poserVisage());
     function poserVisage() {
-      const f = formes(E);
+      const f = formes(REG.x || REG.y ? Object.assign({}, E, { px: E.px + REG.x, py: E.py + REG.y }) : E);
       for (const c of ["g", "d"]) {
         $("paupiere-" + c).setAttribute("d", f["paupiere-" + c]);
         $("bas-" + c).setAttribute("d", f["bas-" + c]);
@@ -547,7 +594,7 @@
     function devant(c, oui) {
       const el = $("bras-" + c);
       const brasD = $("bras-d");
-      if (oui) $("devant").appendChild(el); else pose.insertBefore(el, c === "g" && brasD.parentNode === pose ? brasD : $("tete"));
+      if (oui) $("devant").appendChild(el); else pose.insertBefore(el, c === "g" && brasD.parentNode === pose ? brasD : $("capuche"));
     }
     function poserLunettes() { $("lunettes").setAttribute("transform", "translate(0 " + n1(LUN.dy + E.lun) + ") rotate(" + n1(LUN.r) + " 150 107)"); }
     function lunettes(dy, r, ms) { const d0 = LUN.dy, r0 = LUN.r; return anim(ms, t => { LUN.dy = entre(d0, dy, t); LUN.r = entre(r0, r, t); poserLunettes(); }); }
@@ -602,6 +649,10 @@
       await Promise.all([bras("d", 19, 62, 280), expression("neutre", 280)]);
     }
     const remonterLunettes = geste(() => remonter(false));
+    // Au toucher : un clin d'œil puis un grand sourire, et la fois d'après il remonte ses lunettes (22 déc. 2026)
+    const complice = geste(async () => { await expression("clinDoeil", 200); await pause(700); await expression("ravi", 220); await pause(800); await expression("neutre", 350); });
+    let nbTouchers = 0;
+    const monTic = () => (nbTouchers++ % 2 ? remonterLunettes() : complice());
     // Une erreur : les lunettes glissent de travers, il est déçu, puis il les remet, décidé
     const deTravers = geste(async () => { await Promise.all([lunettes(8, -11, 260), expression("decu", 260)]); await pause(700); await remonter(true); });
     // Une série : il saute, bras levés, ravi, et ses verres s'allument en or
@@ -695,7 +746,7 @@
     poserBouche();
     corps.classList.add("respire");
     return retenir({
-      svg, dire, tic, coucou, remonterLunettes, deTravers, sauteOr, loupe, expression, effet,
+      svg, dire, tic, monTic, complice, coucou, remonterLunettes, deTravers, sauteOr, loupe, expression, effet,
       get expressionActuelle() { return nomExpr; },
       poserBras(c, a, L) { BRAS[c].a = a; BRAS[c].L = L; poser(c); }, devant,
       arrive: () => entree("arrive"), glisse: () => entree("glisse"),
@@ -743,5 +794,5 @@
   const racine = typeof window !== "undefined" ? window : globalThis;
   racine.DioSL = { creer, dessin, EXPRESSIONS: Object.keys(EXPRESSIONS), EFFETS: Object.keys(EFFETS),
     // partagé avec linouche-anime.js (même moteur, mêmes effets, mêmes visages en chiffres)
-    outils: { anim, pause, animateur, calme, retenir, entre, rejouer, n1, effets: EFFETS, yeux: YEUX, bouches: BOUCHES, expressions: EXPRESSIONS, base: BASE } };
+    outils: { anim, pause, animateur, calme, retenir, regard, entre, rejouer, n1, effets: EFFETS, yeux: YEUX, bouches: BOUCHES, expressions: EXPRESSIONS, base: BASE } };
 })();

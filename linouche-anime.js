@@ -1,6 +1,7 @@
 // =====================================================================
 // Linouche animée : la renarde opticienne, en formes rondes (aplats, sans contour), animée par le code.
 // Dessin validé par David le 10 déc. 2026 (notes/linouche/maquette-v3.html : « là, j'adore », plus la double barre).
+// Dessin soigné le 22 déc. 2026, comme DioSL (ombres nettes, manches qui se détachent, poche, reflets) : mêmes repères qu'avant.
 // Même moteur que DioSL : diosl-anime.js doit être chargé AVANT (DioSL.outils : effets, yeux spéciaux, bouches, visages).
 //
 //   const l = Linouche.creer(hote, { bulle })  mêmes gestes que DioSL : arrive, glisse, coucou, remonterLunettes, deTravers,
@@ -19,12 +20,13 @@
   const O = racine.DioSL.outils;
   const { anim, pause, calme, entre, rejouer, n1, yeux: YEUX } = O;
 
-  const POIL = "#f0863a", POIL_FONCE = "#d4642a", CREME = "#fff1df", SOMBRE = "#3a1f12", OR = "#d9b26f";
-  const PATTE = "#5b3220", PIED = "#46261a", COUSSINET = "#eda59b", PULL = "#e2668e", PULL_FONCE = "#b84a70", VESTE = "#262a33", ECAILLE = "#7a3e1b";
+  const POIL = "#f8993a", POIL_FONCE = "#d4642a", CREME = "#fff1df", SOMBRE = "#3a0f12", OR = "#d9b26f";
+  const PATTE = "#fff1df", PIED = "#46261a", COUSSINET = "#eda59b", PULL = "#e2668e", PULL_FONCE = "#b84a70", VESTE = "#343a48", VESTE_O = "#232833", VESTE_L = "#4a5162", POIL_O = "#dd6a22", POIL_L = "#fdba5e", BLANC = "#fffdf8", ROSE = "#ee9a8d", ROSE_O = "#d8766d", CREME_O = "#ecd0ad", ECAILLE = "#4a1a12";
 
   // ---- Les bouches : les siennes, sinon celles de DioSL ramenées à son petit museau ----
   const trait = (d, l) => '<path d="' + d + '" fill="none" stroke="' + SOMBRE + '" stroke-width="' + (l || 3.4) + '" stroke-linecap="round" stroke-linejoin="round"/>';
   const BOUCHES = {
+    petit: '<path d="M141 182 Q150 185 159 182 Q158 195 150 195 Q142 195 141 182 Z" fill="' + SOMBRE + '"/><ellipse cx="150" cy="191" rx="5" ry="3" fill="#f58f8a"/>' + trait("M150 174 V179 M135 178 Q142 187 150 180 Q158 187 165 178", 3),
     sourire: trait("M150 174 V179 M137 178 Q143.5 186 150 179 Q156.5 186 163 178"),
     fier: trait("M150 174 V179 M134 176 Q142.5 188 150 179 Q158 188 166 175"),
     malin: trait("M150 174 V179 M139 180 Q145 185 150 179 Q158 183 165 174"),
@@ -39,6 +41,7 @@
   // ---- Les visages : ceux de DioSL (mêmes chiffres), plus les siens. rouge : elle rougit (0 à 1) ----
   const BASE = Object.assign({}, O.base, { hG: 0.08, hD: 0.08, py: -1, rouge: 0 });
   const EXPRESSIONS = Object.assign({}, O.expressions, {
+    neutre: { bouche: "petit", tete: -2, sgY: -1, sdY: -1 },
     coquette: { hG: 0.28, hD: 0.28, px: 2, py: -4, sgY: -7, sdY: -7, sgA: -8, sdA: -8, bouche: "sourire", tete: 7, rouge: 0.5 },
     rougit: { hG: 0.3, hD: 0.3, bG: 0.3, bD: 0.3, s: 0.95, px: -4, py: 4, sgY: -4, sdY: -4, sgA: -10, sdA: -10, bouche: "sourire", tete: 6, sx: 0.98, sy: 0.99, rouge: 1 },
     bisou: { hG: 0.93, hD: 0.93, sgY: -6, sdY: -6, sgK: 1.2, sdK: 1.2, bouche: "bisou", tete: -6, rouge: 0.6 },
@@ -63,15 +66,15 @@
   }
 
   // ---- Les formes calculées à partir des réglages ----
-  const OEIL = { g: { cx: 114, cote: 1 }, d: { cx: 186, cote: -1 } }, CY = 129, RX = 19, RY = 21;
+  const OEIL = { g: { cx: 114, cote: 1 }, d: { cx: 186, cote: -1 } }, CY = 129, RX = 20.5, RY = 23.5;
   // deux cils recourbés en haut, côté extérieur, toujours posés sur le bord de la paupière
   function cils(o, y0, t) {
     const k = o.cote;
-    return [[38, 7.5], [62, 8.5]].map(([deg, L]) => {
-      const r = (deg * Math.PI) / 180, x = o.cx - k * RX * Math.sin(r), haut = CY - RY * Math.cos(r), bas = CY + RY * Math.cos(r) - 1;
-      const y = Math.min(Math.max(haut, y0 + (x - o.cx) * t + 1), bas);
-      return "M" + n1(x) + " " + n1(y) + " Q" + n1(x - k * L * 0.2) + " " + n1(y - L * 0.85) + " " + n1(x - k * L * 0.95) + " " + n1(y - L * 0.75);
-    }).join(" ");
+    const pt = deg => { const r = (deg * Math.PI) / 180, x = o.cx - k * RX * Math.sin(r), c = RY * Math.cos(r); return [x, Math.min(Math.max(CY - c, y0 + (x - o.cx) * t + 1), CY + c - 1)]; };
+    const trait = [-66, -44, -22, 0, 22, 44, 64, 82].map((d, i) => { const [x, y] = pt(d); return (i ? "L" : "M") + n1(x) + " " + n1(y); }).join(" ");
+    // la virgule du coin de l'œil
+    const [x, y] = pt(82);
+    return trait + " L" + n1(x - k * 7.5) + " " + n1(y - 3.5) + " L" + n1(x + k * 1.5) + " " + n1(y + 4);
   }
   function formes(E) {
     const f = {};
@@ -84,7 +87,7 @@
       f["pupille-" + c] = "translate(" + n1(o.cx + E.px) + " " + n1(CY + 2 + E.py) + ") scale(" + Math.round(E.s * 100) / 100 + ")";
       f["cils-" + c] = cils(o, y0, t);
       const Y = E["s" + c + "Y"], A = E["s" + c + "A"], K = E["s" + c + "K"];
-      f["sourcil-" + c] = { d: "M-11 3 Q0 " + n1(2 - 7 * K) + " 11 3", transform: "translate(" + o.cx + " " + n1(90 + Y) + ") rotate(" + n1(A * o.cote) + ")" };
+      f["sourcil-" + c] = { d: "M-12 3.5 Q-1 " + n1(1 - 9 * K) + " 12 2", transform: "translate(" + o.cx + " " + n1(92 + Y) + ") rotate(" + n1(A * o.cote) + ")" };
     }
     f.tete = "rotate(" + n1(E.tete) + " 150 210)";
     f.pose = "rotate(" + n1(E.pench) + " 150 322) translate(150 322) scale(" + Math.round(E.sx * 100) / 100 + " " + Math.round(E.sy * 100) / 100 + ") translate(-150 -322)";
@@ -93,7 +96,7 @@
     return f;
   }
 
-  const ECHELLE_PATOUNE = 1; // taille de la patoune (1 = celle du dessin)
+  const ECHELLE_PATOUNE = 1.28; // taille de la patoune (1 = celle du dessin)
   // ---- Patoune de renard, doigts vers le bout du bras : la paume, 4 petits doigts ronds, le coussinet et 4 petits coussinets roses ----
   function patoune(fond, coussinet) {
     const c = coussinet || COUSSINET;
@@ -105,43 +108,49 @@
   }
 
   // ---- Les bras : épaule fixe, un angle (0 = pendu, 90 = à l'horizontale vers l'extérieur, 180 = levé, négatif = vers le milieu) ----
-  const EPAULES = { d: [190, 216], g: [110, 216] }, COTES = { d: 1, g: -1 }, BRAS_REPOS = [12, 44];
+  const EPAULES = { d: [186, 218], g: [114, 218] }, COTES = { d: 1, g: -1 }, BRAS_REPOS = [25, 47];
   function geometrieBras(c, a, L) {
     const r = (a * Math.PI) / 180, dx = COTES[c] * Math.sin(r), dy = Math.cos(r), [x, y] = EPAULES[c];
-    const bout = [x + dx * L, y + dy * L], p = [x + dx * (L - 3), y + dy * (L - 3)], patte = [x + dx * (L + 7), y + dy * (L + 7)];
+    const bout = [x + dx * L, y + dy * L], p = [x + dx * (L - 3), y + dy * (L - 3)], patte = [x + dx * (L + 9), y + dy * (L + 9)];
     return {
       patte,
       manche: "M" + x + " " + y + " L" + n1(bout[0]) + " " + n1(bout[1]),
-      poignet: "M" + n1(p[0] - dy * 11) + " " + n1(p[1] + dx * 11) + " L" + n1(p[0] + dy * 11) + " " + n1(p[1] - dx * 11),
+      poignet: "M" + n1(p[0] - dy * 12) + " " + n1(p[1] + dx * 12) + " L" + n1(p[0] + dy * 12) + " " + n1(p[1] - dx * 12),
       main: "translate(" + n1(patte[0]) + " " + n1(patte[1]) + ") rotate(" + n1((Math.atan2(-dx, dy) * 180) / Math.PI) + ") scale(" + ECHELLE_PATOUNE + ")"
     };
   }
   function brasSvg(c, a, L) {
     const g = geometrieBras(c, a, L);
-    return '<g data-p="bras-' + c + '"><path class="manche" d="' + g.manche + '" stroke="' + VESTE + '" stroke-width="24" stroke-linecap="round"/>' +
-      '<path class="poignet" d="' + g.poignet + '" stroke="' + PULL + '" stroke-width="6" stroke-linecap="round"/>' +
+    return '<g data-p="bras-' + c + '"><path class="manche" d="' + g.manche + '" stroke="' + VESTE_L + '" stroke-width="24" stroke-linecap="round"/>' +
+      '<path class="poignet" d="' + g.poignet + '" stroke="' + PULL + '" stroke-width="7.5"/>' +
       '<g class="patte" transform="' + g.main + '">' + patoune(PATTE) + "</g></g>";
   }
 
   // ---- Le dessin ----
-  const OREILLE = '<path d="M82 116 Q56 74 60 34 Q62 23 73 27 Q112 44 136 76 Z" fill="' + POIL + '"/>' +
-    '<path d="M90 104 Q73 74 72 45 Q104 60 124 81 Z" fill="' + CREME + '"/>' +
-    '<path d="M60 34 Q62 23 73 27 Q90 35 103 46 Q85 47 70 60 Q59 48 60 34 Z" fill="' + SOMBRE + '"/>';
+  // une forme avec son ombre nette en bas à droite (la même forme décalée, découpée dans elle-même)
+  const vol = (id, d, base, ombre, dx, dy, dedans) => '<clipPath id="' + id + '"><path d="' + d + '"/></clipPath><path d="' + d + '" fill="' + ombre + '"/><g clip-path="url(#' + id + ')"><path d="' + d + '" fill="' + base + '" transform="translate(' + dx + " " + dy + ')"/>' + (dedans || "") + "</g>";
+  const ov = (x, y, a, b) => "M" + (x - a) + " " + y + "A" + a + " " + b + " 0 1 1 " + (x + a) + " " + y + "A" + a + " " + b + " 0 1 1 " + (x - a) + " " + y + "Z";
+  // sens : -1 à gauche, 1 pour celle de droite, dessinée en miroir (l'ombre reste du même côté)
+  const oreille = (id, sens) => vol(id, "M72 122 C50 104 40 64 52 25 C54 18 60 17 65 20 C94 36 116 54 130 82 Z", POIL, POIL_O, 5 * sens, -3) +
+    vol(id + "i", "M76 110 C60 94 52 64 59 34 C84 48 104 64 115 84 L104 84 L108 92 L96 91 L98 100 L87 100 Z", CREME, CREME_O, -4 * sens, 5) +
+    vol(id + "r", "M76 104 C64 90 58 68 62 46 C76 58 87 70 92 84 L84 82 L88 90 L80 90 L82 98 Z", ROSE, ROSE_O, 5 * sens, 5) +
+    '<path d="M52 25 C54 18 60 17 65 20 C73 24 80 29 87 34 C76 31 66 31 59 34 C56 40 53 47 51 55 C46 46 48 36 52 25 Z" fill="#5c1c14"/>';
   function unOeil(c, f, E, uid) {
     const o = OEIL[c], el = '<ellipse cx="' + o.cx + '" cy="' + CY + '" rx="' + RX + '" ry="' + RY + '"';
-    return '<g data-p="oeil-' + c + '"><clipPath id="' + uid + "-" + c + '">' + el + "/></clipPath>" + el + ' fill="#fffdf8"/>' +
+    return '<g data-p="oeil-' + c + '"><clipPath id="' + uid + "-" + c + '">' + el + "/></clipPath>" + el + ' fill="' + BLANC + '"/>' +
       '<g clip-path="url(#' + uid + "-" + c + ')">' +
         '<g data-p="pupille-' + c + '" transform="' + f["pupille-" + c] + '">' +
-          '<g class="pupille-normale"' + (YEUX[E.yeux] ? ' display="none"' : "") + '><circle r="13" fill="#8a4a1f"/><circle r="9" fill="#1a0d05"/><circle cx="4" cy="-5" r="4.2" fill="#fff"/><circle cx="-4.5" cy="4.5" r="1.9" fill="#fff"/>' +
+          '<g class="pupille-normale"' + (YEUX[E.yeux] ? ' display="none"' : "") + '><ellipse cy="-1" rx="13.2" ry="16" fill="#5a1f0f"/><path d="M-11.4 3 Q0 -1 11.4 3 Q9.5 13.4 0 13.4 Q-9.5 13.4 -11.4 3 Z" fill="#d9792a"/><ellipse cy="-2.5" rx="8.8" ry="11" fill="#2b080c"/><ellipse cx="-4" cy="-8" rx="4.4" ry="5.4" fill="#fff"/><circle cx="5.5" cy="6.5" r="2.2" fill="#fff"/>' +
             '<circle class="eclat" cx="5.5" cy="4" r="2.4" fill="#fff" opacity="' + f.eclat + '"/></g>' +
-          Object.keys(YEUX).map(n => '<g class="yeux-' + n + '" display="' + (n === E.yeux ? "inline" : "none") + '"><g class="tourne">' + YEUX[n] + "</g></g>").join("") +
+          Object.keys(YEUX).map(n => '<g class="yeux-' + n + '" display="' + (n === E.yeux ? "inline" : "none") + '"><ellipse rx="40" ry="40" fill="#fffdf8"/><g class="tourne">' + YEUX[n] + "</g></g>").join("") +
         "</g>" +
+        el + ' fill="none" stroke="' + SOMBRE + '" stroke-width="6"/>' +
         '<path data-p="paupiere-' + c + '" d="' + f["paupiere-" + c] + '" fill="' + POIL + '" stroke="' + SOMBRE + '" stroke-width="4.5"/>' +
         '<path data-p="bas-' + c + '" d="' + f["bas-" + c] + '" fill="' + POIL + '" stroke="' + SOMBRE + '" stroke-width="2.5"/>' +
       "</g>" +
       // fin liseré de poil sur le bord de l'œil : cache le petit trait clair quand l'œil est fermé
       el + ' fill="none" stroke="' + POIL + '" stroke-width="1.6"/>' +
-      '<path data-p="cils-' + c + '" d="' + f["cils-" + c] + '" fill="none" stroke="' + SOMBRE + '" stroke-width="3.6" stroke-linecap="round"/>' +
+      '<path data-p="cils-' + c + '" d="' + f["cils-" + c] + '" fill="none" stroke="' + SOMBRE + '" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>' +
       "</g>";
   }
   // bras : { g: [angle, longueur, devant?], d: [...] }
@@ -149,50 +158,58 @@
     const f = formes(E), b = { g: (bras && bras.g) || BRAS_REPOS, d: (bras && bras.d) || BRAS_REPOS };
     const arriere = c => (b[c][2] ? "" : brasSvg(c, b[c][0], b[c][1])), avant = c => (b[c][2] ? brasSvg(c, b[c][0], b[c][1]) : "");
     return '<svg class="diosl linouche" viewBox="20 20 260 330" aria-hidden="true" focusable="false">' +
+      '<ellipse class="ombre" cx="150" cy="324" rx="60" ry="6" fill="#000" opacity=".3" style="transform-origin:150px 324px"/>' +
       '<g class="corps" data-p="corps"><g data-p="pose" transform="' + f.pose + '">' +
         // grosse queue touffue, derrière, bout crème
-        '<g data-p="queue"><path d="M196 292 C236 300 268 268 258 226 C254 206 234 199 222 208 C234 228 230 262 196 270 Z" fill="' + POIL + '"/>' +
-          '<path d="M258 226 C254 206 234 199 222 208 C227 215 230 224 231 233 C240 228 249 226 258 226 Z" fill="' + CREME + '"/></g>' +
+        '<g data-p="queue">' + vol(uid + "-q", "M188 298 C236 312 274 284 270 240 C269 220 272 204 279 188 C252 184 226 194 214 214 C222 236 214 258 188 268 Z", POIL, POIL_O, -7, -5) +
+          vol(uid + "-qb", "M279 188 C252 184 226 194 214 214 L227 211 L225 226 L238 216 L241 234 L252 221 L258 240 L270 230 C269 214 273 201 279 188 Z", CREME, CREME_O, -5, -3) + "</g>" +
         // petites jambes brunes, pieds ronds
-        '<rect x="123" y="280" width="22" height="36" rx="11" fill="' + PATTE + '"/><rect x="155" y="280" width="22" height="36" rx="11" fill="' + PATTE + '"/>' +
-        '<ellipse cx="132" cy="317" rx="16" ry="8.5" fill="' + PIED + '"/><ellipse cx="168" cy="317" rx="16" ry="8.5" fill="' + PIED + '"/>' +
-        '<g data-p="place-g">' + arriere("g") + '</g><g data-p="place-d">' + arriere("d") + "</g>" +
+        '<rect class="jambe" x="123" y="280" width="22" height="36" rx="11" fill="' + POIL_O + '"/><rect class="jambe" x="155" y="280" width="22" height="36" rx="11" fill="' + POIL_O + '"/>' +
+        '<g class="pied">' + vol(uid + "-pg", ov(131, 317, 17.5, 9), CREME, CREME_O, -2.5, -3) + '</g><g class="pied">' + vol(uid + "-pd", ov(169, 317, 17.5, 9), CREME, CREME_O, -2.5, -3) + "</g>" +
         // petit corps : blouse noire courte et arrondie, liseré or, pull rose dans l'ouverture, badge
-        '<path d="M106 212 Q106 198 124 198 L176 198 Q194 198 194 212 L200 284 Q200 296 188 296 L112 296 Q100 296 100 284 Z" fill="' + VESTE + '"/>' +
-        '<path d="M130 199 L170 199 L160 292 L140 292 Z" fill="' + PULL + '"/>' +
-        '<path d="M141 284 H159" stroke="' + PULL_FONCE + '" stroke-width="3"/>' +
-        '<path d="M128 199 L139 222 L133 228 L142 292 M172 199 L161 222 L167 228 L158 292" fill="none" stroke="' + OR + '" stroke-width="2.6" stroke-linejoin="round"/>' +
-        '<path d="M101 289 H199" stroke="' + OR + '" stroke-width="2.6"/>' +
-        '<circle cx="134" cy="252" r="2.6" fill="#454954"/><circle cx="134" cy="266" r="2.6" fill="#454954"/>' +
-        '<rect x="166" y="236" width="16" height="11" rx="2" fill="#fffaf0"/><rect x="171.5" y="232.5" width="5" height="4.5" rx="1" fill="#9aa0a8"/>' +
+        // revers de la veste, pull rose en V, taille marquée, deux boutons or, poches, badge
+        "<g>" + vol(uid + "-bl", "M108 210 Q109 198 124 198 H176 Q191 198 192 210 C194 232 187 244 189 257 C192 274 204 284 207 295 Q208 302 198 302 H102 Q92 302 93 295 C96 284 108 274 111 257 C113 244 106 232 108 210 Z", VESTE, VESTE_O, -9, -4,
+          '<path d="M88 291 Q150 299 212 291" fill="none" stroke="' + OR + '" stroke-width="3.4"/>') + "</g>" +
+        '<path d="M126 199 H174 L150 259 Z" fill="' + PULL + '"/><path d="M160 199 H174 L150 259 Z" fill="' + PULL_FONCE + '" opacity=".6"/>' +
+        '<path d="M150 260 L126 199 L114 203 L117 224 L129 228 L122 236 Z M150 260 L174 199 L186 203 L183 224 L171 228 L178 236 Z" fill="' + VESTE_L + '" stroke="' + VESTE_L + '" stroke-width="2" stroke-linejoin="round"/>' +
+        '<path d="M126 199 L150 260 L174 199" fill="none" stroke="' + OR + '" stroke-width="3" stroke-linejoin="round"/>' +
+        vol(uid + "-pl", "M114 198 H186 C191 208 189 219 183 228 L178 222 L174 238 L167 233 C163 246 157 256 150 264 C143 256 137 246 133 233 L126 238 L122 222 L117 228 C111 219 109 208 114 198 Z", CREME, CREME_O, -6, -4) +
+        '<path d="M150 262 Q151 280 149 300" fill="none" stroke="' + VESTE_O + '" stroke-width="2.6"/>' +
+        '<circle cx="156.5" cy="267" r="3.4" fill="' + OR + '"/><circle cx="156.5" cy="280" r="3.4" fill="' + OR + '"/>' +
+        '<path d="M112 277 L128 273 M172 273 L188 277" stroke="' + VESTE_L + '" stroke-width="4" stroke-linecap="round"/>' +
+        '<g transform="translate(-10 8)">' + '<rect x="122" y="243" width="17" height="11" rx="2" fill="#fffaf0" transform="rotate(4 130 248)"/><rect x="128" y="239.5" width="5" height="4.5" rx="1" fill="#9aa0a8"/><path d="M126 249 H135" stroke="#c9b48c" stroke-width="1.8"/>' + "</g>" +
+        // les bras passent devant la veste
+        '<g data-p="place-g">' + arriere("g") + '</g><g data-p="place-d">' + arriere("d") + "</g>" +
         '<g data-p="tete" transform="' + f.tete + '">' +
-          '<g class="oreille">' + OREILLE + '</g><g class="oreille droite"><g transform="translate(300 0) scale(-1 1)">' + OREILLE + "</g></g>" +
+          '<g class="oreille">' + oreille(uid + "-og", -1) + '</g><g class="oreille droite"><g transform="translate(300 0) scale(-1 1)">' + oreille(uid + "-od", 1) + "</g></g>" +
           // tête énorme et ronde, deux touffes de joues, masque crème
-          '<path d="M150 58 C202 58 236 90 240 132 C242 147 248 159 260 168 C246 171 238 177 229 188 C213 206 185 216 150 216 C115 216 87 206 71 188 C62 177 54 171 40 168 C52 159 58 147 60 132 C64 90 98 58 150 58 Z" fill="' + POIL + '"/>' +
-          '<path d="M40 168 C60 165 82 162 102 162 C122 162 136 152 150 149 C164 152 178 162 198 162 C218 162 240 165 260 168 C246 171 238 177 229 188 C213 206 185 216 150 216 C115 216 87 206 71 188 C62 177 54 171 40 168 Z" fill="' + CREME + '"/>' +
-          '<g data-p="houppe"><path d="M138 64 Q134 44 150 36 Q146 50 156 58 Q160 46 174 44 Q166 56 162 66 Z" fill="' + POIL_FONCE + '"/></g>' +
-          '<g data-p="joues" opacity="' + f.joues + '"><ellipse cx="94" cy="171" rx="12" ry="6.5" fill="#ff7a88"/><ellipse cx="206" cy="171" rx="12" ry="6.5" fill="#ff7a88"/></g>' +
-          '<path d="M139 163 Q150 158 161 163 Q160 172 150 175 Q140 172 139 163 Z" fill="' + SOMBRE + '"/><ellipse cx="146" cy="162.8" rx="3" ry="1.5" fill="#fff" opacity=".4"/>' +
+          vol(uid + "-t", "M150 62 C198 62 229 86 231 120 C232 132 238 138 251 138 C248 142 245 145 241 147 C250 148 258 146 266 142 C262 158 252 170 239 178 L248 180 C241 187 233 192 225 195 L231 199 C214 209 184 214 150 214 C116 214 86 209 69 199 L75 195 C67 192 59 187 52 180 L61 178 C48 170 38 158 34 142 C42 146 50 148 59 147 C55 145 52 142 49 138 C62 138 68 132 69 120 C71 86 102 62 150 62 Z", POIL, POIL_O, -8, -5, '<path d="M112 74 C108 92 128 104 144 118 C150 104 172 98 190 84 L186 70 Z" fill="' + POIL_O + '" opacity=".45"/>') +
+          vol(uid + "-m", "M72 197 L82 193 L75 187 L90 185 L84 178 C100 176 114 170 126 161 C138 153 162 153 174 161 C186 170 200 176 216 178 L210 185 L225 187 L218 193 L228 197 C212 208 184 214 150 214 C116 214 88 208 72 197 Z", CREME, CREME_O, -7, -6, '<path d="M72 197 L82 193 L75 187 L90 185 L84 178 C100 176 114 170 126 161 C138 153 162 153 174 161 C186 170 200 176 216 178 L210 185 L225 187 L218 193 L228 197 C206 202 180 205 150 205 C116 205 90 202 72 197 Z" fill="' + CREME + '"/>') +
+          '<g data-p="houppe">' + vol(uid + "-me", "M110 80 C102 52 126 33 156 35 C167 36 176 40 181 46 C180 38 177 32 172 27 C184 31 192 40 195 51 C198 45 199 40 198 34 C206 47 206 62 199 74 C188 91 158 88 141 108 C137 97 116 96 110 80 Z", POIL_L, POIL_O, -5, -4,
+              '<path d="M141 108 C137 88 160 78 178 66 C188 59 193 55 195 51 L204 44 L206 70 C190 92 160 88 141 108 Z" fill="#ee8429"/><path d="M121 76 C116 58 134 45 156 46 C142 51 130 60 128 78 Z" fill="#ffd894"/>') +
+            '<path d="M141 108 C137 88 160 78 178 66" fill="none" stroke="#c04f1c" stroke-width="2.4" stroke-linecap="round"/></g>' +
+          '<g data-p="joues" opacity="' + f.joues + '"><ellipse cx="86" cy="167" rx="10" ry="5" fill="#f2583e"/><ellipse cx="214" cy="167" rx="10" ry="5" fill="#f2583e"/></g>' +
+          '<path d="M140 165 Q150 159 160 165 Q160 171 150 175 Q140 171 140 165 Z" fill="' + SOMBRE + '"/><ellipse cx="146" cy="164.6" rx="3" ry="1.5" fill="#fff" opacity=".6"/>' +
           '<g data-p="bouche">' + bouche(E.bouche) + "</g>" +
-          '<g data-p="creole-g"><circle cx="62" cy="184" r="5.5" fill="none" stroke="' + OR + '" stroke-width="2.6"/></g>' +
-          '<g data-p="creole-d"><circle cx="238" cy="184" r="5.5" fill="none" stroke="' + OR + '" stroke-width="2.6"/></g>' +
+          '<g data-p="creole-g"><circle cx="56" cy="115" r="5.5" fill="none" stroke="' + OR + '" stroke-width="2.6"/></g>' +
+          '<g data-p="creole-d"><circle cx="244" cy="115" r="5.5" fill="none" stroke="' + OR + '" stroke-width="2.6"/></g>' +
           '<g class="yeux" style="transform-origin:150px 129px">' + unOeil("g", f, E, uid) + unOeil("d", f, E, uid) + "</g>" +
           // lunettes écaille, monture fine, verres carrés arrondis, double barre
           '<g data-p="lunettes" transform="translate(0 ' + n1(E.lun) + ')">' +
-            '<rect class="verre" x="84" y="104" width="60" height="50" rx="18" fill="' + OR + '" fill-opacity="0" stroke="' + ECAILLE + '" stroke-width="6"/>' +
-            '<rect class="verre" x="156" y="104" width="60" height="50" rx="18" fill="' + OR + '" fill-opacity="0" stroke="' + ECAILLE + '" stroke-width="6"/>' +
-            '<path d="M96 104.5 H120 M168 104.5 H192" stroke="#a8622e" stroke-width="2" stroke-linecap="round"/>' +
-            '<path d="M144 122 Q150 116 156 122" fill="none" stroke="' + ECAILLE + '" stroke-width="5" stroke-linecap="round"/>' +
-            '<path d="M141 109 H159" stroke="' + ECAILLE + '" stroke-width="4.5" stroke-linecap="round"/>' +
-            '<path d="M84 118 L64 112 M216 118 L236 112" stroke="' + ECAILLE + '" stroke-width="5" stroke-linecap="round"/>' +
+            '<rect class="verre" x="84" y="104" width="60" height="50" rx="18" fill="' + OR + '" fill-opacity="0" stroke="' + ECAILLE + '" stroke-width="4.6"/>' +
+            '<rect class="verre" x="156" y="104" width="60" height="50" rx="18" fill="' + OR + '" fill-opacity="0" stroke="' + ECAILLE + '" stroke-width="4.6"/>' +
+            '<path d="M144 122 Q150 116 156 122" fill="none" stroke="' + ECAILLE + '" stroke-width="4" stroke-linecap="round"/>' +
+            '<path d="M138.5 109 H161.5" stroke="' + ECAILLE + '" stroke-width="4.4" stroke-linecap="round"/>' +
+            '<path d="M84 118 L64 112 M216 118 L236 112" stroke="' + ECAILLE + '" stroke-width="4" stroke-linecap="round"/>' +
+            '<path d="M83.5 112 h3.5 M213 112 h3.5" stroke="#ecd3a0" stroke-width="3" stroke-linecap="round"/>' +
+            '<path d="M92 141 L100 122 M201 141 L209 122" stroke="#fff" stroke-width="3.4" stroke-linecap="round" opacity=".32"/>' +
           "</g>" +
-          ["g", "d"].map(c => '<path data-p="sourcil-' + c + '" d="' + f["sourcil-" + c].d + '" transform="' + f["sourcil-" + c].transform + '" fill="none" stroke="#9a3e16" stroke-width="5.5" stroke-linecap="round"/>').join("") +
+          ["g", "d"].map(c => '<path data-p="sourcil-' + c + '" d="' + f["sourcil-" + c].d + '" transform="' + f["sourcil-" + c].transform + '" fill="none" stroke="#8a2714" stroke-width="4" stroke-linecap="round"/>').join("") +
           '<g data-p="effets" transform="translate(0 4)"></g>' +
         "</g>" +
         '<g data-p="devant">' + avant("g") + avant("d") + '<g data-p="loupe" opacity="0"><path class="manche-loupe" stroke="' + SOMBRE + '" stroke-width="7" stroke-linecap="round"/>' +
           '<circle class="verre-loupe" r="25" fill="#cfe6ff" fill-opacity=".16" stroke="' + OR + '" stroke-width="5.5"/></g></g>' +
       "</g></g>" +
-      '<ellipse class="ombre" cx="150" cy="324" rx="60" ry="6" fill="#000" opacity=".3" style="transform-origin:150px 324px"/>' +
     "</svg>";
   }
   const dessin = (nom, opt) => gabarit("linouche-" + nom, reglages(nom), (opt && opt.bras) || {});
@@ -238,9 +255,9 @@
     function poserRessorts() {
       oreilles[0].setAttribute("transform", "rotate(" + n1(R.og[0]) + " 105 100)");
       oreilles[1].setAttribute("transform", "rotate(" + n1(R.od[0]) + " 195 100)");
-      $("houppe").setAttribute("transform", "rotate(" + n1(R.h[0]) + " 152 64)");
-      $("creole-g").setAttribute("transform", "rotate(" + n1(R.cg[0]) + " 62 178.5)");
-      $("creole-d").setAttribute("transform", "rotate(" + n1(R.cd[0]) + " 238 178.5)");
+      $("houppe").setAttribute("transform", "rotate(" + n1(R.h[0]) + " 152 88)");
+      $("creole-g").setAttribute("transform", "rotate(" + n1(R.cg[0]) + " 56 109.5)");
+      $("creole-d").setAttribute("transform", "rotate(" + n1(R.cd[0]) + " 244 109.5)");
       $("queue").setAttribute("transform", "rotate(" + n1(R.q[0]) + " 198 282)");
     }
     function pousser(force) { R.og[1] -= force; R.od[1] += force; R.h[1] += force * 0.8; R.cg[1] += force * 0.9; R.cd[1] -= force * 0.7; R.q[1] -= force * 0.6; reveiller(); }
@@ -322,8 +339,10 @@
     }, 4500);
 
     // ---- Le visage ----
+    // elle suit du regard la souris ou le doigt (même moteur que DioSL)
+    const REG = O.regard ? O.regard(svg, () => poserVisage()) : { x: 0, y: 0 };
     function poserVisage() {
-      const f = formes(E);
+      const f = formes(REG.x || REG.y ? Object.assign({}, E, { px: E.px + REG.x, py: E.py + REG.y }) : E);
       for (const c of ["g", "d"]) {
         $("paupiere-" + c).setAttribute("d", f["paupiere-" + c]);
         $("bas-" + c).setAttribute("d", f["bas-" + c]);

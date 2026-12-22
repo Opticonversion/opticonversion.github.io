@@ -13,7 +13,7 @@
 // =====================================================================
 
 // <versionner> (partie écrite par versionner.py, ne pas modifier à la main)
-const VERSION = "8faf9cf6b8";
+const VERSION = "bd94d0c9ff";
 const FICHIERS = [
   "accueil.js?v=aedfcfb6",
   "amis.html",
@@ -46,7 +46,7 @@ const FICHIERS = [
   "definitions.html",
   "definitions.js?v=6e545e26",
   "demarrage.js?v=036acb1f",
-  "diosl-anime.js?v=44cafc12",
+  "diosl-anime.js?v=dffd9af8",
   "entrainement-U3.js?v=86634a25",
   "entrainement-U41.js?v=51bc6f4f",
   "entrainement-U42.js?v=b8336c15",
@@ -64,7 +64,7 @@ const FICHIERS = [
   "gestion.js?v=9ce8d8bf",
   "histoire.css?v=c28cfa2d",
   "histoire.html",
-  "histoire.js?v=d7726398",
+  "histoire.js?v=6d69a863",
   "icones-matieres.js?v=22087986",
   "img/avatar-alpaga-bouche-ouverte.svg",
   "img/avatar-alpaga-choque.svg",
@@ -295,7 +295,7 @@ const FICHIERS = [
   "img/schemas/U5/worth-neutralisation-og.svg",
   "index.html",
   "lettre.js?v=a251b217",
-  "linouche-anime.js?v=17d020ed",
+  "linouche-anime.js?v=fdc25189",
   "manifest.webmanifest",
   "mecanique.js?v=8254878a",
   "mentions-legales.html",
@@ -350,7 +350,7 @@ const FICHIERS = [
   "specificites-U42.js?v=33080df6",
   "specificites-U43.js?v=d64dab99",
   "specificites-U5.js?v=67020765",
-  "style.css?v=d9c6a0f7",
+  "style.css?v=08117798",
   "sujets-U3.js?v=f1429d02",
   "sujets-U41.js?v=85599410",
   "sujets-U42.js?v=c6f50368",
