@@ -2529,6 +2529,7 @@
     const communs = mots(liste[0].texte).filter(m => liste.every(p => mots(p.texte).includes(m)));
     const differents = t => mots(t).filter(m => !communs.includes(m));
     zone.querySelectorAll(".choix-rayon").forEach((b, k) => {
+      b.classList.add("choix-phrase");
       // Un seul bloc de texte dans le bouton (le bouton est une boîte flexible : sans ce bloc, chaque mot en gras deviendrait une colonne)
       b.innerHTML = '<span class="choix-num">' + (k + 1) + '</span><span class="choix-sep">. </span><span class="texte-choix">' + mots(liste[k].texte).map(m => communs.includes(m) ? echapper(m) : "<b>" + echapper(m) + "</b>").join(" ") + "</span>";
     });

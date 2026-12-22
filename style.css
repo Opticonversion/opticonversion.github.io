@@ -1974,6 +1974,9 @@ main.page-atelier.en-jeu { max-width: min(1240px, max(940px, calc((100vh - 334px
   .outils-trace { flex: 1 1 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .outil-trace { gap: 6px; min-height: 48px; padding: 6px 2px; font-size: 0.88rem; }
   .jeu-actions > .bouton:not(.choix-rayon) { min-height: 50px; }
+  /* Conclusions à comparer (Vision) : resserrées, les mots qui changent ressortent sur un texte plus léger */
+  .jeu-actions .choix-rayon.choix-phrase { gap: 10px; padding: 8px 12px; font-family: var(--corps, inherit); font-size: 0.94rem; font-weight: 500; line-height: 1.32; }
+  .choix-phrase .texte-choix { text-wrap: wrap; }
   #ecran-jeu[data-zone="feuille"] .jeu-actions > .bouton:not(.secondaire) { flex: 1 1 auto; justify-content: center; margin-left: 0; padding-inline: 14px; }
   /* La correction sous la feuille : le message, puis « Continuer » sur toute la largeur */
   #ecran-jeu[data-zone="feuille"][data-retour]:not([data-retour="essai"]) .jeu-commandes { grid-template-columns: minmax(0, 1fr); margin-top: 4px; padding: 12px; }
