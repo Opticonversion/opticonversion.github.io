@@ -167,6 +167,7 @@
     $("code-actif").hidden = !monCode;
     $("code-inactif").hidden = !!monCode;
     if (monCode) $("mon-code").textContent = monCode;
+    $("bouton-qr").hidden = !monCode || !window.QR;
     $("sans-pseudo").hidden = !!String(Coffre.lireJson("profil").pseudo || "").trim();
   }
   // Le pseudo tapé dans la page (carte « Inviter », ou carte de l'invitation reçue). Rend true s'il est enregistré.
@@ -218,6 +219,11 @@
       dire("code-etat", "Copie impossible ici. Ton lien : " + lienInvitation(monCode).replace("https://", ""), true);
     }
   }
+  $("bouton-qr").addEventListener("click", () => {
+    $("qr-carte").replaceChildren(QR.svg(lienInvitation(monCode), { label: "QR code de ton lien d'invitation" }));
+    $("qr-code").textContent = monCode;
+    $("fenetre-qr").showModal();
+  });
   // Un message pour un ami : la feuille de partage du téléphone, sinon le message est copié
   async function envoyerMessage(texte, url, zone) {
     if (navigator.share) {

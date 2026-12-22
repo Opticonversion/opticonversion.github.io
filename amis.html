@@ -34,7 +34,7 @@
 <meta name="apple-mobile-web-app-title" content="Opticonversion">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="stylesheet" href="style.css?v=65c80535">
-<link rel="stylesheet" href="pages.css?v=992e911e">
+<link rel="stylesheet" href="pages.css?v=933d5c88">
 </head>
 <body>
 <header class="entete">
@@ -143,6 +143,7 @@
         <p><span class="doux">Ton code</span> <b class="code-ami" id="mon-code"></b></p>
         <button class="lien-correction" type="button" id="bouton-copier">Copier le lien</button>
       </div>
+      <button class="bouton secondaire bouton-large" type="button" id="bouton-qr" hidden>Montrer mon QR code</button>
       <p class="aide amis-message" id="code-etat" role="status"></p>
     </section>
 
@@ -190,6 +191,16 @@
     </form>
   </dialog>
 
+  <!-- Côte à côte en classe : l'autre vise le QR code avec l'appareil photo, sa page s'ouvre avec l'invitation (qr.js) -->
+  <dialog id="fenetre-qr" class="fenetre-situation fenetre-qr" aria-labelledby="qr-titre" closedby="any">
+    <form method="dialog">
+      <h2 id="qr-titre">Vise-moi avec ton appareil photo</h2>
+      <div class="qr-carte" id="qr-carte"></div>
+      <p>Ou tape le code <b id="qr-code"></b> dans Mes amis.</p>
+      <button class="bouton" value="non">Fermer</button>
+    </form>
+  </dialog>
+
   <dialog id="fenetre-retirer" class="fenetre-situation fenetre-confirmer" aria-labelledby="fenetre-retirer-titre" closedby="any">
     <form method="dialog">
       <h2 id="fenetre-retirer-titre"></h2>
@@ -217,7 +228,8 @@
 <script src="essentiel.js?v=9e580c84"></script>
 <script src="rythme.js?v=05866edc"></script>
 <script src="series.js?v=dae74958" defer></script>
-<script src="amis.js?v=125cae66"></script>
+<script src="qr.js?v=bc3e300c"></script>
+<script src="amis.js?v=71cf1fea"></script>
 <script src="compter.js?v=234d3f31" defer></script>
 <script src="diosl-anime.js?v=dffd9af8" defer></script>
 <script src="linouche-anime.js?v=fdc25189" defer></script>
