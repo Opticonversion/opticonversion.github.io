@@ -417,10 +417,11 @@ main.qcm .examen-bilan { --c-palier: #c98a2b; --c-palier-clair: var(--texte); } 
   .tete-dedans { min-height: 0; padding-top: 2px; padding-bottom: 62px; } .tete-qcm::after { height: 34px; border-top-width: 7px; }
   .tete-rang { flex-wrap: nowrap; gap: 9px; } .tete-rang .retour { min-width: 0; font-size: 0.98rem; }
   body:has(> .lien-prof.espace-prof) .tete-rang { padding-right: 0; } body:has(> .lien-prof:not(.espace-prof)) .tete-rang { padding-right: 0; }
-  .tete-qcm .bouton-son { padding: 7px; }
+  .tete-qcm .bouton-son { margin-left: auto; padding: 7px; }   /* au bout de la ligne, pas collé au lien de retour */
+  main.qcm:has(> #ecran-epreuves:not([hidden])) .tete-rang { position: absolute; top: 2px; right: 16px; z-index: 3; }   /* la liste des épreuves : pas de ligne vide pour lui seul */
   .tete-qcm h1 { max-width: 7.5em; margin: 4px 0 5px; font-size: 2rem; } main.page-epreuve .tete-qcm h1 { max-width: calc(100% - 96px); }
   .tete-qcm .sous-titre, main.qcm:not(.page-epreuve):not(:has(#ecran-qcm:not([hidden]))) .tete-qcm .sous-titre { max-width: calc(100% - 104px); font-size: 1rem; line-height: 1.35; }
-  .tete-perso, main.page-epreuve .tete-perso { display: block; right: 14px; bottom: 8px; width: 98px; } main.page-epreuve .tete-perso { top: 50px; bottom: auto; width: 84px; }
+  .tete-perso, main.page-epreuve .tete-perso { display: block; right: 14px; bottom: 8px; width: 98px; } main.page-epreuve .tete-perso { top: 55px; bottom: auto; width: 80px; }
   main.page-epreuve .tete-dedans { padding-bottom: 16px; }
   .tout-epreuve, body:has(> .lien-prof) .tout-epreuve { position: relative; right: 0; top: 0; margin-top: 12px; padding: 13px 15px 16px; border-radius: 17px; }
   .tout-epreuve .progression-titre { font-size: 1.25rem; } .tout-epreuve .progression-pct { font-size: 1.4rem; } .tout-epreuve .progression-barre { height: 12px; margin: 6px 0 0; } .tout-epreuve .progression-detail { display: none; }
