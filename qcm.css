@@ -12,7 +12,20 @@ main.qcm > .epreuves { padding-top: 32px; }
 main.qcm > #ecran-serie { padding-top: 26px; }
 /* Cinq épreuves : trois, puis deux plus larges (« Créer une série » vient après elles) */
 @media (min-width: 861px) { .epreuves > .epreuve:nth-last-child(-n+2 of .epreuve) { grid-column: span 3; } }
+@media (min-width: 561px) and (max-width: 860px) { .epreuves > .epreuve:nth-last-child(1 of .epreuve) { grid-column: 1 / -1; } }
 .epreuves > .progression-generale .progression-bloc { margin: 0; }
+/* Les cartes : une bande à la couleur de l'épreuve avec son dessin, puis le texte sur fond blanc (comme « Choisis ton épreuve » de l'accueil) */
+#ecran-epreuves > .epreuve { display: grid; grid-template-columns: 92px minmax(0, 1fr); grid-template-rows: auto auto auto 1fr; column-gap: 18px; min-height: 0; padding: 0 20px 0 0; background: var(--carte); border: 2px solid rgb(var(--accent-rgb)); border-bottom-width: 7px; border-radius: 20px; }
+#ecran-epreuves > .epreuve::before { content: none; }
+#ecran-epreuves > .epreuve > * { grid-column: 2; margin-right: 0; }
+#ecran-epreuves > .epreuve > .ico-matiere { --plat: rgb(var(--accent-rgb)); --i2: rgba(27, 34, 51, 0.42); grid-column: 1; grid-row: 1 / -1; position: static; width: auto; height: auto; border-radius: 0; color: #1b2233; }
+#ecran-epreuves > .epreuve .ico-matiere-svg { width: 54px; height: 54px; }
+#ecran-epreuves > .epreuve > .code { padding-top: 16px; }
+#ecran-epreuves > .epreuve > .nom { margin: 3px 0 5px; font-size: 1.4rem; font-weight: 900; }
+#ecran-epreuves > .epreuve > .info { font-size: 0.95rem; line-height: 1.35; }
+#ecran-epreuves > .epreuve > .progression-bloc { align-self: end; margin: 0; padding: 12px 0 14px; }
+#ecran-epreuves > .bandeau-revoir { border: 2px solid var(--trait-or); border-bottom-width: 7px; border-radius: 20px; }
+#ecran-epreuves > .bandeau-revoir b { font-weight: 900; }
 
 /* ---------- 1. L'en-tête doré ---------- */
 .tete-qcm { position: relative; overflow: hidden; background: var(--or-vif); color: var(--encre); }
@@ -32,7 +45,7 @@ main.qcm:has(> #ecran-epreuves:not([hidden])) #retour { display: none; }   /* la
 main.qcm[data-epreuve] #titre { color: var(--encre); }
 .tete-qcm .sous-titre { max-width: 34em; margin: 0; font-size: 1.12rem; font-weight: 600; line-height: 1.4; }
 main.qcm[data-epreuve] #sous-titre { color: var(--encre); }
-.tete-perso { position: absolute; z-index: 2; right: 72px; bottom: 14px; width: 176px; pointer-events: none; }
+.tete-perso { position: absolute; z-index: 2; right: 190px; bottom: 14px; width: 176px; pointer-events: none; }
 .tete-perso svg, .tete-perso img { display: block; width: 100%; height: auto; }
 /* La page d'une épreuve : titre à gauche, compagnon, carte « Toute l'épreuve » à droite */
 main.page-epreuve .tete-dedans { min-height: 340px; }
@@ -66,7 +79,7 @@ main.qcm:has(#ecran-qcm:not([hidden])):not(.page-epreuve, .serie-lancee) .tete-q
 main.qcm:has(#ecran-qcm:not([hidden])):not(.page-epreuve) .tete-perso, main.qcm:has(> #ecran-serie:not([hidden])) .tete-perso { display: none; }
 main.qcm:has(#ecran-qcm:not([hidden])):not(.page-epreuve) .tete-qcm h1, main.qcm:has(> #ecran-serie:not([hidden])) .tete-qcm h1 { max-width: none; margin: 4px 0 6px; font-size: clamp(1.9rem, 2vw + 1.2rem, 2.6rem); }
 main.qcm:not(.page-epreuve) .tete-qcm .sous-titre { max-width: 46em; }
-main.qcm:not(.page-epreuve):not(:has(#ecran-qcm:not([hidden]))) .tete-qcm .sous-titre { max-width: min(34em, 100% - 270px); }
+main.qcm:not(.page-epreuve):not(:has(#ecran-qcm:not([hidden]))) .tete-qcm .sous-titre { max-width: min(34em, 100% - 390px); }
 main.qcm:has(> #ecran-serie:not([hidden])) .tete-qcm .sous-titre { max-width: 46em !important; }
 /* Série lancée (et premiers pas) : l'en-tête disparaît, son titre reste lu (il reste un h1) */
 main.serie-lancee .tete-qcm { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
@@ -414,6 +427,12 @@ main.qcm .examen-bilan { --c-palier: #c98a2b; --c-palier-clair: var(--texte); } 
 @media (max-width: 720px) {
   main.qcm { padding-bottom: 20px; }
   .tete-dedans, .bs-dedans, .corps-epreuve, main.qcm > .epreuves, main.qcm > #ecran-serie, #ecran-qcm > .filtres-erreurs { padding-left: 16px; padding-right: 16px; }
+  main.qcm > .epreuves { gap: 10px; padding-top: 18px; }
+  #ecran-epreuves > .epreuve { grid-template-columns: 58px minmax(0, 1fr); column-gap: 13px; padding-right: 13px; border-bottom-width: 5px; border-radius: 16px; }
+  #ecran-epreuves > .epreuve .ico-matiere-svg { width: 36px; height: 36px; }
+  #ecran-epreuves > .epreuve > .code { padding-top: 10px; } #ecran-epreuves > .epreuve > .nom { margin: 1px 0 3px; font-size: 1.2rem; }
+  #ecran-epreuves > .epreuve > .info { font-size: 0.92rem; } #ecran-epreuves > .epreuve > .progression-bloc { padding: 7px 0 9px; } #ecran-epreuves .petite .progression-detail { margin-top: 4px; }
+  #ecran-epreuves > .bandeau-revoir { padding: 12px 15px; border-bottom-width: 5px; border-radius: 16px; } #ecran-epreuves > .bandeau-revoir b { font-size: 1.15rem; line-height: 1.2; } #ecran-epreuves > .bandeau-revoir small { display: block; margin-top: 2px; line-height: 1.35; }
   .tete-dedans { min-height: 0; padding-top: 2px; padding-bottom: 62px; } .tete-qcm::after { height: 34px; border-top-width: 7px; }
   .tete-rang { flex-wrap: nowrap; gap: 9px; } .tete-rang .retour { min-width: 0; font-size: 0.98rem; }
   body:has(> .lien-prof.espace-prof) .tete-rang { padding-right: 0; } body:has(> .lien-prof:not(.espace-prof)) .tete-rang { padding-right: 0; }
