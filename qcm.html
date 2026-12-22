@@ -1558,6 +1558,7 @@
     annulerChoix();
     const valider = () => { annulerChoix(); repondre(r, b); };
     b.classList.add("choisi");
+    window.Sons?.appui?.();                  // un petit bruit d'objet posé, tout de suite sous le doigt (le verdict vient 450 ms après)
     choixEnAttente = { bouton: b, valider, minuteur: setTimeout(valider, DELAI_CHOIX) };
   }
 
@@ -1589,6 +1590,7 @@
     const ecrireMot = (b, texte) => b && !q.choixSchemas && b.appendChild(Object.assign(document.createElement("small"), { className: "choix-mot", textContent: texte, ariaHidden: "true" }));
     if (!reponse.juste && q.reponses) { ecrireMot(boutonClique, "Ta réponse"); ecrireMot(blocChoix.querySelector("button.juste"), "Bonne réponse"); }
 
+    if (window.Sons && reponse.nsp) Sons.rompre?.();
     if (window.Sons && !reponse.nsp) Sons[reponse.juste ? "juste" : "faux"]();   // petit son (sons.js), coupé si l'élève l'a coupé ; aucun pour « Je ne sais pas »
     if (window.Sons && Sons.vibrer && !reponse.nsp) Sons.vibrer(reponse.juste);   // et une vibration légère sur téléphone, coupée avec le son
     // Une ancienne erreur revue à la fin (q.retour) : ni dans la note, ni dans les erreurs, ni dans la progression
