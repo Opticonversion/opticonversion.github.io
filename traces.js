@@ -645,7 +645,7 @@
   function retour(html, classe, pose, enEssai) {
     const zone = $("jeu-retour");
     // Pendant un 2e essai, le message passe sous les boutons : rien ne saute sous le pointeur
-    const cmd = document.querySelector(".jeu-commandes"); if (cmd) cmd.classList.toggle("essai", !!enEssai);
+    const cmd = document.querySelector(".jeu-commandes"); if (cmd) cmd.classList.toggle("deuxieme-essai", !!enEssai);
     $("ecran-jeu").dataset.retour = enEssai ? "essai" : (classe || "dit");
     zone.className = "jeu-retour " + (classe || "");
     zone.innerHTML = '<img class="jeu-compagnon" alt="" width="56" height="62"><div class="jeu-message"></div>';
@@ -668,7 +668,7 @@
   function remettreActions() { const f = $("fin-suite"); if (f) f.remove(); }
   function effacerRetour() {
     remettreActions();
-    const cmd = document.querySelector(".jeu-commandes"); if (cmd) cmd.classList.remove("essai"); $("ecran-jeu").removeAttribute("data-retour"); $("jeu-retour").innerHTML = ""; $("jeu-retour").className = "jeu-retour"; }
+    const cmd = document.querySelector(".jeu-commandes"); if (cmd) cmd.classList.remove("deuxieme-essai"); $("ecran-jeu").removeAttribute("data-retour"); $("jeu-retour").innerHTML = ""; $("jeu-retour").className = "jeu-retour"; }
   // « 1. Il passe par F' » : le numéro dans une pastille, comme sur le dessin. Le texte lu et copié reste « 1. … »
   function pastilleChoix(n) {
     const f = document.createDocumentFragment(), p = document.createElement("span"), s = document.createElement("span");
