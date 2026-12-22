@@ -6,6 +6,7 @@
 //  3. Personnages : un clic sur le compagnon le fait sauter.
 //  4. Calculateurs : le résultat se « met au point » à chaque calcul.
 //  5. Accueil : le tracé corrigé de la carte de l'Atelier se dessine quand il arrive à l'écran.
+//  6. Textes : « : », « ? », « » », « · » et les unités restent collés au mot d'avant, jamais seuls au début d'une ligne.
 // (Retirés le 2026-11-12 parce qu'ils faisaient « site fait par une IA » :
 //  la lumière qui suivait le pointeur et les compteurs de l'accueil.)
 // Tout est coupé si l'élève a désactivé les animations dans son système.
@@ -115,4 +116,25 @@
       if (vus.some(v => v.isIntersecting)) { apercu.classList.add("dessine"); o.disconnect(); }
     }, { threshold: 0.5 }).observe(apercu);
   }
+
+  // ---------------- 6. La ponctuation française ne passe pas seule à la ligne ----------------
+  // Les textes (questions, définitions, pages) sont écrits avec des espaces ordinaires : à l'affichage, celle qui précède
+  // un signe double, un point médian ou une unité devient insécable. Seulement ce qui est affiché : ni les données, ni les champs.
+  const AVANT = / (?=[:;?!»·%€])/g, APRES = /« /g, UNITE = /(\d) (?=(?:mm|cm|dm|nm|µm|m|δ|Δ|h)(?![\p{L}\d]))/gu;
+  const coller = n => {
+    const t = n.nodeValue;
+    if (t.indexOf(" ") < 0 || !n.parentElement || n.parentElement.closest("script, style, textarea, [contenteditable]")) return;
+    const u = t.replace(AVANT, "\u00a0").replace(APRES, "«\u00a0").replace(UNITE, "$1\u00a0");
+    if (u !== t) n.nodeValue = u;
+  };
+  const parcourir = e => {
+    if (e.nodeType === 3) { coller(e); return; }
+    if (e.nodeType !== 1) return;
+    const w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT);
+    while (w.nextNode()) coller(w.currentNode);
+  };
+  parcourir(document.body);
+  // Avant l'affichage de l'image suivante : on ne voit jamais le texte bouger
+  if ("MutationObserver" in window) new MutationObserver(l => l.forEach(m => (m.type === "characterData" ? coller(m.target) : m.addedNodes.forEach(parcourir))))
+    .observe(document.body, { childList: true, characterData: true, subtree: true });
 })();
