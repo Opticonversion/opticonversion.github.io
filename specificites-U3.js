@@ -124,7 +124,7 @@ SPECIFICITES.push({
         { id: "U3-copie-3", texte: "Chaque chiffre a son commentaire : bon ou mauvais, comparé à quoi." },
         { id: "U3-copie-4", texte: "J'ai cité les annexes que j'ai utilisées." },
         { id: "U3-copie-5", texte: "Chaque dossier se termine par un conseil clair au magasin." },
-        { id: "U3-copie-6", texte: "En droit : règle, application au cas, conclusion." },
+        { id: "U3-copie-6", texte: "En droit : règle, faits, conclusion, conseil." },
         { id: "U3-copie-7", texte: "J'ai répondu à toutes les questions, même partiellement." },
         { id: "U3-copie-8", texte: "J'ai relu l'orthographe et gardé la numérotation du sujet." }
       ]

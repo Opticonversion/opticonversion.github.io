@@ -33,7 +33,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Opticonversion">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<link rel="stylesheet" href="style.css?v=386808b7">
+<link rel="stylesheet" href="style.css?v=3017fd9c">
 <style>/* La carte du lot, sous les deux autres : toute la largeur, texte à gauche et achat à droite */
 .pv-lot-texte { margin: 6px 0 16px; max-width: var(--lecture); line-height: 1.55; }
 @media (min-width: 900px) { .pv-lot { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 28px; align-items: center; } .pv-lot .pv-bas { margin-top: 0; } }
@@ -65,6 +65,17 @@
     <p class="sous-titre apparait" style="--d:2">Optique géométrique et physique, coefficient 3. Deux heures, un seul appareil, un tracé à rendre et des calculs qui s'enchaînent. Un signe oublié au début, et toute la suite est fausse. Ces deux PDF t'entraînent à suivre la lumière du début à la fin, et à l'écrire sur la copie.</p>
     <img class="tete-compagnon apparait" style="--d:3" data-pose="clin-doeil" src="img/nounours-clin-doeil.svg" alt="" width="120" height="132">
   </div>
+
+  <nav class="pv-packs" aria-labelledby="pv-packs-titre">
+    <h2 id="pv-packs-titre">Choisis ton épreuve</h2>
+    <ul>
+    <li><a href="pdf-u5.html" data-epreuve="U5"><b>Vision</b><span>U5 · 15&nbsp;€</span></a></li>
+    <li data-vente="Eco" hidden><a href="pdf-u3.html" data-epreuve="U3"><b>Éco</b><span>U3 · 15&nbsp;€</span></a></li>
+    <li data-vente="Ogp"><a href="pdf-u42.html" data-epreuve="U42" aria-current="page"><b>OGP</b><span>U42 · 12&nbsp;€</span></a></li>
+    <li data-vente="Etso" hidden><a href="pdf-u43.html" data-epreuve="U43"><b>ETSO</b><span>U43 · 12&nbsp;€</span></a></li>
+    <li data-vente="Maths" hidden><a href="pdf-u41.html" data-epreuve="U41"><b>Maths</b><span>U41 · 9&nbsp;€</span></a></li>
+    </ul>
+  </nav>
 
   <p class="pv-pourquoi apparait" style="--d:3">L'argent des ventes sert à enrichir le site, qui reste gratuit, et à créer une future application.</p>
 
@@ -173,7 +184,7 @@
 
 <script src="coffre.js?v=159f3452"></script>
 <script src="essentiel.js?v=9e580c84"></script>
-<script src="lettre.js?v=25dd3355" defer></script>
+<script src="lettre.js?v=dfe23301" defer></script>
 <script src="compter.js?v=234d3f31" defer></script>
 <script src="vivant.js?v=8de46d26" defer></script>
 <script src="recherche.js?v=0af7b93d" defer></script>

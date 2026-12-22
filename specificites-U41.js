@@ -146,7 +146,7 @@ SPECIFICITES.push({
             "ti83-premium-ce": { etapes: ["Pour afficher r : [2nde] [catalog], choisis CorrelAff, puis [entrer] deux fois.", "Appuie sur [stats], choisis 1:Modifier.", "Tape les x dans L1 et les z dans L2.", "Appuie sur [stats], va dans CALC, choisis 4:RégLin(ax+b).", "Valide avec [entrer] : a, b et r s'affichent."], remarque: "Sans CorrelAff, r n'apparaît pas." },
             "casio-graph90": { etapes: ["Appuie sur [MENU] et ouvre Statistics (Statistiques).", "Tape les x dans List 1 et les z dans List 2.", "Appuie sur [F2] (CALC) puis [F6] (SET) et vérifie que les listes sont List 1 et List 2.", "Appuie sur [F2] (CALC), [F3] (REG), [F1] (X), puis [F1] (ax+b).", "Lis a, b et r."] },
             "casio-graph35": { memeQue: "casio-graph90" },
-            "numworks": { etapes: ["Ouvre l'application Régressions.", "Tape les x dans la colonne X1 et les z dans la colonne Y1.", "Va dans l'onglet Graphique et appuie sur [ok] : le nuage s'affiche avec r.", "Choisis le modèle Linéaire et valide avec [ok].", "Ouvre le menu Régression sous les onglets pour lire l'équation."] }
+            "numworks": { etapes: ["Ouvre l'application Régressions.", "Tape les x dans la colonne X1 et les z dans la colonne Y1.", "Va dans l'onglet Graphique et appuie sur [ok] : le nuage s'affiche avec r.", "Appuie sur [ok] et choisis la ligne a·x+b, appelée Affine, puis valide avec [ok].", "Ouvre le menu Régression sous les onglets pour lire l'équation."], remarque: "Sur une NumWorks à jour, « Linéaire » veut dire a·x, sans b : le résultat serait faux. Sur une version plus ancienne, a·x+b s'appelle « Linéaire ». Fie-toi à la formule écrite à droite." }
           },
           questions: ["U41-022", "U41-042", "U41-056"]
         },
@@ -156,8 +156,8 @@ SPECIFICITES.push({
           quand: "Exercice 2 : nombre de verres ou de lentilles défectueux dans un échantillon.",
           modeles: {
             "ti83-premium-ce": { etapes: ["Appuie sur [2nde] [var] pour ouvrir le menu DISTR.", "Pour P(X = k), choisis A:binomFdp( et tape n, p, k.", "Pour P(X ≤ k), choisis B:binomFRép( et tape n, p, k.", "Valide avec [entrer]."], remarque: "« Au moins 1 » : calcule 1 − P(X = 0)." },
-            "casio-graph90": { etapes: ["Appuie sur [MENU] et ouvre Statistics (Statistiques).", "Appuie sur [F5] (DIST), puis [F5] (BINOMIAL).", "Pour P(X = k), choisis [F1] (Bpd) ; pour une plage, choisis [F2] (Bcd).", "Remplis les paramètres affichés (valeurs, nombre d'essais, p), puis lance le calcul."] },
-            "casio-graph35": { etapes: ["Appuie sur [MENU] et ouvre le menu des statistiques.", "Appuie sur [F5] (DIST), puis [F5] (BINM).", "Pour P(X = k), choisis [F1] (Bpd) ; pour une plage, choisis [F2] (Bcd).", "Remplis les paramètres affichés (valeurs, nombre d'essais, p), puis lance le calcul."] },
+            "casio-graph90": { etapes: ["Appuie sur [MENU] et ouvre Statistics (Statistiques).", "Appuie sur [F5] (DIST), puis [F5] (BINOMIAL).", "Pour P(X = k), choisis [F1] (Bpd) ; pour une plage, choisis [F2] (Bcd).", "Sur la ligne Data, appuie sur [F2] (Var) : tu tapes une valeur, pas une liste.", "Remplis les paramètres affichés (valeurs, nombre d'essais, p), puis lance le calcul."] },
+            "casio-graph35": { etapes: ["Appuie sur [MENU] et ouvre le menu des statistiques.", "Appuie sur [F5] (DIST), puis [F5] (BINM).", "Pour P(X = k), choisis [F1] (Bpd) ; pour une plage, choisis [F2] (Bcd).", "Sur la ligne Data, appuie sur [F2] (Var) : tu tapes une valeur, pas une liste.", "Remplis les paramètres affichés (valeurs, nombre d'essais, p), puis lance le calcul."] },
             "numworks": { etapes: ["Ouvre l'application Probabilités.", "Choisis Loi binomiale et appuie sur [ok].", "Tape n et p, puis valide.", "Choisis le type de borne « X = a » ou « X ≤ a », tape a et appuie sur [ok]."] }
           },
           questions: ["U41-029", "U41-030", "U41-051"]
@@ -168,7 +168,7 @@ SPECIFICITES.push({
           quand: "Approximation d'une loi binomiale, diamètres de lentilles, test d'hypothèse.",
           modeles: {
             "ti83-premium-ce": { etapes: ["Appuie sur [2nde] [var] pour ouvrir le menu DISTR.", "Pour P(a ≤ X ≤ b), choisis 2:normalFRép( et tape a, b, μ, σ.", "Pour trouver t tel que P(X ≤ t) = p, choisis 3:FracNormale( et tape p, μ, σ.", "Valide avec [entrer]."], remarque: "Tape bien l'écart type σ, pas la variance." },
-            "casio-graph90": { etapes: ["Dans Statistics (Statistiques), appuie sur [F5] (DIST), puis [F1] (NORM).", "Pour P(a ≤ X ≤ b), choisis [F2] (Ncd) et remplis Lower = a, Upper = b, σ et μ.", "Pour la valeur inverse, choisis [F3] (InvN) et remplis Area = p, σ et μ.", "Lance le calcul."] },
+            "casio-graph90": { etapes: ["Dans Statistics (Statistiques), appuie sur [F5] (DIST), puis [F1] (NORM).", "Pour P(a ≤ X ≤ b), choisis [F2] (Ncd). Sur la ligne Data, appuie sur [F2] (Var), puis remplis Lower = a, Upper = b, σ et μ.", "Pour la valeur inverse, choisis [F3] (InvN). Mets aussi Data sur [F2] (Var), puis remplis Area = p, σ et μ.", "Lance le calcul."] },
             "casio-graph35": { memeQue: "casio-graph90" },
             "numworks": { etapes: ["Ouvre l'application Probabilités et choisis Loi normale.", "Tape μ et σ, puis valide.", "Choisis le type de borne « a ≤ X ≤ b » et tape les bornes.", "Pour la valeur inverse, tape la probabilité dans son champ : la borne s'affiche."] }
           },

@@ -2107,7 +2107,7 @@ QUESTIONS.push(
       { valeur: 456.77, type: "notion", message: "456,77 est l'intégrale. La valeur moyenne s'obtient en divisant par 10 (la longueur de l'intervalle)." },
       { valeur: 54.32, type: "signe", message: "54,32 correspond à f(x) = 50 + 10 e^(−0,2x). Le terme −10 e^(−0,2x) se retranche : la moyenne vaut 50 − 4,32 = 45,68." }
     ],
-    explication: "Une primitive de f est F(x) = 50x + 50 e^(−0,2x). L'intégrale vaut F(10) − F(0) = (500 + 50 e⁻²) − 50 ≈ 456,77. Valeur moyenne = 456,77 / 10 ≈ 45,68. (À la calculatrice : fnInt.)",
+    explication: "Une primitive de f est F(x) = 50x + 50 e^(−0,2x). L'intégrale vaut F(10) − F(0) = (500 + 50 e⁻²) − 50 ≈ 456,77. Valeur moyenne = 456,77 / 10 ≈ 45,68. (À la calculatrice : intégrFonct( sur la TI, ∫dx sur la Casio.)",
     surLaCopie: "Une primitive de f est F(x) = 50x + 50 e^(−0,2x).\nValeur moyenne : [[1|10]] × (F(10) − F(0)) = [[450 + 50 e^(−2)|10]] ≈ 45,68\nSur la période étudiée, le niveau moyen du stock est d'environ 45,68.",
     indice: "Primitive de e^(ax) : e^(ax)/a. Calcule F(10) − F(0), puis divise par 10."
   },
