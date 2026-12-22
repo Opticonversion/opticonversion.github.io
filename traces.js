@@ -1213,9 +1213,9 @@
         : "Rayon tracé. Quand deux rayons se croisent, touche le croisement : " + c.nom + " s'y pose.");
     }
     // Le morceau de rayon (en trait plein) le plus proche d'un endroit touché
-    function rayonPres(p, rmax) {
+    function rayonPres(p, rmax, aProlonger) {
       let best = null, db = rmax;
-      toutes().filter(s => !s.pointille).forEach(s => {
+      toutes().filter(s => !s.pointille && !(aProlonger && dejaProlonge(s))).forEach(s => {
         const x1 = X(s.x1), y1 = Y(s.y1), x2 = X(s.x2), y2 = Y(s.y2), dx = x2 - x1, dy = y2 - y1;
         const t = Math.max(0, Math.min(1, ((p.x - x1) * dx + (p.y - y1) * dy) / (dx * dx + dy * dy || 1)));
         const d = Math.hypot(x1 + t * dx - p.x, y1 + t * dy - p.y);
@@ -1523,7 +1523,7 @@
         survol = pts[i]; redessiner(); dire("Point choisi : " + survol.nom + ". T pour y faire passer le rayon.");
         e.preventDefault();
       } else if (outils && (e.key === "t" || e.key === "T") && survol) { const cand = survol; survol = null; toucherPoint(cand); redessiner(); e.preventDefault(); }
-      else if (outils && (e.key === "p" || e.key === "P")) { const r = rayonPres({ x: X(posMm.x), y: Y(posMm.y) }, 9999); if (r) { prolonger(r); redessiner(); } e.preventDefault(); }
+      else if (outils && (e.key === "p" || e.key === "P")) { const la = { x: X(posMm.x), y: Y(posMm.y) }, r = rayonPres(la, 9999, true) || rayonPres(la, 9999); if (r) { prolonger(r); redessiner(); } e.preventDefault(); }
     };
 
     let indice = false;
