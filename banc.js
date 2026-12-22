@@ -134,8 +134,8 @@
       dernierTexte = texte + nomDuPerso();
       const [a, b, c, e] = texte.split("|");
       if (lecture) {
-        lecture.innerHTML = '<span class="geste">Déplace ' + nomDuPerso() + ' : son image se forme en direct.</span>' +
-          [a, b, c].map(m => { const [nom, val] = m.split(" = "); return "<span>" + nom + " = <b>" + val + "</b></span>"; }).join("") + "<span>" + e + "</span>";
+        lecture.innerHTML = [a, b, c].map(m => { const [nom, val] = m.split(" = "); return "<span>" + nom + " = <b>" + val + "</b></span>"; }).join("") + '<span class="banc-nature">' + e + "</span>";
+        if ($("banc-nom")) $("banc-nom").textContent = nomDuPerso();
       }
       // Pour les lecteurs d'écran : la position et ce qu'elle donne
       objet.setAttribute("aria-valuenow", Math.round(OA));

@@ -18,10 +18,9 @@
 <meta property="og:image:alt" content="DioSL, l'ourson à lunettes d'Opticonversion : Révise ton BTS Opticien-Lunetier">
 <meta name="twitter:card" content="summary_large_image">
 <!-- fin du partage -->
-<meta name="theme-color" content="#13171f">
-<meta name="color-scheme" content="dark"><style>html { background: #13171f; }</style><!-- fond sombre dès la première image : pas de flash blanc entre deux pages -->
+<meta name="theme-color" content="#edc063">
+<meta name="color-scheme" content="light"><style>html { background: #fff8ea; }</style><!-- fond crème dès la première image : pas de flash entre deux pages -->
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='none' stroke='%23d9b26f' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23d9b26f'/%3E%3C/svg%3E">
-<script>/* Fond choisi par l'élève (profil), appliqué avant l'affichage */ try { if (localStorage.getItem("fond") === "clair") { document.documentElement.dataset.fond = "clair"; var m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = "#1a1f2a"; } } catch (e) {}</script>
 <link rel="preload" href="polices/bodoni-moda.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="polices/atkinson-hyperlegible-next.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="polices/nunito.woff2" as="font" type="font/woff2" crossorigin>
@@ -37,10 +36,11 @@
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js">
-<link rel="stylesheet" href="style.css?v=08117798">
+<link rel="stylesheet" href="style.css?v=4da4f21d">
+<link rel="stylesheet" href="qcm.css?v=3004a0bd">
 <!-- Espace prof en clair (4 déc. 2026) : l'écran où un prof crée ou modifie une série de classe (#creer/classe/CODE, #mes-series/classe/CODE,
      #modifier/classe/CODE/id) passe dans le monde clair de prof.html. La feuille ne compte que sur ces adresses. -->
-<link rel="stylesheet" href="prof.css?v=6de73342" media="not all" id="feuille-prof">
+<link rel="stylesheet" href="prof.css?v=dc91661a" media="not all" id="feuille-prof">
 <script>(function () { function monde() { var c = /^#(creer|modifier|mes-series)\/classe\//.test(location.hash), h = document.documentElement, l = document.getElementById("feuille-prof"); if (c) h.setAttribute("data-monde", "classe"); else h.removeAttribute("data-monde"); if (l) l.media = c ? "all" : "not all"; } monde(); addEventListener("hashchange", monde); })();</script>
 </head>
 <body>
@@ -60,36 +60,39 @@
     <a href="pdf-u5.html">Pack</a>
   </nav>
 </header>
-<main>
-  <h1 id="titre" class="apparait">QCM du BTS OL</h1>
-  <p class="sous-titre" id="sous-titre">Choisis une épreuve. Les questions reprennent ce qui tombe le plus souvent à l'examen.</p>
+<main class="qcm">
+  <!-- L'en-tête doré (style B) : la liste des épreuves, la page d'une épreuve, le début d'une séance. Une série lancée le
+       replie : il ne reste que la barre de la série (#barre-serie), collée sous le menu. Le bouton « Son » est ajouté par sons.js. -->
+  <div class="tete-qcm">
+    <div class="tete-dedans">
+      <div class="barre-outils tete-rang">
+        <button class="retour" id="retour"><span class="ico i-gauche" aria-hidden="true"></span><span class="retour-mot">Toutes les épreuves</span></button>
+        <!-- Pendant la séance du jour, il remplace le bouton du dessus : l'élève peut passer à tout moment (montrerPasser).
+             Une fois l'en-tête replié, le bouton de la barre de la série (#quitter-serie) fait la même chose. -->
+        <button class="retour" id="passer-seance" type="button" hidden>Passer la séance du jour</button>
+      </div>
+      <h1 id="titre">QCM du BTS OL</h1>
+      <p class="sous-titre" id="sous-titre">Choisis une épreuve. Les questions reprennent ce qui tombe le plus souvent à l'examen.</p>
+      <div class="tete-perso" id="tete-perso" aria-hidden="true"></div>
+      <!-- « Toute l'épreuve » : la barre et le gros bouton (majToutEpreuve) -->
+      <div class="tout-epreuve" id="tout-epreuve" hidden></div>
+    </div>
+  </div>
 
   <div id="ecran-epreuves" class="epreuves"></div>
   <!-- « Créer une série » (#creer) et la série reçue d'un pote (#serie/…) : remplis par series.js -->
   <div id="ecran-serie" hidden></div>
 
   <div id="ecran-qcm" hidden>
-    <div class="barre-outils">
-      <button class="retour" id="retour">← Toutes les épreuves</button>
-      <!-- Pendant la séance du jour ou les cinq premières questions, il remplace le bouton du dessus :
-           l'élève peut passer à tout moment (montrerPasser) -->
-      <button class="retour" id="passer-seance" type="button" hidden>Passer la séance du jour</button>
-      <!-- Autour du QCM, sur une seule ligne discrète : Mode histoire, Atelier, Examen blanc, Spécificités (afficherMiseEnAvant).
-           Le bouton « Son » est ajouté au bout de la barre par sons.js. -->
-      <div class="mise-en-avant" id="mise-en-avant" hidden></div>
-      <!-- Le choix de la vue (QCM seul, Shorts + QCM, Shorts seuls) : seulement si un Short existe pour l'épreuve -->
-      <div class="vues" role="group" aria-label="Affichage" hidden>
-        <button data-vue="qcm">QCM</button>
-        <button data-vue="deux">Shorts + QCM</button>
-        <button data-vue="shorts">Shorts</button>
+    <!-- La série en cours, dans une seule ligne dorée collée sous le menu (replierPage, majBarreSerie) -->
+    <div class="barre-serie" id="barre-serie" hidden>
+      <div class="barre-outils bs-dedans">
+        <p class="bs-lieu"></p>
+        <div class="barre-serie-q" id="barre-q" aria-hidden="true"><div class="barre"><div class="barre-remplie"></div></div><div class="pas-cas" hidden></div></div>
+        <p class="bs-etat"><span class="bs-num"></span><span class="bs-score"></span></p>
+        <button type="button" class="bs-changer" id="changer-theme" aria-label="Thèmes et outils">Thèmes<span class="bs-et-outils" aria-hidden="true"> et outils</span></button>
+        <button type="button" class="bs-changer" id="quitter-serie" hidden>Quitter</button>
       </div>
-    </div>
-
-    <!-- Une fois la série lancée (adresse d'un thème, ou passage à la 2e question) : le titre, les liens et les thèmes
-         se replient dans cette seule ligne collante (replierPage). Le bouton « Son » y est aussi ajouté par sons.js. -->
-    <div class="barre-outils barre-serie" id="barre-serie" hidden>
-      <p class="barre-serie-texte"><span class="bs-lieu"></span><span class="bs-num"></span><span class="bs-score"></span></p>
-      <button type="button" class="bs-changer" id="changer-theme" aria-label="Thèmes et outils">Thèmes<span class="bs-et-outils" aria-hidden="true"> et outils</span></button>
     </div>
 
     <!-- Au début d'une séance (matière choisie ou « Aléatoire ») : penser à la calculatrice. Un bandeau bien visible,
@@ -102,26 +105,27 @@
     </div>
 
     <!-- Spécificités de l'épreuve (fichier specificites-XX.js) : cachées tant que l'élève ne les ouvre pas
-         par leur bouton de la barre du haut (un seul accès) -->
+         par leur ligne dans « Comprendre » (un seul accès) -->
     <details class="specificites" id="specificites" hidden></details>
 
-    <div class="disposition vue-qcm" id="disposition">
-      <aside class="colonne-shorts">
-        <div class="lecteur" id="lecteur" hidden></div>
-        <p class="titre-colonne">▶ Les Shorts</p>
-        <div class="liste-shorts" id="liste-shorts"></div>
-      </aside>
-      <div class="colonne-qcm">
-        <!-- « Vu en cours ? » (barre du haut) : une case par thème, « Pas encore vu en cours » -->
+    <!-- La page de l'épreuve : les thèmes, puis les outils en deux rayons. Montrée seulement sur cette page
+         ou par « Thèmes et outils » pendant une série (classe « page-epreuve » sur main) -->
+    <div class="corps-epreuve" id="corps-epreuve">
+      <h2>Choisis un thème</h2>
+      <p class="legende-etoile" id="legende-etoile" hidden></p>
+      <div class="themes" id="themes"></div>
+      <div class="outils-epreuve" id="mise-en-avant"></div>
+      <div id="ligne-vu-en-cours" hidden>
+        <p class="ligne-vu">Ton prof n'a pas encore fait certains thèmes ? <button type="button" id="ouvrir-vu-en-cours" aria-controls="vu-en-cours" aria-expanded="false">Coche ce que tu n'as pas vu en cours</button></p>
         <div class="vu-en-cours" id="vu-en-cours" hidden></div>
-        <div class="themes" id="themes"></div>
-        <p class="legende-etoile" id="legende-etoile" hidden><span aria-hidden="true">★</span> = tombe souvent au BTS</p>
-        <p class="aide-erreurs" id="aide-erreurs" role="status" hidden></p>
-        <section id="zone"></section>
-        <!-- La correction lue par les lecteurs d'écran : zone présente dès le chargement, remplie après chaque réponse -->
-        <p class="visuellement-cache" id="annonce-correction" aria-live="polite"></p>
       </div>
     </div>
+
+    <!-- « À revoir » trié par type d'erreur (afficherFiltresErreurs) -->
+    <div class="filtres-erreurs"><div class="themes" id="filtres-erreurs"></div><p class="aide-erreurs" id="aide-erreurs" role="status" hidden></p></div>
+    <section id="zone"></section>
+    <!-- La correction lue par les lecteurs d'écran : zone présente dès le chargement, remplie après chaque réponse -->
+    <p class="visuellement-cache" id="annonce-correction" aria-live="polite"></p>
   </div>
 </main>
 
@@ -161,15 +165,15 @@
 <script src="specificites-U3.js?v=719774fd"></script>
 <script src="coffre.js?v=6230ed28"></script>
 <script src="icones-matieres.js?v=22087986"></script>
-<script src="essentiel.js?v=d0859f51"></script>
-<script src="rythme.js?v=efd1144a"></script>
+<script src="essentiel.js?v=9e580c84"></script>
+<script src="rythme.js?v=02cf28d5"></script>
 <script src="diosl-anime.js?v=dffd9af8"></script>
 <script src="linouche-anime.js?v=fdc25189"></script>
 <script src="compagnons-anime.js?v=3faac8ae"></script>
 <script src="montures.js?v=7da1b515"></script>
 <script src="montures-anime.js?v=bc126cc3"></script>
 <!-- Examen blanc chronométré (#U5/examen) : avant le script de la page, qui l'ouvre dès le chargement -->
-<script src="examen.js?v=93b82d38"></script>
+<script src="examen.js?v=5dc83fa0"></script>
 <script src="calculette.js?v=481476d2"></script>
 <script src="atelier-calculatrice.js?v=971627ff"></script>
 <script src="optique.js?v=968042ca"></script>
@@ -233,6 +237,7 @@
     replierPage(false);
     delete document.querySelector("main").dataset.epreuve;
     document.getElementById("ecran-qcm").hidden = true;
+    document.getElementById("tout-epreuve").hidden = true;
     document.getElementById("titre").textContent = "QCM du BTS OL";
     document.getElementById("sous-titre").textContent =
       "Choisis une épreuve. Les questions reprennent ce qui tombe le plus souvent à l'examen.";
@@ -240,6 +245,7 @@
     const conteneur = document.getElementById("ecran-epreuves");
     conteneur.hidden = false;
     conteneur.innerHTML = "";
+    majPersoTete();
     seanceRevision = false;
     montrerPasser(null);
     proposerPassage(conteneur);              // en septembre-octobre, à un élève de 1re année (essentiel.js)
@@ -312,7 +318,6 @@
     seanceRevision = false;
     montrerPasser(null);
     epreuveChoisie = code;
-    appliquerVue();                          // Shorts seulement si l'épreuve en a au moins un
     document.querySelector("main").dataset.epreuve = code;
     themeChoisi = theme && (themes.has(theme) || ((theme === PREMIERE || theme === DEUXIEME) && aDeuxiemeAnnee(code))) ? theme : "Tous";
     document.getElementById("ecran-epreuves").hidden = true;
@@ -320,11 +325,6 @@
     document.querySelector("main").classList.add("large");
     document.getElementById("titre").textContent = e.nom;
     document.getElementById("sous-titre").textContent = e.code + " · " + e.detail;
-    const lecteurOuvert = !document.getElementById("lecteur").hidden && document.getElementById("specificites").dataset.epreuve === code;
-    if (!lecteurOuvert) {
-      document.getElementById("lecteur").hidden = true;
-      document.getElementById("lecteur").innerHTML = "";
-    }
     afficherSpecificites(code);
     afficherMiseEnAvant(code);
 
@@ -336,12 +336,10 @@
     if (special && special.examen && typeof Examen !== "undefined" && Examen.existe(code)) {
       onglet = "examen";                     // examen blanc (examen.js) : la page ne montre plus que lui
       replierPage(false);
-      document.getElementById("legende-etoile").hidden = true;
       Examen.ouvrir(code);
     } else if (special && special.sujet && typeof Examen !== "undefined" && Examen.existeSujet(code)) {
       onglet = "examen";                     // sujet blanc (examen.js) : comme l'examen blanc, la page ne montre plus que lui
       replierPage(false);
-      document.getElementById("legende-etoile").hidden = true;
       if (!Examen.ouvrirSujet(code, special.sujet === true ? null : special.sujet)) Examen.ouvrirSujet(code, null);   // id inconnu : le premier sujet
     } else if (entr && entrainementDe(code, entr === "tous" ? null : entr).length) {
       onglet = "entrainement";
@@ -369,11 +367,11 @@
     // Une adresse de thème, un cas, l'entraînement ou des questions choisies : la série est lancée, on replie
     // On arrive replié, même sur « Tous » (téléphone et ordinateur) : l'énoncé et les propositions dans le premier
     // écran ; « Thèmes et outils » déplie le titre, les liens et les thèmes. Pas pour la liste des cas.
-    if (onglet !== "examen") replierPage(onglet !== "page" && !(onglet === "cas" && !serieSpeciale));
+    replierPage(onglet !== "examen" && onglet !== "page" && !(onglet === "cas" && !serieSpeciale));
     if (defilerVersZone) {
       defilerVersZone = false;
       const replie = document.querySelector("main").classList.contains("serie-lancee");
-      document.getElementById(replie ? "zone" : "themes").scrollIntoView({ behavior: mouvementDoux(), block: "start" });
+      document.getElementById(replie ? "zone" : "corps-epreuve").scrollIntoView({ behavior: mouvementDoux(), block: "start" });
     }
   }
 
@@ -396,6 +394,7 @@
     if (oui) passer.textContent = "Passer la séance du jour";
     // Le rappel de la calculatrice : posé par ouvrirRevision, seulement si la séance contient un calcul
     document.getElementById("rappel-calculatrice").hidden = true;
+    majBoutonsBarre();
   }
   function ouvrirRevision(mode, matiere, typeChoisi) {
     if (typeof Examen !== "undefined") Examen.fermer();
@@ -423,8 +422,6 @@
     const dues = typeChoisi ? toutes.filter(q => typeErreurDe(q) === typeChoisi) : toutes;
     seanceRevision = true;
     document.querySelector("main").classList.add("en-seance");      // en-tête plus compact au téléphone (CSS)
-    replierPage(false);
-    document.getElementById("legende-etoile").hidden = true;
     seanceMode = mode || null;
     seanceMatiere = matiere;
     // Stats anonymes (compter.js, chargé en defer : à l'ouverture par l'adresse il n'est pas encore là, on attend la fin du chargement)
@@ -454,25 +451,18 @@
       : mode === "premiers" ? "Faciles, " + (matiere ? "en " + nomMatiereSeance(matiere) + ", " : "") + "une par notion parmi celles qui tombent le plus au BTS. Après chaque réponse, la correction explique le raisonnement."
       : typeChoisi ? nb + " ratées sur une erreur « " + TYPES_ERREUR[typeChoisi].nom + " ». Chaque bonne réponse les espace davantage."
       : nb + " que tu avais ratées" + (epRevoir ? "" : ", toutes épreuves") + ". Chaque bonne réponse les espace davantage.";
-    document.getElementById("themes").innerHTML = "";
     afficherFiltresErreurs(mode ? [] : toutes, typeChoisi);
     const spec = document.getElementById("specificites");
     spec.hidden = true;
     document.querySelector("main").classList.remove("vue-specificites");
-    document.getElementById("mise-en-avant").hidden = true;
     delete spec.dataset.epreuve;
     onglet = "theme";
-    const barreEpreuve = document.getElementById("progression-epreuve");
-    if (barreEpreuve) barreEpreuve.hidden = true;
-    const dispo = document.getElementById("disposition");
-    dispo.classList.remove("vue-qcm", "vue-deux", "vue-shorts");
-    dispo.classList.add("vue-qcm");          // en séance : QCM seul (sans changer la préférence)
-    document.querySelector(".vues").hidden = true;
     // Premiers pas : titre et intro déjà vus sur l'accueil (jusqu'au bilan compris)
     document.querySelector("main").classList.toggle("premiers-pas-qcm", mode === "premiers");
     // « Sors ta calculatrice » : seulement s'il y a un calcul dans la séance
     document.getElementById("rappel-calculatrice").hidden = !(mode && dues.some(q => q.type === "calcul" || q.type === "pose"));
     demarrer(dues);
+    replierPage(mode === "premiers");        // la barre de la série ; l'en-tête reste ouvert pour la première question
   }
 
   // « À revoir » trié par type d'erreur : une pastille par type présent (« Signe 3 », « Unité 1 »…),
@@ -482,11 +472,12 @@
     const aide = document.getElementById("aide-erreurs");
     aide.hidden = true;
     aide.innerHTML = "";
+    const conteneur = document.getElementById("filtres-erreurs");
+    conteneur.innerHTML = "";
     const parType = {};
     toutes.forEach(q => { const t = typeErreurDe(q); parType[t] = (parType[t] || 0) + 1; });
     const types = Object.keys(TYPES_ERREUR).filter(t => parType[t]);
     if (types.length < 2) return;
-    const conteneur = document.getElementById("themes");
     const pastille = (texte, nombre, actif, type) => {
       const b = document.createElement("button");
       b.className = "theme" + (actif ? " actif" : "");
@@ -523,7 +514,9 @@
     onglet = "theme";
     // « Tous » lancé a sa propre adresse (#U5/tous) : #U5 seul reste la page de l'épreuve, sans série
     const adresse = "#" + epreuveChoisie + "/" + (t === "Tous" ? "tous" : t === PREMIERE ? "1re-annee" : t === DEUXIEME ? "2e-annee" : encodeURIComponent(t));
-    history.replaceState(null, "", adresse);
+    // Depuis la page de l'épreuve, le retour arrière du téléphone y ramène ; d'une série à l'autre, l'adresse est remplacée
+    if (location.hash === "#" + epreuveChoisie && adresse !== location.hash) history.pushState(null, "", adresse);
+    else history.replaceState(null, "", adresse);
     afficherThemes();
     afficherMiseEnAvant(epreuveChoisie);     // le lien du chapitre de l'Atelier suit le thème choisi
     repriseAuChargement = true;              // le thème reprend où l'élève l'avait laissé (même onglet)
@@ -532,12 +525,11 @@
     replierPage(true);
   }
 
-  // Les thèmes « ★ Essentiel » d'abord ; les autres derrière « Autres thèmes (n) », ouverts d'office si l'un d'eux est choisi.
-  // Plus loin, jamais cachés : les thèmes cochés « Pas encore vu en cours », puis pour un élève de 1re année
-  // les thèmes de 2e année (rangTheme, essentiel.js).
-  let autresOuverts = null;                  // épreuve dont l'élève a ouvert les autres thèmes
+  // Une carte par thème : ceux qui tombent souvent au BTS d'abord, puis les autres. Plus loin, jamais cachés : les thèmes
+  // cochés « Pas encore vu en cours », puis pour un élève de 1re année les thèmes de 2e année (rangTheme, essentiel.js).
+  const EN_LETTRES = ["", "Le premier tombe", "Les deux premiers tombent", "Les trois premiers tombent", "Les quatre premiers tombent", "Les cinq premiers tombent",
+    "Les six premiers tombent", "Les sept premiers tombent", "Les huit premiers tombent", "Les neuf premiers tombent", "Les dix premiers tombent"];
   function afficherThemes() {
-    document.getElementById("aide-erreurs").hidden = true;
     const qs = ordinairesDe(epreuveChoisie);
     const tousThemes = [...new Set(qs.map(q => q.theme))];
     const rang = t => rangTheme(epreuveChoisie, t);
@@ -545,30 +537,25 @@
     const essentiels = tousThemes.filter(t => !rang(t) && estEssentiel(epreuveChoisie, t));
     const autres = tousThemes.filter(t => !rang(t) && !estEssentiel(epreuveChoisie, t));
     const plusTard = [[1, "Pas encore vu en cours"], [2, "Vu en 2e année"]].map(([r, titre]) => ({ titre, themes: tousThemes.filter(t => rang(t) === r) }));
-    // Replier seulement s'il reste au moins 2 essentiels devant et au moins 2 thèmes à cacher, et jamais quand des thèmes
-    // passent plus loin (pas encore vus, 2e année) : ils seraient visibles et ceux à travailler maintenant cachés
-    const replier = !plusTard.some(g => g.themes.length) && essentiels.length >= 2 && autres.length >= 2 && autresOuverts !== epreuveChoisie && !(onglet === "theme" && autres.includes(themeChoisi));
-    // Sur la page de l'épreuve, « Tous » est le gros bouton sous les thèmes (afficherDepartEpreuve)
-    const themes = [...(onglet === "page" ? [] : ["Tous"]), ...essentiels, ...(replier ? [] : autres)];
     const conteneur = document.getElementById("themes");
     conteneur.innerHTML = "";
     const creerTheme = t => {
-      const nb = questionsDu(qs, t).length;
       const b = document.createElement("button");
-      b.className = "theme" + (onglet === "theme" && t === themeChoisi ? " actif" : "") + (!estGlobal(t) && rang(t) ? " theme-plus-tard" : "") + (t === PREMIERE || t === DEUXIEME ? " theme-annee" : "");
+      b.type = "button";
+      b.className = "theme" + (onglet === "theme" && t === themeChoisi ? " actif" : "") + (!estGlobal(t) && rang(t) ? " theme-plus-tard" : "") + (estGlobal(t) ? " theme-annee" : "");
       b.dataset.theme = t;
-      b.textContent = t;
-      const compte = document.createElement("span");
-      compte.className = "compte-theme";
-      b.appendChild(compte);
-      if (!estGlobal(t) && distingue && estEssentiel(epreuveChoisie, t)) {      // ★ seulement s'il distingue des thèmes
+      b.innerHTML = '<b></b><span class="th-barre" aria-hidden="true"><i></i></span><span class="compte-theme"></span>';
+      b.querySelector("b").textContent = t;
+      // Dans les groupes du bas, la phrase sous le titre (« Les sept premiers… ») ne dit rien : une étoile le dit
+      if (!estGlobal(t) && rang(t) && distingue && estEssentiel(epreuveChoisie, t)) {
         const etoile = document.createElement("span");
         etoile.className = "etoile";
-        etoile.textContent = "★";
-        etoile.title = "Notion essentielle";
-        b.prepend(etoile);
+        etoile.textContent = " ★";
+        etoile.title = "Tombe souvent au BTS";
+        b.querySelector("b").append(etoile);
       }
       b.onclick = () => choisirTheme(t);
+      if (onglet === "theme" && t === themeChoisi) b.setAttribute("aria-current", "true");
       conteneur.appendChild(b);
     };
     // Un titre de groupe (trait, titre, phrase), au-dessus des thèmes de 1re année, pas encore vus, de 2e année
@@ -582,89 +569,74 @@
     };
     // Élève de 1re année, épreuve qui a des thèmes de 2e année : les autres sont annoncés « Vu en 1re année »
     if (plusTard[1].themes.length) creerGroupe("Vu en 1re année", "Ce que tu travailles cette année.", true);
-    themes.forEach(creerTheme);
-    // Les questions à revoir aujourd'hui dans CETTE épreuve : une pastille, juste après les thèmes
-    const duesEpreuve = typeof questionsARevoir === "function" ? questionsARevoir().filter(q => q.epreuve === epreuveChoisie).length : 0;
-    if (duesEpreuve) {
-      const b = document.createElement("button");
-      b.className = "theme theme-revoir";
-      b.type = "button";
-      b.innerHTML = '<span class="ico i-calendrier" aria-hidden="true"></span>À revoir<span class="compte-theme"></span>';
-      b.querySelector(".compte-theme").textContent = duesEpreuve;
-      b.setAttribute("aria-label", "À revoir aujourd'hui : " + duesEpreuve + (duesEpreuve > 1 ? " questions" : " question") + " de cette épreuve");
-      b.onclick = () => { location.hash = "a-revoir/" + epreuveChoisie; };
-      conteneur.appendChild(b);
-    }
-    if (replier) {
-      const b = document.createElement("button");
-      b.className = "theme theme-autres";
-      b.type = "button";
-      b.textContent = "Autres thèmes (" + autres.length + ")";
-      b.onclick = () => {
-        autresOuverts = epreuveChoisie;
-        afficherThemes();
-        const premier = document.querySelector('#themes .theme[data-theme="' + CSS.escape(autres[0]) + '"]');
-        if (premier) premier.focus();
-      };
-      conteneur.appendChild(b);
-    }
-    // Les cas pratiques de l'épreuve : une pastille à part, en dernier
-    if (casDe(epreuveChoisie).length) {
-      const b = document.createElement("button");
-      b.className = "theme theme-cas" + (onglet === "cas" ? " actif" : "");
-      b.dataset.theme = "";
-      b.innerHTML = '<span class="ico i-dossier" aria-hidden="true"></span>Cas pratiques<span class="compte-theme"></span>';
-      b.onclick = () => { location.hash = epreuveChoisie + "/cas"; };
-      conteneur.appendChild(b);
-    }
-    // Les questions d'entraînement de l'épreuve : une pastille à part, tout au bout
-    if (entrainementDe(epreuveChoisie).length) {
-      const b = document.createElement("button");
-      b.className = "theme theme-entrainement" + (onglet === "entrainement" ? " actif" : "");
-      b.dataset.theme = "+";
-      b.innerHTML = 'Entraînement<span class="compte-theme"></span>';
-      b.onclick = () => { location.hash = epreuveChoisie + "/entrainement"; };
-      conteneur.appendChild(b);
-    }
+    [...essentiels, ...autres].forEach(creerTheme);
     // Élève de 1re année : « Toute la 1re année » ferme le premier groupe, juste au-dessus de « Vu en 2e année »
     if (aDeuxiemeAnnee(epreuveChoisie)) creerTheme(PREMIERE);
-    // Tout au bout, après les cas pratiques et l'entraînement : les thèmes pas encore vus, puis ceux de 2e année, chacun sous son titre et une phrase, toujours ouverts
+    // Tout au bout : les thèmes pas encore vus, puis ceux de 2e année, chacun sous son titre et une phrase, toujours ouverts
     plusTard.forEach(g => {
       if (!g.themes.length) return;
       const deuxieme = g.titre.startsWith("Vu en 2e");
       creerGroupe(g.titre, deuxieme
         ? "Au programme de l'an prochain. Tu peux déjà t'entraîner."
-        : "Tu les as cochés dans « Vu en cours ? ». Ils restent ouverts.");
+        : "Tu les as cochés en bas de cette page. Ils restent ouverts.");
       g.themes.forEach(creerTheme);
     });
     majProgressionEpreuve();
-    afficherShorts();
-    // La pastille choisie : dite aux lecteurs d'écran, et ramenée au milieu du ruban (qui défile de côté sur téléphone)
-    conteneur.querySelectorAll(".theme").forEach(b => b.removeAttribute("aria-current"));
-    const actif = conteneur.querySelector(".theme.actif");
-    if (actif) {
-      actif.setAttribute("aria-current", "true");
-      const rc = conteneur.getBoundingClientRect(), ra = actif.getBoundingClientRect();
-      conteneur.scrollLeft += (ra.left - rc.left) - (rc.width - ra.width) / 2;
-    }
-    document.getElementById("legende-etoile").hidden = !distingue;
+    // Quels thèmes tombent souvent : dit en une phrase, plus par une étoile sur chaque carte
+    const legende = document.getElementById("legende-etoile"), n = essentiels.length;
+    legende.hidden = !distingue || !n;
+    legende.textContent = (EN_LETTRES[n] || "Les " + n + " premiers tombent") + " souvent au BTS.";
   }
-  // La page de l'épreuve sans série lancée (qcm.html#U5) : sous les thèmes, un gros bouton pour toutes les questions
+  // La page de l'épreuve sans série lancée (qcm.html#U5) : la carte « Toute l'épreuve » de l'en-tête lance toutes les questions
   function afficherDepartEpreuve() {
     serieSpeciale = null;
     serie = [];                                // plus de série en cours
     numero = 0;
     enRevue = null;
+    zone.innerHTML = "";
+  }
+  // « Toute l'épreuve » (en-tête doré) : la barre, puis le gros bouton. Ouverte pendant une série par « Thèmes et outils »,
+  // la première chose proposée est de revenir à sa question, laissée telle quelle.
+  function majToutEpreuve() {
+    const boite = document.getElementById("tout-epreuve");
+    boite.hidden = !document.querySelector("main").classList.contains("page-epreuve");
+    if (boite.hidden) return;
     const qs = ordinairesDe(epreuveChoisie), bilan = bilanQuestions(qs);
-    zone.classList.add("zone-liste");          // pas de carte de question autour
-    zone.innerHTML = '<div class="depart-epreuve"><button type="button" class="bouton depart-tous"><span><b>Tous les thèmes</b><small></small></span></button>' +
-      '<p class="doux"></p></div>';
-    zone.querySelector(".depart-tous small").textContent = qs.length + " questions" + (bilan.faites ? " · " + bilan.faites + " faites" : "");
-    zone.querySelector(".depart-epreuve p").textContent = bilan.faites
-      ? "Ou choisis un thème. Celles que tu n'as jamais faites passent d'abord, puis tes erreurs."
-      : "Ou choisis un thème. Après chaque réponse, la correction explique le raisonnement.";
-    zone.querySelector(".depart-tous").onclick = () => { zone.classList.remove("zone-liste"); choisirTheme("Tous"); };
-    rejouerAnimation(zone);
+    const barre = creerBarreProgression(bilan, { titre: "Toute l'épreuve",
+      detail: bilan.faites ? bilan.faites + (bilan.faites > 1 ? " questions faites sur " : " question faite sur ") + bilan.total : "Pas encore commencé" });
+    const bouton = (titre, detail, classe, action) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "bouton depart-tous" + (classe || "");
+      b.innerHTML = "<b></b><small></small>";
+      b.querySelector("b").textContent = titre;
+      b.querySelector("small").textContent = detail;
+      b.onclick = action;
+      return b;
+    };
+    boite.replaceChildren(barre);
+    if (serie.length) {
+      const fini = numero >= serie.length, lieu = lieuSerie();
+      const retour = bouton(fini ? "Revenir à mon résultat" : serieSpeciale && serieSpeciale.cas ? "Revenir à mon étape" : "Revenir à ma question",
+        lieu + (fini || serie[numero].retour ? "" : " · " + (numero + 1) + " sur " + serieNotee), "", () => {
+          replierPage(true);
+          window.scrollTo({ top: 0, behavior: "auto" });
+          const cible = zone.querySelector(".bouton-suivant:not([hidden])") || zone.querySelector(".enonce, .bilan-titre, h2");
+          if (cible) cible.focus({ preventScroll: true });
+        });
+      retour.id = "revenir-question";
+      boite.appendChild(retour);
+    }
+    boite.appendChild(bouton("Tous les thèmes", qs.length + " questions mélangées", serie.length ? " secondaire" : "", () => choisirTheme("Tous")));
+    // Le thème en cours a des questions d'entraînement : le lien vers elles
+    const nbE = serie.length && onglet === "theme" && !estGlobal(themeChoisi) ? entrainementDe(epreuveChoisie, themeChoisi).length : 0;
+    if (nbE) {
+      const a = document.createElement("a");
+      a.className = "lien-entrainement";
+      a.href = "#" + epreuveChoisie + "/entrainement:" + encodeURIComponent(themeChoisi);
+      a.textContent = nbE + (nbE > 1 ? " questions" : " question") + " d'entraînement sur « " + themeChoisi + " »";
+      boite.appendChild(a);
+    }
   }
   // Une série d'entraînement : 10 questions, celles jamais faites d'abord (sur un thème, ou sur toute l'épreuve)
   function demarrerEntrainement() {
@@ -672,56 +644,31 @@
     demarrer(ordonnerParProgression(toutes, melanger).slice(0, TAILLE_ENTRAINEMENT), { entrainement: true });
   }
 
-  // Compteurs « faites / total » sur chaque thème, et barre du thème choisi sous les thèmes.
+  // Compteurs « 24 sur 33 » et barre de chaque thème, des cas pratiques et de l'entraînement, et la carte « Toute l'épreuve ».
   // Mis à jour à chaque réponse, sans toucher à la question en cours.
   function majProgressionEpreuve() {
-    if (!epreuveChoisie || seanceRevision || onglet === "examen") return;
+    if (!epreuveChoisie || seanceRevision || onglet === "examen" || (serieSpeciale && serieSpeciale.ami)) return;
     const qs = ordinairesDe(epreuveChoisie);
-    const qsCas = questionsDesCas(epreuveChoisie);
-    const bilanCas = bilanDesCas(epreuveChoisie);
     document.querySelectorAll("#themes .theme[data-theme]").forEach(b => {
-      const t = b.dataset.theme;
-      // Cas pratiques : compté en cas (faits = au moins une fois jusqu'au bout), comme sur leurs cartes
-      const bilan = t === "" ? bilanCas : bilanQuestions(t === "+" ? entrainementDe(epreuveChoisie) : questionsDu(qs, t));
-      const fini = bilan.faites >= bilan.total;
-      const reussi = fini && estBienReussi(bilan);          // coche verte seulement si c'est aussi réussi
+      const t = b.dataset.theme, bilan = bilanQuestions(questionsDu(qs, t));
+      const reussi = bilan.faites >= bilan.total && estBienReussi(bilan);          // en vert seulement si c'est aussi réussi
       b.classList.toggle("fini", reussi);
-      b.querySelector(".compte-theme").textContent = (reussi ? "✓ " : "") + bilan.faites + "/" + bilan.total;      // toujours « faites/total »
-      b.setAttribute("aria-label", t === ""
-        ? "Cas pratiques : " + bilan.faites + " " + (bilan.faites > 1 ? "cas faits" : "cas fait") + " sur " + bilan.total
-        : (t === "+" ? "Entraînement" : t) + " : " + bilan.faites + " " + (bilan.faites > 1 ? "questions faites" : "question faite") + " sur " + bilan.total);
+      b.querySelector(".th-barre i").style.width = (bilan.total ? bilan.faites / bilan.total * 100 : 0) + "%";
+      b.querySelector(".compte-theme").innerHTML = reussi ? '<span class="long"></span><span class="court"></span>' : "";
+      if (reussi) {
+        b.querySelector(".long").textContent = bilan.total + " questions, toutes faites";
+        b.querySelector(".court").textContent = bilan.faites + " sur " + bilan.total;
+      } else b.querySelector(".compte-theme").textContent = bilan.faites ? bilan.faites + " sur " + bilan.total : bilan.total + (bilan.total > 1 ? " questions" : " question");
+      b.setAttribute("aria-label", t + " : " + bilan.faites + " " + (bilan.faites > 1 ? "questions faites" : "question faite") + " sur " + bilan.total +
+        (b.querySelector(".etoile") ? ", tombe souvent au BTS" : ""));
     });
-    if (onglet === "selection") { const z = document.getElementById("progression-epreuve"), l = document.getElementById("lien-entrainement"); if (z) z.hidden = true; if (l) l.hidden = true; return; }
-    const choisies = onglet === "entrainement" ? entrainementDe(epreuveChoisie, themeEntrainement) : onglet === "cas" ? qsCas : questionsDu(qs, themeChoisi);
-    let zoneBarre = document.getElementById("progression-epreuve");
-    if (!zoneBarre) {
-      zoneBarre = document.createElement("div");
-      zoneBarre.id = "progression-epreuve";
-      zoneBarre.className = "progression-epreuve";
-      document.getElementById("legende-etoile").after(zoneBarre);   // sous les pastilles et la légende de l'étoile
-    }
-    zoneBarre.hidden = false;
-    const titreBarre = onglet === "entrainement" ? "Entraînement" + (themeEntrainement ? " : " + themeEntrainement : "") : onglet === "cas" ? "Cas pratiques" : themeChoisi === "Tous" ? "Toute l'épreuve" : themeChoisi;
-    zoneBarre.replaceChildren(onglet === "cas"
-      ? creerBarreProgression(bilanCas, { titre: titreBarre, petite: true, motPct: "faits",
-          detail: serieSpeciale && serieSpeciale.cas && numero < serie.length ? "Cas en cours · étape " + (numero + 1) + "/" + serie.length
-            : bilanCas.faites === 0 ? "Pas encore commencé" : bilanCas.faites + " " + (bilanCas.faites > 1 ? "cas faits" : "cas fait") + " sur " + bilanCas.total,
-          aria: "Cas pratiques : " + bilanCas.faites + " sur " + bilanCas.total + " faits" })
-      : creerBarreProgression(bilanQuestions(choisies), { titre: titreBarre, petite: true, motPct: "faites" }));
-    // Sous la barre d'un thème : le lien vers ses questions d'entraînement, s'il en a
-    let lienE = document.getElementById("lien-entrainement");
-    const nbE = onglet === "theme" && !estGlobal(themeChoisi) ? entrainementDe(epreuveChoisie, themeChoisi).length : 0;
-    if (!lienE) {
-      lienE = document.createElement("a");
-      lienE.id = "lien-entrainement";
-      lienE.className = "lien-entrainement";
-      zoneBarre.after(lienE);
-    }
-    lienE.hidden = nbE === 0;
-    if (nbE) {
-      lienE.href = "#" + epreuveChoisie + "/entrainement:" + encodeURIComponent(themeChoisi);
-      lienE.textContent = "Pour t'entraîner plus sur ce thème : " + nbE + " question" + (nbE > 1 ? "s" : "") + " d'entraînement";
-    }
+    // Cas pratiques : comptés en cas (faits = au moins une fois jusqu'au bout), comme sur leurs cartes
+    document.querySelectorAll("#mise-en-avant [data-compte]").forEach(l => {
+      const cas = l.dataset.compte === "cas", bilan = cas ? bilanDesCas(epreuveChoisie) : bilanQuestions(entrainementDe(epreuveChoisie));
+      l.querySelector("em").textContent = bilan.faites ? bilan.faites + " sur " + bilan.total : bilan.total + (cas ? " cas" : bilan.total > 1 ? " questions" : " question");
+      l.setAttribute("aria-label", (cas ? "Cas pratiques : " : "Entraînement : ") + bilan.faites + " " + (cas ? (bilan.faites > 1 ? "cas faits" : "cas fait") : bilan.faites > 1 ? "questions faites" : "question faite") + " sur " + bilan.total);
+    });
+    majToutEpreuve();
   }
   window.addEventListener("progression-modifiee", () => majProgressionEpreuve());
   // Les cas d'une épreuve : faits = terminés au moins une fois (record), réussis = record d'au moins 80 %
@@ -749,23 +696,41 @@
     return m ? "https://www.youtube-nocookie.com/embed/" + m[1] + "?autoplay=1&rel=0" : "";
   }
 
-  // La colonne ne montre que les thèmes qui ont vraiment un Short (videos.js) : une carte par Short,
-  // les Shorts d'un même thème à la suite, dans l'ordre de videos.js
-  function afficherShorts() {
-    const qs = ordinairesDe(epreuveChoisie);
-    const themes = [...new Set(qs.map(q => q.theme))].filter(t => shortsDuTheme(t).length);
-    const liste = document.getElementById("liste-shorts");
-    liste.innerHTML = "";
-    themes.forEach(t => {
-      const n = qs.filter(q => q.theme === t).length;
-      const nbQuestions = n + (n > 1 ? " questions" : " question");
-      shortsDuTheme(t).forEach((s, i) => {
+  // Les Shorts de l'épreuve : une ligne dans « Comprendre », qui ouvre une fenêtre avec leur liste. La vidéo se lance dans la
+  // même fenêtre (rien n'est demandé à YouTube avant). Seuls les thèmes qui ont vraiment un Short (videos.js), dans son ordre.
+  function shortsDeLEpreuve() {
+    return [...new Set(ordinairesDe(epreuveChoisie).map(q => q.theme))].flatMap(t => shortsDuTheme(t).map((s, i) => ({ theme: t, rang: i, titre: s.titre, lien: s.lien })));
+  }
+  // theme : le Short à lancer tout de suite (« Voir le Short » d'une correction) ; retour : où le focus revient à la fermeture
+  function ouvrirShorts(theme, retour) {
+    const d = document.createElement("dialog");
+    d.className = "fenetre-shorts";
+    d.setAttribute("aria-label", "Les Shorts");
+    fermerAuDehors(d);
+    const titre = document.createElement("h2"), corps = document.createElement("div"), actions = document.createElement("div");
+    titre.tabIndex = -1;
+    actions.className = "fenetre-actions";
+    const bouton = (texte, classe, action) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "bouton " + classe;
+      b.textContent = texte;
+      b.onclick = action;
+      actions.appendChild(b);
+    };
+    function montrerListe() {
+      titre.textContent = "Les Shorts";
+      corps.className = "liste-shorts";
+      corps.innerHTML = "";
+      actions.innerHTML = "";
+      shortsDeLEpreuve().forEach(s => {
         const b = document.createElement("button");
-        b.className = "short" + (onglet === "theme" && t === themeChoisi ? " actif" : "");
-        b.innerHTML = '<span class="vignette" aria-hidden="true">▶</span><span class="texte"><strong></strong><small></small></span>';
+        b.type = "button";
+        b.className = "short";
+        b.innerHTML = '<span class="vignette" aria-hidden="true"><span class="ico i-lecture"></span></span><span class="texte"><strong></strong><small></small></span>';
         // Titre du Short s'il est donné (le thème en dessous), sinon le thème seul
-        b.querySelector("strong").textContent = s.titre || t;
-        b.querySelector("small").textContent = s.titre ? t + " · " + nbQuestions : nbQuestions;
+        b.querySelector("strong").textContent = s.titre || s.theme;
+        b.querySelector("small").textContent = s.titre ? s.theme : "";
         // Couverture du Short (img/shorts/<id YouTube>.jpg, image tirée de la vidéo) ; sans fichier, le fond doré reste
         const idYT = (s.lien.match(/(?:shorts\/|watch\?v=|youtu\.be\/|embed\/)([\w-]{11})/) || [])[1];
         if (idYT) {
@@ -773,74 +738,48 @@
           img.onload = () => { v.classList.add("avec-couverture"); v.style.backgroundImage = "url(img/shorts/" + idYT + ".jpg)"; };
           img.src = "img/shorts/" + idYT + ".jpg";
         }
-        b.onclick = () => { jouerShort(t, i); if (themeChoisi !== t || onglet !== "theme") choisirTheme(t); };
-        liste.appendChild(b);
+        b.onclick = () => jouer(s, true);
+        corps.appendChild(b);
       });
-    });
+      bouton("Fermer", "secondaire", () => d.close());
+    }
+    function jouer(s, depuisListe) {
+      titre.textContent = s.titre || s.theme;
+      corps.className = "lecteur";
+      corps.innerHTML = "";
+      actions.innerHTML = "";
+      const integre = lecteurYouTube(s.lien);
+      if (integre) {
+        const cadre = document.createElement("iframe");
+        cadre.src = integre;
+        cadre.title = "Short : " + s.theme;
+        cadre.allow = "autoplay; encrypted-media; picture-in-picture";
+        cadre.allowFullscreen = true;
+        corps.appendChild(cadre);
+      } else {
+        const a = document.createElement("a");
+        a.className = "bouton";
+        a.href = s.lien;
+        a.target = "_blank";
+        a.rel = "noopener";
+        a.textContent = "Voir le Short sur TikTok";
+        corps.appendChild(a);
+      }
+      if (depuisListe) {
+        const n = ordinairesDe(epreuveChoisie).filter(q => q.theme === s.theme).length;
+        bouton("Faire " + (n > 1 ? "les " + n + " questions" : "la question") + " du thème", "", () => { retour = null; d.close(); choisirTheme(s.theme); window.scrollTo({ top: 0, behavior: "auto" }); });
+        bouton("Tous les Shorts", "secondaire", () => { montrerListe(); titre.focus({ preventScroll: true }); });
+      }
+      bouton("Fermer", "secondaire", () => d.close());
+      if (d.open) titre.focus({ preventScroll: true });
+    }
+    d.append(titre, corps, actions);
+    if (theme) jouer({ theme, ...shortsDuTheme(theme)[0] }, false); else montrerListe();
+    d.addEventListener("close", () => { d.remove(); if (retour) retour.focus({ preventScroll: true }); });
+    document.querySelector("main").appendChild(d);
+    d.showModal();
+    titre.focus({ preventScroll: true });
   }
-
-  // Lance un Short d'un thème dans le lecteur (sans toucher au QCM) ; rang = sa place dans videos.js (0 = le premier)
-  function jouerShort(theme, rang) {
-    const s = shortsDuTheme(theme)[rang || 0];
-    const url = s ? s.lien : "";
-    const lecteur = document.getElementById("lecteur");
-    if (!url) return;
-    lecteur.hidden = false;
-    lecteur.innerHTML = "";
-    const titre = document.createElement("p");
-    titre.className = "lecteur-titre";
-    titre.textContent = s.titre || theme;
-    const fermer = document.createElement("button");
-    fermer.className = "lecteur-fermer";
-    fermer.setAttribute("aria-label", "Fermer la vidéo");
-    fermer.textContent = "✕";
-    fermer.onclick = () => { lecteur.hidden = true; lecteur.innerHTML = ""; };
-
-    let contenu;
-    const integre = url && lecteurYouTube(url);
-    if (integre) {
-      contenu = document.createElement("iframe");
-      contenu.src = integre;
-      contenu.title = "Short : " + theme;
-      contenu.allow = "autoplay; encrypted-media; picture-in-picture";
-      contenu.allowFullscreen = true;
-    } else if (url) {
-      contenu = document.createElement("a");
-      contenu.className = "bouton";
-      contenu.href = url;
-      contenu.target = "_blank";
-      contenu.rel = "noopener";
-      contenu.textContent = "Voir le Short sur TikTok ↗";
-    } else return;                           // pas de Short pour ce thème : rien à ouvrir
-    lecteur.append(titre, fermer, contenu);
-  }
-
-  // ---------------- Le choix de la vue (QCM / Shorts + QCM / Shorts) ----------------
-  // Seulement si l'épreuve a au moins un Short dans videos.js ; sinon, QCM seul, sans sélecteur.
-  // La préférence (QCM par défaut) est retenue dans le navigateur de l'élève.
-  const aDesShorts = code => typeof VIDEOS !== "undefined" && typeof shortsDu === "function"
-    && Object.keys(VIDEOS).some(k => k.startsWith(code + "/") && shortsDu(k).length);
-  function poserVue(vue) {
-    const dispo = document.getElementById("disposition");
-    dispo.classList.remove("vue-qcm", "vue-deux", "vue-shorts");
-    dispo.classList.add("vue-" + vue);
-    document.querySelectorAll(".vues button").forEach(b => {
-      b.classList.toggle("actif", b.dataset.vue === vue);
-      b.setAttribute("aria-pressed", b.dataset.vue === vue ? "true" : "false");
-    });
-  }
-  function choisirVue(vue) {
-    poserVue(vue);
-    try { localStorage.setItem("vue", vue); } catch (e) {}
-  }
-  function appliquerVue() {
-    const avec = !!epreuveChoisie && aDesShorts(epreuveChoisie);
-    document.querySelector(".vues").hidden = !avec;
-    let v = "qcm";
-    if (avec) { try { v = localStorage.getItem("vue") || "qcm"; } catch (e) {} }
-    poserVue(["qcm", "deux", "shorts"].includes(v) ? v : "qcm");
-  }
-  document.querySelectorAll(".vues button").forEach(b => b.onclick = () => choisirVue(b.dataset.vue));
 
   // Démarre une partie. Sans liste : les questions ordinaires (hors cas) du thème choisi.
   // Avec une liste : uniquement ces questions (mode « Revoir mes erreurs »).
@@ -851,7 +790,7 @@
   let serieEnCours = 0;      // bonnes réponses d'affilée en ce moment
   let fautesDeSuite = 0;     // réponses fausses d'affilée (réaction du compagnon : il encourage à partir de 3)
   let meilleureSerie = 0;    // meilleure suite de bonnes réponses de la partie
-  let chaleur = 0;           // couleur de la barre, de 0 (gris) à 1 (or) : voir htmlBarre
+  let chaleur = 0;           // couleur de la barre, de 0 (gris) à 1 (or) : voir majBarre
   let recordAvantSuite = 0;  // meilleur « d'affilée » de l'élève quand la suite en cours a commencé (clé « record-affilee »)
   // Les questions ratées reviennent à la fin, sans compter dans la note (10 déc. 2026) : elles sont ajoutées au bout de
   // la série (q.retour). serieNotee = le nombre de questions de la série elle-même, les seules notées.
@@ -882,19 +821,24 @@
   }
   function majRetourChemin(oublier) {
     cheminActuel = oublier ? null : cheminEnCours();
-    document.getElementById("retour").textContent = cheminActuel ? "← Revenir au chemin" : "← Toutes les épreuves";
-    // Dans la ligne collante de la série : « Sortir » à la place de « Thèmes et outils » (les thèmes n'ont rien à faire ici)
-    let sortir = document.getElementById("sortir-chemin");
-    if (!sortir && cheminActuel) {
-      sortir = document.createElement("button");
-      sortir.type = "button"; sortir.id = "sortir-chemin"; sortir.className = "bs-changer";
-      sortir.textContent = "Revenir au chemin";
-      sortir.onclick = () => { if (cheminActuel) location.href = cheminActuel.page; };
-      document.getElementById("changer-theme").before(sortir);
-    }
-    if (sortir) sortir.hidden = !cheminActuel;
-    document.getElementById("changer-theme").hidden = !!cheminActuel;
+    majBoutonsBarre();
   }
+  // Où mènent les boutons. En haut de page : « Toutes les épreuves », ou « Retour à l'épreuve » depuis ses cas pratiques et ses
+  // examens. Dans la barre de la série : « Thèmes et outils » (la page de l'épreuve), « Quitter » (séances et séries reçues,
+  // qui n'ont pas de thèmes), « Revenir au chemin » (série d'une case du mode histoire).
+  const serieAPart = () => !!(seanceRevision || (serieSpeciale && serieSpeciale.ami));
+  const dansLEpreuve = () => !!epreuveChoisie && !serieAPart() && (onglet === "examen" || (onglet === "cas" && !serieSpeciale));
+  function majBoutonsBarre() {
+    document.querySelector("#retour .retour-mot").textContent = cheminActuel ? "Revenir au chemin" : dansLEpreuve() ? "Retour à l'épreuve" : "Toutes les épreuves";
+    const themes = document.getElementById("changer-theme"), quitter = document.getElementById("quitter-serie");
+    themes.hidden = !!cheminActuel || serieAPart();
+    quitter.hidden = !themes.hidden;
+    quitter.textContent = cheminActuel ? "Revenir au chemin" : !document.getElementById("passer-seance").hidden ? "Passer" : "Quitter";
+  }
+  document.getElementById("quitter-serie").onclick = () => {
+    const passer = document.getElementById("passer-seance");
+    (passer.hidden ? document.getElementById("retour") : passer).click();
+  };
 
   function demarrer(liste, speciale) {
     serieSpeciale = speciale || null;
@@ -933,26 +877,38 @@
     afficherQuestion();
   }
 
-  // ---------------- La série lancée : une seule ligne collante ----------------
-  // Le titre, les liens (Atelier, Examen blanc, Spécificités), les thèmes et la barre de l'épreuve se replient ;
-  // reste la ligne « U5 · Worth · 4/66 · Thèmes et outils », collée sous le menu. Pas pour les séances ni l'examen.
+  // ---------------- La série lancée : une seule ligne dorée, collée sous le menu ----------------
+  // L'en-tête, les thèmes et les outils se replient ; reste « U5 · Worth », la barre, « 4 / 66 · 3 justes », « Thèmes et outils ».
+  // Trois états sur <main> : « serie-lancee » (l'en-tête replié), « page-epreuve » (les thèmes et les outils ; une série déjà
+  // commencée attend, cachée), ou aucun des deux (séance qui commence, liste des cas, examens : en-tête court, puis #zone).
   function replierPage(oui) {
-    if (oui && (seanceRevision || onglet === "examen" || !epreuveChoisie || (serieSpeciale && serieSpeciale.ami))) oui = false;
-    document.querySelector("main").classList.toggle("serie-lancee", oui);
-    document.getElementById("barre-serie").hidden = !oui;
-    if (oui) majBarreSerie();
+    const main = document.querySelector("main"), enSerie = !!epreuveChoisie && onglet !== "examen" && serie.length > 0;
+    oui = !!oui && enSerie;
+    main.classList.toggle("serie-lancee", oui);
+    main.classList.toggle("page-epreuve", !oui && !!epreuveChoisie && !serieAPart() && !dansLEpreuve());
+    document.getElementById("barre-serie").hidden = !(oui || (enSerie && serieAPart()));
+    majBoutonsBarre();
+    majBarreSerie();
+    majToutEpreuve();
+    if (!oui) majPersoTete();
+  }
+  // Ce que l'élève est en train de faire : « Worth », « Tous les thèmes », « Ta séance du jour », « Mme V., 23 ans »…
+  function lieuSerie() {
+    if (serieAPart()) return document.getElementById("titre").textContent;
+    const cas = serieSpeciale && serieSpeciale.cas;
+    const lieu = cas ? cas.titre.split(" : ")[0].split(", ").slice(0, 2).join(", ") : onglet === "entrainement" ? "Entraînement" + (themeEntrainement ? " : " + themeEntrainement : "")
+      : onglet === "selection" ? (cheminActuel ? "Mode histoire" : "Questions choisies") : modeRevision ? "Mes erreurs" : themeChoisi === "Tous" ? "Tous les thèmes" : themeChoisi === PREMIERE ? "1re année" : themeChoisi === DEUXIEME ? "2e année" : themeChoisi;
+    return cas ? lieu : epreuveChoisie + " · " + lieu;
   }
   function majBarreSerie() {
     const barre = document.getElementById("barre-serie");
     if (!barre || barre.hidden || !serie.length) return;
-    const cas = serieSpeciale && serieSpeciale.cas;
-    const lieu = cas ? cas.titre.split(" : ")[0].split(", ").slice(0, 2).join(", ") : onglet === "entrainement" ? "Entraînement" + (themeEntrainement ? " : " + themeEntrainement : "")
-      : onglet === "selection" ? (cheminActuel ? "Mode histoire" : "Questions choisies") : modeRevision ? "Mes erreurs" : themeChoisi === "Tous" ? "Tous les thèmes" : themeChoisi === PREMIERE ? "1re année" : themeChoisi === DEUXIEME ? "2e année" : themeChoisi;
-    // Le thème seul (la couleur dit l'épreuve) ; le code quand le lieu ne nomme pas l'épreuve (« U5 · Tous les thèmes »)
-    barre.querySelector(".bs-lieu").textContent = (estGlobal(themeChoisi) && onglet === "theme" && !modeRevision) || onglet === "selection" || modeRevision ? epreuveChoisie + " · " + lieu : lieu;
-    barre.querySelector(".bs-lieu").title = epreuveChoisie + " · " + lieu;
+    const cas = serieSpeciale && serieSpeciale.cas, lieu = barre.querySelector(".bs-lieu");
+    lieu.title = lieuSerie();
+    lieu.textContent = lieu.title.replace(/ les thèmes$/, "");
+    if (/ les thèmes$/.test(lieu.title)) lieu.insertAdjacentHTML("beforeend", '<span class="bs-fin"> les thèmes</span>');   // « U5 · Tous » au téléphone
     const fini = numero >= serie.length;
-    barre.querySelector(".bs-num").textContent = fini ? "Terminé" : serie[numero].retour ? "Erreurs à revoir" : (cas ? "Étape " : "") + Math.min(numero + 1, serieNotee) + "/" + serieNotee;
+    barre.querySelector(".bs-num").innerHTML = fini ? "Terminé" : serie[numero].retour ? "Erreurs à revoir" : (cas ? '<span class="bs-etape">Étape </span>' : "") + Math.min(numero + 1, serieNotee) + " / " + serieNotee;
     // « 2 justes » sur ordinateur, « 2 ✓ » au téléphone (CSS)
     barre.querySelector(".bs-score").innerHTML = '<span class="bs-long"></span><span class="bs-court" aria-hidden="true"></span>';
     barre.querySelector(".bs-score .bs-long").textContent = score + (score > 1 ? " justes" : " juste");
@@ -961,9 +917,24 @@
   document.getElementById("changer-theme").onclick = () => {
     replierPage(false);
     window.scrollTo({ top: 0, behavior: mouvementDoux() });
-    const actif = document.querySelector("#themes .theme.actif") || document.querySelector("#themes .theme");
-    if (actif) actif.focus({ preventScroll: true });
+    // La première chose proposée est de revenir à sa question ; le thème en cours est marqué dans la grille
+    const cible = document.getElementById("revenir-question") || document.querySelector("#themes .theme");
+    if (cible) cible.focus({ preventScroll: true });
   };
+  // Le compagnon debout dans l'en-tête doré (liste des épreuves, page d'une épreuve) ; redessiné seulement s'il a changé
+  let persoTete = null;
+  function majPersoTete() {
+    const place = document.getElementById("tete-perso"), qui = compagnon() || "diosl";
+    if (place.dataset.qui === qui && place.childElementCount) return;
+    if (persoTete) persoTete.arreter();
+    place.dataset.qui = qui;
+    place.replaceChildren();
+    persoTete = pantinCompagnon(place, {});
+    if (persoTete) { persoTete.expression("ravi", 0); persoTete.tic(true); return; }
+    const img = Object.assign(document.createElement("img"), { alt: "", width: 220, height: 242 });
+    montrerCompagnon(img, "bouche-ouverte");
+    place.appendChild(img);
+  }
   // La hauteur du menu du haut (collant) : la ligne de la série se colle juste dessous
   function noterHauteurEntete() {
     const t = document.querySelector(".entete");
@@ -1058,20 +1029,26 @@
     const q = serie[numero];
     zone.classList.remove("zone-liste", "en-revue");
     enRevue = null;
-    const pourcent = Math.min(100, Math.round((numero / serieNotee) * 100));
+    if (persoQuestion) { persoQuestion.arreter(); persoQuestion = null; }
+    majBarre(numero);
     let pastilleSession = "";
     if (q.session) {
       pastilleSession = q.session === "complément"
         ? '<span class="pastille" title="Notion du programme pas encore tombée telle quelle dans les sujets">Hors annales</span>'
         : '<span class="pastille bts">Type BTS ' + q.session + "</span>";
     }
+    // À gauche la carte de la question, à droite le compagnon puis la correction. Cas pratique (et question d'un sujet blanc
+    // revue) : le dossier à gauche, la question à droite et sa correction dessous. Une seule colonne sous 960 px.
+    const enDossier = !!(q.cas || q.sujet) && q.type !== "trace";
     zone.innerHTML =
-      htmlBarre(pourcent) +
+      '<div class="q-grille' + (enDossier ? " avec-dossier" : "") + '">' + (enDossier ? '<div class="q-dossier"></div>' : "") + '<div class="q-carte">' +
       '<div class="progression">' + (q.retour ? '<span class="pastille ancienne-erreur">Ancienne erreur</span>'
         : '<span class="numero-question"><span class="mot-question">' + (serieSpeciale && serieSpeciale.cas ? "Étape " : "Question ") + "</span>" + (numero + 1) + " / " + serieNotee + "</span>") +
       (q.entrainement ? '<span class="pastille entrainement">Entraînement</span>' : "") +
-      '<span class="pastille pastille-theme"></span>' + pastilleSession + "</div>" +
-      '<h2 class="enonce" tabindex="-1"></h2><div class="choix"></div>';
+      '<span class="pastille pastille-theme"></span>' + pastilleSession +
+      '<span class="affilee"' + (serieEnCours >= 2 ? "" : " hidden") + '>' + etatBarre().texte + '</span></div>' +
+      '<h2 class="enonce" tabindex="-1"></h2><div class="choix"></div><div class="q-aides"></div></div><div class="q-cote"></div></div>';
+    zone.querySelector(".affilee").toggleAttribute("data-record", etatBarre().record);
     // « Question précédente » : la revoir avec sa correction, sans rien changer à la note
     if (numero > 0 && dejaFaites[numero - 1]) {
       const prec = document.createElement("button");
@@ -1087,15 +1064,34 @@
     }
     const pastilleTheme = zone.querySelector(".progression .pastille-theme");
     pastilleTheme.textContent = pastilleTheme.title = (seanceRevision ? q.epreuve + " · " : "") + q.theme;   // le titre : le nom entier s'il est coupé
+    // Le thème n'est pas répété quand la barre de la série le dit déjà (il reste dans une série de plusieurs thèmes)
+    pastilleTheme.hidden = !seanceRevision && !serieSpeciale && !modeRevision && onglet === "theme" && !estGlobal(themeChoisi);
+    zone.querySelector(".enonce").classList.toggle("long", q.question.length > 95);
     ecrireTexteMath(zone.querySelector(".enonce"), q.question);      // fractions [[haut|bas]] et lignes (essentiel.js)
     if (q.type === "trace") { afficherTraceSerie(q); return; }
     if (q.eleve && typeof Series !== "undefined") Series.habillerQuestion(q, zone.querySelector(".enonce"));   // mention « écrite par un élève » et photo
     // Contexte et annexe (le cas pratique en entier jusqu'à cette étape, ou ceux de la question)
     const contexte = creerContexte(q);
-    if (contexte) zone.querySelector(".enonce").before(contexte);
-    // Niveau de difficulté (champ difficulte, facultatif) : un mot juste au-dessus de l'énoncé
+    if (contexte && enDossier) {
+      const dossier = zone.querySelector(".q-dossier"), cas = q.cas && casParId(q.cas);
+      if (cas) {
+        // La tête du dossier : le compagnon et le titre du cas (au téléphone, dès l'étape 2, la situation tient en une ligne)
+        const tete = document.createElement("div");
+        tete.className = "dossier-tete";
+        tete.innerHTML = '<div class="dossier-perso" aria-hidden="true"></div><p class="dossier-titre"></p>';
+        tete.querySelector(".dossier-titre").textContent = cas.titre;
+        dossier.appendChild(tete);
+        const p = pantinCompagnon(tete.firstChild, {});
+        if (p) { p.expression("pensif", 0); p.arreter(); }
+        const situation = contexte.querySelector(".contexte-situation");
+        if (situation) situation.open = matchMedia("(min-width: 960px)").matches;
+        dossier.classList.toggle("suite", !!situation);
+      }
+      dossier.appendChild(contexte);
+    } else if (contexte) zone.querySelector(".enonce").before(contexte);
+    // Niveau de difficulté (champ difficulte, facultatif) : un mot dans la ligne au-dessus de l'énoncé
     const niveau = creerDifficulte(q);
-    if (niveau) zone.querySelector(".enonce").before(niveau);
+    if (niveau) zone.querySelector(".progression .affilee").before(niveau);
 
     // Schéma qui fait partie de l'énoncé (rare : seulement s'il faut le lire pour répondre)
     if (q.schemaQuestion) zone.querySelector(".enonce").after(creerSchema(q.schemaQuestion, q.schemaTexte));
@@ -1105,6 +1101,7 @@
     if (q.type === "pose") blocChoix = creerPose(q, blocChoix);
     if (q.type === "redaction") blocChoix = creerRedaction(q, blocChoix);
     if (q.choixSchemas) blocChoix.classList.add("choix-images");
+    else if (q.reponses && q.reponses.every(r => r.texte.length <= 14)) blocChoix.classList.add("choix-courts");   // deux par ligne
     (q.reponses || []).forEach((r, i) => {
       const b = document.createElement("button");
       if (q.choixSchemas) {
@@ -1115,13 +1112,18 @@
         b.appendChild(img);
         b.setAttribute("aria-label", "Proposition " + "ABCD"[i] + (r.texte ? " : " + texteMathLu(r.texte) : ""));
       } else {
-        ecrireTexteMath(b, r.texte);
+        const mot = document.createElement("span");
+        mot.className = "choix-texte";
+        ecrireTexteMath(mot, r.texte);
+        b.appendChild(mot);
       }
       b.dataset.lettre = "ABCD"[i];
       b.onclick = e => { if (!(e.detail && toucherDefilement)) choisirReponse({ ...r, lettre: "ABCD"[i], texteChoisi: r.texte }, b); };
       blocChoix.appendChild(b);
     });
 
+    // Sous les réponses, sur une ligne : l'indice, « Je ne sais pas », la calculette
+    const aides = zone.querySelector(".q-aides");
     // Indice : un coup de pouce sans donner la réponse
     if (q.indice) {
       const bouton = document.createElement("button");
@@ -1134,10 +1136,11 @@
         boite.setAttribute("role", "status");
         boite.innerHTML = "<strong>Indice</strong><span></span><small>L'indice ne change pas ta note.</small>";
         ecrireTexteMath(boite.querySelector("span"), q.indice);
-        bouton.replaceWith(boite);
+        bouton.remove();
+        aides.before(boite);
         rejouerAnimation(boite);
       };
-      blocChoix.after(bouton);
+      aides.appendChild(bouton);
     }
     // « Je ne sais pas » : la correction complète, sans deviner (compte comme une erreur, pas de son d'erreur).
     // Calcul posé : un bouton par étape (creerPose).
@@ -1153,20 +1156,20 @@
         if (form) { form.querySelectorAll("input, button").forEach(x => { x.disabled = true; }); form.classList.add("faux"); }
         repondre({ juste: false, i: null, nsp: true }, null);
       };
-      (zone.querySelector(".bouton-indice") || blocChoix).after(nsp);
+      aides.appendChild(nsp);
     }
     // Calculette (calculette.js) : sous toute question qui a des chiffres ; la même pour toute la page
     const calc = window.Calculette && Calculette.bouton(q);
     if (calc) {
-      const apres = zone.querySelector(".bouton-nsp") || zone.querySelector(".bouton-indice") || zone.querySelector(".pose-regle") || blocChoix;
-      apres.after(calc);
+      aides.appendChild(calc);
       Calculette.nouvelleQuestion();
     }
     const aide = document.createElement("p");
     aide.className = "raccourcis";
     aide.innerHTML = q.type === "calcul" || q.type === "pose" ?'Astuce : tape ta réponse puis <kbd>Entrée</kbd>, et encore <kbd>Entrée</kbd> pour continuer.'
       : 'Astuce : réponds avec les touches <kbd>A</kbd> <kbd>B</kbd> <kbd>C</kbd> <kbd>D</kbd> (<kbd>?</kbd> si tu ne sais pas), puis <kbd>Entrée</kbd> pour continuer. <kbd>←</kbd> revoit la question précédente.';
-    if (numero === 0 && q.type !== "redaction") zone.appendChild(aide);     // l'astuce clavier : à la première question seulement (et cachée au doigt)
+    if (!enDossier) poserCompagnonQuestion(q);
+    if (numero === 0 && q.type !== "redaction") zone.querySelector(".q-carte").appendChild(aide);     // l'astuce clavier : à la première question seulement (et cachée au doigt)
     annulerChoix();
     majBarreSerie();
     if (onglet === "cas") majProgressionEpreuve();
@@ -1179,6 +1182,25 @@
     document.getElementById("annonce-correction").textContent = "";
     sauverPosition(numero);
     rejouerAnimation(zone);
+  }
+
+  // À droite de la question tant qu'elle n'a pas de réponse : le compagnon debout et un conseil dans sa bulle (au téléphone :
+  // petit, sous la question). Du décor : rien de nouveau n'y est dit aux lecteurs d'écran.
+  let persoQuestion = null;
+  function poserCompagnonQuestion(q) {
+    const place = document.createElement("div");
+    place.className = "q-compagnon";
+    place.setAttribute("aria-hidden", "true");
+    place.innerHTML = '<p class="q-bulle"></p><div class="q-perso"></div>';
+    place.querySelector(".q-bulle").textContent = q.type === "calcul" || q.type === "pose" ? "Fais ton calcul sur une feuille, comme le jour J."
+      : q.type === "redaction" ? "Écris comme sur ta copie, avec tes mots." : q.indice ? "Prends ton temps. L'indice ne change pas ta note." : "Prends ton temps. Lis bien les quatre réponses.";
+    zone.querySelector(".q-cote").appendChild(place);
+    const perso = place.lastChild;
+    persoQuestion = pantinCompagnon(perso, {});
+    if (persoQuestion) { persoQuestion.expression("pensif", 0); persoQuestion.tic(true); return; }
+    const img = Object.assign(document.createElement("img"), { alt: "", width: 220, height: 242 });
+    montrerCompagnon(img, "pensif");
+    perso.appendChild(img);
   }
 
   // Question « rédaction libre » (type: "redaction", Éco) : l'élève écrit sa réponse, voit la réponse modèle,
@@ -1477,7 +1499,7 @@
   document.addEventListener("keydown", e => {
     if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
     if (e.target.closest && e.target.closest("input, textarea, select, [contenteditable], #specificites")) return;
-    if (document.getElementById("ecran-qcm").hidden) return;
+    if (document.getElementById("ecran-qcm").hidden || document.querySelector("main").classList.contains("page-epreuve") || document.querySelector("dialog[open]")) return;
     // En train de revoir la question précédente : Entrée (sur rien de précis), → ou Échap ramènent à la question en cours
     if (enRevue) {
       if (e.key === "ArrowRight" || e.key === "Escape" || (e.key === "Enter" && !e.target.closest("a, button, summary, [tabindex]"))) { e.preventDefault(); revenirQuestion(); }
@@ -1560,6 +1582,9 @@
       b.disabled = true;
       if (q.reponses[i].juste) b.classList.add("juste");
     });
+    // « Ta réponse » et « Bonne réponse » écrits au bout de leur ligne (la correction le dit déjà aux lecteurs d'écran)
+    const ecrireMot = (b, texte) => b && !q.choixSchemas && b.appendChild(Object.assign(document.createElement("small"), { className: "choix-mot", textContent: texte, ariaHidden: "true" }));
+    if (!reponse.juste && q.reponses) { ecrireMot(boutonClique, "Ta réponse"); ecrireMot(blocChoix.querySelector("button.juste"), "Bonne réponse"); }
 
     if (window.Sons && !reponse.nsp) Sons[reponse.juste ? "juste" : "faux"]();   // petit son (sons.js), coupé si l'élève l'a coupé ; aucun pour « Je ne sais pas »
     if (window.Sons && Sons.vibrer && !reponse.nsp) Sons.vibrer(reponse.juste);   // et une vibration légère sur téléphone, coupée avec le son
@@ -1591,7 +1616,7 @@
     const suite = q.eleve || q.retour ? null : noterReponse(q, reponse.juste, detail);     // question écrite par un élève (series.js) : ni progression ni « À revoir »
 
     // La barre avance dès qu'on a répondu, et prend la couleur des bonnes réponses d'affilée
-    zone.querySelector(".barre-remplie").style.width = Math.min(100, Math.round(((numero + 1) / serieNotee) * 100)) + "%";
+    majBarre(numero + 1);
     majAffilee(reponse.juste);
 
     const expl = document.createElement("div");
@@ -1610,7 +1635,7 @@
     if (!reponse.juste && (reponse.texteChoisi !== undefined || reponse.calcul)) {
       const tienne = document.createElement("p");
       tienne.className = "ta-reponse";
-      ecrireTexteMath(tienne, (reponse.calcul ? "Tu as tapé " : "Tu as répondu ") + maReponseDe(reponse, q).replace(/ \(erreur [^)]*\)$/, "") + ".");
+      ecrireTexteMath(tienne, (reponse.calcul ? "Tu as tapé " : "Tu as répondu ") + maReponseDe(reponse, q).replace(/ \(erreur [^)]*\)$/, "").replace(/\.$/, "") + ".");
       (expl.querySelector(".bonne-reponse") || expl.querySelector(".expl-tete")).after(tienne);
     }
     if (reponse.piege && reponse.piege.message) {
@@ -1713,15 +1738,17 @@
         if (schema) pourquoi.appendChild(schema);
       }
     }
-    zone.appendChild(expl);
+    if (persoQuestion) { persoQuestion.arreter(); persoQuestion = null; }
+    zone.querySelector(".q-cote").replaceChildren(expl);
 
     // En cas d'erreur : un bouton pour voir le Short du thème, seulement s'il existe (videos.js)
     let revoir = null;
     if (!reponse.juste && !seanceRevision && lienVideo(q.theme)) {
       revoir = document.createElement("button");
-      revoir.className = "bouton secondaire revoir";
+      revoir.type = "button";
+      revoir.className = "lien-correction revoir";
       revoir.textContent = "Voir le Short « " + q.theme + " »";
-      expl.appendChild(revoir);
+      basCorrection.appendChild(revoir);
     }
 
     // Dans un cas : revoir la situation (titre, contexte, mesures) dans une fenêtre, sans perdre sa place
@@ -1762,15 +1789,33 @@
       basCorrection.appendChild(b);
     }
     if (basCorrection.childElementCount) expl.appendChild(basCorrection);
-    expl.appendChild(creerSignalement(q));
+    basCorrection.appendChild(creerSignalement(q));
+    if (!basCorrection.isConnected) expl.appendChild(basCorrection);
+    // Le verdict en détail (la bonne réponse, la sienne, le piège, quand elle reviendra) : une seule feuille blanche sous le titre
+    const verdict = [...expl.children].filter(x => x.matches(".bonne-reponse, .ta-reponse, .piege-message, .correction-calcul, .aide-unite"));
+    const quand = basCorrection.querySelector(".info-revision");
+    if (quand) verdict.push(quand);
+    if (verdict.length) {
+      const feuille = document.createElement("div");
+      feuille.className = "expl-verdict";
+      expl.querySelector(".expl-tete").after(feuille);
+      feuille.append(...verdict);
+    }
 
-    const suivant = creerSuivant();
-    // « Voir le Short » : la vidéo s'ouvre, puis le focus revient sur « Question suivante » (Entrée continue)
-    if (revoir) revoir.onclick = () => {
-      if (document.getElementById("disposition").classList.contains("vue-qcm")) choisirVue("deux");
-      jouerShort(q.theme);
-      document.getElementById("lecteur").scrollIntoView({ behavior: mouvementDoux(), block: "nearest" });
-      suivant.focus({ preventScroll: true });
+    const suivant = creerSuivant(expl);
+    // « Voir le Short » : la vidéo dans une fenêtre, puis le focus revient sur « Question suivante » (Entrée continue)
+    if (revoir) revoir.onclick = () => ouvrirShorts(q.theme, suivant);
+    // Calcul raté : « Il fallait 2,4 Δ » à côté de la case (déjà dit par la correction)
+    const montrerValeur = () => {
+      const form = zone.querySelector("form.saisie-calcul");
+      if (reponse.juste || !form || q.type !== "calcul" || form.querySelector(".saisie-bonne")) return;
+      const r = q.reponse, p = document.createElement("p");
+      p.className = "saisie-bonne";
+      p.setAttribute("aria-hidden", "true");
+      p.innerHTML = "<small>Il fallait</small> <b></b> <span class=\"saisie-unite\"></span>";
+      p.querySelector("b").textContent = ecrireNombre(r.valeur, r.decimales === undefined ? 2 : r.decimales, r.signe === true);
+      p.querySelector(".saisie-unite").textContent = r.unite || "";
+      form.querySelector(".saisie-ligne").after(p);
     };
     // Entraînement : un calcul raté propose d'abord une étape et un deuxième essai, avant la correction.
     // Le premier essai reste celui qui compte (progression et score déjà notés ci-dessus).
@@ -1778,9 +1823,10 @@
     if (etape) {
       majBarreSerie();
       sauverPosition(numero + 1);
-      proposerEtape(q, reponse, expl, suivant, etape);
+      proposerEtape(q, reponse, expl, suivant, etape, montrerValeur);
       return;
     }
+    montrerValeur();
     suivant.focus({ preventScroll: true });
     majBarreSerie();                                       // le score suit dès la réponse
     sauverPosition(numero + 1);
@@ -1806,7 +1852,7 @@
     }
     return q.indice && !zone.querySelector(".indice") ? q.indice : null;
   }
-  function proposerEtape(q, reponse, expl, suivant, etape) {
+  function proposerEtape(q, reponse, expl, suivant, etape, montrerValeur) {
     const form = zone.querySelector("form.saisie-calcul"), champ = form.querySelector("input"), aide = form.querySelector(".saisie-aide");
     expl.hidden = true;
     suivant.hidden = true;
@@ -1816,7 +1862,7 @@
       '<p class="pas-encore-texte">Tu veux voir la première étape du calcul et réessayer\u00a0?</p>' +
       '<div class="pas-encore-actions"><button class="bouton" type="button">Afficher une étape</button><button class="bouton secondaire" type="button">Voir la correction</button></div>';
     montrerCompagnon(panneau.querySelector(".expl-diosl"), "pensif");
-    ecrireTexteMath(panneau.querySelector(".ta-reponse"), "Tu as tapé " + maReponseDe(reponse, q).replace(/ \(erreur [^)]*\)$/, "") + ".");
+    ecrireTexteMath(panneau.querySelector(".ta-reponse"), "Tu as tapé " + maReponseDe(reponse, q).replace(/ \(erreur [^)]*\)$/, "").replace(/\.$/, "") + ".");
     expl.before(panneau);
     const zoneAnnonce = document.getElementById("annonce-correction");
     zoneAnnonce.textContent = "";
@@ -1825,6 +1871,7 @@
     boutonEtape.focus({ preventScroll: true });
     montrerCorrection(panneau, boutonCorrection);
     const montrer = () => {
+      montrerValeur();
       expl.hidden = false;
       suivant.hidden = false;
       suivant.focus({ preventScroll: true });
@@ -1871,11 +1918,14 @@
   // progression ; dans une série du prof, le détail part avec la note (« t2.2 » : 2 étoiles, étape 2 ratée).
   function afficherTraceSerie(q) {
     zone.querySelector(".choix").remove();
+    zone.querySelector(".q-aides").remove();
+    zone.querySelector(".q-grille").classList.add("seule");
+    const carteQ = zone.querySelector(".q-carte");
     const carte = window.CreerTrace ? CreerTrace.carteSerie(q.trace, () => {
       CreerTrace.jouer(q.trace, "serie").then(r => { if (r && serie[numero] === q && !q.resultatTrace) repondreTrace(q, r); });
     }) : null;
-    if (carte) zone.appendChild(carte);
-    else zone.appendChild(Object.assign(document.createElement("p"), { className: "doux", textContent: "Ce tracé ne s'ouvre pas sur cette page." }));
+    if (carte) carteQ.appendChild(carte);
+    else carteQ.appendChild(Object.assign(document.createElement("p"), { className: "doux", textContent: "Ce tracé ne s'ouvre pas sur cette page." }));
     majBarreSerie();
     if (pageChargee) zone.querySelector(".enonce").focus({ preventScroll: true });
     clearTimeout(minuteurAnnonce);
@@ -1889,15 +1939,16 @@
     if (carte) carte.querySelectorAll("button").forEach(b => b.remove());
     detailReponses[numero] = "t" + r.etoiles + (r.ratees.length ? "." + r.ratees.join(".") : "");
     if (serieSpeciale && serieSpeciale.ami && serieSpeciale.ami.devoir && typeof Series !== "undefined") Series.envoyerAvancement(serieSpeciale.ami, numero + 1, serie.length);
-    zone.querySelector(".barre-remplie").style.width = Math.min(100, Math.round(((numero + 1) / serieNotee) * 100)) + "%";
+    majBarre(numero + 1);
     const expl = document.createElement("div");
     expl.className = "explication " + (r.etoiles === 3 ? "bien" : "mal");
     expl.innerHTML = '<div class="expl-tete"><img class="expl-diosl" alt="" width="52" height="57"><strong></strong></div><span></span>';
     montrerCompagnon(expl.querySelector(".expl-diosl"), r.etoiles === 3 ? "bouche-ouverte" : "pensif");
     expl.querySelector("strong").textContent = "Tracé terminé : " + r.etoiles + (r.etoiles > 1 ? " étoiles" : " étoile") + " sur 3.";
     expl.querySelector(":scope > span").textContent = CreerTrace.texteRatees(r.ratees) + " Le tracé ne compte pas dans le score des questions.";
-    zone.appendChild(expl);
-    const suivant = creerSuivant();
+    zone.querySelector(".q-grille").classList.remove("seule");
+    zone.querySelector(".q-cote").replaceChildren(expl);
+    const suivant = creerSuivant(expl);
     suivant.focus({ preventScroll: true });
     majBarreSerie();
     sauverPosition(numero + 1);
@@ -1905,7 +1956,8 @@
   }
 
   // « Question suivante » (ou « Voir mon score »), et « Arrêter ici » dans une longue série : après une réponse ou un tracé
-  function creerSuivant() {
+  // Dans la correction ; au téléphone, « Question suivante » reste fixé en bas de l'écran (.suite-serie)
+  function creerSuivant(expl) {
     const suivant = document.createElement("button");
     suivant.className = "bouton";
     const enCas = serieSpeciale && serieSpeciale.cas;
@@ -1926,10 +1978,13 @@
         if (inter) afficherInterlude(inter, afficherQuestion); else afficherQuestion();
       } else finDeSerie();
       // Dans un cas : on arrive sur ce que l'étape apporte de nouveau (ou sur l'énoncé), pas sur le haut du cas
-      const cible = numero < serie.length && enCas ? zone.querySelector(".contexte-etape.nouveau") || zone.querySelector(".difficulte, .enonce") : zone;
+      const cible = numero < serie.length && enCas ? zone.querySelector(".contexte-etape.nouveau") || zone.querySelector(".q-carte") : zone;
       cible.scrollIntoView({ behavior: mouvementDoux(), block: "start" });
     };
-    zone.appendChild(suivant);
+    const suite = document.createElement("div");
+    suite.className = "suite-serie";
+    suite.appendChild(suivant);
+    expl.appendChild(suite);
     // Une série longue : on peut s'arrêter à tout moment et voir son bilan sur les questions faites
     if (numero + 1 < serieNotee && numero >= 2 && !enCas) {
       const arreter = document.createElement("button");
@@ -1943,7 +1998,7 @@
         afficherBilan();
         zone.scrollIntoView({ behavior: mouvementDoux(), block: "start" });
       };
-      zone.appendChild(arreter);
+      expl.appendChild(arreter);
     }
     return suivant;
   }
@@ -1970,7 +2025,10 @@
     retour.className = "bouton bouton-retour";
     retour.textContent = (enCas ? "Revenir à l'étape " : "Revenir à la question ") + (numero + 1);
     retour.onclick = revenirQuestion;
-    zone.append(retour);
+    const suite = document.createElement("div");
+    suite.className = "suite-serie suite-retour";
+    suite.appendChild(retour);
+    zone.append(suite);
     zone.scrollIntoView({ behavior: mouvementDoux(), block: "start" });
     const enonce = zone.querySelector(".enonce");
     if (enonce) enonce.focus({ preventScroll: true });
@@ -1978,7 +2036,7 @@
   }
   function revenirQuestion() {
     if (!enRevue) return;
-    zone.querySelectorAll(".revue-tete, .bouton-retour").forEach(x => x.remove());
+    zone.querySelectorAll(".revue-tete, .suite-retour").forEach(x => x.remove());
     const faite = document.createDocumentFragment();
     faite.append(...zone.childNodes);
     dejaFaites[enRevue.k] = faite;
@@ -2002,20 +2060,22 @@
     let fixe = tete && getComputedStyle(tete).position !== "static" ? tete.getBoundingClientRect().bottom : 0;
     if (!barreSerie.hidden) fixe = Math.max(fixe, barreSerie.getBoundingClientRect().bottom);   // la ligne de la série, collée en haut
     const haut = Math.max(0, fixe) + 12;
-    const bas = window.innerHeight - basOnglets() - 12;        // au-dessus de la barre d'onglets du téléphone (mesurée)
+    const suite = bouton.closest(".suite-serie"), fixeEnBas = suite && getComputedStyle(suite).position === "fixed" ? suite.offsetHeight : 0;
+    const bas = window.innerHeight - basOnglets() - fixeEnBas - 12;        // au-dessus de la barre d'onglets du téléphone (mesurée)
     // Positions sans l'animation d'apparition (offsetTop ignore le petit glissement en cours)
     const surPage = el => { let y = 0; for (let x = el; x; x = x.offsetParent) y += x.offsetTop; return y - window.scrollY; };
     const r = { top: surPage(bloc) };
     r.bottom = r.top + bloc.offsetHeight;
     // Le bouton est collant : sa position mesurée peut être sa place « collée ». On part donc du bas de la correction.
-    const fin = r.bottom + 20 + bouton.offsetHeight;
+    const fin = bloc.contains(bouton) ? r.bottom : r.bottom + 20 + bouton.offsetHeight;
     // « Question suivante » est collant en bas (CSS) : il reste visible au-dessus de la barre d'onglets.
     // Tout tient (correction + bouton) : on descend juste ce qu'il faut. Sinon : le verdict en haut, le bouton en bas,
     // et le milieu de l'explication se lit en faisant défiler.
     const verdictVisible = r.top >= haut && r.top + 120 <= bas;
     if (verdictVisible && fin <= bas) return;                  // tout est déjà là
-    const descente = fin - r.top <= bas - haut ? fin - bas : r.top - haut;
-    if (descente > 0) window.scrollBy({ top: descente, behavior: mouvementDoux() });
+    const descente = r.top < haut || fin - r.top > bas - haut ? r.top - haut : fin - bas;
+    // Deux colonnes : la correction est en face de l'énoncé, parfois plus haut que l'écran ; on remonte alors à son titre
+    if (descente > 0 || r.top < haut) window.scrollBy({ top: descente, behavior: mouvementDoux() });
   }
   // La hauteur de la barre d'onglets fixée en bas (téléphone), 0 ailleurs
   function basOnglets() {
@@ -2117,19 +2177,21 @@
   }
   let minuteurAnnonce = null;
 
+  // Une fenêtre se ferme aussi d'un toucher à côté d'elle (closedby) ; Safari ne le connaît pas : on vérifie la position du doigt
+  function fermerAuDehors(d) {
+    d.setAttribute("closedby", "any");
+    if ("closedBy" in HTMLDialogElement.prototype) return;
+    const dehors = e => { const r = d.getBoundingClientRect(); return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom; };
+    let appuiDehors = false;
+    d.addEventListener("pointerdown", e => { appuiDehors = dehors(e); });
+    d.addEventListener("pointerup", e => { if (appuiDehors && dehors(e)) d.close(); });
+  }
   // ---------------- « Revoir la situation » d'un cas : une fenêtre (dialog), la page ne bouge pas ----------------
   function montrerSituation(cas, retour) {
     const d = document.createElement("dialog");
     d.className = "fenetre-situation";
     d.setAttribute("aria-label", "Situation du cas");
-    // Se ferme aussi d'un toucher à côté de la fenêtre (closedby) ; Safari ne le connaît pas : on vérifie la position du doigt
-    d.setAttribute("closedby", "any");
-    if (!("closedBy" in HTMLDialogElement.prototype)) {
-      const dehors = e => { const r = d.getBoundingClientRect(); return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom; };
-      let appuiDehors = false;
-      d.addEventListener("pointerdown", e => { appuiDehors = dehors(e); });
-      d.addEventListener("pointerup", e => { if (appuiDehors && dehors(e)) d.close(); });
-    }
+    fermerAuDehors(d);
     const titre = document.createElement("h2");
     titre.textContent = cas.titre;
     d.appendChild(titre);
@@ -2309,6 +2371,7 @@
     const liste = casDe(epreuveChoisie);
     const records = Coffre.lireJson("records");
     zone.classList.add("zone-liste");          // la liste des cas n'est pas dans une carte : chaque cas est sa carte
+    document.getElementById("rappel-calculatrice").hidden = true;
     zone.innerHTML = '<h2 class="titre-cas">Cas pratiques</h2>' +
       '<p class="doux intro-cas">Un client, une situation, plusieurs questions à la suite comme dans le sujet. Le contexte reste affiché jusqu\'à la fin.</p>' +
       '<div class="liste-cas"></div>';
@@ -2359,107 +2422,87 @@
     demarrer(questionsDuCas(cas.id), { cas });
   }
 
-  // ---------------- Autour du QCM : une seule ligne discrète en haut de l'épreuve ----------------
-  // Atelier des tracés, Examen blanc, Spécificités (le bouton « Son » est ajouté au bout par sons.js).
-  // Les cas pratiques ont leur pastille parmi les thèmes. Rien ne passe avant la première question.
+  // ---------------- Sous les thèmes : les outils de l'épreuve, en deux rayons ----------------
+  // « S'entraîner autrement » (cas pratiques, entraînement, examen et sujet blancs, à revoir) et « Comprendre » (Spécificités,
+  // Shorts, Atelier, mode histoire). Une ligne par outil : une icône, son nom, une phrase, un chiffre. Rien si l'outil n'existe pas.
   const CHAPITRES_DU_THEME = { U42: { "Conjugaison": "Chaîne des images" }, U43: { "Chaîne des conjugués": "Chaîne des images" } };
   function afficherMiseEnAvant(code) {
-    const zoneMA = document.getElementById("mise-en-avant");
-    zoneMA.innerHTML = "";
+    const boite = document.getElementById("mise-en-avant");
+    boite.innerHTML = '<div class="rayon"><h2>S\'entraîner autrement</h2></div><div class="rayon"><h2>Comprendre</h2></div>';
+    const [entrainer, comprendre] = boite.children;
     const niveaux = (typeof TRACES !== "undefined" ? TRACES : []).filter(N => N.epreuve === code);
     let etoiles = {};
     try { etoiles = JSON.parse(localStorage.getItem("traces") || "{}") || {}; } catch (err) {}
     const spec = document.getElementById("specificites");
-    const lien = (icone, texte, detail) => {
-      const a = document.createElement("a");
+    // cible : une adresse (lien) ou une fonction (bouton)
+    const ligne = (rayon, icone, texte, detail, chiffre, cible) => {
+      const a = document.createElement(typeof cible === "string" ? "a" : "button");
       a.className = "lien-avant";
-      a.innerHTML = '<span class="ico" aria-hidden="true"></span><span class="lien-avant-mot"></span>';
-      a.querySelector(".ico").classList.add(icone);
-      a.querySelector(".lien-avant-mot").textContent = texte;
-      if (detail) {
-        const d = document.createElement("small");
-        d.textContent = detail;
-        a.appendChild(d);
-      }
-      zoneMA.appendChild(a);
+      a.innerHTML = '<span class="rond"><span class="ico ' + icone + '" aria-hidden="true"></span></span><span class="lien-avant-mot"><b></b><small></small></span><em></em>';
+      a.querySelector("b").textContent = texte;
+      a.querySelector("small").textContent = detail;
+      a.querySelector("em").textContent = chiffre || "";
+      if (typeof cible === "string") a.href = cible; else { a.type = "button"; a.onclick = cible; }
+      rayon.appendChild(a);
       return a;
     };
-    // Le mode histoire (histoire.html) : le chemin de cette épreuve, en premier, turquoise comme son onglet du menu
-    const chemin = lien("i-chemin", "Mode histoire");
-    chemin.href = "histoire.html#" + code;
-    chemin.classList.add("lien-histoire");
+    const dues = questionsARevoir().filter(q => q.epreuve === code).length;
+    if (dues) ligne(entrainer, "i-calendrier", "À revoir", "Tes questions ratées, au bon moment.", dues + (dues > 1 ? " questions" : " question"), "#a-revoir/" + code).classList.add("lien-revoir");
+    if (casDe(code).length) ligne(entrainer, "i-cartes", "Cas pratiques", "Un client, plusieurs questions à la suite.", "", "#" + code + "/cas").dataset.compte = "cas";
+    if (entrainementDe(code).length) ligne(entrainer, "i-valide", "Entraînement", "Des questions en plus, pour refaire un thème.", "", "#" + code + "/entrainement").dataset.compte = "entrainement";
+    // L'examen blanc (examen.js), sur toutes les épreuves ; le sujet blanc, seulement si l'épreuve en a un (sujets-XX.js).
+    // Leur résumé (« 25 questions · 50 min · meilleure note 13,5 / 20 ») : le nombre dans la phrase, la durée ou la note à droite
+    const examen = (icone, nom, phrase, resume, adresse) => {
+      const morceaux = resume.split(" · "), suite = morceaux.slice(2).join(" · ");
+      const a = ligne(entrainer, icone, nom, suite ? suite.charAt(0).toUpperCase() + suite.slice(1) + "." : phrase, morceaux[1], adresse);
+      a.setAttribute("aria-label", nom + " : " + resume);
+    };
+    if (typeof Examen !== "undefined" && Examen.existe(code)) {
+      const r = Examen.resume(code);
+      examen("i-chrono", "Examen blanc", r.split(" · ")[0] + " mélangées.", r, "#" + code + "/examen");
+    }
+    if (typeof Examen !== "undefined" && Examen.existeSujet(code)) examen("i-dossier", "Sujet blanc", "Un sujet construit comme celui du BTS, noté sur 20.", Examen.resumeSujet(code), "#" + code + "/sujet");
+    // Les Spécificités : cette ligne est leur seul accès (le bloc replié n'est plus affiché sans elle)
+    if (spec.dataset.existe === "1") {
+      const calc = (SPECIFICITES.find(s => s.epreuve === code) || { blocs: [] }).blocs.some(b => b.type === "calculatrice");
+      const b = ligne(comprendre, calc ? "i-calcul" : "i-boussole", calc ? "Guide calculatrice" : "Spécificités",
+        calc ? "Les touches à utiliser, selon ton modèle." : "Normes, pièges et étapes à connaître dans cette épreuve.", "", () => {
+          const ouvrir = spec.hidden || !spec.open;
+          ouvrirSpecificites(ouvrir);
+          if (ouvrir) ((calc && spec.querySelector(".spec-type-calculatrice")) || spec).scrollIntoView({ behavior: mouvementDoux(), block: "start" });
+        });
+      b.id = "ouvrir-specificites";
+      b.setAttribute("aria-controls", "specificites");
+      majBoutonSpecificites();
+    }
+    const nbShorts = shortsDeLEpreuve().length;
+    if (nbShorts) {
+      const b = ligne(comprendre, "i-lecture", "Shorts", "Une notion expliquée en vidéo par DioSL.", nbShorts + (nbShorts > 1 ? " vidéos" : " vidéo"), () => ouvrirShorts(null, b));
+      b.setAttribute("aria-haspopup", "dialog");
+    }
+    const etoilesDe = liste => liste.reduce((t, N) => t + (etoiles[N.id] || 0), 0);
     if (niveaux.length) {
-      const gagnees = niveaux.reduce((t, N) => t + (etoiles[N.id] || 0), 0);
-      const a = lien("i-crayon", code === "U5" ? "L'œil à l'Atelier" : "Atelier", "★ " + gagnees + "/" + niveaux.length * 3);
-      if (code !== "U5") a.querySelector(".lien-avant-mot").insertAdjacentHTML("beforeend", '<span class="mot-long"> des tracés</span>');
-      a.href = "traces.html#" + code;
-      a.setAttribute("aria-label", a.querySelector(".lien-avant-mot").textContent + " : " + gagnees + " étoiles sur " + niveaux.length * 3);
+      const g = etoilesDe(niveaux), nom = code === "U5" ? "L'œil à l'Atelier" : "Atelier des tracés";
+      ligne(comprendre, "i-crayon", nom, "Construis l'image, le site vérifie chaque rayon.", "★ " + g + " sur " + niveaux.length * 3, "traces.html#" + code)
+        .setAttribute("aria-label", nom + " : " + g + " étoiles sur " + niveaux.length * 3);
     }
     // Un thème qui a son chapitre à l'Atelier (Conjugaison, Chaîne des conjugués → « Chaîne des images ») :
     // le lien ouvre le premier niveau du chapitre pas encore réussi (il est forcément ouvert), sinon le premier
     const chapitre = (CHAPITRES_DU_THEME[code] || {})[themeChoisi];
     const duChapitre = chapitre ? niveaux.filter(N => N.chapitre === chapitre) : [];
     if (duChapitre.length) {
-      const g = duChapitre.reduce((t, N) => t + (etoiles[N.id] || 0), 0);
-      const suivant = duChapitre.find(N => !etoiles[N.id]) || duChapitre[0];
-      const a = lien("i-crayon", chapitre, "★ " + g + "/" + duChapitre.length * 3);
-      a.href = "traces.html#" + suivant.id;
-      a.setAttribute("aria-label", chapitre + ", chapitre de l'Atelier des tracés : " + g + " étoiles sur " + duChapitre.length * 3);
+      const g = etoilesDe(duChapitre), suivant = duChapitre.find(N => !etoiles[N.id]) || duChapitre[0];
+      ligne(comprendre, "i-crayon", chapitre, "Les tracés de ton thème, à l'Atelier.", "★ " + g + " sur " + duChapitre.length * 3, "traces.html#" + suivant.id)
+        .setAttribute("aria-label", chapitre + ", chapitre de l'Atelier des tracés : " + g + " étoiles sur " + duChapitre.length * 3);
     }
-    // L'examen blanc (examen.js), sur toutes les épreuves
-    if (typeof Examen !== "undefined" && Examen.existe(code)) {
-      const a = lien("i-chrono", "Examen blanc");
-      a.href = "#" + code + "/examen";
-      const resume = document.createElement("span");
-      resume.className = "visuellement-cache";
-      resume.textContent = " : " + Examen.resume(code);
-      a.appendChild(resume);
-    }
-    // Le sujet blanc (examen.js), seulement sur une épreuve qui a un sujet (sujets-XX.js)
-    if (typeof Examen !== "undefined" && Examen.existeSujet(code)) {
-      const a = lien("i-dossier", "Sujet blanc");
-      a.href = "#" + code + "/sujet";
-      const resume = document.createElement("span");
-      resume.className = "visuellement-cache";
-      resume.textContent = " : " + Examen.resumeSujet(code);
-      a.appendChild(resume);
-    }
-    // Les Spécificités : ce bouton est leur seul accès (le bloc replié n'est plus affiché sans lui)
-    if (spec.dataset.existe === "1") {
-      const calc = (SPECIFICITES.find(s => s.epreuve === code) || { blocs: [] }).blocs.some(b => b.type === "calculatrice");
-      const b = document.createElement("button");
-      b.type = "button";
-      b.className = "lien-avant";
-      b.id = "ouvrir-specificites";
-      b.setAttribute("aria-controls", "specificites");
-      b.innerHTML = '<span class="ico" aria-hidden="true"></span><span class="lien-avant-mot"></span>';
-      b.querySelector(".ico").classList.add(calc ? "i-calcul" : "i-boussole");
-      b.querySelector(".lien-avant-mot").textContent = calc ? "Guide calculatrice" : "Spécificités";
-      b.onclick = () => {
-        const ouvrir = spec.hidden || !spec.open;
-        ouvrirSpecificites(ouvrir);
-        if (ouvrir) {
-          const cible = (calc && spec.querySelector(".spec-type-calculatrice")) || spec;
-          cible.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
-        }
-      };
-      zoneMA.appendChild(b);
-      majBoutonSpecificites();
-    }
-    // « Vu en cours ? » : la liste des thèmes, une case « Pas encore vu en cours » devant chacun
-    if (ordinairesDe(code).length) {
-      const b = document.createElement("button");
-      b.type = "button";
-      b.className = "lien-avant";
-      b.id = "ouvrir-vu-en-cours";
-      b.setAttribute("aria-controls", "vu-en-cours");
-      b.innerHTML = '<span class="ico i-coche" aria-hidden="true"></span><span class="lien-avant-mot">Vu en cours\u00a0?</span>';
-      b.onclick = () => afficherVuEnCours(document.getElementById("vu-en-cours").hidden);
-      zoneMA.appendChild(b);
-    }
+    // Le mode histoire (histoire.html) : le chemin de cette épreuve, turquoise comme son onglet du menu
+    const court = (EPREUVES.find(e => e.code === code) || {}).court;
+    ligne(comprendre, "i-chemin", "Mode histoire", "Avance de case en case" + (court ? " en " + court : "") + ".", "", "histoire.html#" + code).classList.add("lien-histoire");
+    // « Vu en cours » : la phrase sous les outils ouvre la liste des thèmes, une case devant chacun
+    document.getElementById("ligne-vu-en-cours").hidden = !ordinairesDe(code).length;
     afficherVuEnCours(false);
-    zoneMA.hidden = !zoneMA.childElementCount;
   }
+  document.getElementById("ouvrir-vu-en-cours").onclick = () => afficherVuEnCours(document.getElementById("vu-en-cours").hidden);
 
   // ---------------- « Vu en cours ? » : les thèmes pas encore vus en cours ----------------
   // Un thème coché passe en fin de liste (afficherThemes) et en dernier dans « Tous les thèmes ». Il n'est jamais caché.
@@ -2544,7 +2587,7 @@
       p.className = "spec-retour";
       const b = document.createElement("button");
       b.type = "button";
-      b.textContent = "Revenir aux questions";
+      b.textContent = serie.length ? "Revenir aux questions" : "Revenir à l'épreuve";
       b.onclick = () => {
         ouvrirSpecificites(false);
         // Venu d'un lien « Le piège : … » : retour à la correction, là où elle était, focus sur ce lien
@@ -2955,19 +2998,23 @@
     const record = serieEnCours >= 5 && serieEnCours > recordAvantSuite, sansFaute = serieEnCours > 0 && !erreurs.length;
     return { record, sansFaute, texte: record ? "Record : " + serieEnCours + " d'affilée" : serieEnCours + " d'affilée" + (sansFaute ? " · sans faute" : "") };
   }
-  function htmlBarre(pourcent) {
-    const e = etatBarre();
-    return '<div class="barre-serie-q"' + (e.sansFaute ? " data-sans-faute" : "") + (e.record ? " data-record" : "") + ' style="--chaleur:' + chaleur.toFixed(3) + '">' +
-      '<p class="affilee"' + (serieEnCours >= 2 ? "" : " hidden") + ">" + e.texte + "</p>" +
-      '<div class="barre"><div class="barre-remplie" style="width:' + pourcent + '%"></div></div></div>';
-  }
-  function majAffilee(monte) {
-    const b = zone.querySelector(".barre-serie-q");
-    if (!b) return;
-    const e = etatBarre(), a = b.querySelector(".affilee");
+  // La barre est dans la ligne de la série (#barre-q), la même d'une question à l'autre : elle glisse. faites = questions
+  // répondues. Un cas pratique : un trait par étape, celle en cours entourée.
+  function majBarre(faites) {
+    const b = document.getElementById("barre-q"), e = etatBarre(), pas = b.querySelector(".pas-cas"), cas = !!(serieSpeciale && serieSpeciale.cas);
+    b.querySelector(".barre").hidden = cas;
+    pas.hidden = !cas;
+    if (cas) pas.innerHTML = Array.from({ length: serieNotee }, (x, i) => "<i" + (i < faites ? ' class="ok"' : i === faites ? ' class="ici"' : "") + "></i>").join("");
+    else b.querySelector(".barre-remplie").style.width = Math.min(100, Math.round(faites / serieNotee * 100)) + "%";
     b.style.setProperty("--chaleur", chaleur.toFixed(3));
     b.toggleAttribute("data-sans-faute", e.sansFaute);
     b.toggleAttribute("data-record", e.record);
+  }
+  // « N d'affilée », dans la ligne au-dessus de l'énoncé
+  function majAffilee(monte) {
+    const a = zone.querySelector(".affilee"), e = etatBarre();
+    if (!a) return;
+    a.toggleAttribute("data-record", e.record);
     a.hidden = serieEnCours < 2;
     a.textContent = e.texte;
     if (monte && !a.hidden) { a.classList.remove("monte"); void a.offsetWidth; a.classList.add("monte"); }
@@ -3078,8 +3125,8 @@
   // son image, qui glisse et saute.
   function afficherInterlude(inter, ensuite) {
     zone.classList.remove("zone-liste", "en-revue");
-    zone.innerHTML = htmlBarre(Math.min(100, Math.round((numero / serieNotee) * 100))) +
-      '<div class="interlude"><div class="diosl-cote"><div class="interlude-ourson"></div><p class="bulle-diosl" aria-live="polite"></p></div></div>';
+    majBarre(numero);
+    zone.innerHTML = '<div class="interlude"><div class="diosl-cote"><div class="interlude-ourson"></div><p class="bulle-diosl" aria-live="polite"></p></div></div>';
     const boite = zone.querySelector(".interlude"), bulle = boite.querySelector(".bulle-diosl"), place = boite.querySelector(".interlude-ourson");
     // Piège du BTS : le faux et le juste dans un encadré, affiché d'un coup (l'élève lit à son rythme, sans attendre la bulle)
     if (inter.piege) {
@@ -3188,8 +3235,8 @@
     finPremiersFaite = true;
     const suite = () => (doitDemanderPseudo() ? afficherPseudo() : suiteFinPremiers());
     if (!window.AVATARS || !window.AVATARS.length) { suite(); return; }
-    zone.innerHTML = htmlBarre(100) +
-      '<div class="fin-premiers"><h2 tabindex="-1">Choisis qui t\'accompagne</h2>' +
+    majBarre(serieNotee);
+    zone.innerHTML = '<div class="fin-premiers"><h2 tabindex="-1">Choisis qui t\'accompagne</h2>' +
       '<p class="fin-texte">Il sera là à chaque correction. Tu pourras le changer dans ton profil.</p>' +
       '<div class="premiers-choix"><div class="premiers-grand" aria-hidden="true"></div>' +
       '<fieldset class="choix-perso" id="premiers-perso" hidden><legend>Ton personnage\u00a0: <span id="premiers-perso-nom">DioSL</span></legend><div class="perso-rangee"></div></fieldset></div>' +
@@ -3228,8 +3275,8 @@
   }
   function afficherPseudo() {
     try { ecrireBulles(Object.assign(lireBulles(), { pseudo: 1 })); } catch (e) {}
-    zone.innerHTML = htmlBarre(100) +
-      '<div class="fin-premiers fin-pseudo"><h2 class="visuellement-cache" tabindex="-1">Comment je t\'appelle ?</h2>' +
+    majBarre(serieNotee);
+    zone.innerHTML = '<div class="fin-premiers fin-pseudo"><h2 class="visuellement-cache" tabindex="-1">Comment je t\'appelle ?</h2>' +
       '<div class="bilan-dit"><p class="bulle-diosl" aria-live="polite"></p><div class="bilan-dit-perso"></div></div>' +
       '<form class="pseudo-form" autocomplete="off" novalidate>' +
         '<label for="premiers-pseudo">Ton prénom ou un pseudo</label>' +
@@ -3329,7 +3376,7 @@
   // (Les images du nounours sont dans le dossier img/.)
   function palierDe(pourcent) {
     if (pourcent === 100) return { nom: "or", titre: "Sans faute !", sous: "Même " + nomCompagnon() + " n'en revient pas.", nounours: "choque", confettis: 160 };
-    if (pourcent >= 80) return { nom: "or", titre: "Très bien", sous: "Le thème est presque maîtrisé. Relis les quelques erreurs ci-dessous.", nounours: "clin-doeil", confettis: 90 };
+    if (pourcent >= 80) return { nom: "or", titre: "Très bien", sous: "Le thème est presque maîtrisé. Relis les quelques erreurs de la série.", nounours: "clin-doeil", confettis: 90 };
     if (pourcent >= 60) return { nom: "argent", titre: "Plus de la moitié", sous: "Relis tes erreurs, puis refais la série : ça devrait passer.", nounours: "bouche-ouverte", confettis: 0 };
     if (pourcent >= 50) return { nom: "bronze", titre: "Les bases sont là", sous: "Relis l'explication de chaque erreur avant de refaire la série.", nounours: "pensif", confettis: 0 };
     // Moins de la moitié : aucun ton de victoire (pas de confettis, pas de son de fin, compagnon pensif)
@@ -3400,6 +3447,8 @@
     zone.classList.remove("zone-liste");
     try { if (!seanceRevision && !modeRevision) { sessionStorage.removeItem(CLE_POSITION + ":" + location.hash); oublierReprise(); } } catch (e) {}
     montrerPasser(null);                                          // séance finie : plus rien à passer
+    majBarre(serieNotee);
+    if (persoQuestion) { persoQuestion.arreter(); persoQuestion = null; }
     const pourcent = Math.round((score / nbNotees) * 100);
     let palier = palierDe(pourcent);
     const premiers = seanceRevision && seanceMode === "premiers";
@@ -3418,7 +3467,9 @@
     if (seanceRevision && seanceMode === "seance") window.compter?.("seance-finie", "Séance du jour finie");
 
     zone.innerHTML =
-      '<div class="bilan palier-' + palier.nom + '">' +
+      // À gauche la carte dorée du résultat et la suite à faire ; à droite les erreurs, puis le reste (partager, le guide).
+      // Les cinq premières questions : une seule colonne, dans l'ordre (résultat, erreurs, réglages, suite).
+      '<div class="bilan-grille"><div class="bilan palier-' + palier.nom + '">' +
         '<div class="bilan-tete">' +
           '<div class="anneau"><div class="anneau-int"><p class="score">0 %<small>' + (premiers ? (score > 1 ? "justes" : "juste") : score + " / " + nbNotees) + "</small></p></div></div>" +
           '<img class="bilan-nounours" alt="" width="96" height="106">' +
@@ -3427,7 +3478,8 @@
         '<p class="bilan-sous"></p>' +
         '<div class="bilan-stats"></div>' +
         '<div class="bilan-actions"></div>' +
-      "</div>";
+      '</div><div class="bilan-apres"></div></div>';
+    const apres = zone.querySelector(".bilan-apres");
     montrerCompagnon(zone.querySelector(".bilan-nounours"), palier.nounours);
     let persoBilan = null;           // le compagnon animé du bilan (il saute à 100 %, voir l'anneau plus bas)
     // La phrase du compagnon au-dessus du score (rythme.js, PHRASES_DIOSL : 80 % et plus, 50 à 79 %, moins de 50 %) :
@@ -3483,8 +3535,8 @@
       ? (erreurs.length === 0 ? "Révision du jour terminée. Les questions reviendront de plus en plus tard." : "Les questions ratées reviendront demain, les autres plus tard. À demain !")
       : casFini
       ? "Cas pratique « " + casFini.titre + " » : " + score + (score > 1 ? " étapes réussies sur " : " étape réussie sur ") + nbNotees + ". " +
-        (pourcent === 100 ? "Le cas est réussi de bout en bout." : erreurs.length === 1 ? "Relis l'étape ratée ci-dessous, puis refais le cas."
-          : pourcent >= 50 ? "Relis les étapes ratées ci-dessous, puis refais le cas." : "Relis chaque étape ratée ci-dessous avant de refaire le cas.")
+        (pourcent === 100 ? "Le cas est réussi de bout en bout." : erreurs.length === 1 ? "Relis l'étape ratée, puis refais le cas."
+          : pourcent >= 50 ? "Relis les étapes ratées, puis refais le cas." : "Relis chaque étape ratée avant de refaire le cas.")
       : modeRevision
       ? (erreurs.length === 0 ? "Toutes tes erreurs sont corrigées." : "Encore " + erreurs.length + " à retravailler.")
       : palier.sous;
@@ -3654,6 +3706,15 @@
         if (titre) { titre.tabIndex = -1; titre.focus({ preventScroll: true }); }
       }));
     }
+    // Deux gros boutons au plus dans la carte dorée ; les autres deviennent des liens à droite, avec « Partager »
+    if (!premiers) {
+      const plus = document.createElement("div"), tous = [...actions.querySelectorAll(":scope > button.bouton")].filter(b => !b.hidden);
+      plus.className = "bilan-plus";
+      tous.slice(2).forEach(b => { b.className = "lien-correction"; plus.appendChild(b); });
+      const partage = zone.querySelector(".bilan-partage");
+      if (partage) plus.appendChild(partage);
+      if (plus.childElementCount) apres.appendChild(plus);
+    }
 
     // Guide à 9 € (lettre.js) : en Vision seulement, sous « Partager », une fois par visite, jamais aux premiers pas
     // ni quand une autre demande peut s'afficher (créer un compte, Mes amis) : une seule demande à la fois.
@@ -3675,7 +3736,7 @@
             }).catch(() => { guide.hidden = false; });
           }
         }
-        if (!(window.compteUid && prof === "1")) (zone.querySelector(".bilan-partage") || actions).after(guide);
+        if (!(window.compteUid && prof === "1")) apres.appendChild(guide);
       }
     }
 
@@ -3732,14 +3793,17 @@
     }
     requestAnimationFrame(etape);
 
+    // Les erreurs : une carte dépliable par question ratée, avec la réponse donnée, la bonne et l'explication
     if (erreurs.length > 0) {
-      const titre = document.createElement("h3");
-      titre.textContent = premiers ? "Tes erreurs, avec la bonne réponse" : "Tes erreurs de la série";
+      const titre = document.createElement("h2");
+      titre.className = "erreurs-titre";
+      titre.textContent = premiers ? "Tes erreurs, avec la bonne réponse" : erreurs.length > 1 ? "Tes " + erreurs.length + " erreurs" : "Ton erreur";
       const liste = document.createElement("ul");
-      liste.className = "erreurs";
+      liste.className = "erreurs erreurs-pliees";
       erreurs.forEach(q => {
         const li = document.createElement("li");
-        li.innerHTML = "<strong></strong><span class='erreur-tienne'></span><span class='erreur-reponse'></span><span class='doux'></span>";
+        li.innerHTML = "<details><summary><strong></strong></summary><span class='erreur-tienne'></span><span class='erreur-reponse'></span><span class='doux'></span></details>";
+        if (erreurs.length === 1 || premiers) li.firstChild.open = true;
         ecrireTexteMath(li.querySelector("strong"), q.question);
         if (q.nsp) li.querySelector(".erreur-tienne").textContent = "✕ Tu as répondu « Je ne sais pas »";
         else if (q.maReponse) ecrireTexteMath(li.querySelector(".erreur-tienne"), "✕ " + (q.type === "calcul" ? "Tu as tapé " : q.type === "pose" ? "Tu as " : q.type === "redaction" ? "" : "Ta réponse : ") + q.maReponse); else li.querySelector(".erreur-tienne").remove();
@@ -3750,14 +3814,18 @@
         ecrireTexteMath(li.querySelector(".doux"), q.explication);
         liste.appendChild(li);
       });
-      zone.append(titre, liste);
+      apres.prepend(titre, liste);
     }
+    const invitation = !premiers && zone.querySelector(".invitation-compte");
+    if (invitation) apres.appendChild(invitation);
+    // Rien à relire ni à proposer à droite : une seule colonne
+    if (premiers || !apres.querySelector(".erreurs, .bilan-guide, .invitation-compte")) zone.querySelector(".bilan-grille").classList.add("seule");
     // Premiers pas : les erreurs d'abord, puis les réglages (personnage, année, objectif), puis la suite
     if (premiers) {
       const reglages = zone.querySelector(".reglages-bilan"), suite = zone.querySelector(".bilan-actions"), objectif = zone.querySelector(".bilan-objectif");
-      if (reglages) zone.appendChild(reglages);
-      if (suite) { suite.classList.add("bilan-actions-fin"); zone.appendChild(suite); }
-      if (objectif) zone.appendChild(objectif);
+      if (reglages) apres.appendChild(reglages);
+      if (suite) { suite.classList.add("bilan-actions-fin"); apres.appendChild(suite); }
+      if (objectif) apres.appendChild(objectif);
     }
   }
 
@@ -3862,23 +3930,14 @@
     epreuveChoisie = (s.questions.find(q => !q.eleve) || { epreuve: "U5" }).epreuve;
     themeChoisi = "Tous";
     onglet = "selection";
-    document.getElementById("themes").innerHTML = "";
-    document.getElementById("aide-erreurs").hidden = true;
-    document.getElementById("vu-en-cours").hidden = true;
-    document.getElementById("legende-etoile").hidden = true;
+    afficherFiltresErreurs([], null);
     const spec = document.getElementById("specificites");
     spec.hidden = true;
     delete spec.dataset.epreuve;
     main.classList.remove("vue-specificites");
-    document.getElementById("mise-en-avant").hidden = true;
-    const barreEpreuve = document.getElementById("progression-epreuve");
-    if (barreEpreuve) barreEpreuve.hidden = true;
-    const dispo = document.getElementById("disposition");
-    dispo.classList.remove("vue-qcm", "vue-deux", "vue-shorts");
-    dispo.classList.add("vue-qcm");
-    document.querySelector(".vues").hidden = true;
     document.getElementById("rappel-calculatrice").hidden = !s.questions.some(q => q.type === "calcul" || q.type === "pose");
     demarrer(s.questions, { selection: true, ami: s });
+    replierPage(false);
     zone.scrollIntoView({ behavior: mouvementDoux(), block: "start" });
   }
   function selonAdresse() {
@@ -3924,6 +3983,12 @@
   };
   document.getElementById("retour").onclick = () => {
     if (cheminActuel) { location.href = cheminActuel.page; return; }    // série d'une case du chemin : on y revient
+    if (dansLEpreuve()) {                                               // liste des cas, examens : la page de l'épreuve
+      history.pushState("", "", "#" + epreuveChoisie);
+      ouvrirEpreuve(epreuveChoisie, null);
+      window.scrollTo({ top: 0, behavior: "auto" });
+      return;
+    }
     history.pushState("", "", "qcm.html");
     document.querySelector("main").classList.remove("large");
     afficherEpreuves();

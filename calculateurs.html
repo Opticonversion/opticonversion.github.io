@@ -19,10 +19,9 @@
 <meta name="twitter:card" content="summary_large_image">
 <!-- fin du partage -->
 
-<meta name="theme-color" content="#13171f">
-<meta name="color-scheme" content="dark"><style>html { background: #13171f; }</style><!-- fond sombre dès la première image : pas de flash blanc entre deux pages -->
+<meta name="theme-color" content="#edc063">
+<meta name="color-scheme" content="light"><style>html { background: #fff8ea; }</style><!-- fond crème dès la première image : pas de flash entre deux pages -->
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='none' stroke='%23d9b26f' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23d9b26f'/%3E%3C/svg%3E">
-<script>/* Fond choisi par l'élève (profil), appliqué avant l'affichage */ try { if (localStorage.getItem("fond") === "clair") { document.documentElement.dataset.fond = "clair"; var m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = "#1a1f2a"; } } catch (e) {}</script>
 <link rel="preload" href="polices/bodoni-moda.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="polices/atkinson-hyperlegible-next.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="polices/nunito.woff2" as="font" type="font/woff2" crossorigin>
@@ -34,7 +33,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Opticonversion">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<link rel="stylesheet" href="style.css?v=08117798">
+<link rel="stylesheet" href="style.css?v=4da4f21d">
+<link rel="stylesheet" href="pages.css?v=20e3a6ad">
 </head>
 
 <!-- ============================================================
@@ -59,16 +59,18 @@
     <a href="pdf-u5.html">Pack</a>
   </nav>
 </header>
-<main class="vaste page-calculs">
-  <!-- Le haut de la page : le titre, sa phrase, et le compagnon de l'élève qui dépasse de derrière le premier bloc -->
-  <div class="tete-page">
-    <h1 class="apparait">Outils de calcul</h1>
-    <p class="sous-titre apparait" style="--d:2">Le résultat avec le détail du calcul, ligne par ligne, pour vérifier tes exercices.</p>
-    <img class="tete-compagnon apparait" style="--d:3" data-pose="bouche-fermee" src="img/nounours-bouche-fermee.svg" alt="" width="120" height="132">
+<main class="page-b page-calculs">
+  <div class="tete-doree">
+    <div class="td-dedans">
+      <h1>Outils de calcul</h1>
+      <p class="sous-titre">Le résultat, avec le calcul écrit ligne par ligne.</p>
+      <img class="tete-compagnon" data-debout data-pose="bouche-fermee" src="img/nounours-bouche-fermee.svg" alt="" width="172" height="190">
+    </div>
   </div>
 
-  <!-- Sommaire : chaque calculateur a son adresse (calculateurs.html#prismes).
-       Ordinateur : colonne fixe à gauche, le calculateur à l'écran en or. Téléphone : une rangée qu'on fait glisser, collée sous l'en-tête. -->
+  <!-- La liste des outils ; chacun a son adresse (calculateurs.html#prismes). Un seul est ouvert à la fois (script en bas de page) :
+       à droite de la liste sur ordinateur, à la place de la liste sur téléphone. -->
+  <div class="deux-colonnes">
   <nav class="sommaire-calculs" aria-label="Sommaire des calculateurs">
     <p class="sommaire-partie">Vision et lentilles</p>
     <ul>
@@ -94,10 +96,11 @@
   </nav>
 
   <div class="calculs-contenu">
+  <button type="button" class="tous-les-outils" id="tous-les-outils">Tous les outils</button>
   <h2 class="partie-calculs" id="vision">Vision et lentilles</h2>
 
   <!-- ---------- Transposition ---------- -->
-  <section class="calculateur apparait" style="--d:4" id="transposition">
+  <section class="calculateur ouvert" id="transposition">
     <h3>Transposition de formule</h3>
     <p class="aide">Passe d'un cylindre positif à négatif (ou l'inverse).</p>
     <div class="champs">
@@ -110,7 +113,7 @@
   </section>
 
   <!-- ---------- Distance verre-œil ---------- -->
-  <section class="calculateur apparait" style="--d:5" id="verre-oeil">
+  <section class="calculateur" id="verre-oeil">
     <h3>Compensation de distance verre-œil</h3>
     <p class="aide">Convertit une correction lunettes en lentilles (ou l'inverse).</p>
     <div class="champs">
@@ -130,7 +133,7 @@
   </section>
 
   <!-- ---------- Prentice ---------- -->
-  <section class="calculateur apparait" style="--d:6" id="prentice">
+  <section class="calculateur" id="prentice">
     <h3>Effet prismatique (règle de Prentice)</h3>
     <p class="aide">Prisme induit quand l'œil regarde à côté du centre optique (verre sphérique). Pour un verre torique, prends la puissance du méridien concerné (<a href="#meridien">calcul du méridien</a>).</p>
     <div class="champs">
@@ -151,7 +154,7 @@
   </section>
 
   <!-- ---------- Méridien et équivalent sphérique (calculateurs.js) ---------- -->
-  <section class="calculateur apparait" style="--d:7" id="meridien">
+  <section class="calculateur" id="meridien">
     <h3>Puissance dans un méridien et équivalent sphérique</h3>
     <p class="aide">Cylindre en − ou en +, les deux marchent (<a href="#transposition">transposition</a>). Sans angle, tu as les deux méridiens principaux.</p>
     <div class="champs">
@@ -165,7 +168,7 @@
   </section>
 
   <!-- ---------- Prismes (calculateurs.js) : composer, décomposer, décentrement ---------- -->
-  <section class="calculateur apparait" style="--d:8" id="prismes">
+  <section class="calculateur" id="prismes">
     <h3>Prismes</h3>
     <p class="aide">Les prismes se tapent sans signe : la base donne le sens. Repère TABO, porteur vu de face, notation 360° : OD 0° = base nasale (interne), OG 0° = base temporale (externe), 90° = base supérieure.</p>
 
@@ -220,7 +223,7 @@
   </section>
 
   <!-- ---------- Kératométrie (calculateurs-2.js) ---------- -->
-  <section class="calculateur apparait" style="--d:9" id="keratometrie">
+  <section class="calculateur" id="keratometrie">
     <h3>Kératométrie</h3>
     <p class="aide">K (δ) = 337,5 / r (mm), indice d'étalonnage 1,3375. Le second rayon est mesuré à 90° du premier.</p>
     <div class="champs">
@@ -243,7 +246,7 @@
   </section>
 
   <!-- ---------- Accommodation (calculateurs-2.js) ---------- -->
-  <section class="calculateur apparait" style="--d:10" id="accommodation">
+  <section class="calculateur" id="accommodation">
     <h3>Accommodation et addition</h3>
     <p class="aide">R est l'amétropie, écrite comme sa compensation de loin (myope de −2 : R = −2 ; emmétrope : 0). Distances comptées depuis l'œil. Le sujet garde la moitié de son amplitude en réserve.</p>
     <div class="champs">
@@ -256,7 +259,7 @@
   </section>
 
   <!-- ---------- Acuité (calculateurs-2.js) ---------- -->
-  <section class="calculateur apparait" style="--d:11" id="acuite">
+  <section class="calculateur" id="acuite">
     <h3>Acuité visuelle</h3>
     <p class="aide">Passe des dixièmes au logMAR et à l'échelle de Snellen (6/… en mètres, 20/… en pieds).</p>
     <div class="champs">
@@ -276,7 +279,7 @@
   </section>
 
   <!-- ---------- Aniséiconie (calculateurs-2.js) ---------- -->
-  <section class="calculateur apparait" style="--d:12" id="aniseiconie">
+  <section class="calculateur" id="aniseiconie">
     <h3>Aniséiconie en lunettes</h3>
     <p class="aide">Estimation du BTS : induite ≈ distance verre-œil (cm) × différence des puissances, en % ; axile ≈ 1,7 % par dioptrie. Pour un verre torique, prends l'équivalent sphérique (<a href="#meridien">calcul</a>).</p>
     <div class="champs">
@@ -297,7 +300,7 @@
   <h2 class="partie-calculs" id="optique">Optique</h2>
 
   <!-- ---------- Conjugaison d'une lentille mince (calculateurs-2.js, optique.js) ---------- -->
-  <section class="calculateur apparait" style="--d:13" id="conjugaison">
+  <section class="calculateur" id="conjugaison">
     <h3>Conjugaison d'une lentille mince</h3>
     <p class="aide">Valeurs algébriques en mm, la lumière va de gauche à droite : OA est négatif pour un objet réel, positif pour un objet virtuel. Pour plusieurs lentilles, va dans l'<a href="traces.html">Atelier des tracés</a>.</p>
     <div class="champs">
@@ -318,7 +321,7 @@
   <h2 class="partie-calculs" id="eco">Économie-gestion</h2>
 
   <!-- ---------- Prix et marges (calculateurs.js) ---------- -->
-  <section class="calculateur apparait" style="--d:9" id="marges">
+  <section class="calculateur" id="marges">
     <h3>Prix et marges</h3>
     <p class="aide">HT et TTC, marge brute, taux de marque, taux de marge, coefficient multiplicateur. Sans coût d'achat, tu as seulement le passage HT ↔ TTC.</p>
     <div class="champs">
@@ -341,7 +344,7 @@
   </section>
 
   <!-- ---------- Seuil de rentabilité et point mort (calculateurs-2.js) ---------- -->
-  <section class="calculateur apparait" style="--d:14" id="seuil">
+  <section class="calculateur" id="seuil">
     <h3>Seuil de rentabilité et point mort</h3>
     <p class="aide">Tout en HT. SR = charges fixes / taux de marge sur coût variable ; point mort = SR / CA × 12 mois, ventes régulières sur l'année.</p>
     <div class="champs">
@@ -365,6 +368,7 @@
     <p class="aide lien-entrainement"><a href="qcm.html#U3/Seuil%20de%20rentabilit%C3%A9">Questions pour t'entraîner : Seuil de rentabilité (Éco)</a></p>
   </section>
   </div>
+</div>
 </main>
 
 <footer><span class="pied-marque"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13" fill="none" stroke="#d9b26f" stroke-width="2.5"/><circle cx="16" cy="16" r="5.5" fill="#d9b26f"/><circle cx="18.5" cy="13.5" r="1.6" fill="#0b0d12"/></svg>Opticonversion</span><span>© 2026</span><span class="pied-liens"><a href="notions.html">Notions</a> <span aria-hidden="true">·</span> <a href="confidentialite.html">Confidentialité</a> <span aria-hidden="true">·</span> <a href="mentions-legales.html">Mentions légales</a> <span aria-hidden="true">·</span> <a href="mailto:opticonversion.bts@gmail.com">Contact</a></span></footer>
@@ -524,45 +528,48 @@
 <script src="optique.js?v=968042ca"></script>
 <script src="calculateurs-2.js?v=7d95813a"></script>
 <script>
-  // Sommaire : le calculateur qui occupe l'écran est mis en or (aria-current), et sur téléphone
-  // la rangée du sommaire glisse pour le garder visible.
+  // Un seul outil ouvert à la fois : celui de l'adresse (#prentice, ou une partie d'un outil : #decentrement), sinon le premier.
+  // Téléphone : sans outil dans l'adresse, seule la liste est là ; le bouton Retour du téléphone y ramène aussi.
   {
-    const liens = [...document.querySelectorAll(".sommaire-calculs a")];
-    const cibles = liens.map(a => document.getElementById(a.hash.slice(1))).filter(Boolean);
-    let actif = null;
-    const marquer = id => {
-      if (id === actif) return;
-      actif = id;
-      liens.forEach(a => {
-        const oui = a.hash === "#" + id;
-        if (oui) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current");
-        if (oui && matchMedia("(max-width: 999px)").matches) {
-          const rangee = a.closest(".sommaire-calculs");
-          rangee.scrollTo({ left: a.offsetLeft - 16, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-        }
-      });
+    const page = document.querySelector(".page-calculs"), liens = [...document.querySelectorAll(".sommaire-calculs a")];
+    const outils = [...document.querySelectorAll(".calculateur")];
+    const PARTIES = { vision: "transposition", optique: "conjugaison", eco: "marges" };      // anciennes adresses des trois parties
+    const telephone = matchMedia("(max-width: 720px)");
+    let ouvert = null;
+    const ouvrir = arrivee => {
+      let id = ""; try { id = decodeURIComponent(location.hash.slice(1)); } catch (e) {}
+      const cible = document.getElementById(PARTIES[id] || id), demande = cible && cible.closest(".calculateur");
+      const avant = ouvert, outil = demande || outils[0];
+      ouvert = demande ? outil.id : null;
+      outils.forEach(o => o.classList.toggle("ouvert", o === outil));
+      liens.forEach(a => { if (a.hash === "#" + outil.id) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current"); });
+      page.classList.toggle("outil-ouvert", !!demande);
+      const doux = matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+      if (cible && demande && cible !== outil) cible.scrollIntoView({ block: "start" });       // une partie précise de l'outil
+      else if (telephone.matches) { if (!arrivee || demande) scrollTo(0, 0); }
+      else if (demande && outil.getBoundingClientRect().top < 0) outil.scrollIntoView({ behavior: doux, block: "start" });
+      // Le lecteur d'écran et le clavier suivent, sur téléphone, où la liste laisse la place à l'outil
+      if (telephone.matches && !arrivee) {
+        if (demande) { const h = outil.querySelector("h3"); h.tabIndex = -1; h.focus({ preventScroll: true }); }
+        else { const a = liens.find(a => a.hash === "#" + avant); if (a) a.focus(); }
+      }
     };
-    if ("IntersectionObserver" in window && cibles.length) {
-      const visibles = new Set();
-      const obs = new IntersectionObserver(entrees => {
-        entrees.forEach(e => e.isIntersecting ? visibles.add(e.target) : visibles.delete(e.target));
-        const premier = cibles.find(c => visibles.has(c));
-        if (premier) marquer(premier.id);
-      }, { rootMargin: "-30% 0px -60% 0px" });
-      cibles.forEach(c => obs.observe(c));
-    }
+    addEventListener("hashchange", () => ouvrir(false));
+    addEventListener("popstate", () => { if (!location.hash) ouvrir(false); });
+    document.getElementById("tous-les-outils").onclick = () => { history.pushState(null, "", location.pathname + location.search); ouvrir(false); };
+    ouvrir(true);
   }
 </script>
 <!-- Pour afficher le compagnon choisi par l'élève en haut de la page -->
 <script src="coffre.js?v=6230ed28"></script>
-<script src="essentiel.js?v=d0859f51"></script>
+<script src="essentiel.js?v=9e580c84"></script>
 <script src="lettre.js?v=25dd3355" defer></script>
 <script src="compter.js?v=234d3f31" defer></script>
 <script src="diosl-anime.js?v=dffd9af8" defer></script>
 <script src="linouche-anime.js?v=fdc25189" defer></script>
 <script src="compagnons-anime.js?v=3faac8ae" defer></script>
 <script src="montures.js?v=7da1b515" defer></script>
-<script src="compagnon-vivant.js?v=d7f64183" defer></script>
+<script src="compagnon-vivant.js?v=453d08be" defer></script>
 <script src="sons.js?v=a95ba623" data-toucher-seul defer></script>
 <script src="vivant.js?v=8de46d26" defer></script>
 <script src="recherche.js?v=cf3074dd" defer></script>

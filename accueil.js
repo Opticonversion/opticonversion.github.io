@@ -37,10 +37,39 @@ if (document.documentElement.dataset.accueil === "premier") {
 const ecranDuJourMontre = preparerEcranDuJour(document.getElementById("ecran-jour"));
 // La phrase du jour du compagnon, dans sa bulle : une seule fois par jour (rythme.js)
 if (typeof afficherBulleAccueil === "function") afficherBulleAccueil();
-// Le compagnon choisi dans le profil (DioSL par défaut) accueille l'élève
+// La salle : le compagnon de l'élève à gauche (celui qui vient de parler, s'il a une bulle), Linouche à droite ; pour qui a
+// choisi Linouche, c'est DioSL qui est à droite. Mêmes dessins animés que partout ; sans eux, les images de la page restent.
+{
+  const ecrit = Object.keys(Coffre.lireJson("progression")).length > 0;
+  const poser = (place, qui, visage) => {
+    if (!place || place.querySelector("svg")) return;
+    const moteur = !qui ? window.DioSL : qui === "renarde" ? window.Linouche : window.Compagnons && Compagnons.existe(qui) ? { creer: (h, o) => Compagnons.creer(qui, h, o) } : null;
+    if (!moteur) return;
+    place.replaceChildren();
+    const d = moteur.creer(place);
+    if (d) { if (visage) d.expression(visage, 0); d.tic(true); }
+  };
+  const mien = compagnon();
+  poser(document.getElementById("salle-gauche"), mien, ecrit ? "ravi" : "");
+  poser(document.getElementById("salle-droite"), mien === "renarde" ? null : "renarde");
+  document.documentElement.removeAttribute("data-perso");
+  document.querySelectorAll("#cases-histoire .case[data-epreuve] > i").forEach(i => { if (window.rondMatiere) i.innerHTML = rondMatiere(i.parentNode.dataset.epreuve); });
+  // Sur le chemin du mode histoire : le compagnon sur la première case ; s'il y était déjà plus loin, DioSL prend sa place
+  if (mien) {
+    const cases = document.getElementById("cases-histoire");
+    const dessiner = (c, qui) => {
+      const moteur = !qui ? window.DioSL : qui === "renarde" ? window.Linouche : window.Compagnons && Compagnons.existe(qui) ? { dessin: n => Compagnons.dessin(qui, n) } : null;
+      const img = c && c.querySelector("img");
+      if (moteur && img) img.outerHTML = moteur.dessin("ravi");
+    };
+    dessiner(cases.querySelector('[data-perso="' + mien + '"]'), null);
+    dessiner(cases.querySelector('[data-perso=""]'), mien);
+  }
+}
+// Le compagnon choisi dans le profil (DioSL par défaut) est aussi l'objet du banc d'optique
 montrerCompagnon(document.querySelector(".hero-diosl img"), "clin-doeil");
 // Petit mot d'accueil si l'élève a choisi un pseudo
-{ const p = pseudoBulle(); if (p) document.getElementById("salut").textContent = "Content de te revoir, " + p; }
+{ const p = pseudoBulle(); if (p) document.getElementById("salut").textContent = "Content de te revoir, " + p + "."; }
 if (typeof QUESTIONS !== "undefined") {
   // Un seul total partout : les questions de « Tous » (comme la page QCM et les cartes), les cas pratiques à part
   const base = Catalogue.ordinaires();
@@ -50,8 +79,14 @@ if (typeof QUESTIONS !== "undefined") {
   document.getElementById("nb-epreuves").textContent = EPREUVES.length;
   const faites = ESSENTIEL.filter(n => etatNotion(n.epreuve, n.theme).maitrisee).length;
   document.getElementById("essentiel-resume").textContent = faites > 0
-    ? "Tu maîtrises " + faites + " des " + ESSENTIEL.length + " notions essentielles. Continue là où tu t'es arrêté."
-    : "Les " + ESSENTIEL.length + " notions qui tombent le plus souvent aux sujets officiels, classées par priorité, avec ta progression.";
+    ? "Tu maîtrises " + faites + " des " + ESSENTIEL.length + " notions essentielles. Reprends là où tu en étais."
+    : "Les " + ESSENTIEL.length + " notions qui tombent le plus souvent, classées par priorité.";
+  // Les trois premières notions de l'Essentiel, dans son petit tableau
+  document.getElementById("apercu-essentiel").replaceChildren(...ESSENTIEL.slice(0, 3).map(n => {
+    const l = Object.assign(document.createElement("span"), { className: "notion", textContent: n.nom || n.theme });
+    l.appendChild(Object.assign(document.createElement("small"), { textContent: n.tombe + " sujets sur " + n.sur }));
+    return l;
+  }));
 
   // Ta progression : l'essentiel, tous les QCM, et les deux réunis
   {
@@ -94,7 +129,6 @@ if (typeof QUESTIONS !== "undefined") {
       // Haut de page compact : un titre court, la suite à faire tout de suite visible
       const pseudo = pseudoBulle();
       document.querySelector(".hero").classList.add("hero-retour");
-      document.querySelector(".hero h1").textContent = pseudo ? "On continue, " + pseudo + " ?" : "On continue ?";
       document.getElementById("salut").textContent = "Content de te revoir";
       // Ta séance du jour (rythme.js) : la seule grande action du haut de page. Les boutons et la phrase
       // d'accueil des nouveaux venus sont cachés (.hero-retour), les outils passent en dessous, plus discrets.
@@ -104,8 +138,9 @@ if (typeof QUESTIONS !== "undefined") {
       // séance faite → « Séance faite, Léa. » ; passée → « À demain, Léa. » ; sinon « On continue, Léa ? ».
       // La ligne ne propose que les questions à revoir, en lien discret : la séance a son seul bouton dans la carte du jour.
       window.majHautAccueil = () => {
-        const a = calculerRythme().aujourdhui, ligne = document.getElementById("ligne-action"), virgule = pseudo ? ", " + pseudo : "";
-        document.querySelector(".hero h1").textContent = a.atteint ? "Séance faite" + virgule + "." : seancePassee() ? "À demain" + virgule + "." : "On continue" + virgule + "\u00a0?";
+        const a = calculerRythme().aujourdhui, ligne = document.getElementById("ligne-action");
+        const [mot, fin] = a.atteint ? ["Séance faite", "."] : seancePassee() ? ["À demain", "."] : ["On continue", "\u00a0?"];
+        ecrireTitreSalut(document.querySelector(".hero h1"), mot, pseudo, fin);
         ligne.innerHTML = "";
         if (dues > 0) {
           const lien = document.createElement("a");
@@ -117,8 +152,6 @@ if (typeof QUESTIONS !== "undefined") {
         ligne.hidden = !dues;
       };
       majHautAccueil();
-      document.getElementById("titre-outils").textContent = "Tout le site";
-      document.getElementById("outils").classList.add("outils-discrets");
       if (dues > 0) {
         principale.innerHTML = '<span class="ico i-calendrier" aria-hidden="true"></span> ';
         principale.append("Réviser mes " + dues + " question" + (dues > 1 ? "s" : "") + " du jour");
@@ -147,33 +180,19 @@ if (typeof QUESTIONS !== "undefined") {
     } else {
       const j = new Date(prochaine.j + "T12:00:00");
       const demain = jourLocal(1) === prochaine.j;
-      document.getElementById("revoir-titre").textContent = "Rien à revoir aujourd'hui ✓";
+      document.getElementById("revoir-titre").textContent = "Rien à revoir aujourd'hui";
       document.getElementById("revoir-texte").textContent = "Prochaine révision " + (demain ? "demain" : "le " + j.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })) +
         " : " + prochaine.nombre + (prochaine.nombre > 1 ? " questions." : " question.");
       carte.href = "qcm.html";
-      carte.querySelector(".fleche").textContent = "✓";
+      carte.querySelector(".fleche").textContent = "";
     }
   }
 
-  // « Reprendre » (la dernière série laissée en cours) et les missions du jour (rythme.js) : dans l'écran de la séance du
-  // jour, sinon autour de la carte du jour. Rien pour un nouveau venu (ni l'un ni l'autre n'est affiché).
-  {
-    const ecran = ecranDuJourMontre ? document.getElementById("ecran-jour") : null, carteJour = document.getElementById("jour");
-    if (ecran || !carteJour.hidden) {
-      const reprise = creerCarteReprise(), missions = creerMissions({ aide: "Elles changent chaque jour." });
-      if (ecran) {
-        if (reprise) ecran.querySelector(".tete-page").after(reprise);
-        document.getElementById("ecran-jour-reglages").after(missions);
-        // « Passer pour aujourd'hui » referme l'écran : les deux blocs vont autour de la carte du jour
-        document.getElementById("ecran-jour-passer").addEventListener("click", () => { if (reprise) carteJour.before(reprise); carteJour.after(missions); });
-      } else {
-        if (reprise) carteJour.before(reprise);
-        // Séance du jour faite : elle n'est plus le but, les missions (et la prochaine monture, collée dessous) passent
-        // au-dessus d'elle (David, 11 déc. 2026). Pas faite : « Commencer ma séance » reste en premier.
-        const faite = typeof calculerRythme === "function" && calculerRythme().aujourdhui.atteint;
-        if (faite) carteJour.before(missions); else carteJour.after(missions);
-      }
-    }
+  // « Reprendre » (la dernière série laissée en cours) et les missions du jour (rythme.js), juste sous la salle.
+  // Rien pour un nouveau venu.
+  if (ecranDuJourMontre || !document.getElementById("jour").hidden) {
+    const reprise = creerCarteReprise();
+    document.getElementById("suite-jour").prepend(...(reprise ? [reprise] : []), creerMissions({ aide: "Elles changent chaque jour." }));
   }
 
   // Une carte par épreuve, qui ouvre directement son QCM. Même ordre que la page QCM et l'examen blanc :
@@ -188,15 +207,23 @@ if (typeof QUESTIONS !== "undefined") {
     a.className = "epreuve";
     a.dataset.epreuve = e.code;
     a.href = "qcm.html#" + e.code;
-    a.innerHTML = '<span class="code"></span><h3 class="nom"></h3><span class="info"></span>';
-    // Un seul système de noms : Vision, Éco, OGP, ETSO, Maths (comme les choix de séance), le code U en petit,
-    // le nom complet dans la ligne d'infos (sans « E5 » : le code U suffit)
+    a.innerHTML = '<h3 class="nom"></h3><span class="complet"></span><span class="info"></span><span class="poids"></span>';
+    // Un seul système de noms : Vision, Éco, OGP, ETSO, Maths (comme les choix de séance), le nom complet dessous, puis
+    // les questions (nouveau venu) ou la progression (élève qui a commencé), et en bas le code U avec le coefficient.
+    // L'icône de la matière est posée au-dessus par icones-matieres.js.
     const m = MATIERES_SEANCE.find(x => x[0] === e.code);
-    a.querySelector(".code").textContent = e.code;
     a.querySelector(".nom").textContent = m ? m[1] : e.nom;
-    a.querySelector(".info").textContent = (m ? m[2] + " · " : "") + nb + " questions" + (nbCas ? " · " + nbCas + (nbCas > 1 ? " cas pratiques" : " cas pratique") : "") +
-      " · " + String(e.detail || "").replace(/^E\d+ · /, "");
-    a.appendChild(creerBarreProgression(bilanQuestions(ordinaires), { petite: true }));
+    a.querySelector(".complet").textContent = m ? m[2] : e.nom;
+    const bilan = bilanQuestions(ordinaires), info = a.querySelector(".info");
+    info.innerHTML = nb + ' questions<span class="grand-ecran"></span>';
+    if (nbCas) info.lastChild.textContent = " · " + nbCas + (nbCas > 1 ? " cas pratiques" : " cas pratique");
+    // « coef 6 » ou « CCF », la fin de la ligne d'infos de l'épreuve (epreuves.js)
+    a.querySelector(".poids").innerHTML = '<span class="grand-ecran">' + e.code + " · </span>" + String(e.detail || "").split(" · ").pop();
+    if (dejaPropose) {
+      a.classList.add("commencee");
+      info.replaceWith(creerBarreProgression(bilan, { petite: true }));
+      a.insertAdjacentHTML("beforeend", '<span class="compte-court" aria-hidden="true">' + bilan.faites + " / " + bilan.total + "</span>");
+    }
     liste.appendChild(a);
   });
 }

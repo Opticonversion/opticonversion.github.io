@@ -50,7 +50,7 @@
     }
     document.addEventListener("monture-changee", dessiner);
     document.addEventListener("montures-gagnees", dessiner);
-    document.addEventListener("profil-modifie", dessiner);       // un autre personnage choisi (crayon du profil, compte.html)
+    document.addEventListener("profil-modifie", dessiner);       // un autre personnage choisi (« Modifier mon profil », compte.html)
     dessiner();
   }
 
@@ -148,21 +148,25 @@
       const compte = liste => liste.filter(n => e.g[n]).length;
       let h = essai(e) + '<div class="vitrine-montures"><p class="enseigne"><b>Ma vitrine</b><span>' + nb + " sur " + Mo.TOTAL + "</span></p>" +
         '<div class="fond-vitrine">';
-      for (let r = 0; r < Mo.ORDINAIRES / 3; r++) h += etagere([1, 2, 3].map(k => r * 3 + k), e, p);
-      h += '<p class="titre-rares">La flamme<span>' + compte(RARES) + " sur 6</span></p>" + etagere(RARES.slice(0, 3), e) + etagere(RARES.slice(3), e);
+      // un bloc par rayon (.rayon) : sur grand écran, les petits se rangent deux par deux
+      const rayon = (titre, etageres, large) => '<div class="rayon' + (large ? " large" : "") + '">' + titre + '<div class="etageres">' + etageres + "</div></div>";
+      let missions = "";
+      for (let r = 0; r < Mo.ORDINAIRES / 3; r++) missions += etagere([1, 2, 3].map(k => r * 3 + k), e, p);
+      h += rayon("", missions, true) +
+        rayon('<p class="titre-rares">La flamme<span>' + compte(RARES) + " sur 6</span></p>", etagere(RARES.slice(0, 3), e) + etagere(RARES.slice(3), e), true);
       compteurs = Mo.compterPaliers ? Mo.compterPaliers() : {};
       PALIERS.forEach(x => {
         const liste = (Mo.ACTIVITES && Mo.ACTIVITES[x.a]) || [];
-        if (liste.length) h += '<p class="titre-rares">' + x.titre + "<span>" + compte(liste) + " sur " + liste.length + "</span></p>" + etagere(liste, e);
+        if (liste.length) h += rayon('<p class="titre-rares">' + x.titre + "<span>" + compte(liste) + " sur " + liste.length + "</span></p>", etagere(liste, e));
       });
       // le mode histoire : une étagère par épreuve
       if (Mo.histoireDe) HISTOIRE.forEach(([ep, nom]) => {
         const liste = Mo.histoireDe(ep).map(m => m.n);
-        if (liste.length) h += '<p class="titre-rares">Mode histoire · ' + nom + "<span>" + compte(liste) + " sur " + liste.length + "</span></p>" +
-          etagere(liste, e).replace('class="etagere"', 'class="etagere quatre"');
+        if (liste.length) h += rayon('<p class="titre-rares">Mode histoire · ' + nom + "<span>" + compte(liste) + " sur " + liste.length + "</span></p>",
+          etagere(liste, e).replace('class="etagere"', 'class="etagere quatre"'));
       });
       // les spéciales tout en bas, sous les définitions (demande de David, 11 déc. 2026)
-      h += '<p class="titre-rares">Les spéciales<span>' + compte(SPECIALES) + " sur 3</span></p>" + etagere(SPECIALES, e);
+      h += rayon('<p class="titre-rares">Les spéciales<span>' + compte(SPECIALES) + " sur 3</span></p>", etagere(SPECIALES, e));
       zone.innerHTML = h + "</div></div>";
       zone.querySelector(".montures-essai .figure").replaceWith(hote);
       essayer();

@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Crée ton compte Opticonversion (Google ou e-mail) pour retrouver ta progression au BTS OL sur tous tes appareils.">
-<meta name="theme-color" content="#13171f">
-<meta name="color-scheme" content="dark"><style>html { background: #13171f; }</style><!-- fond sombre dès la première image : pas de flash blanc entre deux pages -->
+<meta name="theme-color" content="#edc063">
+<meta name="color-scheme" content="light"><style>html { background: #fff8ea; }</style><!-- fond crème dès la première image : pas de flash entre deux pages -->
 <title>Mon profil · Opticonversion</title>
 <!-- Partage d'un lien (ajouter-balises-partage.py) -->
 <meta property="og:type" content="website">
@@ -21,7 +21,6 @@
 <meta name="twitter:card" content="summary_large_image">
 <!-- fin du partage -->
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='none' stroke='%23d9b26f' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23d9b26f'/%3E%3C/svg%3E">
-<script>/* Fond choisi par l'élève (profil), appliqué avant l'affichage */ try { if (localStorage.getItem("fond") === "clair") { document.documentElement.dataset.fond = "clair"; var m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = "#1a1f2a"; } } catch (e) {}</script>
 <link rel="preload" href="polices/bodoni-moda.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="polices/atkinson-hyperlegible-next.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="polices/nunito.woff2" as="font" type="font/woff2" crossorigin>
@@ -33,7 +32,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Opticonversion">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<link rel="stylesheet" href="style.css?v=08117798">
+<link rel="stylesheet" href="style.css?v=4da4f21d">
+<link rel="stylesheet" href="pages.css?v=20e3a6ad">
 </head>
 <body data-rafraichir="oui">
 <header class="entete">
@@ -53,157 +53,152 @@
   </nav>
 </header>
 
-<main>
-  <h1 class="apparait" id="profil-titre">Ton profil</h1>
-  <p class="sous-titre apparait" style="--d:2" id="profil-sous-titre">Choisis ton pseudo et ton personnage. Tes amis n'en voient qu'un résumé.</p>
-
-  <!-- Profil court (11 déc. 2026, validé par David : 3 à 4 écrans au téléphone). Tout ce qui est replié reste à un toucher :
-       pseudo et personnage (crayon), Ma classe (« J'ai un code »), objectif, plan et rappel (Ton rythme), la vitrine (compte.html#vitrine
-       ou #montures), et en bas le volet « Réglages » (mon compte, affichage, nouveautés, espace prof, confidentialité). -->
-  <section class="profil apparait" style="--d:3">
-    <div class="profil-tete">
-      <img class="profil-avatar" id="profil-avatar" src="img/nounours-clin-doeil.svg" alt="" width="88" height="88">
-      <div>
-        <p class="profil-pseudo" id="profil-pseudo">Sans pseudo</p>
-        <p class="aide" id="profil-annee" style="margin:0"></p>
-      </div>
+<main class="page-b page-compte">
+  <!-- L'en-tête (style B, 22 déc. 2026) : le personnage de l'élève en pied, sa série de jours et ses trois chiffres.
+       « Modifier mon profil » ouvre le formulaire juste dessous. -->
+  <div class="tete-doree">
+    <div class="td-dedans">
+      <h1 id="profil-titre">Ton profil</h1>
+      <p class="sous-titre" id="profil-sous-titre">Choisis ton pseudo et ton personnage.</p>
+      <button type="button" class="modif touche" id="ouvrir-profil" aria-expanded="false" aria-controls="profil-modifier">Modifier mon profil</button>
+      <!-- Connecté : où est gardée la progression, et les messages du compte (compte.js, ui.etat). Sans compte : la carte « Garde ta progression » -->
+      <p class="profil-sauvegarde" id="profil-sauvegarde" role="status" hidden><span class="ico i-valide" aria-hidden="true"></span><span id="profil-sauvegarde-texte">Sauvegardé en ligne : tu retrouves tout sur tes autres appareils.</span></p>
+      <img class="tete-compagnon" data-debout data-pose="bouche-fermee" src="img/debout-diosl.svg" alt="" width="172" height="190">
+      <section class="tableau" aria-label="Tes chiffres">
+        <p class="flamme-profil" id="flamme-profil" hidden><span class="ico i-flamme" aria-hidden="true"></span><span id="flamme-profil-nombre"></span></p>
+        <div class="profil-stats" id="profil-stats"></div>
+      </section>
     </div>
+  </div>
 
-    <div class="profil-stats" id="profil-stats"></div>
-
-    <!-- Connecté : où est gardée la progression, et les messages du compte (compte.js, ui.etat). Sans compte : la carte juste en dessous -->
-    <p class="profil-sauvegarde" id="profil-sauvegarde" role="status" hidden><span class="ico i-valide" aria-hidden="true"></span><span id="profil-sauvegarde-texte">Sauvegardé en ligne : tu retrouves tout sur tes autres appareils.</span></p>
-
-    <details class="profil-modifier" id="profil-modifier">
-    <summary><span class="ico i-crayon" aria-hidden="true"></span><span class="visuellement-cache">Modifier mon pseudo et mon personnage</span></summary>
-    <form id="profil-form" class="profil-form" autocomplete="off">
-      <label for="champ-pseudo">Pseudo ou prénom</label>
-      <input id="champ-pseudo" maxlength="20" placeholder="Ex. : Lina, OptiKing…">
-      <label for="champ-annee">Où tu en es</label>
-      <select id="champ-annee">
-        <option value="">Je préfère ne pas dire</option>
-        <option>1re année de BTS</option>
-        <option>2e année de BTS</option>
-        <option>Je redouble</option>
-        <option>Candidat libre</option>
-        <option>Déjà opticien, je révise</option>
-      </select>
-      <span class="label">Ton personnage</span>
-      <div class="choix-avatar" id="choix-avatar" role="radiogroup" aria-label="Choix de l'avatar"></div>
-      <div class="bilan-actions" style="justify-content:flex-start;margin-top:18px">
-        <button class="bouton" type="submit">Enregistrer</button>
-        <span class="aide" id="profil-ok" role="status" style="margin:0;align-self:center"></span>
-      </div>
-    </form>
-    </details>
+  <section class="profil" id="profil-modifier" aria-label="Modifier mon profil" hidden>
+  <form id="profil-form" class="profil-form" autocomplete="off">
+    <label for="champ-pseudo">Pseudo ou prénom</label>
+    <input id="champ-pseudo" maxlength="20" placeholder="Ex. : Lina, OptiKing…">
+    <label for="champ-annee">Où tu en es</label>
+    <select id="champ-annee">
+      <option value="">Je préfère ne pas dire</option>
+      <option>1re année de BTS</option>
+      <option>2e année de BTS</option>
+      <option>Je redouble</option>
+      <option>Candidat libre</option>
+      <option>Déjà opticien, je révise</option>
+    </select>
+    <span class="label">Ton personnage</span>
+    <div class="choix-avatar" id="choix-avatar" role="radiogroup" aria-label="Choix de l'avatar"></div>
+    <div class="bilan-actions" style="justify-content:flex-start;margin-top:18px">
+      <button class="bouton" type="submit">Enregistrer</button>
+      <span class="aide" id="profil-ok" role="status" style="margin:0;align-self:center"></span>
+    </div>
+  </form>
   </section>
 
-  <!-- Sans compte : une carte courte sous les chiffres. Le formulaire e-mail s'ouvre avec « Avec mon e-mail » (ouvert d'emblée
-       pour compte.html#creer-compte et dans le navigateur d'une appli). Connecté : la carte disparaît, « Mon compte » est dans Réglages. -->
-  <section class="carte-compte apparait" style="--d:3" id="creer-compte" aria-labelledby="titre-creer-compte">
-    <div id="compte-deconnecte">
-      <h2 id="titre-creer-compte">Garde ta progression</h2>
-      <p class="carte-compte-texte">Tes réponses restent sur cet appareil. Un compte gratuit les garde sur tous tes appareils.</p>
-      <!-- Navigateur intégré d'Instagram, Facebook ou TikTok : Google y refuse sa connexion (« disallowed_useragent »).
-           compte.js montre ce bloc et cache le bouton Google ; l'e-mail reste possible. -->
-      <div class="navigateur-app" id="navigateur-app" hidden>
-        <p>Ouvre le site dans Safari (ou Chrome) pour créer ton compte avec Google&nbsp;: touche <b>⋯</b> en haut à droite, puis <b>Ouvrir dans le navigateur</b>. Ici, tu peux aussi utiliser ton e-mail, plus bas.</p>
-        <button class="bouton secondaire" id="copier-lien-compte" type="button">Copier le lien</button>
-        <p class="aide" id="copier-lien-etat" role="status"></p>
-      </div>
-      <div class="carte-compte-boutons">
-        <button class="bouton bouton-google" id="bouton-connexion" type="button">
-          <svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.7 13.2l7.8 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.8c4.3-4 6.9-9.9 6.9-17.2z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.2.8-4.7l-7.8-6.1C1 16.6 0 20.2 0 24s1 7.4 2.7 10.8l7.8-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.8c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.8 6.1C6.6 42.6 14.6 48 24 48z"/></svg>
-          Continuer avec Google
-        </button>
-        <button class="bouton secondaire" type="button" id="ouvrir-email" aria-expanded="false" aria-controls="form-email">Avec mon e-mail</button>
-      </div>
+  <!-- Sur ordinateur : deux colonnes (la grille est dans pages.css). L'ordre ci-dessous est celui du téléphone. -->
+  <div class="compte-grille">
+    <div class="cg-compte">
+    <!-- Sans compte : une carte courte sous les chiffres. Le formulaire e-mail s'ouvre avec « Avec mon e-mail » (ouvert d'emblée
+         pour compte.html#creer-compte et dans le navigateur d'une appli). Connecté : la carte disparaît, « Mon compte » est dans Réglages. -->
+    <section class="carte-compte apparait" style="--d:3" id="creer-compte" aria-labelledby="titre-creer-compte">
+      <div id="compte-deconnecte">
+        <h2 id="titre-creer-compte">Garde ta progression</h2>
+        <p class="carte-compte-texte">Tes réponses restent sur cet appareil. Un compte gratuit les garde sur tous tes appareils.</p>
+        <!-- Navigateur intégré d'Instagram, Facebook ou TikTok : Google y refuse sa connexion (« disallowed_useragent »).
+             compte.js montre ce bloc et cache le bouton Google ; l'e-mail reste possible. -->
+        <div class="navigateur-app" id="navigateur-app" hidden>
+          <p>Ouvre le site dans Safari (ou Chrome) pour créer ton compte avec Google&nbsp;: touche <b>⋯</b> en haut à droite, puis <b>Ouvrir dans le navigateur</b>. Ici, tu peux aussi utiliser ton e-mail, plus bas.</p>
+          <button class="bouton secondaire" id="copier-lien-compte" type="button">Copier le lien</button>
+          <p class="aide" id="copier-lien-etat" role="status"></p>
+        </div>
+        <div class="carte-compte-boutons">
+          <button class="bouton bouton-google" id="bouton-connexion" type="button">
+            <svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.7 13.2l7.8 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.8c4.3-4 6.9-9.9 6.9-17.2z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.2.8-4.7l-7.8-6.1C1 16.6 0 20.2 0 24s1 7.4 2.7 10.8l7.8-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.8c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.8 6.1C6.6 42.6 14.6 48 24 48z"/></svg>
+            Continuer avec Google
+          </button>
+          <button class="bouton secondaire" type="button" id="ouvrir-email" aria-expanded="false" aria-controls="form-email">Avec mon e-mail</button>
+        </div>
 
-      <form id="form-email" class="form-compte" novalidate hidden>
-        <div class="onglets-compte" role="tablist">
-          <button type="button" role="tab" id="onglet-connexion" aria-selected="true">J'ai un compte</button>
-          <button type="button" role="tab" id="onglet-inscription" aria-selected="false">Créer un compte</button>
+        <form id="form-email" class="form-compte" novalidate hidden>
+          <div class="onglets-compte" role="tablist">
+            <button type="button" role="tab" id="onglet-connexion" aria-selected="true">J'ai un compte</button>
+            <button type="button" role="tab" id="onglet-inscription" aria-selected="false">Créer un compte</button>
+          </div>
+          <label for="champ-email">Adresse e-mail</label>
+          <input id="champ-email" type="email" autocomplete="email" inputmode="email" required>
+          <label for="champ-mdp">Mot de passe</label>
+          <div class="mdp">
+            <input id="champ-mdp" type="password" autocomplete="current-password" minlength="8" required>
+            <button type="button" id="voir-mdp" aria-label="Afficher le mot de passe"><span class="ico i-oeil" aria-hidden="true"></span></button>
+          </div>
+          <p class="aide" id="regle-mdp" hidden style="margin:4px 0 0">8 caractères minimum.</p>
+          <div class="actions-compte">
+            <button class="bouton" type="submit" id="valider-email">Se connecter</button>
+            <button class="lien-signaler" type="button" id="mdp-oublie">Mot de passe oublié ?</button>
+          </div>
+        </form>
+      </div>
+      <p class="aide compte-etat" id="compte-etat" role="status"></p>
+    </section>
+
+    <!-- Espace prof : la classe de l'élève (classe.html), ou l'espace du prof (prof.html) ; compte.js : window.Classe, window.Prof.
+         Une ligne : un élève qui n'est dans aucune classe touche « J'ai un code » pour taper le code donné par son prof (script plus bas) -->
+    <section class="ligne-profil apparait" style="--d:3" id="bloc-ma-classe" hidden aria-labelledby="titre-ma-classe">
+      <span class="ligne-ico" aria-hidden="true"><span class="ico i-drapeau"></span></span>
+      <div class="ligne-texte">
+        <h2 id="titre-ma-classe">Ma classe</h2>
+        <p id="ma-classe-texte" role="status"></p>
+      </div>
+      <a class="bouton secondaire" href="classe.html" id="ma-classe-lien">Ma classe</a>
+      <button class="bouton secondaire" type="button" id="ma-classe-code" aria-expanded="false" aria-controls="form-code-classe" hidden>J'ai un code</button>
+      <form id="form-code-classe" class="form-ajout" autocomplete="off" novalidate hidden>
+        <label for="champ-code-classe">Le code de ta classe : 6 lettres et chiffres</label>
+        <div class="form-ajout-ligne">
+          <input id="champ-code-classe" maxlength="8" placeholder="Ex. : K7MPQ3" autocapitalize="characters" spellcheck="false">
+          <button class="bouton" type="submit">Rejoindre</button>
         </div>
-        <label for="champ-email">Adresse e-mail</label>
-        <input id="champ-email" type="email" autocomplete="email" inputmode="email" required>
-        <label for="champ-mdp">Mot de passe</label>
-        <div class="mdp">
-          <input id="champ-mdp" type="password" autocomplete="current-password" minlength="8" required>
-          <button type="button" id="voir-mdp" aria-label="Afficher le mot de passe"><span class="ico i-oeil" aria-hidden="true"></span></button>
-        </div>
-        <p class="aide" id="regle-mdp" hidden style="margin:4px 0 0">8 caractères minimum.</p>
-        <div class="actions-compte">
-          <button class="bouton" type="submit" id="valider-email">Se connecter</button>
-          <button class="lien-signaler" type="button" id="mdp-oublie">Mot de passe oublié ?</button>
-        </div>
+        <p class="aide amis-message" id="code-classe-etat" role="status"></p>
       </form>
+    </section>
     </div>
-    <p class="aide compte-etat" id="compte-etat" role="status"></p>
-  </section>
 
-  <!-- Espace prof : la classe de l'élève (classe.html), ou l'espace du prof (prof.html) ; compte.js : window.Classe, window.Prof.
-       Une ligne : un élève qui n'est dans aucune classe touche « J'ai un code » pour taper le code donné par son prof (script plus bas) -->
-  <section class="ligne-profil apparait" style="--d:3" id="bloc-ma-classe" hidden aria-labelledby="titre-ma-classe">
-    <span class="ligne-ico" aria-hidden="true"><span class="ico i-drapeau"></span></span>
-    <div class="ligne-texte">
-      <h2 id="titre-ma-classe">Ma classe</h2>
-      <p id="ma-classe-texte" role="status"></p>
-    </div>
-    <a class="bouton secondaire" href="classe.html" id="ma-classe-lien">Ma classe</a>
-    <button class="bouton secondaire" type="button" id="ma-classe-code" aria-expanded="false" aria-controls="form-code-classe" hidden>J'ai un code</button>
-    <form id="form-code-classe" class="form-ajout" autocomplete="off" novalidate hidden>
-      <label for="champ-code-classe">Le code de ta classe : 6 lettres et chiffres</label>
-      <div class="form-ajout-ligne">
-        <input id="champ-code-classe" maxlength="8" placeholder="Ex. : K7MPQ3" autocapitalize="characters" spellcheck="false">
-        <button class="bouton" type="submit">Rejoindre</button>
-      </div>
-      <p class="aide amis-message" id="code-classe-etat" role="status"></p>
-    </form>
-  </section>
-
-  <!-- Objectif du jour, série de jours et compte à rebours des écrits (rythme.js). Replié : la flamme, la séance et la semaine ;
-       « Objectif, plan de la semaine, rappel » ouvre le reste (ouvert d'emblée pour compte.html#rappel) -->
-  <section class="rythme-profil apparait" style="--d:3" id="ton-rythme" aria-labelledby="titre-rythme">
-    <div class="tete-bloc">
+    <div class="cg-travail">
+    <!-- Objectif du jour, série de jours et compte à rebours des écrits (rythme.js). Replié : la séance et la semaine ;
+         « Objectif, plan de la semaine, rappel » ouvre le reste (ouvert d'emblée pour compte.html#rappel) -->
+    <section class="rythme-profil apparait" style="--d:3" id="ton-rythme" aria-labelledby="titre-rythme">
       <h2 id="titre-rythme">Ton rythme</h2>
-      <span class="flamme-profil" id="flamme-profil" hidden><span class="ico i-flamme" aria-hidden="true"></span><span id="flamme-profil-nombre"></span></span>
-    </div>
-    <div class="jour jour-profil" id="rythme"></div>
-    <!-- Rappel quotidien : un fichier .ics fabriqué sur l'appareil, rien n'est envoyé -->
-    <div class="rappel" id="rappel"></div>
-    <button type="button" class="volet-profil" id="rythme-plus" aria-expanded="false" aria-controls="rythme rappel">Objectif, plan de la semaine, rappel</button>
-  </section>
+      <div class="jour jour-profil" id="rythme"></div>
+      <!-- Rappel quotidien : un fichier .ics fabriqué sur l'appareil, rien n'est envoyé -->
+      <div class="rappel" id="rappel"></div>
+      <button type="button" class="volet-profil" id="rythme-plus" aria-expanded="false" aria-controls="rythme rappel">Objectif, plan de la semaine, rappel</button>
+    </section>
 
-  <!-- Mes montures : la carte courte (montures-vitrine.js, court). La vitrine complète a son propre écran : compte.html#vitrine
-       (ou #montures, l'adresse des liens de l'accueil et de l'écran « Nouvelle monture ») ; le retour arrière ramène au profil. -->
-  <section class="apparait" style="--d:3" id="montures" aria-labelledby="titre-montures">
-    <a class="vitrine-retour" href="compte.html" id="vitrine-retour"><span class="ico i-gauche" aria-hidden="true"></span>Mon profil</a>
-    <h2 id="titre-montures" tabindex="-1">Mes montures</h2>
-    <div id="montures-court"></div>
-    <div class="vitrine-complete">
-      <p class="aide">Une monture au 1er, 2e, 4e, 6e et 8e jour où tu finis les missions du jour, puis une tous les 3 jours. D'autres avec la flamme, le QCM, l'Atelier et les définitions, et trois spéciales. La couleur dit le rang : commune, rare, épique, légendaire ou mythique. Touche une monture gagnée pour que ton personnage l'essaie.</p>
-      <div id="mes-montures"></div>
-    </div>
-  </section>
+    <section class="apparait" style="--d:3" aria-labelledby="titre-mes-epreuves">
+      <h2 id="titre-mes-epreuves">Mes épreuves</h2>
+      <div class="profil-epreuves" id="profil-epreuves"></div>
+      <div id="bloc-records" hidden>
+        <h3>Mes meilleurs scores</h3>
+        <ol class="profil-records" id="profil-records"></ol>
+      </div>
+    </section>
 
-  <section class="apparait" style="--d:3" aria-labelledby="titre-mes-epreuves">
-    <h2 id="titre-mes-epreuves">Mes épreuves</h2>
-    <div class="profil-epreuves" id="profil-epreuves"></div>
-    <div id="bloc-records" hidden>
-      <h3>Mes meilleurs scores</h3>
-      <ol class="profil-records" id="profil-records"></ol>
+    <!-- Mes amis : la page amis.html ; ici seulement le nombre d'amis et de demandes (compte.js : window.Amis) -->
+    <section class="ligne-profil apparait" style="--d:3" aria-labelledby="titre-profil-amis">
+      <span class="ligne-ico" aria-hidden="true"><span class="ico i-main"></span></span>
+      <div class="ligne-texte">
+        <h2 id="titre-profil-amis">Mes amis</h2>
+        <p id="profil-amis-texte">Leur progression en résumé, avec un code ami.</p>
+      </div>
+      <a class="bouton secondaire" href="amis.html" id="profil-amis-lien">Mes amis</a>
+    </section>
     </div>
-  </section>
 
-  <!-- Mes amis : la page amis.html ; ici seulement le nombre d'amis et de demandes (compte.js : window.Amis) -->
-  <section class="ligne-profil apparait" style="--d:3" aria-labelledby="titre-profil-amis">
-    <span class="ligne-ico" aria-hidden="true"><span class="ico i-main"></span></span>
-    <div class="ligne-texte">
-      <h2 id="titre-profil-amis">Mes amis</h2>
-      <p id="profil-amis-texte">Leur progression en résumé, avec un code ami.</p>
+    <div class="cg-perso">
+      <!-- Mes montures : la carte courte (montures-vitrine.js, court). La vitrine complète a son propre écran, plus bas. -->
+      <section class="apparait" style="--d:3" id="montures" aria-labelledby="titre-montures">
+        <h2 id="titre-montures">Mes montures</h2>
+        <div id="montures-court"></div>
+      </section>
     </div>
-    <a class="bouton secondaire" href="amis.html" id="profil-amis-lien">Mes amis</a>
-  </section>
+  </div>
 
   <!-- Réglages, tout en bas et fermés : mon compte (connecté), affichage, nouveautés par e-mail, espace prof, confidentialité -->
   <section class="reglages-profil apparait" style="--d:4">
@@ -240,7 +235,9 @@
           <p class="aide compte-etat" id="compte-etat-reglages" role="status"></p>
         </div>
 
-        <div class="reglage">
+        <!-- Le choix du fond : caché depuis le style B (fond crème pour tous). Il reviendra dans un second temps, avec le
+             fond sombre au choix (html[data-fond="sombre"] dans style.css). La clé « fond » de l'élève est gardée. -->
+        <div class="reglage" hidden>
           <h3 id="titre-affichage">Affichage</h3>
           <p class="aide">Choisis le fond qui te repose le plus les yeux. Ce réglage est gardé sur cet appareil.</p>
         <div class="interrupteur-ligne">
@@ -265,6 +262,17 @@
       </div>
     </details>
   </section>
+
+  <!-- La vitrine complète, seule à l'écran : compte.html#vitrine (ou #montures, l'adresse des liens de l'accueil et de l'écran
+       « Nouvelle monture ») ; le retour arrière ramène au profil. -->
+  <div class="tete-doree tete-vitrine">
+    <div class="td-dedans">
+      <a class="modif touche" href="compte.html" id="vitrine-retour"><span class="ico i-gauche" aria-hidden="true"></span>Mon profil</a>
+      <h1 id="titre-vitrine" tabindex="-1">Mes montures</h1>
+      <p class="sous-titre">Une monture au 1er, 2e, 4e, 6e et 8e jour où tu finis les missions du jour, puis une tous les 3 jours. D'autres avec la flamme, le QCM, l'Atelier et les définitions, et trois spéciales. La couleur dit le rang&nbsp;: commune, rare, épique, légendaire ou mythique. Touche une monture gagnée pour que ton personnage l'essaie.</p>
+    </div>
+  </div>
+  <div class="vitrine-complete" id="mes-montures"></div>
 </main>
 
 <footer><span class="pied-marque"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13" fill="none" stroke="#d9b26f" stroke-width="2.5"/><circle cx="16" cy="16" r="5.5" fill="#d9b26f"/><circle cx="18.5" cy="13.5" r="1.6" fill="#0b0d12"/></svg>Opticonversion</span><span>© 2026</span><span class="pied-liens"><a href="notions.html">Notions</a> <span aria-hidden="true">·</span> <a href="confidentialite.html">Confidentialité</a> <span aria-hidden="true">·</span> <a href="mentions-legales.html">Mentions légales</a> <span aria-hidden="true">·</span> <a href="mailto:opticonversion.bts@gmail.com">Contact</a></span></footer>
@@ -284,22 +292,18 @@
 <script src="sujets-U41.js?v=85599410"></script>
 <script src="coffre.js?v=6230ed28"></script>
 <script src="icones-matieres.js?v=22087986"></script>
-<script src="essentiel.js?v=d0859f51"></script>
-<script src="rythme.js?v=efd1144a"></script>
+<script src="essentiel.js?v=9e580c84"></script>
+<script src="rythme.js?v=02cf28d5"></script>
 <script>
   // ---------- Profil : gardé dans le navigateur, et en ligne si l'élève est connecté ----------
   const $ = id => document.getElementById(id);
 
   function afficherProfil() {
     const p = lireProfil();
-    $("profil-pseudo").textContent = p.pseudo || "Sans pseudo";
     $("profil-titre").textContent = p.pseudo ? "Salut " + p.pseudo + " !" : "Ton profil";
-    $("profil-sous-titre").textContent = p.pseudo
-      ? "Visible par toi seul. Tes amis n'en voient qu'un résumé."
-      : "Choisis ton pseudo et ton personnage. Tes amis n'en voient qu'un résumé.";
     const perso = AVATARS.find(a => a.id === p.avatar) || AVATARS[0];
-    $("profil-annee").textContent = [p.annee, "avec " + perso.nom].filter(Boolean).join(" · ");
-    $("profil-avatar").src = (window.Montures && Montures.portee() && Montures.srcFixe(perso.id, Montures.estDioSL(perso.id) ? perso.id : "bouche-fermee")) || cheminAvatar(perso.id);
+    $("profil-sous-titre").textContent = !p.pseudo && !p.annee ? "Choisis ton pseudo et ton personnage."
+      : (p.annee ? p.annee + ", avec " : "Avec ") + perso.nom + ".";
     $("champ-pseudo").value = p.pseudo || "";
     $("champ-annee").value = p.annee || "";
     document.querySelectorAll(".choix-avatar button").forEach(b => b.setAttribute("aria-checked", b.dataset.avatar === perso.id));
@@ -318,9 +322,9 @@
       tuile(tentees, "questions tentées");
   }
 
-  // Avancée par épreuve (cliquable) et meilleurs scores par thème. Au téléphone, un nom court à côté de la barre
+  // Avancée par épreuve (cliquable) et meilleurs scores par thème. Un nom court à côté de la barre
   // (le nom complet reste lu par les lecteurs d'écran) ; les 3 meilleurs scores.
-  const NOMS_COURTS = { U41: "Maths", U42: "Optique", U43: "Syst. optiques", U5: "Vision", U3: "Éco-gestion" };
+  const NOMS_COURTS = { U41: "Maths", U42: "OGP", U43: "ETSO", U5: "Vision", U3: "Éco-gestion" };
   function afficherEpreuvesEtRecords() {
     const zone = $("profil-epreuves");
     zone.innerHTML = "";
@@ -389,7 +393,19 @@
     afficherCarteJour($("rythme"), { profil: true });     // l'année change le compte à rebours
     document.dispatchEvent(new Event("profil-modifie"));    // la carte « Mes montures » montre le nouveau personnage
     $("profil-ok").textContent = "Enregistré ✓";
-    setTimeout(() => { $("profil-ok").textContent = ""; $("profil-modifier").open = false; }, 1600);
+    setTimeout(() => { $("profil-ok").textContent = ""; ouvrirProfil(false); }, 1600);
+  });
+  // « Modifier mon profil » : le formulaire s'ouvre sous l'en-tête
+  function ouvrirProfil(ouvert) {
+    if (!ouvert && $("profil-modifier").contains(document.activeElement)) $("ouvrir-profil").focus({ preventScroll: true });
+    $("profil-modifier").hidden = !ouvert;
+    $("ouvrir-profil").setAttribute("aria-expanded", ouvert);
+    $("ouvrir-profil").textContent = ouvert ? "Fermer" : "Modifier mon profil";
+  }
+  $("ouvrir-profil").addEventListener("click", () => {
+    const ouvert = $("profil-modifier").hidden;
+    ouvrirProfil(ouvert);
+    if (ouvert) $("profil-modifier").scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   });
 
   // ---------- Affichage : fond « Sombre » ou « Plus clair », gardé sur cet appareil ----------
@@ -397,7 +413,7 @@
     if (fond === "clair") document.documentElement.dataset.fond = "clair";
     else delete document.documentElement.dataset.fond;
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.content = fond === "clair" ? "#1a1f2a" : "#13171f";
+    if (meta) meta.content = "#edc063";
     $("interrupteur-fond").setAttribute("aria-checked", fond === "clair");
     $("texte-sombre").classList.toggle("actif", fond !== "clair");
     $("texte-clair").classList.toggle("actif", fond === "clair");
@@ -415,14 +431,12 @@
   $("texte-sombre").addEventListener("click", () => basculerFond("sombre"));
   $("texte-clair").addEventListener("click", () => basculerFond("clair"));
 
-  // ---------- Ton rythme : la flamme à côté du titre ; objectif, plan de la semaine et rappel en touchant ----------
+  // ---------- Ton rythme : la flamme en haut de la page ; objectif, plan de la semaine et rappel en touchant ----------
   function afficherFlamme() {
     let serie = 0;
     try { serie = calculerRythme().serie || 0; } catch (e) {}
     $("flamme-profil").hidden = !serie;
-    $("flamme-profil-nombre").textContent = serie;
-    $("flamme-profil").setAttribute("aria-label", "Série de " + serie + (serie > 1 ? " jours" : " jour"));
-    $("flamme-profil").setAttribute("role", "img");
+    $("flamme-profil-nombre").textContent = serie > 1 ? serie + " jours de suite" : "1 jour de suite";
   }
   function ouvrirRythme(ouvert) {
     $("ton-rythme").classList.toggle("ouvert", ouvert);
@@ -455,7 +469,7 @@
     document.documentElement.classList.toggle("vue-vitrine", v);
     if (v) {
       scrollTo(0, 0);
-      $("titre-montures").focus({ preventScroll: true });
+      $("titre-vitrine").focus({ preventScroll: true });
     } else {
       requestAnimationFrame(() => {
         $("montures").scrollIntoView({ block: "center" });
@@ -495,7 +509,6 @@
     if (location.hash === "#rappel") { ouvrirRythme(true); $("rappel").scrollIntoView(); }
     // Le formulaire e-mail ouvert d'emblée : venu de « Créer mon compte », ou Google bloqué (navigateur d'une appli)
     if (location.hash === "#creer-compte" || !$("navigateur-app").hidden) ouvrirEmail(true);
-    document.addEventListener("monture-changee", afficherProfil);      // la photo du profil porte la monture choisie
     // « Supprimer mon compte » avec « effacer aussi ce navigateur » (compte.js) : la page se redessine, vide
     window.addEventListener("travail-efface", () => {
       afficherProfil();
@@ -505,7 +518,7 @@
       afficherEpreuvesEtRecords();
       document.dispatchEvent(new Event("montures-gagnees"));         // la carte « Mes montures » (montures-vitrine.js)
     });
-    // Le formulaire reste replié, même sans pseudo (le crayon l'ouvre) : le pseudo se demande à la fin de la première
+    // Le formulaire reste replié, même sans pseudo (« Modifier mon profil » l'ouvre) : le pseudo se demande à la fin de la première
     // série (qcm.html, afficherPseudo), plus ici (David l'a vu ouvert d'office, 11 déc. 2026)
   });
 
@@ -544,7 +557,7 @@
     // Élève dans aucune classe : « J'ai un code » ouvre la case du code donné par son prof (une phrase de plus si besoin).
     // Sans compte aussi : la page de la classe lui demande de le créer, puis son prénom.
     const montrerCode = phrase => {
-      titre.textContent = "Ma classe"; texte.textContent = phrase || "Ton prof t'a donné un code ?"; lien.hidden = true;
+      titre.textContent = "Ma classe"; texte.textContent = phrase || "Ton prof t'a donné un code\u00a0?"; lien.hidden = true;
       boutonCode.hidden = false; boutonCode.setAttribute("aria-expanded", !formCode.hidden); bloc.hidden = false;
     };
     const invitation = Coffre.lireTexte("classe-invitation");
@@ -604,8 +617,8 @@
 <script src="compagnons-anime.js?v=3faac8ae" defer></script>
 <script src="montures.js?v=7da1b515" defer></script>
 <script src="montures-anime.js?v=bc126cc3" defer></script>
-<script src="montures-vitrine.js?v=2240375a" defer></script>
-<script src="compagnon-vivant.js?v=d7f64183" defer></script>
+<script src="montures-vitrine.js?v=f9ffc759" defer></script>
+<script src="compagnon-vivant.js?v=453d08be" defer></script>
 <script src="sons.js?v=a95ba623" data-toucher-seul defer></script>
 <script src="vivant.js?v=8de46d26" defer></script>
 <script src="recherche.js?v=cf3074dd" defer></script>

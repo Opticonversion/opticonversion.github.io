@@ -13,14 +13,15 @@
 // =====================================================================
 
 // <versionner> (partie écrite par versionner.py, ne pas modifier à la main)
-const VERSION = "d837cee554";
+const VERSION = "2c74732404";
 const FICHIERS = [
-  "accueil.js?v=aedfcfb6",
+  "accueil.css?v=3b8debac",
+  "accueil.js?v=f219091b",
   "amis.html",
   "amis.js?v=6e3db3c0",
   "appli.js?v=d46115d9",
   "atelier-calculatrice.js?v=971627ff",
-  "banc.js?v=1b98b871",
+  "banc.js?v=19fe7ae5",
   "calculateurs-2.js?v=7d95813a",
   "calculateurs.html",
   "calculateurs.js?v=bf2e2c5b",
@@ -29,7 +30,7 @@ const FICHIERS = [
   "classe.html",
   "classe.js?v=7d2052bb",
   "coffre.js?v=6230ed28",
-  "compagnon-vivant.js?v=d7f64183",
+  "compagnon-vivant.js?v=453d08be",
   "compagnons-anime.js?v=3faac8ae",
   "compte.html",
   "compte.js?v=ded63c12",
@@ -44,8 +45,9 @@ const FICHIERS = [
   "definitions-U43.js?v=135a6649",
   "definitions-U5.js?v=128830a3",
   "definitions.html",
-  "definitions.js?v=6e545e26",
+  "definitions.js?v=3a2b841a",
   "demarrage.js?v=036acb1f",
+  "dessins-chapitres.js?v=50facbd3",
   "diosl-anime.js?v=dffd9af8",
   "entrainement-U3.js?v=8588e11c",
   "entrainement-U41.js?v=d9f68db4",
@@ -54,17 +56,17 @@ const FICHIERS = [
   "entrainement-U5.js?v=3b122c48",
   "epreuves.js?v=0ffb53e9",
   "essentiel.html",
-  "essentiel.js?v=d0859f51",
-  "examen.js?v=93b82d38",
+  "essentiel.js?v=9e580c84",
+  "examen.js?v=5dc83fa0",
   "fiche-lentilles.html",
   "fiche-prentice.html",
   "fiche-reglementation.html",
   "fiches.css?v=2a483049",
   "gestion.html",
   "gestion.js?v=9ce8d8bf",
-  "histoire.css?v=c28cfa2d",
+  "histoire.css?v=5d8ea23f",
   "histoire.html",
-  "histoire.js?v=6d69a863",
+  "histoire.js?v=025076b4",
   "icones-matieres.js?v=22087986",
   "img/avatar-alpaga-bouche-ouverte.svg",
   "img/avatar-alpaga-choque.svg",
@@ -201,6 +203,11 @@ const FICHIERS = [
   "img/avatar-vache-clin-doeil.svg",
   "img/avatar-vache-pensif.svg",
   "img/avatar-vache.svg",
+  "img/debout-chat.svg",
+  "img/debout-diosl-ravi.svg",
+  "img/debout-diosl.svg",
+  "img/debout-panda.svg",
+  "img/debout-renarde.svg",
   "img/icone-192.png",
   "img/icone-512.png",
   "img/icone-apple-180.png",
@@ -212,6 +219,9 @@ const FICHIERS = [
   "img/nounours-pensif.svg",
   "img/partage.png",
   "img/pieges-vision-couverture.png",
+  "img/salle-cadran.svg",
+  "img/salle-diplome.svg",
+  "img/salle-plante.svg",
   "img/schemas/U3/bail-3-6-9.svg",
   "img/schemas/U3/cascade-sig.svg",
   "img/schemas/U3/marche-idc-evasion.svg",
@@ -300,10 +310,11 @@ const FICHIERS = [
   "mecanique.js?v=8254878a",
   "mentions-legales.html",
   "montures-anime.js?v=bc126cc3",
-  "montures-vitrine.js?v=2240375a",
+  "montures-vitrine.js?v=f9ffc759",
   "montures.js?v=7da1b515",
   "notions.html",
   "optique.js?v=968042ca",
+  "pages.css?v=20e3a6ad",
   "pdf-u42.html",
   "pdf-u5.html",
   "pieges-vision.html",
@@ -313,9 +324,10 @@ const FICHIERS = [
   "polices/nunito.woff2",
   "polices/public-sans.woff2",
   "pour-les-profs.html",
-  "prof.css?v=6de73342",
+  "prof.css?v=dc91661a",
   "prof.html",
   "prof.js?v=b85bc9b4",
+  "qcm.css?v=3004a0bd",
   "qcm.html",
   "qr.js?v=bc3e300c",
   "questions-U3.js?v=8ccd49e0",
@@ -324,7 +336,7 @@ const FICHIERS = [
   "questions-U43.js?v=95eb1936",
   "questions-U5.js?v=b90dc95d",
   "recherche.js?v=cf3074dd",
-  "rythme.js?v=efd1144a",
+  "rythme.js?v=02cf28d5",
   "series.js?v=428d3e77",
   "sons.js?v=a95ba623",
   "sons/faux.mp3",
@@ -351,7 +363,7 @@ const FICHIERS = [
   "specificites-U42.js?v=33080df6",
   "specificites-U43.js?v=d64dab99",
   "specificites-U5.js?v=67020765",
-  "style.css?v=08117798",
+  "style.css?v=4da4f21d",
   "sujets-U3.js?v=f1429d02",
   "sujets-U41.js?v=85599410",
   "sujets-U42.js?v=c6f50368",
@@ -362,7 +374,7 @@ const FICHIERS = [
   "traces-U5.js?v=6c873d8a",
   "traces-controle.js?v=1abad619",
   "traces.html",
-  "traces.js?v=14acafe8",
+  "traces.js?v=1e3ec0c7",
   "videos.js?v=3f2ec5a5",
   "vivant.js?v=8de46d26"
 ];
@@ -444,10 +456,10 @@ async function fichier(event, versionne) {
 function horsLigne() {
   return new Response(
     '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">' +
-    '<title>Hors ligne</title><body style="background:#13171f;color:#f3eee4;font-family:system-ui,sans-serif;padding:32px 20px;line-height:1.5">' +
-    '<h1 style="color:#ecd3a0;font-size:1.4rem">Pas de connexion</h1>' +
+    '<title>Hors ligne</title><body style="background:#fff8ea;color:#1b2233;font-family:system-ui,sans-serif;padding:32px 20px;line-height:1.5">' +
+    '<h1 style="font-size:1.4rem">Pas de connexion</h1>' +
     "<p>Cette page n'a pas encore été gardée sur ton appareil. Reviens quand internet est revenu.</p>" +
-    '<p><a href="./" style="color:#d9b26f">Retour à l\'accueil</a></p>',
+    '<p><a href="./" style="color:#8a5f10">Retour à l\'accueil</a></p>',
     { status: 503, headers: { "Content-Type": "text/html; charset=utf-8" } });
 }
 

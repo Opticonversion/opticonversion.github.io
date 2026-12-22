@@ -51,6 +51,8 @@
   }
 
   // ---------------- État de l'affichage ----------------
+  const NOMS = { U41: "Maths", U42: "OGP", U43: "ETSO", U5: "Vision", U3: "Éco" };      // les noms courts des matières
+  const nomCourt = code => NOMS[code] || code;
   const epreuvesAvecDefs = EPREUVES.filter(e => DEFS.some(d => d.epreuve === e.code));
   let epreuve = null, theme = "Tous", recherche = "", tombeesSeules = false;
   const parCoeur = d => d.indispensable === true;
@@ -153,8 +155,8 @@
       b.setAttribute("aria-label", e.nom + (n ? ", " + n + " définitions" : ", bientôt"));
       b.disabled = n === 0;
       b.innerHTML = '<b></b><span></span>';
-      b.querySelector("b").textContent = e.court || e.code;
-      b.querySelector("span").textContent = n ? n : "bientôt";
+      b.querySelector("b").textContent = nomCourt(e.code);
+      b.querySelector("span").innerHTML = n ? n + '<span class="def-mot"> définitions</span>' : "bientôt";
       b.title = e.nom;
       // Changer de matière mène toujours à la page de cette matière, même en pleine révision :
       // la révision en cours est déjà gardée (voir garderSeance), l'élève la reprendra en revenant.
@@ -223,13 +225,25 @@
       if (d.explication) {
         const ex = document.createElement("p");
         ex.className = "def-explication";
+        ex.id = "pc-" + d.id;
         ex.innerHTML = "<b>Pour comprendre :</b> " + (avecMath(d.explication) ? texteMathHTML(d.explication) : surligner(d.explication));
-        li.querySelector(".def-bas").before(ex);
+        // Téléphone : elle est repliée sous un bouton (pages.css) ; ouverte d'office pendant une recherche, car le mot
+        // cherché peut s'y trouver
+        const plus = document.createElement("button");
+        plus.type = "button";
+        plus.className = "def-comprendre";
+        plus.textContent = "Pour comprendre";
+        plus.setAttribute("aria-controls", ex.id);
+        plus.setAttribute("aria-label", "Pour comprendre : " + d.terme);
+        const ouvrir = oui => { li.classList.toggle("ouverte", oui); plus.setAttribute("aria-expanded", oui); };
+        ouvrir(!!recherche.trim());
+        plus.onclick = () => ouvrir(!li.classList.contains("ouverte"));
+        li.querySelector(".def-bas").before(plus, ex);
       }
       li.querySelector(".def-terme").innerHTML = surligner(d.terme);
       li.querySelector(".def-texte").innerHTML = avecMath(d.definition) ? texteMathHTML(d.definition) : surligner(d.definition);
       li.querySelector(".def-theme").textContent = d.theme;
-      if (parCoeur(d)) li.querySelector(".def-bas").prepend(mentionParCoeur());
+      if (parCoeur(d) && !deuxGroupes) li.querySelector(".def-bas").prepend(mentionParCoeur());      // sinon le titre du groupe le dit déjà
       const b = badge(d);
       if (b) li.querySelector(".def-haut").appendChild(b);
       const etat = m[d.id];
@@ -241,18 +255,26 @@
       }
       liste.appendChild(li);
     });
-    // Barre : définitions sues (« je savais ») et marquées à revoir, parmi celles affichées
-    const bilan = { total: defs.length, faites: defs.filter(d => m[d.id]).length, reussies: defs.filter(d => m[d.id] && m[d.id].s).length };
+    // La carte blanche de l'en-tête : les « à savoir par cœur » sues (ou toutes les définitions, si la liste affichée n'en
+    // mélange pas), puis ce qu'il y a à voir aujourd'hui parmi celles affichées
+    const bilan = { total: defs.length, faites: defs.filter(d => m[d.id]).length };
     const zone = $("def-progression");
     zone.innerHTML = "";
     const maintenant = Date.now();
     const nouvelles = bilan.total - bilan.faites, dues = defs.filter(d => aVoir(m[d.id], maintenant)).length;
-    if (defs.length && typeof creerBarreProgression === "function") {
-      zone.appendChild(creerBarreProgression(bilan, {
-        titre: "Ta révision",
-        detail: bilan.faites === 0 ? "Pas encore révisées : lance le mode révision !"
-          : dues + " à voir aujourd'hui" + (nouvelles ? ", dont " + nouvelles + " pas encore vue" + (nouvelles > 1 ? "s" : "") : "") + (defs.length - dues ? " · " + (defs.length - dues) + " déjà sue" + (defs.length - dues > 1 ? "s" : "") + ", à revoir plus tard" : "")
-      }));
+    $("def-tableau").dataset.epreuve = epreuve;
+    if (defs.length) {
+      const comptees = nbCoeur ? defs.filter(parCoeur) : defs, sues = comptees.filter(d => m[d.id] && m[d.id].s).length;
+      zone.innerHTML = '<div class="tableau-rang"><h2></h2><strong></strong></div><span class="trait-plein"><i></i></span><p></p>';
+      zone.querySelector("h2").textContent = nbCoeur ? MENTION : "Définitions sues";
+      const compte = zone.querySelector("strong");
+      compte.innerHTML = '<span aria-hidden="true"></span><span class="visuellement-cache"></span>';
+      compte.firstChild.textContent = sues + " / " + comptees.length;
+      compte.lastChild.textContent = sues + (sues > 1 ? " sues" : " sue") + " sur " + comptees.length;
+      zone.querySelector("i").style.width = Math.round(sues / comptees.length * 100) + "%";
+      zone.querySelector("p").textContent = (theme === "Tous" ? nomCourt(epreuve) : theme) + ", "
+        + (nbCoeur && nbCoeur < defs.length ? nbCoeur + " cartes sur " + defs.length : defs.length + (defs.length > 1 ? " cartes" : " carte"))
+        + (bilan.faites ? " · " + dues + " à voir aujourd'hui" + (nouvelles ? ", dont " + nouvelles + " pas encore vue" + (nouvelles > 1 ? "s" : "") : "") : "");
     }
     // Les tiroirs : combien de cartes dans chacun (parmi celles affichées)
     if (defs.length && bilan.faites) {
@@ -360,6 +382,9 @@
   function montrerCarte() {
     calmeJusqua = Date.now() + PAUSE_APPUI;
     const d = pile[0], revient = ratees.includes(d);
+    $("ecran-revision").dataset.epreuve = d.epreuve;
+    $("def-matiere").textContent = nomCourt(d.epreuve);
+    $("def-carte").classList.toggle("paquet", pile.length > 1);      // le bord des cartes suivantes dépasse derrière
     $("def-avancement").textContent = "Reste " + pile.length + (pile.length > 1 ? " cartes" : " carte");
     $("def-barre").style.width = Math.round((toutes.length - pile.length) / toutes.length * 100) + "%";
     $("def-carte").classList.remove("retournee");
@@ -475,7 +500,7 @@
     oublierSeance(toutes[0].epreuve);      // tour fini : plus rien à reprendre
     window.compter?.("definitions-finies-" + toutes[0].epreuve, "Révision de définitions finie (" + toutes[0].epreuve + ")");     // statistiques anonymes (compter.js)
     $("ecran-revision").hidden = true;
-    $("ecran-fin").style.minHeight = "";
+    $("ecran-fin").style.marginBottom = "";
     $("ecran-fin").hidden = false;
     calmeJusqua = Date.now() + PAUSE_APPUI;      // un double appui sur la dernière réponse ne lance pas l'exercice
     const total = toutes.length, parfait = sues1 === total, n = ratees.length;
@@ -546,6 +571,8 @@
     // remonter le pied de page sous le doigt (un double appui sur « Question suivante » ouvrait les mentions légales)
     const ecran = $("ecran-exercice");
     if (!ecran.hidden) ecran.style.minHeight = Math.max(ecran.offsetHeight, parseFloat(ecran.style.minHeight) || 0) + "px";
+    $("ecran-exercice").dataset.epreuve = d.epreuve;
+    $("exo-matiere").textContent = nomCourt(d.epreuve);
     $("exo-avancement").textContent = "Question " + (exo.rang + 1) + " / " + exo.questions.length;
     $("exo-barre").style.width = Math.round(exo.rang / exo.questions.length * 100) + "%";
     $("exo-terme").textContent = d.terme;
@@ -625,7 +652,6 @@
     calmeJusqua = Date.now() + PAUSE_APPUI;
     $("ecran-exercice").hidden = true;
     $("ecran-exercice").style.minHeight = "";
-    $("ecran-fin").style.minHeight = hauteur + "px";
     $("ecran-fin").hidden = false;
     $("def-fin-exo").hidden = true;
     if (window.Sons) Sons.fin(Math.round((justes / total) * 100), true);
@@ -639,6 +665,7 @@
     boutonsFin(aRevoir.length
       ? [[aRevoir.length > 1 ? "Revoir ces " + aRevoir.length + " définitions" : "Revoir cette définition", "", () => lancerRevision(aRevoir)], ["Retour à la liste", "secondaire", retourListe]]
       : [["Retour à la liste", "", retourListe]]);
+    $("ecran-fin").style.marginBottom = Math.max(0, hauteur - $("ecran-fin").offsetHeight) + "px";
   }
 
   // ---------------- Branchements ----------------
@@ -699,7 +726,8 @@
     toutAfficher(); poserFiltres();
     const li = document.getElementById(d.id);
     if (!li) return;
-    li.classList.remove("def-cible"); void li.offsetWidth; li.classList.add("def-cible");
+    li.classList.remove("def-cible"); const plus = li.querySelector(".def-comprendre"); if (plus && !li.classList.contains("ouverte")) plus.click();
+    void li.offsetWidth; li.classList.add("def-cible");
     // Sans défilement animé : les définitions ont une hauteur estimée tant qu'elles sont hors de l'écran (content-visibility)
     li.tabIndex = -1;                                 // le lecteur d'écran arrive sur la définition
     setTimeout(() => { li.scrollIntoView({ block: "center" }); li.focus({ preventScroll: true }); }, 0);

@@ -43,14 +43,11 @@ html[data-monde="classe"] [data-epreuve="U42"] { --accent-encre: #1d4f91; }
 html[data-monde="classe"] [data-epreuve="U43"] { --accent-encre: #2c6a3d; }
 html[data-monde="classe"] [data-epreuve="U41"] { --accent-encre: #5a40ad; }
 html[data-monde="classe"] [data-epreuve="U3"] { --accent-encre: #a03a1a; }
-/* L'en-tête du site (et sa barre d'onglets sur téléphone) reste comme partout : sombre */
+/* L'en-tête du site (et sa barre d'onglets sur téléphone) reste comme partout : doré, avec la police du site */
 html[data-monde="classe"] .entete {
-  --fond: #13171f; --fond-2: #181d27; --carte: #1c222d; --carte-survol: #222937;
-  --bord: rgba(255, 255, 255, 0.09); --bord-fort: rgba(255, 255, 255, 0.17);
-  --texte: #f3eee4; --doux: #a6afc0; --tres-doux: #8d96a8;
-  --or: #d9b26f; --or-clair: #ecd3a0; --or-fond: rgba(217, 178, 111, 0.12);
+  --texte: #1b2233; --doux: #4f586c; --carte: #ffffff; --bord: #dccfae; --bord-fort: #cfc3a3;
   --corps: "Atkinson Hyperlegible Next", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, Roboto, sans-serif;
-  color: var(--texte); color-scheme: dark; font-family: var(--corps);
+  color: var(--texte); font-family: var(--corps);
 }
 
 /* ---------- 2. Ce qui change partout dans ce monde ---------- */
@@ -66,7 +63,7 @@ html[data-monde="classe"] ::selection { background: rgba(217, 178, 111, 0.55); c
 :where(html[data-monde="classe"]) a { color: var(--or-clair); }
 :where(html[data-monde="classe"]) a:hover { color: var(--texte); }
 :where(html[data-monde="classe"]) :is(a, button, summary, [tabindex]):focus-visible { outline-color: var(--texte); }
-html[data-monde="classe"] .entete :is(a, button):focus-visible { outline-color: var(--or); }
+html[data-monde="classe"] .entete :is(a, button):focus-visible { outline-color: var(--texte); }
 /* Boutons : le bouton principal en bleu-nuit (l'or du site ne se détache pas d'un fond clair) */
 :where(html[data-monde="classe"]) .bouton { color: var(--ivoire); background: var(--nuit); border-radius: var(--rayon-outil); }
 :where(html[data-monde="classe"]) .bouton:hover { color: #fff; background: #2a3242; }
@@ -596,7 +593,7 @@ html[data-monde="classe"] .creer-barre { box-shadow: 0 8px 20px rgba(19, 23, 31,
 }
 @media (max-width: 720px) {
   /* La barre d'onglets du site passe ici sur une page claire : fond plein, rien ne se lit au travers */
-  html[data-monde="classe"] .entete nav { background: #181d27; }
+  html[data-monde="classe"] .entete nav { background: #ffffff; }
   .tableau-classe-cadre, #prof-legende { display: none; }
   .liste-classe:not([hidden]) { display: block; }
   .prof-tableau { padding: 0; background: none; border: 0; border-radius: 0; }

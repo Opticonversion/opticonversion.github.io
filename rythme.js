@@ -471,17 +471,16 @@ document.addEventListener("click", e => {
 // L'accueil (index.html) : la phrase du jour, en haut de l'écran de la séance du jour s'il est là, sinon du haut de page
 function afficherBulleAccueil() {
   const ecranJour = document.documentElement.dataset.accueil === "jour" ? document.getElementById("ecran-jour") : null;
-  const avant = ecranJour ? ecranJour.querySelector(".tete-page") : document.querySelector(".hero-texte > h1");
+  // Dans la salle (index.html) : le compagnon est à gauche de la planche, sa bulle au-dessus de lui (à côté, au téléphone)
+  const place = document.getElementById("salle-gauche"), bulle = document.getElementById("salle-bulle");
   // Pas pour le nouvel élève (le démarrage le présente) ni pour qui n'a encore jamais répondu
-  if (!avant || document.querySelector(".bulle-accueil") || document.documentElement.dataset.accueil === "premier" || !Object.keys(reponsesParJour()).length) return;
+  if (!place || !bulle || !bulle.hidden || document.documentElement.dataset.accueil === "premier" || !Object.keys(reponsesParJour()).length) return;
   const texte = phraseAccueilDuJour(!!ecranJour);
   if (!texte) return;
-  const rangee = document.createElement("div");
-  rangee.className = "diosl-cote bulle-accueil";
-  rangee.innerHTML = '<div class="bulle-accueil-perso"></div><p class="bulle-diosl" aria-live="polite"></p>';
-  avant.before(rangee);
-  if (ecranJour) ecranJour.classList.add("avec-bulle");     // un seul personnage : celui qui parle
-  parlerCompagnon(rangee.firstChild, rangee.lastChild, texte, "clin-doeil");
+  bulle.hidden = false;
+  document.getElementById("salle").classList.add("avec-bulle");
+  place.replaceChildren();                                  // un seul personnage : celui qui parle
+  parlerCompagnon(place, bulle, texte, "clin-doeil");
 }
 
 // ---------------- Missions du jour ----------------
@@ -1162,7 +1161,8 @@ function creerOutilDuJour(d, apresFermeture) {
 
 // ---------------- Les jours suivants : l'écran de la séance du jour (index.html) ----------------
 // À partir du deuxième jour de révision, tant que la séance du jour n'est ni faite ni passée, l'accueil ne montre que
-// cela (html[data-accueil="jour"], posé dans le <head> avant l'affichage, confirmé ou corrigé ici). Un seul bouton,
+// cela (html[data-accueil="jour"], posé dans le <head> avant l'affichage, confirmé ou corrigé ici). Depuis le style B
+// (22 déc. 2026), il est sur la planche de la salle et TOUT le reste de l'accueil est en dessous. Un seul bouton,
 // comme Duolingo (David, 13 déc. 2026) : la bulle courte du personnage, la flamme et l'objectif en petit, « Continuer »
 // (la séance du jour : l'objectif choisi, toutes les matières, les questions à revoir d'abord). Le nombre et la matière
 // se règlent dans l'onglet QCM (lien « Changer la séance »). « Passer pour aujourd'hui » rend l'accueil habituel.
@@ -1174,6 +1174,33 @@ function ecranDuJourVoulu() {
   if (bilanQuestions(QUESTIONS).faites === 0 || premierJourDeRevision()) return false;
   return !calculerRythme().aujourdhui.atteint && !seancePassee();
 }
+// Le salut de l'accueil, sur deux lignes si l'élève a un pseudo (« On continue, » / « Léa ? »), pseudo long plus petit
+function ecrireTitreSalut(h1, texte, pseudo, fin) {
+  const ligne = (classe, t) => Object.assign(document.createElement("span"), { className: classe, textContent: t });
+  if (pseudo) h1.replaceChildren(ligne("r1", texte + ","), " ", ligne("r2" + (pseudo.length > 11 ? " tres-long" : ""), pseudo + fin));
+  else h1.replaceChildren(ligne("r1", texte + fin));
+}
+// La flamme et la semaine de l'accueil : un rond par jour, coché si l'objectif a été atteint (mêmes états que la carte du jour)
+function dessinerSemaineAccueil(zone, r) {
+  if (!zone) return;
+  const c = couleursFlamme(r.serie), chemins = [CHEMIN_FLAMME, CHEMIN_FLAMME_MILIEU, CHEMIN_FLAMME_COEUR];
+  const ETATS = { ok: "objectif atteint", pause: "jour de pause", vide: "pas de révision", aujourdhui: "aujourd'hui, en cours", futur: "à venir" };
+  const parEtat = {};
+  r.semaine.forEach(j => { (parEtat[j.etat] = parEtat[j.etat] || []).push(j.nom); });
+  zone.innerHTML = '<div class="planche-flamme"><svg viewBox="15 12 70 110" aria-hidden="true">' +
+      chemins.map((d, i) => '<path d="' + d + '" fill="' + c.langues[i] + '"/>').join("") + "</svg><b></b><small></small></div>" +
+    '<ol class="planche-jours" aria-hidden="true"></ol><p class="visuellement-cache"></p>';
+  zone.querySelector("b").textContent = r.serie || "";
+  zone.querySelector("small").textContent = r.serie > 1 ? "jours de suite" : r.serie ? "jour de suite" : "Nouvelle série";
+  r.semaine.forEach(j => {
+    const li = document.createElement("li");
+    li.className = j.etat + (j.estAujourdhui ? " est-aujourdhui" : "");
+    li.title = j.nom.charAt(0).toUpperCase() + j.nom.slice(1) + "\u00a0: " + ETATS[j.etat];
+    li.textContent = j.nom.charAt(0).toUpperCase();
+    zone.querySelector("ol").appendChild(li);
+  });
+  zone.lastChild.textContent = "Cette semaine\u00a0: " + Object.keys(parEtat).map(e => ETATS[e] + " " + parEtat[e].join(", ")).join(" ; ") + ".";
+}
 function preparerEcranDuJour(el) {
   const html = document.documentElement;
   if (!el || !ecranDuJourVoulu()) {
@@ -1182,15 +1209,15 @@ function preparerEcranDuJour(el) {
   }
   html.dataset.accueil = "jour";
   const r = calculerRythme(), a = r.aujourdhui, form = el.querySelector("form");
-  // Le titre, et dessous, en petit : la flamme et l'objectif du jour. Le personnage parle dans sa bulle (afficherBulleAccueil).
-  const pseudo = pseudoBulle();
-  el.querySelector("h1").textContent = pseudo ? "On continue, " + pseudo + "\u00a0?" : "On continue\u00a0?";
-  const sous = el.querySelector(".sous-titre");
-  sous.classList.add("flamme-jour");
-  sous.innerHTML = '<span class="ico i-flamme" aria-hidden="true"></span><span class="visuellement-cache">Ta série\u00a0: </span>' +
-    (r.serie > 0 ? r.serie + (r.serie > 1 ? " jours" : " jour") : "Nouvelle série") +
-    '<span class="sep" aria-hidden="true">·</span>Objectif\u00a0: ' + a.n + "/" + a.objectif + " aujourd'hui";
-  montrerCompagnon(el.querySelector(".tete-compagnon"), "clin-doeil");
+  // Le titre, la flamme avec la semaine, et sous le bouton ce que contient la séance. Le personnage parle dans sa bulle
+  // (afficherBulleAccueil).
+  ecrireTitreSalut(el.querySelector("h1"), "On continue", pseudoBulle(), "\u00a0?");
+  dessinerSemaineAccueil(document.getElementById("ecran-jour-semaine"), r);
+  const reste = Math.max(1, a.objectif - a.n), sous = el.querySelector(".sous-titre");
+  const dues = typeof nombreARevoir === "function" ? Math.min(nombreARevoir(), reste) : 0;
+  sous.innerHTML = "<b></b><span></span>";
+  sous.firstChild.textContent = (a.n > 0 ? "Encore " : "") + reste + (reste > 1 ? " questions" : " question");
+  sous.lastChild.textContent = (dues ? ", dont " + dues + " à revoir" : "") + (a.n > 0 ? " pour ton objectif." : " aujourd'hui.");
   const lancer = form.querySelector('button[type="submit"]');
   form.addEventListener("submit", e => {
     e.preventDefault();
@@ -1208,7 +1235,8 @@ function preparerEcranDuJour(el) {
   });
   // « Continuer » reste TOUJOURS le seul bouton or, en premier. Dessous, la proposition du jour : l'examen blanc du plan
   // (près des écrits, une carte à bouton contour), sinon un outil à découvrir ou le compte, en ligne discrète.
-  const zoneOutil = el.querySelector("#ecran-jour-outil"), zoneCompte = el.querySelector("#ecran-jour-compte");
+  // (ces deux zones sont sous la planche, avec les missions ; elles partent avec l'écran du jour, accueil.css)
+  const zoneOutil = document.getElementById("ecran-jour-outil"), zoneCompte = document.getElementById("ecran-jour-compte");
   const exam = examenBlancDuJour();
   const dec = exam ? null : decouverteDuJour();
   if (exam) {

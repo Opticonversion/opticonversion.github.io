@@ -6,8 +6,6 @@
 // Dépend de diosl-anime.js, linouche-anime.js et compagnons-anime.js (chargés avant, en defer) et de compagnon() (essentiel.js).
 (() => {
   const calme = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (calme()) return;
-
   // Le dessin animé d'un personnage (id du profil ; null ou « clin-doeil » = DioSL)
   function creerPantin(qui, hote, opt) {
     if (!qui || qui === "clin-doeil") return window.DioSL ? DioSL.creer(hote, opt) : null;
@@ -28,21 +26,35 @@
     ".presentation-perso .nom-perso { font-family: var(--marque); font-size: 1.7rem; color: var(--or-clair); }";
   document.head.appendChild(style);
 
-  // 1. En haut des pages
+  // 1. En haut des pages. data-debout (en-têtes dorés) : le personnage en pied, dessiné même si l'élève a coupé les
+  //    animations (il est alors immobile, avec sa monture) ; sinon le buste, et l'image reste en place sans animation.
   document.querySelectorAll("img.tete-compagnon[data-pose]").forEach(img => {
-    const qui = typeof compagnon === "function" ? compagnon() : null;
+    const debout = "debout" in img.dataset;
+    if (calme() && !debout) return;
+    let qui = typeof compagnon === "function" ? compagnon() : null;
     const hote = document.createElement("span");
     hote.className = img.className + " tete-pantin";
     if (img.getAttribute("style")) hote.setAttribute("style", img.getAttribute("style"));
     hote.setAttribute("aria-hidden", "true");
     img.replaceWith(hote);
-    const p = creerPantin(qui, hote, {});
+    let p = creerPantin(qui, hote, {});
     if (!p) { hote.replaceWith(img); return; }
-    p.svg.setAttribute("viewBox", cadre(qui));
-    p.expression(EXPRESSION[img.dataset.pose] || "neutre");
+    if (!debout) p.svg.setAttribute("viewBox", cadre(qui));
+    p.expression(EXPRESSION[img.dataset.pose] || "neutre", debout ? 0 : undefined);
     // le clic : son tic (et pas le petit saut de vivant.js, qui écoute la page)
-    hote.addEventListener("click", e => { e.stopPropagation(); jouerTic(p); });
+    if (!calme()) hote.addEventListener("click", e => { e.stopPropagation(); jouerTic(p); });
+    // Mon profil : un autre personnage enregistré, l'en-tête le montre tout de suite
+    document.addEventListener("profil-modifie", () => {
+      const autre = compagnon();
+      if (autre === qui) return;
+      qui = autre;
+      p.arreter();
+      hote.innerHTML = "";
+      p = creerPantin(qui, hote, {});
+      if (p) p.expression(EXPRESSION[img.dataset.pose] || "neutre", debout ? 0 : undefined);
+    });
   });
+  if (calme()) return;
 
   // 2. Dans le profil : le personnage choisi se présente
   const choix = document.getElementById("choix-avatar");
