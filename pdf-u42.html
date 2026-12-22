@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Deux PDF pour l'épreuve U42 du BTS Opticien-Lunetier, optique géométrique et physique : les pièges de calcul en OGP (7 €) et le pack OGP complet (12 €, guide compris), avec deux sujets blancs corrigés.">
+<meta name="theme-color" content="#13171f">
+<meta name="color-scheme" content="dark"><style>html { background: #13171f; }</style><!-- fond sombre dès la première image : pas de flash blanc entre deux pages -->
+<title>PDF de révision de l'épreuve U42 (OGP) · Opticonversion</title>
+<!-- Partage d'un lien (ajouter-balises-partage.py) -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Opticonversion">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="PDF de révision de l'épreuve U42 (OGP) · Opticonversion">
+<meta property="og:description" content="Deux PDF pour l'épreuve U42 du BTS Opticien-Lunetier, optique géométrique et physique : les pièges de calcul en OGP (7 €) et le pack OGP complet (12 €, guide compris), avec deux sujets blancs corrigés.">
+<meta property="og:url" content="https://opticonversion.fr/pdf-u42.html">
+<meta property="og:image" content="https://opticonversion.fr/img/partage.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="DioSL, l'ourson à lunettes d'Opticonversion : Révise ton BTS Opticien-Lunetier">
+<meta name="twitter:card" content="summary_large_image">
+<!-- fin du partage -->
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='none' stroke='%23d9b26f' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23d9b26f'/%3E%3C/svg%3E">
+<script>/* Fond choisi par l'élève (profil), appliqué avant l'affichage */ try { if (localStorage.getItem("fond") === "clair") { document.documentElement.dataset.fond = "clair"; var m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = "#1a1f2a"; } } catch (e) {}</script>
+<link rel="preload" href="polices/bodoni-moda.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="polices/atkinson-hyperlegible-next.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="polices/nunito.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="manifest" href="manifest.webmanifest">
+<!-- Pages du menu chargées d'avance quand le doigt ou la souris s'en approche (Chrome, Edge ; les autres l'ignorent). Seulement le HTML : aucun script n'y tourne, rien n'est compté. -->
+<script type="speculationrules">{"prefetch": [{"where": {"and": [{"href_matches": "/*"}, {"selector_matches": "nav a, .pied-liens a[href$='.html']"}]}, "eagerness": "moderate"}]}</script>
+<link rel="apple-touch-icon" href="img/icone-apple-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Opticonversion">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="stylesheet" href="style.css?v=08117798">
+<style>/* La carte du lot, sous les deux autres : toute la largeur, texte à gauche et achat à droite */
+.pv-lot-texte { margin: 6px 0 16px; max-width: var(--lecture); line-height: 1.55; }
+@media (min-width: 900px) { .pv-lot { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 28px; align-items: center; } .pv-lot .pv-bas { margin-top: 0; } }
+@media (max-width: 899px) { .pv-lot { order: 1; } }</style>
+</head>
+<body>
+<header class="entete">
+  <a class="logo" href="index.html" aria-label="Opticonversion, accueil">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13" fill="none" stroke="#d9b26f" stroke-width="2.5"/><circle cx="16" cy="16" r="5.5" fill="#d9b26f"/><circle cx="18.5" cy="13.5" r="1.6" fill="#0b0d12"/></svg>
+    <span>Opticonversion</span>
+  </a>
+  <nav>
+    <a href="index.html">Accueil</a>
+    <a href="essentiel.html">Essentiel</a>
+    <a href="histoire.html">Histoire</a>
+    <a href="qcm.html">QCM</a>
+    <a href="definitions.html">Définitions</a>
+    <a href="traces.html">Tracés</a>
+    <a href="calculateurs.html">Outils</a>
+    <a href="pdf-u5.html" class="actif">Pack</a>
+  </nav>
+</header>
+
+<!-- Page de vente des PDF de l'épreuve U42 (OGP). Boutons d'achat : lettre.js (window.TUNNEL.vente), produits « guide-ogp », « pack-ogp » et « lot ».
+     Tant que « ouverteOgp » y vaut false, chaque carte montre « Bientôt disponible ». -->
+<main class="vaste page-pdf">
+  <div class="tete-page">
+    <h1 class="apparait">Arrive à l'épreuve U42 avec les tracés déjà faits</h1>
+    <p class="sous-titre apparait" style="--d:2">Optique géométrique et physique, coefficient 3. Deux heures, un seul appareil, un tracé à rendre et des calculs qui s'enchaînent. Un signe oublié au début, et toute la suite est fausse. Ces deux PDF t'entraînent à suivre la lumière du début à la fin, et à l'écrire sur la copie.</p>
+    <img class="tete-compagnon apparait" style="--d:3" data-pose="clin-doeil" src="img/nounours-clin-doeil.svg" alt="" width="120" height="132">
+  </div>
+
+  <p class="pv-pourquoi apparait" style="--d:3">L'argent des ventes sert à enrichir le site, qui reste gratuit, et à créer une future application.</p>
+
+  <div class="pv-offres apparait" style="--d:4">
+    <article class="pv-offre pv-guide" aria-labelledby="pv-titre-guide">
+      <h2 id="pv-titre-guide">Les pièges de calcul en OGP</h2>
+      <p class="pv-quoi">Pour les calculs · 28 pages</p>
+      <div class="pv-pages">
+          <button type="button" class="pv-page" data-loupe="img/apercu-ogp-guide-1.jpg" aria-label="Agrandir : couverture du guide"><img src="img/apercu-ogp-guide-1.jpg" width="909" height="1287" alt="" loading="lazy"></button>
+          <button type="button" class="pv-page" data-loupe="img/apercu-ogp-guide-2.jpg" aria-label="Agrandir : page 8 du guide, le champ de pleine lumière"><img src="img/apercu-ogp-guide-2.jpg" width="909" height="1287" alt="" loading="lazy"></button>
+          <button type="button" class="pv-page" data-loupe="img/apercu-ogp-guide-3.jpg" aria-label="Agrandir : page 15 du guide, la diffraction corrigée"><img src="img/apercu-ogp-guide-3.jpg" width="909" height="1287" alt="" loading="lazy"></button>
+      </div>
+      <p class="pv-aide">Touche une page pour la lire en grand.</p>
+      <ul class="pv-apporte">
+        <li>Tu t'entraînes sur 12 calculs qui reviennent, relevés dans huit sujets de 2018 à 2026&nbsp;: image d'une lentille, champ de pleine lumière, diffraction, doublet, lunette, transmission…</li>
+        <li>Pour chaque calcul, tu vois l'erreur qui coûte les points, à côté de la bonne réponse.</li>
+        <li>Tu comprends d'où vient la formule, avec un petit schéma, pour la retrouver si tu l'oublies.</li>
+        <li>Tu sais quoi écrire sur la copie&nbsp;: une réponse rédigée pour chaque calcul.</li>
+        <li>La veille, une seule page à relire&nbsp;: les 12 calculs, avec leur formule et leur piège.</li>
+      </ul>
+      <div class="pv-bas" data-achat="guide-ogp">
+        <p class="pv-prix"><b>7&nbsp;€</b><span>une fois, sans abonnement</span></p>
+        <a class="bouton secondaire pv-acheter" href="#" rel="noopener" hidden>Acheter le guide, 7&nbsp;€</a>
+        <button class="bouton secondaire pv-bientot" type="button" disabled>Bientôt disponible</button>
+        <p class="pv-petit" role="status">Sur la page de paiement&nbsp;: ton e-mail (le PDF y arrive aussitôt), ta carte, puis la case à cocher en bas.</p>
+      </div>
+    </article>
+
+    <article class="pv-offre pv-pack" aria-labelledby="pv-titre-pack">
+      <h2 id="pv-titre-pack">Le pack OGP complet</h2>
+      <p class="pv-quoi">Toute l'épreuve · 70 pages, plus le guide</p>
+      <p class="pv-inclus">Le guide des pièges de calcul est inclus&nbsp;: deux PDF pour un seul achat.</p>
+      <div class="pv-pages">
+          <button type="button" class="pv-page" data-loupe="img/apercu-ogp-pack-1.jpg" aria-label="Agrandir : couverture du pack"><img src="img/apercu-ogp-pack-1.jpg" width="909" height="1287" alt="" loading="lazy"></button>
+          <button type="button" class="pv-page" data-loupe="img/apercu-ogp-pack-2.jpg" aria-label="Agrandir : page 17 du pack, tracer le champ de pleine lumière"><img src="img/apercu-ogp-pack-2.jpg" width="909" height="1287" alt="" loading="lazy"></button>
+          <button type="button" class="pv-page" data-loupe="img/apercu-ogp-pack-3.jpg" aria-label="Agrandir : page 55 du pack, sujet blanc n° 1"><img src="img/apercu-ogp-pack-3.jpg" width="909" height="1287" alt="" loading="lazy"></button>
+      </div>
+      <p class="pv-aide">Touche une page pour la lire en grand.</p>
+      <ul class="pv-apporte">
+        <li>Tu retrouves au même endroit les 10 thèmes de l'épreuve&nbsp;: définitions à savoir par cœur, une page de synthèse et des questions pour te tester.</li>
+        <li>Tu apprends 4 tracés étape par étape&nbsp;: l'image d'une image, le champ de pleine lumière, les foyers d'un doublet, la lunette de Kepler. Chacun a son exercice et sa solution.</li>
+        <li>Tu passes l'épreuve avant le jour J&nbsp;: 2 sujets blancs de 2&nbsp;h sur 20 points, avec document réponse, corrigé et barème pour te noter.</li>
+        <li>La veille, une page à relire&nbsp;: formules, réflexes et pièges.</li>
+      </ul>
+      <div class="pv-bas" data-achat="pack-ogp">
+        <p class="pv-prix"><b>12&nbsp;€</b><span>une fois, sans abonnement</span></p>
+        <a class="bouton pv-acheter" href="#" rel="noopener" hidden>Acheter le pack, 12&nbsp;€</a>
+        <button class="bouton pv-bientot" type="button" disabled>Bientôt disponible</button>
+        <p class="pv-petit" role="status">Sur la page de paiement&nbsp;: ton e-mail (les deux PDF y arrivent aussitôt), ta carte, puis la case à cocher en bas.</p>
+      </div>
+    </article>
+
+    <article class="pv-offre pv-lot" aria-labelledby="pv-titre-lot">
+      <div>
+        <h2 id="pv-titre-lot">Les deux packs&nbsp;: Vision (U5) et OGP (U42)</h2>
+        <p class="pv-lot-texte">Les deux packs complets et leurs deux guides de calculs&nbsp;: quatre PDF pour un seul achat. Achetés séparément, les deux packs coûtent 27&nbsp;€. <a href="pdf-u5.html">Voir le pack U5</a></p>
+      </div>
+      <div class="pv-bas" data-achat="lot">
+        <p class="pv-prix"><b>22&nbsp;€</b><span>au lieu de 27&nbsp;€</span></p>
+        <a class="bouton secondaire pv-acheter" href="#" rel="noopener" hidden>Acheter les deux packs, 22&nbsp;€</a>
+        <button class="bouton secondaire pv-bientot" type="button" disabled>Bientôt disponible</button>
+        <p class="pv-petit" role="status">Sur la page de paiement&nbsp;: ton e-mail (les quatre PDF y arrivent aussitôt), ta carte, puis la case à cocher en bas.</p>
+      </div>
+    </article>
+  </div>
+
+  <div class="pv-auteur apparait" style="--d:5">
+    <img data-pose="bouche-ouverte" src="img/nounours-bouche-ouverte.svg" alt="" width="120" height="132" loading="lazy">
+    <p>Fait par un opticien et optométriste, pour s'entraîner au format de l'épreuve. Les exemples partent d'appareils à expliquer à un client.</p>
+  </div>
+
+  <section class="pv-faq apparait" style="--d:6">
+    <h2>Avant d'acheter</h2>
+    <h3>Lequel choisir&nbsp;?</h3>
+    <p>Si les calculs te bloquent, le guide à 7&nbsp;€. Pour préparer toute l'épreuve, avec les tracés et les sujets blancs, le pack à 12&nbsp;€, guide compris. Si tu révises aussi la vision, les deux packs à 22&nbsp;€.</p>
+    <h3>Ça remplace le cours&nbsp;?</h3>
+    <p>Non. C'est fait pour réviser et t'entraîner quand tu as déjà vu le cours. Chaque thème rappelle l'essentiel, sans refaire toutes les démonstrations.</p>
+    <h3>C'est conforme à l'épreuve&nbsp;?</h3>
+    <p>Les thèmes viennent du relevé de huit sujets, de 2018 à 2026 (celui de 2020 n'a pas été trouvé). Les énoncés, les appareils et les chiffres sont écrits spécialement pour ces PDF. Les corrigés et les barèmes sont les nôtres&nbsp;: ce ne sont pas des documents officiels.</p>
+    <h3>Il faut une calculatrice&nbsp;?</h3>
+    <p>Oui, elle est autorisée en U42, en mode examen ou sans mémoire «&nbsp;type collège&nbsp;». Prévois aussi une règle et un crayon pour les tracés.</p>
+    <h3>Je peux l'imprimer&nbsp;?</h3>
+    <p>Oui, les pages sont sur fond blanc et restent lisibles en noir et blanc. Imprime les documents réponse à l'échelle 100&nbsp;%.</p>
+    <h3>Et si je me trompe d'achat&nbsp;?</h3>
+    <p>Regarde les pages en aperçu avant de choisir. Le PDF t'est envoyé dès le paiement&nbsp;: en cochant la case avant de payer, tu renonces au délai de rétractation de 14&nbsp;jours. Si le fichier ne s'ouvre pas ou n'est pas celui annoncé, écris-nous&nbsp;: on t'en envoie un bon, ou on te rembourse. Le détail est dans les <a href="conditions-de-vente.html">conditions de vente</a>.</p>
+    <h3>Une question&nbsp;?</h3>
+    <p>Écris à <a href="mailto:opticonversion.bts@gmail.com">opticonversion.bts@gmail.com</a>.</p>
+  </section>
+
+  <div class="pv-fin apparait" style="--d:6">
+    <p class="pv-fin-phrase">Le jour de l'épreuve, arrive avec deux sujets blancs déjà faits.</p>
+      <div class="pv-bas" data-achat="pack-ogp">
+        <a class="bouton pv-acheter" href="#" rel="noopener" hidden>Acheter le pack, 12&nbsp;€</a>
+        <button class="bouton pv-bientot" type="button" disabled>Le pack OGP complet, 12&nbsp;€ · Bientôt disponible</button>
+        <p class="pv-petit" role="status">Le site, ses QCM, ses définitions et son Atelier des tracés restent gratuits.</p>
+      </div>
+  </div>
+
+  <dialog class="pv-loupe" aria-label="Page du PDF en grand">
+    <form method="dialog"><button class="pv-fermer" aria-label="Fermer">Fermer</button></form>
+    <img src="" alt="" width="909" height="1287">
+  </dialog>
+</main>
+
+<footer><span class="pied-marque"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13" fill="none" stroke="#d9b26f" stroke-width="2.5"/><circle cx="16" cy="16" r="5.5" fill="#d9b26f"/><circle cx="18.5" cy="13.5" r="1.6" fill="#0b0d12"/></svg>Opticonversion</span><span>© 2026</span><span class="pied-liens"><a href="notions.html">Notions</a> <span aria-hidden="true">·</span> <a href="confidentialite.html">Confidentialité</a> <span aria-hidden="true">·</span> <a href="mentions-legales.html">Mentions légales</a> <span aria-hidden="true">·</span> <a href="conditions-de-vente.html">Conditions de vente</a> <span aria-hidden="true">·</span> <a href="mailto:opticonversion.bts@gmail.com">Contact</a></span></footer>
+
+<script src="coffre.js?v=6230ed28"></script>
+<script src="essentiel.js?v=d0859f51"></script>
+<script src="lettre.js?v=25dd3355" defer></script>
+<script src="compter.js?v=234d3f31" defer></script>
+<script src="vivant.js?v=8de46d26" defer></script>
+<script src="recherche.js?v=cf3074dd" defer></script>
+<script src="appli.js?v=d46115d9" defer></script>
+<script type="module" src="compte.js?v=ded63c12"></script>
+<!-- Mesure d'audience anonyme, sans cookies (GoatCounter) -->
+<script data-goatcounter="https://opticonversion.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

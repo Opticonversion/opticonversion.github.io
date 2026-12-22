@@ -13,7 +13,7 @@
 // =====================================================================
 
 // <versionner> (partie écrite par versionner.py, ne pas modifier à la main)
-const VERSION = "61dddc1fa4";
+const VERSION = "229ee990e4";
 const FICHIERS = [
   "accueil.js?v=aedfcfb6",
   "amis.html",
@@ -294,7 +294,7 @@ const FICHIERS = [
   "img/schemas/U5/worth-diplopie-homonyme.svg",
   "img/schemas/U5/worth-neutralisation-og.svg",
   "index.html",
-  "lettre.js?v=da19c554",
+  "lettre.js?v=25dd3355",
   "linouche-anime.js?v=fdc25189",
   "manifest.webmanifest",
   "mecanique.js?v=8254878a",
@@ -304,6 +304,7 @@ const FICHIERS = [
   "montures.js?v=7da1b515",
   "notions.html",
   "optique.js?v=968042ca",
+  "pdf-u42.html",
   "pdf-u5.html",
   "pieges-vision.html",
   "polices/atkinson-hyperlegible-next.woff2",

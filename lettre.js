@@ -22,6 +22,12 @@ window.TUNNEL = {
     ouverte: true,           // vente ouverte le 19 déc. 2026 (noindex retiré de pieges-vision.html et de pdf-u5.html)
     payhip: "https://payhip.com/b/lQyVC",      // lien Payhip du produit « Les pièges de calcul en Vision » (9 €)
     payhipPack: "https://payhip.com/b/6eO8x",  // lien Payhip du « Pack U5 complet » (15 €, guide compris), pour pdf-u5.html
+    // PDF de l'épreuve U42 (pdf-u42.html) : leur propre interrupteur. S'il vaut false, la page montre
+    // « Bientôt disponible » et le lien vers elle, sur pdf-u5.html, est caché.
+    ouverteOgp: true,          // vente ouverte le 22 déc. 2026
+    payhipGuideOgp: "https://payhip.com/b/TwQMN",  // « Les pièges de calcul en OGP » (7 €)
+    payhipPackOgp: "https://payhip.com/b/kxalM",   // « Pack OGP complet » (12 €, guide compris)
+    payhipLot: "https://payhip.com/b/e6miz",       // « Pack Vision (U5) + pack OGP (U42) » (22 €, quatre PDF)
     // Avis d'élèves testeurs (avec leur accord, jamais de nom) : la partie « Ce qu'en disent les élèves »
     // de pieges-vision.html n'apparaît que s'il y en a au moins un. Exemple :
     // { texte: "J'avais toujours la base fausse sur Prentice, maintenant je la vérifie.", qui: "Élève de 2e année, BTS OL" }
@@ -249,23 +255,31 @@ window.TUNNEL = {
       bouton.addEventListener("click", ev => { ev.preventDefault(); bientot.textContent = "Démonstration : le lien Payhip n'est pas encore collé."; });
     }
   }
-  // ---------- Page de vente des deux PDF (pdf-u5.html) ----------
-  // Chaque zone [data-achat="guide" | "pack"] a un lien « Acheter » caché et un bouton « Bientôt disponible ».
+  // ---------- Pages de vente des PDF (pdf-u5.html et pdf-u42.html) ----------
+  // Chaque zone [data-achat="…"] (un des produits ci-dessous) a un lien « Acheter » caché et un bouton « Bientôt disponible ».
   // Vente ouverte et lien Payhip collé : le lien remplace le bouton. En local : le lien se montre mais ne mène nulle part.
-  const liensAchat = { guide: T.vente.payhip, pack: T.vente.payhipPack };
+  const PRODUITS = {
+    guide: { nom: "pièges de calcul en Vision", lien: T.vente.payhip, ouvert: T.vente.ouverte },
+    pack: { nom: "pack U5 complet", lien: T.vente.payhipPack, ouvert: T.vente.ouverte },
+    "guide-ogp": { nom: "pièges de calcul en OGP", lien: T.vente.payhipGuideOgp, ouvert: T.vente.ouverteOgp },
+    "pack-ogp": { nom: "pack OGP complet", lien: T.vente.payhipPackOgp, ouvert: T.vente.ouverteOgp },
+    lot: { nom: "pack U5 + pack OGP", lien: T.vente.payhipLot, ouvert: T.vente.ouverteOgp }
+  };
+  // Le lien de pdf-u5.html vers pdf-u42.html : une fois la vente OGP ouverte (et en local, pour le voir)
+  document.querySelectorAll("[data-vente-ogp]").forEach(el => { el.hidden = !(T.vente.ouverteOgp || enLocal); });
   document.querySelectorAll(".page-pdf [data-achat]").forEach(zone => {
-    const produit = zone.dataset.achat, lien = liensAchat[produit];
+    const produit = zone.dataset.achat, { nom, lien, ouvert } = PRODUITS[produit] || {};
     const acheter = zone.querySelector(".pv-acheter"), bientot = zone.querySelector(".pv-bientot"), petit = zone.querySelector(".pv-petit");
     if (!acheter || !bientot) return;
-    if (T.vente.ouverte && lien) {
+    if (ouvert && lien) {
       acheter.href = lien;
       acheter.hidden = false;
       bientot.hidden = true;
-      acheter.addEventListener("click", () => window.compter?.("vente-acheter-" + produit, "Clic sur Acheter (" + (produit === "pack" ? "pack U5 complet" : "pièges de calcul en Vision") + ")"));
+      acheter.addEventListener("click", () => window.compter?.("vente-acheter-" + produit, "Clic sur Acheter (" + nom + ")"));
     } else if (enLocal) {
       acheter.hidden = false;
       bientot.hidden = true;
-      acheter.addEventListener("click", ev => { ev.preventDefault(); if (petit) petit.textContent = "Démonstration : le lien Payhip n'est pas encore collé."; });
+      acheter.addEventListener("click", ev => { ev.preventDefault(); if (petit) petit.textContent = "Démonstration : la vente n'est pas encore ouverte."; });
     }
   });
 
