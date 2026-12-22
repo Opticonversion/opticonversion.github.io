@@ -595,7 +595,7 @@ QUESTIONS.push(
     question: "Sphère résiduelle estimée ?",
     choix: ["+1,00", "+0,50", "−1,00", "0,00"],
     bonne: 0,
-    explication: "Acuité ≤ 5/10 : la règle de Swaine s'applique.\nBrouillage ≈ [[1|4 × 0,5]] = [[1|2]] = 0,50 δ.\nSphère résiduelle = +1,50 − 0,50 = +1,00 δ : elle est sous-compensée de +1,00, une hypermétropie latente.",
+    explication: "Acuité ≤ 5/10 : la règle de Swaine s'applique.\nBrouillage ≈ [[1|4 × 0,5]] = [[1|2]] = 0,50 δ.\nSphère résiduelle = +1,50 − 0,50 = +1,00 δ : elle est sous-compensée de +1,00, une hypermétropie résiduelle.",
     surLaCopie: "Acuité ≤ 5/10, règle de Swaine : brouillage ≈ [[1|4 × 0,5]] = 0,50 δ\nSphère résiduelle = +1,50 − 0,50 = +1,00 δ\nMme V. est sous-compensée de +1,00 δ : il reste une hypermétropie résiduelle.",
     indice: "Règle de Swaine : brouillage ≈ [[1|4 × AV]]. Le verre ajouté se partage entre ce brouillage et la sphère résiduelle."
   },
@@ -657,7 +657,7 @@ QUESTIONS.push(
     question: "Quel lien entre ces résultats et ses maux de tête en lecture ?",
     choix: ["Sous-compensée, elle accommode trop et converge trop : compenser la sphère devrait réduire l'ésophorie", "Elle est exophore : il lui faut des prismes base externe pour soulager sa convergence en lecture", "L'ésophorie vient d'une myopie non compensée : il faut ajouter du négatif aux deux yeux", "Les maux de tête viennent d'une tropie intermittente : il faut l'orienter en orthoptie pour une rééducation"],
     bonne: 0,
-    explication: "L'hypermétropie latente oblige à accommoder davantage (3,50 δ au lieu de 2,50 δ). L'accommodation entraîne de la convergence (convergence accommodative) : les yeux convergent trop, d'où l'ésophorie de près et la fatigue. Compenser les +1,00 manquants diminue l'accommodation, donc l'ésophorie.",
+    explication: "L'hypermétropie résiduelle oblige à accommoder davantage (3,50 δ au lieu de 2,50 δ). L'accommodation entraîne de la convergence (convergence accommodative) : les yeux convergent trop, d'où l'ésophorie de près et la fatigue. Compenser les +1,00 manquants diminue l'accommodation, donc l'ésophorie.",
     surLaCopie: "Mme V. est sous-compensée de +1,00 δ : à 40 cm, elle accommode de 3,50 δ au lieu de 2,50 δ.\nCet excès d'accommodation entraîne un excès de convergence, d'où l'ésophorie de près et les maux de tête.\nCompenser la sphère manquante doit réduire l'ésophorie.",
     indice: "Accommodation et convergence sont liées. Si elle accommode trop, que font ses yeux en convergence ?"
   },

@@ -28,6 +28,7 @@ QUESTIONS.push(
     choix: ["240", "242", "220", "264"],
     bonne: 1,
     explication: "Augmenter de 10 %, c'est multiplier par 1,1 : suite géométrique de raison 1,1. u2 = 200 × 1,1² = 200 × 1,21 = 242. Piège : 240 correspond à +20 en tout (ajouter 10 % de 200 deux fois), ce qui n'est pas une suite géométrique.",
+    surLaCopie: "Une hausse de 10 % par an multiplie par 1,1 : (u(n)) est géométrique de raison 1,1 et de premier terme u0 = 200.\nu2 = 200 × 1,1² = 242\nSelon ce modèle, le magasin vendra 242 verres progressifs en 2026.",
     indice: "Une hausse de 10 % revient à multiplier par un même nombre chaque année. Combien d'années séparent 2024 et 2026 ?"
   },
   {
@@ -37,6 +38,7 @@ QUESTIONS.push(
     choix: ["140", "160", "80", "148"],
     bonne: 0,
     explication: "Perdre 20 % = garder 80 %, donc u(n+1) = 0,8 × u(n) + 60. u1 = 0,8 × 100 + 60 = 80 + 60 = 140.",
+    surLaCopie: "Perdre 20 % des porteurs revient à multiplier par 0,8 ; on ajoute ensuite 60 porteurs.\nu1 = 0,8 × 100 + 60 = 140\nLe mois suivant, l'opticien a 140 porteurs de lentilles.",
     indice: "Perdre 20 %, c'est garder quelle part ? Applique d'abord ce pourcentage, puis ajoute les nouveaux porteurs."
   },
   {
@@ -46,6 +48,7 @@ QUESTIONS.push(
     choix: ["60", "300", "75", "480"],
     bonne: 1,
     explication: "ℓ est le « point fixe » : ℓ = 0,8 ℓ + 60, donc 0,2 ℓ = 60 et ℓ = 60 / 0,2 = 300. Vérification : v(n+1) = u(n+1) − 300 = 0,8 u(n) − 240 = 0,8 (u(n) − 300) = 0,8 v(n). Raison 0,8.",
+    surLaCopie: "On cherche ℓ tel que ℓ = 0,8 ℓ + 60, soit 0,2 ℓ = 60 et ℓ = 300.\nv(n+1) = u(n+1) − 300 = 0,8 u(n) − 240 = 0,8 (u(n) − 300) = 0,8 v(n)\nDonc, pour ℓ = 300, (v(n)) est géométrique de raison 0,8.",
     indice: "ℓ est la valeur qui ne bouge plus d'un mois à l'autre : résous l'équation ℓ = 0,8 ℓ + 60."
   },
   {
@@ -55,6 +58,7 @@ QUESTIONS.push(
     choix: ["u(n) = 300 − 200 × 0,8ⁿ", "u(n) = 100 × 0,8ⁿ + 300", "u(n) = 300 + 200 × 0,8ⁿ", "u(n) = 100 + 60n"],
     bonne: 0,
     explication: "v0 = u0 − 300 = 100 − 300 = −200. (v(n)) est géométrique de raison 0,8 : v(n) = −200 × 0,8ⁿ. Donc u(n) = v(n) + 300 = 300 − 200 × 0,8ⁿ. Contrôle : u0 = 300 − 200 = 100 ✓.",
+    surLaCopie: "(v(n)) est géométrique de raison 0,8 et de premier terme v0 = 100 − 300 = −200, donc v(n) = −200 × 0,8ⁿ.\nOr u(n) = v(n) + 300.\nPour tout entier n, u(n) = 300 − 200 × 0,8ⁿ.",
     indice: "Calcule d'abord v0 = u0 − 300, puis écris v(n) avec la raison 0,8. Contrôle ta formule avec n = 0."
   },
   {
@@ -64,6 +68,7 @@ QUESTIONS.push(
     choix: ["+∞ : la clientèle augmente sans limite", "300 : la clientèle se stabilise vers 300", "100 : la clientèle revient à sa valeur de départ", "0 : la clientèle finit par disparaître"],
     bonne: 1,
     explication: "Comme 0 < 0,8 < 1, 0,8ⁿ tend vers 0. Donc 200 × 0,8ⁿ tend vers 0 et u(n) tend vers 300. Interprétation : à long terme, le nombre de porteurs se rapproche de 300 sans jamais le dépasser.",
+    surLaCopie: "Comme 0 < 0,8 < 1, la limite de 0,8ⁿ est 0.\nDonc la limite de u(n) = 300 − 200 × 0,8ⁿ est 300.\nÀ long terme, le nombre de porteurs de lentilles se stabilise vers 300.",
     indice: "Que devient 0,8ⁿ quand n devient très grand ? Pense à ce qui arrive aux puissances d'un nombre compris entre 0 et 1.",
     schema: "img/schemas/U41/suite-seuil-250-limite-300.svg",
     schemaTexte: "Les termes de la suite montent de 100 vers la limite 300 : u6 ≈ 247,6 reste sous le seuil 250, u7 ≈ 258,1 le dépasse, donc l'algorithme s'arrête à n = 7."
@@ -106,6 +111,7 @@ QUESTIONS.push(
     choix: ["Croissante, car e^(−0,2t) > 0", "Décroissante, car f'(t) < 0", "Croissante puis décroissante", "Constante"],
     bonne: 1,
     explication: "Une exponentielle est toujours strictement positive, donc −10 e^(−0,2t) est toujours négatif. f' < 0 : f est décroissante. Logique : le verre refroidit.",
+    surLaCopie: "Pour tout t ≥ 0, e^(−0,2t) > 0, donc f'(t) = −10 e^(−0,2t) < 0.\nLa fonction f est strictement décroissante sur [0 ; +∞[.",
     indice: "Étudie le signe de f'(t). Rappel : une exponentielle est toujours strictement positive."
   },
   {
@@ -115,6 +121,7 @@ QUESTIONS.push(
     choix: ["80 : la température de sortie d'étuve", "0 : le verre finit par geler", "30 : la température ambiante de la pièce", "+∞ : le verre chauffe sans fin"],
     bonne: 2,
     explication: "Quand t → +∞, −0,2t → −∞ et e^(−0,2t) → 0. Donc f(t) → 30. La courbe a une asymptote horizontale y = 30 : le verre finit à la température ambiante de 30 °C.",
+    surLaCopie: "Comme −0,2 < 0, la limite de e^(−0,2t) en +∞ est 0.\nDonc la limite de f en +∞ est 30, et la droite d'équation y = 30 est asymptote à la courbe.\nÀ long terme, la température du verre se rapproche de 30 °C, la température de la pièce.",
     indice: "Quand t devient très grand, vers quoi tend e^(−0,2t) ? Il ne reste alors que la constante.",
     schema: "img/schemas/U41/fonction-refroidissement-asymptote.svg",
     schemaTexte: "Courbe de f(t) = 30 + 50 e^(−0,2t) : elle part de 80 et se rapproche de l'asymptote y = 30 ; elle reste au-dessus de sa tangente en 0, y = 80 − 10t."
@@ -126,6 +133,7 @@ QUESTIONS.push(
     choix: ["y = 80 − 10t + t²", "y = 80 − 10t", "y = −10t", "y = 10t − 80"],
     bonne: 1,
     explication: "La tangente en 0 est y = f(0) + f'(0) t : ce sont les deux premiers termes du développement limité, 80 − 10t. Le terme en t² ne fait pas partie de la tangente (ce n'est pas une droite).",
+    surLaCopie: "Le développement limité de f en 0 est f(t) = 80 − 10t + t² + t² ε(t).\nSa partie affine donne la tangente à la courbe au point d'abscisse 0.\nCette tangente a pour équation y = 80 − 10t.",
     indice: "La tangente en 0 a pour équation y = f(0) + f'(0) t : c'est une droite, il n'y a donc pas de terme en t²."
   },
   {
@@ -135,6 +143,7 @@ QUESTIONS.push(
     choix: ["Au-dessus", "En dessous", "Elle la traverse", "Elles sont confondues"],
     bonne: 0,
     explication: "f(t) − (80 − 10t) = t² + t² ε(t) ≈ t², qui est positif près de 0. La courbe est donc au-dessus de la tangente. Règle : on regarde le signe du coefficient de t² (ici +1).",
+    surLaCopie: "f(t) − (80 − 10t) = t² + t² ε(t)\nPrès de 0, cette différence est du signe de t², donc positive.\nAu voisinage de 0, la courbe est au-dessus de sa tangente.",
     indice: "Calcule la différence entre f(t) et l'équation de la tangente, puis regarde le signe du terme en t² près de 0.",
     schema: "img/schemas/U41/fonction-refroidissement-asymptote.svg",
     schemaTexte: "Courbe de f(t) = 30 + 50 e^(−0,2t) : elle part de 80 et se rapproche de l'asymptote y = 30 ; elle reste au-dessus de sa tangente en 0, y = 80 − 10t."
@@ -146,6 +155,7 @@ QUESTIONS.push(
     choix: ["t ≥ 5 ln 5 ≈ 8,0 min", "t ≤ 5 ln 5", "t ≥ (ln 5) / 5 ≈ 0,3 min", "t ≥ 50 min"],
     bonne: 0,
     explication: "50 e^(−0,2t) ≤ 10 ⟺ e^(−0,2t) ≤ 0,2 ⟺ −0,2t ≤ ln 0,2 = −ln 5 ⟺ t ≥ ln 5 / 0,2 = 5 ln 5 ≈ 8,05 min. Attention : diviser par −0,2 (négatif) change le sens de l'inégalité.",
+    surLaCopie: "30 + 50 e^(−0,2t) ≤ 40 équivaut à e^(−0,2t) ≤ 0,2.\nAvec ln : −0,2t ≤ ln 0,2, soit −0,2t ≤ −ln 5.\nOn divise par −0,2, qui est négatif : t ≥ 5 ln 5.\nLe verre est à 40 °C ou moins au bout de 8 minutes environ.",
     indice: "Isole l'exponentielle, puis applique ln. Attention : diviser par un nombre négatif change le sens de l'inégalité."
   },
 
@@ -168,6 +178,7 @@ QUESTIONS.push(
     choix: ["50", "500", "80", "26"],
     bonne: 0,
     explication: "Valeur moyenne = (1 / (10 − 0)) × ∫₀¹⁰ (6x + 20) dx. Une primitive est 3x² + 20x. ∫ = (3 × 100 + 200) − 0 = 500. Moyenne = 500 / 10 = 50. Piège : 500 est l'intégrale, il faut encore diviser par la longueur de l'intervalle.",
+    surLaCopie: "Une primitive de f est F(x) = 3x² + 20x.\nValeur moyenne : [[1|10 − 0]] × (F(10) − F(0)) = [[500|10]] = 50\nSur la période étudiée, le magasin vend en moyenne 50 montures de ce modèle par mois.",
     indice: "Valeur moyenne = intégrale divisée par la longueur de l'intervalle. Commence par une primitive de 6x + 20."
   },
   {
@@ -188,6 +199,7 @@ QUESTIONS.push(
     choix: ["y = k e^(−2t)", "y = k e^(−0,5t)", "y = k e^(0,5t)", "y = k e^(−4t)"],
     bonne: 1,
     explication: "a = 4 et b = 2, donc −b/a = −2/4 = −0,5. Solutions : y = k e^(−0,5t), k réel. Piège : inverser a et b (donne −2).",
+    surLaCopie: "L'équation 4y' + 2y = 0 est de la forme a y' + b y = 0, avec a = 4 et b = 2.\n[[b|a]] = [[2|4]] = 0,5\nSes solutions sont les fonctions y(t) = k e^(−0,5t), où k est un réel.",
     indice: "Repère a (devant y') et b (devant y), puis calcule −b/a. Attention à ne pas les inverser."
   },
   {
@@ -197,6 +209,7 @@ QUESTIONS.push(
     choix: ["15", "7,5", "30", "0,5"],
     bonne: 2,
     explication: "Une constante a une dérivée nulle : 2 × 0 + 0,5c = 15, donc c = 15 / 0,5 = 30.",
+    surLaCopie: "Si g(t) = c est constante, alors g'(t) = 0.\ng est solution si 0,5 c = 15, soit c = [[15|0,5]] = 30.\nLa fonction constante g(t) = 30 est une solution particulière de l'équation.",
     indice: "Une fonction constante a une dérivée nulle : remplace y' par 0 et y par c."
   },
   {
@@ -206,6 +219,7 @@ QUESTIONS.push(
     choix: ["y = k e^(−0,1t) + 2", "y = k e^(−0,1t) + 20", "y = k e^(0,1t) + 20", "y = 20 e^(−0,1t)"],
     bonne: 1,
     explication: "Solutions de y' + 0,1y = 0 : k e^(−0,1t). Solution constante : 0,1c = 2, donc c = 20. Solutions de l'équation complète = les deux additionnées : y = k e^(−0,1t) + 20.",
+    surLaCopie: "Équation sans second membre y' + 0,1y = 0 : solutions k e^(−0,1t), avec k réel.\nSolution constante : 0,1 c = 2, donc c = 20.\nLes solutions de y' + 0,1y = 2 sont les fonctions y(t) = k e^(−0,1t) + 20, où k est un réel.",
     indice: "Solutions = solutions de y' + 0,1y = 0, auxquelles on ajoute une solution constante. Cherche d'abord cette constante."
   },
   {
@@ -215,6 +229,7 @@ QUESTIONS.push(
     choix: ["y = 20 + 50 e^(−0,2t)", "y = 70 e^(−0,2t)", "y = 20 + 70 e^(−0,2t)", "y = 70 + 20 e^(−0,2t)"],
     bonne: 0,
     explication: "L'équation s'écrit y' + 0,2y = 4. Solution constante : 4 / 0,2 = 20. Solutions : y = k e^(−0,2t) + 20. Condition initiale : y(0) = k + 20 = 70, donc k = 50. y = 20 + 50 e^(−0,2t).",
+    surLaCopie: "L'équation s'écrit y' + 0,2y = 4. Ses solutions sont y(t) = k e^(−0,2t) + 20, avec k réel.\ny(0) = 70 donne k + 20 = 70, donc k = 50.\nLa température, en °C, est donnée par y(t) = 20 + 50 e^(−0,2t).",
     indice: "Réécris l'équation sous la forme y' + 0,2y = …, trouve la solution constante, puis utilise y(0) = 70."
   },
 
@@ -246,6 +261,7 @@ QUESTIONS.push(
     choix: ["y = 20 + 148 e^(−0,5x)", "y = 148 e^(−0,5x) − 20", "y = 20 − 0,5x + 5", "y = 20 + 5 e^(−0,5x)"],
     bonne: 0,
     explication: "ln(y − 20) = −0,5x + 5 donc y − 20 = e^(−0,5x + 5) = e⁵ × e^(−0,5x) ≈ 148 e^(−0,5x). D'où y = 20 + 148 e^(−0,5x).",
+    surLaCopie: "z = ln(y − 20) et z = −0,5x + 5, donc y − 20 = e^(−0,5x + 5).\ne^(−0,5x + 5) = e⁵ × e^(−0,5x) ≈ 148 e^(−0,5x)\nOn en déduit y = 20 + 148 e^(−0,5x).",
     indice: "Applique l'exponentielle des deux côtés : e^(ln A) = A, et e^(a + b) = e^a × e^b."
   },
   {
@@ -255,6 +271,7 @@ QUESTIONS.push(
     choix: ["246 centaines", "2 460 centaines", "162 centaines", "258 centaines"],
     bonne: 0,
     explication: "2028 correspond au rang x = 2028 − 2020 = 8. y = 12 × 8 + 150 = 96 + 150 = 246 centaines, soit 24 600 montures. Piège : compter 2020 comme rang 1 (x = 9 donne 258).",
+    surLaCopie: "L'année 2028 a pour rang x = 2028 − 2020 = 8.\ny = 12 × 8 + 150 = 246\nSelon cet ajustement, on prévoit 246 centaines de montures vendues en 2028, soit 24 600 montures.",
     indice: "Trouve d'abord le rang x de 2028 (2020 a le rang 0), puis remplace dans l'équation de la droite."
   },
 
@@ -266,6 +283,7 @@ QUESTIONS.push(
     choix: ["0,75", "0,30", "0,40", "0,60"],
     bonne: 1,
     explication: "On suit la branche P puis R de l'arbre : P(P ∩ R) = P(P) × P_P(R) = 0,4 × 0,75 = 0,30.",
+    surLaCopie: "D'après l'énoncé, P(P) = 0,4 et P_P(R) = 0,75.\nP(P ∩ R) = P(P) × P_P(R) = 0,4 × 0,75 = 0,30\n30 % des verres vendus sont des progressifs avec antireflet.",
     indice: "P(A ∩ B) = P(A) × P_A(B) : on multiplie les probabilités le long d'une même branche de l'arbre."
   },
   {
@@ -275,6 +293,7 @@ QUESTIONS.push(
     choix: ["0,625", "1,25", "0,60", "0,30"],
     bonne: 2,
     explication: "Formule des probabilités totales : P(R) = P(P ∩ R) + P(P̄ ∩ R) = 0,4 × 0,75 + 0,6 × 0,5 = 0,30 + 0,30 = 0,60. Piège : faire la moyenne de 75 % et 50 % (0,625) oublie le poids de chaque branche.",
+    surLaCopie: "D'après la formule des probabilités totales :\nP(R) = P(P ∩ R) + P(P̄ ∩ R) = 0,4 × 0,75 + 0,6 × 0,5 = 0,60\n60 % des verres vendus ont un antireflet.",
     indice: "Probabilités totales : additionne les probabilités de tous les chemins de l'arbre qui mènent à R.",
     schema: "img/schemas/U41/arbre-progressifs-antireflet.svg",
     schemaTexte: "Arbre pondéré : 0,4 vers P puis 0,75 vers R donne 0,30 ; 0,6 vers P̄ puis 0,5 vers R donne 0,30 ; P(R) = 0,60."
@@ -286,6 +305,7 @@ QUESTIONS.push(
     choix: ["0,30", "0,75", "0,40", "0,50"],
     bonne: 3,
     explication: "On cherche P_R(P) (« P sachant R ») = P(P ∩ R) / P(R) = 0,30 / 0,60 = 0,50. Piège : 0,75 est P_P(R), l'inverse de ce qu'on demande.",
+    surLaCopie: "On cherche la probabilité de P sachant R.\nP_R(P) = [[P(P ∩ R)|P(R)]] = [[0,30|0,60]] = 0,50\nUn verre avec antireflet est un progressif une fois sur deux.",
     indice: "On sait que R est réalisé : on cherche P_R(P), c'est-à-dire P(P ∩ R) divisé par P(R)."
   },
   {
@@ -295,6 +315,7 @@ QUESTIONS.push(
     choix: ["0,09", "0,002", "0,088", "0,912"],
     bonne: 2,
     explication: "Indépendants : P(D ∩ E) = 0,04 × 0,05 = 0,002. P(D ∪ E) = P(D) + P(E) − P(D ∩ E) = 0,04 + 0,05 − 0,002 = 0,088. (0,912 est la probabilité de n'avoir aucun défaut : 0,96 × 0,95.)",
+    surLaCopie: "D et E sont indépendants, donc P(D ∩ E) = 0,04 × 0,05 = 0,002.\nP(D ∪ E) = P(D) + P(E) − P(D ∩ E) = 0,04 + 0,05 − 0,002 = 0,088\n8,8 % des verres ont au moins un des deux défauts.",
     indice: "Commence par P(D ∩ E) (événements indépendants : on multiplie), puis utilise P(D ∪ E) = P(D) + P(E) − P(D ∩ E)."
   },
 
@@ -306,6 +327,7 @@ QUESTIONS.push(
     choix: ["Binomiale B(50 ; 0,02), E(X) = 1", "Binomiale B(0,02 ; 50), E(X) = 25", "Poisson de paramètre 50, E(X) = 50", "Normale N(50 ; 0,02), E(X) = 50"],
     bonne: 0,
     explication: "50 épreuves identiques et indépendantes, deux issues (défectueuse ou non), probabilité de succès 0,02 : X suit B(n = 50 ; p = 0,02). E(X) = n × p = 50 × 0,02 = 1 lentille défectueuse en moyenne.",
+    surLaCopie: "On répète 50 fois, de façon identique et indépendante, une épreuve à deux issues (défectueuse ou non). La probabilité d'un défaut est 0,02.\nDonc X suit la loi binomiale B(50 ; 0,02).\nE(X) = 50 × 0,02 = 1 : sur 50 lentilles, on en attend en moyenne 1 défectueuse.",
     indice: "Combien d'épreuves identiques et indépendantes, avec quelle probabilité de succès ? L'espérance d'une loi binomiale vaut n × p."
   },
   {
@@ -315,6 +337,7 @@ QUESTIONS.push(
     choix: ["0,02", "0,364", "0,636", "1"],
     bonne: 2,
     explication: "On passe par le contraire : P(X = 0) = 0,98⁵⁰ ≈ 0,364. P(X ≥ 1) = 1 − 0,364 = 0,636. Piège : 0,364 est la probabilité qu'il n'y en ait aucune.",
+    surLaCopie: "L'événement contraire de « au moins une défectueuse » est « aucune défectueuse ».\nP(X ≥ 1) = 1 − P(X = 0) = 1 − 0,98⁵⁰ ≈ 0,636\nLa probabilité qu'au moins une lentille soit défectueuse est d'environ 0,636.",
     indice: "« Au moins une », c'est le contraire de « aucune » : P(X ≥ 1) = 1 − P(X = 0)."
   },
   {
@@ -324,6 +347,7 @@ QUESTIONS.push(
     choix: ["Moyenne 40, écart type 6", "Moyenne 40, écart type 36", "Moyenne 0,1, écart type 0,9", "Moyenne 400, écart type 40"],
     bonne: 0,
     explication: "Moyenne = np = 400 × 0,1 = 40. Écart type = √(np(1 − p)) = √(400 × 0,1 × 0,9) = √36 = 6. Piège : 36 est la variance, il faut prendre la racine.",
+    surLaCopie: "On approche X par une loi normale de même moyenne et de même écart type.\nnp = 400 × 0,1 = 40\n√(np(1 − p)) = √(400 × 0,1 × 0,9) = √36 = 6\nOn prend donc la loi normale de moyenne 40 et d'écart type 6.",
     indice: "Moyenne = np et écart type = √(np(1 − p)). Attention : l'écart type est la racine carrée de la variance."
   },
   {
@@ -333,6 +357,7 @@ QUESTIONS.push(
     choix: ["0", "0,135", "0,270", "0,865"],
     bonne: 1,
     explication: "Loi de Poisson : P(X = k) = e^(−λ) λᵏ / k!. Pour k = 0 : P(X = 0) = e⁻² × 1 / 1 = e⁻² ≈ 0,135.",
+    surLaCopie: "On note X le nombre de clients qui achètent des verres solaires. X suit la loi de Poisson de paramètre 2.\nP(X = 0) = e^(−2) ≈ 0,135\nLa probabilité qu'aucun client n'achète de verres solaires ce matin-là est d'environ 0,135.",
     indice: "Loi de Poisson : P(X = k) = e^(−λ) λᵏ / k!. Que valent λ⁰ et 0! ?"
   },
   {
@@ -342,6 +367,7 @@ QUESTIONS.push(
     choix: ["Moyenne 0,25 min ; P ≈ 0,368", "Moyenne 4 min ; P ≈ 0,632", "Moyenne 4 min ; P ≈ 0,368", "Moyenne 2 min ; P ≈ 0,5"],
     bonne: 1,
     explication: "E(T) = 1/λ = 1/0,25 = 4 minutes. P(T ≤ 4) = 1 − e^(−0,25 × 4) = 1 − e⁻¹ ≈ 1 − 0,368 = 0,632.",
+    surLaCopie: "T suit la loi exponentielle de paramètre 0,25.\nE(T) = [[1|0,25]] = 4 et P(T ≤ 4) = 1 − e^(−0,25 × 4) = 1 − e^(−1) ≈ 0,632\nUn client attend 4 minutes en moyenne. Il attend 4 minutes au plus avec une probabilité d'environ 0,632.",
     indice: "Pour une loi exponentielle : E(T) = 1/λ et P(T ≤ t) = 1 − e^(−λt)."
   },
   {
@@ -351,6 +377,7 @@ QUESTIONS.push(
     choix: ["0,06", "0,5", "0,6", "0,4"],
     bonne: 2,
     explication: "Loi uniforme sur [a ; b] : P(T ≤ t) = (t − a) / (b − a) = (6 − 0) / (10 − 0) = 0,6. Son espérance serait (a + b) / 2 = 5 min.",
+    surLaCopie: "T suit la loi uniforme sur [0 ; 10].\nP(T ≤ 6) = [[6 − 0|10 − 0]] = 0,6\nLa probabilité d'attendre moins de 6 minutes est 0,6.",
     indice: "Loi uniforme sur [a ; b] : P(T ≤ t) = (t − a) / (b − a)."
   },
   {
@@ -360,6 +387,7 @@ QUESTIONS.push(
     choix: ["0,68", "0,954", "0,997", "0,5"],
     bonne: 1,
     explication: "13,8 et 14,2 sont à 0,2 = 2 écarts types de la moyenne. À retenir : P(μ − σ ≤ X ≤ μ + σ) ≈ 0,68 ; P(μ − 2σ ≤ X ≤ μ + 2σ) ≈ 0,954 ; P(μ − 3σ ≤ X ≤ μ + 3σ) ≈ 0,997.",
+    surLaCopie: "X suit la loi normale de moyenne μ = 14 et d'écart type σ = 0,1.\n13,8 = μ − 2σ et 14,2 = μ + 2σ, donc P(13,8 ≤ X ≤ 14,2) ≈ 0,954.\nEnviron 95,4 % des lentilles ont un diamètre compris entre 13,8 et 14,2 mm.",
     indice: "Combien d'écarts types séparent 13,8 et 14,2 de la moyenne ? Retiens les trois valeurs clés pour ±1σ, ±2σ et ±3σ.",
     schema: "img/schemas/U41/loi-normale-diametre-14.svg",
     schemaTexte: "Courbe en cloche de la loi normale de moyenne 14 et d'écart type 0,1 : l'aire colorée entre 13,8 et 14,2 (2 écarts types de chaque côté) vaut environ 0,954. Les bornes se déplacent."
@@ -382,6 +410,7 @@ QUESTIONS.push(
     choix: ["[0,79 ; 0,81]", "[0,722 ; 0,878]", "[0,76 ; 0,84]", "[0,6 ; 1]"],
     bonne: 1,
     explication: "f = 0,8. √(0,8 × 0,2 / 100) = √0,0016 = 0,04. 1,96 × 0,04 = 0,0784. Intervalle : [0,8 − 0,0784 ; 0,8 + 0,0784] ≈ [0,722 ; 0,878]. Piège : oublier le 1,96 donne [0,76 ; 0,84].",
+    surLaCopie: "Estimation ponctuelle : f = [[80|100]] = 0,8.\nDemi-largeur : 1,96 × √(0,8 × 0,2 / 100) ≈ 0,078\nAvec une confiance de 95 %, on estime la proportion de porteurs satisfaits entre 0,722 et 0,878.",
     indice: "Calcule d'abord √(f(1 − f)/n), multiplie par 1,96, puis retire et ajoute ce résultat à f."
   },
   {
@@ -400,6 +429,7 @@ QUESTIONS.push(
     choix: ["On ne rejette pas H0, car 14,12 est proche de 14", "On rejette H0, car 14,12 est dans la région de rejet", "On rejette H0, car 14,12 est supérieur à 14", "On ne peut pas conclure sans l'écart type de la population"],
     bonne: 1,
     explication: "Règle de décision : on rejette H0 si la moyenne observée sort de 14 ± 1,96 × 0,05 = 14 ± 0,098, soit environ [13,90 ; 14,10]. La moyenne observée 14,12 est en dehors, donc dans la région de rejet : on rejette H0 au seuil de 5 %, il faut régler la machine. Piège : dépasser 14 ne suffit pas, il faut sortir de la zone.",
+    surLaCopie: "Sous H0, la zone d'acceptation au seuil de 5 % est [14 − 1,96 × 0,05 ; 14 + 1,96 × 0,05], soit environ [13,90 ; 14,10].\n14,12 n'appartient pas à cet intervalle : on rejette H0.\nAu risque de 5 %, le diamètre moyen est différent de 14 mm.",
     indice: "Calcule la zone 14 ± 1,96 × 0,05, puis regarde si la moyenne observée tombe dedans ou dans la région de rejet.",
     schema: "img/schemas/U41/test-bilateral-region-rejet.svg",
     schemaTexte: "Loi de la moyenne sous H0 : on ne rejette pas H0 entre 13,90 et 14,10 ; la région de rejet (2,5 % de chaque côté) est en rouge, et 14,12 tombe dedans."
@@ -413,6 +443,7 @@ QUESTIONS.push(
     choix: ["−6", "4", "12", "−2"],
     bonne: 0,
     explication: "CA/CB = (0 − 2)/(6 − 2) = −0,5. Il faut donc DA/DB = +0,5 : (0 − d)/(6 − d) = 0,5 ⟺ −d = 3 − 0,5d ⟺ d = −6. Vérification avec Newton (I milieu de [AB], abscisse 3) : IA² = 9 et IC × ID = (2 − 3)(−6 − 3) = 9 ✓.",
+    surLaCopie: "En mesures algébriques, [[CA|CB]] = [[0 − 2|6 − 2]] = −0,5, donc il faut [[DA|DB]] = 0,5.\nSi d est l'abscisse de D : −d = 0,5 (6 − d), soit −0,5d = 3 et d = −6.\nLe conjugué harmonique de C par rapport à A et B est le point D d'abscisse −6.",
     indice: "Calcule d'abord CA/CB, puis cherche d pour que DA/DB soit son opposé. Contrôle avec Newton : IA² = IC × ID.",
     schema: "img/schemas/U41/division-harmonique-d-moins-6.svg",
     schemaTexte: "Axe gradué avec D(−6), A(0), C(2), I(3) et B(6) : CA/CB = −0,5 et DA/DB = +0,5 ; relation de Newton IA² = 9 = IC × ID = (−1) × (−9)."
@@ -424,6 +455,7 @@ QUESTIONS.push(
     choix: ["2,5 cm", "10 cm", "12,5 cm", "25 cm"],
     bonne: 2,
     explication: "Relation de Newton : IA² = IC × ID, donc ID = IA² / IC = 25 / 2 = 12,5 cm. C est à l'intérieur de [AB] et D à l'extérieur, du même côté de I. On retrouve l'idée de la relation de Newton en optique : un produit de deux distances égal à un carré.",
+    surLaCopie: "(A, B ; C, D) est une division harmonique et I est le milieu de [AB].\nD'après la relation de Newton, IA² = IC × ID.\nID = [[5²|2]] = 12,5\nD est à 12,5 cm de I, du même côté que C.",
     indice: "Isole ID dans la relation de Newton : divise IA² par IC."
   },
 
@@ -437,6 +469,7 @@ QUESTIONS.push(
     choix: ["N ≈ 50 − 40 e^(−0,3t)", "N ≈ 40 − 50 e^(−0,3t)", "N ≈ 50 + 40 e^(−0,3t)", "N ≈ 50 − 3,68 e^(−0,3t)"],
     bonne: 0,
     explication: "ln(50 − N) = −0,30t + 3,68, donc 50 − N = e^(−0,3t + 3,68) = e^3,68 × e^(−0,3t) ≈ 40 e^(−0,3t). On isole N : N ≈ 50 − 40 e^(−0,3t). Contrôle avec le tableau : pour t = 0, on trouve 50 − 40 = 10 ✓.",
+    surLaCopie: "z = ln(50 − N) et z = −0,30t + 3,68, donc 50 − N = e^(−0,3t + 3,68).\ne^(−0,3t + 3,68) = e^(3,68) × e^(−0,3t) ≈ 40 e^(−0,3t)\nOn en déduit N = 50 − 40 e^(−0,3t), avec N en dizaines de montures.",
     indice: "Applique l'exponentielle des deux côtés pour faire disparaître ln, puis isole N. N'oublie pas que e^(a + b) = e^a × e^b."
   },
   {
@@ -449,6 +482,7 @@ QUESTIONS.push(
     choix: ["y = 50", "y = 15", "y = 4,5", "y = 45"],
     bonne: 0,
     explication: "Une constante c a une dérivée nulle : 0 + 0,3c = 15, donc c = 15 / 0,3 = 50. On retrouve le 50 du changement de variable : c'est le plafond des ventes.",
+    surLaCopie: "Si y(t) = c est constante, alors y'(t) = 0.\ny est solution de (E) si 0,3 c = 15, soit c = [[15|0,3]] = 50.\nLa fonction constante y = 50 est une solution particulière de (E).",
     indice: "Une fonction constante a une dérivée nulle : remplace y' par 0 et y par c, puis divise."
   },
   {
@@ -461,6 +495,7 @@ QUESTIONS.push(
     choix: ["f(t) = 50 − 40 e^(−0,3t)", "f(t) = 50 + 10 e^(−0,3t)", "f(t) = 10 + 50 e^(−0,3t)", "f(t) = 50 − 10 e^(−0,3t)"],
     bonne: 0,
     explication: "f(0) = k × e⁰ + 50 = k + 50. On veut f(0) = 10, donc k = 10 − 50 = −40. D'où f(t) = 50 − 40 e^(−0,3t) : c'est bien l'expression trouvée par le changement de variable.",
+    surLaCopie: "Les solutions de (E) sont y(t) = k e^(−0,3t) + 50, avec k réel.\nf(0) = 10 donne k + 50 = 10, donc k = −40.\nLa solution cherchée est f(t) = 50 − 40 e^(−0,3t).",
     indice: "Remplace t par 0 dans k e^(−0,3t) + 50 (e⁰ = 1), puis écris que le résultat vaut 10 pour trouver k."
   },
   {
@@ -472,6 +507,7 @@ QUESTIONS.push(
     choix: ["f'(t) = 12 e^(−0,3t) > 0 : f est croissante", "f'(t) = −12 e^(−0,3t) < 0 : f est décroissante", "f'(t) = 12 e^(−0,3t) : f est décroissante", "f'(t) = −40 e^(−0,3t) : f est décroissante"],
     bonne: 0,
     explication: "La dérivée de 50 est 0. (−40 e^(−0,3t))' = −40 × (−0,3) e^(−0,3t) = 12 e^(−0,3t). Une exponentielle est toujours positive, donc f'(t) > 0 et f est croissante : les ventes augmentent chaque mois.",
+    surLaCopie: "f'(t) = −40 × (−0,3) e^(−0,3t) = 12 e^(−0,3t)\nPour tout t ≥ 0, e^(−0,3t) > 0, donc f'(t) > 0.\nf est strictement croissante sur [0 ; +∞[ : les ventes mensuelles augmentent.",
     indice: "La dérivée de C e^(kt) est C × k × e^(kt). Attention au produit de deux nombres négatifs, puis étudie le signe."
   },
   {
@@ -484,6 +520,7 @@ QUESTIONS.push(
     choix: ["Les ventes mensuelles se rapprochent de 500 montures sans jamais les dépasser", "Les ventes mensuelles se rapprochent de 50 montures en restant en dessous de ce seuil", "Les ventes mensuelles augmentent sans limite et finissent par dépasser 500 montures", "Les ventes mensuelles retombent progressivement vers 100 montures par mois"],
     bonne: 0,
     explication: "Quand t → +∞, e^(−0,3t) → 0, donc f(t) → 50 : la droite y = 50 est asymptote. Comme 40 e^(−0,3t) > 0, f(t) reste en dessous de 50. N est en dizaines : les ventes se rapprochent de 50 × 10 = 500 montures par mois sans les dépasser. Piège : répondre 50 montures en oubliant l'unité.",
+    surLaCopie: "Comme −0,3 < 0, la limite de e^(−0,3t) en +∞ est 0. Donc la limite de f en +∞ est 50.\nN est en dizaines : 50 × 10 = 500.\nÀ long terme, les ventes se rapprochent de 500 montures par mois, sans les dépasser.",
     indice: "Cherche vers quoi tend e^(−0,3t), puis relis l'unité de N avant de conclure : la réponse doit être en montures."
   },
   {
@@ -535,6 +572,7 @@ QUESTIONS.push(
     question: "À la calculatrice, calcule P(X = 3).",
     reponse: {"valeur": 0.185, "unite": "", "decimales": 3, "signe": false},
     explication: "X suit la loi binomiale B(40 ; 0,05). À la calculatrice (probabilité binomiale en un point) : P(X = 3) ≈ 0,18511, soit 0,185 arrondi à 10⁻³.",
+    surLaCopie: "On répète 40 fois, de façon identique et indépendante, une épreuve à deux issues. X suit la loi binomiale B(40 ; 0,05).\nÀ la calculatrice : P(X = 3) ≈ 0,185.\nLa probabilité d'avoir exactement 3 montures avec un défaut est d'environ 0,185.",
     indice: "Repère n et p, puis utilise la probabilité binomiale « en un point » (X = k), pas la cumulée."
   },
   {
@@ -544,6 +582,7 @@ QUESTIONS.push(
     question: "À la calculatrice, calcule P(45 ≤ X ≤ 55).",
     reponse: {"valeur": 0.789, "unite": "", "decimales": 3, "signe": false},
     explication: "Loi normale cumulée entre 45 et 55, avec μ = 50 et σ = 4 : P(45 ≤ X ≤ 55) ≈ 0,7887, soit 0,789 arrondi à 10⁻³.",
+    surLaCopie: "X suit la loi normale de moyenne 50 et d'écart type 4.\nÀ la calculatrice : P(45 ≤ X ≤ 55) ≈ 0,789.\nEnviron 78,9 % des ajustements durent entre 45 et 55 minutes.",
     indice: "Utilise la loi normale entre deux bornes : borne basse 45, borne haute 55, puis μ et σ (l'écart type, pas la variance)."
   },
   {
@@ -553,6 +592,7 @@ QUESTIONS.push(
     question: "À la calculatrice, trouve la durée t telle que P(X ≤ t) = 0,95.",
     reponse: {"valeur": 56.58, "unite": "min", "decimales": 2, "signe": false},
     explication: "On cherche la valeur inverse de la loi normale pour une aire de 0,95 à gauche, avec μ = 50 et σ = 4 : t ≈ 56,579, soit 56,58 min. 95 % des ajustements durent moins de 56,58 minutes.",
+    surLaCopie: "On cherche t tel que P(X ≤ t) = 0,95, avec X de loi normale de moyenne 50 et d'écart type 4.\nLoi normale inverse à la calculatrice : t ≈ 56,58 min.\n95 % des ajustements durent 56,58 minutes au plus.",
     indice: "C'est l'opération inverse : tu connais la probabilité (aire à gauche) et tu cherches la borne. Utilise la fonction inverse de la loi normale."
   },
   {
@@ -562,6 +602,7 @@ QUESTIONS.push(
     question: "Calcule P(3 ≤ T ≤ 6).",
     reponse: {"valeur": 0.248, "unite": "", "decimales": 3, "signe": false},
     explication: "P(3 ≤ T ≤ 6) = P(T ≤ 6) − P(T ≤ 3) = (1 − e^(−1,2)) − (1 − e^(−0,6)) = e^(−0,6) − e^(−1,2) ≈ 0,5488 − 0,3012 = 0,2476, soit 0,248.",
+    surLaCopie: "T suit la loi exponentielle de paramètre 0,2, donc P(T ≤ t) = 1 − e^(−0,2t).\nP(3 ≤ T ≤ 6) = P(T ≤ 6) − P(T ≤ 3) = e^(−0,6) − e^(−1,2) ≈ 0,248\nLa probabilité d'attendre entre 3 et 6 minutes est d'environ 0,248.",
     indice: "P(a ≤ T ≤ b) = P(T ≤ b) − P(T ≤ a), avec P(T ≤ t) = 1 − e^(−λt)."
   },
   {
@@ -575,6 +616,7 @@ QUESTIONS.push(
       { valeur: 15, type: "notion", message: "Ton tableau commence sans doute à n = 1. Ici le premier terme est u0 : règle le rang de départ à 0." }
     ],
     explication: "Le tableau donne u13 ≈ 349,2 (encore ≤ 350) et u14 ≈ 354,2 (> 350). Le premier rang est donc n = 14.",
+    surLaCopie: "D'après le tableau de valeurs de la calculatrice : u13 ≈ 349,2 et u14 ≈ 354,2.\nLa suite est croissante, donc le premier rang tel que u(n) > 350 est n = 14.",
     indice: "Entre la suite récurrente avec son premier terme u0 = 200, puis parcours le tableau jusqu'au premier terme qui dépasse 350. Attention au rang de départ (n = 0)."
   },
   {
@@ -589,6 +631,7 @@ QUESTIONS.push(
       { valeur: -3.4, type: "notion", message: "Tu as fait la régression de x en z. On veut z en x : x dans la première liste, z dans la seconde." }
     ],
     explication: "Régression linéaire de z en x (moindres carrés) : a ≈ −0,2934 et b ≈ 4,3786, avec r ≈ −0,999. Arrondi à 10⁻² : a = −0,29. Le signe − indique que z diminue quand x augmente.",
+    surLaCopie: "À la calculatrice, la droite de régression de z en x par la méthode des moindres carrés a pour équation z = −0,29x + 4,38 (coefficients arrondis à 10⁻²).\nr ≈ −0,999 : |r| est très proche de 1, l'ajustement affine est justifié.",
     indice: "Saisis x et z dans deux listes, puis lance la régression linéaire de type ax + b. Garde le signe de a."
   },
   {
@@ -598,14 +641,15 @@ QUESTIONS.push(
     question: "À la calculatrice, calcule la valeur moyenne de f sur [0 ; 5], arrondie à 10⁻².",
     reponse: {"valeur": 37.06, "unite": "", "decimales": 2, "signe": false},
     explication: "Valeur moyenne = [[1|5 − 0]] × ∫ de 0 à 5 de f(t) dt\nLa calculatrice donne l'intégrale ≈ 185,313.\nValeur moyenne = [[185,313|5]] ≈ 37,063, soit 37,06.\nÀ la main : l'intégrale vaut 40 × 5 − 16 (1 − e^(−2,5)) ≈ 185,31.",
+    surLaCopie: "Valeur moyenne de f sur [0 ; 5] : [[1|5 − 0]] × ∫ de 0 à 5 de f(x) dx.\nÀ la calculatrice, l'intégrale vaut environ 185,31, donc la valeur moyenne est d'environ 37,06.\nEn moyenne, on vend environ 37 verres de ce modèle par jour.",
     indice: "Calcule d'abord l'intégrale entre 0 et 5 à la calculatrice, puis n'oublie pas de diviser par la longueur de l'intervalle."
   },
   {
     id: "U41-133", epreuve: "U41", theme: "Estimation et tests", session: "complément",
     difficulte: "difficile",
-    contexte: "Test bilatéral à 5 % de H0 « la masse moyenne d'une monture est 150 mg ». Sous H0, la moyenne d'un échantillon suit la loi normale d'espérance 150 et d'écart type 2. On observe une moyenne de 154,6 mg.",
+    contexte: "Test bilatéral à 5 % de H0 « la masse moyenne d'un étui à lunettes est 150 g ». Sous H0, la moyenne d'un échantillon suit la loi normale d'espérance 150 et d'écart type 2. On observe une moyenne de 154,6 g.",
     question: "Quelle est la conclusion correctement rédigée ?",
-    choix: ["La zone d'acceptation est 150 ± 1,96 × 2, soit [146,08 ; 153,92]. 154,6 n'y est pas : au seuil de 5 %, on rejette H0 et on considère que la masse moyenne n'est plus 150 mg.", "La zone d'acceptation est 150 ± 1,96 × 2, soit [146,08 ; 153,92]. 154,6 n'y est pas, donc on accepte H0 : la masse moyenne reste 150 mg.", "La zone d'acceptation est 150 ± 1,96 × 2, soit [146,08 ; 153,92]. 154,6 n'y est pas : H0 est donc fausse à coup sûr, la masse moyenne est certainement différente de 150 mg.", "La zone d'acceptation est 150 ± 2, soit [148 ; 152] (le coefficient 1,96 est oublié). 154,6 n'y est pas : on rejette H0 au seuil de 5 %."],
+    choix: ["La zone d'acceptation est 150 ± 1,96 × 2, soit [146,08 ; 153,92]. 154,6 n'y est pas : au seuil de 5 %, on rejette H0 et on considère que la masse moyenne n'est plus 150 g.", "La zone d'acceptation est 150 ± 1,96 × 2, soit [146,08 ; 153,92]. 154,6 n'y est pas, donc on accepte H0 : la masse moyenne reste 150 g.", "La zone d'acceptation est 150 ± 1,96 × 2, soit [146,08 ; 153,92]. 154,6 n'y est pas : H0 est donc fausse à coup sûr, la masse moyenne est certainement différente de 150 g.", "La zone d'acceptation est 150 ± 2, soit [148 ; 152] (le coefficient 1,96 est oublié). 154,6 n'y est pas : on rejette H0 au seuil de 5 %."],
     bonne: 0,
     explication: "Une conclusion complète donne la zone d'acceptation (150 ± 1,96 × 2), compare la valeur observée à cette zone, puis décide avec le seuil. Accepter H0 alors qu'on sort de la zone est contradictoire. Écrire « à coup sûr » est faux : un test garde un risque de 5 %. Oublier 1,96 donne une zone trop étroite : la décision tombe juste, mais par hasard et avec une zone fausse.",
     indice: "Une bonne conclusion a trois parties : la zone chiffrée, la comparaison avec la valeur observée, la décision avec le seuil."
@@ -703,6 +747,7 @@ QUESTIONS.push(
     question: "À la calculatrice, donne le coefficient a de la droite de régression de z en t (z = at + b), arrondi à 10⁻². Garde le signe.",
     reponse: {"valeur": -0.4, "unite": "", "decimales": 2, "signe": true},
     explication: "Régression linéaire de z en t (moindres carrés) : a ≈ −0,40 et b ≈ 4,09, avec r ≈ −1. Le signe − veut dire que z diminue quand t augmente : le verre sèche.",
+    surLaCopie: "À la calculatrice, la droite de régression de z en t par la méthode des moindres carrés a pour équation z = −0,40t + 4,09 (coefficients arrondis à 10⁻²).\n|r| est très proche de 1 : l'ajustement affine de z en t est justifié.",
     indice: "Saisis t et z dans deux listes, puis lance la régression linéaire de type ax + b. Garde le signe de a."
   },
   {
@@ -736,6 +781,7 @@ QUESTIONS.push(
     question: "À partir de quel instant le verre a-t-il une humidité inférieure ou égale à 10 % ? Donne la plus petite valeur de t, arrondie au centième (valeur exacte : t = ln 12 ÷ 0,4).",
     reponse: {"valeur": 6.21, "unite": "h", "decimales": 2, "signe": false},
     explication: "y(t) ≤ 10 équivaut à 5 + 60 e^(−0,4t) ≤ 10\nsoit 60 e^(−0,4t) ≤ 5, donc e^(−0,4t) ≤ [[5|60]] = [[1|12]]\nAvec le logarithme : −0,4 t ≤ −ln 12\nDiviser par −0,4 change le sens : t ≥ [[ln 12|0,4]] ≈ [[2,4849|0,4]] ≈ 6,21\nLe verre est à 10 % ou moins à partir de 6,21 h.",
+    surLaCopie: "5 + 60 e^(−0,4t) ≤ 10 équivaut à e^(−0,4t) ≤ [[1|12]], soit −0,4t ≤ −ln 12.\nOn divise par −0,4, qui est négatif : t ≥ [[ln 12|0,4]] ≈ 6,21.\nL'humidité du verre est de 10 % ou moins à partir de 6,21 heures environ.",
     indice: "Isole l'exponentielle, applique ln, puis attention au sens de l'inégalité quand tu divises par −0,4."
   },
   {
@@ -746,6 +792,7 @@ QUESTIONS.push(
     question: "Calcule la valeur moyenne de y sur [0 ; 5], arrondie au centième.",
     reponse: {"valeur": 30.94, "unite": "%", "decimales": 2, "signe": false},
     explication: "Une primitive de y est F(t) = 5t − 150 e^(−0,4t) car 60 ÷ (−0,4) = −150.\nValeur moyenne = [[1|5 − 0]] × (F(5) − F(0))\nF(5) − F(0) = (25 − 150 e^(−2)) − (−150) = 175 − 150 e^(−2) ≈ 154,70\nValeur moyenne = [[154,70|5]] ≈ 30,94\nL'humidité moyenne sur les 5 premières heures est d'environ 30,94 %.",
+    surLaCopie: "Une primitive de y est F(t) = 5t − 150 e^(−0,4t).\nValeur moyenne : [[1|5]] × (F(5) − F(0)) = [[175 − 150 e^(−2)|5]] ≈ 30,94\nPendant les 5 premières heures, l'humidité moyenne du verre est d'environ 30,94 %.",
     indice: "Valeur moyenne = (1 ÷ longueur) × intégrale. La primitive de e^(−0,4t) est e^(−0,4t) ÷ (−0,4)."
   },
 
@@ -758,6 +805,7 @@ QUESTIONS.push(
     question: "Calcule la probabilité P(L1 ∩ D) qu'un verre soit traité par la ligne L1 et ait un défaut.",
     reponse: {"valeur": 0.028, "unite": "", "decimales": 3, "signe": false},
     explication: "Un chemin de l'arbre se multiplie : P(L1 ∩ D) = P(L1) × P_L1(D)\nP(L1 ∩ D) = 0,7 × 0,04 = 0,028\nPour comparer, P(L2 ∩ D) = 0,3 × 0,09 = 0,027.",
+    surLaCopie: "D'après l'énoncé, P(L1) = 0,7 et la probabilité de D sachant L1 est 0,04.\nP(L1 ∩ D) = 0,7 × 0,04 = 0,028\n2,8 % des verres de l'atelier sont traités par la ligne L1 et ont un défaut.",
     indice: "Suis le chemin de l'arbre : ligne L1, puis défaut. On multiplie les deux probabilités du chemin."
   },
   {
@@ -769,6 +817,7 @@ QUESTIONS.push(
     question: "Calcule la probabilité P(D) qu'un verre pris au hasard ait un défaut.",
     reponse: {"valeur": 0.055, "unite": "", "decimales": 3, "signe": false},
     explication: "L1 et L2 forment une partition : d'après la formule des probabilités totales,\nP(D) = P(L1 ∩ D) + P(L2 ∩ D)\nP(D) = 0,7 × 0,04 + 0,3 × 0,09 = 0,028 + 0,027 = 0,055\nLa moyenne simple des taux (0,065) est une erreur : elle ignore les parts de chaque ligne.",
+    surLaCopie: "D'après la formule des probabilités totales :\nP(D) = P(L1 ∩ D) + P(L2 ∩ D) = 0,7 × 0,04 + 0,3 × 0,09 = 0,055\n5,5 % des verres de l'atelier ont un défaut.",
     indice: "Additionne les deux chemins de l'arbre qui mènent à un verre avec défaut."
   },
   {
@@ -804,6 +853,7 @@ QUESTIONS.push(
     question: "À la calculatrice, calcule P(69,5 ≤ X ≤ 70,5), arrondie au millième.",
     reponse: {"valeur": 0.904, "unite": "", "decimales": 3, "signe": false},
     explication: "Avec la calculatrice (loi normale entre deux bornes), μ = 70 et σ = 0,3 :\nP(69,5 ≤ X ≤ 70,5) ≈ 0,9044, soit 0,904.\nContrôle : Z = [[X − 70|0,3]] va de [[69,5 − 70|0,3]] ≈ −1,667 à [[70,5 − 70|0,3]] ≈ +1,667, et la probabilité est un peu inférieure à 0,954 (±2σ).",
+    surLaCopie: "X suit la loi normale de moyenne 70 et d'écart type 0,3.\nÀ la calculatrice : P(69,5 ≤ X ≤ 70,5) ≈ 0,904.\nEnviron 90,4 % des verres finis sont conformes.",
     indice: "Borne basse 69,5, borne haute 70,5, puis μ = 70 et l'écart type 0,3 (pas la variance)."
   },
   {
@@ -828,6 +878,7 @@ QUESTIONS.push(
     bonne: 2,
     erreurs: { 1: { type: "notion", message: "16 est la valeur de la fonction en 2 (3 × 4 + 2 × 2). Une intégrale se calcule avec une primitive : F(2) − F(0)." } },
     explication: "Une primitive de 3x² + 2x est F(x) = x³ + x². L'intégrale vaut F(2) − F(0) = (8 + 4) − 0 = 12.",
+    surLaCopie: "Une primitive de f(x) = 3x² + 2x est F(x) = x³ + x².\nI = F(2) − F(0) = (2³ + 2²) − 0 = 12\nL'intégrale de f sur [0 ; 2] vaut 12.",
     indice: "Cherche une primitive F de la fonction, puis calcule F(2) − F(0)."
   },
   {
@@ -841,6 +892,7 @@ QUESTIONS.push(
       3: { type: "notion", message: "Tu as oublié de retrancher F(0). L'intégrale est F(1) − F(0), pas seulement F(1)." }
     },
     explication: "Une primitive de e^(2x) est F(x) = e^(2x) / 2 (car la dérivée de e^(2x) est 2 e^(2x)). L'intégrale vaut F(1) − F(0) = (e² − 1) / 2 ≈ (7,389 − 1) / 2 ≈ 3,19.",
+    surLaCopie: "Une primitive de e^(2x) est F(x) = [[e^(2x)|2]].\nI = F(1) − F(0) = [[e² − 1|2]]\nLa valeur exacte est [[e² − 1|2]], soit environ 3,19.",
     indice: "Une primitive de e^(ax) est e^(ax) / a. Applique-la, puis calcule F(1) − F(0)."
   },
   {
@@ -851,6 +903,7 @@ QUESTIONS.push(
     bonne: 0,
     erreurs: { 1: { type: "notion", message: "3e − 3 est ce qu'on obtient avec la primitive 3x. Ici la fonction est 3/x : sa primitive est 3 ln(x)." } },
     explication: "Une primitive de 3/x sur ]0 ; +∞[ est F(x) = 3 ln(x). L'intégrale vaut F(e) − F(1) = 3 ln(e) − 3 ln(1) = 3 × 1 − 0 = 3.",
+    surLaCopie: "Une primitive de [[3|x]] sur [1 ; e] est F(x) = 3 ln x.\nI = F(e) − F(1) = 3 ln e − 3 ln 1\nComme ln e = 1 et ln 1 = 0, l'intégrale vaut 3.",
     indice: "La primitive de 1/x est ln(x). Souviens-toi de ln(e) et de ln(1)."
   },
   {
@@ -861,6 +914,7 @@ QUESTIONS.push(
     bonne: 0,
     erreurs: { 2: { type: "notion", message: "1 est la valeur de la fonction en x = 1. Une intégrale se calcule avec une primitive, ici ln(x² + 1)." } },
     explication: "La fonction est de la forme u' / u avec u(x) = x² + 1 (donc u'(x) = 2x). Une primitive est ln(u(x)) = ln(x² + 1). L'intégrale vaut ln(2) − ln(1) = ln(2) ≈ 0,69.",
+    surLaCopie: "La fonction est de la forme [[u'|u]], avec u(x) = x² + 1, strictement positive.\nUne primitive est F(x) = ln(x² + 1).\nI = F(1) − F(0) = ln 2 − ln 1 = ln 2\nLa valeur exacte est ln 2, soit environ 0,69.",
     indice: "Repère la forme u'/u : le numérateur est la dérivée du dénominateur. Sa primitive est ln(u)."
   },
   {
@@ -872,6 +926,7 @@ QUESTIONS.push(
     bonne: 1,
     erreurs: { 0: { type: "notion", message: "20 est l'intégrale de f. La valeur moyenne s'obtient en divisant l'intégrale par la longueur de l'intervalle (4 − 0)." } },
     explication: "L'intégrale de 0 à 4 de (2x + 1) dx = [x² + x] de 0 à 4 = 16 + 4 = 20. Valeur moyenne = 20 / (4 − 0) = 5.",
+    surLaCopie: "Une primitive de f est F(x) = x² + x.\nValeur moyenne : [[1|4 − 0]] × (F(4) − F(0)) = [[20|4]] = 5\nLa valeur moyenne de f sur [0 ; 4] est 5.",
     indice: "Valeur moyenne = intégrale ÷ (b − a). Calcule d'abord l'intégrale avec une primitive."
   },
   {
@@ -886,6 +941,7 @@ QUESTIONS.push(
       2: { type: "signe", message: "Une primitive de 3 e^(−0,5t) est −6 e^(−0,5t), mais F(4) − F(0) est positif : l'intégrale d'une fonction positive est positive." }
     },
     explication: "Une primitive de 3 e^(−0,5t) est F(t) = −6 e^(−0,5t). L'intégrale vaut F(4) − F(0) = −6 e^(−2) + 6 = 6 (1 − e^(−2)) ≈ 5,188. Valeur moyenne = 5,188 / 4 ≈ 1,30.",
+    surLaCopie: "Une primitive de f est F(t) = −6 e^(−0,5t).\nValeur moyenne : [[1|4]] × (F(4) − F(0)) = [[6 − 6 e^(−2)|4]] ≈ 1,30\nf est en dizaines de clients : sur ces 4 heures, il y a en moyenne environ 13 clients.",
     indice: "Primitive de e^(at) : e^(at) / a. Puis divise l'intégrale par 4."
   },
   {
@@ -910,6 +966,7 @@ QUESTIONS.push(
       2: { type: "notion", message: "6 est l'aire sous la courbe de f seule. Il faut retrancher l'aire sous la courbe de g." }
     },
     explication: "Aire = intégrale de 0 à 2 de [f(x) − g(x)] dx = intégrale de (x + 2 − x²) dx. Une primitive est x²/2 + 2x − x³/3. En 2 : 2 + 4 − 8/3 = 10/3. En 0 : 0. Aire = 10/3 ≈ 3,33.",
+    surLaCopie: "Sur [0 ; 2], la courbe de f est au-dessus de celle de g : on intègre f(x) − g(x) = x + 2 − x².\nUne primitive est [[x²|2]] + 2x − [[x³|3]].\nA = 2 + 4 − [[8|3]] = [[10|3]]\nL'aire du domaine est [[10|3]], soit environ 3,33 unités d'aire.",
     indice: "Aire entre deux courbes = intégrale de (courbe du dessus − courbe du dessous)."
   },
   {
@@ -931,6 +988,7 @@ QUESTIONS.push(
     bonne: 0,
     erreurs: { 2: { type: "notion", message: "e est la valeur de [x e^x] entre 0 et 1. Il reste à retrancher l'intégrale de u' v, qui vaut e − 1." } },
     explication: "Ici u'(x) = 1 et v(x) = e^x. Le crochet [x e^x] de 0 à 1 vaut e − 0 = e. L'intégrale de 0 à 1 de e^x dx vaut e − 1. Résultat : e − (e − 1) = 1.",
+    surLaCopie: "On intègre par parties avec u(x) = x, u'(x) = 1, v'(x) = e^x et v(x) = e^x.\nLe crochet [x e^x] entre 0 et 1 vaut e ; l'intégrale de e^x sur [0 ; 1] vaut e − 1.\nI = e − (e − 1) = 1",
     indice: "Calcule u', v, puis le crochet [u v] aux bornes, puis l'intégrale de u'v, qui est plus simple."
   },
   {
@@ -944,6 +1002,7 @@ QUESTIONS.push(
       2: { type: "notion", message: "Tu as oublié de diviser par 4. La primitive de u' u³ est u⁴ / 4, pas u⁴." }
     },
     explication: "La fonction est de la forme u' u³ avec u(x) = x² + 1. Une primitive est u⁴ / 4 = (x² + 1)⁴ / 4. En 1 : 16/4 = 4. En 0 : 1/4. L'intégrale vaut 4 − 1/4 = 15/4 = 3,75.",
+    surLaCopie: "La fonction est de la forme u' u³, avec u(x) = x² + 1.\nUne primitive est F(x) = [[(x² + 1)⁴|4]].\nI = F(1) − F(0) = [[2⁴|4]] − [[1|4]] = [[15|4]] = 3,75",
     indice: "Repère u' u^n avec u = x² + 1. Sa primitive est u^(n+1) / (n + 1)."
   },
   {
@@ -958,6 +1017,7 @@ QUESTIONS.push(
       3: { type: "notion", message: "44 est la cadence moyenne par heure (352 ÷ 8). La question demande le total sur 8 heures." }
     },
     explication: "Le nombre de verres est l'intégrale de la cadence. Une primitive de 60 − 4t est 60t − 2t². Entre 0 et 8 : 480 − 128 = 352 verres. (Cadence moyenne : 352 / 8 = 44 verres par heure.)",
+    surLaCopie: "Le nombre de verres montés est l'intégrale de la cadence f sur [0 ; 8].\nUne primitive de f est F(t) = 60t − 2t².\nF(8) − F(0) = 480 − 128 = 352\nEn 8 heures, l'atelier monte 352 verres.",
     indice: "Un total produit = l'intégrale de la cadence sur la durée."
   },
 
@@ -980,6 +1040,7 @@ QUESTIONS.push(
     bonne: 1,
     erreurs: { 0: { type: "signe", message: "y' − 0,5y = 0 s'écrit y' = 0,5y : l'exponentielle est e^(0,5x), croissante." } },
     explication: "y' − 0,5y = 0 équivaut à y' + (−0,5)y = 0, donc y = C e^(0,5x). La condition y(0) = 4 donne C × e⁰ = 4, donc C = 4 : y = 4 e^(0,5x).",
+    surLaCopie: "L'équation y' = 0,5y a pour solutions y(x) = C e^(0,5x), avec C réel.\ny(0) = 4 donne C = 4.\nLa solution cherchée est la fonction y(x) = 4 e^(0,5x).",
     indice: "Mets l'équation sous la forme y' + ay = 0 : attention au signe de a. Puis utilise y(0) pour trouver C."
   },
   {
@@ -993,6 +1054,7 @@ QUESTIONS.push(
       3: { type: "signe", message: "Teste la constante : si y = −3, alors y' + 2y = −6, pas 6." }
     },
     explication: "Une solution constante y = k vérifie 0 + 2k = 6, donc k = 3. Les solutions de l'équation sans second membre y' + 2y = 0 sont C e^(−2x). La solution générale est y = C e^(−2x) + 3.",
+    surLaCopie: "Équation sans second membre y' + 2y = 0 : solutions C e^(−2x), avec C réel.\nSolution constante : 2c = 6, donc c = 3.\nLes solutions de y' + 2y = 6 sont les fonctions y(x) = C e^(−2x) + 3, où C est un réel.",
     indice: "Cherche d'abord une solution constante k (sa dérivée est nulle), puis ajoute les solutions de y' + 2y = 0."
   },
   {
@@ -1003,6 +1065,7 @@ QUESTIONS.push(
     bonne: 0,
     erreurs: { 2: { type: "notion", message: "C n'est pas y(0). La condition s'écrit C e⁰ + 4 = 1 : l'ordonnée à l'origine inclut la solution constante." } },
     explication: "Solution constante : 0,5k = 2, donc k = 4. Solutions : y = C e^(−0,5x) + 4. Condition y(0) = 1 : C + 4 = 1, donc C = −3. D'où y = 4 − 3 e^(−0,5x).",
+    surLaCopie: "Solution constante : 0,5 c = 2, donc c = 4.\nLes solutions de l'équation sont y(x) = C e^(−0,5x) + 4, avec C réel.\ny(0) = 1 donne C + 4 = 1, donc C = −3.\nLa solution cherchée est y(x) = 4 − 3 e^(−0,5x).",
     indice: "Écris la solution générale C e^(−0,5x) + k, puis remplace x par 0 pour trouver C."
   },
   {
@@ -1012,6 +1075,7 @@ QUESTIONS.push(
     choix: ["y' + 0,2y = 1", "y' + 0,2y = 5", "y' − 0,2y = 1", "y' + 5y = 1"],
     bonne: 0,
     explication: "f'(x) = −5 × (−0,2) e^(−0,2x) = e^(−0,2x). Et 0,2 f(x) = 1 − e^(−0,2x). La somme f' + 0,2 f = e^(−0,2x) + 1 − e^(−0,2x) = 1. C'est donc y' + 0,2y = 1.",
+    surLaCopie: "f'(x) = −5 × (−0,2) e^(−0,2x) = e^(−0,2x)\nf'(x) + 0,2 f(x) = e^(−0,2x) + 1 − e^(−0,2x) = 1\nPour tout réel x, l'égalité est vérifiée : f est solution de y' + 0,2y = 1.",
     indice: "Calcule f'(x), puis 0,2 f(x), et additionne : les termes en exponentielle doivent s'annuler."
   },
   {
@@ -1025,6 +1089,7 @@ QUESTIONS.push(
       2: { type: "signe", message: "L'équation s'écrit y' − 2y = 6 : l'exponentielle est e^(2x), pas e^(−2x)." }
     },
     explication: "On met l'équation sous la forme y' − 2y = 6. Solution constante k : −2k = 6, donc k = −3. Solutions de y' − 2y = 0 : C e^(2x). Solution générale : y = C e^(2x) − 3.",
+    surLaCopie: "L'équation s'écrit y' − 2y = 6.\nÉquation sans second membre y' − 2y = 0 : solutions C e^(2x), avec C réel.\nSolution constante : −2c = 6, donc c = −3.\nLes solutions sont les fonctions y(x) = C e^(2x) − 3, où C est un réel.",
     indice: "Passe 2y à gauche : y' − 2y = 6. Cherche une constante k qui convient, puis ajoute C e^(2x)."
   },
   {
@@ -1036,6 +1101,7 @@ QUESTIONS.push(
     bonne: 0,
     erreurs: { 1: { type: "notion", message: "3 est le second membre. La limite est la solution constante : 0,2k = 3, donc k = 15." } },
     explication: "Quand t tend vers +∞, e^(−0,2t) tend vers 0. Donc y(t) tend vers 15 − 0 = 15. C'est aussi la solution constante : 0,2 × 15 = 3.",
+    surLaCopie: "Comme −0,2 < 0, la limite de e^(−0,2t) en +∞ est 0.\nDonc la limite de y(t) = 15 − 15 e^(−0,2t) en +∞ est 15.\nLa droite d'équation y = 15 est asymptote horizontale à la courbe de y.",
     indice: "Que devient e^(−0,2t) quand t est très grand ? Sinon, cherche la solution constante."
   },
   {
@@ -1049,6 +1115,7 @@ QUESTIONS.push(
       { valeur: 59.3, type: "notion", message: "Tu as calculé y(1). Ici t = 2, donc l'exposant est −0,3 × 2 = −0,6." }
     ],
     explication: "y' = −0,3y équivaut à y' + 0,3y = 0 : y(t) = C e^(−0,3t). Avec y(0) = 80, C = 80. y(2) = 80 e^(−0,6) ≈ 80 × 0,5488 ≈ 43,9.",
+    surLaCopie: "Les solutions de y' + 0,3y = 0 sont y(t) = C e^(−0,3t). Avec y(0) = 80, C = 80.\ny(2) = 80 e^(−0,3 × 2) = 80 e^(−0,6) ≈ 43,9\nAu bout de 2 heures, la concentration du colorant est d'environ 43,9 g/L.",
     indice: "Écris la solution y(t) = C e^(−0,3t), trouve C avec y(0), puis remplace t par 2."
   },
   {
@@ -1062,6 +1129,7 @@ QUESTIONS.push(
       { valeur: 36.8, type: "notion", message: "Tu as pris C = y(0) = 100 et oublié la constante. Avec y = C e^(−0,1t) + 20, y(0) = 100 donne C = 80." }
     ],
     explication: "Solution constante : 0,1k = 2, donc k = 20. Solutions : y = C e^(−0,1t) + 20. y(0) = 100 donne C = 80. y(10) = 80 e^(−1) + 20 ≈ 80 × 0,3679 + 20 ≈ 29,4 + 20 = 49,4 °C.",
+    surLaCopie: "Solutions de l'équation : y(t) = C e^(−0,1t) + 20, avec C réel.\ny(0) = 100 donne C = 80, donc y(t) = 80 e^(−0,1t) + 20.\ny(10) = 80 e^(−1) + 20 ≈ 49,4\nAu bout de 10 minutes, la température du verre est d'environ 49,4 °C.",
     indice: "Solution constante d'abord (k), puis C avec y(0) = 100, puis remplace t par 10."
   },
   {
@@ -1075,6 +1143,7 @@ QUESTIONS.push(
       { valeur: 0.58, type: "notion", message: "Tu as divisé 0,4 par ln 2. On résout y0 e^(−0,4t) = y0 / 2, donc t = ln 2 / 0,4." }
     ],
     explication: "y(t) = y0 e^(−0,4t). On veut e^(−0,4t) = 1/2. En passant au logarithme : −0,4t = ln(1/2) = −ln 2, donc t = ln 2 / 0,4 ≈ 0,6931 / 0,4 ≈ 1,73 h.",
+    surLaCopie: "Les solutions de y' = −0,4y sont ici y(t) = y0 e^(−0,4t).\ny est divisée par 2 quand e^(−0,4t) = [[1|2]], soit t = [[ln 2|0,4]] ≈ 1,73.\nLa quantité est divisée par 2 toutes les 1,73 heures environ.",
     indice: "Écris y0 e^(−0,4t) = y0 / 2, simplifie y0, puis prends le logarithme népérien."
   },
 
@@ -1091,6 +1160,7 @@ QUESTIONS.push(
       1: { type: "notion", message: "30 oublie le point de départ u0 = 5 : u(n) = u0 + n × r." }
     },
     explication: "La suite est arithmétique de raison 3 : u(n) = u0 + 3n = 5 + 3n. Pour n = 10, u10 = 5 + 30 = 35.",
+    surLaCopie: "(u(n)) est arithmétique de raison 3 et de premier terme u0 = 5, donc u(n) = 5 + 3n.\nu10 = 5 + 3 × 10 = 35\nLe jour 10, l'atelier monte 35 paires de lunettes.",
     indice: "On ajoute toujours le même nombre : suite arithmétique. Écris u(n) en fonction de u0 et de la raison."
   },
   {
@@ -1104,6 +1174,7 @@ QUESTIONS.push(
       2: { type: "notion", message: "590 vient de 20 × 59 / 2 : il faut (premier + dernier) = 2 + 59 = 61, pas seulement le dernier." }
     },
     explication: "La suite est arithmétique : u0 = 2 et u19 = 3 × 19 + 2 = 59. Somme = 20 × (2 + 59) / 2 = 20 × 61 / 2 = 610.",
+    surLaCopie: "(u(n)) est arithmétique de raison 3, avec u0 = 2 et u19 = 59.\nDe u0 à u19, il y a 20 termes.\nS = 20 × [[2 + 59|2]] = 610",
     indice: "Pour une suite arithmétique : somme = nombre de termes × (premier terme + dernier terme) / 2."
   },
   {
@@ -1118,6 +1189,7 @@ QUESTIONS.push(
       3: { type: "notion", message: "Diminuer de 10 %, c'est multiplier par 0,9, et non diviser par 1,1." }
     },
     explication: "Perdre 10 %, c'est multiplier par 0,9 : suite géométrique de raison 0,9. u(n) = 500 × 0,9ⁿ. u5 = 500 × 0,9⁵ = 500 × 0,59049 ≈ 295.",
+    surLaCopie: "Une baisse de 10 % multiplie par 0,9 : (u(n)) est géométrique de raison 0,9 et de premier terme 500.\nu5 = 500 × 0,9⁵ ≈ 295\nAu bout de 5 ans, la valeur du stock est d'environ 295.",
     indice: "Quel coefficient multiplicateur correspond à une baisse de 10 % ? Puis écris u(n) = u0 × qⁿ."
   },
   {
@@ -1131,6 +1203,7 @@ QUESTIONS.push(
       1: { type: "notion", message: "2 047 est la somme de 11 termes. Compte bien : de 1 (= 2⁰) à 512 (= 2⁹), il y a 10 termes." }
     },
     explication: "Somme de n termes d'une suite géométrique de premier terme 1 et de raison q ≠ 1 : (1 − qⁿ)/(1 − q). Ici n = 10, q = 2 : (1 − 1 024)/(1 − 2) = 1 023.",
+    surLaCopie: "On calcule la somme de 10 termes d'une suite géométrique de raison 2 et de premier terme 1.\nS = 1 × [[1 − 2¹⁰|1 − 2]] = 1 023",
     indice: "Combien y a-t-il de termes de 2⁰ à 2⁹ ? Applique la formule (1 − qⁿ)/(1 − q)."
   },
   {
@@ -1140,6 +1213,7 @@ QUESTIONS.push(
     choix: ["+∞", "0", "4", "1,05"],
     bonne: 0,
     explication: "Pour une raison q > 1, qⁿ tend vers +∞. Comme 4 > 0, u(n) tend vers +∞. (Pour 0 < q < 1, qⁿ tendrait vers 0.)",
+    surLaCopie: "1,05 > 1, donc la limite de 1,05ⁿ est +∞.\n4 est positif, donc la limite de u(n) = 4 × 1,05ⁿ est +∞.\nLa suite n'est pas convergente.",
     indice: "Compare la raison à 1 : plus grande, ou entre 0 et 1 ?"
   },
   {
@@ -1152,6 +1226,7 @@ QUESTIONS.push(
       { valeur: 7, type: "notion", message: "u7 = 100 × 1,1⁷ ≈ 194,9 ne dépasse pas 200. Il faut le premier rang où u(n) est strictement supérieur à 200." }
     ],
     explication: "u(n) = 100 × 1,1ⁿ. On trouve u7 ≈ 194,9 (≤ 200) et u8 ≈ 214,4 (> 200). Le plus petit rang est n = 8.",
+    surLaCopie: "(u(n)) est géométrique de raison 1,1 et de premier terme 100, donc u(n) = 100 × 1,1ⁿ. Elle est croissante.\nÀ la calculatrice : u7 ≈ 194,9 et u8 ≈ 214,4.\nLe plus petit rang tel que u(n) > 200 est n = 8.",
     indice: "Écris u(n) = 100 × 1,1ⁿ et parcours le tableau de valeurs jusqu'à dépasser 200."
   },
   {
@@ -1162,6 +1237,7 @@ QUESTIONS.push(
     bonne: 0,
     erreurs: { 1: { type: "notion", message: "0,8¹⁰ ≈ 0,107 est encore plus grand que 0,1. L'inégalité est stricte et le résultat doit être arrondi à l'entier supérieur." } },
     explication: "On passe au logarithme : n ln(0,8) < ln(0,1). Comme ln(0,8) < 0, on change le sens : n > ln(0,1) / ln(0,8) ≈ 10,32. Le plus petit entier est 11. Contrôle : 0,8¹⁰ ≈ 0,107 et 0,8¹¹ ≈ 0,086.",
+    surLaCopie: "ln est croissante, donc 0,8ⁿ < 0,1 équivaut à n ln 0,8 < ln 0,1.\nOn divise par ln 0,8, qui est négatif : n > [[ln 0,1|ln 0,8]] ≈ 10,32.\nLe plus petit entier qui convient est n = 11.",
     indice: "Passe au logarithme népérien. Attention : diviser par ln(0,8), qui est négatif, change le sens de l'inégalité."
   },
   {
@@ -1187,6 +1263,7 @@ QUESTIONS.push(
     bonne: 0,
     erreurs: { 1: { type: "notion", message: "Les pourcentages successifs ne s'additionnent pas : on multiplie les coefficients, 1,1 × 1,2 = 1,32." } },
     explication: "Hausse de 10 % : coefficient 1,1. Hausse de 20 % : coefficient 1,2. Coefficient global : 1,1 × 1,2 = 1,32, soit +32 %.",
+    surLaCopie: "Coefficients multiplicateurs : 1,1 pour +10 % et 1,2 pour +20 %.\nCoefficient global : 1,1 × 1,2 = 1,32\n1,32 − 1 = 0,32 : le prix de la monture augmente de 32 % au total.",
     indice: "Transforme chaque pourcentage en coefficient multiplicateur, puis multiplie."
   },
   {
@@ -1212,6 +1289,7 @@ QUESTIONS.push(
       2: { type: "notion", message: "La dérivée d'un produit n'est pas le produit des dérivées : (uv)' = u'v + uv'." }
     },
     explication: "Avec u = 2x + 1 (u' = 2) et v = e^(−x) (v' = −e^(−x)) : f' = u'v + uv' = 2 e^(−x) − (2x + 1) e^(−x) = (2 − 2x − 1) e^(−x) = (1 − 2x) e^(−x).",
+    surLaCopie: "f est de la forme u × v, avec u = 2x + 1 et v = e^(−x), donc u' = 2 et v' = −e^(−x).\nf'(x) = u'v + uv' = 2 e^(−x) − (2x + 1) e^(−x)\nEn factorisant par e^(−x) : f'(x) = (1 − 2x) e^(−x).",
     indice: "Utilise (uv)' = u'v + uv'. Attention à la dérivée de e^(−x)."
   },
   {
@@ -1242,6 +1320,7 @@ QUESTIONS.push(
     bonne: 0,
     erreurs: { 1: { type: "notion", message: "La tangente est y = f(2) + f'(2)(x − 2) = −1 + (x − 2). Tu as sans doute oublié de retrancher 2 dans le développement." } },
     explication: "f(2) = 4 − 6 + 1 = −1. f'(x) = 2x − 3, donc f'(2) = 1. Tangente : y = f(2) + f'(2)(x − 2) = −1 + (x − 2) = x − 3.",
+    surLaCopie: "f'(x) = 2x − 3, donc f'(2) = 1. De plus, f(2) = −1.\nLa tangente a pour équation y = f'(2)(x − 2) + f(2) = (x − 2) − 1.\nAu point d'abscisse 2, la tangente a pour équation y = x − 3.",
     indice: "Utilise y = f(a) + f'(a)(x − a). Calcule f(2) et f'(2)."
   },
   {
@@ -1252,6 +1331,7 @@ QUESTIONS.push(
     bonne: 0,
     erreurs: { 1: { type: "notion", message: "1 est l'abscisse où le maximum est atteint. Le maximum est la valeur f(1)." } },
     explication: "f'(x) = e^(−x) − x e^(−x) = (1 − x) e^(−x). Positive sur [0 ; 1[, nulle en 1, négative ensuite : f croît puis décroît. Maximum : f(1) = e^(−1) ≈ 0,37.",
+    surLaCopie: "f'(x) = (1 − x) e^(−x), du signe de 1 − x car e^(−x) > 0.\nf est croissante sur [0 ; 1], puis décroissante sur [1 ; +∞[.\nLe maximum de f est atteint en x = 1 et vaut f(1) = e^(−1), soit environ 0,37.",
     indice: "Dérive, étudie le signe de f', puis calcule f à l'endroit où f' s'annule."
   },
   {
@@ -1261,6 +1341,7 @@ QUESTIONS.push(
     choix: ["3", "+∞", "−2", "0"],
     bonne: 0,
     explication: "En +∞, on garde les termes de plus haut degré : (3x) / x = 3. Autre méthode : on factorise par x, f(x) = (3 + 2/x) / (1 − 1/x), qui tend vers 3 / 1 = 3.",
+    surLaCopie: "Pour x > 1, on factorise par x : f(x) = [[3 + 2/x|1 − 1/x]].\nEn +∞, [[2|x]] et [[1|x]] tendent vers 0, donc la limite de f est 3.\nLa droite d'équation y = 3 est asymptote horizontale à la courbe en +∞.",
     indice: "Quand x est très grand, seuls 3x en haut et x en bas comptent. Ou factorise par x."
   },
   {
@@ -1270,6 +1351,7 @@ QUESTIONS.push(
     choix: ["+∞", "0", "1", "−∞"],
     bonne: 1,
     explication: "Par croissance comparée, l'exponentielle l'emporte sur x : x e^(−x) = x / e^x tend vers 0. (Dans une forme « ∞ × 0 », on ne conclut pas sans cette règle.)",
+    surLaCopie: "x e^(−x) = [[x|e^x]]\nPar croissances comparées, la limite de [[x|e^x]] en +∞ est 0.\nLa droite d'équation y = 0 est asymptote horizontale à la courbe en +∞.",
     indice: "Écris x e^(−x) = x / e^x et rappelle-toi qui gagne entre x et e^x."
   },
   {
@@ -1280,6 +1362,7 @@ QUESTIONS.push(
     bonne: 0,
     erreurs: { 1: { type: "notion", message: "Tu as échangé les deux : la verticale vient de la valeur qui annule le dénominateur (x = 3), l'horizontale de la limite en l'infini (y = 2)." } },
     explication: "Le dénominateur s'annule en x = 3 (le numérateur vaut 7 ≠ 0) : asymptote verticale x = 3. En ±∞, f(x) tend vers 2x / x = 2 : asymptote horizontale y = 2.",
+    surLaCopie: "En 3, le numérateur tend vers 7 et le dénominateur vers 0 : f a une limite infinie. La droite x = 3 est asymptote verticale.\nEn +∞ et en −∞, f(x) a la même limite que [[2x|x]], soit 2. La droite y = 2 est asymptote horizontale.",
     indice: "Cherche la valeur qui annule le dénominateur, puis la limite de f en l'infini."
   },
   {
@@ -1303,6 +1386,7 @@ QUESTIONS.push(
     bonne: 0,
     erreurs: { 1: { type: "notion", message: "Le logarithme n'existe que si x − 1 > 0, donc x > 1. Il faut garder cette condition." } },
     explication: "ln(x − 1) n'existe que pour x − 1 > 0, donc x > 1. Ensuite ln(x − 1) ≤ 2 équivaut à x − 1 ≤ e² (ln est croissante), soit x ≤ 1 + e² ≈ 8,39. Solutions : ]1 ; 1 + e²].",
+    surLaCopie: "ln(x − 1) existe si x − 1 > 0, soit x > 1.\nLa fonction exponentielle est croissante : ln(x − 1) ≤ 2 équivaut à x − 1 ≤ e², soit x ≤ 1 + e².\nL'ensemble des solutions est ]1 ; 1 + e²].",
     indice: "Commence par l'ensemble de définition, puis applique l'exponentielle des deux côtés."
   },
   {
@@ -1340,6 +1424,7 @@ QUESTIONS.push(
       3: { type: "notion", message: "Tu as divisé le total (38) par 3, le nombre de valeurs différentes. Il faut diviser par l'effectif total, 10 jours." }
     },
     explication: "Moyenne pondérée : (2 × 3 + 4 × 5 + 6 × 2) / 10 = (6 + 20 + 12) / 10 = 38 / 10 = 3,8.",
+    surLaCopie: "x̄ = [[2 × 3 + 4 × 5 + 6 × 2|10]] = [[38|10]] = 3,8\nSur ces 10 jours, le magasin a vendu en moyenne 3,8 montures par jour.",
     indice: "Multiplie chaque valeur par son effectif, additionne, puis divise par l'effectif total."
   },
   {
@@ -1354,6 +1439,7 @@ QUESTIONS.push(
       2: { type: "notion", message: "2,00 correspond à une division par n − 1 (écart type d'échantillon, sx). L'écart type de la série, σx, divise par n." }
     },
     explication: "Variance = [(2 − 4)² + (4 − 4)² + (6 − 4)²] / 3 = 8 / 3 ≈ 2,67. Écart type = √(8/3) ≈ 1,63.",
+    surLaCopie: "La moyenne de la série est 4 : les écarts à la moyenne sont −2, 0 et 2.\nV = [[(−2)² + 0² + 2²|3]] = [[8|3]]\nL'écart type est σ = √(8/3), soit environ 1,63.",
     indice: "Calcule la moyenne des carrés des écarts à la moyenne (variance), puis prends sa racine carrée."
   },
   {
@@ -1365,6 +1451,7 @@ QUESTIONS.push(
     bonne: 0,
     erreurs: { 1: { type: "notion", message: "Un quartile est une valeur de la série. On ne fait pas la moyenne de deux valeurs voisines avec cette définition." } },
     explication: "25 % de 7 = 1,75 : on prend le 2e terme, donc Q1 = 5. 75 % de 7 = 5,25 : on prend le 6e terme, donc Q3 = 12. (La médiane est le 4e terme : 8.)",
+    surLaCopie: "0,25 × 7 = 1,75 : Q1 est la 2e valeur, soit 5.\n0,75 × 7 = 5,25 : Q3 est la 6e valeur, soit 12.\nLes quartiles de la série sont Q1 = 5 et Q3 = 12.",
     indice: "Calcule 25 % puis 75 % de l'effectif (7), arrondis au rang supérieur et lis la valeur."
   },
   {
@@ -1375,6 +1462,7 @@ QUESTIONS.push(
     bonne: 0,
     erreurs: { 3: { type: "signe", message: "r est compris entre −1 et 1. Le signe indique le sens : négatif = y diminue quand x augmente." } },
     explication: "r est toujours entre −1 et 1. Sa valeur absolue 0,98 est proche de 1 : le nuage est presque aligné. Le signe négatif indique que la droite est décroissante.",
+    surLaCopie: "|r| = 0,98 est très proche de 1 : les points sont presque alignés, un ajustement affine de y en x est justifié.\nr est négatif : la droite d'ajustement est décroissante, y diminue quand x augmente.",
     indice: "Regarde la valeur absolue de r pour la force, et le signe pour le sens."
   },
   {
@@ -1397,6 +1485,7 @@ QUESTIONS.push(
     bonne: 0,
     erreurs: { 1: { type: "notion", message: "Il faut repasser par l'exponentielle : y = e^z = e^(0,2x + 1,5) = e^(1,5) × e^(0,2x), et e^(1,5) ≈ 4,48." } },
     explication: "z = ln(y), donc y = e^z = e^(0,2x + 1,5) = e^(1,5) × e^(0,2x). Comme e^(1,5) ≈ 4,48, on obtient y ≈ 4,48 e^(0,2x).",
+    surLaCopie: "z = ln y, donc y = e^z = e^(0,2x + 1,5).\ne^(0,2x + 1,5) = e^(1,5) × e^(0,2x) ≈ 4,48 e^(0,2x)\nOn en déduit y = 4,48 e^(0,2x), avec le coefficient arrondi à 10⁻².",
     indice: "Applique l'exponentielle aux deux membres de z = 0,2x + 1,5 et sépare les puissances."
   },
   {
@@ -1409,6 +1498,7 @@ QUESTIONS.push(
       { valeur: 2.5, type: "notion", message: "2,5 est la valeur de z. Comme z = ln(y), il reste à calculer y = e^z." }
     ],
     explication: "Pour x = 5 : z = 0,2 × 5 + 1,5 = 2,5. Puis y = e^(2,5) ≈ 12,18, soit 12,2.",
+    surLaCopie: "Pour x = 5, z = 0,2 × 5 + 1,5 = 2,5.\nz = ln y, donc y = e^(2,5) ≈ 12,2.\nSelon cet ajustement, on estime y à 12,2 environ pour x = 5.",
     indice: "Calcule d'abord z avec la droite, puis repasse à y avec l'exponentielle."
   },
   {
@@ -1420,6 +1510,7 @@ QUESTIONS.push(
     bonne: 0,
     erreurs: { 1: { type: "notion", message: "15 est la moyenne des trois centres 5, 15 et 25, sans tenir compte des effectifs." } },
     explication: "Centres : 5, 15 et 25. Moyenne = (4 × 5 + 10 × 15 + 6 × 25) / 20 = (20 + 150 + 150) / 20 = 320 / 20 = 16.",
+    surLaCopie: "On remplace chaque classe par son centre : 5, 15 et 25.\n4 × 5 + 10 × 15 + 6 × 25 = 320, donc x̄ = [[320|20]] = 16.\nL'âge moyen des clients est estimé à 16 ans.",
     indice: "Remplace chaque classe par son centre et fais une moyenne pondérée par les effectifs."
   },
   {
@@ -1453,6 +1544,7 @@ QUESTIONS.push(
     bonne: 0,
     erreurs: { 1: { type: "notion", message: "0,25 est P_A(B) : tu as divisé par P(A) au lieu de P(B). « A sachant B » se divise par P(B)." } },
     explication: "P_B(A) = P(A ∩ B) / P(B) = 0,2 / 0,4 = 0,5. (À ne pas confondre avec P_A(B) = 0,2 / 0,8 = 0,25.)",
+    surLaCopie: "On cherche la probabilité de A sachant B.\nP_B(A) = [[P(A ∩ B)|P(B)]] = [[0,2|0,4]] = 0,5\nSachant que B est réalisé, la probabilité de A est 0,5.",
     indice: "P_B(A) = P(A ∩ B) / P(B) : on divise par la probabilité de ce qu'on sait déjà."
   },
   {
@@ -1467,6 +1559,7 @@ QUESTIONS.push(
       2: { type: "notion", message: "0,035 est la moyenne simple de 2 % et 5 %. Il faut pondérer par 60 % et 40 %." }
     },
     explication: "Formule des probabilités totales : P(D) = P(A) × P_A(D) + P(B) × P_B(D) = 0,6 × 0,02 + 0,4 × 0,05 = 0,012 + 0,020 = 0,032.",
+    surLaCopie: "D'après la formule des probabilités totales :\nP(D) = 0,6 × 0,02 + 0,4 × 0,05 = 0,032\n3,2 % des verres taillés sont défectueux.",
     indice: "Dessine un arbre : multiplie le long de chaque branche qui mène à « défectueux », puis additionne."
   },
   {
@@ -1481,6 +1574,7 @@ QUESTIONS.push(
       3: { type: "notion", message: "0,625 est la probabilité qu'il vienne de B. On te demande la machine A." }
     },
     explication: "P_D(A) = P(A ∩ D) / P(D) = (0,6 × 0,02) / 0,032 = 0,012 / 0,032 = 0,375. (De B : 0,02 / 0,032 = 0,625.)",
+    surLaCopie: "On cherche la probabilité de A sachant D.\nP_D(A) = [[P(A ∩ D)|P(D)]] = [[0,6 × 0,02|0,032]] = 0,375\n37,5 % des verres défectueux viennent de la machine A.",
     indice: "On cherche A sachant D : divise P(A ∩ D) par P(D)."
   },
   {
@@ -1492,6 +1586,7 @@ QUESTIONS.push(
     bonne: 0,
     erreurs: { 3: { type: "notion", message: "Incompatibles (A ∩ B vide) et indépendants sont deux notions différentes. Pour l'indépendance, on teste P(A ∩ B) = P(A) × P(B)." } },
     explication: "P(A) × P(B) = 0,3 × 0,5 = 0,15 = P(A ∩ B) : A et B sont indépendants.",
+    surLaCopie: "P(A) × P(B) = 0,3 × 0,5 = 0,15\nOr P(A ∩ B) = 0,15, donc P(A ∩ B) = P(A) × P(B).\nLes événements A et B sont indépendants.",
     indice: "Compare P(A ∩ B) au produit P(A) × P(B)."
   },
   {
@@ -1503,6 +1598,7 @@ QUESTIONS.push(
     bonne: 0,
     erreurs: { 1: { type: "notion", message: "0,16 = (2/5)² correspond à un tirage avec remise. Sans remise, il reste 4 verres au second tirage, dont 1 défectueux." } },
     explication: "Premier tirage : 2/5. Il reste 4 verres dont 1 défectueux : second tirage 1/4. Probabilité : 2/5 × 1/4 = 2/20 = 0,1.",
+    surLaCopie: "Premier verre défectueux : [[2|5]]. Le tirage est sans remise : il reste 4 verres, dont 1 défectueux.\nP = [[2|5]] × [[1|4]] = 0,1\nLa probabilité que les deux verres soient défectueux est 0,1.",
     indice: "Après le premier tirage, combien reste-t-il de verres, et combien de défectueux ?"
   },
   {
@@ -1517,6 +1613,7 @@ QUESTIONS.push(
       2: { type: "notion", message: "0,857 est la probabilité qu'aucun ne soit défectueux. « Au moins un » est son contraire." }
     },
     explication: "Événement contraire : aucun défectueux, de probabilité 0,95³ ≈ 0,857. Donc P(au moins un) = 1 − 0,857 ≈ 0,143.",
+    surLaCopie: "L'événement contraire est « aucun des trois verres n'est défectueux ».\nLes verres sont indépendants : sa probabilité est 0,95³.\n1 − 0,95³ ≈ 0,143\nLa probabilité qu'au moins un des trois verres soit défectueux est d'environ 0,143.",
     indice: "« Au moins un » : calcule plutôt la probabilité du contraire, « aucun »."
   },
   {
@@ -1541,6 +1638,7 @@ QUESTIONS.push(
       2: { type: "notion", message: "0,930 est P(X ≤ 2) (0, 1 ou 2 défectueux). Ici on veut exactement 2." }
     },
     explication: "P(X = 2) = C(10 ; 2) × 0,1² × 0,9⁸ = 45 × 0,01 × 0,4305 ≈ 0,194 (à la calculatrice : binomFdp(10 ; 0,1 ; 2)).",
+    surLaCopie: "X suit la loi binomiale B(10 ; 0,1).\nP(X = 2) = 45 × 0,1² × 0,9⁸ ≈ 0,194, où 45 est le nombre de façons de choisir 2 verres parmi 10.\nLa probabilité d'avoir exactement 2 verres défectueux est d'environ 0,194.",
     indice: "P(X = k) = C(n ; k) pᵏ (1 − p)^(n − k). Ou utilise la loi binomiale de ta calculatrice."
   },
 
@@ -1564,6 +1662,7 @@ QUESTIONS.push(
     bonne: 0,
     erreurs: { 1: { type: "notion", message: "Teste : avec d = 2, DA/DB = (0 − 2)/(4 − 2) = −1 et −DA/DB = 1, alors que CA/CB = −1/3. Ce n'est pas égal." } },
     explication: "CA / CB = (0 − 1) / (4 − 1) = −1/3. Avec D d'abscisse d : −DA / DB = d / (4 − d). On pose d / (4 − d) = −1/3, donc 3d = −(4 − d), soit 2d = −4 et d = −2. Contrôle : DA/DB = 2/6 = 1/3 et −DA/DB = −1/3 ✓.",
+    surLaCopie: "En mesures algébriques, [[CA|CB]] = [[0 − 1|4 − 1]] = −[[1|3]], donc il faut [[DA|DB]] = [[1|3]].\nSi d est l'abscisse de D : −3d = 4 − d, soit −2d = 4 et d = −2.\nLe conjugué harmonique de C par rapport à A et B est le point D d'abscisse −2.",
     indice: "Écris CA/CB avec les abscisses, puis résous CA/CB = −DA/DB en prenant d pour l'abscisse de D."
   },
   {
@@ -1576,6 +1675,7 @@ QUESTIONS.push(
       { valeur: 20, type: "signe", message: "D est à l'extérieur de [AB], du côté de A : son abscisse est négative." }
     ],
     explication: "CA / CB = (0 − 4) / (10 − 4) = −4/6 = −2/3. Avec D d'abscisse d : −DA / DB = d / (10 − d) = −2/3, donc 3d = −20 + 2d et d = −20. Contrôle : DA/DB = 20/30 = 2/3 ✓.",
+    surLaCopie: "En mesures algébriques, [[CA|CB]] = [[0 − 4|10 − 4]] = −[[2|3]], donc il faut [[DA|DB]] = [[2|3]].\nSi d est l'abscisse de D : −3d = 2(10 − d), soit −d = 20.\nD a pour abscisse −20.",
     indice: "Pose d pour l'abscisse de D et résous d / (10 − d) = −2/3. Garde le signe."
   },
   {
@@ -1587,6 +1687,7 @@ QUESTIONS.push(
     bonne: 0,
     erreurs: { 3: { type: "notion", message: "1/3 vient de IC / IA. Il faut isoler ID : ID = IA² / IC = 9 / 1." } },
     explication: "Avec le milieu I : IA² = IC × ID. Donc ID = IA² / IC = 3² / 1 = 9 cm. D est bien du même côté que C, à 9 cm de I.",
+    surLaCopie: "(A, B ; C, D) est une division harmonique et I est le milieu de [AB], donc IA² = IC × ID (relation de Newton).\nID = [[3²|1]] = 9\nD est à 9 cm de I, du même côté que C.",
     indice: "Isole ID dans IA² = IC × ID."
   },
   {
@@ -1622,6 +1723,7 @@ QUESTIONS.push(
       2: { type: "notion", message: "4 est l'espérance E(X) = np, pas l'écart type." }
     },
     explication: "Pour une loi binomiale, V(X) = np(1 − p) = 100 × 0,04 × 0,96 = 3,84. L'écart type vaut σ = √3,84 ≈ 1,96.",
+    surLaCopie: "X suit la loi binomiale B(100 ; 0,04).\nσ = √(np(1 − p)) = √(100 × 0,04 × 0,96) = √3,84\nL'écart type de X est d'environ 1,96.",
     indice: "Calcule la variance np(1 − p), puis prends sa racine carrée."
   },
   {
@@ -1636,6 +1738,7 @@ QUESTIONS.push(
       3: { type: "notion", message: "Tu as oublié de diviser par 2! = 2 : P(X = 2) = e^(−3) × 3² / 2." }
     },
     explication: "P(X = k) = e^(−λ) × λᵏ / k!. Pour k = 2 et λ = 3 : e^(−3) × 9 / 2 ≈ 0,0498 × 4,5 ≈ 0,224.",
+    surLaCopie: "On note X le nombre de clients qui entrent en une demi-heure. X suit la loi de Poisson de paramètre 3.\nP(X = 2) = e^(−3) × [[3²|2]] ≈ 0,224\nLa probabilité que 2 clients exactement entrent est d'environ 0,224.",
     indice: "Applique e^(−λ) λᵏ / k! avec k = 2, ou la touche poissonFdp de la calculatrice."
   },
   {
@@ -1657,6 +1760,7 @@ QUESTIONS.push(
     bonne: 0,
     erreurs: { 3: { type: "notion", message: "La loi normale s'utilise quand p n'est pas petit (np et n(1 − p) grands). Ici np = 2 est petit : on approche par Poisson." } },
     explication: "Quand n est grand et p petit, B(n ; p) est proche de la loi de Poisson de paramètre λ = np = 200 × 0,01 = 2.",
+    surLaCopie: "n = 200 est grand, p = 0,01 est petit et np = 200 × 0,01 = 2 est faible.\nOn peut donc approcher X par une loi de Poisson de même moyenne.\nX suit approximativement la loi de Poisson de paramètre 2.",
     indice: "Le paramètre de la loi de Poisson est l'espérance np."
   },
   {
@@ -1671,6 +1775,7 @@ QUESTIONS.push(
       2: { type: "notion", message: "0,683 est P(110 ≤ X ≤ 130), la probabilité de rester à moins d'un écart type de la moyenne." }
     },
     explication: "On centre et on réduit : T = (X − 120) / 10. X ≤ 130 équivaut à T ≤ (130 − 120) / 10 = 1. Donc P(X ≤ 130) = Π(1) ≈ 0,841.",
+    surLaCopie: "X suit la loi normale de moyenne 120 et d'écart type 10, donc T = [[X − 120|10]] suit la loi normale centrée réduite.\nP(X ≤ 130) = P(T ≤ 1) = Π(1) ≈ 0,841\nEnviron 84,1 % des montages durent 130 minutes au plus.",
     indice: "Ramène-toi à la loi normale centrée réduite : (valeur − moyenne) / écart type."
   },
   {
@@ -1685,6 +1790,7 @@ QUESTIONS.push(
       2: { type: "notion", message: "0,046 compte aussi les verres trop petits (X < 69,4). Ici on ne demande que le côté supérieur." }
     },
     explication: "(70,6 − 70) / 0,3 = 2. P(X > 70,6) = 1 − Π(2) = 1 − 0,977 = 0,023.",
+    surLaCopie: "T = [[X − 70|0,3]] suit la loi normale centrée réduite.\nP(X > 70,6) = P(T > 2) = 1 − Π(2) ≈ 1 − 0,977 = 0,023\nEnviron 2,3 % des verres ont un diamètre supérieur à 70,6 mm.",
     indice: "Centre et réduis, puis passe au complémentaire : P(X > a) = 1 − P(X ≤ a)."
   },
   {
@@ -1699,6 +1805,7 @@ QUESTIONS.push(
       3: { type: "notion", message: "Tu as oublié de multiplier par l'écart type : l'intervalle est m ± 1,96 × σ, soit 100 ± 1,96 × 5." }
     },
     explication: "Pour une loi normale, P(m − 1,96σ ≤ X ≤ m + 1,96σ) ≈ 0,95. Ici 1,96 × 5 = 9,8, donc l'intervalle est [100 − 9,8 ; 100 + 9,8] = [90,2 ; 109,8].",
+    surLaCopie: "X suit la loi normale de moyenne 100 et d'écart type 5, donc P(100 − 1,96 × 5 ≤ X ≤ 100 + 1,96 × 5) ≈ 0,95.\n1,96 × 5 = 9,8\n95 % des valeurs de X sont dans l'intervalle [90,2 ; 109,8].",
     indice: "Pour 95 %, la demi-largeur est 1,96 écarts types."
   },
   {
@@ -1711,6 +1818,7 @@ QUESTIONS.push(
       { valeur: 1.96, type: "notion", message: "1,96 est la valeur pour la loi centrée réduite. Il faut revenir à X : t = 30 + 1,96 × 2,5." }
     ],
     explication: "Pour la loi normale centrée réduite, P(T ≤ 1,96) ≈ 0,975. Donc t = m + 1,96 σ = 30 + 1,96 × 2,5 = 30 + 4,9 = 34,9 min. (FracNormale(0,975 ; 30 ; 2,5) à la calculatrice.)",
+    surLaCopie: "On cherche t tel que P(X ≤ t) = 0,975, avec X de loi normale de moyenne 30 et d'écart type 2,5.\nt = 30 + 1,96 × 2,5 = 34,9\n97,5 % des polissages durent 34,9 minutes au plus.",
     indice: "Cherche d'abord la valeur de la loi centrée réduite, puis repasse à X avec m + tσ."
   },
   {
@@ -1722,6 +1830,7 @@ QUESTIONS.push(
     bonne: 0,
     erreurs: { 1: { type: "notion", message: "0,632 est P(T ≤ 10). On cherche « plus de 10 ans » : P(T > 10) = e^(−λt)." } },
     explication: "P(T > t) = e^(−λt). Ici P(T > 10) = e^(−0,1 × 10) = e⁻¹ ≈ 0,368. (Et P(T ≤ 10) = 1 − 0,368 = 0,632.)",
+    surLaCopie: "T suit la loi exponentielle de paramètre 0,1.\nP(T > 10) = e^(−0,1 × 10) = e^(−1) ≈ 0,368\nLa probabilité que le chargeur dure plus de 10 ans est d'environ 0,368.",
     indice: "Pour une loi exponentielle, P(T > t) = e^(−λt)."
   },
   {
@@ -1755,6 +1864,7 @@ QUESTIONS.push(
     bonne: 0,
     erreurs: { 1: { type: "notion", message: "0,7 est la longueur 12 − 5 = 7 divisée par 10. L'intervalle [0 ; 20] a pour longueur 20." } },
     explication: "Pour la loi uniforme sur [a ; b], P(c ≤ X ≤ d) = (d − c) / (b − a) = (12 − 5) / 20 = 7 / 20 = 0,35.",
+    surLaCopie: "X suit la loi uniforme sur [0 ; 20].\nP(5 ≤ X ≤ 12) = [[12 − 5|20 − 0]] = [[7|20]] = 0,35\nLa probabilité d'attendre entre 5 et 12 minutes est 0,35.",
     indice: "Longueur de l'intervalle cherché ÷ longueur de [0 ; 20]."
   },
   {
@@ -1767,6 +1877,7 @@ QUESTIONS.push(
       { valeur: 0.238, type: "notion", message: "0,238 est P(X ≤ 4), c'est-à-dire P(X < 5). L'inégalité X ≤ 5 comprend aussi X = 5." }
     ],
     explication: "P(X ≤ 5) = P(X = 0) + … + P(X = 5). La fonction de répartition de la loi binomiale (binomFRép(20 ; 0,3 ; 5)) donne ≈ 0,4164, soit 0,416.",
+    surLaCopie: "X suit la loi binomiale B(20 ; 0,3).\nÀ la calculatrice (fonction de répartition) : P(X ≤ 5) ≈ 0,416.\nLa probabilité d'avoir 5 montures avec un défaut au plus est d'environ 0,416.",
     indice: "Utilise la fonction de répartition binomiale (cumulée) de la calculatrice, avec k = 5."
   },
   {
@@ -1781,6 +1892,7 @@ QUESTIONS.push(
       2: { type: "notion", message: "13,4 vaut √(np) = √180. Il faut √(np(1 − p)) = √(900 × 0,2 × 0,8) = √144." }
     },
     explication: "On prend m = np = 900 × 0,2 = 180 et σ = √(np(1 − p)) = √(900 × 0,2 × 0,8) = √144 = 12.",
+    surLaCopie: "On approche X par une loi normale de même moyenne et de même écart type.\nm = np = 900 × 0,2 = 180\nσ = √(np(1 − p)) = √(900 × 0,2 × 0,8) = √144 = 12\nOn prend donc la loi normale de moyenne 180 et d'écart type 12.",
     indice: "m = np et σ = √(np(1 − p))."
   },
 
@@ -1797,6 +1909,7 @@ QUESTIONS.push(
       2: { type: "notion", message: "Tu as oublié la racine carrée : il faut 1,96 × √(0,21/100), pas 1,96 × 0,21/100." }
     },
     explication: "√(0,3 × 0,7 / 100) = √0,0021 ≈ 0,0458. Demi-largeur : 1,96 × 0,0458 ≈ 0,0898. Intervalle : [0,3 − 0,090 ; 0,3 + 0,090] = [0,210 ; 0,390].",
+    surLaCopie: "Demi-largeur : 1,96 × √(0,3 × 0,7 / 100) ≈ 0,090\nL'intervalle de fluctuation à 95 % est [0,3 − 0,090 ; 0,3 + 0,090], soit [0,210 ; 0,390].\nLa fréquence observée est dans cet intervalle pour environ 95 % des échantillons de taille 100.",
     indice: "Calcule la racine carrée de p(1 − p)/n, multiplie par 1,96, puis ajoute et retranche à p."
   },
   {
@@ -1811,6 +1924,7 @@ QUESTIONS.push(
       3: { type: "notion", message: "[0,520 ; 0,680] correspond à un niveau de confiance de 99 % (coefficient 2,58) et non de 95 %." }
     },
     explication: "√(0,6 × 0,4 / 250) = √0,00096 ≈ 0,0310. Demi-largeur : 1,96 × 0,0310 ≈ 0,0607. Intervalle : [0,6 − 0,061 ; 0,6 + 0,061] = [0,539 ; 0,661].",
+    surLaCopie: "Estimation ponctuelle : f = [[150|250]] = 0,6.\nDemi-largeur : 1,96 × √(0,6 × 0,4 / 250) ≈ 0,061\nAvec une confiance de 95 %, on estime la proportion de clients satisfaits entre 0,539 et 0,661.",
     indice: "Même calcul qu'un intervalle de fluctuation, mais centré sur la fréquence observée f."
   },
   {
@@ -1832,6 +1946,7 @@ QUESTIONS.push(
     bonne: 0,
     erreurs: { 2: { type: "notion", message: "H1 « μ ≠ 80 » donne un test bilatéral. Ici on soupçonne une masse supérieure : le test est unilatéral à droite." } },
     explication: "H0 est l'hypothèse de référence (l'annonce du fabricant) : μ = 80. H1 traduit le soupçon : μ > 80. Le test est unilatéral à droite.",
+    surLaCopie: "On note μ la masse moyenne des boîtiers, en grammes.\nH0 : μ = 80 (l'annonce du fabricant est exacte).\nH1 : μ > 80 (la masse moyenne est supérieure).\nLe test est unilatéral, car on soupçonne un écart dans un seul sens.",
     indice: "H0 est ce qu'on annonce ; H1 est ce qu'on soupçonne."
   },
   {
@@ -1846,6 +1961,7 @@ QUESTIONS.push(
       3: { type: "notion", message: "18 = 3 × 6 : il faut diviser par √n, non multiplier." }
     },
     explication: "L'écart type de la moyenne d'échantillon est σ / √n = 3 / √36 = 3 / 6 = 0,5.",
+    surLaCopie: "L'écart type de la moyenne d'un échantillon de taille n est [[σ|√n]].\n[[3|√36]] = [[3|6]] = 0,5\nPour des échantillons de 36 boîtiers, l'écart type de la moyenne est de 0,5 g.",
     indice: "On divise l'écart type de la population par √n."
   },
   {
@@ -1858,6 +1974,7 @@ QUESTIONS.push(
       { valeur: 80.98, type: "notion", message: "Tu as utilisé 1,96, valeur d'un test bilatéral. Le test est unilatéral : on prend 1,645." }
     ],
     explication: "s = 80 + 1,645 × 0,5 = 80 + 0,8225 ≈ 80,82 g.",
+    surLaCopie: "Sous H0, on cherche s tel que P(moyenne ≤ s) = 0,95.\ns = 80 + 1,645 × 0,5 ≈ 80,82\nRègle de décision : si la moyenne de l'échantillon dépasse 80,82 g, on rejette H0 ; sinon, on ne rejette pas H0.",
     indice: "s = moyenne sous H0 + (valeur de la loi centrée réduite) × écart type de la moyenne."
   },
   {
@@ -1869,6 +1986,7 @@ QUESTIONS.push(
     bonne: 0,
     erreurs: { 2: { type: "notion", message: "Un test remet en cause H0, pas H1. Quand la valeur observée est dans la zone de rejet, on rejette H0 (et on retient H1)." } },
     explication: "La moyenne observée (80,9) est supérieure au seuil 80,82 : elle est dans la zone de rejet. On rejette H0 au seuil de 5 % : la masse moyenne est significativement supérieure à 80 g.",
+    surLaCopie: "La moyenne observée est 80,9 g. Elle dépasse le seuil de 80,82 g : elle est dans la zone de rejet.\nOn rejette H0 au seuil de 5 %.\nAu risque de 5 %, la masse moyenne des boîtiers est supérieure à 80 g.",
     indice: "Compare la valeur observée au seuil de rejet."
   },
   {
@@ -1890,6 +2008,7 @@ QUESTIONS.push(
     bonne: 0,
     erreurs: { 2: { type: "notion", message: "On ne juge pas « petit » ou « grand » à l'œil : la décision se prend en comparant f à l'intervalle de fluctuation." } },
     explication: "La fréquence observée f = 83 / 100 = 0,83 est inférieure à 0,841 : elle est en dehors de l'intervalle de fluctuation. On rejette H0 au seuil de 5 % : la proportion de verres conformes n'est probablement pas 0,9.",
+    surLaCopie: "f = [[83|100]] = 0,83\n0,83 n'appartient pas à [0,841 ; 0,959] : on rejette H0 au seuil de 5 %.\nAu risque de 5 %, la proportion de verres conformes n'est pas de 90 % : l'affirmation du fournisseur est remise en cause.",
     indice: "Calcule la fréquence observée et vois si elle est dans l'intervalle de fluctuation."
   },
   {
@@ -1902,6 +2021,7 @@ QUESTIONS.push(
       { valeur: 0.235, type: "notion", message: "0,235 est la borne supérieure (f + 1,96 √…). On te demande la borne inférieure." }
     ],
     explication: "√(0,2 × 0,8 / 500) = √0,00032 ≈ 0,01789. Demi-largeur : 1,96 × 0,01789 ≈ 0,0351. Borne inférieure : 0,2 − 0,0351 ≈ 0,165.",
+    surLaCopie: "Demi-largeur : 1,96 × √(0,2 × 0,8 / 500) ≈ 0,035\nL'intervalle de confiance à 95 % est [0,2 − 0,035 ; 0,2 + 0,035], soit [0,165 ; 0,235].\nAvec une confiance de 95 %, on estime la proportion de porteurs satisfaits entre 16,5 % et 23,5 %.",
     indice: "Calcule la demi-largeur 1,96 √(f(1 − f)/n), puis retranche-la à f."
   },
   {
@@ -1925,6 +2045,7 @@ QUESTIONS.push(
       { valeur: 60.82, type: "notion", message: "Tu as utilisé 1,645, valeur d'un test unilatéral. Pour un test bilatéral à 5 %, on utilise 1,96." }
     ],
     explication: "Borne supérieure = 60 + 1,96 × 0,5 = 60 + 0,98 = 60,98 g. (La borne inférieure est 59,02 g.)",
+    surLaCopie: "Sous H0, au seuil de 5 %, la zone d'acceptation est [60 − 1,96 × 0,5 ; 60 + 1,96 × 0,5], soit [59,02 ; 60,98].\nRègle de décision : si la moyenne observée est dans cet intervalle, on accepte H0 ; sinon, on rejette H0.",
     indice: "Ajoute 1,96 écarts types à la moyenne sous H0."
   },
 
@@ -1947,6 +2068,7 @@ QUESTIONS.push(
     bonne: 0,
     erreurs: { 2: { type: "notion", message: "ln est la primitive de 1/x, pas de 1/x². Ici 1/x² = x⁻², dont une primitive est −1/x." } },
     explication: "1/x² = x⁻², une primitive est F(x) = −1/x. L'intégrale vaut F(3) − F(1) = −1/3 − (−1) = −1/3 + 1 = 2/3.",
+    surLaCopie: "Une primitive de [[1|x²]] sur [1 ; 3] est F(x) = −[[1|x]].\nI = F(3) − F(1) = −[[1|3]] + 1 = [[2|3]]\nL'intégrale vaut [[2|3]].",
     indice: "Écris 1/x² = x⁻², puis cherche la primitive avec la règle des puissances."
   },
   {
@@ -1957,6 +2079,7 @@ QUESTIONS.push(
     bonne: 0,
     erreurs: { 1: { type: "notion", message: "2 est e^(ln 2) = F(ln 2). Il faut retrancher F(0) = e⁰ = 1." } },
     explication: "Une primitive de e^x est e^x. L'intégrale vaut e^(ln 2) − e⁰ = 2 − 1 = 1.",
+    surLaCopie: "Une primitive de e^x est F(x) = e^x.\nI = F(ln 2) − F(0) = e^(ln 2) − e^0 = 2 − 1 = 1\nL'intégrale vaut 1.",
     indice: "Rappelle-toi que e^(ln 2) = 2."
   },
   {
@@ -1971,6 +2094,7 @@ QUESTIONS.push(
       2: { type: "notion", message: "4,5 = (f(0) + f(3)) / 2 : cette moyenne des extrémités ne vaut que pour une fonction affine, pas pour x²." }
     },
     explication: "L'intégrale de 0 à 3 de x² dx = [x³/3] = 9. Valeur moyenne = 9 / 3 = 3.",
+    surLaCopie: "Une primitive de f est F(x) = [[x³|3]].\nValeur moyenne : [[1|3 − 0]] × (F(3) − F(0)) = [[1|3]] × 9 = 3\nLa valeur moyenne de f sur [0 ; 3] est 3.",
     indice: "Calcule l'intégrale puis divise par b − a."
   },
   {
@@ -1984,6 +2108,7 @@ QUESTIONS.push(
       { valeur: 54.32, type: "signe", message: "54,32 correspond à f(x) = 50 + 10 e^(−0,2x). Le terme −10 e^(−0,2x) se retranche : la moyenne vaut 50 − 4,32 = 45,68." }
     ],
     explication: "Une primitive de f est F(x) = 50x + 50 e^(−0,2x). L'intégrale vaut F(10) − F(0) = (500 + 50 e⁻²) − 50 ≈ 456,77. Valeur moyenne = 456,77 / 10 ≈ 45,68. (À la calculatrice : fnInt.)",
+    surLaCopie: "Une primitive de f est F(x) = 50x + 50 e^(−0,2x).\nValeur moyenne : [[1|10]] × (F(10) − F(0)) = [[450 + 50 e^(−2)|10]] ≈ 45,68\nSur la période étudiée, le niveau moyen du stock est d'environ 45,68.",
     indice: "Primitive de e^(ax) : e^(ax)/a. Calcule F(10) − F(0), puis divise par 10."
   },
   {
@@ -1995,6 +2120,7 @@ QUESTIONS.push(
     bonne: 0,
     erreurs: { 1: { type: "signe", message: "Une aire est toujours positive. L'intégrale vaut −16/3 car f est négative : l'aire est son opposé." } },
     explication: "L'intégrale de 0 à 2 de (x² − 4) dx = [x³/3 − 4x] = 8/3 − 8 = −16/3. La fonction est négative sur [0 ; 2] : l'aire vaut l'opposé, 16/3 ≈ 5,33.",
+    surLaCopie: "Sur [0 ; 2], f(x) ≤ 0 : l'aire est l'opposé de l'intégrale de f.\nUne primitive de f est F(x) = [[x³|3]] − 4x, donc F(2) − F(0) = [[8|3]] − 8 = −[[16|3]].\nL'aire du domaine est [[16|3]], soit environ 5,33 unités d'aire.",
     indice: "Quand f est négative, l'aire est l'opposé de l'intégrale."
   },
   {
@@ -2006,6 +2132,7 @@ QUESTIONS.push(
     bonne: 0,
     erreurs: { 1: { type: "notion", message: "On intègre sur un intervalle de longueur 2 : l'intégrale de 3 sur [0 ; 2] vaut 3 × 2 = 6, pas 3." } },
     explication: "Si f ≥ g sur [a ; b], alors l'intégrale de f ≥ l'intégrale de g. Avec g = 3 : l'intégrale de 3 sur [0 ; 2] vaut 3 × 2 = 6, donc l'intégrale de f est ≥ 6.",
+    surLaCopie: "Pour tout x de [0 ; 2], f(x) ≥ 3.\nPar comparaison, l'intégrale de f sur [0 ; 2] est supérieure ou égale à celle de la fonction constante 3.\n3 × (2 − 0) = 6\nL'intégrale de f entre 0 et 2 est donc supérieure ou égale à 6.",
     indice: "Intègre l'inégalité f(x) ≥ 3 sur l'intervalle."
   },
   {
@@ -2017,6 +2144,7 @@ QUESTIONS.push(
     bonne: 0,
     erreurs: { 2: { type: "notion", message: "0 est F(e) = e − e. Il faut retrancher F(1) = 1 × 0 − 1 = −1 : l'intégrale vaut 0 − (−1) = 1." } },
     explication: "F(e) = e × 1 − e = 0. F(1) = 1 × 0 − 1 = −1. L'intégrale vaut F(e) − F(1) = 0 − (−1) = 1.",
+    surLaCopie: "F(x) = x ln x − x est une primitive de ln sur [1 ; e].\nF(e) = e − e = 0 et F(1) = 0 − 1 = −1\nI = F(e) − F(1) = 1\nL'intégrale de ln entre 1 et e vaut 1.",
     indice: "Calcule F(e) et F(1) séparément, avec ln(e) = 1 et ln(1) = 0."
   },
   {
@@ -2029,6 +2157,7 @@ QUESTIONS.push(
       { valeur: 1.72, type: "notion", message: "1,72 est l'aire sous la courbe de f seule (e − 1). Il faut retrancher l'aire sous g, qui vaut 1." }
     ],
     explication: "Aire = intégrale de 0 à 1 de (e^x − 1) dx = [e^x − x] de 0 à 1 = (e − 1) − (1 − 0) = e − 2 ≈ 0,72.",
+    surLaCopie: "Sur [0 ; 1], e^x ≥ 1 : on intègre e^x − 1, dont une primitive est F(x) = e^x − x.\nA = F(1) − F(0) = (e − 1) − 1 = e − 2\nL'aire du domaine est e − 2, soit environ 0,72 unité d'aire.",
     indice: "Intègre (courbe du dessus − courbe du dessous) entre 0 et 1."
   },
   {
@@ -2040,6 +2169,7 @@ QUESTIONS.push(
     bonne: 0,
     erreurs: { 1: { type: "notion", message: "6 est le débit moyen par heure (36 ÷ 6). La question porte sur le total sur 6 heures." } },
     explication: "Le total est l'intégrale du débit : l'intégrale de 0 à 6 de (−t² + 6t) dt = [−t³/3 + 3t²] = −72 + 108 = 36 clients.",
+    surLaCopie: "Le nombre total de clients est l'intégrale du débit f sur [0 ; 6].\nUne primitive de f est F(t) = −[[t³|3]] + 3t².\nF(6) − F(0) = −72 + 108 = 36\nEn 6 heures, 36 clients passent dans le magasin.",
     indice: "Un total = l'intégrale du débit sur la durée."
   },
   {
@@ -2050,6 +2180,7 @@ QUESTIONS.push(
     bonne: 0,
     erreurs: { 2: { type: "notion", message: "7 est la valeur du dénominateur en x = 2. La primitive d'une fonction u'/u est ln(u)." } },
     explication: "Le numérateur 2x + 1 est la dérivée du dénominateur u(x) = x² + x + 1. Une primitive est ln(u(x)). L'intégrale vaut ln(7) − ln(1) = ln 7 ≈ 1,95.",
+    surLaCopie: "La fonction est de la forme [[u'|u]], avec u(x) = x² + x + 1, strictement positive sur [0 ; 2].\nUne primitive est F(x) = ln(x² + x + 1).\nI = F(2) − F(0) = ln 7 − ln 1 = ln 7\nLa valeur exacte est ln 7, soit environ 1,95.",
     indice: "Vérifie si le numérateur est la dérivée du dénominateur : forme u'/u."
   },
   {
@@ -2060,6 +2191,7 @@ QUESTIONS.push(
     bonne: 0,
     erreurs: { 3: { type: "notion", message: "e² − 1 vient d'une primitive e^(2x) prise à tort. L'exposant à dériver est x², pas 2x : c'est la forme u' e^u, de primitive e^(x²)." } },
     explication: "La fonction est de la forme u' e^u avec u(x) = x². Une primitive est e^u = e^(x²). L'intégrale vaut e^1 − e^0 = e − 1 ≈ 1,72.",
+    surLaCopie: "La fonction est de la forme u' e^u, avec u(x) = x².\nUne primitive est F(x) = e^(x²).\nI = F(1) − F(0) = e − 1\nLa valeur exacte est e − 1, soit environ 1,72.",
     indice: "Repère la forme u' e^u : une primitive est e^u."
   },
 
@@ -2074,6 +2206,7 @@ QUESTIONS.push(
       { valeur: 369.5, type: "signe", message: "Tu as pris e^(+2). L'équation y' + 0,4y = 0 donne y = 50 e^(−0,4x) : la quantité diminue." }
     ],
     explication: "y' + 0,4y = 0 donne y(x) = C e^(−0,4x). Avec y(0) = 50, C = 50. y(5) = 50 e^(−2) ≈ 50 × 0,1353 ≈ 6,8.",
+    surLaCopie: "Les solutions de y' + 0,4y = 0 sont y(x) = C e^(−0,4x). Avec y(0) = 50, C = 50.\ny(5) = 50 e^(−0,4 × 5) = 50 e^(−2) ≈ 6,8\nAu bout de 5 heures, il reste une quantité d'environ 6,8.",
     indice: "Écris y(x) = C e^(−0,4x), trouve C avec y(0), puis remplace x par 5."
   },
   {
@@ -2087,6 +2220,7 @@ QUESTIONS.push(
       2: { type: "signe", message: "L'équation s'écrit y' − 3y = −6 : l'exponentielle est e^(3x), pas e^(−3x)." }
     },
     explication: "On écrit y' − 3y = −6. Solution constante k : −3k = −6, donc k = 2. Solutions de y' − 3y = 0 : C e^(3x). Solution générale : y = C e^(3x) + 2.",
+    surLaCopie: "L'équation s'écrit y' − 3y = −6.\nÉquation sans second membre y' − 3y = 0 : solutions C e^(3x), avec C réel.\nSolution constante : −3c = −6, donc c = 2.\nLes solutions sont les fonctions y(x) = C e^(3x) + 2, où C est un réel.",
     indice: "Cherche la constante k qui annule y' = 3y − 6, puis ajoute C e^(3x)."
   },
   {
@@ -2096,6 +2230,7 @@ QUESTIONS.push(
     choix: ["y' + 2y = 2", "y' + 2y = 3", "y' − 2y = 1", "y' + 2y = 1"],
     bonne: 0,
     explication: "f'(x) = −6 e^(−2x). 2 f(x) = 6 e^(−2x) + 2. Donc f' + 2f = −6 e^(−2x) + 6 e^(−2x) + 2 = 2 : f vérifie y' + 2y = 2.",
+    surLaCopie: "f'(x) = 3 × (−2) e^(−2x) = −6 e^(−2x)\nf'(x) + 2 f(x) = −6 e^(−2x) + 6 e^(−2x) + 2 = 2\nPour tout réel x, l'égalité est vérifiée : f est solution de y' + 2y = 2.",
     indice: "Calcule f', puis f' + 2f : les exponentielles doivent s'annuler."
   },
   {
@@ -2108,6 +2243,7 @@ QUESTIONS.push(
       { valeur: 1.1, type: "notion", message: "1,10 est seulement le terme 3 e^(−1). Il reste à le retrancher de 4 : y(1) = 4 − 3 e^(−1)." }
     ],
     explication: "y(1) = 4 − 3 e^(−1) ≈ 4 − 3 × 0,3679 ≈ 4 − 1,1036 ≈ 2,90.",
+    surLaCopie: "y(x) = 4 − 3 e^(−x)\ny(1) = 4 − 3 e^(−1) ≈ 2,90\nLa valeur exacte de y(1) est 4 − 3 e^(−1), soit environ 2,90.",
     indice: "Remplace x par 1 dans y(x) = 4 − 3 e^(−x)."
   },
   {
@@ -2119,6 +2255,7 @@ QUESTIONS.push(
     bonne: 0,
     erreurs: { 1: { type: "notion", message: "80 est la température de départ. À la longue, le verre se met à la température de la pièce, 20 °C." } },
     explication: "T' + 0,05 T = 1 a pour solution constante k = 1 / 0,05 = 20. Les solutions sont T = C e^(−0,05t) + 20, qui tendent vers 20. Avec T(0) = 80 : T(t) = 60 e^(−0,05t) + 20.",
+    surLaCopie: "L'équation s'écrit T' + 0,05 T = 1. Ses solutions sont T(t) = C e^(−0,05t) + 20, et T(0) = 80 donne C = 60.\nComme −0,05 < 0, la limite de e^(−0,05t) en +∞ est 0, donc celle de T est 20.\nÀ long terme, le verre se rapproche de 20 °C, la température de la pièce.",
     indice: "Cherche la solution constante, puis regarde ce que devient l'exponentielle."
   },
   {
@@ -2132,6 +2269,7 @@ QUESTIONS.push(
       { valeur: -35.8, type: "signe", message: "Un instant est positif. e^(−0,05t) = 1/6 donne −0,05 t = −ln 6, donc t = ln 6 / 0,05." }
     ],
     explication: "60 e^(−0,05t) + 20 = 30 donne e^(−0,05t) = 10/60 = 1/6. Avec ln : −0,05 t = −ln 6, soit t = ln 6 / 0,05 ≈ 1,792 / 0,05 ≈ 35,8 min.",
+    surLaCopie: "60 e^(−0,05t) + 20 = 30 équivaut à e^(−0,05t) = [[1|6]].\nAvec ln : −0,05t = −ln 6, donc t = [[ln 6|0,05]] ≈ 35,8.\nLe verre atteint 30 °C au bout de 35,8 minutes environ.",
     indice: "Isole l'exponentielle, passe au logarithme, divise par −0,05."
   },
   {
@@ -2142,6 +2280,7 @@ QUESTIONS.push(
     bonne: 0,
     erreurs: { 1: { type: "notion", message: "Il faut d'abord diviser par 2 : y' + 3y = 0. Le coefficient est 3 et non 6." } },
     explication: "On divise par 2 : y' + 3y = 0. Les solutions sont y = C e^(−3x).",
+    surLaCopie: "L'équation 2y' + 6y = 0 est de la forme a y' + b y = 0, avec a = 2 et b = 6.\n[[b|a]] = [[6|2]] = 3\nSes solutions sont les fonctions y(x) = C e^(−3x), où C est un réel.",
     indice: "Mets l'équation sous la forme y' + ay = 0 en divisant par le coefficient de y'."
   },
   {
@@ -2154,6 +2293,7 @@ QUESTIONS.push(
       { valeur: 2.94, type: "notion", message: "2,94 est 8 e^(−1), la partie à retrancher. y(4) = 8 − 8 e^(−1)." }
     ],
     explication: "y(4) = 8 (1 − e^(−1)) ≈ 8 × (1 − 0,3679) ≈ 8 × 0,6321 ≈ 5,06.",
+    surLaCopie: "y(4) = 8 (1 − e^(−0,25 × 4)) = 8 (1 − e^(−1))\nLa valeur exacte de y(4) est 8 (1 − e^(−1)), soit environ 5,06.",
     indice: "Remplace x par 4 : l'exposant vaut −0,25 × 4 = −1."
   },
 
@@ -2166,6 +2306,7 @@ QUESTIONS.push(
     bonne: 0,
     erreurs: { 1: { type: "signe", message: "f'(x) = 3x² − 6x est un trinôme dont le coefficient de x² est positif : il est positif à l'extérieur des racines 0 et 2, négatif entre les deux." } },
     explication: "f'(x) = 3x² − 6x = 3x (x − 2). Ce trinôme est positif pour x < 0 et x > 2, négatif entre 0 et 2. Donc f croît sur ]−∞ ; 0], décroît sur [0 ; 2], croît sur [2 ; +∞[.",
+    surLaCopie: "f'(x) = 3x² − 6x = 3x(x − 2), qui s'annule en 0 et en 2.\nf' est positive sur ]−∞ ; 0], négative sur [0 ; 2], positive sur [2 ; +∞[.\nDonc f est croissante sur ]−∞ ; 0], décroissante sur [0 ; 2] et croissante sur [2 ; +∞[.",
     indice: "Calcule f', factorise-la et étudie son signe."
   },
   {
@@ -2177,6 +2318,7 @@ QUESTIONS.push(
     bonne: 0,
     erreurs: { 3: { type: "notion", message: "0 = f(0) est le maximum local. Le minimum local est atteint en x = 2 : f(2) = 8 − 12." } },
     explication: "f passe d'une décroissance à une croissance en x = 2 : c'est un minimum local. f(2) = 2³ − 3 × 2² = 8 − 12 = −4.",
+    surLaCopie: "f est décroissante sur [0 ; 2], puis croissante sur [2 ; +∞[ : elle admet un minimum local en x = 2.\nf(2) = 2³ − 3 × 2² = −4\nLe minimum local de f est −4, atteint en x = 2.",
     indice: "Le minimum local est là où f passe de décroissante à croissante."
   },
   {
@@ -2207,6 +2349,7 @@ QUESTIONS.push(
     bonne: 0,
     erreurs: { 1: { type: "notion", message: "x = 2 annulerait 2x − 4, et ln(0) n'existe pas. Ici ln(2x − 4) = 0 donne 2x − 4 = 1." } },
     explication: "ln(u) = 0 équivaut à u = 1 (avec u > 0). Donc 2x − 4 = 1, soit x = 5/2 = 2,5. C'est bien > 2, la condition d'existence du logarithme.",
+    surLaCopie: "ln(2x − 4) existe si 2x − 4 > 0, soit x > 2.\nln(2x − 4) = 0 équivaut à 2x − 4 = 1, soit x = 2,5.\n2,5 > 2, donc l'équation a une seule solution : x = 2,5.",
     indice: "ln(u) = 0 équivaut à u = 1."
   },
   {
@@ -2229,6 +2372,7 @@ QUESTIONS.push(
     bonne: 0,
     erreurs: { 1: { type: "signe", message: "ℓ est la solution de ℓ = 2ℓ − 1, soit ℓ = 1. Avec ℓ = −1, v(n+1) = 2 u(n) = 2 v(n) − 2, qui n'est pas de la forme q v(n)." } },
     explication: "ℓ est le point fixe : ℓ = 2ℓ − 1, donc ℓ = 1. Alors v(n+1) = u(n+1) − 1 = 2 u(n) − 2 = 2 (u(n) − 1) = 2 v(n) : suite géométrique de raison 2.",
+    surLaCopie: "On cherche ℓ tel que ℓ = 2ℓ − 1, soit ℓ = 1.\nv(n+1) = u(n+1) − 1 = 2 u(n) − 2 = 2 (u(n) − 1) = 2 v(n)\nDonc, pour ℓ = 1, (v(n)) est géométrique de raison 2.",
     indice: "Résous ℓ = 2ℓ − 1, puis vérifie que v(n+1) = q × v(n)."
   },
   {
@@ -2241,6 +2385,7 @@ QUESTIONS.push(
       { valeur: 1300, type: "notion", message: "1 300 € correspond à des intérêts simples (30 € par an pendant 10 ans). Avec des intérêts composés, le capital est multiplié par 1,03 chaque année." }
     ],
     explication: "Suite géométrique de raison 1,03 : u(n) = 1 000 × 1,03ⁿ. u10 = 1 000 × 1,03¹⁰ ≈ 1 000 × 1,3439 ≈ 1 344 €.",
+    surLaCopie: "Une hausse de 3 % multiplie par 1,03 : le capital après n années est u(n) = 1 000 × 1,03ⁿ.\nu10 = 1 000 × 1,03¹⁰ ≈ 1 344\nAu bout de 10 ans, le capital de l'opticien est d'environ 1 344 €.",
     indice: "Chaque année, le capital est multiplié par 1,03 : suite géométrique."
   },
   {
@@ -2264,6 +2409,7 @@ QUESTIONS.push(
       { valeur: 13, type: "notion", message: "0,95¹³ ≈ 0,513 est encore > 0,5. Il faut le premier entier n avec 0,95ⁿ < 0,5 : arrondis ln(0,5)/ln(0,95) ≈ 13,5 vers le haut." }
     ],
     explication: "On veut 0,95ⁿ < 0,5. Avec les logarithmes : n > ln(0,5) / ln(0,95) ≈ 13,5 (le sens change car ln(0,95) < 0). Le plus petit entier est 14. Contrôle : 0,95¹⁴ ≈ 0,488.",
+    surLaCopie: "u(n) < [[u0|2]] équivaut à 0,95ⁿ < 0,5.\nOn divise par ln 0,95, qui est négatif : n > [[ln 0,5|ln 0,95]] ≈ 13,5.\nIl faut au moins 14 mois pour que le nombre de passages soit divisé par plus de 2.",
     indice: "Passe au logarithme et change le sens de l'inégalité en divisant par ln(0,95) < 0. Arrondis vers le haut."
   },
   {
@@ -2274,6 +2420,7 @@ QUESTIONS.push(
     bonne: 0,
     erreurs: { 1: { type: "notion", message: "3 est u0 = 5 − 2 × 1. La limite est la valeur vers laquelle on tend quand n est très grand." } },
     explication: "Comme 0 < 0,5 < 1, 0,5ⁿ tend vers 0. Donc u(n) tend vers 5 − 2 × 0 = 5.",
+    surLaCopie: "Comme 0 < 0,5 < 1, la limite de 0,5ⁿ est 0.\nDonc la limite de u(n) = 5 − 2 × 0,5ⁿ est 5.\nLa suite (u(n)) converge vers 5.",
     indice: "Que devient 0,5ⁿ quand n est grand ?"
   },
   {
@@ -2286,6 +2433,7 @@ QUESTIONS.push(
       { valeur: 1000, type: "notion", message: "1 000 € = 10 × 100 : les intérêts sont oubliés. Chaque versement est multiplié par 1,05 plusieurs fois." }
     ],
     explication: "Somme géométrique de premier terme 100 et de raison 1,05, 10 termes : 100 × (1,05¹⁰ − 1) / (1,05 − 1) = 100 × 0,62889 / 0,05 ≈ 1 257,79 €.",
+    surLaCopie: "Le capital est la somme de 10 termes d'une suite géométrique de raison 1,05 et de premier terme 100.\nS = 100 × [[1 − 1,05¹⁰|1 − 1,05]] ≈ 1 257,79\nLe capital obtenu est d'environ 1 257,79 €, pour 1 000 € versés.",
     indice: "Somme de n termes d'une suite géométrique : premier terme × (qⁿ − 1) / (q − 1)."
   },
   {
@@ -2297,6 +2445,7 @@ QUESTIONS.push(
     bonne: 0,
     erreurs: { 1: { type: "notion", message: "8 est u5 / u2 = q³. Il reste à prendre la racine cubique : q = 2." } },
     explication: "u5 = u2 × q³, donc q³ = 96 / 12 = 8. Comme q > 0, q = ∛8 = 2.",
+    surLaCopie: "(u(n)) est géométrique de raison q, donc u5 = u2 × q³.\nq³ = [[96|12]] = 8, et 2³ = 8.\nLa raison de la suite est q = 2.",
     indice: "Entre les rangs 2 et 5, on multiplie par la raison combien de fois ?"
   },
 
@@ -2313,6 +2462,7 @@ QUESTIONS.push(
       2: { type: "notion", message: "21 = 25 − 4 : il faut retrancher le carré de la moyenne (4² = 16), pas la moyenne." }
     },
     explication: "V = 25 − 4² = 25 − 16 = 9. L'écart type est σ = √9 = 3.",
+    surLaCopie: "V = 25 − 4² = 9\nσ = √V = √9 = 3\nL'écart type de la série est 3.",
     indice: "Calcule la variance avec la formule, puis prends la racine carrée."
   },
   {
@@ -2324,6 +2474,7 @@ QUESTIONS.push(
     bonne: 0,
     erreurs: { 1: { type: "notion", message: "130 € est la moyenne simple de 120 et 140. Il faut pondérer : il y a plus de clients à 120 €." } },
     explication: "Moyenne pondérée : (30 × 120 + 20 × 140) / 50 = (3 600 + 2 800) / 50 = 6 400 / 50 = 128 €.",
+    surLaCopie: "On calcule la moyenne pondérée par le nombre de clients.\nx̄ = [[30 × 120 + 20 × 140|50]] = [[6 400|50]] = 128\nLa dépense moyenne des 50 clients est de 128 €.",
     indice: "Calcule la dépense totale de chaque groupe, additionne, puis divise par 50."
   },
   {
@@ -2358,6 +2509,7 @@ QUESTIONS.push(
       { valeur: 1.3, type: "notion", message: "1,3 est l'ordonnée à l'origine b. Le coefficient a est la pente : celui qui multiplie x." }
     ],
     explication: "Régression linéaire de y en x : a = 1,7 et b = 1,3, soit y = 1,7x + 1,3.",
+    surLaCopie: "À la calculatrice, la droite de régression de y en x par la méthode des moindres carrés a pour équation y = 1,7x + 1,3.\nLe coefficient directeur est a = 1,7 : quand x augmente de 1, y augmente en moyenne de 1,7.",
     indice: "Saisis x et y dans deux listes, lance la régression linéaire ax + b et lis a."
   },
   {
@@ -2381,6 +2533,7 @@ QUESTIONS.push(
     bonne: 0,
     erreurs: { 3: { type: "notion", message: "r ne mesure que la liaison linéaire. Un r proche de 0 n'exclut pas une autre forme de relation (courbe, par exemple)." } },
     explication: "|r| = 0,12 est très loin de 1 : l'ajustement par une droite n'est pas pertinent. On ne peut pas dire pour autant qu'aucune relation n'existe, seulement qu'elle n'est pas linéaire.",
+    surLaCopie: "|r| = 0,12 est très éloigné de 1 : les points ne sont pas alignés.\nUn ajustement affine de y en x n'est pas pertinent.\nCela n'exclut pas un autre type de relation entre x et y.",
     indice: "Regarde |r|. Que mesure exactement r ?"
   },
   {
@@ -2403,6 +2556,7 @@ QUESTIONS.push(
     bonne: 0,
     erreurs: { 1: { type: "notion", message: "34 % serait vrai pour 1 + 0,34. Ici y est multiplié par e^(0,34) ≈ 1,40, pas par 1,34." } },
     explication: "Quand x augmente de 1, y est multiplié par e^(0,34) ≈ 1,405. Le coefficient 1,405 correspond à une hausse d'environ 40 %.",
+    surLaCopie: "y = 4,5 e^(0,34x) : quand x augmente de 1, y est multiplié par e^(0,34) ≈ 1,405.\nTaux d'évolution : 1,405 − 1 = 0,405\nSelon ce modèle, y augmente d'environ 40 % quand x augmente de 1.",
     indice: "Calcule e^(0,34) : c'est le coefficient multiplicateur."
   },
 
@@ -2430,6 +2584,7 @@ QUESTIONS.push(
       3: { type: "notion", message: "0,1 est la probabilité que les deux soient défectueux." }
     },
     explication: "Deux cas : premier défectueux puis second défectueux : 2/5 × 1/4 = 0,1. Premier bon puis second défectueux : 3/5 × 2/4 = 0,3. Total : 0,1 + 0,3 = 0,4. (Même résultat que pour le premier tirage.)",
+    surLaCopie: "Le second verre est défectueux dans deux cas : défectueux puis défectueux, ou bon puis défectueux.\nP = [[2|5]] × [[1|4]] + [[3|5]] × [[2|4]] = 0,1 + 0,3 = 0,4\nLa probabilité que le second verre soit défectueux est 0,4.",
     indice: "Dessine un arbre à deux niveaux et additionne les branches qui finissent sur « défectueux »."
   },
   {
@@ -2441,6 +2596,7 @@ QUESTIONS.push(
     bonne: 0,
     erreurs: { 1: { type: "notion", message: "10 est la moyenne simple des valeurs 0, 10 et 20. L'espérance pondère chaque valeur par sa probabilité." } },
     explication: "E(X) = 0 × 0,5 + 10 × 0,3 + 20 × 0,2 = 0 + 3 + 4 = 7 €.",
+    surLaCopie: "E(X) = 0 × 0,5 + 10 × 0,3 + 20 × 0,2 = 7\nSur un grand nombre de tirages, la remise est en moyenne de 7 € par client.",
     indice: "Somme de (valeur × probabilité)."
   },
   {
@@ -2455,6 +2611,7 @@ QUESTIONS.push(
       3: { type: "notion", message: "7,81 est l'écart type (√61). On te demande la variance." }
     },
     explication: "E(X²) = 0² × 0,5 + 10² × 0,3 + 20² × 0,2 = 30 + 80 = 110. V(X) = E(X²) − [E(X)]² = 110 − 49 = 61.",
+    surLaCopie: "E(X²) = 0² × 0,5 + 10² × 0,3 + 20² × 0,2 = 110\nV(X) = E(X²) − E(X)² = 110 − 7² = 61\nLa variance de X est 61, soit un écart type d'environ 7,81 €.",
     indice: "V(X) = E(X²) − [E(X)]²."
   },
   {
@@ -2470,6 +2627,7 @@ QUESTIONS.push(
       3: { type: "notion", message: "0,6 = 120/200 est la proportion de femmes parmi tous les clients, pas parmi les porteurs de lentilles." }
     },
     explication: "On se restreint aux 60 porteurs de lentilles, dont 40 sont des femmes : P = 40 / 60 = 2/3 ≈ 0,67.",
+    surLaCopie: "On choisit au hasard parmi les 60 porteurs de lentilles, dont 40 sont des femmes.\nP = [[40|60]] = [[2|3]]\nUn porteur de lentilles est une femme avec une probabilité de [[2|3]], soit environ 0,67.",
     indice: "Le dénominateur est ce que l'on sait : le nombre de porteurs de lentilles."
   },
   {
@@ -2482,6 +2640,7 @@ QUESTIONS.push(
       { valeur: 0.67, type: "notion", message: "0,67 est la probabilité que ce soit une femme parmi les porteurs de lentilles (40/60). Ici on part des 120 femmes." }
     ],
     explication: "On se restreint aux 120 femmes, dont 40 portent des lentilles : 40 / 120 = 1/3 ≈ 0,33.",
+    surLaCopie: "On choisit au hasard parmi les 120 femmes, dont 40 portent des lentilles.\nP = [[40|120]] = [[1|3]] ≈ 0,33\nLa probabilité qu'une cliente porte des lentilles est d'environ 0,33.",
     indice: "Le dénominateur est le nombre de femmes."
   },
   {
@@ -2507,6 +2666,7 @@ QUESTIONS.push(
       2: { type: "notion", message: "0,023 est la moyenne simple des trois taux. Il faut pondérer par 50 %, 30 % et 20 %." }
     },
     explication: "Probabilités totales : P(D) = 0,5 × 0,01 + 0,3 × 0,02 + 0,2 × 0,04 = 0,005 + 0,006 + 0,008 = 0,019.",
+    surLaCopie: "D'après la formule des probabilités totales :\nP(D) = 0,5 × 0,01 + 0,3 × 0,02 + 0,2 × 0,04 = 0,019\n1,9 % des verres reçus par le magasin sont défectueux.",
     indice: "Un arbre à trois branches : multiplie le long de chaque branche, puis additionne."
   },
   {
@@ -2520,6 +2680,7 @@ QUESTIONS.push(
       { valeur: 0.04, type: "notion", message: "0,04 est P(D sachant F3). On te demande F3 sachant D, qui se calcule avec la formule de Bayes." }
     ],
     explication: "P_D(F3) = P(F3 ∩ D) / P(D) = (0,2 × 0,04) / 0,019 = 0,008 / 0,019 ≈ 0,42.",
+    surLaCopie: "On cherche la probabilité de F3 sachant D.\nP_D(F3) = [[P(F3 ∩ D)|P(D)]] = [[0,2 × 0,04|0,019]] ≈ 0,42\nEnviron 42 % des verres défectueux viennent du fournisseur F3.",
     indice: "Bayes : P(F3 sachant D) = P(F3 ∩ D) / P(D)."
   },
   {
@@ -2531,6 +2692,7 @@ QUESTIONS.push(
     bonne: 0,
     erreurs: { 3: { type: "notion", message: "0,125 = 1/8 est la probabilité d'une suite précise (par exemple FFP). Il y a 3 suites qui donnent deux faces : 3 × 1/8." } },
     explication: "Il y a 3 suites avec exactement 2 faces (FFP, FPF, PFF), chacune de probabilité (1/2)³ = 1/8. Probabilité : 3/8 = 0,375. (Loi binomiale B(3 ; 0,5) : C(3 ; 2) × 0,5³.)",
+    surLaCopie: "On répète 3 fois, de façon identique et indépendante, une épreuve à deux issues. Le nombre X de « face » suit la loi binomiale B(3 ; 0,5).\nP(X = 2) = 3 × 0,5² × 0,5 = 0,375\nLa probabilité d'obtenir exactement deux « face » est 0,375.",
     indice: "Compte les suites qui conviennent, puis multiplie par la probabilité d'une suite."
   },
 
@@ -2544,6 +2706,7 @@ QUESTIONS.push(
     bonne: 0,
     erreurs: { 1: { type: "signe", message: "Avec d = 6, DA/DB = −6/6 = −1, alors qu'il faut DA/DB = −CA/CB = 1/3. D est à l'extérieur de [AB]." } },
     explication: "CA / CB = (0 − 3) / (12 − 3) = −1/3. On veut DA / DB = −CA / CB = 1/3, avec D d'abscisse d : −d / (12 − d) = 1/3, donc −3d = 12 − d et d = −6. Contrôle : DA/DB = 6/18 = 1/3 ✓.",
+    surLaCopie: "En mesures algébriques, [[CA|CB]] = [[0 − 3|12 − 3]] = −[[1|3]], donc il faut [[DA|DB]] = [[1|3]].\nSi d est l'abscisse de D : −3d = 12 − d, soit −2d = 12 et d = −6.\nD a pour abscisse −6 : il est à l'extérieur de [AB], du côté de A.",
     indice: "Calcule CA/CB, puis résous DA/DB = −CA/CB avec d pour l'abscisse de D."
   },
   {
@@ -2558,6 +2721,7 @@ QUESTIONS.push(
       2: { type: "notion", message: "1/2 vient de ID / IA². Il faut IC = IA² / ID." }
     },
     explication: "IA² = IC × ID donne IC = IA² / ID = 4² / 8 = 16 / 8 = 2 cm. C est entre I et B, D est à l'extérieur.",
+    surLaCopie: "(A, B ; C, D) est une division harmonique et I est le milieu de [AB], donc IA² = IC × ID (relation de Newton).\nIC = [[4²|8]] = 2\nC est à 2 cm de I, du même côté que D.",
     indice: "Isole IC dans IA² = IC × ID."
   },
   {
@@ -2580,6 +2744,7 @@ QUESTIONS.push(
       { valeur: 10, type: "signe", message: "D est à l'extérieur de [AB], du côté de A : sa graduation est négative." }
     ],
     explication: "CA / CB = (0 − 2) / (5 − 2) = −2/3. On veut DA / DB = 2/3 : −d / (5 − d) = 2/3, donc −3d = 10 − 2d et d = −10. Contrôle : DA/DB = 10/15 = 2/3 ✓.",
+    surLaCopie: "En mesures algébriques, [[CA|CB]] = [[0 − 2|5 − 2]] = −[[2|3]], donc il faut [[DA|DB]] = [[2|3]].\nSi d est l'abscisse de D : −3d = 2(5 − d), soit −d = 10.\nD se trouve à la graduation −10 cm.",
     indice: "Pose d pour la graduation de D et résous DA/DB = −CA/CB."
   },
 
@@ -2594,6 +2759,7 @@ QUESTIONS.push(
       { valeur: 0.271, type: "notion", message: "0,271 est P(X = 1). L'inégalité X ≤ 1 comprend aussi X = 0 : on additionne P(X = 0) et P(X = 1)." }
     ],
     explication: "P(X ≤ 1) = P(X = 0) + P(X = 1) = e⁻² + 2 e⁻² = 3 e⁻² ≈ 3 × 0,1353 ≈ 0,406.",
+    surLaCopie: "X suit la loi de Poisson de paramètre 2.\nP(X ≤ 1) = P(X = 0) + P(X = 1) = e^(−2) + 2 e^(−2) = 3 e^(−2) ≈ 0,406\nLa probabilité de recevoir au plus une réclamation dans la semaine est d'environ 0,406.",
     indice: "P(X ≤ 1) = P(X = 0) + P(X = 1), avec P(X = k) = e^(−λ) λᵏ / k!."
   },
   {
@@ -2608,6 +2774,7 @@ QUESTIONS.push(
       2: { type: "notion", message: "0,683 est la probabilité de rester à moins de 1 écart type de la moyenne. Ici 69,4 et 70,6 sont à 2 écarts types." }
     },
     explication: "Les bornes sont m − 2σ et m + 2σ. P = Π(2) − Π(−2) = Π(2) − (1 − Π(2)) = 2 × 0,977 − 1 = 0,954.",
+    surLaCopie: "T = [[X − 70|0,3]] suit la loi normale centrée réduite.\nP(69,4 ≤ X ≤ 70,6) = P(−2 ≤ T ≤ 2) = 2 Π(2) − 1 ≈ 2 × 0,977 − 1 = 0,954\nEnviron 95,4 % des verres ont un diamètre compris entre 69,4 et 70,6 mm.",
     indice: "Combien d'écarts types séparent chaque borne de la moyenne ? Utilise la symétrie."
   },
   {
@@ -2620,6 +2787,7 @@ QUESTIONS.push(
       { valeur: 0.223, type: "notion", message: "0,223 est P(T > 3) = e^(−λt). P(T ≤ 3) est son complémentaire : 1 − e^(−1,5)." }
     ],
     explication: "P(T ≤ t) = 1 − e^(−λt). Ici λt = 0,5 × 3 = 1,5, donc P(T ≤ 3) = 1 − e^(−1,5) ≈ 1 − 0,2231 ≈ 0,777.",
+    surLaCopie: "T suit la loi exponentielle de paramètre 0,5.\nP(T ≤ 3) = 1 − e^(−0,5 × 3) = 1 − e^(−1,5) ≈ 0,777\nLa probabilité qu'une réparation dure 3 heures au plus est d'environ 0,777.",
     indice: "P(T ≤ t) = 1 − e^(−λt)."
   },
   {
@@ -2643,6 +2811,7 @@ QUESTIONS.push(
       { valeur: 0.349, type: "notion", message: "0,349 = 0,9¹⁰ est la probabilité qu'aucun verre ne soit défectueux. « Au moins un » est son contraire." }
     ],
     explication: "P(X ≥ 1) = 1 − P(X = 0) = 1 − 0,9¹⁰ ≈ 1 − 0,349 = 0,651.",
+    surLaCopie: "L'événement contraire de « au moins un verre défectueux » est « aucun verre défectueux ».\nP(X ≥ 1) = 1 − P(X = 0) = 1 − 0,9¹⁰ ≈ 0,651\nLa probabilité qu'au moins un verre soit défectueux est d'environ 0,651.",
     indice: "« Au moins un » : passe par l'événement contraire « aucun »."
   },
 
@@ -2656,6 +2825,7 @@ QUESTIONS.push(
     bonne: 0,
     erreurs: { 1: { type: "notion", message: "[0,45 ; 0,55] oublie le coefficient 1,96 : la demi-largeur est 1,96 × 0,05 = 0,098, pas 0,05." } },
     explication: "√(0,5 × 0,5 / 100) = √0,0025 = 0,05. Demi-largeur : 1,96 × 0,05 = 0,098. Intervalle : [0,5 − 0,098 ; 0,5 + 0,098] = [0,402 ; 0,598].",
+    surLaCopie: "Demi-largeur : 1,96 × √(0,5 × 0,5 / 100) = 0,098\nL'intervalle de confiance à 95 % est [0,5 − 0,098 ; 0,5 + 0,098], soit [0,402 ; 0,598].\nAvec une confiance de 95 %, on estime la proportion de clients satisfaits entre 40,2 % et 59,8 %.",
     indice: "Calcule la racine carrée de f(1 − f)/n, multiplie par 1,96, puis ajoute et retranche à f."
   },
   {
@@ -2668,6 +2838,7 @@ QUESTIONS.push(
       { valeur: 601, type: "notion", message: "601 correspond à une demi-largeur de 0,04. Ici l'amplitude totale (2 × la demi-largeur) est de 0,04 : la demi-largeur est 0,02." }
     ],
     explication: "On veut 2 × 1,96 × 0,5 / √n ≤ 0,04, donc 1,96 / √n ≤ 0,04 et √n ≥ 1,96 / 0,04 = 49. Donc n ≥ 49² = 2 401.",
+    surLaCopie: "On veut 2 × 1,96 × [[0,5|√n]] ≤ 0,04, soit √n ≥ [[1,96|0,04]].\n[[1,96|0,04]] = 49, donc n ≥ 49².\nIl faut interroger au moins 2 401 personnes.",
     indice: "Isole √n dans l'inégalité, puis élève au carré."
   },
   {
@@ -2678,6 +2849,7 @@ QUESTIONS.push(
     choix: ["On rejette H0 : 104,5 est hors de [96,08 ; 103,92]", "On accepte H0 : 104,5 est dans [96,08 ; 103,92]", "On accepte H0 : 104,5 est inférieur à 2 × 103,92, donc acceptable", "On ne peut pas décider avec un seul échantillon de ce type"],
     bonne: 0,
     explication: "104,5 dépasse la borne supérieure 103,92 : la valeur observée est dans la zone de rejet. On rejette H0 au seuil de 5 %.",
+    surLaCopie: "104,5 n'appartient pas à la zone d'acceptation [96,08 ; 103,92].\nOn rejette donc H0 au seuil de 5 %.\nAu risque de 5 %, la moyenne μ est différente de 100.",
     indice: "Compare la moyenne observée aux bornes de la zone d'acceptation."
   },
   {
@@ -2690,6 +2862,7 @@ QUESTIONS.push(
       { valeur: 0.839, type: "notion", message: "0,839 est la borne supérieure. On te demande la borne inférieure : p − 1,96 √(…)." }
     ],
     explication: "√(0,8 × 0,2 / 400) = √0,0004 = 0,02. Demi-largeur : 1,96 × 0,02 = 0,0392. Borne inférieure : 0,8 − 0,0392 = 0,7608, soit 0,761.",
+    surLaCopie: "Demi-largeur : 1,96 × √(0,8 × 0,2 / 400) = 1,96 × 0,02 = 0,0392\nL'intervalle de fluctuation à 95 % est [0,8 − 0,0392 ; 0,8 + 0,0392], soit environ [0,761 ; 0,839].\nOn accepte H0 si la fréquence observée est dans cet intervalle.",
     indice: "Calcule la demi-largeur puis retranche-la à p."
   },
   {
@@ -2712,6 +2885,7 @@ QUESTIONS.push(
       { valeur: 2, type: "notion", message: "2 est l'écart type de l'échantillon σx. Pour estimer celui de la population, on multiplie par √(n/(n − 1)) = √(10/9)." }
     ],
     explication: "σ̂ = √(10/9) × 2 ≈ 1,054 × 2 ≈ 2,11. (À la calculatrice, c'est la valeur sx.)",
+    surLaCopie: "L'écart type de l'échantillon est σx = 2, avec n = 10.\nσ̂ = √(10/9) × 2 ≈ 2,11\nL'écart type de la population est estimé à 2,11 environ.",
     indice: "Multiplie σx par √(10/9)."
   },
   {
@@ -2737,6 +2911,7 @@ QUESTIONS.push(
       3: { type: "notion", message: "Tu as divisé par n = 64 au lieu de √64 = 8." }
     },
     explication: "σ/√n = 4 / 8 = 0,5. Demi-largeur : 1,96 × 0,5 = 0,98. Intervalle : [50 − 0,98 ; 50 + 0,98] = [49,02 ; 50,98].",
+    surLaCopie: "σ est connu et n = 64 : [[σ|√n]] = [[4|8]] = 0,5.\nDemi-largeur : 1,96 × 0,5 = 0,98\nAvec une confiance de 95 %, on estime la masse moyenne μ d'une monture entre 49,02 g et 50,98 g.",
     indice: "Calcule d'abord σ/√n avec n = 64."
   },
 
@@ -2792,6 +2967,7 @@ QUESTIONS.push(
     bonne: 0,
     erreurs: { 1: { type: "notion", message: "C = y(0) seulement si la condition est donnée en x = 0. Ici elle est en x = 2 : C e^(−1) = 3." } },
     explication: "y(2) = C e^(−0,5 × 2) = C e^(−1) = 3, donc C = 3 / e^(−1) = 3e ≈ 8,15.",
+    surLaCopie: "La condition y(2) = 3 s'écrit C e^(−0,5 × 2) = 3, soit C e^(−1) = 3.\nDonc C = 3e ≈ 8,15.\nLa solution cherchée est la fonction y(x) = 3e × e^(−0,5x).",
     indice: "Remplace x par 2 dans C e^(−0,5x), égale à 3, puis isole C."
   },
   {
@@ -2801,6 +2977,7 @@ QUESTIONS.push(
     choix: ["y' + 2y = 4x", "y' + 2y = 4x − 2", "y' − 2y = 4x", "y' + 2y = 2x"],
     bonne: 0,
     explication: "g'(x) = 2 et 2 g(x) = 4x − 2. Donc g' + 2g = 2 + 4x − 2 = 4x : g est solution de y' + 2y = 4x.",
+    surLaCopie: "g(x) = 2x − 1, donc g'(x) = 2.\ng'(x) + 2 g(x) = 2 + 2(2x − 1) = 4x\nPour tout réel x, l'égalité est vérifiée : g est une solution de y' + 2y = 4x.",
     indice: "Calcule g' puis g' + 2g."
   },
   {
@@ -2812,6 +2989,7 @@ QUESTIONS.push(
     bonne: 0,
     erreurs: { 2: { type: "notion", message: "C e^(−2x) est la solution de l'équation sans second membre. Il faut y ajouter la solution particulière 2x − 1." } },
     explication: "Solution générale = solution générale de y' + 2y = 0 (soit C e^(−2x)) + une solution particulière (2x − 1). Donc y = C e^(−2x) + 2x − 1.",
+    surLaCopie: "Équation sans second membre y' + 2y = 0 : ses solutions sont C e^(−2x), avec C réel.\ng(x) = 2x − 1 est une solution particulière de l'équation complète.\nLes solutions de y' + 2y = 4x sont donc les fonctions y(x) = C e^(−2x) + 2x − 1, où C est un réel.",
     indice: "Solution générale = solutions de l'équation sans second membre + une solution particulière."
   },
 
@@ -2825,6 +3003,7 @@ QUESTIONS.push(
       { valeur: 2.08, type: "notion", message: "2,08 est seulement l'intégrale de 3/x (3 ln 2). Il manque l'intégrale de 2x, qui vaut 3." }
     ],
     explication: "Une primitive est F(x) = 3 ln(x) + x². F(2) − F(1) = (3 ln 2 + 4) − (0 + 1) = 3 ln 2 + 3 ≈ 2,079 + 3 ≈ 5,08.",
+    surLaCopie: "Une primitive de f(x) = [[3|x]] + 2x sur [1 ; 2] est F(x) = 3 ln x + x².\nI = F(2) − F(1) = (3 ln 2 + 4) − 1 = 3 ln 2 + 3\nLa valeur exacte est 3 ln 2 + 3, soit environ 5,08.",
     indice: "Primitive de 1/x : ln(x). Primitive de 2x : x²."
   },
   {
@@ -2848,6 +3027,7 @@ QUESTIONS.push(
       { valeur: 6.39, type: "signe", message: "F(0) = (0 − 1) e⁰ = −1. On retranche F(0) : F(2) − F(0) = e² − (−1) = e² + 1." }
     ],
     explication: "F(2) = (2 − 1) e² = e². F(0) = (0 − 1) e⁰ = −1. L'intégrale vaut F(2) − F(0) = e² + 1 ≈ 7,389 + 1 ≈ 8,39.",
+    surLaCopie: "F(x) = (x − 1) e^x est une primitive de f, donc I = F(2) − F(0).\nF(2) = e² et F(0) = −1, donc I = e² + 1.\nLa valeur exacte est e² + 1, soit environ 8,39.",
     indice: "Calcule F(2) et F(0) séparément, en gardant le signe de F(0)."
   },
 
@@ -2863,6 +3043,7 @@ QUESTIONS.push(
       { valeur: 0.994, type: "notion", message: "0,994 est P(X ≤ 2,1). L'intervalle est borné des deux côtés : il faut retrancher P(X < 1,9)." }
     ],
     explication: "Les bornes sont m − 2,5σ et m + 2,5σ. P(1,9 ≤ X ≤ 2,1) = Π(2,5) − Π(−2,5) = 2 Π(2,5) − 1 ≈ 2 × 0,9938 − 1 ≈ 0,988. À la calculatrice : normalFRép(1,9 ; 2,1 ; 2 ; 0,04).",
+    surLaCopie: "X suit la loi normale de moyenne 2,0 et d'écart type 0,04.\nÀ la calculatrice : P(1,9 ≤ X ≤ 2,1) ≈ 0,988.\nEnviron 98,8 % des verres produits sont conformes.",
     indice: "Utilise la loi normale de moyenne 2 et d'écart type 0,04 sur l'intervalle [1,9 ; 2,1]."
   },
   {
@@ -2877,6 +3058,7 @@ QUESTIONS.push(
       { valeur: 0.977, type: "notion", message: "0,977 est P(X ≤ 2,08). On cherche « supérieure à » : 1 − 0,977." }
     ],
     explication: "(2,08 − 2) / 0,04 = 2. P(X > 2,08) = 1 − Π(2) ≈ 1 − 0,9772 = 0,0228, soit 0,023.",
+    surLaCopie: "X suit la loi normale de moyenne 2,0 et d'écart type 0,04.\nP(X > 2,08) = 1 − P(X ≤ 2,08) ≈ 0,023\nEnviron 2,3 % des verres sont trop épais pour ces montures.",
     indice: "Centre et réduis : (2,08 − 2) / 0,04, puis passe au complémentaire."
   },
   {
@@ -2891,6 +3073,7 @@ QUESTIONS.push(
       { valeur: 2.326, type: "notion", message: "2,326 est la valeur pour la loi centrée réduite. Il faut revenir à X : t = 2 + 2,326 × 0,04." }
     ],
     explication: "Pour la loi centrée réduite, P(T ≤ 2,326) ≈ 0,99. Donc t = m + 2,326 σ = 2 + 2,326 × 0,04 ≈ 2,093 mm. À la calculatrice : FracNormale(0,99 ; 2 ; 0,04).",
+    surLaCopie: "On cherche t tel que P(X ≤ t) = 0,99, avec X de loi normale de moyenne 2 et d'écart type 0,04.\nLoi normale inverse à la calculatrice : t ≈ 2,093 mm.\n99 % des verres ont une épaisseur inférieure ou égale à 2,093 mm.",
     indice: "Cherche d'abord la valeur de la loi centrée réduite, puis repasse à X avec m + tσ."
   },
   {
@@ -2907,6 +3090,7 @@ QUESTIONS.push(
       3: { type: "notion", message: "Il ne faut pas doubler : 1 − 0,988 = 0,012 compte déjà les deux côtés (trop fins et trop épais)." }
     },
     explication: "Probabilité de non-conformité : 1 − 0,988 = 0,012. Nombre attendu : 1 000 × 0,012 = 12 verres.",
+    surLaCopie: "Probabilité qu'un verre ne soit pas conforme : 1 − 0,988 = 0,012.\nNombre moyen attendu : 1 000 × 0,012 = 12\nDans un lot de 1 000 verres, on attend en moyenne 12 verres non conformes.",
     indice: "Calcule d'abord la probabilité du contraire, puis multiplie par l'effectif."
   },
 
@@ -2919,6 +3103,7 @@ QUESTIONS.push(
     question: "Calcule u1, le nombre de paires vendues en 2026.",
     reponse: {"valeur": 132, "unite": "", "decimales": 0, "signe": false},
     explication: "Perdre 10 %, c'est garder 90 % : u(n+1) = 0,9 u(n) + 24. u1 = 0,9 × 120 + 24 = 108 + 24 = 132.",
+    surLaCopie: "Perdre 10 % des clients revient à multiplier par 0,9 ; on ajoute ensuite 24 clients.\nu1 = 0,9 × 120 + 24 = 132\nSelon ce modèle, le magasin vend 132 paires de solaires en 2026.",
     indice: "Applique la relation de récurrence u(n+1) = 0,9 u(n) + 24 avec n = 0."
   },
   {
@@ -2932,6 +3117,7 @@ QUESTIONS.push(
     bonne: 0,
     erreurs: { 1: { type: "notion", message: "24 est le terme constant de la récurrence. ℓ est la solution de ℓ = 0,9 ℓ + 24, soit 0,1 ℓ = 24." } },
     explication: "ℓ est le point fixe : ℓ = 0,9 ℓ + 24, donc 0,1 ℓ = 24 et ℓ = 240. Alors v(n+1) = u(n+1) − 240 = 0,9 u(n) − 216 = 0,9 (u(n) − 240) = 0,9 v(n) : suite géométrique de raison 0,9.",
+    surLaCopie: "On cherche ℓ tel que ℓ = 0,9 ℓ + 24, soit 0,1 ℓ = 24 et ℓ = 240.\nv(n+1) = u(n+1) − 240 = 0,9 u(n) − 216 = 0,9 (u(n) − 240) = 0,9 v(n)\nDonc (v(n)) est géométrique de raison 0,9 pour ℓ = 240.",
     indice: "Résous ℓ = 0,9 ℓ + 24."
   },
   {
@@ -2945,6 +3131,7 @@ QUESTIONS.push(
     bonne: 0,
     erreurs: { 1: { type: "signe", message: "v0 est négatif (−120) : v(n) = −120 × 0,9ⁿ, donc u(n) = 240 + v(n) = 240 − 120 × 0,9ⁿ. Contrôle avec n = 0 : u0 = 120." } },
     explication: "v(n) = v0 × 0,9ⁿ = −120 × 0,9ⁿ, donc u(n) = v(n) + 240 = 240 − 120 × 0,9ⁿ. Contrôle : u0 = 240 − 120 = 120 ✓ et u1 = 240 − 108 = 132 ✓.",
+    surLaCopie: "(v(n)) est géométrique de raison 0,9 et de premier terme v0 = 120 − 240 = −120, donc v(n) = −120 × 0,9ⁿ.\nOr u(n) = v(n) + 240.\nPour tout entier n, u(n) = 240 − 120 × 0,9ⁿ.",
     indice: "u(n) = v(n) + ℓ. Contrôle ta formule avec n = 0 et n = 1."
   },
   {
@@ -2959,6 +3146,7 @@ QUESTIONS.push(
       { valeur: 10, type: "notion", message: "Pour n = 10, u(10) = 240 − 120 × 0,9¹⁰ ≈ 198,2, qui ne dépasse pas encore 200." }
     ],
     explication: "On veut 240 − 120 × 0,9ⁿ > 200, donc 0,9ⁿ < 1/3. Avec les logarithmes : n > ln(1/3) / ln(0,9) ≈ 10,4 (le sens change car ln(0,9) < 0). Le premier rang est 11 (année 2036). Contrôle : u(10) ≈ 198,2 et u(11) ≈ 202,3.",
+    surLaCopie: "240 − 120 × 0,9ⁿ > 200 équivaut à 0,9ⁿ < [[1|3]].\nln est croissante, puis on divise par ln 0,9, qui est négatif : n > [[ln(1/3)|ln 0,9]] ≈ 10,4.\nLe premier rang est n = 11 : le magasin dépasse 200 paires par an à partir de 2036.",
     indice: "Isole 0,9ⁿ, puis passe au logarithme, ou utilise le tableau de valeurs de la calculatrice."
   },
   {
@@ -2972,6 +3160,7 @@ QUESTIONS.push(
     bonne: 0,
     erreurs: { 3: { type: "notion", message: "24 est le terme constant de la récurrence, pas la limite. La limite est le point fixe 24 / 0,1 = 240." } },
     explication: "Comme 0 < 0,9 < 1, 0,9ⁿ tend vers 0. Donc u(n) tend vers 240 − 0 = 240 : les ventes se stabilisent vers 240 paires par an, sans jamais les atteindre.",
+    surLaCopie: "Comme 0 < 0,9 < 1, la limite de 0,9ⁿ est 0.\nDonc la limite de u(n) = 240 − 120 × 0,9ⁿ est 240.\nÀ long terme, les ventes se stabilisent vers 240 paires de solaires par an.",
     indice: "Que devient 0,9ⁿ quand n est grand ?"
   },
 
@@ -3001,6 +3190,7 @@ QUESTIONS.push(
       { valeur: 0.003, type: "notion", message: "Tu as divisé par 64. Il faut diviser par √64 = 8." }
     ],
     explication: "σ / √n = 0,2 / √64 = 0,2 / 8 = 0,025 mm. Sous H0, la moyenne d'un échantillon suit la loi normale de moyenne 65,0 et d'écart type 0,025.",
+    surLaCopie: "Sous H0, l'écart type de la moyenne d'un échantillon de 64 verres est [[σ|√n]].\n[[0,2|√64]] = [[0,2|8]] = 0,025\nn = 64 est grand : la moyenne d'un échantillon suit approximativement la loi normale de moyenne 65,0 et d'écart type 0,025 mm.",
     indice: "Divise l'écart type de la population par la racine carrée de la taille de l'échantillon."
   },
   {
@@ -3015,6 +3205,7 @@ QUESTIONS.push(
       { valeur: 65.392, type: "notion", message: "Tu as utilisé 1,96 × 0,2 : il faut l'écart type de la moyenne, 0,025, et non celui d'un verre." }
     ],
     explication: "Borne supérieure = 65,0 + 1,96 × 0,025 = 65,0 + 0,049 = 65,049 mm. La borne inférieure est 64,951 mm.",
+    surLaCopie: "Sous H0, au seuil de 5 %, la zone d'acceptation est [65,0 − 1,96 × 0,025 ; 65,0 + 1,96 × 0,025], soit [64,951 ; 65,049].\nRègle de décision : si la moyenne observée est dans cet intervalle, on accepte H0 ; sinon, on rejette H0.",
     indice: "Ajoute 1,96 écarts types de la moyenne (0,025) à 65,0."
   },
   {
@@ -3028,6 +3219,7 @@ QUESTIONS.push(
     bonne: 0,
     erreurs: { 1: { type: "notion", message: "La décision ne se prend pas à l'œil : 65,07 dépasse la borne 65,049, donc il est dans la zone de rejet." } },
     explication: "65,07 > 65,049 : la moyenne observée est dans la zone de rejet. On rejette H0 au seuil de 5 % : on conclut que le diamètre moyen n'est plus 65,0 mm et que la machine est probablement déréglée.",
+    surLaCopie: "La moyenne observée est 65,07. Elle n'appartient pas à [64,951 ; 65,049].\nOn rejette donc H0 au seuil de 5 %.\nAu risque de 5 %, le diamètre moyen n'est plus de 65,0 mm : la machine est à régler de nouveau.",
     indice: "Compare la moyenne observée aux bornes de la zone d'acceptation."
   },
   {
@@ -3042,6 +3234,7 @@ QUESTIONS.push(
       { valeur: 65.119, type: "notion", message: "65,119 est la borne supérieure. On te demande la borne inférieure : x̄ − 1,96 × 0,025." }
     ],
     explication: "Demi-largeur : 1,96 × 0,025 = 0,049. Borne inférieure : 65,07 − 0,049 = 65,021 mm. L'intervalle est [65,021 ; 65,119] : il ne contient pas 65,0, ce qui confirme le résultat du test.",
+    surLaCopie: "Intervalle de confiance à 95 % : [65,07 − 1,96 × 0,025 ; 65,07 + 1,96 × 0,025]\nOn obtient [65,021 ; 65,119], en mm.\nCet intervalle ne contient pas 65,0 : ce résultat va dans le même sens que le test.",
     indice: "Retranche la demi-largeur 1,96 × 0,025 à la moyenne observée."
   }
 
@@ -3108,6 +3301,7 @@ QUESTIONS.push(
     reponse: { valeur: 210, unite: "abonnés", decimales: 0, signe: false },
     erreurs: [{ valeur: 225, type: "notion", message: "225 = 120 + 15 × 7 : de janvier (n = 0) à juillet, il n'y a que 6 mois d'écart." }],
     explication: "Ajouter 15 chaque mois : suite arithmétique de raison 15.\nun = u0 + n × r = 120 + 15n\nu6 = 120 + 15 × 6 = 120 + 90 = 210 abonnés.",
+    surLaCopie: "On ajoute 15 abonnés chaque mois : (un) est arithmétique de raison 15 et de premier terme u0 = 120.\nun = 120 + 15n, donc u6 = 120 + 15 × 6 = 210.\nSelon le premier modèle, le magasin aura 210 abonnés en juillet.",
     indice: "Suite arithmétique : un = u0 + n × r. Combien de mois séparent janvier et juillet ?"
   },
   {
@@ -3124,6 +3318,7 @@ QUESTIONS.push(
     reponse: { valeur: 190, unite: "abonnés", decimales: 0, signe: false },
     erreurs: [{ valeur: 178, type: "notion", message: "178 = 120 + 6 × 9,6 : tu as ajouté 8 % de 120 chaque mois. Une hausse de 8 % multiplie par 1,08 à chaque fois." }],
     explication: "Augmenter de 8 %, c'est multiplier par 1,08 : suite géométrique de raison 1,08.\nvn = v0 × qⁿ = 120 × 1,08ⁿ\nv6 = 120 × 1,08⁶ ≈ 120 × 1,5869 ≈ 190,4, soit environ 190 abonnés.\nEn juillet, le premier modèle (210) donne plus d'abonnés.",
+    surLaCopie: "Une hausse de 8 % multiplie par 1,08 : (vn) est géométrique de raison 1,08 et de premier terme v0 = 120.\nvn = 120 × 1,08ⁿ, donc v6 = 120 × 1,08⁶ ≈ 190.\nSelon le second modèle, le magasin aura environ 190 abonnés en juillet, soit moins qu'avec le premier.",
     indice: "Une hausse de 8 % revient à multiplier par 1,08 chaque mois : vn = v0 × 1,08ⁿ."
   },
   {
@@ -3139,6 +3334,7 @@ QUESTIONS.push(
     choix: ["f′(x) = −x + 30", "f′(x) = −0,5x + 30", "f′(x) = −x + 30 − 200", "f′(x) = −0,5x² + 30"],
     bonne: 0,
     explication: "On dérive terme à terme : (x²)′ = 2x, (x)′ = 1, une constante a pour dérivée 0.\nf′(x) = −0,5 × 2x + 30 × 1 + 0 = −x + 30.",
+    surLaCopie: "f est un polynôme, dérivable sur [10 ; 50].\nf′(x) = −0,5 × 2x + 30 = −x + 30",
     indice: "La dérivée de x² est 2x, celle d'une constante est 0."
   },
   {
@@ -3154,6 +3350,7 @@ QUESTIONS.push(
     reponse: { valeur: 30, unite: "€", decimales: 0, signe: false },
     erreurs: [{ valeur: 250, type: "notion", message: "250 € est le bénéfice maximal f(30). On demande le prix x qui le donne." }],
     explication: "f′(x) = −x + 30 s'annule pour x = 30.\nAvant 30, f′(x) > 0 : f croît. Après 30, f′(x) < 0 : f décroît.\nLe bénéfice est donc maximal pour x = 30 €. Il vaut alors f(30) = −450 + 900 − 200 = 250 €.",
+    surLaCopie: "f′(x) = −x + 30 s'annule pour x = 30.\nf′(x) > 0 sur [10 ; 30[ : f est croissante. f′(x) < 0 sur ]30 ; 50] : f est décroissante.\nLe bénéfice est maximal pour un abonnement à 30 €. Il vaut alors f(30) = 250 € par mois.",
     indice: "Cherche où f′(x) s'annule et change de signe."
   },
   {
@@ -3169,6 +3366,7 @@ QUESTIONS.push(
     question: "Calcule le nombre moyen de nouveaux abonnés par semaine.",
     reponse: { valeur: 12, unite: "abonnés", decimales: 1, signe: false },
     explication: "Moyenne = [[somme des valeurs|nombre de valeurs]] = [[12 + 15 + 9 + 14 + 10|5]] = [[60|5]] = 12 nouveaux abonnés par semaine.",
+    surLaCopie: "x̄ = [[12 + 15 + 9 + 14 + 10|5]] = [[60|5]] = 12\nSur ces cinq semaines, le magasin a gagné en moyenne 12 nouveaux abonnés par semaine.",
     indice: "Additionne les cinq valeurs, puis divise par 5."
   }
 );
@@ -3195,6 +3393,7 @@ QUESTIONS.push(
     question: "On choisit une monture au hasard. Calcule P(M ∩ D), la probabilité qu'elle soit en métal et mal vissée.",
     reponse: { valeur: 0.03, unite: "", decimales: 3, signe: false },
     explication: "P(M ∩ D) = P(M) × P_M(D) = 0,30 × 0,10 = 0,03.",
+    surLaCopie: "D'après l'énoncé, P(M) = 0,30 et P_M(D) = 0,10.\nP(M ∩ D) = P(M) × P_M(D) = 0,30 × 0,10 = 0,03\n3 % des montures de l'atelier sont en métal et mal vissées.",
     indice: "Probabilité d'une intersection : P(M) × P_M(D)."
   },
   {
@@ -3210,6 +3409,7 @@ QUESTIONS.push(
     reponse: { valeur: 0.058, unite: "", decimales: 3, signe: false },
     erreurs: [{ valeur: 0.07, type: "notion", message: "Tu as additionné 0,03 et 0,04. Les autres montures (70 %) n'ont que 4 % de défauts : P(M̄ ∩ D) = 0,70 × 0,04." }],
     explication: "Probabilités totales :\nP(D) = P(M ∩ D) + P(M̄ ∩ D) = 0,30 × 0,10 + 0,70 × 0,04 = 0,030 + 0,028 = 0,058.",
+    surLaCopie: "D'après la formule des probabilités totales :\nP(D) = P(M ∩ D) + P(M̄ ∩ D) = 0,30 × 0,10 + 0,70 × 0,04 = 0,058\n5,8 % des montures de l'atelier sont mal vissées.",
     indice: "Une monture mal vissée est soit en métal, soit non : additionne les deux branches de l'arbre."
   },
   {
@@ -3225,6 +3425,7 @@ QUESTIONS.push(
     reponse: { valeur: 0.517, unite: "", decimales: 3, signe: false, tolerance: 0.001 },
     erreurs: [{ valeur: 0.1, type: "notion", message: "0,10 est P_M(D), la probabilité d'un défaut sachant que la monture est en métal. On demande l'inverse, P_D(M)." }],
     explication: "P_D(M) = [[P(M ∩ D)|P(D)]] = [[0,03|0,058]] ≈ 0,517.\nPlus de la moitié des montures mal vissées sont en métal, alors qu'elles ne font que 30 % des montures.",
+    surLaCopie: "On cherche la probabilité de M sachant D.\nP_D(M) = [[P(M ∩ D)|P(D)]] = [[0,03|0,058]] ≈ 0,517\nParmi les montures mal vissées, environ 51,7 % sont en métal.",
     indice: "Probabilité conditionnelle : [[P(M ∩ D)|P(D)]]."
   },
   {
@@ -3241,6 +3442,7 @@ QUESTIONS.push(
     reponse: { valeur: -12, unite: "", decimales: 0, signe: true },
     erreurs: [{ valeur: 12, type: "signe", message: "12 est l'abscisse de B. D est de l'autre côté de A : son abscisse est négative." }],
     explication: "[[CA|CB]] = [[0 − 4|12 − 4]] = [[−4|8]] = −0,5. Il faut donc [[DA|DB]] = 0,5.\nAvec D(d) : [[0 − d|12 − d]] = 0,5, soit −d = 6 − 0,5d, donc d = −12.\nVérification : DA = 12, DB = 24, [[12|24]] = 0,5.",
+    surLaCopie: "[[CA|CB]] = [[0 − 4|12 − 4]] = −0,5 en mesures algébriques, donc il faut [[DA|DB]] = 0,5.\nSi d est l'abscisse de D : −d = 0,5 (12 − d), soit −0,5d = 6 et d = −12.\nLe conjugué harmonique de C par rapport à A et B est le point D d'abscisse −12.",
     indice: "Calcule d'abord [[CA|CB]], puis écris [[DA|DB]] avec l'abscisse d de D."
   },
   {

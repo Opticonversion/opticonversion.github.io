@@ -13,7 +13,7 @@
 // =====================================================================
 
 // <versionner> (partie écrite par versionner.py, ne pas modifier à la main)
-const VERSION = "229ee990e4";
+const VERSION = "d837cee554";
 const FICHIERS = [
   "accueil.js?v=aedfcfb6",
   "amis.html",
@@ -47,8 +47,8 @@ const FICHIERS = [
   "definitions.js?v=6e545e26",
   "demarrage.js?v=036acb1f",
   "diosl-anime.js?v=dffd9af8",
-  "entrainement-U3.js?v=86634a25",
-  "entrainement-U41.js?v=51bc6f4f",
+  "entrainement-U3.js?v=8588e11c",
+  "entrainement-U41.js?v=d9f68db4",
   "entrainement-U42.js?v=b8336c15",
   "entrainement-U43.js?v=a7ed9414",
   "entrainement-U5.js?v=3b122c48",
@@ -318,11 +318,11 @@ const FICHIERS = [
   "prof.js?v=b85bc9b4",
   "qcm.html",
   "qr.js?v=bc3e300c",
-  "questions-U3.js?v=da1c7e07",
-  "questions-U41.js?v=c4cc0500",
+  "questions-U3.js?v=8ccd49e0",
+  "questions-U41.js?v=d2039e43",
   "questions-U42.js?v=a126920c",
   "questions-U43.js?v=95eb1936",
-  "questions-U5.js?v=daed9fb6",
+  "questions-U5.js?v=b90dc95d",
   "recherche.js?v=cf3074dd",
   "rythme.js?v=efd1144a",
   "series.js?v=428d3e77",

@@ -28,6 +28,7 @@ QUESTIONS.push(
     bonne: 0,
     erreurs: { 1: "ht-ttc", 3: "marque-marge" },
     explication: "On travaille en HT.\nPV HT = [[180|1,2]] = 150 €\nMarge brute = 150 − 60 = 90 €\nTaux de marque = [[marge|PV HT]] = [[90|150]] = 0,60, soit 60 %.\nLes autres réponses : 66,7 % = [[120|180]] (TVA oubliée), 150 % = le taux de marge.",
+    surLaCopie: "Prix de vente HT = [[180|1,2]] = 150 €. Marge brute = 150 − 60 = 90 €\nTaux de marque = [[marge brute|prix de vente HT]] = [[90|150]] = 0,60, soit 60 %\nSur 100 € de vente HT, le magasin garde 60 € pour payer ses charges et dégager un résultat.",
     indice: "Les taux se calculent toujours HT. Commence par enlever la TVA du prix de vente, puis divise la marge par le bon prix.",
     schema: "img/schemas/U3/prix-monture-60-180.svg",
     schemaTexte: "Barre du prix de 180 € TTC découpée en achat 60 €, marge 90 € et TVA 30 € : taux de marque 90/150 = 60 %, taux de marge 90/60 = 150 %, coefficient TTC 3."
@@ -39,6 +40,7 @@ QUESTIONS.push(
     bonne: 2,
     erreurs: { 0: "marque-marge" },
     explication: "Taux de marge = [[marge|coût d'achat HT]] = [[90|60]] = 1,50, soit 150 %.\nPiège classique : le taux de MARQUE divise par le prix de vente, [[90|150]] = 60 %. Le taux de MARGE divise par le coût d'achat.",
+    surLaCopie: "Marge brute = 150 − 60 = 90 €\nTaux de marge = [[marge brute|coût d'achat HT]] = [[90|60]] = 1,50, soit 150 %\nPour 100 € d'achat HT, la monture rapporte 150 € de marge.",
     indice: "Taux de MARGE ou taux de MARQUE ? L'un divise la marge par le coût d'achat, l'autre par le prix de vente. Lequel est demandé ici ?"
   },
   {
@@ -48,6 +50,7 @@ QUESTIONS.push(
     bonne: 0,
     erreurs: { 1: "ht-ttc" },
     explication: "Coefficient TTC = [[PV TTC|achat HT]], donc PV TTC = 40 × 3 = 120 €\nPV HT = [[120|1,2]] = 100 €\nMarge = 100 − 40 = 60 €\nTaux de marque = [[60|100]] = 60 %.",
+    surLaCopie: "Prix de vente TTC = 40 × 3 = 120 €, soit [[120|1,2]] = 100 € HT\nTaux de marque = [[100 − 40|100]] = 0,60, soit 60 %\nLe verre est vendu 120 € TTC et la marge représente 60 % du prix de vente HT.",
     indice: "Le coefficient TTC transforme un achat HT en prix TTC. Trouve le prix TTC, repasse en HT, puis calcule la marge."
   },
   {
@@ -57,6 +60,7 @@ QUESTIONS.push(
     bonne: 2,
     erreurs: { 0: "marque-marge", 1: "ht-ttc" },
     explication: "Coefficient HT = [[1|1 − taux de marque]] = [[1|1 − 0,6]] = [[1|0,4]] = 2,5\nCoefficient TTC = 2,5 × 1,2 = 3\nVérification : achat 100 €, PV HT 250 €, marge 150 €, taux de marque [[150|250]] = 60 %.",
+    surLaCopie: "Avec un taux de marque de 60 %, le coût d'achat représente 40 % du prix de vente HT.\nCoefficient TTC = [[1|1 − 0,60]] × 1,2 = 2,5 × 1,2 = 3\nUne monture achetée 100 € HT sera affichée 300 € TTC.",
     indice: "Prends un achat facile, par exemple 100 € HT : quel PV HT donne 60 % de marque ? Puis ajoute la TVA."
   },
   {
@@ -66,6 +70,7 @@ QUESTIONS.push(
     bonne: 1,
     erreurs: { 0: "ht-ttc" },
     explication: "Le prix TTC contient déjà la TVA.\nPrix HT = [[240|1,2]] = 200 €\nTVA = 240 − 200 = 40 € (soit [[1|6]] du TTC).\nLe piège : 240 × 20 % = 48 € revient à appliquer la TVA deux fois.",
+    surLaCopie: "Prix HT = [[240|1,2]] = 200 €\nTVA collectée = 240 − 200 = 40 €\nCette TVA n'est pas une recette du magasin : il la reverse à l'État, après déduction de la TVA payée sur ses achats.",
     indice: "Le prix TTC contient déjà la TVA. Retrouve d'abord le prix HT, la TVA est la différence."
   },
 
@@ -76,6 +81,7 @@ QUESTIONS.push(
     choix: ["3 024 000 € TTC", "1 008 000 € TTC", "336 000 € TTC", "2 520 000 € TTC"],
     bonne: 1,
     explication: "Porteurs = 12 000 × 0,70 = 8 400\nDépense sur 3 ans = 8 400 × 360 = 3 024 000 €\nChaque client ne renouvelle que tous les 3 ans, donc par an :\n[[3 024 000|3]] = 1 008 000 € TTC.",
+    surLaCopie: "Porteurs = 12 000 × 0,70 = 8 400 personnes\nMarché potentiel annuel = [[8 400 × 360|3]] = 1 008 000 € TTC\nC'est un marché théorique : il reste à le corriger de l'IDC et de l'évasion commerciale.",
     indice: "Nombre de porteurs × panier moyen donne la dépense d'un cycle complet. N'oublie pas que ce cycle dure 3 ans."
   },
   {
@@ -84,6 +90,7 @@ QUESTIONS.push(
     choix: ["800 000 €", "900 000 €", "810 000 €", "990 000 €"],
     bonne: 2,
     explication: "IDC 90 = les habitants dépensent 10 % de moins que la moyenne nationale : 1 000 000 × 0,90 = 900 000 €. L'évasion = 10 % de ces dépenses partent ailleurs (internet, grande ville) : 900 000 × 0,90 = 810 000 €. On multiplie, on ne soustrait pas 20 % d'un coup.",
+    surLaCopie: "IDC de 90 : les habitants dépensent 10 % de moins que la moyenne nationale.\nMarché net = 1 000 000 × 0,90 × (1 − 0,10) = 810 000 € TTC\nLes magasins de la zone se partagent donc 810 000 € TTC par an.",
     indice: "Chaque correction s'applique au résultat de la précédente : on enchaîne des multiplications, on n'additionne pas les pourcentages.",
     schema: "img/schemas/U3/marche-idc-evasion.svg",
     schemaTexte: "Entonnoir du marché : 1 000 000 € de marché potentiel, multiplié par 0,90 pour l'IDC (900 000 €), puis par 0,90 pour l'évasion commerciale : 810 000 €."
@@ -95,6 +102,7 @@ QUESTIONS.push(
     bonne: 1,
     erreurs: { 0: "ht-ttc", 3: "ht-ttc" },
     explication: "Part de marché : 480 000 × 0,25 = 120 000 € TTC\nLe chiffre d'affaires d'une entreprise se donne HT :\n[[120 000|1,2]] = 100 000 € HT.",
+    surLaCopie: "Part visée = 480 000 × 0,25 = 120 000 € TTC\nCA prévisionnel = [[120 000|1,2]] = 100 000 € HT\nCe CA prévisionnel est à comparer au seuil de rentabilité du magasin.",
     indice: "Deux étapes : la part de marché, puis la conversion. Le marché est donné TTC, le chiffre d'affaires d'une entreprise se donne HT."
   },
   {
@@ -103,6 +111,7 @@ QUESTIONS.push(
     choix: ["La population de la zone vieillit", "Elle est diplômée et très connue dans le village", "Un concurrent proche propose déjà ce service", "Son magasin a un stock trop important"],
     bonne: 2,
     explication: "Opportunités et menaces viennent de l'EXTÉRIEUR (marché, concurrence, lois). Le concurrent est une menace, le vieillissement une opportunité. Les deux autres sont INTERNES : la notoriété est une force, le stock trop lourd une faiblesse.",
+    surLaCopie: "Un concurrent qui propose déjà ce service est extérieur au magasin et défavorable au projet : c'est une menace.\nL'opticienne devra s'en différencier, par exemple en s'appuyant sur sa notoriété dans le village.",
     indice: "Opportunités et menaces viennent de l'extérieur du magasin, forces et faiblesses de l'intérieur. Cherche ce qui est extérieur ET défavorable."
   },
 
@@ -147,6 +156,7 @@ QUESTIONS.push(
     choix: ["255 000 €", "225 000 €", "180 000 €", "337 500 €"],
     bonne: 1,
     explication: "Marge sur coût variable = 300 000 − 120 000 = 180 000 €\nTaux de MCV = [[180 000|300 000]] = 0,60, soit 60 %\nSeuil de rentabilité = [[charges fixes|taux de MCV]] = [[135 000|0,60]] = 225 000 €\nC'est le CA à partir duquel le magasin ne perd plus d'argent.",
+    surLaCopie: "Marge sur coût variable (MCV) = 300 000 − 120 000 = 180 000 €, soit un taux de [[180 000|300 000]] = 0,60\nSeuil de rentabilité = [[charges fixes|taux de MCV]] = [[135 000|0,60]] = 225 000 € HT\nLe CA de 300 000 € dépasse le seuil de 75 000 € : le magasin est bénéficiaire.",
     indice: "Calcule d'abord la marge sur coût variable et son taux. Le seuil de rentabilité, c'est les charges fixes divisées par ce taux.",
     schema: "img/schemas/U3/seuil-rentabilite-300k.svg",
     schemaTexte: "Graphique : droite du chiffre d'affaires et droite des coûts totaux (135 000 € de charges fixes plus 40 % du CA). Elles se croisent à 225 000 €, le seuil de rentabilité. On peut faire glisser les charges fixes."
@@ -157,6 +167,7 @@ QUESTIONS.push(
     choix: ["Fin août", "Fin septembre", "Fin octobre", "Fin juin"],
     bonne: 1,
     explication: "Point mort = [[SR|CA]] × 12 mois = [[225 000|300 000]] × 12 = 0,75 × 12 = 9 mois\nSoit fin septembre.\nSi le magasin ferme un mois (par exemple en août), on compte sur les jours ou les mois réellement travaillés.",
+    surLaCopie: "Point mort = [[seuil de rentabilité|CA]] × 12 = [[225 000|300 000]] × 12 = 9 mois\nAvec une activité régulière, le seuil est atteint fin septembre.\nLe bénéfice de l'année se fait sur le dernier trimestre.",
     indice: "Le point mort est le moment de l'année où le CA atteint le SR. Quelle fraction du CA annuel représente le SR ?",
     schema: "img/schemas/U3/seuil-rentabilite-300k.svg",
     schemaTexte: "Graphique du seuil de rentabilité : le SR de 225 000 € représente les trois quarts du CA annuel de 300 000 €, soit 9 mois d'activité régulière."
@@ -168,6 +179,7 @@ QUESTIONS.push(
     bonne: 1,
     erreurs: { 3: "mois" },
     explication: "Marge sur coût variable par monture = 125 − 50 = 75 €\nSR en volume = [[18 000|75]] = 240 montures par an\nPar mois : [[240|12]] = 20 montures.\nLe chiffre 240 est le seuil annuel : attention à l'unité de temps demandée.",
+    surLaCopie: "Marge sur coût variable par monture = 125 − 50 = 75 €\nSeuil en quantité = [[18 000|75]] = 240 montures par an, soit [[240|12]] = 20 montures par mois\nEn dessous de 20 montures par mois en moyenne, la ligne fait perdre de l'argent.",
     indice: "Combien chaque monture vendue rapporte-t-elle pour couvrir les charges fixes ? Attention à l'unité de temps demandée."
   },
   {
@@ -176,6 +188,7 @@ QUESTIONS.push(
     choix: ["Le SR ne se calcule pas car le résultat est négatif ici", "SR = 48 000 € : il manque 8 000 € de CA pour ne plus perdre d'argent", "SR = 12 000 € : le rayon est très rentable", "SR = 20 000 € : le rayon est rentable"],
     bonne: 1,
     explication: "MCV = 40 000 × 0,5 = 20 000 €\nRésultat = 20 000 − 24 000 = −4 000 € : une perte.\nSR = [[24 000|0,5]] = 48 000 €\nIl est AU-DESSUS du CA prévu : il manque 8 000 € de ventes.\nPour conclure, on propose des solutions : baisser les charges fixes, augmenter les ventes ou le taux de marge.",
+    surLaCopie: "Résultat prévu = 40 000 × 0,50 − 24 000 = −4 000 €\nSeuil de rentabilité = [[24 000|0,50]] = 48 000 € HT\nIl manque 8 000 € de CA pour atteindre le seuil : le rayon serait déficitaire. Il faut vendre plus, améliorer la marge ou réduire les charges fixes.",
     indice: "Calcule le résultat (MCV − charges fixes), puis le SR avec la formule habituelle. La formule marche même quand on perd de l'argent."
   },
 
@@ -186,6 +199,7 @@ QUESTIONS.push(
     choix: ["FRNG 30 000 € ; BFR 20 000 €", "FRNG 30 000 € ; BFR 70 000 €", "FRNG −30 000 € ; BFR 20 000 €", "FRNG 20 000 € ; BFR 30 000 €"],
     bonne: 0,
     explication: "FRNG = ressources stables − emplois stables = 180 000 − 150 000 = 30 000 €. BFR = (stocks + créances) − dettes d'exploitation = 45 000 − 25 000 = 20 000 €. Le FRNG est le « coussin » de ressources durables ; le BFR, l'argent bloqué par le cycle stock → vente → encaissement.",
+    surLaCopie: "FRNG = ressources stables − emplois stables = 180 000 − 150 000 = 30 000 €\nBFR = (stocks + créances) − dettes d'exploitation = (40 000 + 5 000) − 25 000 = 20 000 €\nLe FRNG couvre le BFR : l'exploitation est financée par des ressources durables.",
     indice: "Le FRNG se lit en haut du bilan (ressources et emplois stables), le BFR au milieu : ce que l'exploitation bloque moins ce qu'elle finance."
   },
   {
@@ -194,6 +208,7 @@ QUESTIONS.push(
     choix: ["−10 000 € : le magasin vit à découvert", "50 000 € : le magasin a trop de stock", "10 000 € : le FRNG finance tout le BFR, il reste de la trésorerie", "10 000 € : le magasin doit emprunter à court terme"],
     bonne: 2,
     explication: "TN = FRNG − BFR = 30 000 − 20 000 = 10 000 €. On le vérifie aussi par le bas du bilan : trésorerie active (banque, caisse) − trésorerie passive (découverts). TN positive = équilibre financier. Si le FRNG était plus petit que le BFR, la TN serait négative : le magasin financerait son exploitation par le découvert.",
+    surLaCopie: "Trésorerie nette = FRNG − BFR = 30 000 − 20 000 = 10 000 €\nElle est positive : les ressources stables financent les investissements et tout le cycle d'exploitation.\nLe magasin n'a pas besoin de découvert.",
     indice: "Le FRNG finance d'abord le BFR. Ce qui reste, positif ou négatif, c'est la trésorerie."
   },
   {
@@ -202,6 +217,7 @@ QUESTIONS.push(
     choix: ["60 jours", "6 jours", "36 jours", "90 jours"],
     bonne: 0,
     explication: "Délai fournisseurs = [[dettes fournisseurs|achats TTC]] × 365 = [[24 000|146 000]] × 365 = 60 jours\nMême logique pour les clients : [[créances|CA TTC]] × 365.\nEn optique, le délai clients est court (paiement au comptant, tiers payant), ce qui aide la trésorerie.",
+    surLaCopie: "Délai fournisseurs = [[dettes fournisseurs|achats TTC]] × 365 = [[24 000|146 000]] × 365 = 60 jours\nLe magasin paie ses fournisseurs 60 jours après l'achat en moyenne. Ce délai réduit son BFR.",
     indice: "Délai = [[dette|flux annuel]] × nombre de jours. Garde tout en TTC et utilise l'année de 365 jours demandée."
   },
   {
@@ -210,6 +226,7 @@ QUESTIONS.push(
     choix: ["250 000 €", "260 000 €", "240 000 €", "210 000 €"],
     bonne: 2,
     explication: "Coût d'achat des marchandises vendues = achats + stock initial − stock final = 150 000 + 50 000 − 40 000 = 160 000 €. Marge commerciale = 400 000 − 160 000 = 240 000 €. Le stock a baissé de 10 000 € : on a vendu des montures achetées l'année d'avant, ce qui réduit la marge par rapport au simple « ventes − achats ».",
+    surLaCopie: "Coût d'achat des marchandises vendues = 150 000 + 50 000 − 40 000 = 160 000 €\nMarge commerciale = 400 000 − 160 000 = 240 000 €\nElle représente 60 % des ventes et doit couvrir toutes les autres charges du magasin.",
     indice: "Ce qu'on a vendu ne sort pas seulement des achats de l'année : ajoute le stock du début, retire celui de la fin."
   },
   {
@@ -218,6 +235,7 @@ QUESTIONS.push(
     choix: ["La marge commerciale", "La valeur ajoutée (VA)", "L'excédent brut d'exploitation (EBE)", "Le résultat courant avant impôts (RCAI)"],
     bonne: 2,
     explication: "Ordre des SIG : marge commerciale → valeur ajoutée (− charges externes) → EBE (− impôts et taxes − charges de personnel) → résultat d'exploitation → RCAI → résultat net. Le salaire et les cotisations patronales sont des charges de personnel : ils baissent l'EBE, puis tous les soldes qui suivent.",
+    surLaCopie: "Le salaire et les cotisations patronales sont des charges de personnel.\nElles se déduisent de la valeur ajoutée pour obtenir l'EBE : c'est le premier solde qui baisse. La marge commerciale et la valeur ajoutée ne changent pas.",
     indice: "Récite l'ordre des SIG et ce que l'on retire à chaque étape. Où apparaissent les charges de personnel ?",
     schema: "img/schemas/U3/cascade-sig.svg",
     schemaTexte: "Cascade des SIG : marge commerciale, valeur ajoutée, EBE, résultat d'exploitation, RCAI, résultat net. Les charges de personnel sont retirées au niveau de l'EBE, mis en évidence."
@@ -228,6 +246,7 @@ QUESTIONS.push(
     choix: ["0,5 : le magasin peut encore emprunter", "2 : le magasin est trop endetté", "0,5 : le magasin ne peut plus emprunter", "50 % : la banque refusera tout prêt"],
     bonne: 0,
     explication: "Ratio d'endettement = [[dettes financières|capitaux propres]] = [[60 000|120 000]] = 0,5\nRepère : au-dessous de 1, les dettes bancaires restent inférieures à ce qu'ont apporté les propriétaires, la banque peut encore prêter. La banque regarde aussi la CAF (capacité de remboursement).",
+    surLaCopie: "Ratio d'endettement = [[dettes financières|capitaux propres]] = [[60 000|120 000]] = 0,5\nIl est inférieur à 1 : les dettes bancaires valent la moitié des capitaux propres.\nLe magasin garde une capacité d'emprunt, à confirmer avec sa CAF.",
     indice: "Ratio d'endettement = dettes financières sur capitaux propres. Compare le résultat au repère de 1."
   },
   {
@@ -236,6 +255,7 @@ QUESTIONS.push(
     choix: ["3 000 €", "2 250 €", "750 €", "2 500 €"],
     bonne: 1,
     explication: "Annuité pleine = [[15 000|5]] = 3 000 € par an\nLa 1re année, on ne compte que d'avril à décembre, soit 9 mois (prorata temporis) :\n3 000 × [[9|12]] = 2 250 €\nValeur nette comptable fin d'année 1 = 15 000 − 2 250 = 12 750 €\nLa dernière année recevra les 750 € restants.",
+    surLaCopie: "Annuité pleine = [[15 000|5]] = 3 000 €\nLa meuleuse est en service depuis le 1er avril, soit 9 mois sur 12 la 1re année.\nDotation = 3 000 × [[9|12]] = 2 250 €. C'est une charge de l'exercice, sans sortie d'argent.",
     indice: "Amortissement linéaire : annuité = [[valeur|durée]]. La première année, compte seulement les mois depuis la mise en service."
   },
   {
@@ -244,6 +264,7 @@ QUESTIONS.push(
     choix: ["Parce qu'elles ne sont payées que l'année suivante", "Parce qu'elles sont réglées directement par la banque", "Parce qu'elles ne sont pas déductibles du bénéfice imposable", "Parce que c'est une charge calculée, sans sortie d'argent"],
     bonne: 3,
     explication: "L'argent est sorti une seule fois, le jour de l'achat (c'est ce décaissement qui figure dans le budget). La dotation étale ensuite ce coût sur la durée d'utilisation. Elle baisse le résultat, donc l'impôt (effet fiscal), sans toucher à la trésorerie.",
+    surLaCopie: "Le budget de trésorerie ne contient que des encaissements et des décaissements.\nLa dotation aux amortissements est une charge calculée : elle baisse le résultat mais ne fait sortir aucun argent. Elle n'y figure donc pas.",
     indice: "Demande-toi quand l'argent sort vraiment de la banque : le jour de l'achat, ou chaque année de la dotation ?"
   },
   {
@@ -252,6 +273,7 @@ QUESTIONS.push(
     choix: ["1 000 € d'intérêts et 3 619,50 € de capital remboursé", "4 000 € de capital et 619,50 € d'intérêts", "4 619,50 € d'intérêts", "923,90 € d'intérêts et 3 695,60 € de capital remboursé"],
     bonne: 0,
     explication: "Intérêts de l'année = capital restant dû × taux = 20 000 × 5 % = 1 000 €. Amortissement (capital remboursé) = annuité − intérêts = 4 619,50 − 1 000 = 3 619,50 €. Il reste 16 380,50 € à rembourser, donc les intérêts de l'année 2 seront plus faibles. Seuls les intérêts sont une charge (financière).",
+    surLaCopie: "Intérêts = capital restant dû × taux = 20 000 × 5 % = 1 000 €\nCapital remboursé = 4 619,50 − 1 000 = 3 619,50 €\nSeuls les 1 000 € d'intérêts sont une charge. Il reste 16 380,50 € à rembourser.",
     indice: "Les intérêts d'une année se calculent sur le capital restant dû. Le capital remboursé, c'est ce qui reste de l'annuité."
   },
   {
@@ -260,6 +282,7 @@ QUESTIONS.push(
     choix: ["Le véhicule est inscrit à l'actif et amorti", "Les loyers sont des charges externes, ce qui baisse la valeur ajoutée", "Les loyers sont des charges financières, ce qui baisse seulement le RCAI", "Il n'y a aucun effet sur le compte de résultat"],
     bonne: 1,
     explication: "En crédit-bail, l'entreprise loue le bien avec une option d'achat à la fin. Il n'est pas à son actif (pas d'amortissement, pas de dette bancaire au bilan) et les loyers vont en charges externes, donc baissent la VA. Avantages : pas de grosse sortie d'argent, pas d'endettement affiché. Inconvénient : coût total en général plus élevé qu'un emprunt.",
+    surLaCopie: "En crédit-bail, le magasin est locataire du véhicule : il ne l'inscrit pas à l'actif et ne l'amortit pas.\nLes loyers sont des charges externes : ils réduisent la valeur ajoutée, puis l'EBE et le résultat.",
     indice: "En crédit-bail, le magasin loue le véhicule : il n'en est pas propriétaire. Dans quel type de charges range-t-on un loyer ?"
   },
 
@@ -270,6 +293,7 @@ QUESTIONS.push(
     choix: ["Oui, le CDD est libre dès que le salarié l'accepte et le signe", "Oui, à condition de ne pas dépasser 3 ans au total", "Non, pas pour un emploi durable et permanent", "Non, le CDD est interdit dans tout le commerce de détail"],
     bonne: 2,
     explication: "Le CDI est le contrat normal (article L1242-1 du Code du travail pour l'interdiction). Le CDD n'est permis que pour des cas précis : remplacer un salarié absent, accroissement temporaire d'activité, emploi saisonnier… Pour tester le salarié, le bon outil est la période d'essai du CDI.",
+    surLaCopie: "Règle : un CDD ne peut pas pourvoir durablement un emploi lié à l'activité normale de l'entreprise (article L1242-1 du Code du travail).\nIci, le poste en atelier est permanent : l'opticien doit proposer un CDI. Pour évaluer le monteur, il prévoit une période d'essai.",
     indice: "Le CDD n'est autorisé que pour des motifs précis et temporaires. Un poste permanent en fait-il partie ? Quel outil sert à tester un salarié ?"
   },
   {
@@ -294,6 +318,7 @@ QUESTIONS.push(
     choix: ["Tout le contrat de travail devient nul", "La clause est nulle, le contrat reste valable", "La clause reste valable, mais l'employeur paie une amende", "Le salarié doit rembourser une partie de ses salaires"],
     bonne: 1,
     explication: "Seule la clause tombe. Le contrat de travail continue normalement. Après son départ, le salarié est libre de travailler chez un concurrent ou de s'installer à côté. S'il a respecté une clause nulle, il peut demander des dommages-intérêts, à condition de prouver un préjudice (Cour de cassation, 2016). D'où l'intérêt de bien la rédiger dès le départ.",
+    surLaCopie: "Règle : une clause de non-concurrence doit prévoir une contrepartie financière.\nIci, il n'y en a pas : la clause est nulle, mais le reste du contrat reste valable.\nLe salarié pourra donc travailler chez un concurrent après son départ.",
     indice: "Une clause mal rédigée n'entraîne pas forcément tout le contrat avec elle. Qu'est-ce qui tombe exactement ?"
   },
   {
@@ -302,6 +327,7 @@ QUESTIONS.push(
     choix: ["Net 1 560 € ; coût 2 900 €", "Net 1 100 € ; coût 2 000 €", "Net 1 560 € ; coût 2 440 €", "Net 1 640 € ; coût 2 900 €"],
     bonne: 0,
     explication: "Net = brut − cotisations salariales = 2 000 × (1 − 0,22) = 1 560 €. Coût employeur = brut + cotisations patronales = 2 000 × 1,45 = 2 900 €. Le salarié touche environ la moitié du coût du poste. Ici, on applique les taux de l'énoncé ; dans la réalité, près du SMIC, des réductions de cotisations patronales baissent ce coût.",
+    surLaCopie: "Salaire net = 2 000 × (1 − 0,22) = 1 560 €\nCoût pour l'employeur = 2 000 × (1 + 0,45) = 2 900 €\nC'est ce coût de 2 900 €, et non le salaire net, que le magasin compare à la marge apportée par le poste.",
     indice: "Les cotisations salariales sont retirées du brut, les cotisations patronales s'ajoutent au brut. Deux calculs séparés."
   },
   {
@@ -310,6 +336,7 @@ QUESTIONS.push(
     choix: ["Il s'arrête automatiquement à la vente", "Le vendeur doit le licencier avant la vente", "Il continue automatiquement avec le nouvel employeur", "Le repreneur peut choisir de le garder ou non"],
     bonne: 2,
     explication: "Article L1224-1 du Code du travail : en cas de vente, fusion, succession…, tous les contrats de travail en cours continuent avec le nouvel employeur, aux mêmes conditions (ancienneté, salaire). Le repreneur ne peut pas exiger un licenciement préalable.",
+    surLaCopie: "Règle : quand l'entreprise est vendue, les contrats de travail en cours continuent avec le nouvel employeur (article L1224-1 du Code du travail).\nL'opticienne reprend donc le salarié avec son ancienneté et son salaire. Elle ne peut pas exiger son licenciement avant la vente.",
     indice: "Pense à l'article L1224-1 du Code du travail : que deviennent les contrats quand l'employeur change ?"
   },
 
@@ -320,6 +347,7 @@ QUESTIONS.push(
     choix: ["Gérante d'EURL : assimilée salariée ; présidente de SASU : indépendante", "Gérante d'EURL : indépendante ; présidente de SASU : assimilée salariée", "Salariée dans les deux cas", "Indépendante dans les deux cas"],
     bonne: 1,
     explication: "Gérant associé unique d'EURL = travailleur non salarié (protection sociale des indépendants, gérée par l'Urssaf et l'Assurance maladie, cotisations plus faibles, protection moindre). Président de SASU = assimilé salarié (régime général, meilleure protection, cotisations plus élevées, mais pas d'assurance chômage). Autres différences : EURL imposée à l'IR par défaut, SASU à l'IS par défaut.",
+    surLaCopie: "Gérante associée unique d'EURL : elle relève du régime des indépendants. Ses cotisations sont plus faibles, sa protection aussi.\nPrésidente de SASU : elle est assimilée salariée et affiliée au régime général. Ses cotisations sont plus élevées et elle n'a pas d'assurance chômage.",
     indice: "Le gérant d'EURL et le président de SAS n'ont pas le même régime de protection sociale. Lequel relève du régime général ?"
   },
   {
@@ -346,6 +374,7 @@ QUESTIONS.push(
     choix: ["En le déposant comme marque à l'INPI, protection de 10 ans renouvelable", "Il est protégé dans toute la France dès qu'il est affiché sur la vitrine du magasin", "En l'inscrivant au registre du commerce : protection de 5 ans", "En le déposant à la mairie"],
     bonne: 0,
     explication: "Avant le dépôt, on vérifie que le nom n'est pas déjà pris (recherche d'antériorité). Puis dépôt de marque à l'INPI, dans les classes de produits et services voulues. La protection dure 10 ans et se renouvelle sans limite. Intérêt : empêcher un concurrent d'utiliser le nom et valoriser le fonds.",
+    surLaCopie: "Je conseille de vérifier d'abord que le nom est libre (recherche d'antériorité), puis de le déposer comme marque à l'INPI.\nLa protection dure 10 ans et se renouvelle. Le magasin peut alors interdire à un concurrent d'utiliser ce nom.",
     indice: "Afficher un nom sur la vitrine ne donne pas de droit exclusif partout. Quelle démarche officielle le donne, et pour combien de temps ?"
   },
 
@@ -364,6 +393,7 @@ QUESTIONS.push(
     choix: ["Non, une ordonnance de lunettes n'est valable qu'un an", "Non, au-delà de 3 ans c'est impossible à tout âge", "Oui, entre 16 et 42 ans elle reste valable 5 ans", "Oui, une ordonnance n'a aucune limite de temps"],
     bonne: 2,
     explication: "Durées pour le renouvellement avec adaptation par l'opticien : 5 ans de 16 à 42 ans, 3 ans au-delà de 42 ans, sauf si le médecin s'y est opposé sur l'ordonnance. À 30 ans, une ordonnance de 4 ans est encore valable. (Une ordonnance d'orthoptiste ne vaut que 2 ans.)",
+    surLaCopie: "Règle : entre 16 et 42 ans, l'opticien peut adapter la correction si l'ordonnance date de moins de 5 ans et si le médecin ne s'y est pas opposé.\nLe client a 30 ans et son ordonnance date de 4 ans : le renouvellement avec adaptation est possible.",
     indice: "La durée pendant laquelle l'opticien peut adapter une ordonnance dépend de l'âge du client. Dans quelle tranche se trouve un client de 30 ans ?"
   },
   {
@@ -407,6 +437,7 @@ QUESTIONS.push(
     choix: ["60 %", "40 %", "150 %", "10 %"],
     bonne: 0,
     explication: "Marge sur coût variable = CA − charges variables = 360 000 − 144 000 = 216 000 €\nTaux de MCV = [[216 000|360 000]] = 0,60, soit 60 %\n(40 % est le poids des charges variables ; 10 % = [[résultat|CA]].)",
+    surLaCopie: "Marge sur coût variable (MCV) = 360 000 − 144 000 = 216 000 €\nTaux de MCV = [[216 000|360 000]] = 0,60, soit 60 %\nSur 100 € de CA, il reste 60 € pour payer les charges fixes, puis dégager un résultat.",
     indice: "Commence par la marge sur coût variable (CA moins charges variables), puis rapporte-la au chiffre d'affaires."
   },
   {
@@ -416,6 +447,7 @@ QUESTIONS.push(
     choix: ["324 000 €", "216 000 €", "300 000 €", "450 000 €"],
     bonne: 2,
     explication: "SR = [[charges fixes|taux de MCV]] = [[180 000|0,60]] = 300 000 € HT\nVérification : à 300 000 € de CA, la MCV vaut 180 000 € et couvre tout juste les charges fixes.\n(450 000 € = [[180 000|0,40]] : on a divisé par le taux de charges variables.)",
+    surLaCopie: "Seuil de rentabilité = [[charges fixes|taux de MCV]] = [[180 000|0,60]] = 300 000 € HT\nLe CA de 360 000 € dépasse ce seuil de 60 000 € : le magasin est rentable.",
     indice: "Seuil de rentabilité = charges fixes divisées par le taux de marge sur coût variable trouvé juste avant."
   },
   {
@@ -441,6 +473,7 @@ QUESTIONS.push(
     choix: ["336 000 €", "360 000 €", "396 000 €", "324 000 €"],
     bonne: 1,
     explication: "Nouvelles charges fixes = 180 000 + 36 000 = 216 000 €\nNouveau SR = [[216 000|0,60]] = 360 000 €\nC'est exactement le CA actuel : sans ventes en plus, le résultat tomberait à 0.\nPiège : ajouter 36 000 € directement au SR (336 000 €). Chaque euro de charge fixe demande [[1|0,60]] ≈ 1,67 € de CA.",
+    surLaCopie: "Nouvelles charges fixes = 180 000 + 36 000 = 216 000 €\nNouveau seuil = [[216 000|0,60]] = 360 000 € HT, soit le CA actuel\nSans vente supplémentaire, l'embauche ramènerait le résultat de 36 000 € à 0.",
     indice: "Ajoute le coût du poste aux charges fixes, puis refais le calcul du seuil avec le même taux de MCV."
   },
   {
@@ -552,6 +585,7 @@ QUESTIONS.push(
     reponse: { valeur: 65.7, unite: "%", decimales: 1, tolerance: 0.1, signe: false },
     erreurs: [ { valeur: 71.4, type: "ht-ttc" }, { valeur: 54.8, type: "ht-ttc" }, { valeur: 191.7, type: "marque-marge" } ],
     explication: "PV HT = [[168|1,2]] = 140 €\nMarge brute = 140 − 48 = 92 €\nTaux de marque = [[92|140]] × 100 = 65,7 %\nOn divise par le prix de vente HT, jamais par le TTC ni par le coût d'achat.",
+    surLaCopie: "Prix de vente HT = [[168|1,2]] = 140 €. Marge brute = 140 − 48 = 92 €\nTaux de marque = [[92|140]] × 100 = 65,7 %\nLa marge représente près des deux tiers du prix de vente HT de la monture.",
     indice: "Retire d'abord la TVA du prix de vente. Le taux de marque se calcule sur le prix de vente HT."
   },
   {
@@ -561,6 +595,7 @@ QUESTIONS.push(
     reponse: { valeur: 3.6, unite: "", decimales: 1, signe: false },
     erreurs: [ { valeur: 3, type: "ht-ttc" } ],
     explication: "Coefficient TTC = [[PV TTC|coût d'achat HT]] = [[126|35]] = 3,6\nC'est le coefficient le plus utilisé en optique : il passe directement de l'achat HT au prix affiché TTC.",
+    surLaCopie: "Coefficient multiplicateur TTC = [[prix de vente TTC|coût d'achat HT]] = [[126|35]] = 3,6\nPour vendre un autre verre avec la même marge en pourcentage, l'opticien multiplie son achat HT par 3,6.",
     indice: "Coefficient TTC = prix de vente TTC divisé par le coût d'achat HT. Pas de conversion à faire ici."
   },
   {
@@ -573,6 +608,7 @@ QUESTIONS.push(
       { valeur: 1650000, type: "notion", message: "Tu as compté tous les habitants. Seuls les porteurs de lunettes (65 %) achètent un équipement." }
     ],
     explication: "Porteurs = 15 000 × 0,65 = 9 750\nDépense d'un cycle = 9 750 × 330 = 3 217 500 €\nPar an : [[3 217 500|3]] = 1 072 500 € TTC.",
+    surLaCopie: "Porteurs = 15 000 × 0,65 = 9 750 personnes\nMarché potentiel annuel = [[9 750 × 330|3]] = 1 072 500 € TTC\nOn divise par 3 car un porteur ne renouvelle ses lunettes que tous les 3 ans.",
     indice: "Nombre de porteurs × panier moyen, puis ramène à une seule année avec le rythme de renouvellement."
   },
   {
@@ -586,6 +622,7 @@ QUESTIONS.push(
       { valeur: 15200, type: "notion", message: "Tu as gardé les 12 % d'évasion. L'évasion est la part des achats faite ailleurs : il reste 88 % du marché." }
     ],
     explication: "800 000 × 0,95 = 760 000 €\n760 000 × (1 − 0,12) = 668 800 € (marché net de l'évasion)\n668 800 × 0,20 = 133 760 € TTC\nEn HT : [[133 760|1,2]] = 111 466,67 €, soit 111 467 € HT.\nOn enchaîne les multiplications, et on finit par passer en HT.",
+    surLaCopie: "Marché net = 800 000 × 0,95 × (1 − 0,12) = 668 800 € TTC\nCA visé = 668 800 × 0,20 = 133 760 € TTC, soit [[133 760|1,2]] = 111 467 € HT\nC'est ce CA HT qu'il faut comparer au seuil de rentabilité du magasin.",
     indice: "Quatre étapes dans l'ordre : IDC, évasion, part de marché, puis retire la TVA."
   },
   {
@@ -598,6 +635,7 @@ QUESTIONS.push(
       { valeur: 336000, type: "notion", message: "C'est le total des charges. Le seuil est le CA qui couvre les charges fixes : charges fixes divisées par le taux de MCV." }
     ],
     explication: "MCV = 420 000 − 147 000 = 273 000 €\nTaux de MCV = [[273 000|420 000]] = 0,65, soit 65 %\nSR = [[189 000|0,65]] = 290 769,23 €, soit 290 769 € HT.",
+    surLaCopie: "Marge sur coût variable (MCV) = 420 000 − 147 000 = 273 000 €, soit un taux de [[273 000|420 000]] = 0,65\nSeuil de rentabilité = [[189 000|0,65]] = 290 769 € HT\nAvec 420 000 € de CA, le magasin dépasse largement son seuil : il est rentable.",
     indice: "Calcule le taux de marge sur coût variable, puis divise les charges fixes par ce taux."
   },
   {
@@ -609,6 +647,7 @@ QUESTIONS.push(
       { valeur: 540, type: "notion", message: "Tu as divisé le CA par le seuil. C'est SR / CA qui donne la fraction de l'année : elle est plus petite que 1." }
     ],
     explication: "Point mort = [[SR|CA]] × 360 = [[270 000|405 000]] × 360 = [[2|3]] × 360 = 240 jours\nSoit 8 mois : fin août.",
+    surLaCopie: "Point mort = [[seuil de rentabilité|CA]] × 360 = [[270 000|405 000]] × 360 = 240 jours\nLe seuil est atteint au bout de 8 mois, fin août.\nLes ventes des 4 derniers mois dégagent le bénéfice de l'année.",
     indice: "Quelle fraction du CA annuel représente le SR ? Applique-la au nombre de jours de l'année."
   },
   {
@@ -621,6 +660,7 @@ QUESTIONS.push(
       { valeur: -57000, type: "notion", message: "Tu as ajouté les dettes fournisseurs, fiscales et sociales au BFR. Ce sont des ressources : elles se retranchent des stocks et des créances." }
     ],
     explication: "FRNG = 210 000 − 172 000 = 38 000 €. BFR = 58 000 + 6 000 − 31 000 = 33 000 €. TN = FRNG − BFR = 38 000 − 33 000 = +5 000 € : positive, mais faible.",
+    surLaCopie: "FRNG = 210 000 − 172 000 = 38 000 €. BFR = 58 000 + 6 000 − 31 000 = 33 000 €\nTrésorerie nette = FRNG − BFR = 38 000 − 33 000 = +5 000 €\nL'équilibre est assuré mais la réserve est faible : une hausse du stock de plus de 5 000 € mettrait le magasin à découvert.",
     indice: "Calcule d'abord le FRNG, puis le BFR. La trésorerie nette est l'écart entre les deux, avec son signe."
   },
   {
@@ -633,6 +673,7 @@ QUESTIONS.push(
       { valeur: 2250, type: "notion", message: "Tu as compté les 9 mois avant la mise en service. On amortit à partir du 1er octobre : d'octobre à décembre, 3 mois." }
     ],
     explication: "Annuité pleine = [[18 000|6]] = 3 000 €\nD'octobre à décembre : 3 mois, soit 3 000 × [[3|12]] = 750 €\nLes années suivantes : 3 000 €, et la dernière reçoit les 2 250 € restants.",
+    surLaCopie: "Annuité pleine = [[18 000|6]] = 3 000 €\nMise en service le 1er octobre : 3 mois d'utilisation la 1re année.\nDotation = 3 000 × [[3|12]] = 750 €. Cette charge réduit le résultat sans faire sortir d'argent.",
     indice: "Annuité pleine = [[valeur|durée]]. La 1re année, ne compte que les mois depuis la mise en service."
   },
   {
@@ -642,6 +683,7 @@ QUESTIONS.push(
     reponse: { valeur: 733.93, unite: "€", decimales: 2, tolerance: 0.02, signe: false },
     erreurs: [ { valeur: 960, type: "notion", message: "Tu as calculé les intérêts sur le capital de départ. Ils se calculent sur le capital restant dû après la 1re annuité." } ],
     explication: "Année 1 : intérêts = 24 000 × 4 % = 960 € ; capital remboursé = 6 611,76 − 960 = 5 651,76 € ; reste dû = 24 000 − 5 651,76 = 18 348,24 €. Année 2 : intérêts = 18 348,24 × 4 % = 733,93 €.",
+    surLaCopie: "Année 1 : intérêts = 24 000 × 4 % = 960 € ; capital remboursé = 6 611,76 − 960 = 5 651,76 €\nCapital restant dû = 24 000 − 5 651,76 = 18 348,24 €\nAnnée 2 : intérêts = 18 348,24 × 4 % = 733,93 €. Ils baissent car le capital restant dû diminue.",
     indice: "Les intérêts se calculent sur le capital restant dû. Commence par trouver ce qui reste dû après la 1re annuité."
   },
   {
@@ -655,6 +697,7 @@ QUESTIONS.push(
       { valeur: 2200, type: "brut-net", message: "C'est le salaire brut seul. L'employeur paie en plus ses cotisations patronales (42 % du brut)." }
     ],
     explication: "Coût employeur = brut + cotisations patronales = 2 200 × 1,42 = 3 124 €. (Le salaire net, lui, vaut 2 200 × 0,77 = 1 694 €.) Les cotisations salariales ne changent pas le coût pour l'employeur : elles sont prises sur le brut.",
+    surLaCopie: "Coût employeur = salaire brut + cotisations patronales = 2 200 + 2 200 × 0,42 = 3 124 € par mois\nSur une année, le poste coûte 3 124 × 12 = 37 488 € au magasin, hors primes.",
     indice: "Le coût pour l'employeur part du brut et y ajoute ses propres cotisations. Les cotisations salariales n'entrent pas dans ce calcul."
   }
 
@@ -695,6 +738,7 @@ QUESTIONS.push(
     question: "Calcule le fonds de roulement net global (FRNG).",
     reponse: { valeur: 25000, unite: "€", decimales: 0, tolerance: 1, signe: true },
     explication: "FRNG = ressources stables − emplois stables = 265 000 − 240 000 = 25 000 €.",
+    surLaCopie: "FRNG = ressources stables − emplois stables = 265 000 − 240 000 = 25 000 €\nIl est positif : les ressources durables financent tous les investissements et laissent 25 000 € pour l'exploitation.",
     indice: "Le FRNG se lit en haut du bilan fonctionnel : ressources stables moins emplois stables."
   },
   {
@@ -703,6 +747,7 @@ QUESTIONS.push(
     question: "Calcule le besoin en fonds de roulement (BFR).",
     reponse: { valeur: 20000, unite: "€", decimales: 0, tolerance: 1, signe: true },
     explication: "BFR = (stocks + créances clients) − (dettes fournisseurs + dettes fiscales et sociales) = 80 000 − 60 000 = 20 000 €. La trésorerie (active et passive) n'entre pas dans le BFR.",
+    surLaCopie: "BFR = (stocks + créances clients) − dettes d'exploitation\nBFR = (72 000 + 8 000) − (38 000 + 22 000) = 20 000 €\nLe cycle d'exploitation immobilise 20 000 €, surtout à cause du stock.",
     indice: "Actif circulant d'exploitation moins dettes d'exploitation. Laisse de côté la banque et les concours bancaires."
   },
   {
@@ -711,6 +756,7 @@ QUESTIONS.push(
     question: "Calcule la trésorerie nette, puis vérifie-la avec le bas du bilan.",
     reponse: { valeur: 5000, unite: "€", decimales: 0, tolerance: 1, signe: true },
     explication: "TN = FRNG − BFR = 25 000 − 20 000 = 5 000 €. Vérification : trésorerie active − concours bancaires = 9 000 − 4 000 = 5 000 €. Les deux calculs doivent toujours tomber sur le même chiffre.",
+    surLaCopie: "Trésorerie nette = FRNG − BFR = 25 000 − 20 000 = 5 000 €\nVérification par le bas du bilan : 9 000 − 4 000 = 5 000 €\nLe FRNG couvre le BFR, mais la réserve reste mince.",
     indice: "Deux chemins possibles : FRNG − BFR, ou trésorerie active − trésorerie passive. Ils doivent donner le même résultat."
   },
   {
@@ -719,6 +765,7 @@ QUESTIONS.push(
     question: "Calcule le ratio d'endettement (emprunts bancaires / capitaux propres), arrondi à 0,01.",
     reponse: { valeur: 0.61, unite: "", decimales: 2, tolerance: 0.01, signe: false },
     explication: "Ratio = [[100 000|165 000]] = 0,61\nIl est sous 1 : les banques ont prêté moins que ce qu'ont apporté les associés, le magasin peut encore emprunter.",
+    surLaCopie: "Ratio d'endettement = [[emprunts bancaires|capitaux propres]] = [[100 000|165 000]] = 0,61\nIl est inférieur à 1 : le magasin dépend moins de ses banques que de ses associés. Il peut encore emprunter.",
     indice: "Divise les emprunts bancaires par les capitaux propres. Ce n'est pas un pourcentage, compare-le à 1."
   },
   {
@@ -838,6 +885,7 @@ QUESTIONS.push(
     reponse: { valeur: 165, unite: "€ HT", decimales: 0, tolerance: 0.5, signe: false },
     erreurs: [ { valeur: 237.6, type: "ht-ttc" } ],
     explication: "PV HT = [[198|1,2]] = 165 € HT\nLe prix affiché est TTC : on retire la TVA avant tout calcul de marge.",
+    surLaCopie: "Prix de vente HT = [[prix TTC|1,2]] = [[198|1,2]] = 165 € HT\nLa TVA, 198 − 165 = 33 €, est reversée à l'État : seuls 165 € reviennent au magasin.",
     indice: "Le prix affiché contient la TVA de 20 %. Divise par 1,2."
   },
   {
@@ -847,6 +895,7 @@ QUESTIONS.push(
     reponse: { valeur: 66.7, unite: "%", decimales: 1, tolerance: 0.1, signe: false },
     erreurs: [ { valeur: 72.2, type: "ht-ttc" }, { valeur: 200, type: "marque-marge" } ],
     explication: "Marge brute = 165 − 55 = 110 €\nTaux de marque = [[110|165]] × 100 = 66,7 %\nSur 100 € de vente HT, il reste 66,70 € pour payer les charges et dégager le résultat.",
+    surLaCopie: "Marge brute = 165 − 55 = 110 €\nTaux de marque = [[110|165]] × 100 = 66,7 %\nLa marge représente les deux tiers du prix de vente HT de la monture.",
     indice: "Le taux de marque se calcule sur le prix de vente HT, pas sur le TTC ni sur l'achat."
   },
   {
@@ -856,6 +905,7 @@ QUESTIONS.push(
     reponse: { valeur: 218.2, unite: "%", decimales: 1, tolerance: 0.1, signe: false },
     erreurs: [ { valeur: 68.6, type: "marque-marge" }, { valeur: 281.8, type: "ht-ttc" } ],
     explication: "PV HT = [[420|1,2]] = 350 €\nMarge brute = 350 − 110 = 240 €\nTaux de marge = [[240|110]] × 100 = 218,2 %\nLe taux de marge se calcule sur le coût d'achat et peut dépasser 100 %.",
+    surLaCopie: "Prix de vente HT = [[420|1,2]] = 350 €. Marge brute = 350 − 110 = 240 €\nTaux de marge = [[240|110]] × 100 = 218,2 %\nUn euro d'achat de verres progressifs rapporte environ 2,18 € de marge.",
     indice: "Retire la TVA du prix, calcule la marge, puis divise par le coût d'achat HT."
   },
   {
@@ -869,6 +919,7 @@ QUESTIONS.push(
       { valeur: 408000, type: "notion", message: "C'est le total des charges. Le seuil est le CA qui couvre les charges fixes : charges fixes divisées par le taux de MCV." }
     ],
     explication: "Marge sur coût variable = 480 000 − 192 000 = 288 000 €\nTaux de MCV = [[288 000|480 000]] = 0,60, soit 60 %\nSeuil de rentabilité = [[charges fixes|taux de MCV]] = [[216 000|0,60]] = 360 000 € HT",
+    surLaCopie: "Marge sur coût variable (MCV) = 480 000 − 192 000 = 288 000 €, soit un taux de [[288 000|480 000]] = 0,60\nSeuil de rentabilité = [[216 000|0,60]] = 360 000 € HT\nAu-dessus de 360 000 € de CA, Optique du Marché est bénéficiaire. C'est le cas avec 480 000 €.",
     indice: "Calcule d'abord le taux de marge sur coût variable, puis divise les charges fixes par ce taux."
   },
   {
@@ -881,6 +932,7 @@ QUESTIONS.push(
       { valeur: 0.75, type: "mois", message: "0,75, c'est la fraction de l'année. Pour avoir un nombre de mois, multiplie-la par 12." }
     ],
     explication: "Point mort = [[SR|CA]] × 12 mois = [[360 000|480 000]] × 12 = 0,75 × 12 = 9 mois\nSoit fin septembre.",
+    surLaCopie: "Point mort = [[seuil de rentabilité|CA]] × 12 = [[360 000|480 000]] × 12 = 9 mois\nLe seuil est atteint fin septembre : le magasin dégage son bénéfice d'octobre à décembre.",
     indice: "Quelle fraction du CA annuel représente le seuil ? Applique-la aux 12 mois."
   },
   {
@@ -903,6 +955,7 @@ QUESTIONS.push(
       { valeur: 622500, type: "notion", message: "Tu as divisé par le taux de charges variables (40 %). Garde le taux de marge sur coût variable de l'étape 4 : 60 %." }
     ],
     explication: "Nouvelles charges fixes = 216 000 + 33 000 = 249 000 €\nNouveau SR = [[249 000|0,60]] = 415 000 € HT\nChaque euro de charge fixe en plus demande [[1|0,60]] ≈ 1,67 € de CA en plus.",
+    surLaCopie: "Nouvelles charges fixes = 216 000 + 33 000 = 249 000 €\nNouveau seuil = [[249 000|0,60]] = 415 000 € HT\nL'embauche relève le seuil de 55 000 €. Avec 480 000 € de CA, la marge de sécurité tomberait de 120 000 € à 65 000 €.",
     indice: "Ajoute le coût du poste aux charges fixes, puis refais le calcul avec le même taux de MCV."
   },
   {
@@ -930,6 +983,7 @@ QUESTIONS.push(
     question: "Calcule le coût d'achat des marchandises vendues (achats + stock initial − stock final).",
     reponse: { valeur: 174000, unite: "€", decimales: 0, tolerance: 1, signe: false },
     explication: "Coût d'achat des marchandises vendues = achats + stock initial − stock final\n= 182 000 + 48 000 − 56 000 = 174 000 €\nLe stock a augmenté de 8 000 € : une partie des achats n'a pas été vendue.",
+    surLaCopie: "Coût d'achat des marchandises vendues = achats + stock initial − stock final\n= 182 000 + 48 000 − 56 000 = 174 000 €\nLe stock a augmenté de 8 000 € : ces marchandises non vendues ne sont pas une charge de l'exercice.",
     indice: "Les achats ne sont pas tous vendus : ajoute le stock du début et retire celui de la fin."
   },
   {
@@ -942,6 +996,7 @@ QUESTIONS.push(
       { valeur: 330000, type: "notion", message: "La variation de stock est prise à l'envers. Coût d'achat des marchandises vendues = achats + stock initial − stock final." }
     ],
     explication: "Marge commerciale = ventes − coût d'achat des marchandises vendues = 520 000 − 174 000 = 346 000 €",
+    surLaCopie: "Marge commerciale = ventes − coût d'achat des marchandises vendues\n= 520 000 − 174 000 = 346 000 €\nCette marge doit couvrir toutes les autres charges : loyer, salaires, impôts, amortissements, intérêts.",
     indice: "Ventes moins coût d'achat des marchandises vendues."
   },
   {
@@ -951,6 +1006,7 @@ QUESTIONS.push(
     reponse: { valeur: 66.5, unite: "%", decimales: 1, tolerance: 0.1, signe: false },
     erreurs: [ { valeur: 198.9, type: "marque-marge" } ],
     explication: "Taux de marque = [[marge commerciale|ventes HT]] × 100 = [[346 000|520 000]] × 100 = 66,5 %\nSur 100 € de ventes HT, il reste 66,50 € pour payer les charges.",
+    surLaCopie: "Taux de marque = [[marge commerciale|ventes HT]] × 100 = [[346 000|520 000]] × 100 = 66,5 %\nSur 100 € de ventes HT, le magasin garde environ 66,50 € de marge. Ce taux se compare à celui de la profession.",
     indice: "Divise la marge par les ventes HT, pas par le coût d'achat."
   },
   {
@@ -963,6 +1019,7 @@ QUESTIONS.push(
       { valeur: 82000, type: "notion", message: "Il manque les impôts et taxes (9 000 €). L'EBE retire de la valeur ajoutée les impôts et taxes puis les charges de personnel." }
     ],
     explication: "Valeur ajoutée = marge commerciale − autres achats et charges externes = 346 000 − 96 000 = 250 000 €\nEBE = valeur ajoutée − impôts et taxes − charges de personnel\n= 250 000 − 9 000 − 168 000 = 73 000 €\nL'EBE mesure ce que l'exploitation dégage avant amortissements, frais financiers et impôt.",
+    surLaCopie: "Valeur ajoutée = 346 000 − 96 000 = 250 000 €\nEBE = 250 000 − 9 000 − 168 000 = 73 000 €\nL'exploitation dégage 73 000 €, soit environ 14 % des ventes, avant amortissements, intérêts et impôt.",
     indice: "Passe par la valeur ajoutée, puis retire impôts, taxes et personnel."
   },
   {
@@ -975,6 +1032,7 @@ QUESTIONS.push(
       { valeur: 41000, type: "notion", message: "Il manque les charges financières. Les intérêts d'emprunt (6 000 €) se retirent avant l'impôt." }
     ],
     explication: "Résultat d'exploitation = EBE − dotations = 73 000 − 24 000 = 49 000 €\nRésultat courant avant impôts = 49 000 − 6 000 = 43 000 €\nRésultat net = 43 000 − 8 000 = 35 000 €",
+    surLaCopie: "Résultat d'exploitation = 73 000 − 24 000 = 49 000 €\nRésultat courant avant impôts = 49 000 − 6 000 = 43 000 €\nRésultat net = 43 000 − 8 000 = 35 000 €. L'exercice est bénéficiaire.",
     indice: "Retire de l'EBE les dotations, puis les intérêts, puis l'impôt."
   },
   {
@@ -987,6 +1045,7 @@ QUESTIONS.push(
       { valeur: 35000, type: "notion", message: "C'est le résultat net seul. La CAF y rajoute les dotations aux amortissements, une charge qui ne sort pas d'argent." }
     ],
     explication: "CAF = résultat net + dotations aux amortissements = 35 000 + 24 000 = 59 000 €\nLes dotations sont une charge qui ne sort pas d'argent : on les rajoute au résultat.",
+    surLaCopie: "CAF = résultat net + dotations aux amortissements = 35 000 + 24 000 = 59 000 €\nLe magasin dégage 59 000 € pour rembourser ses emprunts, investir et rémunérer ses associés.",
     indice: "Une charge calculée comme l'amortissement n'est pas décaissée."
   },
   {
@@ -1001,6 +1060,7 @@ QUESTIONS.push(
       { valeur: 4.3, type: "notion", message: "Tu as divisé par le résultat net. Le ratio se calcule avec la CAF, qui rajoute les dotations au résultat." }
     ],
     explication: "Capacité de remboursement = [[dettes financières|CAF]] = [[150 000|59 000]] = 2,5 ans\nAvec la CAF actuelle, le magasin rembourserait toutes ses dettes en 2,5 ans.",
+    surLaCopie: "Capacité de remboursement = [[dettes financières|CAF]] = [[150 000|59 000]] = 2,5 ans\nEn y consacrant toute sa CAF, le magasin rembourserait ses dettes en 2,5 ans : c'est un bon argument devant la banque.",
     indice: "Dettes financières divisées par la CAF annuelle."
   },
   {
@@ -1019,6 +1079,7 @@ QUESTIONS.push(
     question: "Calcule le ratio d'endettement après le projet (arrondi à 0,01).",
     reponse: { valeur: 1.5, unite: "", decimales: 2, tolerance: 0.01, signe: false },
     explication: "Dettes financières après le projet = 150 000 + 120 000 = 270 000 €\nRatio d'endettement = [[dettes financières|capitaux propres]] = [[270 000|180 000]] = 1,5\nAvant le projet : [[150 000|180 000]] = 0,83.",
+    surLaCopie: "Dettes après le projet = 150 000 + 120 000 = 270 000 €\nRatio d'endettement = [[270 000|180 000]] = 1,5\nLe ratio dépasse 1 : les dettes bancaires seraient supérieures aux capitaux propres. La banque peut demander un apport.",
     indice: "Ajoute le nouvel emprunt aux dettes, puis divise par les capitaux propres."
   },
   {
@@ -1045,6 +1106,7 @@ QUESTIONS.push(
     question: "Calcule la valeur du fonds de commerce (annexe 1).",
     reponse: { valeur: 287000, unite: "€", decimales: 0, tolerance: 1, signe: false },
     explication: "Valeur du fonds = 410 000 × 70 % = 410 000 × 0,70 = 287 000 €\nLe fonds de commerce comprend la clientèle, l'enseigne, le droit au bail, le matériel et le stock commercial.",
+    surLaCopie: "Valeur du fonds = 70 % du CA annuel HT = 410 000 × 0,70 = 287 000 €\nC'est une estimation selon l'usage de la profession : Mme Roche doit la confronter aux résultats du magasin.",
     indice: "70 % du CA annuel HT."
   },
   {
@@ -1053,6 +1115,7 @@ QUESTIONS.push(
     question: "Quel emprunt faut-il pour équilibrer le plan de financement ? Emplois : fonds, frais d'acte, BFR de démarrage. Ressources : apport personnel et emprunt.",
     reponse: { valeur: 220000, unite: "€", decimales: 0, tolerance: 1, signe: false },
     explication: "Emplois = 287 000 + 9 000 + 14 000 = 310 000 €\nRessources connues = apport de 90 000 €\nEmprunt = 310 000 − 90 000 = 220 000 €\nUn plan de financement est équilibré quand emplois et ressources sont égaux.",
+    surLaCopie: "Emplois = 287 000 + 9 000 + 14 000 = 310 000 €\nEmprunt = emplois − apport = 310 000 − 90 000 = 220 000 €\nLe plan est équilibré : l'apport finance environ 29 % du projet, la banque 71 %.",
     indice: "Additionne les emplois, retire l'apport : le reste est à emprunter."
   },
   {
@@ -1067,6 +1130,7 @@ QUESTIONS.push(
       { valeur: 880000, type: "notion", message: "Tu as pris 4 au lieu de 0,04 pour le taux. Dans la formule, 4 % s'écrit 0,04." }
     ],
     explication: "Annuité = [[220 000 × 0,04|1 − 1,04^−10]] = [[8 800|1 − 0,675564]] = [[8 800|0,324436]] = 27 124 €\nChaque année, Mme Roche paiera 27 124 €, intérêts et capital compris.",
+    surLaCopie: "Annuité = [[220 000 × 0,04|1 − 1,04^−10]] = [[8 800|0,324436]] = 27 124 €\nMme Roche versera 27 124 € par an pendant 10 ans. Cette somme se compare à la CAF prévisionnelle du magasin.",
     indice: "Utilise la formule avec une calculatrice : attention aux parenthèses et à l'exposant −10."
   },
   {
@@ -1076,6 +1140,7 @@ QUESTIONS.push(
     reponse: { valeur: 8800, unite: "€", decimales: 0, tolerance: 1, signe: false },
     erreurs: [ { valeur: 27124, type: "notion", message: "Tu as donné l'annuité entière. Elle contient aussi du capital remboursé : les intérêts, c'est 4 % du capital restant dû." } ],
     explication: "Intérêts de l'année 1 = capital restant dû × taux = 220 000 × 4 % = 8 800 €\nCapital remboursé la 1re année = 27 124 − 8 800 = 18 324 €. Seuls les intérêts sont une charge ; le capital remboursé ne l'est pas.",
+    surLaCopie: "Intérêts = capital restant dû × taux = 220 000 × 4 % = 8 800 €\nCapital remboursé = 27 124 − 8 800 = 18 324 €\nSeuls les 8 800 € d'intérêts sont une charge et réduisent le résultat.",
     indice: "Les intérêts se calculent sur le capital restant dû, ici le capital entier."
   },
   {
@@ -1085,6 +1150,7 @@ QUESTIONS.push(
     question: "Quelle part de la CAF prévisionnelle l'annuité représente-t-elle ? (arrondi à 0,1 %)",
     reponse: { valeur: 56.5, unite: "%", decimales: 1, tolerance: 0.1, signe: false },
     explication: "Part de la CAF = [[annuité|CAF]] × 100 = [[27 124|48 000]] × 100 = 56,5 %\nLe magasin pourra rembourser, mais il restera 43,5 % de la CAF pour investir et faire face aux imprévus.",
+    surLaCopie: "Part de la CAF = [[27 124|48 000]] × 100 = 56,5 %\nLa CAF couvre l'annuité et laisse 48 000 − 27 124 = 20 876 € par an pour investir et absorber un imprévu.\nLe projet est possible, mais serré.",
     indice: "Divise l'annuité par la CAF prévisionnelle."
   },
   {
@@ -1094,6 +1160,7 @@ QUESTIONS.push(
     choix: ["Son contrat prend fin à la vente : il doit être réembauché s'il le souhaite, mais Mme Roche n'est pas obligée de reprendre son ancienneté ni ses conditions de travail, et M. Lemaire n'a rien à lui verser.", "M. Lemaire doit le licencier avant la vente, avec une indemnité.", "Son contrat continue automatiquement avec Mme Roche, aux mêmes conditions et avec ses 4 ans d'ancienneté : elle ne peut pas le refuser ni le modifier sans l'accord du salarié.", "Mme Roche peut choisir de le garder ou non, sans conséquence."],
     bonne: 2,
     explication: "Quand l'entreprise change d'employeur (vente, fusion), les contrats de travail en cours passent de plein droit au nouvel employeur (Code du travail, article L1224-1). Le salarié garde son ancienneté et ses conditions. Les trois autres choix imaginent une rupture ou un choix de l'acheteur, que la loi ne prévoit pas.",
+    surLaCopie: "Règle : quand l'entreprise est vendue, les contrats de travail en cours passent au nouvel employeur (article L1224-1 du Code du travail).\nLe CDI du salarié continue donc avec Mme Roche, avec ses 4 ans d'ancienneté et le même salaire.",
     indice: "Le contrat suit l'entreprise, pas son ancien propriétaire."
   },
   {
@@ -1103,6 +1170,7 @@ QUESTIONS.push(
     choix: ["La clause est valable tant qu'elle reste limitée et proportionnée (ici 5 ans et 5 km, que le juge apprécie) : la contrepartie est le prix du fonds. Mme Roche peut agir en justice pour faire cesser la concurrence et obtenir des dommages et intérêts.", "Rien : une clause de non-concurrence est nulle sans contrepartie financière versée à M. Lemaire, donc Mme Roche ne peut pas l'invoquer et ne peut engager aucune action, même si le magasin ouvre dans le périmètre fixé et dans les 5 ans prévus au contrat.", "Rien : un vendeur garde toujours le droit de se réinstaller.", "Elle peut seulement baisser ses prix pour résister."],
     bonne: 0,
     explication: "Dans une vente de fonds de commerce, le vendeur s'engage à ne pas détourner la clientèle vendue. Cette clause est valable si sa durée, son périmètre et son activité sont limités et proportionnés ; la contrepartie est le prix payé. Il ne faut pas confondre avec la clause de non-concurrence d'un salarié, qui exige une contrepartie financière propre.",
+    surLaCopie: "Règle : le vendeur d'un fonds peut s'interdire de se réinstaller, si la clause est limitée dans le temps et dans l'espace.\nIci, la limite est de 5 ans et 5 km. M. Lemaire ouvre à 2 km au bout de 6 mois : il ne respecte pas la clause.\nMme Roche peut saisir le juge pour faire cesser cette concurrence et demander des dommages et intérêts.",
     indice: "Pense à ce que Mme Roche a payé : la clientèle."
   },
   {
@@ -1112,6 +1180,7 @@ QUESTIONS.push(
     choix: ["Le bail s'arrête à la vente : Mme Roche doit négocier un nouveau bail de 9 ans avec le propriétaire, aux conditions du marché, et M. Lemaire doit remettre les clés du local à la date de la cession.", "Le bail est cédé avec le fonds : Mme Roche le reprend aux conditions actuelles, pour la durée restant à courir (jusqu'en 2031). Le bailleur ne peut pas interdire la cession à l'acquéreur du fonds.", "Le propriétaire peut refuser librement et imposer un nouveau loyer.", "Le bail devient un bail précaire de 3 ans."],
     bonne: 1,
     explication: "Le droit au bail fait partie du fonds de commerce : il est cédé avec lui. Un bail de 9 ans signé en 2022 court jusqu'en 2031. Le bailleur doit être informé et peut vérifier la cession, mais ne peut pas la refuser pour imposer de nouvelles conditions.",
+    surLaCopie: "Règle : le droit au bail fait partie du fonds de commerce et se transmet avec lui. Le bailleur ne peut pas interdire cette cession.\nLe bail de 9 ans signé en 2022 continue donc jusqu'en 2031 avec Mme Roche, aux conditions actuelles.",
     indice: "Le droit au bail est un des éléments du fonds de commerce."
   },
   {
@@ -1142,6 +1211,7 @@ QUESTIONS.push(
       { valeur: 3060000, type: "notion", message: "Tu as compté tous les habitants. Seuls les porteurs de correction (66 %) achètent un équipement." }
     ],
     explication: "Porteurs = 18 000 × 0,66 = 11 880\nDépense d'un cycle de 2 ans = 11 880 × 340 = 4 039 200 €\nPar an : [[4 039 200|2]] = 2 019 600 € TTC",
+    surLaCopie: "Porteurs = 18 000 × 0,66 = 11 880 personnes\nMarché potentiel annuel = [[11 880 × 340|2]] = 2 019 600 € TTC\nCe marché est théorique : il faut le corriger de l'IDC et de l'évasion commerciale.",
     indice: "Porteurs × panier moyen, puis ramène à une année avec le rythme de renouvellement."
   },
   {
@@ -1155,6 +1225,7 @@ QUESTIONS.push(
       { valeur: 185803, type: "notion", message: "Tu as gardé les 10 % d'évasion. L'évasion est la part des achats faite ailleurs : il reste 90 % du marché." }
     ],
     explication: "Marché ajusté par l'IDC = 2 019 600 × [[92|100]] = 1 858 032 €\nMarché net de l'évasion = 1 858 032 × (1 − 0,10) = 1 672 228,80 €, soit 1 672 229 € TTC\nOn multiplie les deux ajustements l'un après l'autre.",
+    surLaCopie: "Marché net = 2 019 600 × 0,92 × (1 − 0,10) = 1 672 229 € TTC\nLa commune dépense moins que la moyenne (IDC de 92) et 10 % des achats se font ailleurs : il reste environ 1,67 million d'euros TTC à partager entre les magasins.",
     indice: "Applique l'IDC (92/100), puis retire 10 % d'évasion sur le résultat."
   },
   {
@@ -1164,6 +1235,7 @@ QUESTIONS.push(
     reponse: { valeur: 167223, unite: "€ HT", decimales: 0, tolerance: 1, signe: false },
     erreurs: [ { valeur: 200667, type: "ht-ttc" }, { valeur: 240801, type: "ht-ttc" } ],
     explication: "Part de marché = 1 672 229 × 0,12 = 200 667 € TTC\nEn HT : [[200 667|1,2]] = 167 223 € HT\nOn finit toujours par passer du TTC au HT : un CA d'entreprise se donne HT.",
+    surLaCopie: "CA TTC = 1 672 229 × 0,12 = 200 667 €\nCA HT = [[200 667|1,2]] = 167 223 €\nAvec 12 % du marché net, le point de vente réaliserait 167 223 € HT. Il reste à comparer ce CA au seuil de rentabilité.",
     indice: "Applique 12 % au marché net, puis retire la TVA."
   },
   {
@@ -1172,6 +1244,7 @@ QUESTIONS.push(
     question: "Combien de magasins d'optique y a-t-il pour 10 000 habitants dans la commune ? (arrondi à 0,1)",
     reponse: { valeur: 2.8, unite: "magasins", decimales: 1, tolerance: 0.05, signe: false },
     explication: "Densité = [[5|18 000]] × 10 000 = 2,8 magasins pour 10 000 habitants\nOn ramène toujours à 10 000 habitants pour comparer avec une référence.",
+    surLaCopie: "Densité = [[5|18 000]] × 10 000 = 2,8 magasins pour 10 000 habitants\nLa référence du département est de 3 : la commune est un peu moins équipée que la moyenne, la concurrence y est modérée.",
     indice: "Magasins divisés par habitants, multipliés par 10 000."
   },
   {
@@ -1190,6 +1263,7 @@ QUESTIONS.push(
     question: "Combien de clients le magasin espère-t-il toucher grâce à ce courrier ?",
     reponse: { valeur: 105, unite: "clients", decimales: 0, tolerance: 0.5, signe: false },
     explication: "Clients attendus = 3 000 × 3,5 % = 3 000 × 0,035 = 105 clients",
+    surLaCopie: "Clients attendus = 3 000 × 3,5 % = 105 clients\nCe nombre repose sur un taux de réponse espéré : le magasin comptera les courriers rapportés pour connaître le résultat réel.",
     indice: "Courriers envoyés multipliés par le taux de réponse."
   },
   {
@@ -1201,6 +1275,7 @@ QUESTIONS.push(
       { valeur: 0.7, type: "notion", message: "0,70 €, c'est le coût d'un courrier. On demande le coût par client touché : coût total de l'envoi divisé par les 105 clients." }
     ],
     explication: "Coût de la campagne = 3 000 × 0,70 = 2 100 €\nCoût par client = [[2 100|105]] = 20 €\nCe coût se compare à la marge que laisse un client qui revient : si elle dépasse 20 €, l'action est rentable.",
+    surLaCopie: "Coût de la campagne = 3 000 × 0,70 = 2 100 €\nCoût par client = [[2 100|105]] = 20 €\nL'action est rentable si la marge laissée par chaque client dépasse 20 €.",
     indice: "Coût total de l'envoi divisé par le nombre de clients touchés."
   },
   {
@@ -1214,6 +1289,7 @@ QUESTIONS.push(
       { valeur: 36300, type: "notion", message: "Tu as multiplié les charges fixes par le taux de MCV. Le seuil s'obtient en divisant : charges fixes / taux de MCV." }
     ],
     explication: "Seuil de rentabilité = [[charges fixes|taux de MCV]] = [[66 000|0,55]] = 120 000 € HT",
+    surLaCopie: "Seuil de rentabilité = [[charges fixes|taux de MCV]] = [[66 000|0,55]] = 120 000 € HT\nLe CA prévu (167 223 €) dépasse ce seuil : le projet serait rentable dès que le magasin atteint environ 72 % de ses prévisions.",
     indice: "Charges fixes divisées par le taux de marge sur coût variable."
   },
   {
@@ -1250,6 +1326,7 @@ QUESTIONS.push(
     reponse: { valeur: 43200, unite: "€ TTC", decimales: 0, tolerance: 1, signe: false },
     erreurs: [ { valeur: 30000, type: "ht-ttc" } ],
     explication: "Prix TTC = 36 000 × 1,2 = 43 200 €\nLa TVA de 7 200 € est payée au fournisseur, puis récupérée sur la TVA collectée.",
+    surLaCopie: "Prix TTC = 36 000 × 1,2 = 43 200 €\nC'est ce montant TTC qui sort de la trésorerie en mars. La TVA de 7 200 € est récupérée plus tard.",
     indice: "Ajoute la TVA de 20 % au prix HT."
   },
   {
@@ -1262,6 +1339,7 @@ QUESTIONS.push(
       { valeur: 6000, type: "notion", message: "C'est le solde du mois seul. La trésorerie de fin de mois part de la trésorerie au 1er janvier (15 000 €)." }
     ],
     explication: "Décaissements de janvier = 24 000 + 20 000 + 4 000 + 6 000 + 2 000 = 56 000 €\nSolde final = 15 000 + 62 000 − 56 000 = 21 000 €",
+    surLaCopie: "Décaissements de janvier = 24 000 + 20 000 + 4 000 + 6 000 + 2 000 = 56 000 €\nTrésorerie fin janvier = 15 000 + 62 000 − 56 000 = 21 000 €\nLes encaissements dépassent les décaissements de 6 000 € : la trésorerie augmente.",
     indice: "Solde initial + encaissements − tous les décaissements, TVA reversée comprise."
   },
   {
@@ -1270,6 +1348,7 @@ QUESTIONS.push(
     question: "Calcule la trésorerie à la fin de février.",
     reponse: { valeur: 25500, unite: "€", decimales: 0, tolerance: 1, signe: true },
     explication: "Décaissements de février = 22 000 + 20 000 + 4 000 + 5 500 + 2 000 = 53 500 €\nSolde final = 21 000 + 58 000 − 53 500 = 25 500 €",
+    surLaCopie: "Décaissements de février = 22 000 + 20 000 + 4 000 + 5 500 + 2 000 = 53 500 €\nTrésorerie fin février = 21 000 + 58 000 − 53 500 = 25 500 €\nElle progresse encore, de 4 500 € sur le mois.",
     indice: "Le solde de fin janvier est le solde de début de février."
   },
   {
@@ -1284,6 +1363,7 @@ QUESTIONS.push(
       { valeur: -14700, type: "notion", message: "Tu es reparti de la trésorerie de fin janvier. Mars commence avec celle de fin février (étape 3)." }
     ],
     explication: "Décaissements de mars = 26 000 + 20 000 + 4 000 + 6 500 + 2 000 + 43 200 = 101 700 €\nSolde final = 25 500 + 66 000 − 101 700 = −10 200 €\nLe signe compte : un solde négatif est un découvert.",
+    surLaCopie: "Décaissements de mars = 26 000 + 20 000 + 4 000 + 6 500 + 2 000 + 43 200 = 101 700 €\nTrésorerie fin mars = 25 500 + 66 000 − 101 700 = −10 200 €\nL'équipement payé comptant met le magasin à découvert : il faut prévoir un financement.",
     indice: "N'oublie pas l'équipement TTC de l'étape 1 dans les décaissements de mars. Donne le résultat avec son signe."
   },
   {
@@ -1297,6 +1377,7 @@ QUESTIONS.push(
       { valeur: 7200, type: "ht-ttc", message: "Tu as amorti le prix TTC sur une année pleine. On amortit le prix HT (36 000 €), au prorata des 10 mois depuis mars." }
     ],
     explication: "Annuité pleine = [[36 000|6]] = 6 000 € (sur le prix HT)\nDe mars à décembre : 10 mois, soit 6 000 × [[10|12]] = 5 000 €\nLa dotation est une charge calculée : elle n'apparaît pas dans le budget de trésorerie.",
+    surLaCopie: "Annuité pleine = [[36 000|6]] = 6 000 €, calculée sur le prix HT\nMise en service le 1er mars : dotation = 6 000 × [[10|12]] = 5 000 €\nCette charge réduit le résultat, mais elle n'apparaît pas dans le budget de trésorerie.",
     indice: "Amortis le prix HT, au prorata des mois depuis la mise en service."
   },
   {
@@ -1314,6 +1395,7 @@ QUESTIONS.push(
     question: "Calcule la trésorerie à la fin de mars si le magasin finance l'équipement par un emprunt de 36 000 € versé en mars (avant toute mensualité).",
     reponse: { valeur: 25800, unite: "€", decimales: 0, tolerance: 1, signe: true },
     explication: "Solde de mars sans emprunt = −10 200 €\nSolde avec l'emprunt = −10 200 + 36 000 = 25 800 €\nL'emprunt est un encaissement : il compense l'achat de l'équipement.",
+    surLaCopie: "Trésorerie fin mars = −10 200 + 36 000 = 25 800 €\nL'emprunt est un encaissement : il évite le découvert. Les mensualités s'ajouteront ensuite aux décaissements.",
     indice: "L'emprunt versé est un encaissement de plus en mars."
   },
   {
@@ -1346,6 +1428,7 @@ QUESTIONS.push(
     choix: ["Elle permet à la gérante d'imposer la rupture au salarié sans son accord et d'éviter ainsi tout risque de contestation ultérieure devant le conseil de prud'hommes.", "Elle supprime toute formalité et tout délai.", "Elle lui ouvre en principe droit à l'allocation chômage et à une indemnité de rupture, alors qu'une démission n'ouvre en général aucun de ces droits.", "Elle lui garantit de garder son salaire pendant le chômage."],
     bonne: 2,
     explication: "La rupture conventionnelle est un accord entre les deux parties : personne ne peut l'imposer. Elle suit une procédure (entretien, convention, délai de rétractation, homologation) et ouvre, sous conditions, droit à l'allocation chômage et à une indemnité d'au moins le montant de l'indemnité légale de licenciement. La démission ne les ouvre en général pas.",
+    surLaCopie: "Une démission n'ouvre en principe ni indemnité de rupture ni allocation chômage.\nLa rupture conventionnelle ouvre droit aux deux, sous conditions : M. Bastien est mieux protégé pendant qu'il lance son projet.",
     indice: "Une rupture d'un commun accord et une démission n'ont pas les mêmes conséquences sur les droits du salarié."
   },
   {
@@ -1363,6 +1446,7 @@ QUESTIONS.push(
     reponse: { valeur: 3750, unite: "€", decimales: 0, tolerance: 1, signe: false },
     erreurs: [ { valeur: 5000, type: "notion", message: "Tu as pris un tiers de mois par année. Jusqu'à 10 ans d'ancienneté, c'est un quart de mois." }, { valeur: 3600, type: "notion", message: "Tu as compté seulement les années entières. Les 3 mois comptent au prorata (6,25 ans)." } ],
     explication: "Indemnité = ancienneté × [[1|4]] × salaire mensuel\n= 6,25 × [[1|4]] × 2 400 = 1,5625 × 2 400 = 3 750 €\nC'est le plancher de l'indemnité de rupture conventionnelle.",
+    surLaCopie: "Indemnité légale = [[1|4]] × 2 400 × 6,25 = 3 750 €\nL'indemnité de rupture conventionnelle ne peut pas être inférieure à ce montant : la négociation part de 3 750 €.",
     indice: "Ancienneté en années, multipliée par un quart, multipliée par le salaire mensuel."
   },
   {
@@ -1372,6 +1456,7 @@ QUESTIONS.push(
     choix: ["Impossible : l'indemnité ne peut pas être inférieure à l'indemnité légale de licenciement, ici 3 750 €.", "Possible : le montant est libre entre les deux parties.", "Possible : l'indemnité est toujours de 1 mois de salaire, soit 2 400 €, quelle que soit l'ancienneté.", "Impossible : l'indemnité est toujours de 6 mois de salaire."],
     bonne: 0,
     explication: "L'indemnité spécifique de rupture conventionnelle ne peut pas être inférieure à l'indemnité légale de licenciement. Ici, 3 000 € est inférieur à 3 750 € : l'administration refuserait l'homologation. Les parties peuvent négocier un montant supérieur, jamais inférieur.",
+    surLaCopie: "Règle : l'indemnité de rupture conventionnelle est au moins égale à l'indemnité légale de licenciement.\nIci, l'indemnité légale est de 3 750 €. Les 3 000 € proposés sont insuffisants : l'homologation serait refusée. La gérante doit ajouter au moins 750 €.",
     indice: "Compare 3 000 € au plancher calculé à l'étape précédente."
   },
   {
@@ -1381,6 +1466,7 @@ QUESTIONS.push(
     reponse: { valeur: 7600, unite: "€", decimales: 0, tolerance: 1, signe: false },
     erreurs: [ { valeur: 7200, type: "notion", message: "Tu as gardé le quart de mois pour les 12 années. Au-delà de 10 ans, c'est un tiers de mois par année." } ],
     explication: "10 premières années : 10 × [[1|4]] = 2,5 mois\n2 années suivantes : 2 × [[1|3]] = 0,667 mois\nTotal = 3,1667 mois × 2 400 = 7 600 €\nAu-delà de 10 ans, chaque année compte davantage.",
+    surLaCopie: "10 premières années : [[1|4]] × 2 400 × 10 = 6 000 €\n2 années suivantes : [[1|3]] × 2 400 × 2 = 1 600 €\nIndemnité légale = 6 000 + 1 600 = 7 600 €",
     indice: "Deux tranches : jusqu'à 10 ans au quart, puis au tiers."
   },
   {
@@ -1390,6 +1476,7 @@ QUESTIONS.push(
     choix: ["Jusqu'au mercredi 17 mars : 15 jours calendaires, qui commencent le lendemain de la signature.", "Jusqu'au 9 mars : 7 jours.", "Jusqu'au 16 mars : 15 jours, en comptant le jour de la signature comme premier jour.", "Jusqu'au 2 avril : un mois."],
     bonne: 0,
     explication: "Le délai de rétractation est de 15 jours calendaires (week-ends compris). Il commence le lendemain de la signature : du 3 au 17 mars inclus. La rétractation se fait par lettre, remise en main propre contre décharge ou envoyée en recommandé.",
+    surLaCopie: "Règle : chaque partie peut se rétracter pendant 15 jours calendaires, à partir du lendemain de la signature.\nConvention signée le 2 mars : le délai court du 3 au 17 mars inclus. La demande d'homologation part au plus tôt le 18 mars.",
     indice: "Les jours sont calendaires : tous les jours comptent. On commence à compter le lendemain."
   },
   {
@@ -1426,6 +1513,7 @@ QUESTIONS.push(
     choix: ["Une cause réelle et sérieuse : les retards justifient le licenciement, mais ils ne rendent pas impossible le maintien du salarié pendant le préavis ; préavis et indemnité de licenciement sont dus.", "Une faute grave : pas de préavis et pas d'indemnité de licenciement, puisque les retards répétés rendent impossible le maintien du salarié dans l'entreprise, même pendant la durée du préavis. Le salarié peut être licencié sans délai.", "Une faute lourde : elle suppose seulement un retard de plus de 10 minutes.", "Un motif économique : le salarié est trop souvent absent."],
     bonne: 0,
     explication: "La faute grave rend impossible le maintien du salarié, même pendant le préavis ; elle est appréciée strictement. La faute lourde suppose l'intention de nuire à l'employeur. Des retards répétés, après un avertissement mais sans conséquence grave, sont le plus souvent traités comme une cause réelle et sérieuse. Un motif économique n'a rien à voir avec le comportement d'un salarié.",
+    surLaCopie: "Règle : la faute grave rend impossible le maintien du salarié dans l'entreprise, même pendant le préavis.\nIci, 12 retards en 3 mois malgré un avertissement, mais sans conséquence grave : je retiens une cause réelle et sérieuse. Le préavis et l'indemnité de licenciement sont dus.",
     indice: "Se demander si le maintien du salarié pendant le préavis est impossible."
   },
   {
@@ -1435,6 +1523,7 @@ QUESTIONS.push(
     choix: ["Le mardi 11.", "Le lundi 10.", "Le jeudi 6.", "Le vendredi 7."],
     bonne: 0,
     explication: "Le jour de la remise et celui de l'entretien ne comptent pas. Du mardi 4 au samedi 8, cela fait 5 jours ouvrables (tous les jours sauf le dimanche et les jours fériés). Un délai qui se termine un samedi est reporté au premier jour ouvrable suivant, donc au lundi 10 : l'entretien peut avoir lieu au plus tôt le mardi 11 (Cour de cassation, 10 juillet 2019).",
+    surLaCopie: "Règle : 5 jours ouvrables pleins séparent la remise de la convocation et l'entretien.\nRemise le lundi 3 : les 5 jours vont du mardi 4 au samedi 8. Le délai finit un samedi, il est reporté au lundi 10.\nL'entretien est possible à partir du mardi 11.",
     indice: "Compte les jours ouvrables à partir du lendemain, samedi inclus, dimanche exclu."
   },
   {
@@ -1443,6 +1532,7 @@ QUESTIONS.push(
     question: "Le salarié a plus de 2 ans d'ancienneté : le préavis légal est de 2 mois. S'il en est dispensé, quelle indemnité compensatrice brute faut-il lui verser ?",
     reponse: { valeur: 4200, unite: "€ brut", decimales: 0, tolerance: 1, signe: false },
     explication: "Indemnité compensatrice = 2 mois × 2 100 = 4 200 € brut\nElle remplace le salaire que le salarié aurait perçu s'il avait travaillé pendant le préavis.",
+    surLaCopie: "Le salarié a plus de 2 ans d'ancienneté : le préavis légal est de 2 mois.\nIndemnité compensatrice = 2 × 2 100 = 4 200 € brut\nL'employeur la doit, car c'est lui qui dispense le salarié de travailler.",
     indice: "Le salaire de 2 mois."
   },
   {
@@ -1452,6 +1542,7 @@ QUESTIONS.push(
     reponse: { valeur: 1968.75, unite: "€", decimales: 2, tolerance: 0.02, signe: false },
     erreurs: [ { valeur: 1575, type: "notion", message: "Tu as compté 3 années entières. Les 9 mois comptent au prorata (3,75 ans)." } ],
     explication: "Ancienneté = 3 + [[9|12]] = 3,75 ans\nIndemnité = 3,75 × [[1|4]] × 2 100 = 0,9375 × 2 100 = 1 968,75 €",
+    surLaCopie: "Ancienneté = 3 + [[9|12]] = 3,75 ans\nIndemnité légale = [[1|4]] × 2 100 × 3,75 = 1 968,75 €\nElle est due, car le licenciement n'est pas fondé sur une faute grave.",
     indice: "Ancienneté en années, multipliée par un quart de mois de salaire."
   },
   {
@@ -1460,6 +1551,7 @@ QUESTIONS.push(
     question: "Calcule le coût brut total du licenciement si le salarié est dispensé de son préavis (indemnité compensatrice + indemnité de licenciement), hors cotisations et congés payés.",
     reponse: { valeur: 6168.75, unite: "€ brut", decimales: 2, tolerance: 0.02, signe: false },
     explication: "Coût brut = 4 200 + 1 968,75 = 6 168,75 €\nLes cotisations patronales sur l'indemnité compensatrice s'ajoutent à ce chiffre.",
+    surLaCopie: "Coût brut = indemnité compensatrice + indemnité de licenciement = 4 200 + 1 968,75 = 6 168,75 €\nC'est près de 3 mois de salaire brut à prévoir en trésorerie, sans compter les cotisations et les congés payés.",
     indice: "Additionne les deux montants des étapes précédentes."
   },
   {
@@ -1469,6 +1561,7 @@ QUESTIONS.push(
     choix: ["Les faits reprochés, précis et datés : le nombre de retards, leurs dates et l'avertissement déjà remis.", "Seulement le mot « faute » et la date du licenciement, car la lettre n'a pas à détailler les faits reprochés ni à rappeler l'avertissement déjà remis au salarié.", "Une proposition de rupture conventionnelle.", "L'accord préalable de l'inspection du travail."],
     bonne: 0,
     explication: "La lettre, envoyée en recommandé avec avis de réception, doit énoncer le ou les motifs de façon précise et vérifiable : c'est elle qui fixe les limites du litige. « Faute » seul est trop vague. L'accord de l'inspection du travail ne concerne que certains salariés protégés.",
+    surLaCopie: "Règle : la lettre énonce des motifs précis et vérifiables.\nIci, elle cite les 12 retards constatés en 3 mois, avec leurs dates, en insistant sur ceux qui ont suivi l'avertissement, et elle rappelle cet avertissement. Le mot « faute » seul ne suffirait pas en cas de litige.",
     indice: "Un juge doit pouvoir vérifier les faits cités."
   },
   {
@@ -1513,6 +1606,7 @@ QUESTIONS.push(
     question: "Quel pourcentage du capital M. Imbert détient-il ?",
     reponse: { valeur: 60, unite: "%", decimales: 0, tolerance: 0.5, signe: false },
     explication: "Part de M. Imbert = [[18 000|30 000]] × 100 = 60 %\nMme Sorel détient les 40 % restants : [[12 000|30 000]] = 40 %.",
+    surLaCopie: "Part de M. Imbert = [[18 000|30 000]] × 100 = 60 %\nIl détient plus de la moitié du capital : comme gérant de SARL, il serait majoritaire, ce qui décide de son statut social.",
     indice: "Son apport divisé par le capital total."
   },
   {
@@ -1522,6 +1616,7 @@ QUESTIONS.push(
     choix: ["Gérant majoritaire (plus de 50 % des parts) : travailleur non salarié, affilié au régime des indépendants.", "Assimilé salarié, affilié au régime général de la Sécurité sociale, comme le président d'une SAS, puisqu'il détient plus de la moitié des parts.", "Salarié avec un contrat de travail classique.", "Aucun statut : un gérant n'est pas protégé socialement."],
     bonne: 0,
     explication: "Le gérant de SARL qui détient plus de la moitié des parts (seul ou avec sa famille) est majoritaire : il relève du régime des travailleurs non salariés. Un gérant minoritaire ou égalitaire serait assimilé salarié. Le président de SAS, lui, est toujours assimilé salarié.",
+    surLaCopie: "Règle : le gérant de SARL qui détient plus de 50 % des parts est majoritaire et relève du régime des travailleurs non salariés.\nM. Imbert détient 60 % des parts : il sera travailleur non salarié, avec des cotisations plus faibles que celles d'un assimilé salarié.",
     indice: "Plus de la moitié des parts : gérant majoritaire."
   },
   {
@@ -1531,6 +1626,7 @@ QUESTIONS.push(
     choix: ["Dans une SARL comme dans une SAS, elle ne répond des dettes qu'à hauteur de ses apports, sauf si elle se porte caution personnelle auprès de la banque.", "Elle répond indéfiniment de toutes les dettes de la société, sur l'ensemble de ses biens personnels, y compris sa résidence principale et ses économies, dès que la société ne peut plus payer ses créanciers.", "Elle répond des dettes à hauteur du double de son apport.", "Elle ne répond jamais de rien, même si elle cautionne un prêt."],
     bonne: 0,
     explication: "Dans une société à responsabilité limitée (SARL, SAS), les associés ne perdent que leurs apports. La limite saute si un associé donne sa caution personnelle à la banque : il s'engage alors sur ses biens pour cette dette.",
+    surLaCopie: "Règle : dans une SARL comme dans une SAS, les associés ne répondent des dettes qu'à hauteur de leurs apports.\nMme Sorel risque donc au maximum ses 12 000 €. Si elle se porte caution auprès de la banque, ses biens personnels sont engagés pour cette dette.",
     indice: "Le mot « limitée » dans SARL."
   },
   {
@@ -1540,6 +1636,7 @@ QUESTIONS.push(
     question: "Calcule l'écart annuel de cotisations sociales entre un président de SAS (assimilé salarié) et un gérant majoritaire de SARL (travailleur non salarié), pour 24 000 € de rémunération nette.",
     reponse: { valeur: 8400, unite: "€", decimales: 0, tolerance: 1, signe: false },
     explication: "Cotisations SARL = 24 000 × 0,45 = 10 800 €\nCotisations SAS = 24 000 × 0,80 = 19 200 €\nÉcart = 19 200 − 10 800 = 8 400 € par an\nCes taux sont simplifiés pour l'exercice.",
+    surLaCopie: "SARL : 24 000 × 0,45 = 10 800 €. SAS : 24 000 × 0,80 = 19 200 €\nÉcart = 19 200 − 10 800 = 8 400 € par an\nLa SARL coûte moins cher en cotisations, mais la protection sociale du gérant est un peu moindre.",
     indice: "Calcule les deux montants de cotisations, puis fais la différence."
   },
   {
@@ -1558,6 +1655,7 @@ QUESTIONS.push(
     choix: ["Les décisions ordinaires (approbation des comptes, par exemple) à la majorité de plus de 50 % des parts, mais pas une modification des statuts, qui demande ici les trois quarts des parts (majorité fixée par les statuts).", "Toutes les décisions, y compris la modification des statuts, car avec 60 % des parts il détient la majorité absolue ; les statuts ne peuvent pas prévoir une majorité plus élevée pour les décisions extraordinaires. Il peut aussi nommer seul le gérant.", "Aucune décision : l'unanimité est toujours exigée.", "Seulement la nomination des commissaires aux comptes."],
     bonne: 0,
     explication: "En SARL, les décisions ordinaires se prennent à la majorité absolue des parts (plus de 50 %). Les modifications des statuts exigent au moins les deux tiers des parts des associés présents ou représentés (article L223-30 du Code de commerce) ; les statuts peuvent fixer plus : ici, les trois quarts. Avec 60 %, M. Imbert gouverne le quotidien mais ne peut pas modifier seul les statuts ; il lui faut l'accord de Mme Sorel.",
+    surLaCopie: "Règle : une décision ordinaire demande plus de 50 % des parts ; ici, les statuts exigent les trois quarts pour les modifier.\nAvec 60 %, M. Imbert prend seul les décisions ordinaires, mais il a besoin de l'accord de Mme Sorel pour modifier les statuts.",
     indice: "Deux niveaux de majorité : décisions ordinaires et modification des statuts."
   },
   {
@@ -1567,6 +1665,7 @@ QUESTIONS.push(
     reponse: { valeur: 18000, unite: "€", decimales: 0, tolerance: 1, signe: false },
     erreurs: [ { valeur: 4500, type: "notion", message: "Tu as oublié que l'apport augmente aussi le capital total : la part se calcule sur le nouveau capital." } ],
     explication: "Soit x l'apport en plus : [[18 000 + x|30 000 + x]] = 0,75\n18 000 + x = 22 500 + 0,75 x\n0,25 x = 4 500, donc x = [[4 500|0,25]] = 18 000 €\nCe n'est pas 4 500 € : l'apport augmente aussi le capital total.",
+    surLaCopie: "Soit x l'apport supplémentaire : [[18 000 + x|30 000 + x]] = 0,75\n18 000 + x = 22 500 + 0,75x, donc 0,25x = 4 500 et x = 18 000 €\nM. Imbert détiendrait alors 36 000 € sur 48 000 €, soit 75 % du capital.",
     indice: "Pose l'équation : sa part après apport doit valoir 0,75."
   },
   {
@@ -1594,6 +1693,7 @@ QUESTIONS.push(
     choix: ["Le 10 mars, soit 20 jours avant la signature.", "Le 20 mars, soit 10 jours avant la signature.", "Le 28 mars, soit 2 jours avant.", "Le 15 mars, soit 15 jours avant."],
     bonne: 0,
     explication: "La loi Doubin (article L330-3 du Code de commerce) impose de remettre le document d'information précontractuelle au moins 20 jours avant la signature du contrat ou le versement d'une somme. 30 mars − 20 jours = 10 mars. Ce délai laisse le temps d'étudier les comptes du réseau et les conditions de sortie.",
+    surLaCopie: "Règle : le document d'information précontractuelle est remis au moins 20 jours avant la signature (article L330-3 du Code de commerce).\nSignature prévue le 30 mars : M. Lagrange doit l'avoir reçu au plus tard le 10 mars, pour étudier les comptes du réseau et les clauses de sortie.",
     indice: "20 jours de réflexion avant la signature."
   },
   {
@@ -1602,6 +1702,7 @@ QUESTIONS.push(
     question: "Calcule le résultat actuel du magasin (avant franchise).",
     reponse: { valeur: 40000, unite: "€", decimales: 0, tolerance: 1, signe: true },
     explication: "Marge sur coût variable = 400 000 × 0,60 = 240 000 €\nRésultat = 240 000 − 200 000 = 40 000 €",
+    surLaCopie: "Marge sur coût variable (MCV) = 400 000 × 0,60 = 240 000 €\nRésultat = MCV − charges fixes = 240 000 − 200 000 = 40 000 €\nLe magasin est bénéficiaire : ce résultat sert de point de comparaison pour la franchise.",
     indice: "MCV moins charges fixes."
   },
   {
@@ -1610,6 +1711,7 @@ QUESTIONS.push(
     question: "Calcule le CA prévu avec l'enseigne.",
     reponse: { valeur: 460000, unite: "€ HT", decimales: 0, tolerance: 1, signe: false },
     explication: "CA prévu = 400 000 × 1,15 = 460 000 € HT",
+    surLaCopie: "CA prévu = 400 000 × 1,15 = 460 000 € HT\nCette hausse de 60 000 € est une prévision, pas une garantie du réseau.",
     indice: "Une hausse de 15 % : multiplie par 1,15."
   },
   {
@@ -1618,6 +1720,7 @@ QUESTIONS.push(
     question: "Calcule le total des redevances annuelles (enseigne et publicité) sur le CA prévu.",
     reponse: { valeur: 23000, unite: "€", decimales: 0, tolerance: 1, signe: false },
     explication: "Taux total des redevances = 4 % + 1 % = 5 %\nRedevances = 460 000 × 0,05 = 23 000 €\nElles sont proportionnelles au CA : ce sont des charges variables.",
+    surLaCopie: "Redevances = 460 000 × (4 % + 1 %) = 23 000 € par an\nElles augmentent avec le CA : je les classe en charges variables.",
     indice: "Additionne les deux pourcentages, puis applique-les au CA prévu."
   },
   {
@@ -1626,6 +1729,7 @@ QUESTIONS.push(
     question: "Calcule le taux de marge sur coût variable une fois les redevances payées.",
     reponse: { valeur: 58, unite: "%", decimales: 0, tolerance: 0.5, signe: false },
     explication: "Taux de MCV net = 63 % − 5 % = 58 %\nLes redevances s'ajoutent aux charges variables : elles réduisent le taux de MCV de 5 points.",
+    surLaCopie: "Taux de MCV net = 63 % − 5 % = 58 %\nLes redevances effacent le gain des achats groupés : le taux net est inférieur de 2 points au taux actuel (60 %).",
     indice: "Les redevances sont variables : retire-les du taux."
   },
   {
@@ -1635,6 +1739,7 @@ QUESTIONS.push(
     reponse: { valeur: 204000, unite: "€", decimales: 0, tolerance: 1, signe: false },
     erreurs: [ { valeur: 220000, type: "notion", message: "Tu as ajouté tout le droit d'entrée. Il est amorti sur 5 ans : 20 000 divisés par 5 par an." } ],
     explication: "Amortissement du droit d'entrée = [[20 000|5]] = 4 000 € par an\nCharges fixes = 200 000 + 4 000 = 204 000 €",
+    surLaCopie: "Amortissement du droit d'entrée = [[20 000|5]] = 4 000 € par an\nCharges fixes = 200 000 + 4 000 = 204 000 €\nLe droit d'entrée est payé en une fois, mais son coût est réparti sur 5 ans.",
     indice: "Le droit d'entrée est amorti sur 5 ans."
   },
   {
@@ -1644,6 +1749,7 @@ QUESTIONS.push(
     reponse: { valeur: 62800, unite: "€", decimales: 0, tolerance: 1, signe: true },
     erreurs: [ { valeur: 85800, type: "notion", message: "Tu as oublié les redevances (5 % du CA) : utilise le taux de marge sur coût variable net de 58 %." } ],
     explication: "MCV = 460 000 × 0,58 = 266 800 €\nRésultat = 266 800 − 204 000 = 62 800 €\nContre 40 000 € aujourd'hui : + 22 800 €, soit + 57 %.",
+    surLaCopie: "Marge sur coût variable = 460 000 × 0,58 = 266 800 €\nRésultat = 266 800 − 204 000 = 62 800 €\nC'est 22 800 € de plus qu'aujourd'hui, à condition de réaliser les 15 % de CA en plus.",
     indice: "MCV avec le taux net, moins les nouvelles charges fixes."
   },
   {
@@ -1653,6 +1759,7 @@ QUESTIONS.push(
     reponse: { valeur: 420690, unite: "€ HT", decimales: 0, tolerance: 1, signe: false },
     erreurs: [ { valeur: 387302, type: "notion", message: "Tu as oublié les redevances (5 % du CA) : utilise le taux de marge sur coût variable net de 58 %." } ],
     explication: "Il faut une MCV de 204 000 + 40 000 = 244 000 €\nCA = [[244 000|0,58]] = 420 689,66 €, soit 420 690 € HT\nC'est + 5,2 % par rapport au CA actuel : [[420 690 − 400 000|400 000]].",
+    surLaCopie: "Marge sur coût variable nécessaire = 204 000 + 40 000 = 244 000 €\nCA minimal = [[244 000|0,58]] = 420 690 € HT\nIl faut au moins 5,2 % de CA en plus pour que la franchise rapporte autant que la situation actuelle.",
     indice: "Charges fixes plus résultat voulu, divisés par le taux de MCV net."
   },
   {
@@ -1689,6 +1796,7 @@ QUESTIONS.push(
     reponse: { valeur: 61, unite: "%", decimales: 0, tolerance: 0.5, signe: false },
     erreurs: [ { valeur: 156.4, type: "marque-marge" } ],
     explication: "Coût d'achat des marchandises vendues = 228 000 + 36 000 − 30 000 = 234 000 €\nMarge commerciale = 600 000 − 234 000 = 366 000 €\nTaux de marque = [[366 000|600 000]] × 100 = 61 %",
+    surLaCopie: "Coût d'achat des marchandises vendues = 228 000 + 36 000 − 30 000 = 234 000 €\nMarge commerciale = 600 000 − 234 000 = 366 000 €\nTaux de marque = [[366 000|600 000]] × 100 = 61 %. Sur 100 € de ventes HT, le magasin garde 61 € de marge.",
     indice: "Commence par le coût d'achat des marchandises vendues, puis la marge."
   },
   {
@@ -1697,6 +1805,7 @@ QUESTIONS.push(
     question: "Calcule l'excédent brut d'exploitation (EBE) d'Optique Reflets.",
     reponse: { valeur: 54000, unite: "€", decimales: 0, tolerance: 1, signe: true },
     explication: "Valeur ajoutée = 366 000 − 110 000 = 256 000 €\nEBE = 256 000 − 12 000 − 190 000 = 54 000 €",
+    surLaCopie: "Valeur ajoutée = 366 000 − 110 000 = 256 000 €\nEBE = 256 000 − 12 000 − 190 000 = 54 000 €\nL'EBE ne représente que 9 % des ventes : le personnel absorbe près des trois quarts de la valeur ajoutée.",
     indice: "Marge commerciale moins charges externes, impôts, taxes et personnel."
   },
   {
@@ -1705,6 +1814,7 @@ QUESTIONS.push(
     question: "Calcule le résultat net.",
     reponse: { valeur: 14000, unite: "€", decimales: 0, tolerance: 1, signe: true },
     explication: "Résultat d'exploitation = 54 000 − 28 000 = 26 000 €\nRésultat courant avant impôts = 26 000 − 7 000 = 19 000 €\nRésultat net = 19 000 − 5 000 = 14 000 €",
+    surLaCopie: "Résultat d'exploitation = 54 000 − 28 000 = 26 000 €\nRésultat net = 26 000 − 7 000 − 5 000 = 14 000 €\nLe magasin est bénéficiaire, mais ce résultat ne représente que 2,3 % des ventes.",
     indice: "Retire de l'EBE les dotations, les charges financières, puis l'impôt."
   },
   {
@@ -1714,6 +1824,7 @@ QUESTIONS.push(
     reponse: { valeur: 42000, unite: "€", decimales: 0, tolerance: 1, signe: false },
     erreurs: [ { valeur: 14000, type: "notion", message: "C'est le résultat net. La CAF s'obtient en ajoutant les dotations aux amortissements, qui ne sortent pas d'argent." } ],
     explication: "CAF = résultat net + dotations aux amortissements = 14 000 + 28 000 = 42 000 €",
+    surLaCopie: "CAF = résultat net + dotations aux amortissements = 14 000 + 28 000 = 42 000 €\nL'activité dégage 42 000 € pour rembourser les emprunts et investir, trois fois plus que le résultat net.",
     indice: "Les dotations ne sortent pas d'argent : rajoute-les au résultat net."
   },
   {
@@ -1723,6 +1834,7 @@ QUESTIONS.push(
     question: "Calcule le fonds de roulement net global (FRNG) d'Optique Reflets.",
     reponse: { valeur: 30000, unite: "€", decimales: 0, tolerance: 1, signe: true },
     explication: "FRNG = ressources stables − emplois stables = 290 000 − 260 000 = 30 000 €",
+    surLaCopie: "FRNG = ressources stables − emplois stables = 290 000 − 260 000 = 30 000 €\nLes ressources stables financent tous les investissements et laissent 30 000 € pour l'exploitation.",
     indice: "Ressources stables moins emplois stables."
   },
   {
@@ -1731,6 +1843,7 @@ QUESTIONS.push(
     question: "Calcule le besoin en fonds de roulement (BFR), avec son signe.",
     reponse: { valeur: -20000, unite: "€", decimales: 0, tolerance: 1, signe: true },
     explication: "BFR = (stocks + créances clients) − (dettes fournisseurs + dettes fiscales et sociales)\n= (30 000 + 12 000) − (42 000 + 20 000) = 42 000 − 62 000 = −20 000 €\nUn BFR négatif : les dettes d'exploitation financent plus que les stocks et créances.",
+    surLaCopie: "BFR = (30 000 + 12 000) − (42 000 + 20 000) = −20 000 €\nLes dettes d'exploitation dépassent les stocks et les créances : le cycle d'exploitation apporte 20 000 € de trésorerie au lieu d'en consommer.",
     indice: "Actif circulant d'exploitation moins dettes d'exploitation : le résultat peut être négatif."
   },
   {
@@ -1739,6 +1852,7 @@ QUESTIONS.push(
     question: "Calcule la trésorerie nette, avec son signe.",
     reponse: { valeur: 50000, unite: "€", decimales: 0, tolerance: 1, signe: true },
     explication: "Trésorerie nette = FRNG − BFR = 30 000 − (−20 000) = 50 000 €\nVérification : trésorerie active − concours bancaires = 52 000 − 2 000 = 50 000 €",
+    surLaCopie: "Trésorerie nette = FRNG − BFR = 30 000 − (−20 000) = 50 000 €\nVérification : 52 000 − 2 000 = 50 000 €\nLa trésorerie est confortable : le magasin peut payer ses échéances.",
     indice: "Soustraire un nombre négatif revient à ajouter."
   },
   {
@@ -1749,6 +1863,7 @@ QUESTIONS.push(
     reponse: { valeur: 567241, unite: "€ HT", decimales: 0, tolerance: 1, signe: false },
     erreurs: [ { valeur: 190820, type: "notion", message: "Tu as multiplié les charges fixes par le taux. Un seuil de rentabilité se calcule en divisant." }, { valeur: 783333, type: "notion", message: "Tu as divisé par le taux de charges variables. Il faut diviser par le taux de marge sur coût variable." } ],
     explication: "Marge sur coût variable = 600 000 − 252 000 = 348 000 €\nTaux de MCV = [[348 000|600 000]] = 0,58, soit 58 %\nSeuil de rentabilité = [[329 000|0,58]] = 567 241 € HT",
+    surLaCopie: "Marge sur coût variable (MCV) = 600 000 − (234 000 + 18 000) = 348 000 €, soit un taux de [[348 000|600 000]] = 0,58\nSeuil de rentabilité = [[329 000|0,58]] = 567 241 € HT\nLe seuil représente 94,5 % du CA : le magasin est rentable, mais sa marge de sécurité est très faible.",
     indice: "Taux de MCV d'abord, puis charges fixes divisées par ce taux."
   },
   {
@@ -1789,14 +1904,14 @@ QUESTIONS.push(
     id: "U3-240", difficulte: "difficile", epreuve: "U3", theme: "Seuil de rentabilité", session: "complément", type: "redaction",
     question: "Un magasin a un chiffre d'affaires annuel de 300 000 € HT, des charges variables de 180 000 € et des charges fixes de 96 000 €.",
     consigne: "En 2 phrases, indiquez à partir de quand le magasin devient rentable et ce que cela dit de sa situation.",
-    modele: "Le seuil de rentabilité est de 240 000 € de chiffre d'affaires, atteint au bout de 9,6 mois, donc vers mi-septembre. Le magasin dégage 60 000 € de marge de sécurité, soit 20 % du CA : il peut perdre un cinquième de ses ventes sans être déficitaire, mais il doit surveiller ses charges fixes.",
+    modele: "Le seuil de rentabilité est de 240 000 € de chiffre d'affaires, atteint au bout de 9,6 mois, donc vers la mi-octobre. Le magasin dégage 60 000 € de marge de sécurité, soit 20 % du CA : il peut perdre un cinquième de ses ventes sans être déficitaire, mais il doit surveiller ses charges fixes.",
     grille: [
       "Le seuil (240 000 €) est cité.",
       "Il est comparé au CA réel (300 000 €) ou donné en mois (9,6).",
       "Le sens est dit : avant ce seuil le magasin perd de l'argent, après il en gagne ; la marge de sécurité est de 20 %.",
       "Un conseil est donné : baisser les charges fixes, ou augmenter le taux de marge sur coût variable (prix ou achats)."
     ],
-    explication: "Marge sur coût variable = 300 000 − 180 000 = 120 000 €, soit 40 % du CA.\nSeuil de rentabilité = 96 000 / 0,40 = 240 000 €.\nPoint mort = 240 000 / 300 000 × 12 = 9,6 mois, soit mi-septembre environ.\nMarge de sécurité = 300 000 − 240 000 = 60 000 €, soit 20 % du CA."
+    explication: "Marge sur coût variable = 300 000 − 180 000 = 120 000 €, soit 40 % du CA.\nSeuil de rentabilité = 96 000 / 0,40 = 240 000 €.\nPoint mort = 240 000 / 300 000 × 12 = 9,6 mois, soit vers la mi-octobre (9 mois mènent à fin septembre, plus 0,6 × 30 = 18 jours).\nMarge de sécurité = 300 000 − 240 000 = 60 000 €, soit 20 % du CA."
   },
   {
     id: "U3-241", difficulte: "facile", epreuve: "U3", theme: "Analyse financière", session: "complément", type: "redaction",
@@ -1881,6 +1996,7 @@ QUESTIONS.push(
       2: { type: "notion", message: "En déclin, les ventes baissent. Ici elles restent élevées mais ne progressent plus." }
     },
     explication: "Les 4 phases sont le lancement, la croissance, la maturité puis le déclin. Quand les ventes se stabilisent à un niveau élevé et que la concurrence s'intensifie, le produit est en maturité.",
+    surLaCopie: "Les ventes se sont stabilisées et la concurrence propose des modèles très proches : la monture est en phase de maturité.\nLe magasin peut la relancer (nouveaux coloris, promotion) ou préparer le modèle qui la remplacera.",
     indice: "Les ventes ne montent plus, mais elles ne baissent pas non plus."
   },
   {
@@ -1893,6 +2009,7 @@ QUESTIONS.push(
       { valeur: 3.6, type: "notion", message: "Tu as divisé par 3 860, les courriers sans réponse. Le taux se calcule sur tous les courriers envoyés : 4 000." }
     ],
     explication: "Taux de réponse = [[140|4 000]] × 100 = 3,5 %.",
+    surLaCopie: "Taux de réponse = [[140|4 000]] × 100 = 3,5 %\nPour juger l'action, il faut comparer la marge laissée par ces 140 clients au coût de l'envoi.",
     indice: "Réponses reçues divisées par courriers envoyés."
   },
   {
@@ -1905,6 +2022,7 @@ QUESTIONS.push(
       { valeur: 0.025, type: "notion", message: "Tu as divisé les clients par le budget. Il faut diviser le budget par le nombre de nouveaux clients." }
     ],
     explication: "Coût d'acquisition = [[1 800|45]] = 40 € par nouveau client. (Le coût par personne touchée serait 1 800 ÷ 600 = 3 €.)",
+    surLaCopie: "Coût d'acquisition = [[coût de la campagne|nouveaux clients]] = [[1 800|45]] = 40 €\nChaque nouveau client a coûté 40 € : la campagne est rentable si un client rapporte plus de 40 € de marge.",
     indice: "Le budget se partage entre les clients gagnés, pas entre les personnes touchées."
   },
   {
@@ -1917,6 +2035,7 @@ QUESTIONS.push(
       { valeur: 8, type: "notion", message: "C'est le taux d'entrée (400 entrées sur 5 000 passants). Le taux de transformation, lui, part des entrées." }
     ],
     explication: "Taux de transformation = [[acheteurs|entrées]] = [[120|400]] = 30 %. Le taux d'entrée, lui, vaut [[400|5 000]] = 8 %.",
+    surLaCopie: "Taux de transformation = [[acheteurs|entrées]] = [[120|400]] × 100 = 30 %\nSept visiteurs sur dix repartent sans acheter : l'accueil et le conseil peuvent encore faire gagner des ventes.",
     indice: "Combien de visiteurs entrés ressortent avec un achat ?"
   },
   {
@@ -1929,6 +2048,7 @@ QUESTIONS.push(
       { valeur: 2700, type: "notion", message: "2 700 € est le gain en euros (4 200 − 1 500). La question demande un pourcentage : divise-le par le coût." }
     ],
     explication: "Gain moins coût = 4 200 − 1 500 = 2 700 €. Rentabilité = [[2 700|1 500]] × 100 = 180 %. Chaque euro dépensé en a rapporté 1,80 de plus.",
+    surLaCopie: "Rentabilité = [[4 200 − 1 500|1 500]] × 100 = 180 %\nL'action a rapporté 2 700 € une fois son coût payé : elle est rentable et peut être renouvelée.",
     indice: "Commence par le gain net, puis compare-le à la dépense."
   },
   {
@@ -1941,6 +2061,7 @@ QUESTIONS.push(
       { valeur: 58, type: "ht-ttc", message: "Tu as calculé la marge avec le prix TTC (120 − 50). La marge se calcule hors taxes : retire d'abord la TVA du prix remisé." }
     ],
     explication: "Prix remisé TTC = 150 × 0,80 = 120 €. Prix HT = 120 ÷ 1,2 = 100 €. Marge = 100 − 50 = 50 €. Taux de marque = [[50|100]] = 50 %. (Le taux de marge vaudrait 100 %.)",
+    surLaCopie: "Prix remisé = 150 × 0,80 = 120 € TTC, soit [[120|1,2]] = 100 € HT\nTaux de marque = [[100 − 50|100]] = 0,50, soit 50 %\nAvant remise, le taux était de [[125 − 50|125]] = 0,60, soit 60 % : la promotion coûte 10 points.",
     indice: "Retire la TVA avant de calculer la marge, puis divise par le prix de vente HT."
   },
   {
@@ -1949,6 +2070,7 @@ QUESTIONS.push(
     choix: ["Obtenir leur accord préalable à recevoir ce type de message", "Rien : un e-mail promotionnel est toujours autorisé", "Demander l'autorisation à la mairie", "Envoyer le message à moins de 100 personnes"],
     bonne: 0,
     explication: "Pour prospecter des particuliers par e-mail, il faut en principe leur consentement préalable, et chaque message doit proposer de se désinscrire facilement. Le fichier clients est protégé par le RGPD.",
+    surLaCopie: "Règle : prospecter un particulier par e-mail demande en principe son consentement préalable, et chaque message permet de se désinscrire.\nCes personnes ne sont pas clientes : l'opticien doit d'abord recueillir leur accord.",
     indice: "Le droit protège les particuliers contre la prospection non souhaitée."
   },
   {
@@ -1991,6 +2113,7 @@ QUESTIONS.push(
       { valeur: 12540, type: "notion", message: "Tu as ajouté l'indemnité à la rémunération totale. La question demande seulement l'indemnité, soit 10 % de la rémunération." }
     ],
     explication: "Rémunération brute totale = 1 900 × 6 = 11 400 €. Indemnité de fin de contrat = 11 400 × 10 % = 1 140 €. Elle n'est pas due dans certains cas, par exemple si le salarié refuse un CDI ou si le CDD est un contrat saisonnier.",
+    surLaCopie: "Rémunération brute totale = 1 900 × 6 = 11 400 €\nIndemnité de fin de contrat = 11 400 × 10 % = 1 140 €\nL'employeur la verse à la fin du CDD, en plus du dernier salaire.",
     indice: "Calcule d'abord ce que le salarié a gagné sur tout le contrat."
   },
   {
@@ -2015,6 +2138,7 @@ QUESTIONS.push(
       { valeur: 24, type: "notion", message: "Tu as compté 3 jours par mois. Le droit est de 2,5 jours ouvrables par mois travaillé." }
     ],
     explication: "Jours ouvrables acquis = 2,5 × 8 = 20 jours. Sur une année complète : 2,5 × 12 = 30 jours ouvrables, soit 5 semaines. Les jours ouvrables vont du lundi au samedi.",
+    surLaCopie: "Congés acquis = 2,5 × 8 = 20 jours ouvrables\nUne semaine compte 6 jours ouvrables : la salariée peut prendre 3 semaines et 2 jours de congés.",
     indice: "Multiplie le nombre de mois travaillés par le droit mensuel."
   },
   {
@@ -2035,6 +2159,7 @@ QUESTIONS.push(
       { valeur: 108, type: "notion", message: "Tu as appliqué 50 %. Les 8 premières heures supplémentaires sont majorées de 25 %, et ici il n'y en a que 6." }
     ],
     explication: "Taux majoré = 12 × 1,25 = 15 € de l'heure. Rémunération = 6 × 15 = 90 €.",
+    surLaCopie: "Taux horaire majoré = 12 × 1,25 = 15 €\nRémunération = 6 × 15 = 90 € brut\nLa majoration de 25 % s'applique aux 8 premières heures supplémentaires : les 6 heures y ont droit.",
     indice: "Calcule le taux horaire majoré avant de multiplier par les heures."
   },
   {
@@ -2043,6 +2168,7 @@ QUESTIONS.push(
     choix: ["L'employeur doit mettre en place une complémentaire santé collective et la financer au moins à 50 %", "Elle est facultative, l'employeur fait comme il veut, sauf s'il emploie plus de dix salariés : en dessous de ce seuil, aucune complémentaire santé n'est exigée", "Elle est obligatoire seulement pour les cadres", "L'employeur doit la financer à 100 %"],
     bonne: 0,
     explication: "Depuis 2016, tout employeur du secteur privé doit proposer à ses salariés une complémentaire santé collective, dont il finance au moins 50 % de la cotisation. Elle couvre au minimum un panier de soins défini par la loi, optique comprise.",
+    surLaCopie: "Règle : tout employeur du secteur privé doit proposer une complémentaire santé collective et en financer au moins la moitié.\nL'obligation ne dépend pas de l'effectif : avec trois salariés, l'opticien doit la mettre en place.",
     indice: "L'obligation concerne tous les salariés et le financement est partagé."
   },
   {
@@ -2086,6 +2212,7 @@ QUESTIONS.push(
     choix: ["Rien, il est libre de refuser", "Une indemnité d'éviction", "Un mois de loyer gratuit", "Le triple du dépôt de garantie"],
     bonne: 1,
     explication: "Le locataire a droit au renouvellement de son bail. Si le bailleur refuse sans motif grave, il doit payer une indemnité d'éviction, qui compense notamment la perte du fonds de commerce. Il peut refuser sans indemnité pour un motif grave, par exemple un loyer impayé répété.",
+    surLaCopie: "Règle : le locataire a droit au renouvellement de son bail commercial.\nLe bailleur refuse sans motif grave : il doit payer une indemnité d'éviction, car le magasin risque de perdre sa clientèle en quittant le local.",
     indice: "Le locataire est protégé car son fonds de commerce dépend du local."
   },
   {
@@ -2105,6 +2232,7 @@ QUESTIONS.push(
       { valeur: 133, type: "notion", message: "Tu as divisé le chiffre d'affaires par le prix. Il faut diviser le prix par le chiffre d'affaires." }
     ],
     explication: "Prix ÷ CA HT moyen = [[180 000|240 000]] = 0,75, soit 75 %. Ce pourcentage sert à juger si le prix demandé est cohérent avec les usages du secteur.",
+    surLaCopie: "Prix en pourcentage du CA = [[180 000|240 000]] × 100 = 75 %\nPour juger ce prix, je le compare aux usages de la profession, puis aux bénéfices réels du magasin.",
     indice: "Le prix est la partie, le chiffre d'affaires est le tout."
   },
   {
@@ -2143,9 +2271,10 @@ QUESTIONS.push(
   {
     id: "U3-273", difficulte: "difficile", epreuve: "U3", theme: "Réglementation de l'opticien", session: "complément",
     question: "Un client de 50 ans présente une ordonnance de lunettes datée de 4 ans. L'opticien peut-il adapter la correction à partir de cette ordonnance ?",
-    choix: ["Oui, une ordonnance reste valable 5 ans à tout âge, et l'opticien peut donc adapter la correction à partir de cette ordonnance sans autre condition", "Non : à partir de 42 ans, une ordonnance de plus de 3 ans ne permet plus l'adaptation par l'opticien", "Oui, à condition d'en informer la mutuelle", "Oui, si le client signe une décharge"],
+    choix: ["Oui, une ordonnance reste valable 5 ans à tout âge, et l'opticien peut donc adapter la correction à partir de cette ordonnance sans autre condition", "Non : au-delà de 42 ans, une ordonnance de plus de 3 ans ne permet plus l'adaptation par l'opticien", "Oui, à condition d'en informer la mutuelle", "Oui, si le client signe une décharge"],
     bonne: 1,
     explication: "L'opticien ne peut adapter une prescription que si elle est récente : moins d'un an pour un enfant de moins de 16 ans, moins de 5 ans de 16 à 42 ans, moins de 3 ans au-delà de 42 ans. Ici, 4 ans pour un client de 50 ans : il faut une nouvelle ordonnance.",
+    surLaCopie: "Règle : au-delà de 42 ans, l'opticien ne peut adapter la correction que si l'ordonnance date de moins de 3 ans.\nLe client a 50 ans et son ordonnance date de 4 ans : l'adaptation est impossible. Je l'oriente vers l'ophtalmologiste pour une nouvelle ordonnance.",
     indice: "Le délai de validité dépend de l'âge du client."
   },
   {
@@ -2170,6 +2299,7 @@ QUESTIONS.push(
     choix: ["Il a 14 jours pour se rétracter, comme pour tout achat de produit de consommation, qu'il soit fait en magasin ou à distance, et le magasin doit alors le rembourser intégralement", "Il n'a pas de droit de rétractation légal pour un achat en magasin : le magasin peut reprendre l'équipement par geste commercial", "Il a 7 jours pour se rétracter", "Le remboursement est automatique sous 30 jours"],
     bonne: 1,
     explication: "Le droit de rétractation de 14 jours concerne les ventes à distance et hors établissement. Pour un achat en magasin, il n'existe pas : le magasin est libre de reprendre ou non l'équipement, et des verres correcteurs fabriqués sur mesure ne sont de toute façon pas repris.",
+    surLaCopie: "Règle : le droit de rétractation de 14 jours concerne les ventes à distance et hors établissement.\nLe client a acheté en magasin : il ne peut pas se rétracter. Le magasin peut reprendre l'équipement par geste commercial, sans y être obligé.",
     indice: "Le délai de 14 jours ne concerne pas les achats faits dans le magasin."
   },
   {
@@ -2181,6 +2311,7 @@ QUESTIONS.push(
       { valeur: 8, type: "notion", message: "Tu as divisé le marché par le chiffre d'affaires du magasin. La part de marché est le chiffre d'affaires du magasin divisé par le marché." }
     ],
     explication: "Part de marché = [[150 000|1 200 000]] × 100 = 12,5 %.",
+    surLaCopie: "Part de marché = [[CA du magasin|CA du marché]] = [[150 000|1 200 000]] × 100 = 12,5 %\nLe magasin réalise un huitième des ventes d'optique de la zone.",
     indice: "Ce que prend le magasin, rapporté au marché total de la zone."
   },
   {
@@ -2192,6 +2323,7 @@ QUESTIONS.push(
       1: { type: "notion", message: "Une opportunité vient de l'extérieur (marché, loi, concurrence). Ici, ce sont des moyens propres au magasin : c'est interne." }
     },
     explication: "Les forces et les faiblesses sont internes au magasin (équipe, atelier, stock). Les opportunités et les menaces sont externes (marché, concurrents, réglementation). Une équipe qualifiée et un atelier sont des atouts propres : des forces.",
+    surLaCopie: "L'équipe et l'atelier appartiennent au magasin et jouent en sa faveur : ce sont des forces.\nLe magasin peut les mettre en avant face aux concurrents, par exemple avec un montage rapide sur place.",
     indice: "Interne ou externe au magasin ?"
   },
   {
@@ -2222,6 +2354,7 @@ QUESTIONS.push(
       { valeur: 150, type: "ht-ttc", message: "150 € est le prix de vente HT. Il reste à ajouter la TVA de 20 % pour obtenir le prix TTC que paie le client." }
     ],
     explication: "Prix de vente HT = 60 × 2,5 = 150 €. Prix de vente TTC = 150 × 1,20 = 180 €.",
+    surLaCopie: "Prix de vente HT = 60 × 2,5 = 150 €\nPrix de vente TTC = 150 × 1,2 = 180 €\nLa monture est affichée 180 € ; le magasin garde 150 − 60 = 90 € de marge brute.",
     indice: "Applique d'abord le coefficient, puis la TVA."
   },
   {
@@ -2233,6 +2366,7 @@ QUESTIONS.push(
       { valeur: 2.5, type: "ht-ttc", message: "Tu as divisé le prix de vente HT (250 €) par l'achat. Ici le coefficient demandé part du prix de vente TTC : 300 ÷ 100." }
     ],
     explication: "Coefficient = prix de vente TTC ÷ prix d'achat HT = [[300|100]] = 3. Sur le prix de vente HT, le coefficient serait [[250|100]] = 2,5.",
+    surLaCopie: "Coefficient multiplicateur = [[prix de vente TTC|coût d'achat HT]] = [[300|100]] = 3\nPour passer de l'achat HT au prix affiché, l'opticien multiplie par 3 : la TVA est déjà comprise dans ce coefficient.",
     indice: "Divise le prix payé par le client par le prix d'achat HT."
   },
   {
@@ -2244,6 +2378,7 @@ QUESTIONS.push(
       { valeur: 40, type: "marque-marge", message: "40 % est le taux de marque (marge ÷ prix de vente). Le taux de marge se calcule sur le prix d'achat." }
     ],
     explication: "Marge = 200 − 120 = 80 €. Taux de marge = [[80|120]] = 66,7 %. (Le taux de marque vaut [[80|200]] = 40 %.)",
+    surLaCopie: "Marge brute = 200 − 120 = 80 €\nTaux de marge = [[80|120]] × 100 = 66,7 %\nPour 100 € d'achat HT, le verre rapporte environ 66,67 € de marge.",
     indice: "Le taux de marge compare la marge au prix d'achat."
   },
   {
@@ -2255,6 +2390,7 @@ QUESTIONS.push(
       { valeur: 126, type: "marque-marge", message: "Tu as ajouté 40 % au prix d'achat : c'est un taux de marge. Un taux de marque de 40 % se calcule sur le prix de vente." }
     ],
     explication: "Prix d'achat = prix de vente × (1 − taux de marque). Donc prix de vente HT = [[90|0,60]] = 150 €. Contrôle : marge = 60 €, soit 40 % de 150 €.",
+    surLaCopie: "Avec un taux de marque de 40 %, le coût d'achat représente 60 % du prix de vente HT.\nPrix de vente HT = [[90|0,60]] = 150 €\nVérification : marge = 150 − 90 = 60 €, soit [[60|150]] = 0,40.",
     indice: "Le prix d'achat représente 60 % du prix de vente."
   },
   {
@@ -2271,6 +2407,7 @@ QUESTIONS.push(
     choix: ["C'est libre, chacun fixe ses prix", "La revente à perte est en principe interdite", "C'est permis si le prix reste au-dessus de la moitié du prix d'achat", "C'est permis avec une autorisation de la mairie"],
     bonne: 1,
     explication: "La revente à perte, c'est-à-dire sous le prix d'achat effectif, est interdite en principe. Il existe des exceptions, notamment les soldes, les produits démodés ou la fin de saison.",
+    surLaCopie: "Règle : revendre un produit sous son prix d'achat effectif est interdit, sauf exceptions comme les soldes.\nL'opticien est hors période de soldes : il ne peut pas vendre la monture à ce prix. Il peut réduire sa marge, ou attendre les soldes pour l'écouler.",
     indice: "Le droit protège la concurrence contre les prix cassés."
   },
   {
@@ -2291,6 +2428,7 @@ QUESTIONS.push(
       { valeur: 84000, type: "notion", message: "84 000 € sont les charges fixes. Le seuil est le chiffre d'affaires qui couvre ces charges : divise-les par le taux de marge sur coût variable." }
     ],
     explication: "Marge sur coût variable = 350 000 − 245 000 = 105 000 €, soit 30 % du CA. Seuil de rentabilité = [[84 000|0,30]] = 280 000 €.",
+    surLaCopie: "Marge sur coût variable (MCV) = 350 000 − 245 000 = 105 000 €, soit un taux de [[105 000|350 000]] = 0,30\nSeuil de rentabilité = [[84 000|0,30]] = 280 000 € HT\nLe magasin est rentable, avec une marge de sécurité de 70 000 €, soit 20 % du CA.",
     indice: "Calcule d'abord le taux de marge sur coût variable."
   },
   {
@@ -2303,6 +2441,7 @@ QUESTIONS.push(
       { valeur: 0.75, type: "notion", message: "0,75 est le rapport seuil ÷ CA, pas une durée. Multiplie-le par 12 pour obtenir des mois." }
     ],
     explication: "Point mort = [[300 000|400 000]] × 12 = 0,75 × 12 = 9 mois, soit fin septembre.",
+    surLaCopie: "Point mort = [[seuil de rentabilité|CA]] × 12 = [[300 000|400 000]] × 12 = 9 mois\nLe seuil est atteint fin septembre : à partir d'octobre, le magasin gagne de l'argent.",
     indice: "Quelle fraction de l'année faut-il pour atteindre le seuil ?"
   },
   {
@@ -2315,6 +2454,7 @@ QUESTIONS.push(
       { valeur: 100000, type: "notion", message: "100 000 € est la marge de sécurité en euros. La question demande un pourcentage du chiffre d'affaires." }
     ],
     explication: "Marge de sécurité = 500 000 − 400 000 = 100 000 €. En pourcentage : [[100 000|500 000]] = 20 % du CA.",
+    surLaCopie: "Marge de sécurité = CA − seuil de rentabilité = 500 000 − 400 000 = 100 000 €\nEn pourcentage : [[100 000|500 000]] × 100 = 20 % du CA\nLe CA peut baisser de 20 % avant que le magasin ne perde de l'argent.",
     indice: "Commence par l'écart entre le CA et le seuil, en euros."
   },
   {
@@ -2327,6 +2467,7 @@ QUESTIONS.push(
       { valeur: 204000, type: "notion", message: "Tu as retiré les charges fixes du chiffre d'affaires. Le résultat part de la marge sur coût variable, pas du chiffre d'affaires." }
     ],
     explication: "Marge sur coût variable = 300 000 × 0,40 = 120 000 €. Résultat = 120 000 − 96 000 = 24 000 €.",
+    surLaCopie: "Marge sur coût variable = 300 000 × 0,40 = 120 000 €\nRésultat = 120 000 − 96 000 = 24 000 €\nLe magasin est bénéficiaire : il garde 8 € pour 100 € de ventes HT.",
     indice: "Résultat = marge sur coût variable moins charges fixes."
   },
   {
@@ -2343,6 +2484,7 @@ QUESTIONS.push(
     choix: ["Il le fait monter", "Il le fait baisser", "Il ne change rien", "Il supprime les charges fixes"],
     bonne: 1,
     explication: "Seuil = charges fixes ÷ taux de marge sur coût variable. Si le taux augmente et que les charges fixes ne changent pas, le seuil diminue : le magasin devient rentable plus vite.",
+    surLaCopie: "Seuil de rentabilité = charges fixes ÷ taux de marge sur coût variable\nLe taux augmente et les charges fixes ne changent pas : le seuil baisse. Le magasin commence à gagner de l'argent plus tôt dans l'année.",
     indice: "Le taux est au dénominateur de la formule du seuil."
   },
   {
@@ -2354,6 +2496,7 @@ QUESTIONS.push(
       { valeur: 4320, type: "ht-ttc", message: "Tu as utilisé le prix TTC. Une entreprise récupère la TVA : l'équipement s'amortit sur sa valeur hors taxes." }
     ],
     explication: "Annuité d'amortissement linéaire = [[18 000|5]] = 3 600 € par an, calculée sur la valeur hors taxes.",
+    surLaCopie: "Annuité = [[valeur HT|durée]] = [[18 000|5]] = 3 600 €\nJe pars du prix HT, car la TVA est récupérable. Le résultat supporte 3 600 € de charge par an pendant 5 ans.",
     indice: "Divise la valeur d'origine HT par la durée d'utilisation."
   },
   {
@@ -2365,6 +2508,7 @@ QUESTIONS.push(
       { valeur: 8, type: "notion", message: "8 est la durée en années. Le taux est la part de la valeur amortie chaque année : 1 ÷ 8." }
     ],
     explication: "Taux d'amortissement linéaire = [[1|8]] = 0,125, soit 12,5 % par an.",
+    surLaCopie: "Taux d'amortissement = [[1|durée]] = [[1|8]] = 0,125, soit 12,5 %\nChaque année, le magasin passe en charge 12,5 % de la valeur HT du matériel.",
     indice: "Chaque année, on amortit une fraction égale de la valeur."
   },
   {
@@ -2377,6 +2521,7 @@ QUESTIONS.push(
       { valeur: 20000, type: "notion", message: "Tu n'as retiré qu'une annuité. Après 4 ans, il faut retirer 4 annuités." }
     ],
     explication: "Annuité = 24 000 ÷ 6 = 4 000 €. Amortissements cumulés après 4 ans = 4 × 4 000 = 16 000 €. Valeur nette comptable = 24 000 − 16 000 = 8 000 €.",
+    surLaCopie: "Annuité = [[24 000|6]] = 4 000 €. Amortissements cumulés = 4 × 4 000 = 16 000 €\nValeur nette comptable = 24 000 − 16 000 = 8 000 €\nAu bilan, il reste deux annuités à amortir.",
     indice: "Calcule l'annuité, multiplie par 4, puis soustrais."
   },
   {
@@ -2388,6 +2533,7 @@ QUESTIONS.push(
       { valeur: 52000, type: "notion", message: "52 000 € est le capital plus une année d'intérêts. La question demande seulement les intérêts d'une année." }
     ],
     explication: "Intérêts annuels = 50 000 × 4 % = 2 000 €. Le capital de 50 000 € est remboursé à la fin.",
+    surLaCopie: "Intérêts annuels = 50 000 × 4 % = 2 000 €\nLe capital n'est remboursé qu'à la fin : les intérêts restent les mêmes chaque année, et le magasin doit prévoir 50 000 € à l'échéance.",
     indice: "Applique le taux au capital emprunté."
   },
   {
@@ -2411,6 +2557,7 @@ QUESTIONS.push(
       { valeur: 100000, type: "notion", message: "Tu as additionné les trois montants. Les dettes fournisseurs se soustraient." }
     ],
     explication: "BFR = stock + créances clients − dettes fournisseurs = 40 000 + 25 000 − 35 000 = 30 000 €.",
+    surLaCopie: "BFR = stock + créances clients − dettes fournisseurs\n= 40 000 + 25 000 − 35 000 = 30 000 €\nLe cycle d'exploitation immobilise 30 000 €, que le magasin doit financer.",
     indice: "Ce que le magasin doit financer moins ce que ses fournisseurs lui avancent."
   },
   {
@@ -2423,6 +2570,7 @@ QUESTIONS.push(
       { valeur: 75000, type: "notion", message: "Tu as additionné le FRNG et le BFR. La trésorerie nette est la différence entre les deux." }
     ],
     explication: "Trésorerie nette = FRNG − BFR = 45 000 − 30 000 = 15 000 €. Elle est positive : le magasin n'a pas besoin de découvert.",
+    surLaCopie: "Trésorerie nette = FRNG − BFR = 45 000 − 30 000 = 15 000 €\nLe FRNG finance tout le BFR et laisse 15 000 € disponibles : l'équilibre financier est assuré.",
     indice: "Soustrais le besoin du fonds de roulement."
   },
   {
@@ -2434,6 +2582,7 @@ QUESTIONS.push(
       { valeur: 12.5, type: "notion", message: "Tu as divisé le chiffre d'affaires par le résultat. Le résultat est au numérateur." }
     ],
     explication: "Rentabilité commerciale = [[24 000|300 000]] = 8 %. Sur 100 € de ventes HT, le magasin garde 8 € de résultat.",
+    surLaCopie: "Rentabilité commerciale = [[résultat net|CA HT]] = [[24 000|300 000]] × 100 = 8 %\nSur 100 € de ventes HT, il reste 8 € de résultat une fois toutes les charges payées.",
     indice: "Quelle part de chaque euro vendu reste en résultat ?"
   },
   {
@@ -2446,6 +2595,7 @@ QUESTIONS.push(
       { valeur: 210000, type: "notion", message: "210 000 € est le coût d'achat des marchandises vendues. La marge commerciale se calcule en retirant ce coût des ventes." }
     ],
     explication: "Coût d'achat des marchandises vendues = achats + stock initial − stock final = 220 000 + 30 000 − 40 000 = 210 000 €. Marge commerciale = 400 000 − 210 000 = 190 000 €.",
+    surLaCopie: "Coût d'achat des marchandises vendues = 220 000 + 30 000 − 40 000 = 210 000 €\nMarge commerciale = 400 000 − 210 000 = 190 000 €\nElle représente 47,5 % des ventes HT.",
     indice: "Seules les marchandises vendues comptent : corrige les achats du stock."
   },
   {
@@ -2457,6 +2607,7 @@ QUESTIONS.push(
       { valeur: 6000, type: "notion", message: "Tu as retiré les dotations. Ce sont des charges non décaissées : on les ajoute au résultat pour obtenir l'argent réellement dégagé." }
     ],
     explication: "CAF = résultat net + dotations aux amortissements = 24 000 + 18 000 = 42 000 €. Les dotations sont une charge qui ne sort pas de la caisse.",
+    surLaCopie: "CAF = résultat net + dotations aux amortissements = 24 000 + 18 000 = 42 000 €\nLe magasin dégage 42 000 € par son activité pour rembourser ses emprunts et investir.",
     indice: "Une dotation est une charge qui ne coûte pas d'argent sur le moment."
   },
   {
@@ -2468,6 +2619,7 @@ QUESTIONS.push(
       { valeur: 125, type: "notion", message: "Tu as divisé les capitaux propres par les dettes. Les dettes financières sont au numérateur." }
     ],
     explication: "Ratio d'endettement = [[80 000|100 000]] = 80 %. Plus il est élevé, plus le magasin dépend de ses emprunts.",
+    surLaCopie: "Ratio d'endettement = [[80 000|100 000]] × 100 = 80 %\nIl est inférieur à 100 % : les dettes financières restent sous les capitaux propres, le magasin garde une capacité d'emprunt.",
     indice: "Compare ce que le magasin doit à ce que lui ont apporté ses propriétaires."
   },
   {
@@ -2611,6 +2763,7 @@ QUESTIONS.push(
       { valeur: 0.0067, type: "notion", message: "Tu as divisé le nombre de ventes par le chiffre d'affaires. Le panier moyen se calcule avec le chiffre d'affaires au numérateur." }
     ],
     explication: "Panier moyen = [[48 000|320]] = 150 € par vente.",
+    surLaCopie: "Panier moyen = [[CA HT|nombre de ventes]] = [[48 000|320]] = 150 € HT\nPour augmenter son CA, le magasin peut agir sur ce panier moyen ou sur le nombre de ventes.",
     indice: "Chiffre d'affaires divisé par nombre de ventes."
   },
   {
@@ -2623,6 +2776,7 @@ QUESTIONS.push(
       { valeur: 139, type: "notion", message: "Tu as divisé les 250 clients par les 180 revenus. Le taux se calcule avec les clients revenus au numérateur." }
     ],
     explication: "Taux de fidélisation = [[180|250]] = 72 %. Les 70 clients non revenus représentent 28 % de perte.",
+    surLaCopie: "Taux de fidélisation = [[180|250]] × 100 = 72 %\nLes 70 clients qui ne sont pas revenus sont à relancer, par exemple avec un rappel de renouvellement.",
     indice: "Compare ceux qui sont revenus à ceux de l'an dernier."
   },
   {
@@ -2631,6 +2785,7 @@ QUESTIONS.push(
     choix: ["Les habitants de la zone consomment, en moyenne, 10 % de plus que la moyenne nationale", "Les habitants consomment 10 % de moins que la moyenne nationale de leur département", "La zone compte 110 habitants", "Le magasin gagnera 10 % de plus"],
     bonne: 0,
     explication: "L'IDC compare la consommation d'une zone à la moyenne nationale, fixée à 100. Un IDC de 110 indique une consommation supérieure de 10 % ; un IDC de 90 une consommation inférieure de 10 %.",
+    surLaCopie: "L'IDC se compare à 100, la moyenne nationale. À 110, les habitants dépensent 10 % de plus que la moyenne.\nPour estimer le marché réel de la zone, je multiplie le marché potentiel par 1,10.",
     indice: "La moyenne nationale vaut 100."
   },
   {
@@ -2642,6 +2797,7 @@ QUESTIONS.push(
       { valeur: 2500, type: "notion", message: "2 500 est le nombre d'habitants par magasin. La question demande le nombre de magasins pour 10 000 habitants." }
     ],
     explication: "Densité = [[12 × 10 000|30 000]] = 4 magasins pour 10 000 habitants. Une densité élevée indique une forte concurrence.",
+    surLaCopie: "Densité = [[12|30 000]] × 10 000 = 4 magasins pour 10 000 habitants\nCe chiffre se compare à la moyenne du département : s'il est plus élevé, la zone est plus concurrentielle.",
     indice: "Ramène le nombre de magasins à 10 000 habitants."
   },
   {
@@ -2653,6 +2809,7 @@ QUESTIONS.push(
       { valeur: 23.1, type: "notion", message: "Tu as divisé l'écart par le nouveau résultat. L'évolution se calcule par rapport à la valeur de départ : 20 000 €." }
     ],
     explication: "Évolution = [[26 000 − 20 000|20 000]] = [[6 000|20 000]] = +30 %.",
+    surLaCopie: "Évolution = [[26 000 − 20 000|20 000]] × 100 = +30 %\nLe résultat progresse de 6 000 € en un an. Pour l'expliquer, je regarde l'évolution du CA et celle des charges.",
     indice: "On compare l'écart à la valeur de départ."
   },
   {
@@ -2683,6 +2840,7 @@ QUESTIONS.push(
       { valeur: 155.52, type: "ht-ttc", message: "Le coefficient de 2,7 donne déjà le prix TTC : il ne faut pas ajouter la TVA une seconde fois." }
     ],
     explication: "Le coefficient multiplicateur passe du coût d'achat HT au prix de vente TTC.\nPV TTC = 48 × 2,7 = 129,60 €.",
+    surLaCopie: "Prix de vente TTC = coût d'achat HT × coefficient = 48 × 2,7 = 129,60 €\nC'est le prix affiché au client, TVA comprise.",
     indice: "Le coefficient s'applique au coût d'achat HT et donne le prix TTC."
   },
   {
@@ -2701,6 +2859,7 @@ QUESTIONS.push(
       { valeur: 62.96, type: "ht-ttc", message: "Tu as travaillé avec le prix TTC. Les taux se calculent toujours en HT : enlève d'abord la TVA." }
     ],
     explication: "On travaille en HT.\nPV HT = [[129,60|1,2]] = 108 €\nMarge brute = 108 − 48 = 60 €\nTaux de marque = [[marge|PV HT]] = [[60|108]] ≈ 0,5556, soit 55,56 %.",
+    surLaCopie: "Prix de vente HT = [[129,60|1,2]] = 108 €. Marge brute = 108 − 48 = 60 €\nTaux de marque = [[60|108]] × 100 = 55,56 %\nUn peu plus de la moitié du prix de vente HT sert à payer les charges et à dégager un résultat.",
     indice: "Enlève la TVA du prix de vente, calcule la marge, puis divise-la par le prix de vente HT."
   },
   {
@@ -2716,6 +2875,7 @@ QUESTIONS.push(
     bonne: 3,
     erreurs: { 0: "marque-marge" },
     explication: "Même marge de 60 €, deux bases différentes.\nTaux de marge = [[60|48]] = 125 % (sur le coût d'achat HT).\nTaux de marque = [[60|108]] ≈ 55,56 % (sur le prix de vente HT).\nUn taux de marge peut dépasser 100 %, un taux de marque jamais.",
+    surLaCopie: "Taux de marge = [[60|48]] × 100 = 125 %. Taux de marque = [[60|108]] × 100 = 55,56 %\nLa marge est la même (60 €), la base change : coût d'achat pour le représentant, prix de vente HT pour le gérant.\nLes deux ont raison.",
     indice: "Le taux de marge et le taux de marque divisent la même marge par deux prix différents."
   },
   {
@@ -2732,6 +2892,7 @@ QUESTIONS.push(
     reponse: { valeur: 840000, unite: "€ TTC", decimales: 0, tolerance: 1, signe: false },
     erreurs: [{ valeur: 2520000, type: "notion", message: "C'est la dépense de 3 ans. Un porteur ne renouvelle ses lunettes qu'une fois tous les 3 ans : divise par 3." }],
     explication: "Porteurs : 14 000 × 0,60 = 8 400.\nDépense sur 3 ans : 8 400 × 300 = 2 520 000 € TTC.\nMarché potentiel annuel = [[2 520 000|3]] = 840 000 € TTC.",
+    surLaCopie: "Porteurs = 14 000 × 0,60 = 8 400 personnes\nMarché potentiel annuel = [[8 400 × 300|3]] = 840 000 € TTC\nC'est la dépense annuelle attendue dans la zone, tous magasins confondus.",
     indice: "Nombre de porteurs × panier moyen, puis ramène à une seule année."
   },
   {
@@ -2748,6 +2909,7 @@ QUESTIONS.push(
     reponse: { valeur: 49000, unite: "€ HT", decimales: 0, tolerance: 1, signe: false },
     erreurs: [{ valeur: 58800, type: "ht-ttc", message: "58 800 € est le chiffre d'affaires TTC. Le chiffre d'affaires se donne HT : divise par 1,2." }],
     explication: "CA TTC = 840 000 × 0,07 = 58 800 €.\nCA HT = [[58 800|1,2]] = 49 000 €.",
+    surLaCopie: "CA = 840 000 × 0,07 = 58 800 € TTC, soit [[58 800|1,2]] = 49 000 € HT\nC'est ce CA HT que l'opticien retient pour son compte de résultat prévisionnel.",
     indice: "Applique la part de marché, puis enlève la TVA."
   }
 );
@@ -2775,6 +2937,7 @@ QUESTIONS.push(
     choix: ["Non, une ordonnance n'est valable que 1 an", "Non, seul un médecin peut changer une correction", "Oui, sans limite de durée", "Oui : entre 16 et 42 ans, l'ordonnance permet l'adaptation pendant 5 ans"],
     bonne: 3,
     explication: "L'opticien peut adapter une correction si l'ordonnance date de moins de 5 ans entre 16 et 42 ans, de moins de 3 ans au-delà de 42 ans, et si le médecin ne s'y est pas opposé. À 40 ans, avec une ordonnance de 4 ans et 10 mois, c'est encore possible, de justesse : dans deux mois, il lui faudra une nouvelle ordonnance.",
+    surLaCopie: "Règle : entre 16 et 42 ans, l'opticien peut adapter la correction lors d'un renouvellement si l'ordonnance a moins de 5 ans et si le médecin ne s'y est pas opposé.\nMme N. a 40 ans, son ordonnance a 4 ans et 10 mois : l'opticien peut adapter. Il lui signale que ce ne sera plus possible dans 2 mois.",
     indice: "La durée dépend de l'âge du client. Dans quelle tranche est Mme N. ?"
   },
   {
@@ -2805,6 +2968,7 @@ QUESTIONS.push(
     bonne: 1,
     erreurs: { 2: { type: "notion", message: "5 ans, c'est entre 16 et 42 ans. À 55 ans, la durée est de 3 ans : ici, 2 ans et demi, c'est encore possible." } },
     explication: "Au-delà de 42 ans, l'adaptation est possible si l'ordonnance date de moins de 3 ans. Deux ans et demi : l'opticien peut adapter la correction de M. P.",
+    surLaCopie: "Règle : au-delà de 42 ans, l'opticien peut adapter la correction lors d'un renouvellement si l'ordonnance a moins de 3 ans.\nM. P. a 55 ans et son ordonnance date de 2 ans et demi : l'opticien peut adapter la correction, sauf si le médecin s'y est opposé.",
     indice: "Après 42 ans, la durée est plus courte. Laquelle ?"
   },
   {
@@ -2821,6 +2985,7 @@ QUESTIONS.push(
     reponse: { valeur: 60, unite: "€", decimales: 0, signe: false },
     erreurs: [{ valeur: 130, type: "notion", message: "30 €, c'est le prix maximum d'une monture de classe A. En classe B, le contrat responsable prend en charge la monture jusqu'à 100 €." }],
     explication: "En classe B, un contrat responsable prend en charge la monture jusqu'à 100 €, Sécurité sociale comprise.\nReste à payer : 160 − 100 = 60 €.\nL'opticien doit aussi lui avoir proposé une offre de classe A (100 % Santé) dans le devis.",
+    surLaCopie: "Règle : un contrat responsable rembourse la monture de classe B jusqu'à 100 €, Sécurité sociale comprise.\nReste à payer = 160 − 100 = 60 €\nLe devis doit aussi comporter une offre de classe A, sans reste à charge.",
     indice: "Quel est le plafond de prise en charge d'une monture de classe B dans un contrat responsable ?"
   },
   {
@@ -2836,6 +3001,7 @@ QUESTIONS.push(
     choix: ["Oui, il a droit à un équipement par an", "Oui, car il a une nouvelle ordonnance", "Non, pas avant 2 ans après le précédent équipement, sauf évolution de la vue", "Non, plus jamais après 50 ans"],
     bonne: 2,
     explication: "Pour un adulte dont la vue n'a pas évolué, un équipement est pris en charge tous les 2 ans. À 18 mois, il paiera tout lui-même, ou il attend encore six mois.",
+    surLaCopie: "Règle : pour un adulte, un équipement est pris en charge tous les 2 ans, sauf évolution de la vue.\nLes lunettes de M. P. ont 18 mois et sa vue n'a pas changé : il n'y a pas de prise en charge. Il paie lui-même, ou il attend 6 mois.",
     indice: "Quel délai sépare deux équipements pris en charge pour un adulte ?"
   }
 );
