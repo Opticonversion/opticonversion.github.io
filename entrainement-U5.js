@@ -17,6 +17,7 @@ QUESTIONS.push(
     question: "Un myope de −1,00 non compensé lit à 25 cm. Calcule l'accommodation qu'il met en jeu.",
     reponse: {"valeur": 3, "unite": "δ", "decimales": 2, "signe": true},
     explication: "Acc = R − [[1|HT]] = −1,00 − [[1|−0,25]] = −1,00 + 4,00 = +3,00 δ.\nSon remotum est à 1 m : il a 3 δ à fournir pour lire à 25 cm.",
+    surLaCopie: "Acc = R − [[1|HT]] = −1,00 − [[1|−0,25]] = −1,00 + 4,00 = +3,00 δ\nIl accommode de 3,00 δ, contre 4,00 δ pour un emmétrope.",
     indice: "Acc = R − [[1|HT]], avec HT négatif et en mètres. 25 cm = 0,25 m."
   },
   {
@@ -30,6 +31,7 @@ QUESTIONS.push(
     choix: ["+3,00 δ", "+2,00 δ", "+1,00 δ", "−1,00 δ"],
     bonne: 0,
     explication: "Acc = R − [[1|HT]] = +1,00 − [[1|−0,50]] = 1,00 + 2,00 = +3,00 δ.\nC'est 2 δ pour la distance, plus 1 δ pour compenser son hypermétropie. +2,00 oublie l'hypermétropie, +1,00 oublie la distance, −1,00 vient d'une erreur de signe.",
+    surLaCopie: "Acc = R − [[1|HT]] = 1,00 − [[1|−0,50]] = 1,00 + 2,00 = +3,00 δ\nIl accommode de 2,00 δ pour la distance et de 1,00 δ pour compenser son hypermétropie.",
     indice: "Même formule que pour le myope : Acc = R − [[1|HT]], avec HT = −0,50 m. Le signe de R change tout."
   },
   {
@@ -43,6 +45,7 @@ QUESTIONS.push(
     question: "Un myope de −4,00 n'accommode pas. Calcule la position de son remotum HR (mesure algébrique depuis l'œil).",
     reponse: {"valeur": -25, "unite": "cm", "decimales": 0, "signe": true},
     explication: "HR = [[1|R]] = [[1|−4,00]] = −0,25 m = −25 cm.\nLe signe − indique un remotum réel, 25 cm devant l'œil.",
+    surLaCopie: "HR = [[1|R]] = [[1|−4,00]] = −0,25 m = −25 cm\nLe remotum est réel, 25 cm devant l'œil : au-delà, le sujet voit flou.",
     indice: "HR = [[1|R]] en mètres, puis convertis en cm. Le signe dit si le remotum est devant ou derrière l'œil."
   },
   {
@@ -56,6 +59,7 @@ QUESTIONS.push(
     question: "Un hypermétrope de +4,00 n'accommode pas. Calcule la position de son remotum HR (mesure algébrique depuis l'œil).",
     reponse: {"valeur": 25, "unite": "cm", "decimales": 0, "signe": true},
     explication: "HR = [[1|R]] = [[1|+4,00]] = +0,25 m = +25 cm.\nLe signe + indique un remotum virtuel, 25 cm derrière l'œil : aucun objet réel n'est vu net sans accommoder.",
+    surLaCopie: "HR = [[1|R]] = [[1|4,00]] = +0,25 m = +25 cm\nLe remotum est virtuel, 25 cm derrière l'œil : sans accommoder, aucun objet réel n'est vu net.",
     indice: "HR = [[1|R]]. Un R positif donne un remotum de l'autre côté de l'œil."
   },
   {
@@ -69,6 +73,7 @@ QUESTIONS.push(
     question: "Un enfant emmétrope a une amplitude d'accommodation de 10 δ. Calcule la position de son proximum HP (mesure algébrique depuis l'œil).",
     reponse: {"valeur": -10, "unite": "cm", "decimales": 0, "signe": true},
     explication: "Amax = R − [[1|HP]] avec R = 0, donc [[1|HP]] = −10 δ.\nHP = [[1|−10]] = −0,10 m = −10 cm.\nLe proximum est à 10 cm devant l'œil.",
+    surLaCopie: "Emmétrope : R = 0. Amax = R − [[1|HP]], donc [[1|HP]] = 0 − 10 = −10 δ\nHP = [[1|−10]] = −0,10 m = −10 cm\nLe proximum est à 10 cm devant l'œil.",
     indice: "Amax = R − [[1|HP]]. Un emmétrope a R = 0. Isole [[1|HP]] puis inverse."
   },
   {
@@ -82,6 +87,7 @@ QUESTIONS.push(
     choix: ["+1,25", "+3,50", "+1,00", "−1,00"],
     bonne: 2,
     explication: "Règle de Swaine : brouillage ≈ [[1|4 × AV]] = [[1|4 × 0,2]] = [[1|0,8]] = 1,25 δ.\nSphère résiduelle = verre ajouté − brouillage = +2,25 − 1,25 = +1,00 δ.\n+1,25 est le brouillage seul, +3,50 est une somme au lieu d'une différence, −1,00 est le signe inversé.",
+    surLaCopie: "Acuité ≤ 5/10, règle de Swaine : brouillage ≈ [[1|4 × 0,2]] = 1,25 δ\nSphère résiduelle = +2,25 − 1,25 = +1,00 δ\nLe sujet est sous-compensé en convexe de 1,00 δ.",
     indice: "Swaine : brouillage ≈ [[1|4 × AV]]. Le verre ajouté se partage entre ce brouillage et la sphère résiduelle."
   },
   {
@@ -95,6 +101,7 @@ QUESTIONS.push(
     choix: ["−0,75", "−1,00", "+0,75", "−0,25"],
     bonne: 0,
     explication: "Équivalent sphérique = S + [[C|2]].\nPortée : −1,00 + [[−1,00|2]] = −1,50.\nAutoréfractomètre : −2,00 + [[−0,50|2]] = −2,25.\nRC = −2,25 − (−1,50) = −0,75.\n−1,00 ne compare que les sphères, +0,75 inverse le sens de la différence. L'autoréfractomètre surestime souvent la myopie (accommodation instrumentale).",
+    surLaCopie: "Équivalents sphériques. Porté : −1,00 + [[−1,00|2]] = −1,50 δ. Autoréfractomètre : −2,00 + [[−0,50|2]] = −2,25 δ.\nRC = −2,25 − (−1,50) = −0,75 δ\nÀ confirmer avec les acuités : l'accommodation instrumentale peut surestimer la myopie.",
     indice: "Passe les deux formules en équivalent sphérique avant de comparer. La RC, c'est ce qu'il faut ajouter à la portée."
   },
   {
@@ -108,6 +115,7 @@ QUESTIONS.push(
     question: "Compensation +2,00 (−1,50) 180°. Calcule l'équivalent sphérique.",
     reponse: {"valeur": 1.25, "unite": "δ", "decimales": 2, "signe": true},
     explication: "Équivalent sphérique = S + [[C|2]] = +2,00 + [[−1,50|2]] = +2,00 − 0,75 = +1,25 δ.",
+    surLaCopie: "Équivalent sphérique = S + [[C|2]] = 2,00 + [[−1,50|2]] = 2,00 − 0,75 = +1,25 δ",
     indice: "Équivalent sphérique = sphère + cylindre divisé par 2, avec le signe du cylindre."
   },
   {
@@ -121,6 +129,7 @@ QUESTIONS.push(
     choix: ["−1,50 (−1,50) 180°", "−1,50 (−1,50) 90°", "−4,50 (−1,50) 180°", "−3,00 (−1,50) 180°"],
     bonne: 0,
     explication: "Transposition : nouvelle sphère = S + C = −3,00 + 1,50 = −1,50 ; nouveau cylindre = −C = −1,50 ; axe tourné de 90°, soit 180°. −1,50 (−1,50) 90° garde l'axe, −4,50 additionne mal la sphère, −3,00 oublie de la changer.",
+    surLaCopie: "Nouvelle sphère = S + C = −3,00 + 1,50 = −1,50 δ\nLe cylindre change de signe (−1,50 δ) et l'axe tourne de 90° : 90 + 90 = 180°.\nFormule : −1,50 (−1,50) 180°.",
     indice: "Pour passer du cylindre positif au négatif : S + C, −C, et l'axe tourne de 90°."
   },
   {
@@ -147,6 +156,7 @@ QUESTIONS.push(
     question: "Compensation −1,50 (−0,50) 90°. Le sujet préfère −1,00 de cylindre en plus. Quelle sphère écrire pour garder le même équivalent sphérique ?",
     reponse: {"valeur": -1, "unite": "δ", "decimales": 2, "signe": true},
     explication: "Équivalent sphérique de départ : −1,50 − 0,25 = −1,75. Avec −1,50 de cylindre, il faut une sphère S telle que S − 0,75 = −1,75, donc S = −1,00. On compense par +0,50 de sphère : −1,50 + 0,50 = −1,00, soit −1,00 (−1,50) 90°.",
+    surLaCopie: "Ajouter −1,00 δ de cylindre change l'équivalent sphérique de −0,50 δ : j'ajoute +0,50 δ de sphère.\nSphère = −1,50 + 0,50 = −1,00 δ\nNouvelle formule : −1,00 (−1,50) 90°.",
     indice: "Garde S + C/2 constant. Le cylindre ajouté baisse l'équivalent sphérique de la moitié de sa valeur."
   },
   {
@@ -160,6 +170,7 @@ QUESTIONS.push(
     choix: ["Ajouter −0,25 δ", "Ajouter +0,25 δ", "Tourner l'axe du cylindre", "Rien, l'équilibre est bon"],
     bonne: 1,
     explication: "Le foyer vert est en avant du foyer rouge. Le vert plus net montre que les foyers sont derrière la rétine : il manque du positif. On ajoute +0,25 δ. Rappel : rouge plus net, on ajoute du moins.",
+    surLaCopie: "Le vert est vu plus net : les foyers sont en arrière de la rétine, la compensation n'est pas assez convexe.\nJ'ajoute +0,25 δ et je recommence le test, jusqu'à l'égalité des deux plages.",
     indice: "Le foyer vert se forme avant le foyer rouge. Où est la rétine si le vert est le plus net ?"
   },
   {
@@ -173,6 +184,7 @@ QUESTIONS.push(
     question: "Le remotum d'un myope est à 112,5 mm devant la cornée. Le verre de lunettes est à 12,5 mm de la cornée. Calcule la puissance du verre compensateur.",
     reponse: {"valeur": -10, "unite": "δ", "decimales": 2, "signe": true},
     explication: "Le foyer image du verre doit être sur le remotum.\nDistance verre → remotum : 112,5 − 12,5 = 100 mm devant le verre, soit f' = −0,100 m.\nD = [[1|f']] = [[1|−0,100]] = −10,00 δ.",
+    surLaCopie: "Le foyer image du verre doit être au remotum de l'œil.\nDistance verre-remotum : 112,5 − 12,5 = 100 mm, devant le verre, donc f' = −0,100 m.\nD = [[1|f']] = [[1|−0,100]] = −10,00 δ",
     indice: "Le foyer image du verre doit tomber sur le remotum. Mesure la distance depuis le verre, pas depuis la cornée."
   },
   {
@@ -186,6 +198,7 @@ QUESTIONS.push(
     question: "Un rayon de courbure cornéen vaut 6,75 mm. Calcule la puissance lue au kératomètre.",
     reponse: {"valeur": 50, "unite": "δ", "decimales": 0, "signe": true},
     explication: "K ≈ [[337,5|r]] = [[337,5|6,75]] = 50 δ.\nVérification de tête : 6,75 × 50 = 337,5.",
+    surLaCopie: "K = [[n − 1|r]] = [[0,3375|0,00675]] = 50 δ, avec n = 1,3375 et r en mètres.",
     indice: "K (δ) ≈ 337,5 divisé par r en mm. Pose la division ou vérifie par la multiplication."
   },
   {
@@ -199,6 +212,7 @@ QUESTIONS.push(
     choix: ["1,20 δ direct", "1,20 δ inverse", "0,60 δ direct", "0,20 δ direct"],
     bonne: 0,
     explication: "Toricité = 7,80 − 7,60 = 0,20 mm, soit 2 × 0,60 = 1,20 δ (0,10 mm ≈ 0,60 δ). Le méridien vertical (90°) a le plus petit rayon, il est le plus cambré : astigmatisme direct. 0,60 δ oublie un facteur 2, 0,20 confond mm et δ.",
+    surLaCopie: "Toricité = 7,80 − 7,60 = 0,20 mm, soit 2 × 0,60 = 1,20 δ.\nLe plus petit rayon est à 90° : le méridien vertical est le plus cambré, l'astigmatisme cornéen est direct.",
     indice: "0,10 mm d'écart de rayon ≈ 0,60 δ. Le méridien le plus cambré est celui du plus petit rayon."
   },
   {
@@ -212,6 +226,7 @@ QUESTIONS.push(
     question: "Le ro d'une lentille rigide passe de 8,00 mm à 7,80 mm. De combien varie la vergence du ménisque de larmes (signe + si plus convergent) ?",
     reponse: {"valeur": 1, "unite": "δ", "decimales": 2, "signe": true},
     explication: "0,10 mm de ro change le ménisque d'environ 0,50 δ. Ici 0,20 mm, donc 1,00 δ. Lentille plus cambrée : ménisque plus convergent, +1,00 δ. Pour garder la même correction, il faut ajouter −1,00 δ à la puissance de la lentille.",
+    surLaCopie: "ro diminue de 8,00 − 7,80 = 0,20 mm, et 0,10 mm correspond à environ 0,50 δ.\nLe ménisque de larmes devient plus convergent de 2 × 0,50 = +1,00 δ.\nPour garder la même compensation, j'ajoute −1,00 δ à la lentille.",
     indice: "0,10 mm de ro vaut 0,50 δ de ménisque. Plus cambré veut dire plus convergent."
   },
   {
@@ -225,6 +240,7 @@ QUESTIONS.push(
     choix: ["−10,50 δ environ", "−12,00 δ", "−14,00 δ environ", "+10,50 δ environ"],
     bonne: 0,
     explication: "Remotum à [[1|12]] m ≈ 83,3 mm devant le verre, soit 95,3 mm devant la cornée.\nD_lentille = [[1|−0,0953]] ≈ −10,49 δ, soit environ −10,50 δ.\nFormule directe : D_lentille = [[D|1 − d·D]] = [[−12|1,144]].",
+    surLaCopie: "P(lentille) = [[P|1 − d × P]], avec d = 0,012 m\nP(lentille) = [[−12,00|1 + 0,012 × 12,00]] = [[−12,00|1,144]] ≈ −10,49 δ\nJe choisis une lentille de −10,50 δ.",
     indice: "Place le remotum, puis mesure sa distance à la cornée. Elle est plus grande que celle mesurée depuis le verre."
   },
   {
@@ -238,6 +254,7 @@ QUESTIONS.push(
     choix: ["Dans la norme : compatible avec des lentilles souples", "BUT trop court, lentilles souples déconseillées", "Rivière trop haute, risque de larmoiement réflexe important", "BUT trop long, film lacrymal instable"],
     bonne: 0,
     explication: "Normes : BUT de 10 à 20 s, rivière lacrymale de 0,2 à 0,4 mm. Les deux valeurs sont dans la norme, donc compatibles avec des lentilles souples. Un BUT trop court serait inférieur à 10 s ; une rivière trop haute dépasserait 0,4 mm.",
+    surLaCopie: "BUT de 14 s, pour une norme de 10 à 20 s : la qualité des larmes est correcte.\nRivière lacrymale de 0,3 mm, pour une norme de 0,2 à 0,4 mm : la quantité est correcte.\nLes larmes sont compatibles avec le port de lentilles souples.",
     indice: "Compare chaque valeur à sa norme avant de conclure : valeur, norme, conclusion."
   },
   {
@@ -251,6 +268,7 @@ QUESTIONS.push(
     question: "Test à 25 cm : avec un cylindre de Maddox, la barre est vue décalée de 2 cm par rapport au point lumineux. Calcule la valeur de la phorie.",
     reponse: {"valeur": 8, "unite": "Δ", "decimales": 1, "signe": false},
     explication: "1 Δ = 1 cm de déviation à 1 m.\nP = [[2 cm|0,25 m]] = 8 Δ.\nLe sens (éso ou exo) se lit au côté de la barre, pas au calcul.",
+    surLaCopie: "P = [[décalage (cm)|distance (m)]] = [[2|0,25]] = 8 Δ\nLa phorie vaut 8 Δ ; son sens se lit au côté où la barre est vue.",
     indice: "Ramène le décalage à 1 m : décalage en cm divisé par la distance en mètres."
   },
   {
@@ -264,6 +282,7 @@ QUESTIONS.push(
     choix: ["Exotropie de l'OD", "Exophorie de l'OD", "Ésotropie de l'OD", "Exotropie de l'OG"],
     bonne: 0,
     explication: "C'est l'œil non masqué qui bouge : la déviation est manifeste, donc une tropie. Il va vers le nez pour fixer : il était dévié vers la tempe. C'est une exotropie de l'OD. Une exophorie se verrait au démasquage, pas au masquage.",
+    surLaCopie: "Au masquage de l'OG, l'OD non masqué bouge pour fixer : il ne fixait pas, c'est une tropie.\nIl va vers le nez : il était dévié vers la tempe. Je conclus à une exotropie de l'OD.",
     indice: "Masquage ou démasquage ? Puis, si l'œil va vers le nez pour fixer, où était-il avant ?"
   },
   {
@@ -277,6 +296,7 @@ QUESTIONS.push(
     choix: ["Oui : 14 Δ est supérieur à 2 × 6 = 12 Δ", "Non : il faudrait au moins 3 × 6 = 18 Δ", "Non : on utilise la réserve en divergence (base interne)", "Non : la réserve doit seulement égaler 6 Δ"],
     bonne: 0,
     explication: "Sheard : la réserve opposée à la phorie doit valoir au moins 2 fois la phorie. Pour une exophorie, c'est la réserve en convergence, soit 14 Δ pour un minimum de 12 Δ : le critère est respecté.",
+    surLaCopie: "Exophorie de 6 Δ : la réserve opposée est la convergence, 14 Δ.\nSheard demande au moins 2 × 6 = 12 Δ. 14 Δ est supérieur à 12 Δ : le critère est respecté, la vision doit être confortable.",
     indice: "Quelle réserve s'oppose à une exophorie ? Puis compare-la au double de la phorie."
   },
   {
@@ -290,6 +310,7 @@ QUESTIONS.push(
     choix: ["Diplopie croisée, exophorie associée", "Diplopie homonyme, ésophorie associée", "Diplopie croisée, ésophorie associée", "Neutralisation de l'OD"],
     bonne: 0,
     explication: "L'image de l'OD (rouge) est à gauche, du côté opposé à l'OD : diplopie croisée. Loi de Desmarres : croisée = exo. C'est donc une exophorie associée.",
+    surLaCopie: "5 symboles : vision simultanée sans fusion, il y a diplopie.\nLes rouges, vus par l'OD, sont à gauche, du côté opposé à l'OD : la diplopie est croisée.\nD'après la loi de Desmarres, je conclus à une exophorie associée.",
     indice: "L'image de l'OD est-elle du côté de l'OD ou du côté opposé ? Puis la loi de Desmarres."
   },
   {
@@ -303,6 +324,7 @@ QUESTIONS.push(
     choix: ["Fusion avec dominance de l'OG", "Fusion avec dominance de l'OD", "Neutralisation de l'OD", "Diplopie croisée"],
     bonne: 0,
     explication: "4 symboles : vision simultanée et fusion. L'élément fusionnel prend la couleur de l'œil dominant : vert, donc l'OG.",
+    surLaCopie: "4 symboles : vision simultanée et fusion.\nL'élément fusionnel est vu vert, la couleur du filtre de l'OG : c'est l'OG qui domine.",
     indice: "Combien de symboles ? Puis relie la couleur de l'élément fusionnel au filtre de l'un des deux yeux."
   },
   {
@@ -316,6 +338,7 @@ QUESTIONS.push(
     question: "Anisométropie de puissance : OD −1,00 et OG −6,00, verres à 10 mm de l'œil. Calcule l'aniséiconie induite par les lunettes.",
     reponse: {"valeur": 5, "unite": "%", "decimales": 1, "signe": false},
     explication: "Aniséiconie induite ≈ distance verre-œil en cm × différence des verres = 1,0 × |−1,00 − (−6,00)| = 1,0 × 5 = 5,0 %, en faveur de l'OD. Entre 3 et 10 % : la fusion peut être gênée.",
+    surLaCopie: "Anisométropie de puissance : l'aniséiconie axile est nulle, il reste l'induite.\nAniséiconie ≈ 1,0 × ∣−1,00 − (−6,00)∣ = 1,0 × 5 = 5,0 %, en faveur de l'OD.\nElle est entre 3 et 10 % : la fusion peut être gênée.",
     indice: "Aniséiconie induite ≈ distance verre-œil en cm × différence de puissance. 10 mm = ? cm."
   },
   {
@@ -329,6 +352,7 @@ QUESTIONS.push(
     question: "Un verre de −4,00 est décentré de 5 mm par rapport à la pupille. Calcule l'effet prismatique.",
     reponse: {"valeur": 2, "unite": "Δ", "decimales": 1, "signe": false},
     explication: "Prentice : P = d (cm) × |D| = 0,5 × 4 = 2,0 Δ.",
+    surLaCopie: "5 mm = 0,5 cm\nPrentice : P = d (cm) × ∣D∣ = 0,5 × 4,00 = 2,0 Δ",
     indice: "Prentice : P = d (cm) × |D|. Attention : 5 mm = 0,5 cm."
   },
   {
@@ -342,6 +366,7 @@ QUESTIONS.push(
     choix: ["La vision de près seulement, comme dans la presbytie", "Le champ visuel périphérique, l'acuité centrale restant longtemps bonne", "L'acuité visuelle centrale, avec une tache grise au centre", "La vision des couleurs, sans atteinte du champ"],
     bonne: 1,
     explication: "Le glaucome détruit peu à peu les fibres du nerf optique : le champ visuel se rétrécit par la périphérie, souvent sans que le patient s'en aperçoive, alors que l'acuité centrale reste bonne jusqu'à un stade avancé. La tache centrale est la DMLA.",
+    surLaCopie: "Le glaucome chronique détruit peu à peu les fibres du nerf optique : le champ visuel se réduit d'abord en périphérie.\nL'acuité centrale reste longtemps bonne. Le patient ne s'aperçoit de rien, d'où l'intérêt du dépistage.",
     indice: "Le patient ne se plaint de rien pendant des années. Pense à ce qui se perd sans qu'on le remarque."
   },
   {
@@ -355,6 +380,7 @@ QUESTIONS.push(
     choix: ["Le cadran de Parent", "Le test de Worth", "Le kératomètre", "La grille d'Amsler"],
     bonne: 3,
     explication: "Des lignes droites vues ondulées (métamorphopsies) et un scotome central évoquent une atteinte de la macula, par exemple une DMLA. La grille d'Amsler permet de repérer et de suivre ces déformations ; le patient est adressé à l'ophtalmologiste.",
+    surLaCopie: "Lignes ondulées (métamorphopsies) et tache centrale (scotome) : la macula peut être atteinte.\nLa grille d'Amsler, regardée un œil après l'autre, permet de suivre ces déformations. J'oriente la patiente vers l'ophtalmologiste.",
     indice: "Le signe est une déformation des lignes droites au centre du champ. Quel quadrillage sert à la repérer ?"
   },
   {
@@ -368,6 +394,7 @@ QUESTIONS.push(
     choix: ["Vous refaites la réfraction et proposez de nouveaux verres", "Vous l'adressez en urgence à un ophtalmologiste", "Vous lui proposez des larmes artificielles", "Vous lui conseillez du repos et un nouveau rendez-vous dans un mois"],
     bonne: 1,
     explication: "Corps flottants nombreux, éclairs et voile sombre évoquent un décollement de rétine, une urgence : sans traitement rapide, la perte de vue peut être définitive. Un opticien n'en fait ni le diagnostic ni le traitement, il oriente tout de suite. Les lunettes ne changent rien à ce cas.",
+    surLaCopie: "Nombreux corps flottants, éclairs et voile sombre, apparus le jour même chez un myope : ces signes évoquent un décollement de rétine.\nC'est une urgence : je l'adresse tout de suite à un ophtalmologiste, sans poser de diagnostic.",
     indice: "Trois signes ensemble et d'apparition brutale : l'opticien n'a pas à attendre ni à tenter d'équiper."
   },
   {
@@ -381,6 +408,7 @@ QUESTIONS.push(
     choix: ["La lumière vive bloque l'accommodation et rend l'image floue de près", "La lumière vive augmente la pression intraoculaire et gêne la vision", "La pupille se contracte : la lumière ne passe que par le centre opacifié", "La pupille se dilate et laisse entrer trop de lumière diffusée par le cristallin"],
     bonne: 2,
     explication: "En lumière forte, la pupille se ferme (myosis) : le faisceau utile traverse presque uniquement la zone centrale opaque, et l'acuité chute. À la lumière douce ou à la tombée du jour, la pupille s'ouvre et une partie des rayons passe à côté de l'opacité.",
+    surLaCopie: "En plein soleil, la pupille se contracte (myosis) : la lumière ne traverse plus que le centre du cristallin, qui est opaque. L'acuité baisse.\nEn lumière douce, la pupille s'ouvre : des rayons passent autour de l'opacité et la gêne diminue.",
     indice: "Pense à ce que devient la taille de la pupille au soleil, et à la position de l'opacité."
   },
   {
@@ -394,6 +422,7 @@ QUESTIONS.push(
     question: "Un hypermétrope porte des lunettes de +8,00 à 13 mm de la cornée. Calcule la puissance de la lentille de contact équivalente.",
     reponse: {"valeur": 8.93, "unite": "δ", "decimales": 2, "signe": true, "tolerance": 0.1},
     explication: "P(lentille) = [[P|1 − d·P]], avec d en mètres.\nP(lentille) = [[8,00|1 − 0,013 × 8,00]] = [[8,00|0,896]] ≈ +8,93 δ.\nUn verre convexe devient plus fort en lentille, un verre concave plus faible.",
+    surLaCopie: "P(lentille) = [[P|1 − d × P]], avec d = 0,013 m\nP(lentille) = [[8,00|1 − 0,013 × 8,00]] = [[8,00|0,896]] ≈ +8,93 δ\nLa lentille d'un hypermétrope est plus convergente que son verre.",
     indice: "P(lentille) = P / (1 − d·P). 13 mm = 0,013 m."
   },
   {
@@ -407,6 +436,7 @@ QUESTIONS.push(
     choix: ["Dk/e = 50 × 10⁻⁹ : suffisant même en port nocturne, sans réserve", "Dk/e = 5 × 10⁻⁹ : insuffisant même en port journalier, quel que soit le port", "Dk/e = 50 × 10⁻⁹ : suffisant de jour, insuffisant de nuit", "Dk/e = 500 × 10⁻⁹ : suffisant même en port nocturne, avec une large marge"],
     bonne: 2,
     explication: "Il faut passer l'épaisseur en cm : 0,20 mm = 0,02 cm.\nDk/e = [[Dk|e]] = [[100 × 10⁻¹¹|0,02]] = 50 × 10⁻⁹.\nC'est au-dessus de 35 (port journalier) mais en dessous de 125 (port nocturne). Garder l'épaisseur en mm donnerait 5 × 10⁻⁹, un facteur 10 de trop faible.",
+    surLaCopie: "e = 0,20 mm = 0,02 cm\nDk/e = [[100 × 10⁻¹¹|0,02]] = 50 × 10⁻⁹\nC'est supérieur à 35 × 10⁻⁹ (port journalier) mais inférieur à 125 × 10⁻⁹ (port nocturne) : lentille à porter le jour seulement.",
     indice: "Convertis l'épaisseur en cm avant de diviser. Compare ensuite à 35 et à 125."
   },
   {
@@ -420,6 +450,7 @@ QUESTIONS.push(
     question: "Lunettes de −5,00 (−1,00) 180° à 12 mm de la cornée. Calcule la puissance sphérique de la lentille souple correspondant à l'équivalent sphérique.",
     reponse: {"valeur": -5.16, "unite": "δ", "decimales": 2, "signe": true, "tolerance": 0.1},
     explication: "Équivalent sphérique : −5,00 + [[−1,00|2]] = −5,50 δ.\nP(lentille) = [[P|1 − d·P]] = [[−5,50|1 + 0,012 × 5,50]] = [[−5,50|1,066]] ≈ −5,16 δ.\nLe verre concave est plus faible en lentille.",
+    surLaCopie: "Équivalent sphérique = −5,00 + [[−1,00|2]] = −5,50 δ\nP(lentille) = [[P|1 − d × P]] = [[−5,50|1 + 0,012 × 5,50]] = [[−5,50|1,066]] ≈ −5,16 δ",
     indice: "Deux étapes : l'équivalent sphérique, puis la formule de vertex P / (1 − d·P) avec d = 0,012 m."
   },
   {
@@ -433,6 +464,7 @@ QUESTIONS.push(
     choix: ["2,00 δ, inchangé", "4,00 δ", "Environ 1,00 δ", "Pratiquement nul"],
     bonne: 3,
     explication: "Le ménisque de larmes sous une lentille rigide a presque le même indice que la cornée : il remplace la surface cornéenne astigmate par la face avant sphérique de la lentille. Un astigmatisme purement cornéen est donc à peu près supprimé. Un astigmatisme interne, lui, resterait.",
+    surLaCopie: "Sous une lentille rigide sphérique, le ménisque de larmes a presque l'indice de la cornée : il compense l'astigmatisme cornéen.\nL'astigmatisme du sujet est purement cornéen, il n'y a pas d'astigmatisme interne : l'astigmatisme résiduel est pratiquement nul.",
     indice: "Quel liquide comble l'espace entre la lentille rigide et la cornée, et quel est son indice ?"
   },
   {
@@ -446,6 +478,7 @@ QUESTIONS.push(
     choix: ["Cylindre compensé, l'image redevient un point : les deux plages règlent la sphère avec précision", "Le cylindre se règle uniquement avec des plages colorées, sans autre test nécessaire", "Le filtre rouge masque l'astigmatisme et rend le test impossible avant le cylindre", "Le test ne fonctionne qu'avec un œil dilaté par un collyre mydriatique"],
     bonne: 0,
     explication: "Le bichrome compare la netteté du rouge et du vert grâce à l'aberration chromatique. Chez un astigmate non compensé, l'image est un intervalle de Sturm : le test ne peut placer que le cercle de moindre diffusion. Une fois le cylindre trouvé, le foyer est unique et le bichrome affine la sphère finale.",
+    surLaCopie: "Tant que le cylindre n'est pas compensé, l'image d'un point est un intervalle de Sturm : le test ne juge que le cercle de moindre diffusion.\nUne fois le cylindre trouvé, l'œil a un foyer unique. Le rouge-vert permet alors d'affiner la sphère finale.",
     indice: "Le test repose sur la position d'un foyer. Que devient le foyer d'un œil astigmate non corrigé ?"
   },
   {
@@ -472,6 +505,7 @@ QUESTIONS.push(
     question: "Un presbyte emmétrope a une amplitude d'accommodation de 1,50 δ. Il veut lire à 40 cm en gardant la moitié de son amplitude en réserve. Quelle addition faut-il ?",
     reponse: {"valeur": 1.75, "unite": "δ", "decimales": 2, "signe": false},
     explication: "Besoin à 40 cm : [[1|0,40]] = 2,50 δ.\nIl n'utilise que la moitié de son amplitude : 0,75 δ.\nL'addition apporte le reste : 2,50 − 0,75 = +1,75 δ.",
+    surLaCopie: "Accommodation requise à 40 cm : [[1|0,40]] = 2,50 δ\nAccommodation de confort : [[1,50|2]] = 0,75 δ\nAddition = 2,50 − 0,75 = +1,75 δ",
     indice: "Besoin à la distance de lecture, moins ce que l'œil fournit sans fatigue."
   },
   {
@@ -485,6 +519,7 @@ QUESTIONS.push(
     choix: ["2,5/10", "10/4", "4/10", "1/10"],
     bonne: 0,
     explication: "Acuité visuelle = [[1|angle minimal de résolution (en minutes d'arc)]] = [[1|4]] = 0,25, soit 2,5/10.\nUn angle de 1 minute correspond à 10/10 ; plus l'angle est grand, plus l'acuité est faible.",
+    surLaCopie: "Acuité = [[1|α]], avec α en minutes d'arc.\nAcuité = [[1|4]] = 0,25, soit 2,5/10",
     indice: "10/10 correspond à 1 minute d'arc. L'acuité est l'inverse de l'angle."
   },
   {
@@ -498,6 +533,7 @@ QUESTIONS.push(
     question: "Un hypermétrope de +5,00 a une amplitude d'accommodation de 3,00 δ. Calcule la position de son proximum HP (mesure algébrique depuis l'œil).",
     reponse: {"valeur": 50, "unite": "cm", "decimales": 0, "signe": true},
     explication: "[[1|HP]] = R − Amp = 5,00 − 3,00 = +2,00 δ.\nHP = [[1|+2,00]] = +0,50 m = +50 cm.\nLe signe + place le proximum derrière l'œil : même en accommodant au maximum, cet œil ne voit net aucun objet réel.",
+    surLaCopie: "Amax = R − [[1|HP]], donc [[1|HP]] = R − Amax = 5,00 − 3,00 = +2,00 δ\nHP = [[1|2,00]] = +0,50 m = +50 cm\nLe proximum est virtuel, derrière l'œil : même en accommodant au maximum, il ne voit net aucun objet réel.",
     indice: "[[1|HP]] = R − amplitude. Regarde le signe du résultat."
   },
   {
@@ -511,6 +547,7 @@ QUESTIONS.push(
     choix: ["De 33 cm à 100 cm", "De 33 cm à l'infini", "De 25 cm à 100 cm", "De 50 cm à l'infini"],
     bonne: 0,
     explication: "Sans verre, il voit net de l'infini (0 δ) à 50 cm (2 δ). Le verre de +1,00 ajoute 1 δ de vergence : les objets vus nets ont donc une vergence de −1 δ à −3 δ avant le verre, soit de 100 cm à 33 cm. Le lointain n'est plus net : le verre l'a rapproché.",
+    surLaCopie: "Sans accommoder : [[1|1,00]] = 1,00 m, soit 100 cm.\nEn accommodant au maximum : 1,00 + 2,00 = 3,00 δ, donc [[1|3,00]] ≈ 0,33 m, soit 33 cm.\nIl voit net de 33 cm à 100 cm du verre ; au-delà, la vision est floue.",
     indice: "Chaque limite d'un œil emmétrope vaut 0 δ et −2 δ ; retranche la vergence du verre pour avoir celle de l'objet."
   },
   {
@@ -524,6 +561,7 @@ QUESTIONS.push(
     question: "Pour une acuité de 5/10, l'optotype entier est vu sous 10 minutes d'arc. Calcule la hauteur de cet optotype placé à 4 m.",
     reponse: {"valeur": 11.6, "unite": "mm", "decimales": 1, "signe": false, "tolerance": 0.2},
     explication: "Hauteur = distance × tan(angle) = 4 000 mm × tan(10′) = 4 000 × 0,00291 ≈ 11,6 mm. Pour 10/10 (5′), on trouverait la moitié : environ 5,8 mm.",
+    surLaCopie: "À 5/10, l'optotype est vu sous 10′, soit 0,00291 rad.\nh = distance × tan 10′ = 4 000 × 0,00291 ≈ 11,6 mm",
     indice: "Passe l'angle en degrés (10′ = 10/60°), puis hauteur = distance × tan(angle)."
   },
   {
@@ -550,6 +588,7 @@ QUESTIONS.push(
     question: "Un sujet est exophore de 5 Δ. On fait le test de Maddox à 40 cm. De quelle distance la barre est-elle décalée du point lumineux ?",
     reponse: {"valeur": 2, "unite": "cm", "decimales": 1, "signe": false},
     explication: "Phorie (Δ) = [[décalage (cm)|distance (m)]], donc décalage = 5 × 0,40 = 2,0 cm.\nUne déviation de 1 Δ décale de 1 cm à 1 m.",
+    surLaCopie: "Phorie (Δ) = [[décalage (cm)|distance (m)]]\nDécalage = 5 × 0,40 = 2,0 cm",
     indice: "1 Δ = 1 cm à 1 m. Ici la distance est de 0,40 m."
   },
   {
@@ -563,6 +602,7 @@ QUESTIONS.push(
     choix: ["Non : il faudrait au moins 4 Δ de réserve en divergence", "Oui : une réserve de 6 Δ est dans la norme", "Non : il faudrait au moins 16 Δ de réserve en convergence (base externe)", "Non : il faudrait au moins 16 Δ de réserve en divergence (base interne)"],
     bonne: 3,
     explication: "Sheard : la réserve opposée à la phorie doit valoir au moins deux fois la phorie. Pour une ésophorie, la réserve opposée est celle en divergence (base interne) : 2 × 8 = 16 Δ attendus, 6 Δ mesurés. Le critère n'est pas respecté, le sujet risque l'inconfort.",
+    surLaCopie: "Ésophorie de 8 Δ : la réserve opposée est la divergence (base interne), 6 Δ.\nSheard demande au moins 2 × 8 = 16 Δ. 6 Δ est très inférieur : critère non respecté, inconfort probable.",
     indice: "Quelle réserve s'oppose à une ésophorie ? Elle doit atteindre 2 × la phorie."
   },
   {
@@ -576,6 +616,7 @@ QUESTIONS.push(
     choix: ["Ésotropie de l'OG", "Hyperphorie de l'OD", "Hypertropie de l'OG", "Hypotropie de l'OG"],
     bonne: 2,
     explication: "Un mouvement lors du masquage de l'œil adverse trahit une tropie de l'œil qui bouge. L'OG descend pour viser : il était donc dévié vers le haut, c'est une hypertropie de l'OG. Une phorie ne se voit qu'au démasquage.",
+    surLaCopie: "Au masquage de l'OD, l'OG non masqué bouge pour fixer : il ne fixait pas, c'est une tropie.\nIl descend : il était dévié vers le haut. Je conclus à une hypertropie de l'OG.",
     indice: "Un œil qui descend pour fixer était d'abord au-dessus de l'axe. Et c'est l'œil qui bouge qui est dévié."
   },
   {
@@ -589,6 +630,7 @@ QUESTIONS.push(
     choix: ["Un mouvement naso-temporal", "Un mouvement de haut en bas", "Aucun mouvement : il fixait déjà", "Un mouvement temporo-nasal"],
     bonne: 2,
     explication: "L'OD fixe déjà la cible : le cache posé sur l'OG ne change rien pour lui. C'est en masquant l'œil qui fixe que l'œil dévié bouge pour reprendre la fixation. Il faut donc masquer aussi l'OD pour mettre la tropie en évidence.",
+    surLaCopie: "L'OD est l'œil fixateur : masquer l'OG, l'œil dévié, ne change rien pour lui. L'OD ne bouge pas.\nPour mettre l'ésotropie en évidence, je masque l'OD : l'OG doit alors bouger pour prendre la fixation.",
     indice: "Quel œil doit-on masquer pour que l'autre ait à reprendre la fixation ?"
   },
   {
@@ -602,6 +644,7 @@ QUESTIONS.push(
     question: "Un verre −4,00 (−2,00) 180° est décentré verticalement de 6 mm par rapport à la pupille. Calcule l'effet prismatique vertical.",
     reponse: {"valeur": 3.6, "unite": "Δ", "decimales": 1, "signe": false},
     explication: "Un décentrement vertical met en jeu la puissance dans le méridien vertical (90°). Le cylindre d'axe 180° agit dans ce méridien : −4,00 + (−2,00) = −6,00 δ. Prentice : P = 0,6 × 6,00 = 3,6 Δ. Prendre la sphère seule (2,4 Δ) est le piège.",
+    surLaCopie: "Décentrement vertical : je prends la puissance à 90°. Le cylindre d'axe 180° y agit entièrement : −4,00 − 2,00 = −6,00 δ.\nPrentice : P = 0,6 × 6,00 = 3,6 Δ",
     indice: "Quel méridien est concerné par un décentrement vertical ? Puissance de ce méridien × décentrement (cm)."
   },
   {
@@ -615,6 +658,7 @@ QUESTIONS.push(
     question: "Antimétropie : OD +2,00 et OG −2,00 (sphériques). En lecture, le regard passe 1 cm sous les centres optiques. Calcule l'effet prismatique vertical différentiel.",
     reponse: {"valeur": 4, "unite": "Δ", "decimales": 1, "signe": false},
     explication: "Chaque verre donne 1 × 2 = 2 Δ. Le verre convexe donne une base haute, le verre concave une base basse : les deux effets sont de sens opposés aux deux yeux, donc ils s'additionnent. Différentiel = 2 + 2 = 4 Δ, alors que deux verres de même signe se retrancheraient.",
+    surLaCopie: "Prentice, d = 1 cm. OD convergent : 1 × 2,00 = 2 Δ base supérieure. OG divergent : 1 × 2,00 = 2 Δ base inférieure.\nBases opposées, les effets s'ajoutent : 2 + 2 = 4 Δ. Le risque de diplopie verticale en lecture est élevé.",
     indice: "Les bases sont dans des sens opposés pour un verre convexe et un verre concave. Additionne ou soustrais ?"
   },
   {
@@ -628,6 +672,7 @@ QUESTIONS.push(
     question: "On veut limiter l'aniséiconie induite à 3 % pour une anisométropie de puissance de 4 δ. À quelle distance maximale de la cornée faut-il placer les verres ?",
     reponse: {"valeur": 7.5, "unite": "mm", "decimales": 1, "signe": false},
     explication: "Aniséiconie (%) ≈ distance verre-œil (cm) × différence de puissance (δ). On veut d × 4 ≤ 3, donc d ≤ 0,75 cm = 7,5 mm. Une monture à 12 mm donnerait environ 4,8 %.",
+    surLaCopie: "Aniséiconie (%) ≈ distance verre-œil (cm) × différence de puissance, et je veux 3 % au plus.\nd = [[3|4]] = 0,75 cm = 7,5 mm\nLes verres doivent être à 7,5 mm au plus de la cornée.",
     indice: "Aniséiconie % = d (cm) × différence de puissance. Résous pour d, puis passe en mm."
   },
   {
@@ -654,6 +699,7 @@ QUESTIONS.push(
     choix: ["Neutralisation de l'OD", "Neutralisation de l'OG", "Vision simultanée sans fusion", "Diplopie"],
     bonne: 0,
     explication: "Le symbole rouge est vu par l'œil qui porte le filtre rouge, ici l'OG. Le sujet ne voit que du rouge : l'œil au filtre vert, l'OD, est neutralisé. Avec les filtres dans l'autre sens, la même perception désignerait l'autre œil.",
+    surLaCopie: "Le filtre rouge est devant l'OG : les 2 symboles rouges sont vus par l'OG.\nAucun symbole vert n'est vu : l'OD n'envoie pas d'image. Il y a neutralisation de l'OD, donc pas de vision simultanée.",
     indice: "Quel œil porte le filtre rouge ? Le sujet ne perçoit que ce qu'il envoie."
   },
   {
@@ -667,6 +713,7 @@ QUESTIONS.push(
     choix: ["D'un glaucome avéré, à traiter en urgence par un collyre hypotenseur", "D'une cataracte débutante, qui élève la pression à l'intérieur de l'œil", "D'une hypertonie oculaire : facteur de risque à surveiller, sans glaucome", "D'une PIO normale, car la limite de la norme est à 30 mmHg"],
     bonne: 2,
     explication: "Une PIO supérieure à 21 mmHg sans atteinte du nerf optique ni du champ visuel s'appelle une hypertonie oculaire. C'est un facteur de risque de glaucome, pas un glaucome : on surveille. Le glaucome se définit par l'atteinte du nerf optique et du champ.",
+    surLaCopie: "La PIO est de 24 mmHg, au-dessus du seuil de 21 mmHg. Le nerf optique et le champ visuel sont normaux.\nJe conclus à une hypertonie oculaire : c'est un facteur de risque de glaucome, à surveiller, mais pas un glaucome.",
     indice: "Un chiffre de pression ne suffit pas à poser le diagnostic : que faut-il constater en plus ?"
   },
   {
@@ -680,6 +727,7 @@ QUESTIONS.push(
     choix: ["Une presbytie précoce ; on prescrit une addition de près", "Un kératocône ; lentilles rigides perméables aux gaz", "Une cataracte ; on prescrit des verres teintés contre l'éblouissement", "Un glaucome ; on prescrit des verres progressifs pour toutes distances"],
     bonne: 1,
     explication: "Un astigmatisme irrégulier qui progresse chez un jeune adulte, avec des mires déformées, évoque un kératocône (cornée qui s'amincit et se déforme en cône). Les lunettes corrigent mal cet astigmatisme irrégulier : une lentille rigide perméable au gaz, qui régularise la surface, est souvent nécessaire.",
+    surLaCopie: "Sujet jeune, astigmatisme irrégulier qui augmente, mires du kératomètre déformées : ces signes évoquent un kératocône.\nLes lunettes compensent mal une cornée irrégulière. Une lentille rigide perméable aux gaz lui redonne une surface régulière. J'oriente vers l'ophtalmologiste.",
     indice: "Astigmatisme irrégulier, mires déformées, sujet jeune : pense à la cornée."
   },
   {
@@ -693,6 +741,7 @@ QUESTIONS.push(
     choix: ["Parce que ses lunettes s'usent plus vite quand on est diabétique", "Parce que le diabète donne toujours une myopie évolutive à surveiller", "Parce que son acuité de 10/10 est forcément trompeuse chez un patient diabétique", "Parce que la rétinopathie diabétique évolue longtemps sans baisse de vision"],
     bonne: 3,
     explication: "La rétinopathie diabétique atteint les petits vaisseaux de la rétine. Elle reste longtemps silencieuse : l'acuité peut être normale alors que les lésions progressent. Le dépistage régulier permet de traiter avant la baisse de vue.",
+    surLaCopie: "La rétinopathie diabétique atteint les petits vaisseaux de la rétine et progresse longtemps sans baisse d'acuité.\nLire 10/10 ne prouve donc pas que la rétine est saine. Un fond d'œil chaque année permet de traiter avant la perte de vision.",
     indice: "Une bonne acuité prouve-t-elle que la rétine est saine ?"
   },
   {
@@ -706,6 +755,7 @@ QUESTIONS.push(
     choix: ["Rien : un seul bon œil suffit à un enfant de cet âge pour bien voir, l'autre se rattrapera avec le temps", "Avis rapide ophtalmologiste ou orthoptiste : une amblyopie se traite d'autant mieux qu'elle est prise tôt", "Un verre teinté sur l'œil droit, pour reposer l'œil le moins performant et laisser l'autre travailler", "Attendre ses 10 ans pour refaire le bilan, quand il saura mieux lire les lettres et répondre"],
     bonne: 1,
     explication: "Une acuité très basse d'un seul œil, sans lésion et malgré la correction, évoque une amblyopie fonctionnelle. Chez l'enfant, le système visuel est encore plastique : plus la prise en charge est précoce (correction, occlusion du bon œil), meilleur est le résultat.",
+    surLaCopie: "Bien compensé, l'OD ne voit que 2/10 contre 10/10 pour l'OG, sans lésion visible : cela évoque une amblyopie fonctionnelle.\nÀ 4 ans, le système visuel peut encore récupérer : j'oriente rapidement vers l'ophtalmologiste ou l'orthoptiste.",
     indice: "Chez l'enfant, que se passe-t-il quand on attend ?"
   },
   {
@@ -719,6 +769,7 @@ QUESTIONS.push(
     question: "Un kératomètre lit 44,50 δ dans un méridien. Calcule le rayon de courbure de ce méridien, avec l'indice conventionnel 1,3375.",
     reponse: {"valeur": 7.58, "unite": "mm", "decimales": 2, "signe": false, "tolerance": 0.02},
     explication: "D = [[n − 1|R]], donc R = [[0,3375|44,50]] = 0,007584 m = 7,58 mm.\nRepère utile : R (mm) = [[337,5|D]].",
+    surLaCopie: "K = [[n − 1|r]], donc r = [[n − 1|K]] = [[0,3375|44,50]] ≈ 0,00758 m = 7,58 mm",
     indice: "Inverse la formule du kératomètre : R = (n − 1) / D, avec n − 1 = 0,3375. Résultat en mètres puis en mm."
   },
   {
@@ -732,6 +783,7 @@ QUESTIONS.push(
     choix: ["Parce que le matériau est trop épais pour transmettre l'astigmatisme à la rétine", "Parce que le film lacrymal annule entièrement l'effet de la lentille sur la cornée", "Parce qu'elle épouse la cornée et en garde l'astigmatisme", "Parce qu'elle bouge trop à chaque clignement pour garder son axe aligné"],
     bonne: 2,
     explication: "Une lentille souple est flexible et prend la forme de la cornée : sa face avant reproduit l'astigmatisme cornéen. Il reste donc à compenser, avec une lentille torique. C'est l'inverse d'une lentille rigide, dont la face avant reste sphérique.",
+    surLaCopie: "La lentille souple sphérique est flexible : elle prend la forme de la cornée et sa face avant devient torique comme elle.\nL'astigmatisme cornéen n'est donc pas compensé. Je choisis une souple torique ou une rigide perméable aux gaz.",
     indice: "Souple ou rigide : quelle lentille garde sa forme sur une cornée astigmate ?"
   },
   {
@@ -745,6 +797,7 @@ QUESTIONS.push(
     choix: ["Retirer la lentille, ne pas la remettre et consulter vite un ophtalmologiste", "Remettre la lentille après l'avoir rincée avec de la solution d'entretien", "Porter des lunettes teintées et attendre que la gêne à la lumière passe", "Mettre des larmes artificielles et garder la lentille pour protéger la cornée"],
     bonne: 0,
     explication: "Œil rouge, douleur et photophobie chez un porteur de lentilles peuvent annoncer une kératite infectieuse, qui menace la cornée. On retire la lentille, on ne la remet pas et on consulte vite.",
+    surLaCopie: "Œil rouge, douleur et photophobie chez une porteuse de lentilles : la cornée peut être menacée.\nJe lui fais retirer la lentille, sans la remettre, et je l'oriente vite vers un ophtalmologiste, sans poser de diagnostic.",
     indice: "Ces trois signes ensemble chez un porteur sont un signal d'alarme : que fait-on de la lentille ?"
   },
   {
@@ -758,6 +811,7 @@ QUESTIONS.push(
     question: "Un matériau de lentille a un Dk de 140 (en 10⁻¹¹). Quelle épaisseur centrale maximale permet d'atteindre Dk/e = 125 × 10⁻⁹ (port nocturne) ?",
     reponse: {"valeur": 0.112, "unite": "mm", "decimales": 3, "signe": false, "tolerance": 0.005},
     explication: "e = [[Dk|Dk/e]] = [[140 × 10⁻¹¹|125 × 10⁻⁹]] = 0,0112 cm = 0,112 mm.\nAu-delà, la transmissibilité tombe sous 125 et le port nocturne n'est plus justifié.",
+    surLaCopie: "e = [[Dk|Dk/e]] = [[140 × 10⁻¹¹|125 × 10⁻⁹]] = 0,0112 cm = 0,112 mm\nL'épaisseur centrale ne doit pas dépasser 0,112 mm pour un port nocturne.",
     indice: "Dk/e donne e = Dk / (Dk/e). Mets les puissances de dix en face l'une de l'autre, puis passe les cm en mm."
   },
   {
@@ -771,6 +825,7 @@ QUESTIONS.push(
     choix: ["Parce que l'acuité est toujours 10/10", "Parce que la pupille est trop petite", "Parce que le test rouge-vert ne fonctionne pas du tout chez l'enfant", "Parce que l'accommodation compense une partie de l'hypermétropie"],
     bonne: 3,
     explication: "Un jeune hypermétrope accommode pour voir net, y compris de loin : une partie de son hypermétropie reste cachée (hypermétropie latente). La cycloplégie, prescrite par l'ophtalmologiste, paralyse l'accommodation et fait apparaître la valeur totale.",
+    surLaCopie: "Le jeune hypermétrope accommode en permanence, même de loin : une partie de son hypermétropie est compensée et reste cachée (hypermétropie latente).\nLa réfraction subjective ne trouve que la partie restante. Seule la cycloplégie donne l'hypermétropie totale.",
     indice: "Que fait l'œil jeune pour compenser un manque de puissance ?"
   },
   {
@@ -784,6 +839,7 @@ QUESTIONS.push(
     choix: ["+1,50 (+2,50) 120°", "−1,00 (+2,50) 120°", "−1,00 (−2,50) 120°", "−1,00 (+2,50) 30°"],
     bonne: 1,
     explication: "Transposition : nouvelle sphère = sphère + cylindre = 1,50 − 2,50 = −1,00 ; cylindre de signe opposé = +2,50 ; axe tourné de 90° : 30° + 90° = 120°. On vérifie par les méridiens : +1,50 et −1,00 dans les deux écritures.",
+    surLaCopie: "Nouvelle sphère = S + C = 1,50 − 2,50 = −1,00 δ\nLe cylindre change de signe (+2,50 δ) et l'axe tourne de 90° : 30 + 90 = 120°.\nFormule : −1,00 (+2,50) 120°.",
     indice: "Sphère + cylindre, cylindre de signe opposé, axe ± 90°."
   },
   {
@@ -797,6 +853,7 @@ QUESTIONS.push(
     question: "Un hypermétrope est compensé par +10,00 placé à 12 mm de la cornée. On rapproche le verre à 8 mm de la cornée. Quelle puissance pour garder le même effet ?",
     reponse: {"valeur": 10.42, "unite": "δ", "decimales": 2, "signe": true, "tolerance": 0.05},
     explication: "Effet à la cornée : F = [[10,00|1 − 0,012 × 10,00]] = 11,36 δ.\nÀ 8 mm : P = [[F|1 + 0,008 × F]] = [[11,36|1,0909]] ≈ +10,42 δ.\nUn verre convexe perd en efficacité quand on le rapproche de l'œil : il faut donc plus de puissance.",
+    surLaCopie: "Le foyer image du verre reste au remotum : f' = [[1|10,00]] = 0,100 m = 100 mm.\nLe verre avance de 12 − 8 = 4 mm vers l'œil : f' = 100 − 4 = 96 mm.\nD = [[1|0,096]] ≈ +10,42 δ : le verre rapproché doit être plus convergent.",
     indice: "Deux étapes : l'effet à la cornée à 12 mm, puis la puissance qui donne cet effet à 8 mm."
   },
   {
@@ -810,6 +867,7 @@ QUESTIONS.push(
     choix: ["Astigmatisme myopique simple", "Astigmatisme de type mixte", "Astigmatisme hypermétropique composé", "Astigmatisme myopique composé"],
     bonne: 1,
     explication: "Les deux méridiens principaux valent +1,00 δ et +1,00 − 3,00 = −2,00 δ. Un méridien hypermétrope et un myope : l'astigmatisme est mixte. Il serait composé si les deux méridiens avaient le même signe, simple si l'un valait zéro.",
+    surLaCopie: "Méridien à 90° (l'axe) : +1,00 δ. Méridien à 180° : 1,00 − 3,00 = −2,00 δ.\nUn méridien est hypermétrope, l'autre myope : l'astigmatisme est mixte.",
     indice: "Calcule la puissance de chacun des deux méridiens, puis compare leurs signes."
   },
   {
@@ -823,6 +881,7 @@ QUESTIONS.push(
     question: "Selon Hofstetter, l'amplitude minimale vaut 15 − 0,25 × âge. Un emmétrope de 52 ans veut lire à 40 cm en gardant la moitié de cette amplitude en réserve. Quelle addition faut-il ?",
     reponse: {"valeur": 1.5, "unite": "δ", "decimales": 2, "signe": false},
     explication: "Amplitude minimale : 15 − 0,25 × 52 = 2,00 δ. Il n'en utilise que la moitié : 1,00 δ. À 40 cm, il faut 2,50 δ : l'addition apporte 2,50 − 1,00 = +1,50 δ.",
+    surLaCopie: "Hofstetter : amplitude minimale = 15 − 0,25 × 52 = 2,00 δ. Il en utilise la moitié : 1,00 δ.\nAccommodation requise à 40 cm : [[1|0,40]] = 2,50 δ\nAddition = 2,50 − 1,00 = +1,50 δ",
     indice: "Trois étapes : l'amplitude, ce qu'il peut utiliser, puis le besoin à 40 cm moins ce qu'il fournit."
   },
   {
@@ -875,6 +934,7 @@ QUESTIONS.push(
     choix: ["Insuffisance de convergence : le recouvrement est trop loin de 7 cm", "Résultat normal", "Excès de convergence", "Insuffisance de convergence : le bris est trop loin (norme : 8 cm au plus)"],
     bonne: 3,
     explication: "Normes du PPC : bris à 8 cm au plus du canthus externe, recouvrement à 6 cm au plus du bris. Ici le bris est à 12 cm, donc trop loin : insuffisance de convergence. Le recouvrement, lui, est à 5 cm du bris, dans la norme.",
+    surLaCopie: "Bris à 12 cm du canthus externe, pour une norme de 8 cm au plus : il est trop loin.\nRecouvrement à 17 − 12 = 5 cm du bris, pour une norme de 6 cm au plus : il est normal.\nJe conclus à une insuffisance de convergence.",
     indice: "Compare chaque chiffre à sa norme : le bris, puis l'écart entre bris et recouvrement."
   },
   {
@@ -888,6 +948,7 @@ QUESTIONS.push(
     choix: ["Base haute", "Base basse", "Base interne", "Base externe"],
     bonne: 1,
     explication: "L'œil hyperphorique monte sous dissociation. Pour le ramener sur la cible, on place devant lui un prisme dont le sommet est vers le haut, donc la base vers le bas. Pour une déviation horizontale, la logique est la même : base opposée à la direction de la déviation de l'œil.",
+    surLaCopie: "Hyperphorie de l'OD : en position passive, l'OD regarde trop haut.\nL'image est déplacée vers le sommet du prisme : sommet en haut, donc base inférieure devant l'OD.",
     indice: "Le prisme annule le mouvement de l'œil. Son sommet se place du côté où l'œil se dévie."
   },
   {
@@ -914,6 +975,7 @@ QUESTIONS.push(
     question: "On veut obtenir 2 Δ avec un verre de +5,00 en décentrant le verre. Quel décentrement faut-il ?",
     reponse: {"valeur": 4, "unite": "mm", "decimales": 1, "signe": false},
     explication: "Prentice : P = d × D, donc d = [[P|D]] = [[2|5]] = 0,4 cm = 4 mm.\nRetrouver le décentrement à partir d'un prisme demandé est l'usage courant de la formule.",
+    surLaCopie: "Prentice : P = d × ∣D∣, donc d = [[P|∣D∣]] = [[2|5,00]] = 0,4 cm\nJe décentre le verre de 4 mm.",
     indice: "Prentice : P = d (cm) × D. Isole d, puis passe de cm en mm."
   },
   {
@@ -927,6 +989,7 @@ QUESTIONS.push(
     choix: ["3 Δ base haute", "0,3 Δ base haute", "3 Δ base basse", "30 Δ base basse"],
     bonne: 0,
     explication: "Prentice : P = 1 × 3 = 3 Δ (10 mm = 1 cm). Un verre concave dévie la lumière vers sa périphérie : la base est du côté opposé au centre optique, donc ici vers le haut. Un verre convexe aurait une base vers le centre optique, donc basse.",
+    surLaCopie: "Prentice : P = d (cm) × ∣D∣ = 1 × 3,00 = 3 Δ\nVerre divergent : la base est vers le bord, à l'opposé du centre optique. La pupille est au-dessus du centre : base supérieure.\nEffet : 3 Δ base supérieure.",
     indice: "Passe les mm en cm. Puis : base vers le centre (verre convexe) ou vers la périphérie (verre concave) ?"
   },
   {
@@ -940,6 +1003,7 @@ QUESTIONS.push(
     choix: ["Diplopie homonyme, exophorie", "Diplopie homonyme, ésophorie", "Diplopie croisée, exophorie", "Diplopie croisée, ésophorie"],
     bonne: 2,
     explication: "Les symboles rouges sont ceux de l'OG (filtre rouge). Ils apparaissent à droite des verts : l'image de l'œil gauche est du côté droit, les images sont croisées. Une diplopie croisée traduit une exophorie. Avec le filtre rouge sur l'OD, la même vision serait homonyme.",
+    surLaCopie: "5 symboles : diplopie. Le filtre rouge est devant l'OG : les rouges sont l'image de l'OG.\nIls sont vus à droite, du côté opposé à l'OG : la diplopie est croisée.\nD'après la loi de Desmarres, c'est une exophorie.",
     indice: "Quel œil porte le rouge ? S'il voit à droite, l'image est-elle du même côté que lui (homonyme) ou du côté opposé (croisée) ?"
   },
   {
@@ -953,6 +1017,7 @@ QUESTIONS.push(
     choix: ["Neutralisation permanente de l'OG", "Fusion normale", "Neutralisation alternante des deux yeux", "Neutralisation permanente de l'OD"],
     bonne: 2,
     explication: "Il voit le rouge (OD) puis le vert (OG) et jamais ensemble : chaque œil prend le relais, il n'y a pas de neutralisation fixe mais une alternance. La vision binoculaire n'est pas simultanée.",
+    surLaCopie: "Les 2 symboles rouges sont vus par l'OD, les 3 verts par l'OG, jamais en même temps.\nChaque œil est neutralisé à son tour : c'est une neutralisation alternante. Il n'y a pas de vision simultanée.",
     indice: "Une neutralisation fixe supprime toujours le même œil. Ici, que se passe-t-il d'un instant à l'autre ?"
   },
   {
@@ -966,6 +1031,7 @@ QUESTIONS.push(
     choix: ["Fusion normale dans tous les cas, de loin comme de près", "Neutralisation totale de l'OG à toutes les distances de test", "Neutralisation centrale de l'OD, avec fusion périphérique conservée", "Diplopie permanente, de loin comme de près, avec 5 symboles à chaque distance"],
     bonne: 2,
     explication: "Les 3 symboles verts correspondent à l'OG seul : l'OD est neutralisé à 5 m, quand le test est petit et tombe sur le centre. À 33 cm, le test est plus grand et déborde sur la périphérie, où la fusion reste possible : la zone de neutralisation est donc petite et centrale.",
+    surLaCopie: "À 5 m, 3 symboles verts : seul l'OG voit, l'OD est neutralisé. À 33 cm, 4 symboles : il y a fusion.\nDe près, le test est vu sous un angle plus grand et déborde sur la rétine périphérique.\nLa neutralisation de l'OD est donc centrale, la fusion périphérique est conservée.",
     indice: "Plus le test est près, plus l'image est grande sur la rétine. Que dire de la zone neutralisée ?"
   },
   {

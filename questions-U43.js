@@ -35,6 +35,7 @@ QUESTIONS.push(
     choix: ["Au foyer objet de l'objectif, du côté de l'étoile observée","Au foyer image de l'objectif (aussi foyer objet de l'oculaire)","Au foyer image de l'oculaire, du côté de l'œil de l'observateur","Sur la rétine"],
     bonne: 1,
     explication: "Objet à l'infini → image au foyer image F'obj. Pour que l'image finale soit à l'infini (emmétrope désaccommodé), cette image doit être au foyer objet de l'oculaire : F'obj = Foc. C'est un système afocal.",
+    surLaCopie: "L'étoile est à l'infini : son image par l'objectif est au foyer image F'obj.\nL'œil emmétrope n'accommode pas : l'image finale doit être à l'infini, donc l'image intermédiaire est au foyer objet de l'oculaire.\nF'obj = Foc : la lunette est afocale.",
     indice: "Une étoile est à l'infini : où l'objectif en forme-t-il l'image ? Et où doit se trouver l'objet de l'oculaire pour que l'image finale reparte à l'infini ?"
   },
   {
@@ -68,6 +69,7 @@ QUESTIONS.push(
     choix: ["Exactement au foyer objet de l'objectif, comme on le ferait pour une loupe","Un peu au-delà du foyer objet (plus loin de l'objectif que F)","Entre le foyer objet et l'objectif","À l'infini, très loin de l'objectif"],
     bonne: 1,
     explication: "L'objectif doit donner une image réelle et agrandie, située au foyer objet de l'oculaire. Pour une image réelle agrandie, l'objet est placé un peu plus loin que le foyer objet (entre F et 2F). Au foyer même, l'image partirait à l'infini ; entre F et l'objectif, l'image serait virtuelle.",
+    surLaCopie: "L'emmétrope n'accommode pas : l'image intermédiaire A₁ doit être en Foc, après l'objectif, réelle et agrandie.\nPour donner une image réelle agrandie, l'objet est entre F et 2F : la préparation est un peu au-delà du foyer objet de l'objectif.",
     indice: "L'objectif doit donner une image réelle et agrandie. Où placer l'objet par rapport à F pour obtenir ça avec une lentille convergente ?",
     schema: "img/schemas/U43/microscope-chaine-emmetrope.svg",
     schemaTexte: "Tracé à l'échelle : la préparation AB, placée à 24 mm de l'objectif (f' = 20 mm), donne une image A₁B₁ réelle, renversée, 5 fois plus grande, à 120 mm, dans le plan focal objet de l'oculaire ; les rayons ressortent parallèles."
@@ -88,6 +90,7 @@ QUESTIONS.push(
     question: "L'objectif donne d'un paysage lointain une image nette sur le dépoli, après renvoi par le miroir. À quelle distance du miroir faut-il placer le dépoli, mesurée le long du trajet de la lumière ? (en mm)",
     reponse: { valeur: 20, unite: "mm", decimales: 0, signe: false },
     explication: "Objet à l'infini : l'image se forme au foyer image de l'objectif, 50 mm après lui, en comptant tout le trajet de la lumière.\nLe miroir est à 30 mm de l'objectif. Il renvoie la lumière sans changer la longueur du trajet : il reste 50 − 30 = 20 mm après le miroir.\nLe dépoli est donc à 20 mm du miroir, sur le trajet renvoyé vers le haut.",
+    surLaCopie: "Paysage à l'infini : l'image se forme en F'obj, à 50 mm de l'objectif le long du trajet de la lumière.\nLe miroir plan est à 30 mm et ne change pas la longueur du trajet : il reste 50 − 30 = 20 mm.\nLe dépoli est à 20 mm du miroir.",
     indice: "Un objet à l'infini donne son image au foyer image. Le miroir plan plie le trajet sans le raccourcir.",
     erreurs: [
       { valeur: 50, type: "notion", message: "Tu as donné la distance totale depuis l'objectif. Le miroir est déjà à 30 mm : il reste 20 mm après lui." },
@@ -116,6 +119,7 @@ QUESTIONS.push(
     question: "Le dépoli ne bouge pas. De combien de millimètres faut-il rapprocher la loupe du dépoli, par rapport au réglage pour un emmétrope ?",
     reponse: { valeur: 8, unite: "mm", decimales: 0, signe: false },
     explication: "Remotum : HR = [[1|R]] = [[1|−5]] = −0,20 m = −200 mm.\nL'œil est en F'lou : l'image A' doit être sur le remotum, donc x' = F'lou A' = −200 mm.\nNewton : x = [[−f'²|x']] = [[−1 600|−200]] = +8 mm\nA₂ (le dépoli) doit être 8 mm après Flou : à 32 mm de la loupe au lieu de 40. On rapproche la loupe de 8 mm.",
+    surLaCopie: "HR = [[1|−5,00]] = −0,20 m = −200 mm. L'œil est au foyer image de la loupe : F'louA' = −200 mm.\nNewton : FlouA₂ = [[−f'²|F'louA']] = [[−1 600|−200]] = +8 mm\nLe dépoli doit être 8 mm après Flou : on rapproche la loupe de 8 mm.",
     indice: "Place A' sur le remotum, puis utilise Newton : x·x' = −f'², avec f' = 40 mm et x' = F'lou A'.",
     erreurs: [
       { valeur: 32, type: "notion", message: "32 mm est la nouvelle distance entre le dépoli et la loupe. On demande le déplacement : 40 − 32 = 8 mm." }
@@ -127,6 +131,7 @@ QUESTIONS.push(
     question: "Un emmétrope tient une loupe de focale 50 mm à 20 mm devant son œil. L'objet est à 40 mm devant la loupe. Quelle accommodation lui faut-il pour voir l'image nette ? (en δ, arrondie au dixième)",
     reponse: { valeur: 4.5, unite: "δ", decimales: 1, signe: true, tolerance: 0.05 },
     explication: "Image par la loupe : [[1|OA']] = [[1|50]] + [[1|−40]] = [[4|200]] − [[5|200]] = [[−1|200]]\nOA' = −200 mm : image virtuelle, 200 mm devant la loupe.\nPar rapport à l'œil : 200 + 20 = 220 mm devant lui.\nAccommodation de l'emmétrope : A = [[1|0,220]] ≈ 4,5 δ\nChaîne : A → A' (virtuelle, 220 mm devant l'œil) → A'' sur la rétine.",
+    surLaCopie: "[[1|OA']] = [[1|f']] + [[1|OA]] = [[1|50]] + [[1|−40]] = [[−1|200]], donc OA' = −200 mm : image virtuelle.\nDistance à l'œil : 200 + 20 = 220 mm = 0,220 m\nEmmétrope : A = [[1|0,220]] ≈ 4,5 δ",
     indice: "Trouve d'abord l'image par la loupe, puis sa distance à l'œil (pas à la loupe).",
     erreurs: [
       { valeur: 5, type: "notion", message: "Tu as pris la distance de l'image à la loupe. L'accommodation se calcule depuis l'œil : 200 + 20 = 220 mm, soit 4,5 δ." }
@@ -138,6 +143,7 @@ QUESTIONS.push(
     question: "Un téléobjectif : lentille L₁ (f'₁ = +50 mm), puis lentille L₂ (f'₂ = −25 mm) placée 40 mm après L₁. L'objet est à l'infini. Calcule O₂A', la position de l'image finale par rapport à L₂ (en mm, au dixième, avec son signe).",
     reponse: { valeur: 16.7, unite: "mm", decimales: 1, signe: true, tolerance: 0.1 },
     explication: "L₁ : objet à l'infini, donc A₁ = F'₁, 50 mm après L₁.\nL₂ est à 40 mm : A₁ est 10 mm après L₂. Pour L₂, c'est un objet virtuel : O₂A₁ = +10 mm.\nL₂ : [[1|O₂A']] = [[1|−25]] + [[1|10]] = [[−2|50]] + [[5|50]] = [[3|50]]\nO₂A' ≈ +16,7 mm : image réelle, après L₂.\nChaîne : A∞ → A₁ = F'₁ (objet virtuel pour L₂) → A' à 16,7 mm après L₂.",
+    surLaCopie: "Objet à l'infini : A₁ = F'₁, à 50 mm de L₁. O₂A₁ = 50 − 40 = +10 mm : objet virtuel pour L₂.\n[[1|O₂A']] = [[1|f'₂]] + [[1|O₂A₁]] = [[1|−25]] + [[1|10]] = [[3|50]]\nO₂A' ≈ +16,7 mm : image réelle, 16,7 mm après L₂.",
     indice: "A₁ se forme-t-il avant ou après L₂ ? Le signe de O₂A₁ en dépend.",
     erreurs: [
       { valeur: -7.1, type: "signe", message: "Tu as pris A₁ comme un objet réel. A₁ se forme 10 mm après L₂ : pour L₂, O₂A₁ = +10 mm." }
@@ -149,6 +155,7 @@ QUESTIONS.push(
     question: "Un viseur a un objectif L₁ et une lentille de redressement L₂. L₁ donne de l'objet une image A₁B₁ avec γ₁ = −3. Pour L₂, A₁B₁ est à O₂A₁ = −60 mm, et L₂ en donne une image A₂B₂ à O₂A₂ = +90 mm. Calcule le grandissement total γ, avec son signe.",
     reponse: { valeur: 4.5, unite: "", decimales: 1, signe: true, tolerance: 0.05 },
     explication: "γ₂ = [[O₂A₂|O₂A₁]] = [[90|−60]] = −1,5\nγ = γ₁ × γ₂ = (−3) × (−1,5) = +4,5\nL'image finale est droite et 4,5 fois plus grande. Deux renversements de suite redonnent une image droite : c'est le rôle de L₂.",
+    surLaCopie: "γ₂ = [[O₂A₂|O₂A₁]] = [[90|−60]] = −1,5\nγ = γ₁ × γ₂ = (−3) × (−1,5) = +4,5\nγ est positif : l'image finale est droite, 4,5 fois plus grande que l'objet.",
     indice: "Calcule γ₂ avec ses signes, puis multiplie les deux grandissements.",
     erreurs: [
       { valeur: -4.5, type: "signe", message: "Tu as pris O₂A₁ = +60 mm. A₁B₁ est avant L₂ : O₂A₁ = −60 mm, donc γ₂ = −1,5 et γ = +4,5." }
@@ -168,6 +175,7 @@ QUESTIONS.push(
     choix: ["À 56,25 mm devant la loupe, au-delà du foyer objet de la loupe","À 43,75 mm devant la loupe (6,25 mm après le foyer objet)","Au foyer objet, à 50 mm devant la loupe, comme pour un emmétrope","À 6,25 mm devant la loupe, presque contre la lentille"],
     bonne: 1,
     explication: "L'image A' doit être sur le remotum. L'œil est en F' : x' = F'A' = −400 mm.\nNewton : x = [[−f'²|x']] = [[−2 500|−400]] = +6,25 mm\nL'objet est 6,25 mm après F, donc entre F et la loupe : à 50 − 6,25 = 43,75 mm devant elle.\nChaîne : A → A' = R (400 mm devant l'œil) → A'' sur la rétine.",
+    surLaCopie: "L'image A' doit être au remotum. L'œil est en F' : x' = F'A' = −400 mm.\nNewton : FA = [[−f'²|F'A']] = [[−2 500|−400]] = +6,25 mm\nL'objet est à 50 − 6,25 = 43,75 mm devant la loupe.",
     indice: "Place A' sur le remotum et utilise Newton : x·x' = −f'², avec x' = F'A'.",
     erreurs: {
       0: { type: "signe", message: "Tu as trouvé FA = −6,25 mm. Avec x' = F'A' = −400 mm, Newton donne x = +6,25 mm : l'objet est entre F et la loupe." },
@@ -207,7 +215,8 @@ QUESTIONS.push(
         erreurs: [{ valeur: 130, type: "notion", message: "130 mm correspond au réglage d'un emmétrope (A₁ en Foc). Ici A₁ est 4 mm après Foc, à 16 mm de l'oculaire : 110 + 16 = 126 mm." }]
       }
     ],
-    explication: "Chaîne : A → A₁ (110 mm après l'objectif, 4 mm après Foc) → A' sur le remotum, 100 mm devant l'œil → A'' sur la rétine. L'oculaire est 4 mm plus près de l'objectif que pour un emmétrope."
+    explication: "Chaîne : A → A₁ (110 mm après l'objectif, 4 mm après Foc) → A' sur le remotum, 100 mm devant l'œil → A'' sur la rétine. L'oculaire est 4 mm plus près de l'objectif que pour un emmétrope.",
+    surLaCopie: "[[1|O₁A₁]] = [[1|10]] + [[1|−11]] = [[1|110]], donc O₁A₁ = +110 mm\nHR = [[1|−10]] = −0,10 m = −100 mm. L'œil est en F'oc : F'ocA' = −100 mm.\nNewton : FocA₁ = [[−400|−100]] = +4 mm, donc A₁ est à 20 − 4 = 16 mm avant l'oculaire.\nO₁O₂ = 110 + 16 = 126 mm"
   },
   {
     id: "U43-141", epreuve: "U43", theme: "Chaîne des conjugués", session: "complément", difficulte: "moyen",
@@ -215,6 +224,7 @@ QUESTIONS.push(
     choix: ["Un objet réel, placé à son foyer objet Foc", "Un objet virtuel, placé à son foyer image F'oc", "Un objet virtuel, placé à son foyer objet Foc", "L'image finale, vue directement par l'œil"],
     bonne: 2,
     explication: "L'oculaire est placé avant F'obj : la lumière le traverse avant de converger en A₁. A₁ est donc après l'oculaire : c'est un objet virtuel pour lui.\nLunette afocale : l'image finale est à l'infini, donc A₁ = Foc. Pour une lentille divergente, le foyer objet Foc est après la lentille, ce qui est cohérent.\nChaîne : A∞ → A₁ = F'obj = Foc (objet virtuel) → A' à l'infini.",
+    surLaCopie: "Étoile à l'infini : A₁ = F'obj. L'oculaire est placé avant ce point, la lumière le traverse avant de converger : A₁ est un objet virtuel pour l'oculaire.\nEmmétrope sans accommoder : image finale à l'infini, donc A₁ = Foc.",
     indice: "La lumière rencontre-t-elle l'oculaire avant ou après le point où elle converge ?",
     erreurs: {
       0: { type: "notion", message: "La lumière traverse l'oculaire avant de converger en A₁ : A₁ est après l'oculaire, c'est un objet virtuel." },
@@ -227,6 +237,7 @@ QUESTIONS.push(
     choix: ["Dans le plan de l'objectif (sur sa pupille)","Sur la diapositive, dans le plan de l'objet à projeter","Sur l'écran, dans le plan où l'image se forme","À l'infini, très loin derrière l'écran"],
     bonne: 0,
     explication: "Il y a deux chaînes à écrire. Celle de l'objet : diapositive → (objectif) → image nette sur l'écran. Celle de la source : filament → (condenseur) → image dans l'objectif.\nAinsi toute la lumière passe dans l'objectif, et le filament n'est net ni sur la diapositive ni sur l'écran : l'éclairage est régulier.\nSi l'image du filament tombait sur la diapositive, on verrait le filament sur l'écran.",
+    surLaCopie: "Première chaîne : diapositive → objectif → écran, où l'image est nette.\nSeconde chaîne : filament → condenseur → pupille de l'objectif. Le filament n'est net ni sur la diapositive ni sur l'écran : l'éclairement est uniforme et toute la lumière passe dans l'objectif.",
     indice: "Le filament ne doit pas se voir sur l'écran. Et toute la lumière doit entrer dans l'objectif."
   },
   {
@@ -235,6 +246,7 @@ QUESTIONS.push(
     choix: ["À 60 mm après L₂, là où l'image réelle se forme sur un écran placé derrière","À l'infini : A₁ est au foyer objet de L₂, donc les rayons sortent parallèles","Au foyer image de L₂, 30 mm après elle, à la sortie du système","À 15 mm après L₂, pour un observateur placé juste derrière"],
     bonne: 1,
     explication: "L₁ : [[1|O₁A₁]] = [[1|40]] + [[1|−60]] = [[3|120]] − [[2|120]] = [[1|120]], donc O₁A₁ = +120 mm.\nO₂A₁ = 120 − 150 = −30 mm : A₁ est 30 mm avant L₂, exactement à son foyer objet F₂.\nL'image finale est à l'infini. Chaîne : A → A₁ = F₂ → A' à l'infini.\nIci, A₁ tombe sur F₂ : on conclut sans calculer O₂A'.",
+    surLaCopie: "[[1|O₁A₁]] = [[1|40]] + [[1|−60]] = [[1|120]], donc O₁A₁ = +120 mm\nO₂A₁ = 120 − 150 = −30 mm, et f'₂ = 30 mm : A₁ est en F₂.\nL'image finale est rejetée à l'infini.",
     indice: "Calcule O₁A₁, puis compare la position de A₁ à celle du foyer objet de L₂.",
     erreurs: {
       3: { type: "signe", message: "Tu as pris O₂A₁ = +30 mm. A₁ est 30 mm avant L₂ : c'est un objet réel, O₂A₁ = −30 mm, au foyer objet." },
@@ -277,6 +289,7 @@ QUESTIONS.push(
     choix: ["+0,125 δ", "+1,25 δ", "+8,00 δ", "+12,50 δ"],
     bonne: 2,
     explication: "D = [[1|f']] avec f' en mètres.\nD = [[1|0,125]] = +8,00 δ\nAttention à l'échelle du dessin : on convertit la cote en vraie grandeur avant de calculer.",
+    surLaCopie: "D = [[1|f']], avec f' en mètres : D = [[1|0,125]] = +8,00 δ\nLe collimateur est convergent.",
     indice: "D = [[1|f']], mais avec f' en mètres. Convertis d'abord les millimètres."
   },
   {
@@ -285,6 +298,7 @@ QUESTIONS.push(
     choix: ["+5 δ", "+10 δ", "+20 δ", "+30 δ"],
     bonne: 1,
     explication: "La face plane a une vergence nulle. Il reste celle du dioptre sphérique :\nD = [[n − 1|r]] = [[0,5|0,050]] = +10 δ",
+    surLaCopie: "La face plane a une vergence nulle. Pour la face courbe, r en mètres :\nD = [[n − 1|r]] = [[0,5|0,050]] = +10 δ",
     indice: "Une face plane n'a aucune vergence. Pour le dioptre sphérique, utilise D = [[n − 1|r]], avec r en mètres."
   },
   {
@@ -293,6 +307,7 @@ QUESTIONS.push(
     choix: ["Un objet à 5 cm", "Un objet à 20 cm", "Un objet à 50 cm", "Un objet à l'infini"],
     bonne: 1,
     explication: "L'objectif réglé sur l'infini a besoin de rayons parallèles. La lentille macro les fournit si l'objet est à son foyer objet :\nd = [[1|D]] = [[1|5]] = 0,20 m\nSoit 20 cm devant elle.",
+    surLaCopie: "L'objectif est réglé sur l'infini : l'image donnée par la lentille macro doit être à l'infini, donc l'objet est à son foyer objet.\nd = [[1|D]] = [[1|5]] = 0,20 m : l'objet net est à 20 cm devant la lentille macro.",
     indice: "L'objectif réglé sur l'infini attend des rayons parallèles. Où placer l'objet pour que la lentille macro les rende parallèles ?"
   },
 
@@ -303,6 +318,7 @@ QUESTIONS.push(
     choix: ["R = +8,00 δ, hypermétrope", "R = −8,00 δ, myope", "R = −0,125 δ, myope", "R = −12,50 δ, myope"],
     bonne: 1,
     explication: "R = [[1|HR]] = [[1|−0,125]] = −8,00 δ\nRemotum réel devant l'œil, donc R négatif : l'œil est myope.",
+    surLaCopie: "R = [[1|HR]] = [[1|−0,125]] = −8,00 δ\nLe remotum est réel, devant l'œil (R négatif) : l'œil est myope de 8,00 δ.",
     indice: "R = [[1|HR]], avec HR en mètres et son signe. Un remotum devant l'œil donne quel signe ?"
   },
   {
@@ -311,6 +327,7 @@ QUESTIONS.push(
     choix: ["R = −4,00 δ, myope", "R = +4,00 δ, hypermétrope", "R = +2,50 δ, hypermétrope", "R = 0, emmétrope"],
     bonne: 1,
     explication: "R = [[1|HR]] = [[1|+0,25]] = +4,00 δ\nRemotum virtuel derrière l'œil, donc R positif : l'œil est hypermétrope.",
+    surLaCopie: "R = [[1|HR]] = [[1|0,25]] = +4,00 δ\nLe remotum est virtuel, derrière l'œil (R positif) : l'œil est hypermétrope de 4,00 δ.",
     indice: "R = [[1|HR]], avec HR en mètres. Un remotum virtuel derrière l'œil, c'est quelle amétropie ?"
   },
   {
@@ -319,6 +336,7 @@ QUESTIONS.push(
     choix: ["0 δ", "+1,00 δ", "+4,00 δ", "+5,00 δ"],
     bonne: 1,
     explication: "Proximité de l'image : [[1|−0,20]] = −5 δ\nAccommodation = R − proximité = −4 − (−5) = +1,00 δ\nSon remotum est à 25 cm : l'image à 20 cm est un peu plus près, il accommode un peu.",
+    surLaCopie: "Acc = R − [[1|HA']] = −4,00 − [[1|−0,20]] = −4,00 + 5,00 = +1,00 δ\nL'image est un peu plus près que son remotum (25 cm) : il accommode de 1,00 δ.",
     indice: "Calcule d'abord la proximité de l'image ([[1|distance]] en m, négative devant l'œil). L'accommodation est l'écart entre R et cette proximité."
   },
   {
@@ -327,6 +345,7 @@ QUESTIONS.push(
     choix: ["Il voit net en accommodant de 4 δ, comme pour un objet rapproché","Il voit net sans accommoder, comme un emmétrope","Il ne voit pas net : l'image est au-delà de son remotum","Il voit net en accommodant de 0,25 δ"],
     bonne: 2,
     explication: "L'accommodation sert uniquement à voir plus près que le remotum. Une image à l'infini est plus loin que son remotum (25 cm) : flou impossible à rattraper. Il faut régler l'oculaire ou garder ses lunettes.",
+    surLaCopie: "HR = [[1|−4,00]] = −0,25 m : le remotum est à 25 cm devant l'œil. L'image finale est à l'infini, donc plus loin que le remotum.\nL'accommodation ne permet de voir que plus près : l'image reste floue. Il faut régler l'oculaire ou garder les lunettes.",
     indice: "Où est le remotum d'un myope de −4 δ ? L'accommodation permet-elle de voir plus loin que lui, ou seulement plus près ?"
   },
   {
@@ -335,6 +354,7 @@ QUESTIONS.push(
     choix: ["L'éloigner de l'image intermédiaire, vers l'œil de l'observateur","Le rapprocher de l'image intermédiaire (vers l'objectif)","Le tourner de 90° autour de l'axe optique","Ne pas le bouger : l'œil compense seul"],
     bonne: 1,
     explication: "Le myope doit recevoir une image virtuelle à distance finie (sur son remotum). Pour cela, l'image intermédiaire doit se trouver entre le foyer objet et l'oculaire, donc on rapproche l'oculaire de cette image.",
+    surLaCopie: "Le myope voit net une image à distance finie devant lui, sur son remotum.\nL'oculaire doit donc donner une image virtuelle : l'image intermédiaire doit être entre Foc et l'oculaire. On rapproche l'oculaire de l'image intermédiaire.",
     indice: "Le myope a besoin d'une image virtuelle à distance finie, pas à l'infini. Où doit alors se trouver l'image intermédiaire par rapport au foyer objet de l'oculaire ?"
   },
   {
@@ -343,6 +363,7 @@ QUESTIONS.push(
     choix: ["0,25 mm", "2,5 mm", "4 mm", "25 mm"],
     bonne: 1,
     explication: "Relation de Newton : x·x' = −f'²\nImage sur le remotum : x' = F'A' = −250 mm.\nx = [[−f'²|x']] = [[−625|−250]] = +2,5 mm\nL'image intermédiaire doit être 2,5 mm après le foyer objet : on rapproche l'oculaire de 2,5 mm.",
+    surLaCopie: "L'image finale doit être au remotum. L'œil est en F'oc : F'ocA' = −250 mm.\nNewton : FocA₁ = [[−f'²|F'ocA']] = [[−625|−250]] = +2,5 mm\nA₁ doit être 2,5 mm après Foc : on rapproche l'oculaire de 2,5 mm.",
     indice: "Utilise la relation de Newton x·x' = −f'², avec x' = F'A' compté depuis l'œil (en F'). Attention au signe de x'.",
     schema: "img/schemas/U43/oculaire-reglage-myope-2-5-mm.svg",
     schemaTexte: "Oculaire de 25 mm réglé pour un myope de −4 δ : l'image intermédiaire A₁ est 2,5 mm après le foyer objet F, et l'image finale B' se forme sur le remotum, 250 mm devant l'œil placé en F'."
@@ -401,6 +422,7 @@ QUESTIONS.push(
     choix: ["La hauteur du capteur", "La largeur du capteur", "La diagonale du capteur", "La focale de l'objectif"],
     bonne: 2,
     explication: "Le capteur est un rectangle inscrit dans le cercle de pleine lumière. Ses coins sont les points les plus éloignés du centre, il faut donc que le diamètre du cercle atteigne la diagonale.",
+    surLaCopie: "Le capteur doit être entièrement dans le champ de pleine lumière image.\nSes points les plus éloignés du centre sont ses coins : le diamètre du champ de pleine lumière doit être au moins égal à la diagonale du capteur.",
     indice: "Le capteur est un rectangle placé dans un cercle. Quels points du rectangle sont les plus loin du centre ?"
   },
 
@@ -411,6 +433,7 @@ QUESTIONS.push(
     choix: ["Glissière d'axe X", "Pivot d'axe X", "Pivot glissant d'axe X", "Encastrement"],
     bonne: 1,
     explication: "Une seule rotation, aucune translation : liaison pivot. On donne toujours l'axe : « pivot d'axe X ».",
+    surLaCopie: "Mouvements possibles de la molette par rapport au boîtier : une rotation autour de X, aucune translation.\nC'est une liaison pivot d'axe X (1 degré de liberté).",
     indice: "Compte les mouvements possibles : combien de rotations, combien de translations ?"
   },
   {
@@ -419,6 +442,7 @@ QUESTIONS.push(
     choix: ["Pivot d'axe Z", "Glissière d'axe Z", "Hélicoïdale d'axe Z", "Rotule"],
     bonne: 1,
     explication: "Une seule translation, aucune rotation : liaison glissière. Une rainure ou un méplat empêche la rotation.",
+    surLaCopie: "Mouvements possibles du porte-mire : une translation suivant Z, aucune rotation.\nC'est une liaison glissière d'axe Z (1 degré de liberté).",
     indice: "Une seule translation, aucune rotation : quelle liaison autorise exactement ce mouvement ?"
   },
   {
@@ -427,6 +451,7 @@ QUESTIONS.push(
     choix: ["Pivot", "Glissière", "Pivot glissant", "Hélicoïdale"],
     bonne: 2,
     explication: "Une rotation et une translation de même axe, indépendantes : pivot glissant (2 degrés de liberté). Si elles étaient liées (on avance en tournant), ce serait une hélicoïdale.",
+    surLaCopie: "Mouvements possibles du tube : une rotation et une translation de même axe, indépendantes l'une de l'autre.\nC'est une liaison pivot glissant suivant l'axe du tube (2 degrés de liberté).",
     indice: "Deux mouvements de même axe : sont-ils liés (on avance en tournant) ou indépendants ? C'est ce qui départage deux liaisons.",
     schema: "img/schemas/U43/liaisons-mouvements-axe-x.svg",
     schemaTexte: "Tableau des mouvements suivant l'axe X : pivot (1 rotation), glissière (1 translation), pivot glissant (rotation et translation indépendantes, 2 ddl), hélicoïdale (rotation et translation liées, 1 ddl)."
@@ -437,6 +462,7 @@ QUESTIONS.push(
     choix: ["Pivot glissant", "Hélicoïdale", "Glissière", "Pivot"],
     bonne: 1,
     explication: "Le filetage lie les deux mouvements : chaque tour fait avancer d'un pas. Un seul degré de liberté : liaison hélicoïdale.",
+    surLaCopie: "Le bloc optique tourne et avance en même temps : la translation est liée à la rotation par le filetage (un tour, un pas).\nC'est une liaison hélicoïdale suivant l'axe optique (1 degré de liberté).",
     indice: "Ici, impossible de tourner sans avancer. Les deux mouvements sont-ils indépendants ou liés ? Combien de degrés de liberté reste-t-il ?"
   },
   {
@@ -455,6 +481,7 @@ QUESTIONS.push(
     choix: ["Vis-écrou", "Pignon-crémaillère", "Came", "Courroie"],
     bonne: 1,
     explication: "Le pignon (roue dentée) tourne, la crémaillère (barre dentée) se déplace : rotation → translation. C'est le réglage rapide (macrométrique) classique des microscopes.",
+    surLaCopie: "Le bouton entraîne une roue dentée (le pignon), qui engrène sur une barre dentée (la crémaillère) solidaire du tube.\nLa rotation du bouton devient une translation du tube : c'est un système pignon-crémaillère.",
     indice: "Roue dentée = pignon, barre dentée = … ? Rotation d'un côté, translation de l'autre."
   },
   {
@@ -463,6 +490,7 @@ QUESTIONS.push(
     choix: ["2 tours", "3 tours", "4 tours", "1,44 tour"],
     bonne: 2,
     explication: "Un système vis-écrou transforme une rotation en translation : un tour fait avancer d'un pas.\nNombre de tours = [[course|pas]] = [[2,4|0,6]] = 4 tours",
+    surLaCopie: "Système vis-écrou : un tour fait avancer d'un pas.\nN = [[course|pas]] = [[2,4|0,6]] = 4 tours",
     indice: "Un tour de vis fait avancer d'un pas. Combien de pas faut-il pour parcourir la course demandée ?"
   },
 
@@ -473,6 +501,7 @@ QUESTIONS.push(
     choix: ["×12", "×30", "×580", "×0,033"],
     bonne: 1,
     explication: "G = [[f'obj|f'oc]] = [[600|20]] = 30",
+    surLaCopie: "Lunette afocale : ∣G∣ = [[f'obj|f'oc]] = [[600|20]] = 30\nLa lunette grossit 30 fois.",
     indice: "Pour une lunette afocale, G = [[f'objectif|f'oculaire]]."
   },
   {
@@ -481,6 +510,7 @@ QUESTIONS.push(
     choix: ["G ×2, champ plus grand", "G ×2, champ plus petit", "G inchangé, champ plus petit", "G ÷2, champ plus grand"],
     bonne: 1,
     explication: "La focale de l'objectif passe à 1 200 mm :\nG = [[1 200|20]] = 60\nOn voit plus gros, mais une portion du ciel plus petite.",
+    surLaCopie: "Avec la Barlow : f'obj = 2 × 600 = 1 200 mm et ∣G∣ = [[1 200|20]] = 60\nLe grossissement est doublé : l'image est vue plus grosse, mais la portion de ciel observable est plus petite.",
     indice: "Que devient f'objectif, donc G ? Et si on voit plus gros, voit-on une plus grande ou une plus petite partie du ciel ?"
   },
   {
@@ -489,6 +519,7 @@ QUESTIONS.push(
     choix: ["×50", "×400", "×4", "×30"],
     bonne: 1,
     explication: "Le grossissement d'un microscope est le produit : grandissement de l'objectif × grossissement de l'oculaire = 40 × 10 = 400.",
+    surLaCopie: "Gc = ∣γob∣ × Gc oculaire = 40 × 10 = 400",
     indice: "Le grossissement commercial d'un microscope combine celui de l'objectif et celui de l'oculaire : addition ou multiplication ?"
   },
   {
@@ -497,6 +528,7 @@ QUESTIONS.push(
     choix: ["f/2,5", "f/4", "f/25", "f/0,25"],
     bonne: 1,
     explication: "N = [[focale|diamètre de la pupille d'entrée]] = [[100|25]] = 4\nOn écrit f/4.",
+    surLaCopie: "N = [[f'|d]] = [[100|25]] = 4\nL'objectif est ouvert à f/4.",
     indice: "N = focale ÷ diamètre de la pupille d'entrée, les deux dans la même unité."
   },
   {
@@ -505,6 +537,7 @@ QUESTIONS.push(
     choix: ["200 mm, f/4, même luminosité qu'avant le multiplicateur","200 mm, f/8, luminosité divisée par 4","50 mm, f/2, luminosité ×4 par rapport à l'objectif seul","200 mm, f/8, luminosité divisée par 2 seulement"],
     bonne: 1,
     explication: "La focale double (200 mm) mais la pupille d'entrée ne change pas :\nN = [[200|25]] = 8\nL'éclairement varie comme [[1|N²]] : ([[8|4]])² = 4, donc 4 fois moins de lumière.",
+    surLaCopie: "f' = 2 × 100 = 200 mm. La pupille d'entrée ne change pas (25 mm) : N = [[200|25]] = 8, soit f/8.\nL'éclairement varie comme [[1|N²]] : ([[8|4]])² = 4\nIl est divisé par 4.",
     indice: "La focale change, mais la pupille d'entrée de l'objectif, elle, reste la même. Et l'éclairement varie comme [[1|N²]]."
   },
 
@@ -515,6 +548,7 @@ QUESTIONS.push(
     choix: ["Le méridien horizontal est net sur la rétine","Le méridien vertical est net sur la rétine, le méridien horizontal ne l'est pas","Aucun méridien n'est mis au point : la tache est un cercle parfait sur la rétine","L'œil n'est pas astigmate"],
     bonne: 1,
     explication: "Les rayons du méridien vertical convergent en un point dans ce plan, mais ceux du méridien horizontal restent étalés : on obtient une focale horizontale. Une focale horizontale sur la rétine signifie que c'est le méridien vertical qui est net.",
+    surLaCopie: "Le segment horizontal est une focale : elle est perpendiculaire au méridien qui la forme.\nC'est donc le méridien vertical qui converge sur la rétine : il est net. Le méridien horizontal ne converge pas dans ce plan.",
     indice: "Les rayons d'un méridien qui convergent sur la rétine donnent une focale perpendiculaire à ce méridien. Une focale horizontale vient donc de quel méridien ?"
   },
   {
@@ -523,6 +557,7 @@ QUESTIONS.push(
     choix: ["Régler l'oculaire : cela compense toute l'amétropie, y compris l'astigmatisme","Garder ses lunettes ou ses lentilles pendant l'observation","Fermer l'œil le plus astigmate pendant l'observation, sans changer le reste","Prendre un objectif de plus grande focale"],
     bonne: 1,
     explication: "Le réglage de l'oculaire déplace l'image, comme une sphère : il ne compense que la partie sphérique de l'amétropie. Pour l'astigmatisme, il faut garder sa compensation.",
+    surLaCopie: "Le réglage de l'oculaire agit de la même façon dans tous les méridiens : il compense une sphère, pas un cylindre.\nL'astigmatisme resterait non compensé : je conseille au client de garder ses lunettes ou ses lentilles.",
     indice: "Régler l'oculaire déplace l'image comme le ferait un verre sphérique. Peut-il compenser un cylindre ?"
   },
 
@@ -533,6 +568,7 @@ QUESTIONS.push(
     choix: ["+3,00 δ", "+1,00 δ", "+5,00 δ", "−1,00 δ"],
     bonne: 1,
     explication: "On retire la vergence liée à la distance de travail :\nR = verre de point neutre − [[1|d]] = +3 − [[1|0,5]] = +3 − 2 = +1,00 δ\nL'œil est hypermétrope d'une dioptrie.",
+    surLaCopie: "R = verre − [[1|d]] = 3,00 − [[1|0,50]] = 3,00 − 2,00 = +1,00 δ\nL'œil est hypermétrope de 1,00 δ.",
     indice: "Au point neutre, le remotum est sur ton skiascope. Retire la vergence liée à la distance de travail : [[1|d]], avec d en mètres."
   },
   {
@@ -541,6 +577,7 @@ QUESTIONS.push(
     choix: ["Hypermétropie", "Emmétropie", "Myopie de plus de 2 δ", "Myopie de moins de 2 δ"],
     bonne: 2,
     explication: "Le mouvement est inverse quand le remotum se trouve entre le sujet et l'examinateur, donc à moins de 50 cm : myopie de plus de [[1|0,5]] = 2 δ.\nPour une myopie de 2 δ exactement, on aurait le point neutre.",
+    surLaCopie: "Mouvement inverse en faisceau divergent : le remotum est entre le sujet et l'examinateur, donc à moins de 50 cm de l'œil.\n[[1|0,50]] = 2,00 δ : l'œil est myope de plus de 2,00 δ.",
     indice: "Le sens du reflet dépend de la position du remotum par rapport au skiascope. Où est le remotum quand le mouvement est inverse ?",
     schema: "img/schemas/U43/skiascopie-sens-du-reflet-50cm.svg",
     schemaTexte: "Skiascopie à 50 cm : un remotum entre le patient et le skiascope (myope de −4 δ) donne un mouvement inverse ; à 50 cm (−2 δ), c'est le point neutre ; au-delà (−1 δ) ou derrière l'œil, le mouvement est direct."
@@ -553,6 +590,7 @@ QUESTIONS.push(
     choix: ["Pour ne pas éblouir l'opticien pendant la mesure, car la lumière blanche est trop vive","C'est la longueur d'onde de référence (raie e, 546 nm)","Pour contrôler l'efficacité des traitements antireflet sur le verre","Pour bien voir la mire à travers les verres teintés"],
     bonne: 1,
     explication: "La vergence d'un verre change un peu avec la couleur de la lumière (dispersion). En mesurant à la longueur d'onde de référence (raie e, 546,07 nm), on évite les écarts dus au chromatisme et on mesure la valeur exacte annoncée par le fabricant.",
+    surLaCopie: "L'indice du verre dépend de la longueur d'onde (dispersion) : sa vergence change un peu avec la couleur.\nOn mesure donc à la longueur d'onde de référence, la raie e du mercure (546 nm), pour comparer la valeur lue à celle du fabricant.",
     indice: "La vergence d'un verre change-t-elle avec la couleur de la lumière ? Pense à la dispersion."
   },
   {
@@ -561,6 +599,7 @@ QUESTIONS.push(
     choix: ["2 mm", "5 mm", "8 mm", "0,5 mm"],
     bonne: 1,
     explication: "Règle de Prentice : P = c (cm) × D\nc = [[P|D]] = [[2|4]] = 0,5 cm = 5 mm",
+    surLaCopie: "Prentice : P = c (cm) × ∣D∣, donc c = [[P|∣D∣]] = [[2|4,00]] = 0,5 cm\nLe verre est décentré de 5 mm.",
     indice: "Règle de Prentice : P (Δ) = c (cm) × D. Isole c, puis convertis les centimètres en millimètres."
   },
 
@@ -588,6 +627,7 @@ QUESTIONS.push(
     choix: ["[D₁], le plus petit des trois","[D₂], celui vu sous le plus petit angle","[D₃], le plus grand des trois","On ne peut pas savoir sans connaître le champ"],
     bonne: 1,
     explication: "Depuis A, centre du plan des champs, on compare les angles : tan = [[rayon|distance]].\n[D₁] : [[6|40]] = 0,15\n[D₃] : [[20|100]] = 0,20\n[D₂] : [[15|150]] = 0,10\n[D₂] est vu sous le plus petit angle : c'est la pupille, même s'il n'est pas le plus petit.",
+    surLaCopie: "Angles vus de A : [D₁] tan = [[6|40]] = 0,15 ; [D₂] tan = [[15|150]] = 0,10 ; [D₃] tan = [[20|100]] = 0,20\n[D₂] est vu sous le plus petit angle : c'est la pupille.",
     indice: "Ne regarde pas seulement la taille : compare l'angle sous lequel on voit chaque diaphragme depuis A (rayon ÷ distance).",
     schemaQuestion: "img/schemas/U43/champs-trois-diaphragmes.svg",
     schemaTexte: "Depuis le point A du plan des champs : [D₁] de rayon 6 mm à 40 mm, [D₃] de rayon 20 mm à 100 mm, [D₂] de rayon 15 mm à 150 mm."
@@ -621,6 +661,7 @@ QUESTIONS.push(
     choix: ["À 120 mm après l'objectif, réelle et renversée", "À 60 mm après l'objectif, réelle et renversée", "À 120 mm avant l'objectif, virtuelle et droite", "Au foyer image de l'objectif, à 20 mm"],
     bonne: 0,
     explication: "Relation de conjugaison :\n[[1|OA₁]] = [[1|f']] + [[1|OA]] = [[1|20]] + [[1|−24]]\n[[1|OA₁]] = [[6|120]] − [[5|120]] = [[1|120]]\nDonc OA₁ = +120 mm. Positive : image réelle, après l'objectif.\nGrandissement : γ = [[OA₁|OA]] = [[120|−24]] = −5\nL'image est renversée et 5 fois plus grande.",
+    surLaCopie: "[[1|OA₁]] = [[1|f'obj]] + [[1|OA]] = [[1|20]] + [[1|−24]] = [[1|120]]\nOA₁ = +120 mm : l'image intermédiaire est réelle, 120 mm après l'objectif.\nγ = [[120|−24]] = −5 : elle est renversée et 5 fois plus grande.",
     indice: "La charnière est un objet réel avant l'objectif : OA = −24 mm. Utilise la relation de conjugaison avec f' = 20 mm.",
     schema: "img/schemas/U43/microscope-chaine-emmetrope.svg",
     schemaTexte: "Tracé à l'échelle : l'objet AB à 24 mm de l'objectif (f' = 20 mm) donne une image A₁B₁ réelle, renversée, 5 fois plus grande, à 120 mm, dans le plan focal objet de l'oculaire."
@@ -632,6 +673,7 @@ QUESTIONS.push(
     choix: ["120 mm", "145 mm", "95 mm", "170 mm"],
     bonne: 1,
     explication: "L'image finale doit être à l'infini : A₁B₁ doit donc se trouver au foyer objet de l'oculaire, 25 mm avant lui. Distance objectif-oculaire = 120 + 25 = 145 mm. Dans la chaîne, on note « A₁ = Foc ».",
+    surLaCopie: "L'emmétrope n'accommode pas : l'image finale est à l'infini, donc A₁ = Foc, à 25 mm avant l'oculaire.\nDistance objectif-oculaire = OA₁ + f'oc = 120 + 25 = 145 mm",
     indice: "Pour un emmétrope qui n'accommode pas, où doit se trouver A₁B₁ par rapport à l'oculaire ?"
   },
   {
@@ -642,6 +684,7 @@ QUESTIONS.push(
     choix: ["La monture de l'objectif", "La monture de l'oculaire", "Aucune : il faut d'abord un diaphragme de champ", "Les deux montures jouent ce rôle à égalité"],
     bonne: 0,
     explication: "Depuis A₁, on compare les angles : tan = [[rayon|distance]].\nMonture de l'objectif : [[4|120]] ≈ 0,03\nMonture de l'oculaire : [[10|25]] = 0,40\nLa monture de l'objectif est vue sous le plus petit angle : c'est la pupille. La monture de l'oculaire est la lucarne.",
+    surLaCopie: "Angles vus de A₁ : objectif tan = [[4|120]] ≈ 0,03 ; oculaire tan = [[10|25]] = 0,40\nLa monture de l'objectif est vue sous le plus petit angle : c'est la pupille. La monture de l'oculaire est la lucarne.",
     indice: "Les deux montures sont déjà dans l'espace d'étude. Compare rayon ÷ distance à A₁ pour chacune.",
     schemaQuestion: "img/schemas/U43/cas-microscope-diaphragmes.svg",
     schema: "img/schemas/U43/cas-microscope-diaphragmes-correction.svg",
@@ -654,6 +697,7 @@ QUESTIONS.push(
     choix: ["Dans le plan de A₁B₁, au foyer objet de l'oculaire","Contre l'objectif, au plus près de la préparation observée","Contre l'oculaire, au plus près de l'œil de l'utilisateur","Au foyer image de l'oculaire"],
     bonne: 0,
     explication: "Un diaphragme placé dans le plan d'une image réelle (ici A₁B₁, plan des champs) coupe le champ net : il supprime le champ de contour. C'est le diaphragme de champ des oculaires. Contre l'objectif, il réduirait la lumière (c'est la pupille) sans rendre le bord net.",
+    surLaCopie: "La lucarne n'est pas dans le plan de l'image : elle coupe progressivement les faisceaux, d'où un champ de contour.\nJe place un diaphragme de champ dans le plan de A₁B₁, image réelle située en Foc : le bord devient net.",
     indice: "Le champ de contour disparaît quand le diaphragme est dans un plan où se forme une image réelle. Lequel, ici ?"
   },
   {
@@ -664,6 +708,7 @@ QUESTIONS.push(
     choix: ["5 mm, en le rapprochant de l'objectif", "5 mm, en l'éloignant de l'objectif", "8 mm, en le rapprochant de l'objectif", "0,2 mm, en le rapprochant de l'objectif"],
     bonne: 0,
     explication: "Remotum à [[1|8]] m = 0,125 m devant l'œil, donc x' = F'A' = −125 mm.\nNewton : x = [[−f'²|x']] = [[−625|−125]] = +5 mm\nA₁ doit être 5 mm après le foyer objet de l'oculaire, c'est-à-dire entre Foc et l'oculaire : on rapproche l'oculaire de l'objectif de 5 mm.",
+    surLaCopie: "HR = [[1|−8,00]] = −0,125 m = −125 mm. L'œil est en F'oc : F'ocA' = −125 mm.\nNewton : FocA₁ = [[−f'²|F'ocA']] = [[−625|−125]] = +5 mm\nA₁ doit être 5 mm après Foc : on rapproche l'oculaire de l'objectif de 5 mm.",
     indice: "Place l'image finale sur le remotum du myope, puis utilise x·x' = −f'² avec f' = 25 mm. Attention au signe de x'."
   },
   {
@@ -674,6 +719,7 @@ QUESTIONS.push(
     choix: ["Hélicoïdale, 10 tours", "Pivot glissant, 10 tours", "Hélicoïdale, 2,5 tours", "Glissière, 5 tours"],
     bonne: 0,
     explication: "Rotation et translation liées par un filetage : liaison hélicoïdale (1 degré de liberté). Chaque tour fait avancer d'un pas : N = course ÷ pas = 5 ÷ 0,5 = 10 tours.",
+    surLaCopie: "La bague tourne et avance en même temps, le filetage lie les deux mouvements : liaison hélicoïdale suivant l'axe optique (1 degré de liberté).\nN = [[course|pas]] = [[5|0,5]] = 10 tours",
     indice: "Les deux mouvements sont-ils liés ou indépendants ? Pour le nombre de tours, divise la course par le pas."
   },
 {
@@ -732,7 +778,8 @@ QUESTIONS.push(
       "ligne": "γ₁ = [[180|−90]] = −2      γ₂ = [[26,7|80]] ≈ +0,33\nγ = γ₁ × γ₂ ≈ −0,67"
     }
   ],
-  "explication": "L'image finale est réelle, à 26,7 mm après L₂. Le grandissement total vaut −0,67 : elle est renversée et réduite."
+  "explication": "L'image finale est réelle, à 26,7 mm après L₂. Le grandissement total vaut −0,67 : elle est renversée et réduite.",
+    surLaCopie: "[[1|O₁A₁]] = [[1|60]] + [[1|−90]] = [[1|180]], donc O₁A₁ = +180 mm\nO₂A₁ = 180 − 100 = +80 mm : objet virtuel pour L₂.\n[[1|O₂A']] = [[1|40]] + [[1|80]] = [[3|80]], donc O₂A' ≈ +26,7 mm\nγ = [[180|−90]] × [[26,7|80]] ≈ −0,67 : image réelle, renversée et réduite."
 },
 {
   "id": "U43-127",
@@ -777,7 +824,8 @@ QUESTIONS.push(
       "ligne": "N = [[course|pas]] = [[4,5|0,75]] = 6 tours"
     }
   ],
-  "explication": "Pour ce myope, on rapproche l'oculaire de l'objectif de 4,5 mm, soit 6 tours de bague."
+  "explication": "Pour ce myope, on rapproche l'oculaire de l'objectif de 4,5 mm, soit 6 tours de bague.",
+    surLaCopie: "HR = [[1|R]] = [[1|−5]] = −0,20 m = −200 mm. L'œil est en F'oc : F'ocA' = −200 mm.\nNewton : FocA₁ = [[−f'²|F'ocA']] = [[−900|−200]] = +4,5 mm : on rapproche l'oculaire de 4,5 mm.\nN = [[course|pas]] = [[4,5|0,75]] = 6 tours"
 },
 {
   "id": "U43-128",
@@ -844,7 +892,8 @@ QUESTIONS.push(
       "ligne": "P = √(P_H² + P_V²) = √(2,0² + 0,6²) = √4,36 ≈ 2,1 Δ"
     }
   ],
-  "explication": "Chaque méridien a sa propre puissance, donc son propre prisme. Le prisme résultant est de 2,1 Δ."
+  "explication": "Chaque méridien a sa propre puissance, donc son propre prisme. Le prisme résultant est de 2,1 Δ.",
+    surLaCopie: "Méridien horizontal (axe 180°) : +4,00 δ. Méridien vertical : 4,00 − 2,00 = +2,00 δ.\nPrentice : P_H = 0,5 × 4,00 = 2,0 Δ ; P_V = 0,3 × 2,00 = 0,6 Δ\nRésultante : P = √(2,0² + 0,6²) ≈ 2,1 Δ"
 },
 {
   "id": "U43-129",
@@ -900,7 +949,8 @@ QUESTIONS.push(
       "ligne": "d = [[90|100]] = 0,90 mm"
     }
   ],
-  "explication": "La Barlow double le grossissement (de 50 à 100) et divise par deux le cercle oculaire (de 1,8 à 0,9 mm) : l'image est plus grosse et moins lumineuse."
+  "explication": "La Barlow double le grossissement (de 50 à 100) et divise par deux le cercle oculaire (de 1,8 à 0,9 mm) : l'image est plus grosse et moins lumineuse.",
+    surLaCopie: "Sans Barlow : G₀ = [[900|18]] = 50\nAvec la Barlow : f'obj = 2 × 900 = 1 800 mm et G = [[1 800|18]] = 100\nCercle oculaire : d = [[D|G]] = [[90|100]] = 0,90 mm\nLe grossissement double, l'image est moins lumineuse."
 },
 {
   "id": "U43-130",
@@ -967,7 +1017,8 @@ QUESTIONS.push(
       "ligne": "G = ∣−5∣ × 10 = 50"
     }
   ],
-  "explication": "L'image intermédiaire est à 60 mm après l'objectif, agrandie 5 fois. Les lentilles sont à 85 mm l'une de l'autre et le grossissement commercial vaut 50."
+  "explication": "L'image intermédiaire est à 60 mm après l'objectif, agrandie 5 fois. Les lentilles sont à 85 mm l'une de l'autre et le grossissement commercial vaut 50.",
+    surLaCopie: "[[1|O₁A₁]] = [[1|10]] + [[1|−12]] = [[1|60]], donc O₁A₁ = +60 mm et γ = [[60|−12]] = −5\nEmmétrope sans accommoder : A₁ = Foc, donc O₁O₂ = 60 + 25 = 85 mm\nGoc = [[250|25]] = 10\nGrossissement commercial : Gc = ∣γ∣ × Goc = 5 × 10 = 50"
 }
 );
 
@@ -1060,6 +1111,7 @@ QUESTIONS.push(
     "signe": false
   },
   "explication": "Lunette afocale : G = [[f'obj|f'oc]] = [[600|20]] = 30\nL'image est 30 fois plus grande que l'objet vu à l'œil nu, sous un angle 30 fois plus grand.",
+    surLaCopie: "Lunette afocale : ∣G∣ = [[f'obj|f'oc]] = [[600|20]] = 30\nL'oiseau est vu sous un angle 30 fois plus grand qu'à l'œil nu.",
   "indice": "Pour une lunette afocale, G est le rapport de la focale de l'objectif à celle de l'oculaire.",
   "erreurs": [
     {
@@ -1087,6 +1139,7 @@ QUESTIONS.push(
   ],
   "bonne": 2,
   "explication": "Objet à l'infini : l'objectif forme A₁ = F'obj. L'image finale doit être à l'infini, donc A₁ au foyer objet de l'oculaire : F'obj = Foc.\nDistance entre les lentilles : 600 + 20 = 620 mm. Avec 600 − 20 = 580 mm, on décrirait une lunette de Galilée.",
+    surLaCopie: "Oiseau très éloigné : l'image intermédiaire A₁ est en F'obj.\nL'emmétrope n'accommode pas : l'image finale est à l'infini, donc A₁ = Foc.\nDistance entre les lentilles = f'obj + f'oc = 600 + 20 = 620 mm",
   "indice": "Pour que l'oculaire donne une image à l'infini, où doit être son objet ? Additionne alors les deux focales.",
   "erreurs": {
     "0": {
@@ -1116,6 +1169,7 @@ QUESTIONS.push(
     "signe": false
   },
   "explication": "Cercle oculaire : d = [[D|G]] = [[60|30]] = 2 mm\nC'est le diamètre du faisceau qui sort de l'oculaire, plus petit que la pupille de l'œil le jour : tout passe.",
+    surLaCopie: "Le cercle oculaire est l'image de l'objectif par l'oculaire.\nd = [[D|G]] = [[60|30]] = 2 mm\nIl est plus petit que la pupille de l'œil : toute la lumière sortante peut entrer dans l'œil.",
   "indice": "Le diamètre du cercle oculaire est le diamètre de l'objectif divisé par le grossissement."
 },
 {
@@ -1136,6 +1190,7 @@ QUESTIONS.push(
     "signe": true
   },
   "explication": "Remotum : HR = [[1|R]] = [[1|−4]] = −0,25 m = −250 mm, donc x' = F'oc A' = −250 mm\nNewton : x = [[−f'oc²|x']] = [[−400|−250]] = +1,6 mm\nPositif : A₁ est 1,6 mm après Foc. On rapproche l'oculaire de l'objectif de 1,6 mm.",
+    surLaCopie: "HR = [[1|−4]] = −0,25 m = −250 mm. L'œil est en F'oc : F'ocA' = −250 mm.\nNewton : x = FocA₁ = [[−f'²|F'ocA']] = [[−400|−250]] = +1,6 mm\nOn rapproche l'oculaire de l'objectif de 1,6 mm.",
   "indice": "L'œil est au foyer image de l'oculaire : x' = HR, négatif pour un myope. Puis Newton : x · x' = −f'².",
   "erreurs": [
     {
@@ -1162,6 +1217,7 @@ QUESTIONS.push(
   ],
   "bonne": 0,
   "explication": "La bague tourne et l'oculaire avance en même temps, les deux mouvements sont liés par le filetage : liaison hélicoïdale.\nNombre de tours = [[course|pas]] = [[1,6|0,8]] = 2 tours. Le rapport inversé, [[0,8|1,6]] = 0,5 tour, est une erreur de division.",
+    surLaCopie: "La bague tourne et l'oculaire avance : le filetage lie les deux mouvements, la liaison est hélicoïdale, suivant l'axe optique.\nN = [[course|pas]] = [[1,6|0,8]] = 2 tours",
   "indice": "Les mouvements sont-ils indépendants ou liés ? Un tour fait avancer d'un pas.",
   "erreurs": {
     "1": {
@@ -1187,6 +1243,7 @@ QUESTIONS.push(
   ],
   "bonne": 1,
   "explication": "Un miroir concave de focale 800 mm renvoie la lumière vers l'avant : une étoile, à l'infini, donne son image au foyer, 800 mm devant le miroir. Le centre de courbure est à 1 600 mm, il ne sert pas ici.",
+    surLaCopie: "L'étoile est à l'infini sur l'axe : son image A₁ est au foyer du miroir principal.\nLe miroir est concave, de focale 800 mm : A₁ est à 800 mm devant lui, du côté d'où vient la lumière.",
   "indice": "Un faisceau parallèle converge au foyer, pas au centre de courbure.",
   "erreurs": {
     "0": {
@@ -1232,6 +1289,7 @@ QUESTIONS.push(
     "signe": false
   },
   "explication": "Comme pour une lunette afocale : G = [[f'miroir|f'oc]] = [[800|25]] = 32\nLe miroir plan ne change rien au calcul.",
+    surLaCopie: "Télescope afocal : ∣G∣ = [[f'|f'oc]] = [[800|25]] = 32\nLe miroir plan ne change pas le grossissement.",
   "indice": "Même formule qu'une lunette : focale de l'objectif (ici le miroir) sur focale de l'oculaire."
 },
 {
@@ -1251,6 +1309,7 @@ QUESTIONS.push(
     "signe": false
   },
   "explication": "Le diaphragme de champ est la lucarne : son rayon (12 mm) est vu depuis le miroir sous un demi-angle tel que\ntan α = [[12|800]] = 0,015, soit α = 0,86°\nChamp réel total : 2α ≈ 1,7°.",
+    surLaCopie: "Le diaphragme de champ est la lucarne, de rayon 12 mm, à 800 mm du miroir.\ntan α = [[12|800]] = 0,015, donc α ≈ 0,86°\nChamp réel total = 2α ≈ 1,7°",
   "indice": "Demi-champ : tan α = rayon de la lucarne sur focale du miroir. Pense à doubler, et à prendre le rayon, pas le diamètre.",
   "erreurs": [
     {
@@ -1277,6 +1336,7 @@ QUESTIONS.push(
   ],
   "bonne": 3,
   "explication": "Un tour de molette fait défiler les 16 dents : 16 × 1,5 = 24 mm. Le mouvement utile est celui de l'élément optique, ici la translation du tube suivant son axe, pas la rotation de la molette.",
+    surLaCopie: "Un tour de molette fait défiler les 16 dents du pignon : 16 × 1,5 = 24 mm\nLe tube avance de 24 mm. Le mouvement utile est la translation du tube suivant son axe.",
   "indice": "Un tour de pignon = toutes ses dents devant la crémaillère. Quel est le mouvement qui sert à régler l'optique ?",
   "erreurs": {
     "1": {
@@ -1308,6 +1368,7 @@ QUESTIONS.push(
   ],
   "bonne": 2,
   "explication": "Lecture : les deux rayons se croisent en B', dont le pied A' est en face de la graduation 120. Donc OA' = +120 mm : après la lentille, les rayons se croisent vraiment, l'image est réelle et renversée.\nVérification par le calcul :\n[[1|OA']] = [[1|f']] + [[1|OA]] = [[1|40]] + [[1|−60]] = [[3|120]] − [[2|120]] = [[1|120]]\nGrandissement : γ = [[OA'|OA]] = [[120|−60]] = −2, donc renversée et deux fois plus grande.",
+    surLaCopie: "Sur le tracé, les rayons se croisent en B', à 120 mm après la lentille : OA' = +120 mm, image réelle et renversée.\nVérification : [[1|OA']] = [[1|40]] + [[1|−60]] = [[1|120]] ; γ = [[120|−60]] = −2",
   "indice": "L'image est à l'endroit où les rayons issus de B se recoupent. Lis la graduation en face du pied de cette image.",
   "erreurs": {
     "0": {
@@ -1338,6 +1399,7 @@ QUESTIONS.push(
   ],
   "bonne": 0,
   "explication": "Pupille : angles vus depuis A.\n[D₁] : [[10|40]] = 0,25      [D₂] : [[15|90]] = 0,17      [D₃] : [[30|150]] = 0,20\nLe plus petit, [D₂], est la pupille.\nLucarne : angles vus depuis le centre de la pupille, à 90 mm de A.\n[D₁], à 50 mm : [[10|50]] = 0,20      [D₃], à 60 mm : [[30|60]] = 0,50\nLe plus petit, [D₁], est la lucarne.",
+    surLaCopie: "Vus de A : [D₁] [[10|40]] = 0,25 ; [D₂] [[15|90]] ≈ 0,17 ; [D₃] [[30|150]] = 0,20. Le plus petit angle : [D₂] est la pupille.\nVus du centre de [D₂] : [D₁] [[10|50]] = 0,20 ; [D₃] [[30|60]] = 0,50. Le plus petit angle : [D₁] est la lucarne.",
   "indice": "Trouve d'abord la pupille depuis A. Cherche ensuite la lucarne parmi les deux autres, mais depuis le centre de la pupille.",
   "erreurs": {
     "2": {
@@ -1454,6 +1516,7 @@ QUESTIONS.push(
   "choix": ["Aberration chromatique : accoler un verre crown et un verre flint de dispersions opposées","Coma : ne photographier que des objets situés sur l'axe de la lentille","Aberration sphérique : diaphragmer pour n'utiliser que le centre de la lentille","Distorsion : placer le diaphragme devant la lentille, loin de l'axe"],
   "bonne": 2,
   "explication": "Une surface sphérique dévie trop les rayons du bord : ils convergent avant ceux du centre. C'est l'aberration sphérique.\nEn diaphragmant, on ne garde que les rayons proches de l'axe (conditions de Gauss), au prix d'une image moins lumineuse. Le doublet crown-flint, lui, corrige les couleurs.",
+    surLaCopie: "Les rayons du bord sont trop déviés et convergent avant ceux du centre : c'est l'aberration sphérique.\nJe diaphragme la lentille pour ne garder que les rayons proches de l'axe (conditions de Gauss). L'image est plus nette mais moins lumineuse.",
   "indice": "Les rayons du bord et ceux du centre ont la même couleur : le défaut vient-il de la couleur ou de la forme de la surface ?",
   "erreurs": {
     "0": {
@@ -1477,6 +1540,7 @@ QUESTIONS.push(
   ],
   "bonne": 1,
   "explication": "L'indice du verre est plus grand pour le bleu que pour le rouge. La vergence V = [[n − 1|R]] augmente avec n : la focale du bleu est donc plus courte, et il converge plus près de la lentille.\nC'est l'aberration chromatique longitudinale.",
+    surLaCopie: "L'indice du verre est plus grand pour le bleu que pour le rouge, et la vergence augmente avec n.\nLe bleu converge donc plus près de la lentille que le rouge : c'est l'aberration chromatique longitudinale.",
   "indice": "Le verre dévie davantage le bleu. Une déviation plus forte donne-t-elle une focale plus courte ou plus longue ?",
   "erreurs": {
     "0": {
@@ -1500,6 +1564,7 @@ QUESTIONS.push(
     "signe": false
   },
   "explication": "V = [[n − 1|R]], avec R = 0,050 m\nV_bleu = [[0,530|0,050]] = 10,6 δ      V_rouge = [[0,510|0,050]] = 10,2 δ\nÉcart : 10,6 − 10,2 = 0,40 δ\nLe bleu est plus convergent que le rouge.",
+    surLaCopie: "V = [[n − 1|R]], avec R = 0,050 m\nBleu : [[0,530|0,050]] = 10,6 δ ; rouge : [[0,510|0,050]] = 10,2 δ\nÉcart : 10,6 − 10,2 = 0,40 δ. La lentille est plus convergente pour le bleu.",
   "indice": "Calcule la vergence pour chaque couleur avec V = [[n − 1|R]], R en mètres, puis fais la différence.",
   "erreurs": [
     {
@@ -1519,6 +1584,7 @@ QUESTIONS.push(
   "choix": ["Tous les rayons parallèles à l'axe convergent en un seul point : pas d'aberration sphérique","Elle supprime aussi toute la coma pour les étoiles situées loin de l'axe du télescope","Parce qu'un miroir sphérique souffre d'aberration chromatique pour les lumières colorées","Elle donne une image droite, ce que le miroir sphérique ne fait pas"],
   "bonne": 0,
   "explication": "Un miroir sphérique focalise les rayons du bord ailleurs que ceux du centre (aberration sphérique). La parabole renvoie tous les rayons parallèles à l'axe vers un même foyer.\nElle n'est parfaite que sur l'axe : hors axe, la coma subsiste. Aucun miroir n'a d'aberration chromatique.",
+    surLaCopie: "L'étoile envoie des rayons parallèles à l'axe. Un miroir sphérique fait converger ceux du bord ailleurs que ceux du centre : aberration sphérique.\nUn miroir parabolique les fait tous converger au foyer : l'image sur l'axe est nette.",
   "indice": "Que fait un miroir sphérique des rayons parallèles venus du bord ? Et la parabole est-elle parfaite hors de l'axe ?",
   "erreurs": {
     "1": {
@@ -1546,6 +1612,7 @@ QUESTIONS.push(
   ],
   "bonne": 3,
   "explication": "Avec la courbure de champ, l'image nette d'un objet plat se forme sur une surface courbe. Un capteur plat ne peut en recevoir qu'une partie nette : le centre, ou les bords.\nLa distorsion déforme les lignes sans rendre l'image floue.",
+    surLaCopie: "L'objet est plan et l'image est nette au centre, floue aux bords : elle se forme sur une surface courbe, alors que le capteur est plan.\nL'aberration en cause est la courbure de champ.",
   "indice": "Le défaut dépend de la distance au centre de l'image, et touche la netteté, pas la forme des lignes.",
   "erreurs": {
     "0": {
@@ -1569,6 +1636,7 @@ QUESTIONS.push(
   ],
   "bonne": 0,
   "explication": "La distance de travail de 1 m vaut [[1|d]] = 1 δ. Le remotum du myope est à [[1|3]] m = 33 cm : plus près que l'examinateur, donc mouvement inverse.\nVerre neutralisant = R + [[1|d]] = −3 + 1 = −2,00 δ\nAvec −3 − 1 = −4 δ, on retrancherait la distance de travail au lieu de l'ajouter.",
+    surLaCopie: "HR = [[1|−3,00]] ≈ −0,33 m : le remotum est entre l'œil et l'examinateur (1 m), le mouvement est inverse.\nVerre = R + [[1|d]] = −3,00 + [[1|1]] = −2,00 δ",
   "indice": "Où est le remotum de ce myope par rapport à l'examinateur ? Puis R = verre − [[1|d]], donc verre = R + [[1|d]].",
   "erreurs": {
     "3": {
@@ -1649,7 +1717,8 @@ QUESTIONS.push(
       "ligne": "S = R_H = −2,50 δ\nOrdonnance : −2,50 (−1,00) à 180°"
     }
   ],
-  "explication": "Le méridien vertical est le plus myope : le cylindre agit dans le méridien vertical, son axe est donc horizontal (180°). Ordonnance : −2,50 (−1,00) à 180°."
+  "explication": "Le méridien vertical est le plus myope : le cylindre agit dans le méridien vertical, son axe est donc horizontal (180°). Ordonnance : −2,50 (−1,00) à 180°.",
+    surLaCopie: "[[1|d]] = [[1|0,50]] = 2,00 δ. Horizontal : −0,50 − 2,00 = −2,50 δ. Vertical : −1,50 − 2,00 = −3,50 δ.\nSphère : −2,50 δ. Cylindre : −3,50 − (−2,50) = −1,00 δ, qui agit à la verticale, donc d'axe 180°.\nOrdonnance : −2,50 (−1,00) 180°."
 },
 {
   "id": "U43-169",
@@ -1684,6 +1753,7 @@ QUESTIONS.push(
     "signe": true
   },
   "explication": "Distance de travail : [[1|d]] = [[1|0,8]] = 1,25 δ\nR = verre − [[1|d]] = −1,75 − 1,25 = −3,00 δ\nL'œil est myope de 3 dioptries.",
+    surLaCopie: "[[1|d]] = [[1|0,80]] = 1,25 δ\nR = verre − [[1|d]] = −1,75 − 1,25 = −3,00 δ\nL'œil est myope de 3,00 δ.",
   "indice": "R = verre au point neutre − [[1|d]], avec d en mètres.",
   "erreurs": [
     {
@@ -1708,6 +1778,7 @@ QUESTIONS.push(
   ],
   "bonne": 3,
   "explication": "Prentice : P = c × D = 0,5 × 3,00 = 1,5 Δ.\nUn verre convergent équivaut à deux prismes base contre base : en un point décalé du centre optique, la base du prisme est tournée vers le centre optique, donc temporale ici.",
+    surLaCopie: "Prentice : P = c (cm) × ∣D∣ = 0,5 × 3,00 = 1,5 Δ\nVerre convergent : la base est tournée vers le centre optique, situé du côté temporal.\nEffet mesuré : 1,5 Δ base temporale.",
   "indice": "Un verre convergent est fait de deux prismes accolés : vers où sont leurs bases ? Pense aussi à convertir les mm en cm.",
   "erreurs": {
     "0": {
@@ -1739,6 +1810,7 @@ QUESTIONS.push(
   ],
   "bonne": 0,
   "explication": "Prentice : P = c × ∣D∣ = 0,3 × 4,00 = 1,2 Δ.\nUn verre divergent équivaut à deux prismes sommet contre sommet : la base du prisme est tournée à l'opposé du centre optique, donc nasale ici. C'est l'inverse d'un verre convergent.",
+    surLaCopie: "Prentice : P = c (cm) × ∣D∣ = 0,3 × 4,00 = 1,2 Δ\nVerre divergent : la base est à l'opposé du centre optique, situé du côté temporal.\nEffet mesuré : 1,2 Δ base nasale.",
   "indice": "Un verre divergent est fait de deux prismes accolés par leur sommet : où sont leurs bases par rapport au centre optique ?",
   "erreurs": {
     "1": {
@@ -1766,6 +1838,7 @@ QUESTIONS.push(
     "signe": false
   },
   "explication": "Règle de Prentice : P = c × D, donc c = [[P|D]] = [[1,0|2,5]] = 0,4 cm = 4 mm",
+    surLaCopie: "Prentice : P = c (cm) × ∣D∣, donc c = [[P|∣D∣]] = [[1,0|2,50]] = 0,4 cm\nIl faut décentrer le verre de 4 mm.",
   "indice": "c (cm) = [[P|D]]. Pense à convertir le résultat en mm.",
   "erreurs": [
     {
@@ -1794,6 +1867,7 @@ QUESTIONS.push(
   ],
   "bonne": 1,
   "explication": "Le remotum d'un méridien de réfraction R est à [[1|R]] devant l'œil.\nMéridien 0° : [[1|2,00]] = 0,50 m = 50 cm, c'est la position de l'image : il est net.\nMéridien 90° : [[1|4,00]] = 0,25 m = 25 cm : l'image est trop loin pour lui, il est flou.",
+    surLaCopie: "Méridien 0° : HR = [[1|−2,00]] = −0,50 m = −50 cm. L'image finale est au remotum : ce méridien est net.\nMéridien 90° : HR = [[1|−4,00]] = −0,25 m = −25 cm. L'image est au-delà du remotum : ce méridien est flou.",
   "indice": "Pour chaque méridien, calcule la distance du remotum avec [[1|R]] et compare à 50 cm.",
   "erreurs": {
     "0": {
@@ -1808,6 +1882,7 @@ QUESTIONS.push(
   "question": "Un œil astigmate a pour réfractions −1,50 δ (méridien 0°) et −4,00 δ (méridien 90°). À quelle distance devant l'œil se trouve le remotum du méridien 90° (en cm) ?",
   "reponse": { "valeur": 25, "unite": "cm", "decimales": 0, "signe": false },
   "explication": "Remotum = [[1|R]] = [[1|4,00]] = 0,25 m = 25 cm devant l'œil.",
+    surLaCopie: "HR = [[1|R]] = [[1|−4,00]] = −0,25 m\nLe remotum du méridien 90° est à 25 cm devant l'œil.",
   "indice": "Distance du remotum = [[1|R]] en mètres, puis convertis en cm. Attention au bon méridien.",
   "erreurs": [
     { "valeur": 66.7, "type": "notion", "message": "Tu as calculé le remotum de l'autre méridien (−1,50 δ). Relis lequel on te demande." },
@@ -1820,6 +1895,7 @@ QUESTIONS.push(
   "choix": ["Déplacer l'oculaire décale l'image finale de la même quantité pour les deux méridiens : l'écart entre remotums reste","Déplacer l'oculaire n'a aucun effet sur la position de l'image finale, ni pour l'un ni pour l'autre méridien","L'accommodation de l'astigmate est nulle, ce qui l'empêche de compenser l'écart entre ses deux méridiens","Le microscope inverse l'image, ce qui empêche toute mise au point dans l'un des deux méridiens"],
   "bonne": 0,
   "explication": "L'œil astigmate a deux remotums différents. Déplacer l'oculaire décale l'image finale d'un seul bloc : on peut rendre un méridien net, mais pas les deux, puisque l'écart entre leurs réfractions ne change pas. Il faut donc garder les lunettes ou les lentilles.",
+    surLaCopie: "L'œil astigmate a deux remotums, un par méridien principal.\nDéplacer l'oculaire déplace une seule image finale : elle peut être sur l'un des remotums, pas sur les deux. L'observateur doit garder sa compensation.",
   "indice": "Un déplacement de l'oculaire agit sur une seule position d'image finale. Les remotums de l'œil sont-ils à la même distance ?"
 },
 {
@@ -1846,7 +1922,8 @@ QUESTIONS.push(
       "ligne": "400 − 250 = 150 mm"
     }
   ],
-  "explication": "Les deux remotums sont à 400 mm et 250 mm devant l'œil, soit 150 mm d'écart : l'image finale ne peut pas être nette dans les deux méridiens à la fois."
+  "explication": "Les deux remotums sont à 400 mm et 250 mm devant l'œil, soit 150 mm d'écart : l'image finale ne peut pas être nette dans les deux méridiens à la fois.",
+    surLaCopie: "Méridien 0° : HR = [[1|−2,50]] = −0,40 m = −400 mm\nMéridien 90° : HR = [[1|−4,00]] = −0,25 m = −250 mm\nÉcart : 400 − 250 = 150 mm. L'image finale ne peut pas être nette dans les deux méridiens à la fois."
 },
 {
   "id": "U43-179", "epreuve": "U43", "theme": "Vergences et focales", "session": "complément", "difficulte": "facile",
@@ -1854,6 +1931,7 @@ QUESTIONS.push(
   "question": "Une lentille mince a une distance focale image f' = 40 mm. Quelle est sa vergence (en δ) ?",
   "reponse": { "valeur": 25, "unite": "δ", "decimales": 0, "signe": true },
   "explication": "D = [[1|f']] avec f' en mètres.\nD = [[1|0,040]] = +25 δ",
+    surLaCopie: "D = [[1|f']], avec f' en mètres : D = [[1|0,040]] = +25 δ",
   "indice": "Convertis d'abord 40 mm en mètres, puis prends l'inverse.",
   "erreurs": [
     { "valeur": 0.025, "type": "unite", "message": "Tu as pris f' en millimètres. Il faut la convertir en mètres avant de prendre l'inverse." }
@@ -1870,6 +1948,7 @@ QUESTIONS.push(
   ],
   "bonne": 1,
   "explication": "Pour des lentilles minces accolées, les vergences s'ajoutent algébriquement.\nD = 6,00 + (−2,50) = +3,50 δ",
+    surLaCopie: "Lentilles minces accolées : les vergences s'ajoutent.\nD = D₁ + D₂ = 6,00 + (−2,50) = +3,50 δ",
   "indice": "Les vergences de lentilles accolées s'ajoutent, avec leur signe.",
   "erreurs": {
     "0": { "type": "signe", "message": "Tu as ajouté les deux valeurs sans tenir compte du signe. Une lentille divergente retranche sa vergence." },
@@ -1882,6 +1961,7 @@ QUESTIONS.push(
   "question": "Une lentille mince a une vergence de −8,00 δ. Quelle est sa distance focale image f' (en mm) ?",
   "reponse": { "valeur": -125, "unite": "mm", "decimales": 0, "signe": true },
   "explication": "f' = [[1|D]] = [[1|−8,00]] = −0,125 m = −125 mm\nLa lentille est divergente : la focale image est négative.",
+    surLaCopie: "f' = [[1|D]] = [[1|−8,00]] = −0,125 m = −125 mm\nf' est négative : la lentille est divergente.",
   "indice": "f' = [[1|D]] en mètres, puis convertis en mm. Le signe de D donne celui de f'.",
   "erreurs": [
     { "valeur": 125, "type": "signe", "message": "Une lentille de vergence négative est divergente : sa focale image est négative." }
@@ -1898,6 +1978,7 @@ QUESTIONS.push(
   ],
   "bonne": 1,
   "explication": "Pour avoir une image à l'infini, l'objet doit être au foyer objet de la lentille, à une distance égale à sa focale : 100 mm.",
+    surLaCopie: "Image à l'infini : l'objet est au foyer objet de la lentille.\nIl faut placer l'objet à 100 mm devant la loupe.",
   "indice": "Un objet au foyer objet a son image à l'infini. À quelle distance est ce foyer ?",
   "erreurs": {
     "0": { "type": "notion", "message": "50 mm place l'objet entre le foyer et la lentille : l'image est virtuelle mais pas à l'infini." }
@@ -1909,6 +1990,7 @@ QUESTIONS.push(
   "question": "Un système vis-écrou a un pas de 0,5 mm. De combien de millimètres l'écrou avance-t-il après 6 tours de vis ?",
   "reponse": { "valeur": 3, "unite": "mm", "decimales": 0, "signe": false },
   "explication": "À chaque tour, l'écrou avance d'un pas : 6 × 0,5 = 3 mm.",
+    surLaCopie: "Système vis-écrou : un tour fait avancer d'un pas.\nDéplacement = N × pas = 6 × 0,5 = 3 mm",
   "indice": "Un tour de vis déplace l'écrou d'une longueur égale au pas.",
   "erreurs": [
     { "valeur": 12, "type": "notion", "message": "Tu as divisé 6 par 0,5. Il faut multiplier le nombre de tours par le pas." }
@@ -1920,6 +2002,7 @@ QUESTIONS.push(
   "question": "Une bague de mise au point a un pas de 0,6 mm. Combien de tours faut-il pour déplacer l'oculaire de 2,7 mm (au dixième) ?",
   "reponse": { "valeur": 4.5, "unite": "tours", "decimales": 1, "signe": false },
   "explication": "Nombre de tours = [[déplacement|pas]] = [[2,7|0,6]] = 4,5 tours.",
+    surLaCopie: "Un tour fait avancer d'un pas.\nN = [[course|pas]] = [[2,7|0,6]] = 4,5 tours",
   "indice": "Nombre de tours = déplacement divisé par le pas.",
   "erreurs": [
     { "valeur": 1.6, "type": "notion", "message": "Tu as multiplié le déplacement par le pas. Il faut diviser le déplacement par le pas." }
@@ -1931,6 +2014,7 @@ QUESTIONS.push(
   "question": "Un pignon de 20 dents engrène sur une crémaillère dont les dents sont espacées de 1,5 mm. De combien de millimètres la crémaillère avance-t-elle quand le pignon fait un demi-tour ?",
   "reponse": { "valeur": 15, "unite": "mm", "decimales": 0, "signe": false },
   "explication": "Un tour de pignon fait avancer la crémaillère de 20 × 1,5 = 30 mm.\nUn demi-tour : [[30|2]] = 15 mm.",
+    surLaCopie: "Un tour de pignon fait défiler 20 dents : 20 × 1,5 = 30 mm\nPour un demi-tour : [[30|2]] = 15 mm",
   "indice": "Calcule d'abord le déplacement pour un tour complet, puis prends la moitié.",
   "erreurs": [
     { "valeur": 30, "type": "notion", "message": "30 mm correspond à un tour complet. L'énoncé parle d'un demi-tour." }
@@ -2000,6 +2084,7 @@ QUESTIONS.push(
   "choix": ["Le champ de pleine lumière diminue et le champ total augmente","Les deux champs augmentent, car la pupille laisse passer plus de lumière","Les deux champs diminuent","Rien ne change"],
   "bonne": 0,
   "explication": "Avec une pupille plus grande, il faut que le faisceau entier passe la lucarne pour que le point soit en pleine lumière : ce champ diminue. À l'inverse, il suffit qu'un seul rayon passe pour qu'un point soit vu : le champ total augmente. Le champ de contour s'élargit donc, puisque le champ total grandit alors que celui de pleine lumière diminue.",
+    surLaCopie: "La pupille est plus grande, donc chaque faisceau est plus large.\nIl passe plus difficilement en entier dans la lucarne : le champ de pleine lumière diminue. Il suffit qu'un rayon passe pour voir un point : le champ total augmente. Le champ de contour s'élargit.",
   "indice": "Pour être en pleine lumière, tout le faisceau doit passer. Plus la pupille est grande, plus c'est difficile."
 },
 {
@@ -2008,6 +2093,7 @@ QUESTIONS.push(
   "question": "Dans l'espace d'étude, une lucarne de 24 mm de diamètre est à 80 mm du centre de la pupille. Quel est le demi-champ angulaire (en °, au dixième) ?",
   "reponse": { "valeur": 8.5, "unite": "°", "decimales": 1, "signe": false, "tolerance": 0.1 },
   "explication": "Le demi-champ θ vérifie tan θ = [[12|80]] = 0,15 (rayon de la lucarne sur la distance).\nθ = arctan(0,15) ≈ 8,5°",
+    surLaCopie: "Rayon de la lucarne : [[24|2]] = 12 mm\ntan θ = [[12|80]] = 0,15, donc θ = arctan(0,15) ≈ 8,5°",
   "indice": "Rayon de la lucarne divisé par la distance donne la tangente du demi-champ.",
   "erreurs": [
     { "valeur": 0.15, "type": "notion", "message": "0,15 est la tangente du demi-champ. Il reste à retrouver l'angle avec la touche arctan de la calculatrice." }
@@ -2024,6 +2110,7 @@ QUESTIONS.push(
   ],
   "bonne": 0,
   "explication": "Son remotum est derrière l'œil : désaccommodé, il ne voit pas net une image à l'infini. Il compense en accommodant de 3,00 δ, s'il en est capable.",
+    surLaCopie: "Image à l'infini, de proximité nulle : Acc = R = +3,00 δ\nL'hypermétrope doit accommoder de 3,00 δ pour ramener l'image sur sa rétine, si son amplitude le permet.",
   "indice": "Un hypermétrope doit déjà fournir de la puissance en plus pour voir à l'infini. Combien ?",
   "erreurs": {
     "2": { "type": "unite", "message": "0,33 est une distance en mètres (1 ÷ 3), pas une accommodation en dioptries." }
@@ -2035,6 +2122,7 @@ QUESTIONS.push(
   "question": "Oculaire de focale 20 mm, l'œil restant à son foyer image. On le règle pour un hypermétrope de +2,00 δ, désaccommodé. De combien déplace-t-on l'oculaire par rapport au réglage emmétrope (en mm, au dixième) ?",
   "reponse": { "valeur": 0.8, "unite": "mm", "decimales": 1, "signe": false },
   "explication": "Déplacement = f'² × R = 0,020² × 2,00 = 0,0008 m = 0,8 mm.\nPour un hypermétrope, on éloigne l'oculaire de l'image intermédiaire (l'inverse du myope).",
+    surLaCopie: "HR = [[1|2,00]] = +0,50 m = +500 mm. L'œil est en F'oc : F'ocA' = +500 mm.\nNewton : FocA₁ = [[−f'²|F'ocA']] = [[−400|500]] = −0,8 mm\nA₁ doit être 0,8 mm avant Foc : on éloigne l'oculaire de l'image intermédiaire de 0,8 mm.",
   "indice": "Déplacement = f'² × R avec f' en mètres, puis convertis en mm.",
   "erreurs": [
     { "valeur": 800, "type": "unite", "message": "Tu as gardé f' en millimètres : f'² est en mm². Convertis f' en mètres avant de calculer." }
@@ -2046,6 +2134,7 @@ QUESTIONS.push(
   "question": "Un emmétrope observe dans un instrument dont l'image finale est à 40 cm devant son œil. Quelle accommodation lui faut-il (en δ, au centième) ?",
   "reponse": { "valeur": 2.5, "unite": "δ", "decimales": 2, "signe": false },
   "explication": "Accommodation = [[1|d]] = [[1|0,40]] = 2,50 δ, avec d en mètres. Un emmétrope désaccommodé voit net à l'infini : tout rapprochement demande de l'accommodation.",
+    surLaCopie: "Emmétrope : R = 0. L'image finale est à 40 cm devant l'œil.\nAcc = R − [[1|HA']] = 0 − [[1|−0,40]] = 2,50 δ",
   "indice": "L'accommodation est l'inverse de la distance de l'image, en mètres.",
   "erreurs": [
     { "valeur": 0.4, "type": "notion", "message": "0,4 est la distance en mètres. L'accommodation est son inverse : [[1|d]]." }
@@ -2057,6 +2146,7 @@ QUESTIONS.push(
   "question": "Une lunette afocale a un objectif de focale 800 mm et un oculaire de focale 25 mm. Quel est son grossissement (en valeur absolue) ?",
   "reponse": { "valeur": 32, "unite": "", "decimales": 0, "signe": false },
   "explication": "G = [[f'ob|f'oc]] = [[800|25]] = 32. La lunette grossit 32 fois.",
+    surLaCopie: "Lunette afocale : ∣G∣ = [[f'obj|f'oc]] = [[800|25]] = 32",
   "indice": "G = focale de l'objectif divisée par focale de l'oculaire.",
   "erreurs": [
     { "valeur": 0.03125, "type": "notion", "message": "Tu as divisé la focale de l'oculaire par celle de l'objectif. Le grossissement est le rapport inverse." }
@@ -2068,6 +2158,7 @@ QUESTIONS.push(
   "question": "Un microscope porte un objectif ×40 et un oculaire ×15. Quel est son grossissement commercial ?",
   "reponse": { "valeur": 600, "unite": "", "decimales": 0, "signe": false },
   "explication": "Les grossissements de l'objectif et de l'oculaire se multiplient : 40 × 15 = 600.",
+    surLaCopie: "Gc = ∣γob∣ × Gc oculaire = 40 × 15 = 600",
   "indice": "Les deux grossissements se combinent : additionne-t-on ou multiplie-t-on ?",
   "erreurs": [
     { "valeur": 55, "type": "notion", "message": "Tu as additionné les deux grossissements. Dans un microscope, ils se multiplient." }
@@ -2079,6 +2170,7 @@ QUESTIONS.push(
   "question": "Un objectif photo de focale 50 mm est ouvert à f/2,8. Quel est le diamètre de sa pupille d'entrée (en mm, au dixième) ?",
   "reponse": { "valeur": 17.9, "unite": "mm", "decimales": 1, "signe": false, "tolerance": 0.1 },
   "explication": "Le nombre d'ouverture est N = [[f'|d]], donc d = [[f'|N]] = [[50|2,8]] ≈ 17,9 mm.",
+    surLaCopie: "N = [[f'|d]], donc d = [[f'|N]] = [[50|2,8]] ≈ 17,9 mm",
   "indice": "Le nombre d'ouverture est la focale divisée par le diamètre de la pupille d'entrée.",
   "erreurs": [
     { "valeur": 140, "type": "notion", "message": "Tu as multiplié la focale par le nombre d'ouverture. Le diamètre s'obtient en divisant." }
@@ -2095,6 +2187,7 @@ QUESTIONS.push(
   ],
   "bonne": 1,
   "explication": "À focale fixe, passer de f/4 à f/8 divise par 2 le diamètre de la pupille d'entrée. La lumière collectée dépend de sa surface, donc du carré du diamètre : l'éclairement est divisé par 2² = 4.",
+    surLaCopie: "N = [[f'|d]] : N double à focale constante, donc le diamètre de la pupille d'entrée est divisé par 2.\nSa surface est divisée par 2² = 4 : l'éclairement du capteur est divisé par 4.",
   "indice": "La lumière reçue dépend de la surface de la pupille, pas de son diamètre.",
   "erreurs": {
     "0": { "type": "notion", "message": "L'éclairement dépend de la surface de la pupille, donc du carré de son diamètre, pas du diamètre lui-même." }
@@ -2106,6 +2199,7 @@ QUESTIONS.push(
   "question": "Un objectif photo de focale 50 mm photographie une personne de 2 m de haut, à 10 m de la lentille. Quelle est la taille de l'image sur le capteur (en mm, au mm près) ?",
   "reponse": { "valeur": 10, "unite": "mm", "decimales": 0, "signe": false, "tolerance": 0.5 },
   "explication": "[[1|OA']] = [[1|f']] + [[1|OA]] = [[1|50]] − [[1|10 000]] (en mm) donne OA' ≈ 50,25 mm.\nγ = [[OA'|OA]] ≈ −0,005\nTaille de l'image : 2 000 × 0,005 ≈ 10 mm. L'image est renversée.",
+    surLaCopie: "[[1|OA']] = [[1|50]] + [[1|−10 000]], donc OA' ≈ 50,25 mm\nγ = [[OA'|OA]] = [[50,25|−10 000]] ≈ −0,005\nHauteur de l'image : 2 000 × 0,005 = 10 mm. L'image est renversée.",
   "indice": "Cherche d'abord la position de l'image, puis le grandissement, puis multiplie par la taille de l'objet. Garde tout en mm.",
   "erreurs": [
     { "valeur": 0.01, "type": "unite", "message": "0,01 est un résultat en mètres. Convertis-le en millimètres." }
@@ -2122,6 +2216,7 @@ QUESTIONS.push(
   ],
   "bonne": 0,
   "explication": "Un diaphragme plus fermé réduit la pupille et donc l'ouverture du faisceau. Les taches de flou sont plus petites : une plus grande plage de distances reste nette.",
+    surLaCopie: "En fermant à f/8, la pupille d'entrée diminue : les faisceaux sont plus étroits.\nLes taches de flou des objets hors du plan de mise au point sont plus petites : la profondeur de champ augmente.",
   "indice": "Un faisceau plus étroit donne-t-il une tache de flou plus grande ou plus petite ?",
   "erreurs": {
     "1": { "type": "notion", "message": "C'est l'inverse : un faisceau plus étroit donne des taches de flou plus petites, donc plus de distances paraissent nettes." }
@@ -2133,6 +2228,7 @@ QUESTIONS.push(
   "question": "Une lentille divergente a une focale image f' = −100 mm. Un objet réel est à 100 mm devant elle. Où se forme l'image (OA', en mm) ?",
   "reponse": { "valeur": -50, "unite": "mm", "decimales": 0, "signe": true },
   "explication": "[[1|OA']] = [[1|f']] + [[1|OA]] = [[1|−100]] + [[1|−100]] = [[−2|100]]\nOA' = −50 mm : l'image est virtuelle, à 50 mm avant la lentille.",
+    surLaCopie: "[[1|OA']] = [[1|f']] + [[1|OA]] = [[1|−100]] + [[1|−100]] = [[−2|100]]\nOA' = −50 mm : l'image est virtuelle, 50 mm avant la lentille.",
   "indice": "Un objet réel est avant la lentille : OA est négatif. f' l'est aussi ici.",
   "erreurs": [
     { "valeur": 50, "type": "signe", "message": "Une lentille divergente donne d'un objet réel une image virtuelle, située avant la lentille : OA' est négatif." }
@@ -2162,7 +2258,8 @@ QUESTIONS.push(
       "ligne": "A'B' = −2 × 10 = −20 mm"
     }
   ],
-  "explication": "L'image est réelle, à 300 mm après la lentille, renversée et deux fois plus grande que l'objet (20 mm de haut)."
+  "explication": "L'image est réelle, à 300 mm après la lentille, renversée et deux fois plus grande que l'objet (20 mm de haut).",
+    surLaCopie: "[[1|OA']] = [[1|100]] + [[1|−150]] = [[1|300]], donc OA' = +300 mm : image réelle.\nγ = [[OA'|OA]] = [[300|−150]] = −2\nA'B' = γ × AB = −2 × 10 = −20 mm : l'image est renversée, haute de 20 mm."
 },
 {
   "id": "U43-204", "epreuve": "U43", "theme": "Chaîne des conjugués", "session": "complément", "difficulte": "moyen",
@@ -2170,6 +2267,7 @@ QUESTIONS.push(
   "question": "Une lunette astronomique afocale a un objectif de focale 500 mm et un oculaire convergent de focale 25 mm. Quelle distance sépare l'objectif de l'oculaire (en mm) ?",
   "reponse": { "valeur": 525, "unite": "mm", "decimales": 0, "signe": false },
   "explication": "Une lunette afocale a le foyer image de l'objectif confondu avec le foyer objet de l'oculaire. Avec deux lentilles convergentes : e = f'ob + f'oc = 500 + 25 = 525 mm.",
+    surLaCopie: "Lunette afocale : F'obj = Foc.\ne = f'obj + f'oc = 500 + 25 = 525 mm",
   "indice": "Les deux foyers se confondent : la distance entre les lentilles est la somme des deux focales.",
   "erreurs": [
     { "valeur": 475, "type": "notion", "message": "La différence des focales correspond à une lunette de Galilée, dont l'oculaire est divergent. Ici l'oculaire est convergent." }
@@ -2196,7 +2294,8 @@ QUESTIONS.push(
   "type": "calcul",
   "question": "Un objectif de microscope a une focale de 8 mm. La préparation est placée à 8,5 mm devant lui. À quelle distance après l'objectif se forme l'image intermédiaire (en mm) ?",
   "reponse": { "valeur": 136, "unite": "mm", "decimales": 0, "signe": true },
-  "explication": "[[1|OA']] = [[1|f']] + [[1|OA]] = [[1|8]] − [[1|8,5]] = [[0,5|68]]\nOA' = +136 mm. L'image est réelle, bien plus loin que l'objectif.",
+  "explication": "[[1|OA']] = [[1|f']] + [[1|OA]] = [[1|8]] − [[1|8,5]] = [[0,5|68]]\nOA' = +136 mm. L'image est réelle, loin après l'objectif.",
+    surLaCopie: "[[1|OA']] = [[1|f']] + [[1|OA]] = [[1|8]] + [[1|−8,5]] = [[0,5|68]]\nOA' = +136 mm : l'image intermédiaire est réelle, 136 mm après l'objectif.",
   "indice": "Relation de conjugaison avec OA = −8,5 mm. Fais bien attention au signe.",
   "erreurs": [
     { "valeur": -136, "type": "signe", "message": "L'objet est un peu plus loin que le foyer objet : l'image est réelle, donc après l'objectif, avec une distance positive." }
@@ -2216,6 +2315,7 @@ QUESTIONS.push(
   "question": "Une lunette a un objectif de 80 mm de diamètre et un grossissement de 20. Quel est le diamètre de son cercle oculaire (en mm) ?",
   "reponse": { "valeur": 4, "unite": "mm", "decimales": 0, "signe": false },
   "explication": "Le diamètre du cercle oculaire est celui de l'objectif divisé par le grossissement : [[80|20]] = 4 mm.",
+    surLaCopie: "Le cercle oculaire est l'image de l'objectif par l'oculaire.\nd = [[D|G]] = [[80|20]] = 4 mm",
   "indice": "Diamètre du cercle oculaire = diamètre de l'objectif divisé par le grossissement.",
   "erreurs": [
     { "valeur": 1600, "type": "notion", "message": "Tu as multiplié les deux nombres. Le cercle oculaire est plus petit que l'objectif : il faut diviser." }
@@ -2227,6 +2327,7 @@ QUESTIONS.push(
   "choix": ["Une partie de la lumière sortant de l'instrument n'entre pas dans l'œil","L'image devient plus nette, car l'œil ne reçoit que les rayons les mieux corrigés","Le champ de l'instrument augmente","Toute la lumière entre dans l'œil"],
   "bonne": 0,
   "explication": "La pupille de l'œil, plus petite que le cercle oculaire, arrête une partie du faisceau : l'œil devient la pupille du système et on perd de la lumière. Il vaut mieux un cercle oculaire plus petit que la pupille de l'œil.",
+    surLaCopie: "La pupille de l'œil (3 mm) est plus petite que le cercle oculaire (8 mm) : elle arrête une partie du faisceau sortant.\nL'œil devient la pupille du système : une partie de la lumière est perdue.",
   "indice": "Compare les deux diamètres : lequel laisse passer le moins de lumière ?",
   "erreurs": {
     "3": { "type": "notion", "message": "Le faisceau sortant est plus large que la pupille de l'œil : il ne peut pas entrer en entier." }
@@ -2238,6 +2339,7 @@ QUESTIONS.push(
   "question": "En skiascopie à 1 m, le point neutre est obtenu avec un verre de +1,50 δ. Quelle est la réfraction de l'œil (en δ, au centième) ?",
   "reponse": { "valeur": 0.5, "unite": "δ", "decimales": 2, "signe": true },
   "explication": "Distance de travail : [[1|d]] = [[1|1]] = 1,00 δ\nR = verre − [[1|d]] = +1,50 − 1,00 = +0,50 δ",
+    surLaCopie: "R = verre − [[1|d]] = 1,50 − [[1|1]] = 1,50 − 1,00 = +0,50 δ\nL'œil est hypermétrope de 0,50 δ.",
   "indice": "R = verre au point neutre − [[1|d]], avec d en mètres.",
   "erreurs": [
     { "valeur": 2.5, "type": "signe", "message": "Tu as ajouté la distance de travail. Elle se retranche : R = verre − 1/d." }
@@ -2249,6 +2351,7 @@ QUESTIONS.push(
   "choix": ["Hypermétropie, emmétropie ou myopie de moins de 1 δ","Myopie de plus de 1 δ, l'œil étant plus myope que la distance de travail","Le point neutre est atteint","L'œil est astigmate"],
   "bonne": 0,
   "explication": "À 1 m, la distance de travail vaut 1 δ. Un mouvement dans le même sens que le skiascope indique que le remotum de l'œil est au-delà de l'examinateur : l'œil est hypermétrope, emmétrope ou myope de moins de 1 δ. Un mouvement en sens inverse indique une myopie de plus de 1 δ.",
+    surLaCopie: "Mouvement direct en faisceau divergent : le remotum n'est pas entre l'œil et l'examinateur, placé à 1 m.\n[[1|1]] = 1,00 δ : l'œil est hypermétrope, emmétrope ou myope de moins de 1,00 δ.",
   "indice": "Compare la réfraction de l'œil à la distance de travail, 1 δ à 1 m. Un mouvement inverse annonce une myopie plus forte que cette valeur.",
   "erreurs": {
     "1": { "type": "notion", "message": "Une myopie de plus de 1 δ donne un mouvement en sens inverse du skiascope, pas dans le même sens." }
@@ -2260,6 +2363,7 @@ QUESTIONS.push(
   "question": "En skiascopie à 2 m, le point neutre est obtenu avec un verre de −2,00 δ. Quelle est la réfraction de l'œil (en δ, au centième) ?",
   "reponse": { "valeur": -2.5, "unite": "δ", "decimales": 2, "signe": true },
   "explication": "Distance de travail : [[1|d]] = [[1|2]] = 0,50 δ\nR = verre − [[1|d]] = −2,00 − 0,50 = −2,50 δ",
+    surLaCopie: "R = verre − [[1|d]] = −2,00 − [[1|2]] = −2,00 − 0,50 = −2,50 δ\nL'œil est myope de 2,50 δ.",
   "indice": "R = verre au point neutre − [[1|d]], avec d en mètres.",
   "erreurs": [
     { "valeur": -1.5, "type": "signe", "message": "Tu as ajouté la distance de travail. Elle se retranche : R = verre − 1/d." }
@@ -2276,6 +2380,7 @@ QUESTIONS.push(
   ],
   "bonne": 1,
   "explication": "Distance de travail : [[1|0,5]] = 2,00 δ. Pour un œil de réfraction R, le verre du point neutre vaut R + 2,00 δ. Un emmétrope (R = 0) demande donc +2,00 δ.",
+    surLaCopie: "Au point neutre : R = verre − [[1|d]], donc verre = R + [[1|d]]\nEmmétrope : verre = 0 + [[1|0,50]] = +2,00 δ",
   "indice": "Verre au point neutre = réfraction + [[1|d]]. Que vaut la réfraction d'un emmétrope ?",
   "erreurs": {
     "0": { "type": "notion", "message": "Un emmétrope ne renvoie pas la lumière vers l'examinateur à 50 cm : il faut un verre qui compense la distance de travail." }
@@ -2287,6 +2392,7 @@ QUESTIONS.push(
   "choix": ["Pour que la mesure ne dépende pas de la vue de l'opérateur","Pour grossir davantage la mire et la distinguer plus facilement","Pour éclairer le verre plus fortement","Pour changer la longueur d'onde utilisée"],
   "bonne": 0,
   "explication": "Sans ce réglage, l'opérateur compenserait sans le savoir en accommodant, ou n'accommoderait pas assez : la puissance lue serait fausse. Réglé, l'oculaire est conjugué avec le plan où la mire doit être vue nette.",
+    surLaCopie: "Sans réglage, l'opérateur compense sa propre amétropie avec la molette ou accommode : la puissance lue est fausse.\nJe règle d'abord l'oculaire pour voir le réticule net : la mesure ne dépend plus de ma vue.",
   "indice": "Que se passe-t-il sur la mesure si l'opérateur accommode ou est amétrope ?"
 },
 {
@@ -2295,6 +2401,7 @@ QUESTIONS.push(
   "question": "Au frontofocomètre, un verre de −3,00 δ est décentré de 6 mm verticalement. Quel effet prismatique vertical mesure-t-on (en Δ, au dixième) ?",
   "reponse": { "valeur": 1.8, "unite": "Δ", "decimales": 1, "signe": false },
   "explication": "Règle de Prentice : P = c × ∣D∣ avec c en cm.\nP = 0,6 × 3,00 = 1,8 Δ",
+    surLaCopie: "Prentice : P = c (cm) × ∣D∣ = 0,6 × 3,00 = 1,8 Δ",
   "indice": "Convertis 6 mm en cm, puis multiplie par la valeur absolue de la puissance.",
   "erreurs": [
     { "valeur": 18, "type": "unite", "message": "Tu as multiplié par 6 mm. Il faut convertir le décentrement en centimètres : 0,6 cm." }
@@ -2311,6 +2418,7 @@ QUESTIONS.push(
   ],
   "bonne": 1,
   "explication": "La sphère (+2,00 δ) est la puissance du méridien situé selon l'axe du cylindre (90°). Le méridien perpendiculaire a la puissance sphère + cylindre : +2,00 + (−1,50) = +0,50 δ.",
+    surLaCopie: "Méridien 90° (l'axe) : D = S = +2,00 δ\nMéridien 180° : D = S + C = 2,00 + (−1,50) = +0,50 δ",
   "indice": "Une puissance est la sphère seule, l'autre est sphère + cylindre. Fais attention au signe du cylindre.",
   "erreurs": {
     "0": { "type": "signe", "message": "Le cylindre est négatif : il retranche de la sphère. Il ne s'ajoute pas." },
@@ -2355,6 +2463,7 @@ QUESTIONS.push(
   "choix": ["La rotation et la translation sont liées entre elles par le pas","La vis ne peut que tourner sur place, elle n'avance pas dans l'écrou","La vis ne peut que glisser, elle ne tourne pas","Le pas supprime la rotation de l'écrou"],
   "bonne": 0,
   "explication": "Pour la vis, un tour correspond toujours à une avance égale au pas. On ne peut pas choisir la rotation et la translation séparément : il ne reste qu'un seul mouvement indépendant.",
+    surLaCopie: "La vis tourne et avance, mais un tour correspond toujours à une avance d'un pas.\nLes deux mouvements sont liés : un seul est indépendant, la liaison hélicoïdale a 1 degré de liberté.",
   "indice": "Peut-on faire avancer la vis sans qu'elle tourne, avec un écrou fixe ?"
 },
 {
@@ -2371,6 +2480,7 @@ QUESTIONS.push(
   "choix": ["Pivot d'axe Z", "Glissière d'axe Z", "Hélicoïdale d'axe Z", "Encastrement"],
   "bonne": 0,
   "explication": "La bague ne fait que tourner autour de Z : c'est une liaison pivot d'axe Z.",
+    surLaCopie: "Mouvements possibles de la bague par rapport au tube : une rotation autour de Z, aucune translation.\nC'est une liaison pivot d'axe Z (1 degré de liberté).",
   "indice": "La bague tourne seulement. Quel mouvement est permis ?",
   "erreurs": {
     "2": { "type": "notion", "message": "Une liaison hélicoïdale ferait aussi avancer la bague le long de l'axe à chaque tour. Ici elle ne se déplace pas." }
@@ -2382,6 +2492,7 @@ QUESTIONS.push(
   "question": "Un système vis-écrou a un pas de 0,75 mm. De combien l'écrou avance-t-il après 8 tours de vis (en mm) ?",
   "reponse": { "valeur": 6, "unite": "mm", "decimales": 0, "signe": false },
   "explication": "Avance = nombre de tours × pas = 8 × 0,75 = 6 mm.",
+    surLaCopie: "Système vis-écrou : un tour fait avancer d'un pas.\nDéplacement = N × pas = 8 × 0,75 = 6 mm",
   "indice": "À chaque tour, l'écrou avance d'un pas.",
   "erreurs": [
     { "valeur": 10.7, "type": "notion", "message": "Tu as divisé le nombre de tours par le pas. Il faut les multiplier." }
@@ -2393,6 +2504,7 @@ QUESTIONS.push(
   "question": "Une bague de mise au point a un pas de 0,8 mm. Combien de tours faut-il pour déplacer un tube de 6 mm (au dixième) ?",
   "reponse": { "valeur": 7.5, "unite": "tours", "decimales": 1, "signe": false },
   "explication": "Nombre de tours = [[déplacement|pas]] = [[6|0,8]] = 7,5 tours.",
+    surLaCopie: "Un tour fait avancer d'un pas.\nN = [[course|pas]] = [[6|0,8]] = 7,5 tours",
   "indice": "Divise le déplacement par le pas.",
   "erreurs": [
     { "valeur": 4.8, "type": "notion", "message": "Tu as multiplié le déplacement par le pas. Il faut le diviser." }
@@ -2412,6 +2524,7 @@ QUESTIONS.push(
   "question": "Un pignon de 20 dents engrène sur une roue de 80 dents. Combien de tours fait la roue quand le pignon en fait 10 (au dixième) ?",
   "reponse": { "valeur": 2.5, "unite": "tours", "decimales": 1, "signe": false },
   "explication": "Les dents défilent à la même vitesse : 10 tours × 20 dents = 200 dents, soit [[200|80]] = 2,5 tours de roue. La grande roue tourne plus lentement.",
+    surLaCopie: "Le même nombre de dents défile sur les deux roues : N₁ × Z₁ = N₂ × Z₂\nN₂ = [[10 × 20|80]] = 2,5 tours : la grande roue tourne moins vite.",
   "indice": "Compte le nombre de dents qui passent, puis divise par le nombre de dents de la roue.",
   "erreurs": [
     { "valeur": 40, "type": "notion", "message": "Tu as inversé le rapport. La roue, qui a plus de dents, tourne moins que le pignon." }
@@ -2423,6 +2536,7 @@ QUESTIONS.push(
   "question": "Un myope a une réfraction de −3,00 δ. À quelle distance devant son œil se trouve son remotum (en cm, au cm près) ?",
   "reponse": { "valeur": 33, "unite": "cm", "decimales": 0, "signe": false, "tolerance": 0.5 },
   "explication": "Remotum = [[1|R]] = [[1|3,00]] ≈ 0,333 m ≈ 33 cm devant l'œil.",
+    surLaCopie: "HR = [[1|R]] = [[1|−3,00]] ≈ −0,33 m\nLe remotum est à 33 cm devant l'œil.",
   "indice": "Distance du remotum = [[1|R]] en mètres, puis convertis en cm.",
   "erreurs": [
     { "valeur": 0.33, "type": "unite", "message": "0,33 est en mètres. Convertis en centimètres." }
@@ -2434,6 +2548,7 @@ QUESTIONS.push(
   "question": "Oculaire de focale 40 mm, l'œil restant à son foyer image. On le règle pour un myope de −2,50 δ, désaccommodé. De combien déplace-t-on l'oculaire par rapport au réglage emmétrope (en mm, au dixième) ?",
   "reponse": { "valeur": 4, "unite": "mm", "decimales": 1, "signe": false },
   "explication": "Déplacement = f'² × ∣R∣ = 0,040² × 2,50 = 0,004 m = 4,0 mm.\nPour un myope, on rapproche l'oculaire de l'image intermédiaire.",
+    surLaCopie: "HR = [[1|−2,50]] = −0,40 m = −400 mm. L'œil est en F'oc : F'ocA' = −400 mm.\nNewton : FocA₁ = [[−f'²|F'ocA']] = [[−1 600|−400]] = +4,0 mm\nOn rapproche l'oculaire de l'image intermédiaire de 4,0 mm.",
   "indice": "Déplacement = f'² × ∣R∣ avec f' en mètres, puis convertis en mm.",
   "erreurs": [
     { "valeur": 4000, "type": "unite", "message": "Tu as gardé f' en millimètres : f'² est alors en mm². Convertis f' en mètres avant de calculer." }
@@ -2445,6 +2560,7 @@ QUESTIONS.push(
   "choix": ["À 20 cm devant son œil", "À l'infini", "À 5 cm devant son œil", "À 5 m devant son œil"],
   "bonne": 0,
   "explication": "L'image finale doit être à son remotum : [[1|5,00]] = 0,20 m = 20 cm devant l'œil.",
+    surLaCopie: "Sans accommoder, l'œil voit net à son remotum.\nHR = [[1|R]] = [[1|−5,00]] = −0,20 m : l'image finale doit être à 20 cm devant l'œil.",
   "indice": "Pour voir sans accommoder, l'image est à son remotum, à [[1|R]] de l'œil."
 },
 {
@@ -2465,7 +2581,8 @@ QUESTIONS.push(
       "ligne": "[[2,5|0,5]] = 5 tours"
     }
   ],
-  "explication": "Il faut éloigner l'oculaire de l'image intermédiaire de 2,5 mm, soit 5 tours de bague au pas de 0,5 mm."
+  "explication": "Il faut éloigner l'oculaire de l'image intermédiaire de 2,5 mm, soit 5 tours de bague au pas de 0,5 mm.",
+    surLaCopie: "HR = [[1|4,00]] = +0,25 m = +250 mm. L'œil est en F'oc : F'ocA' = +250 mm.\nNewton : FocA₁ = [[−625|250]] = −2,5 mm : on éloigne l'oculaire de l'image intermédiaire de 2,5 mm.\nN = [[course|pas]] = [[2,5|0,5]] = 5 tours"
 },
 {
   "id": "U43-231", "epreuve": "U43", "theme": "Vergences et focales", "session": "complément", "difficulte": "facile",
@@ -2473,6 +2590,7 @@ QUESTIONS.push(
   "question": "Une lentille mince a une distance focale image de −250 mm. Quelle est sa vergence (en δ) ?",
   "reponse": { "valeur": -4, "unite": "δ", "decimales": 2, "signe": true },
   "explication": "D = [[1|f']] = [[1|−0,250]] = −4,00 δ. La lentille est divergente.",
+    surLaCopie: "D = [[1|f']], avec f' en mètres : D = [[1|−0,250]] = −4,00 δ\nD est négative : la lentille est divergente.",
   "indice": "Convertis f' en mètres, puis prends l'inverse. Le signe de f' donne celui de D.",
   "erreurs": [
     { "valeur": 4, "type": "signe", "message": "Une focale image négative donne une vergence négative : la lentille est divergente." }
@@ -2484,6 +2602,7 @@ QUESTIONS.push(
   "question": "Une lentille plan-convexe d'indice 1,6 a une face courbe de rayon 20 cm (l'autre est plane). Quelle est sa vergence (en δ, au centième) ?",
   "reponse": { "valeur": 3, "unite": "δ", "decimales": 2, "signe": true },
   "explication": "D = [[n − 1|R]] = [[0,6|0,20]] = +3,00 δ, avec R en mètres.",
+    surLaCopie: "La face plane a une vergence nulle. Pour la face courbe, R en mètres :\nD = [[n − 1|R]] = [[0,6|0,20]] = +3,00 δ",
   "indice": "D = [[n − 1|R]] pour une face courbe et une face plane, R en mètres.",
   "erreurs": [
     { "valeur": 0.03, "type": "unite", "message": "Tu as laissé R en centimètres. Il faut le convertir en mètres." }
@@ -2495,6 +2614,7 @@ QUESTIONS.push(
   "choix": ["+15,00 δ", "+20,00 δ", "+25,00 δ", "+5,00 δ"],
   "bonne": 0,
   "explication": "Formule de Gullstrand : D = D₁ + D₂ − e × D₁ × D₂ avec e en mètres.\nD = 10 + 10 − 0,05 × 10 × 10 = 20 − 5 = +15,00 δ.",
+    surLaCopie: "Gullstrand, avec e en mètres : D = D₁ + D₂ − e × D₁ × D₂\nD = 10 + 10 − 0,05 × 10 × 10 = +15,00 δ",
   "indice": "Quand les lentilles ne sont pas accolées, l'écart e réduit la vergence totale.",
   "erreurs": {
     "1": { "type": "notion", "message": "Cette somme vaut pour des lentilles accolées. Ici l'écart de 5 cm diminue la vergence totale." }
@@ -2514,6 +2634,7 @@ QUESTIONS.push(
   "question": "Les deux méridiens d'un œil ont pour réfractions −1,00 δ et −3,50 δ. Quel est son astigmatisme (écart entre les deux, en δ, au centième) ?",
   "reponse": { "valeur": 2.5, "unite": "δ", "decimales": 2, "signe": false },
   "explication": "Astigmatisme = écart des deux réfractions : 3,50 − 1,00 = 2,50 δ.",
+    surLaCopie: "Astigmatisme = ∣R₁ − R₂∣ = ∣−1,00 − (−3,50)∣ = 2,50 δ",
   "indice": "Soustrais les deux réfractions et garde la valeur positive.",
   "erreurs": [
     { "valeur": 4.5, "type": "notion", "message": "Tu as additionné les deux valeurs. L'astigmatisme est la différence entre les deux méridiens." }
@@ -2525,6 +2646,7 @@ QUESTIONS.push(
   "question": "Un télescope a une focale de 1 200 mm et un oculaire de 10 mm. On ajoute une lentille de Barlow qui double la focale. Quel est le grossissement final ?",
   "reponse": { "valeur": 240, "unite": "", "decimales": 0, "signe": false },
   "explication": "La focale devient 2 × 1 200 = 2 400 mm. G = [[2 400|10]] = 240.",
+    surLaCopie: "Avec la Barlow : f' = 2 × 1 200 = 2 400 mm\n∣G∣ = [[f'|f'oc]] = [[2 400|10]] = 240",
   "indice": "Le Barlow double la focale du télescope. Calcule G avec la nouvelle focale.",
   "erreurs": [
     { "valeur": 120, "type": "notion", "message": "120 est le grossissement sans Barlow. La lentille double la focale, donc le grossissement." }
@@ -2536,6 +2658,7 @@ QUESTIONS.push(
   "question": "Un objectif photo de focale 200 mm est ouvert à f/4. Quel est le diamètre de sa pupille d'entrée (en mm) ?",
   "reponse": { "valeur": 50, "unite": "mm", "decimales": 0, "signe": false },
   "explication": "N = [[f'|d]], donc d = [[f'|N]] = [[200|4]] = 50 mm.",
+    surLaCopie: "N = [[f'|d]], donc d = [[f'|N]] = [[200|4]] = 50 mm",
   "indice": "Diamètre de la pupille = focale divisée par le nombre d'ouverture.",
   "erreurs": [
     { "valeur": 800, "type": "notion", "message": "Tu as multiplié la focale par le nombre d'ouverture. Le diamètre s'obtient en divisant." }
@@ -2555,6 +2678,7 @@ QUESTIONS.push(
   "question": "Une lunette afocale a un grossissement de 10. Le demi-champ côté objet est de 4,5°. Quel est le demi-champ côté image, vu par l'œil (en °, au dixième) ?",
   "reponse": { "valeur": 38.2, "unite": "°", "decimales": 1, "signe": false, "tolerance": 0.1 },
   "explication": "Pour une lunette afocale : tan θ' = G × tan θ.\ntan θ' = 10 × tan 4,5° = 10 × 0,0787 = 0,787\nθ' = arctan(0,787) ≈ 38,2°",
+    surLaCopie: "Lunette afocale : tan θ' = G × tan θ\ntan θ' = 10 × tan 4,5° ≈ 0,787\nθ' = arctan(0,787) ≈ 38,2°",
   "indice": "G relie les tangentes des angles : tan θ' = G × tan θ.",
   "erreurs": [
     { "valeur": 45, "type": "notion", "message": "Tu as multiplié les angles. Le grossissement s'applique aux tangentes des angles." }
@@ -2566,6 +2690,7 @@ QUESTIONS.push(
   "question": "Deux lentilles minces : L₁ (f'₁ = 50 mm) puis L₂ (f'₂ = 100 mm) placée 200 mm après L₁. Un objet est à l'infini sur l'axe. Où se forme l'image finale (O₂A', en mm) ?",
   "reponse": { "valeur": 300, "unite": "mm", "decimales": 0, "signe": true },
   "explication": "L'objet est à l'infini : son image par L₁ est au foyer image, O₁A₁ = +50 mm.\nPour L₂ : O₂A₁ = 50 − 200 = −150 mm (objet réel).\n[[1|O₂A']] = [[1|100]] + [[1|−150]] = [[3|300]] − [[2|300]] = [[1|300]]\nO₂A' = +300 mm.",
+    surLaCopie: "Objet à l'infini : A₁ = F'₁, donc O₁A₁ = +50 mm et O₂A₁ = 50 − 200 = −150 mm.\n[[1|O₂A']] = [[1|100]] + [[1|−150]] = [[1|300]]\nO₂A' = +300 mm : image réelle, 300 mm après L₂.",
   "indice": "Image par L₁ au foyer image, puis position de cette image par rapport à L₂ : c'est le nouvel objet.",
   "erreurs": [
     { "valeur": -300, "type": "signe", "message": "L'image finale est réelle, après L₂ : sa position est positive." }
@@ -2585,6 +2710,7 @@ QUESTIONS.push(
   "question": "Une lentille de focale image 40 mm donne l'image d'un objet situé à 60 mm devant elle. Quel est le grandissement γ ?",
   "reponse": { "valeur": -2, "unite": "", "decimales": 0, "signe": true },
   "explication": "[[1|OA']] = [[1|40]] − [[1|60]] = [[1|120]], donc OA' = +120 mm.\nγ = [[OA'|OA]] = [[120|−60]] = −2. L'image est renversée et deux fois plus grande.",
+    surLaCopie: "[[1|OA']] = [[1|40]] + [[1|−60]] = [[1|120]], donc OA' = +120 mm\nγ = [[OA'|OA]] = [[120|−60]] = −2\nL'image est renversée et deux fois plus grande que l'objet.",
   "indice": "Trouve d'abord OA', puis γ = [[OA'|OA]] avec OA = −60 mm.",
   "erreurs": [
     { "valeur": 2, "type": "signe", "message": "L'image réelle d'un objet réel est renversée : le grandissement est négatif." }
@@ -2596,6 +2722,7 @@ QUESTIONS.push(
   "choix": ["Un peu plus loin que le foyer objet","Au foyer image","Entre le foyer objet et la lentille","À l'infini, très loin de l'objectif du projecteur"],
   "bonne": 0,
   "explication": "Pour avoir une image réelle et lointaine, l'objet doit être juste au-delà du foyer objet : plus il s'en approche, plus l'image s'éloigne. Entre le foyer et la lentille, l'image serait virtuelle et ne pourrait pas se former sur un écran.",
+    surLaCopie: "L'image doit être réelle, pour se former sur l'écran, et éloignée.\nL'objet doit donc être avant le foyer objet F, tout près de lui : la diapositive est un peu plus loin de l'objectif que F.",
   "indice": "Image réelle et lointaine : l'objet est presque, mais pas tout à fait, au foyer objet.",
   "erreurs": {
     "2": { "type": "notion", "message": "Entre le foyer et la lentille, l'image est virtuelle : on ne peut pas la projeter sur un écran." }
@@ -2606,7 +2733,8 @@ QUESTIONS.push(
   "type": "calcul",
   "question": "Un projecteur a un objectif de focale 100 mm. L'écran est à 5 m de l'objectif. À quelle distance de l'objectif doit-on placer la diapositive (en mm, au dixième) ?",
   "reponse": { "valeur": 102, "unite": "mm", "decimales": 1, "signe": false, "tolerance": 0.1 },
-  "explication": "[[1|OA]] = [[1|OA']] − [[1|f']] = [[1|5 000]] − [[1|100]] (en mm) = −[[49|5 000]]\nOA ≈ −102,0 mm : la diapositive est à 102,0 mm devant l'objectif, un peu après le foyer objet.",
+  "explication": "[[1|OA]] = [[1|OA']] − [[1|f']] = [[1|5 000]] − [[1|100]] (en mm) = −[[49|5 000]]\nOA ≈ −102,0 mm : la diapositive est à 102,0 mm devant l'objectif, un peu plus loin que le foyer objet (100 mm).",
+    surLaCopie: "OA' = +5 000 mm. [[1|OA]] = [[1|OA']] − [[1|f']] = [[1|5 000]] − [[1|100]] = [[−49|5 000]]\nOA ≈ −102,0 mm : la diapositive est à 102,0 mm devant l'objectif.",
   "indice": "Relation de conjugaison avec OA' = +5 000 mm. Garde les mm partout.",
   "erreurs": [
     { "valeur": 100, "type": "notion", "message": "100 mm est la focale : à cette distance, l'image serait à l'infini. La diapositive est un peu plus loin." }
@@ -2636,7 +2764,8 @@ QUESTIONS.push(
       "ligne": "A₁B₁ = −20 × 0,1 = −2 mm"
     }
   ],
-  "explication": "L'image intermédiaire est réelle, renversée, vingt fois plus grande que l'objet : 2 mm de haut, à 210 mm après l'objectif."
+  "explication": "L'image intermédiaire est réelle, renversée, vingt fois plus grande que l'objet : 2 mm de haut, à 210 mm après l'objectif.",
+    surLaCopie: "[[1|O₁A₁]] = [[1|10]] + [[1|−10,5]] = [[0,5|105]], donc O₁A₁ = +210 mm\nγ₁ = [[210|−10,5]] = −20\nA₁B₁ = −20 × 0,1 = −2 mm : image réelle, renversée, haute de 2 mm."
 },
 {
   "id": "U43-246", "epreuve": "U43", "theme": "Skiascopie", "session": "complément", "difficulte": "moyen",
@@ -2644,6 +2773,7 @@ QUESTIONS.push(
   "question": "En skiascopie à 40 cm, le point neutre est obtenu avec un verre de +4,00 δ. Quelle est la réfraction de l'œil (en δ, au centième) ?",
   "reponse": { "valeur": 1.5, "unite": "δ", "decimales": 2, "signe": true },
   "explication": "Distance de travail : [[1|d]] = [[1|0,4]] = 2,50 δ\nR = verre − [[1|d]] = 4,00 − 2,50 = +1,50 δ",
+    surLaCopie: "R = verre − [[1|d]] = 4,00 − [[1|0,40]] = 4,00 − 2,50 = +1,50 δ\nL'œil est hypermétrope de 1,50 δ.",
   "indice": "R = verre au point neutre − [[1|d]], avec d en mètres.",
   "erreurs": [
     { "valeur": 6.5, "type": "signe", "message": "Tu as ajouté la distance de travail. Elle se retranche : R = verre − 1/d." }
@@ -2660,6 +2790,7 @@ QUESTIONS.push(
   ],
   "bonne": 0,
   "explication": "Le mouvement inverse indique que l'œil est plus myope que la distance de travail ne le compense. On ajoute donc des verres divergents jusqu'à ce que le mouvement s'arrête.",
+    surLaCopie: "Mouvement inverse en faisceau divergent : le remotum est entre l'œil et l'examinateur.\nIl faut le repousser jusqu'à l'examinateur : j'ajoute des verres divergents, jusqu'à la disparition du mouvement.",
   "indice": "Le mouvement inverse annonce une myopie : quel type de verre neutralise une myopie ?",
   "erreurs": {
     "1": { "type": "notion", "message": "Des verres convergents conviennent pour un mouvement dans le même sens que le skiascope, pas pour un mouvement inverse." }
@@ -2671,6 +2802,7 @@ QUESTIONS.push(
   "question": "Un œil de réfraction −2,00 δ est examiné en skiascopie à 1 m. Quel verre donne le point neutre (en δ, au centième) ?",
   "reponse": { "valeur": -1, "unite": "δ", "decimales": 2, "signe": true },
   "explication": "Verre au point neutre = R + [[1|d]] = −2,00 + [[1|1]] = −2,00 + 1,00 = −1,00 δ.",
+    surLaCopie: "Au point neutre : verre = R + [[1|d]] = −2,00 + [[1|1]] = −1,00 δ",
   "indice": "Verre au point neutre = réfraction de l'œil + distance de travail en dioptries.",
   "erreurs": [
     { "valeur": -2, "type": "notion", "message": "Tu as oublié que le verre du point neutre dépend aussi de la distance de travail." }
@@ -2693,6 +2825,7 @@ QUESTIONS.push(
   "question": "Au frontofocomètre, le centre optique d'un verre de +6,00 δ est à 2 mm du point de mesure. Quel effet prismatique mesure-t-on (en Δ, au dixième) ?",
   "reponse": { "valeur": 1.2, "unite": "Δ", "decimales": 1, "signe": false },
   "explication": "Règle de Prentice : P = c × D avec c en cm.\nP = 0,2 × 6,00 = 1,2 Δ",
+    surLaCopie: "Prentice : P = c (cm) × ∣D∣ = 0,2 × 6,00 = 1,2 Δ",
   "indice": "Convertis 2 mm en cm, puis multiplie par la puissance.",
   "erreurs": [
     { "valeur": 12, "type": "unite", "message": "Tu as multiplié par 2 mm. Convertis le décentrement en centimètres." }
@@ -2704,6 +2837,7 @@ QUESTIONS.push(
   "question": "Un verre de −4,00 δ doit produire un effet prismatique de 2,0 Δ. De combien faut-il le décentrer (en mm) ?",
   "reponse": { "valeur": 5, "unite": "mm", "decimales": 0, "signe": false },
   "explication": "c = [[P|∣D∣]] = [[2,0|4,00]] = 0,5 cm = 5 mm",
+    surLaCopie: "Prentice : P = c (cm) × ∣D∣, donc c = [[P|∣D∣]] = [[2,0|4,00]] = 0,5 cm\nIl faut décentrer le verre de 5 mm.",
   "indice": "c (cm) = [[P|∣D∣]], puis convertis en mm.",
   "erreurs": [
     { "valeur": 0.5, "type": "unite", "message": "0,5 est en centimètres. Convertis en millimètres." }
@@ -2723,6 +2857,7 @@ QUESTIONS.push(
   "choix": ["Chaque méridien principal a sa propre puissance","Le verre est mal centré sur le support du frontofocomètre","La lumière n'est pas assez intense","L'oculaire est mal réglé"],
   "bonne": 0,
   "explication": "Un verre cylindrique a deux puissances principales différentes. Il faut deux réglages pour rendre nettes les lignes de la mire dans chacune des deux directions : leur différence donne le cylindre.",
+    surLaCopie: "Le verre a deux méridiens principaux, de puissances différentes : chacun demande son propre réglage de la molette.\nDans chaque réglage, une seule direction de la mire est nette. La différence entre les deux lectures est le cylindre.",
   "indice": "Un verre cylindrique n'a pas la même puissance dans toutes les directions."
 },
 {
@@ -2739,6 +2874,7 @@ QUESTIONS.push(
   "question": "Dans l'espace d'étude, une lucarne de 18 mm de diamètre est à 120 mm du centre de la pupille. Quel est le demi-champ angulaire (en °, au dixième) ?",
   "reponse": { "valeur": 4.3, "unite": "°", "decimales": 1, "signe": false, "tolerance": 0.1 },
   "explication": "tan θ = [[9|120]] = 0,075 (rayon de la lucarne sur la distance).\nθ = arctan(0,075) ≈ 4,3°",
+    surLaCopie: "Rayon de la lucarne : [[18|2]] = 9 mm\ntan θ = [[9|120]] = 0,075, donc θ = arctan(0,075) ≈ 4,3°",
   "indice": "Rayon de la lucarne divisé par la distance donne la tangente du demi-champ.",
   "erreurs": [
     { "valeur": 0.075, "type": "notion", "message": "0,075 est la tangente de l'angle. Il reste à retrouver l'angle avec la touche arctan." }
@@ -2763,6 +2899,7 @@ QUESTIONS.push(
   ],
   "bonne": 0,
   "explication": "Pour qu'un point soit en pleine lumière, tout son faisceau doit traverser la lucarne. Avec une pupille plus petite, le faisceau est plus étroit : plus de points remplissent cette condition.",
+    surLaCopie: "Un point est en pleine lumière si tout son faisceau traverse la lucarne.\nEn réduisant la pupille, chaque faisceau est plus étroit : plus de points remplissent cette condition, le champ de pleine lumière augmente.",
   "indice": "Un faisceau plus étroit traverse-t-il plus facilement la lucarne ?",
   "erreurs": {
     "1": { "type": "notion", "message": "Une pupille plus grande donne un faisceau plus large, qui est plus vite coupé par la lucarne : le champ de pleine lumière diminue." }
@@ -2774,6 +2911,7 @@ QUESTIONS.push(
   "question": "Une loupe a une focale de 25 mm. Quel est son grossissement commercial (distance de référence 250 mm) ?",
   "reponse": { "valeur": 10, "unite": "", "decimales": 0, "signe": false },
   "explication": "G = [[250|f']] = [[250|25]] = 10.",
+    surLaCopie: "Gc = [[250|f']] = [[250|25]] = 10, avec f' en millimètres.",
   "indice": "G = [[250 mm|f']] avec f' en mm.",
   "erreurs": [
     { "valeur": 0.1, "type": "notion", "message": "Tu as divisé la focale par 250. Le grossissement s'obtient en divisant 250 par la focale." }
@@ -2785,6 +2923,7 @@ QUESTIONS.push(
   "question": "À f/4, un temps de pose de 1/500 s donne la bonne exposition. À f/8, on veut la même exposition. Quel temps de pose faut-il, écrit sous la forme 1/x s ? Donne x.",
   "reponse": { "valeur": 125, "unite": "", "decimales": 0, "signe": false },
   "explication": "Passer de f/4 à f/8 divise l'éclairement par 4. Il faut donc poser 4 fois plus longtemps : [[4|500]] = [[1|125]] s.",
+    surLaCopie: "L'éclairement varie comme [[1|N²]] : ([[8|4]])² = 4\nIl est divisé par 4, il faut donc poser 4 fois plus longtemps.\nt = [[4|500]] = [[1|125]] s, donc x = 125",
   "indice": "f/8 laisse passer quatre fois moins de lumière que f/4 : le temps de pose doit compenser.",
   "erreurs": [
     { "valeur": 2000, "type": "notion", "message": "Tu as raccourci le temps de pose. Avec moins de lumière, il faut poser plus longtemps." }
@@ -2796,6 +2935,7 @@ QUESTIONS.push(
   "question": "Un appareil photo a un capteur de 36 mm de large et un objectif de focale 50 mm. Quel est son angle de champ total en largeur (en °, au dixième) ?",
   "reponse": { "valeur": 39.6, "unite": "°", "decimales": 1, "signe": false, "tolerance": 0.1 },
   "explication": "Demi-champ : tan θ = [[18|50]] = 0,36, donc θ ≈ 19,8°.\nAngle de champ total : 2 × 19,8 ≈ 39,6°.",
+    surLaCopie: "Demi-largeur du capteur : [[36|2]] = 18 mm\ntan θ = [[18|50]] = 0,36, donc θ ≈ 19,8°\nAngle de champ total = 2 × 19,8 = 39,6°",
   "indice": "Prends la moitié de la largeur du capteur pour trouver la tangente du demi-champ, puis double l'angle.",
   "erreurs": [
     { "valeur": 19.8, "type": "notion", "message": "19,8° est le demi-champ. L'angle de champ total est le double." }
@@ -2807,6 +2947,7 @@ QUESTIONS.push(
   "choix": ["Il est divisé par 2", "Il est multiplié par 2", "Il ne change pas", "Il est divisé par 4"],
   "bonne": 0,
   "explication": "Le diamètre du cercle oculaire vaut le diamètre de l'objectif divisé par le grossissement. L'objectif ne change pas, le grossissement double : le cercle oculaire est divisé par 2.",
+    surLaCopie: "Cercle oculaire : d = [[D|G]].\nL'objectif, donc D, ne change pas et G double : le diamètre du cercle oculaire est divisé par 2.",
   "indice": "Diamètre du cercle oculaire = diamètre de l'objectif divisé par le grossissement."
 },
 {
@@ -2855,6 +2996,7 @@ QUESTIONS.push(
   "question": "Un verre a pour indices nd = 1,523 (raie d), nF = 1,529 et nC = 1,520. Quel est son nombre d'Abbe V = (nd − 1) / (nF − nC) (au dixième) ?",
   "reponse": { "valeur": 58.1, "unite": "", "decimales": 1, "signe": false, "tolerance": 0.1 },
   "explication": "V = [[nd − 1|nF − nC]] = [[0,523|0,009]] ≈ 58,1.\nPlus V est grand, moins le verre disperse la lumière.",
+    surLaCopie: "V = [[nd − 1|nF − nC]] = [[1,523 − 1|1,529 − 1,520]] = [[0,523|0,009]] ≈ 58,1",
   "indice": "Calcule le numérateur et le dénominateur séparément avant de diviser.",
   "erreurs": [
     { "valeur": 0.0172, "type": "notion", "message": "Tu as inversé la fraction. Le nombre d'Abbe est (nd − 1) divisé par (nF − nC)." }
@@ -2866,6 +3008,7 @@ QUESTIONS.push(
   "question": "Un miroir sphérique concave a un rayon de courbure de 600 mm. Quelle est sa distance focale (en valeur absolue, en mm) ?",
   "reponse": { "valeur": 300, "unite": "mm", "decimales": 0, "signe": false },
   "explication": "Pour un miroir sphérique, le foyer est au milieu entre le sommet et le centre de courbure : ∣f∣ = [[R|2]] = [[600|2]] = 300 mm.",
+    surLaCopie: "Le foyer d'un miroir sphérique est au milieu du segment sommet-centre.\n∣f∣ = [[R|2]] = [[600|2]] = 300 mm",
   "indice": "Le foyer d'un miroir sphérique est au milieu du rayon.",
   "erreurs": [
     { "valeur": 1200, "type": "notion", "message": "Tu as doublé le rayon. La focale d'un miroir est la moitié du rayon de courbure." }
@@ -2885,6 +3028,7 @@ QUESTIONS.push(
   "question": "Un télescope de Newton a un miroir de focale 900 mm et un oculaire de 25 mm. Quel est son grossissement ?",
   "reponse": { "valeur": 36, "unite": "", "decimales": 0, "signe": false },
   "explication": "G = [[f'ob|f'oc]] = [[900|25]] = 36.",
+    surLaCopie: "Télescope afocal : ∣G∣ = [[f'|f'oc]] = [[900|25]] = 36",
   "indice": "G = focale de l'objectif divisée par la focale de l'oculaire.",
   "erreurs": [
     { "valeur": 22500, "type": "notion", "message": "Tu as multiplié les focales. Le grossissement est leur rapport." }
@@ -2904,6 +3048,7 @@ QUESTIONS.push(
   "question": "Un objet est placé au centre de courbure d'un miroir concave de rayon 600 mm. À quelle distance du miroir se forme son image (en mm) ?",
   "reponse": { "valeur": 600, "unite": "mm", "decimales": 0, "signe": false },
   "explication": "Un point situé au centre de courbure d'un miroir sphérique est son propre conjugué : l'image se forme au même endroit, à 600 mm du miroir (renversée, de même taille).",
+    surLaCopie: "L'objet est au centre de courbure C : les rayons issus de C arrivent sur le miroir en incidence normale et reviennent sur eux-mêmes.\nC est son propre conjugué : l'image est en C, à 600 mm du miroir, renversée et de même taille.",
   "indice": "Les rayons issus du centre de courbure arrivent perpendiculaires au miroir et reviennent sur eux-mêmes.",
   "erreurs": [
     { "valeur": 300, "type": "notion", "message": "300 mm est la focale. Un objet au centre de courbure donne une image au centre de courbure." }
@@ -2915,6 +3060,7 @@ QUESTIONS.push(
   "choix": ["À l'infini, devant l'œil","À 25 cm devant l'œil","À 10 cm devant l'œil","Au foyer de l'oculaire"],
   "bonne": 0,
   "explication": "Son remotum est à l'infini et il n'accommode plus : seule une image à l'infini est nette pour lui.",
+    surLaCopie: "Emmétrope : le remotum est à l'infini. Presbyte sans accommodation : seul un objet placé au remotum est vu net.\nL'image finale du microscope doit donc être à l'infini.",
   "indice": "Sans accommodation, l'œil emmétrope voit net à une seule distance. Laquelle ?"
 },
 {
@@ -2923,6 +3069,7 @@ QUESTIONS.push(
   "question": "L'œil réduit emmétrope a une vergence de 60 δ. Quelle distance sépare son centre optique de la rétine (en mm, au dixième) ?",
   "reponse": { "valeur": 16.7, "unite": "mm", "decimales": 1, "signe": false, "tolerance": 0.1 },
   "explication": "Œil emmétrope désaccommodé : la rétine est au foyer image.\nf' = [[1|60]] ≈ 0,0167 m = 16,7 mm.",
+    surLaCopie: "Œil emmétrope sans accommodation : la rétine est au foyer image.\nf' = [[1|D]] = [[1|60]] ≈ 0,0167 m = 16,7 mm",
   "indice": "Un emmétrope désaccommodé a sa rétine au foyer image de l'œil réduit.",
   "erreurs": [
     { "valeur": 0.0167, "type": "unite", "message": "0,0167 est en mètres. Convertis en millimètres." }
@@ -2934,6 +3081,7 @@ QUESTIONS.push(
   "question": "Un œil réduit a une vergence de 60 δ et une longueur de 17,5 mm (centre optique à la rétine). Quelle est sa réfraction (en δ, au centième) ?",
   "reponse": { "valeur": -2.86, "unite": "δ", "decimales": 2, "signe": true },
   "explication": "La rétine est conjuguée du remotum : [[1|0,0175]] = 60 + R, avec R la vergence du remotum.\n57,14 = 60 + R donc R ≈ −2,86 δ.\nL'œil est myope : il est trop long.",
+    surLaCopie: "Le remotum et la rétine sont conjugués : [[1|OR']] = D + R, donc R = [[1|0,0175]] − 60\nR = 57,14 − 60 = −2,86 δ\nR est négatif : l'œil est myope, trop long pour sa vergence.",
   "indice": "Compare [[1|longueur]] à la vergence de 60 δ : l'œil est-il trop long ou trop court ?",
   "erreurs": [
     { "valeur": 2.86, "type": "signe", "message": "L'œil est plus long qu'un œil emmétrope : il est myope, donc sa réfraction est négative." }
@@ -2945,6 +3093,7 @@ QUESTIONS.push(
   "question": "Un hypermétrope de +2,00 δ a une amplitude d'accommodation de 5,00 δ. À quelle distance minimale peut-il voir net, sans lunettes (en cm, au cm près) ?",
   "reponse": { "valeur": 33, "unite": "cm", "decimales": 0, "signe": false, "tolerance": 0.5 },
   "explication": "Pour voir à l'infini, il doit déjà accommoder de 2,00 δ. Il lui reste 5,00 − 2,00 = 3,00 δ pour se rapprocher.\nDistance minimale = [[1|3,00]] ≈ 0,33 m ≈ 33 cm.",
+    surLaCopie: "Amax = R − [[1|HP]], donc [[1|HP]] = R − Amax = 2,00 − 5,00 = −3,00 δ\nHP = [[1|−3,00]] ≈ −0,33 m : il voit net jusqu'à 33 cm devant l'œil.",
   "indice": "Une partie de son amplitude sert déjà à compenser l'hypermétropie.",
   "erreurs": [
     { "valeur": 20, "type": "notion", "message": "Tu as utilisé toute l'amplitude de 5,00 δ. Une partie sert déjà à compenser l'hypermétropie." }
@@ -2967,6 +3116,7 @@ QUESTIONS.push(
   "choix": ["Pour supprimer son accommodation, qui fausserait la mesure","Pour agrandir sa pupille afin d'éclairer davantage le fond d'œil","Pour rendre l'œil plus myope","Pour éviter qu'il cligne des yeux"],
   "bonne": 0,
   "explication": "Un enfant accommode beaucoup, ce qui masquerait une hypermétropie. Le cycloplégique paralyse le muscle ciliaire : l'accommodation est supprimée et la mesure donne la réfraction réelle.",
+    surLaCopie: "Un enfant accommode beaucoup : une hypermétropie serait en partie masquée et la mesure serait fausse.\nLe cycloplégique paralyse l'accommodation : la skiascopie donne alors la réfraction réelle.",
   "indice": "Quel muscle perturbe la mesure, surtout chez l'enfant ?"
 },
 {
@@ -2983,6 +3133,7 @@ QUESTIONS.push(
   "question": "Une poulie de 20 mm de diamètre, entraînée à 300 tours par minute, entraîne par courroie une poulie de 60 mm. Quelle est la vitesse de la grande poulie (en tours par minute) ?",
   "reponse": { "valeur": 100, "unite": "tr/min", "decimales": 0, "signe": false },
   "explication": "La courroie avance à la même vitesse sur les deux poulies : 300 × 20 = N × 60.\nN = [[300 × 20|60]] = 100 tr/min. La grande poulie tourne plus lentement.",
+    surLaCopie: "La courroie a la même vitesse sur les deux poulies : N₁ × d₁ = N₂ × d₂\nN₂ = [[300 × 20|60]] = 100 tr/min : la grande poulie tourne moins vite.",
   "indice": "Le produit vitesse × diamètre est le même pour les deux poulies.",
   "erreurs": [
     { "valeur": 900, "type": "notion", "message": "Tu as inversé le rapport. La poulie la plus grande tourne moins vite." }
@@ -3002,6 +3153,7 @@ QUESTIONS.push(
   "question": "Une lunette de Galilée a un objectif de focale +300 mm et un oculaire de focale −30 mm. Quel est son grossissement algébrique ?",
   "reponse": { "valeur": 10, "unite": "", "decimales": 0, "signe": true },
   "explication": "G = −[[f'ob|f'oc]] = −[[300|−30]] = +10.\nLe grossissement est positif : l'image est droite.",
+    surLaCopie: "Lunette afocale : G = −[[f'obj|f'oc]] = −[[300|−30]] = +10\nG est positif : l'image est droite, vue 10 fois plus grosse.",
   "indice": "Le signe de G donne le sens de l'image. Un oculaire divergent donne une image droite.",
   "erreurs": [
     { "valeur": -10, "type": "signe", "message": "Avec un oculaire divergent, l'image est droite : le grossissement est positif." }
@@ -3013,6 +3165,7 @@ QUESTIONS.push(
   "question": "Une lentille biconvexe symétrique, d'indice 1,5, a deux faces de rayon 10 cm. Quelle est sa vergence (en δ) ?",
   "reponse": { "valeur": 10, "unite": "δ", "decimales": 0, "signe": true },
   "explication": "D = (n − 1) × ([[1|R₁]] − [[1|R₂]]) avec R₁ = +0,10 m et R₂ = −0,10 m.\nD = 0,5 × (10 + 10) = +10 δ.",
+    surLaCopie: "D = (n − 1) × ([[1|R₁]] − [[1|R₂]]), avec R₁ = +0,10 m et R₂ = −0,10 m\nD = 0,5 × (10 + 10) = +10 δ",
   "indice": "Chaque face apporte sa vergence : additionne l'effet des deux faces.",
   "erreurs": [
     { "valeur": 5, "type": "notion", "message": "Tu n'as compté qu'une seule face. La lentille a deux faces courbes, qui s'ajoutent." }
@@ -3048,7 +3201,8 @@ QUESTIONS.push(
       "ligne": "γ₁ = [[300|−150]] = −2      γ₂ = [[39,1|180]] ≈ +0,217\nγ ≈ −0,43"
     }
   ],
-  "explication": "L'image finale est réelle, à 39,1 mm après L₂. Le grandissement total vaut environ −0,43 : elle est renversée et réduite."
+  "explication": "L'image finale est réelle, à 39,1 mm après L₂. Le grandissement total vaut environ −0,43 : elle est renversée et réduite.",
+    surLaCopie: "[[1|O₁A₁]] = [[1|100]] + [[1|−150]] = [[1|300]], donc O₁A₁ = +300 mm\nO₂A₁ = 300 − 120 = +180 mm : objet virtuel pour L₂.\n[[1|O₂A']] = [[1|50]] + [[1|180]] = [[230|9 000]], donc O₂A' ≈ +39,1 mm\nγ = [[300|−150]] × [[39,1|180]] ≈ −0,43 : image réelle, renversée et réduite."
 },
 {
   "id": "U43-285", "epreuve": "U43", "theme": "Chaîne des conjugués", "session": "complément", "difficulte": "moyen",
@@ -3069,6 +3223,7 @@ QUESTIONS.push(
   "question": "Une lentille divergente a une focale image de −50 mm. Un objet virtuel est situé à 25 mm après elle. Où se forme l'image (OA', en mm) ?",
   "reponse": { "valeur": 50, "unite": "mm", "decimales": 0, "signe": true },
   "explication": "OA = +25 mm (objet virtuel, après la lentille).\n[[1|OA']] = [[1|f']] + [[1|OA]] = [[1|−50]] + [[1|25]] = [[−1 + 2|50]] = [[1|50]]\nOA' = +50 mm : l'image est réelle, après la lentille.",
+    surLaCopie: "Objet virtuel : OA = +25 mm.\n[[1|OA']] = [[1|f']] + [[1|OA]] = [[1|−50]] + [[1|25]] = [[1|50]]\nOA' = +50 mm : l'image est réelle, 50 mm après la lentille.",
   "indice": "Un objet virtuel a une position positive. Attention aussi au signe de f'.",
   "erreurs": [
     { "valeur": -50, "type": "signe", "message": "Un objet virtuel est après la lentille : OA est positif, ce qui change le signe du résultat." }
@@ -3080,6 +3235,7 @@ QUESTIONS.push(
   "choix": ["Réelle, renversée, de même taille","Virtuelle, droite, agrandie, du même côté que l'objet","Réelle, droite, de même taille","À l'infini"],
   "bonne": 0,
   "explication": "[[1|OA']] = [[1|f']] − [[1|2f']] = [[1|2f']], donc OA' = +2f'. Le grandissement vaut [[2f'|−2f']] = −1 : image réelle, renversée, de même taille.",
+    surLaCopie: "OA = −2f'. [[1|OA']] = [[1|f']] − [[1|2f']] = [[1|2f']], donc OA' = +2f' : image réelle.\nγ = [[OA'|OA]] = [[2f'|−2f']] = −1 : image renversée, de même taille que l'objet.",
   "indice": "Applique la relation de conjugaison avec OA = −2f'."
 },
 {
@@ -3088,6 +3244,7 @@ QUESTIONS.push(
   "question": "Une lunette astronomique afocale mesure 420 mm de long (distance objectif-oculaire) et a un grossissement de 20. Quelle est la focale de son objectif (en mm) ?",
   "reponse": { "valeur": 400, "unite": "mm", "decimales": 0, "signe": false },
   "explication": "Longueur : f'ob + f'oc = 420 mm. Grossissement : f'ob = 20 × f'oc.\n21 × f'oc = 420, donc f'oc = 20 mm et f'ob = 20 × 20 = 400 mm.",
+    surLaCopie: "Lunette afocale : e = f'obj + f'oc = 420 mm et f'obj = 20 × f'oc.\n21 × f'oc = 420, donc f'oc = [[420|21]] = 20 mm\nf'obj = 20 × 20 = 400 mm",
   "indice": "Deux équations : la somme des focales et leur rapport.",
   "erreurs": [
     { "valeur": 20, "type": "notion", "message": "20 mm est la focale de l'oculaire. On demande celle de l'objectif." }
@@ -3120,6 +3277,7 @@ QUESTIONS.push(
   ],
   "bonne": 0,
   "explication": "Une pupille plus petite agrandit le champ de pleine lumière : une plus grande part de l'image est éclairée comme le centre. Le vignetage, c'est-à-dire l'assombrissement des bords, diminue.",
+    surLaCopie: "Fermer le diaphragme réduit la pupille : les faisceaux sont plus étroits, la lucarne en coupe moins.\nLe champ de pleine lumière augmente : l'éclairement des bords se rapproche de celui du centre, le vignetage diminue.",
   "indice": "Pense au lien entre taille de la pupille et champ de pleine lumière."
 },
 {
@@ -3128,6 +3286,7 @@ QUESTIONS.push(
   "question": "Le cercle oculaire d'une lunette mesure 2,5 mm de diamètre et son grossissement est 24. Quel est le diamètre de l'objectif (en mm) ?",
   "reponse": { "valeur": 60, "unite": "mm", "decimales": 0, "signe": false },
   "explication": "Diamètre du cercle oculaire = [[D|G]], donc D = G × diamètre du cercle oculaire = 24 × 2,5 = 60 mm.",
+    surLaCopie: "d = [[D|G]], donc D = G × d = 24 × 2,5 = 60 mm",
   "indice": "Le cercle oculaire est l'objectif divisé par le grossissement : inverse cette relation.",
   "erreurs": [
     { "valeur": 9.6, "type": "notion", "message": "Tu as divisé 24 par 2,5. L'objectif est plus grand que le cercle oculaire : il faut multiplier." }
@@ -3139,6 +3298,7 @@ QUESTIONS.push(
   "choix": ["−1,00 δ pour le méridien 180° et −3,00 δ pour le méridien 90°","−1,00 δ pour le méridien 90° et −3,00 δ pour le méridien 180°","−2,00 δ pour chaque méridien, le cylindre étant réparti également","−1,00 δ et −2,00 δ"],
   "bonne": 0,
   "explication": "L'axe du cylindre est la direction où il n'a pas d'effet : le méridien à 180° garde la sphère, −1,00 δ. Le méridien perpendiculaire (90°) reçoit sphère + cylindre : −1,00 + (−2,00) = −3,00 δ.",
+    surLaCopie: "Méridien 180° (l'axe) : R = S = −1,00 δ\nMéridien 90° : R = S + C = −1,00 + (−2,00) = −3,00 δ",
   "indice": "Le cylindre n'agit pas le long de son axe. Dans quelle direction agit-il ?",
   "erreurs": {
     "1": { "type": "notion", "message": "Tu as inversé les méridiens : le cylindre n'agit pas dans la direction de son axe." }
@@ -3150,6 +3310,7 @@ QUESTIONS.push(
   "question": "Un astigmate a pour réfractions −2,00 δ et −5,00 δ dans ses deux méridiens. Quel écart (en cm) sépare ses deux remotums ?",
   "reponse": { "valeur": 30, "unite": "cm", "decimales": 0, "signe": false },
   "explication": "Remotum du premier méridien : [[1|2,00]] = 50 cm. Remotum du second : [[1|5,00]] = 20 cm.\nÉcart : 50 − 20 = 30 cm.",
+    surLaCopie: "Premier remotum : HR = [[1|−2,00]] = −0,50 m = −50 cm\nSecond remotum : HR = [[1|−5,00]] = −0,20 m = −20 cm\nÉcart : 50 − 20 = 30 cm",
   "indice": "Calcule chaque remotum avec [[1|R]], puis fais la différence.",
   "erreurs": [
     { "valeur": 0.3, "type": "unite", "message": "0,3 est en mètres. Convertis en centimètres." }
@@ -3161,6 +3322,7 @@ QUESTIONS.push(
   "question": "Un œil a pour réfractions principales −1,00 δ et −3,00 δ. Quelle réfraction correspond au cercle de moindre diffusion (en δ, au centième) ?",
   "reponse": { "valeur": -2, "unite": "δ", "decimales": 2, "signe": true },
   "explication": "Le cercle de moindre diffusion correspond à la moyenne des deux réfractions : [[−1,00 + (−3,00)|2]] = −2,00 δ. On l'appelle aussi sphère équivalente.",
+    surLaCopie: "Le cercle de moindre diffusion correspond à la moyenne des deux réfractions.\nR = [[−1,00 + (−3,00)|2]] = −2,00 δ",
   "indice": "Le cercle de moindre diffusion est au milieu, en dioptries, des deux focales.",
   "erreurs": [
     { "valeur": -4, "type": "notion", "message": "Tu as additionné les deux réfractions. Il faut prendre leur moyenne." }
@@ -3172,6 +3334,7 @@ QUESTIONS.push(
   "question": "En skiascopie à 1 m, le méridien vertical d'un œil est neutralisé par un verre de +2,50 δ. Quelle est la réfraction de ce méridien (en δ, au centième) ?",
   "reponse": { "valeur": 1.5, "unite": "δ", "decimales": 2, "signe": true },
   "explication": "R = verre − [[1|d]] = +2,50 − [[1|1]] = +2,50 − 1,00 = +1,50 δ.",
+    surLaCopie: "R = verre − [[1|d]] = 2,50 − [[1|1]] = 2,50 − 1,00 = +1,50 δ\nLe méridien vertical est hypermétrope de 1,50 δ.",
   "indice": "R = verre au point neutre − distance de travail en dioptries.",
   "erreurs": [
     { "valeur": 3.5, "type": "signe", "message": "Tu as ajouté la distance de travail. Elle se retranche." }
@@ -3188,6 +3351,7 @@ QUESTIONS.push(
   ],
   "bonne": 0,
   "explication": "Verre au point neutre = R + [[1|d]]. À 50 cm : R + 2,00 δ. À 1 m : R + 1,00 δ. Le verre diminue donc de 1,00 δ quand on s'éloigne.",
+    surLaCopie: "Verre = R + [[1|d]]. À 50 cm : [[1|0,50]] = 2,00 δ ; à 1 m : [[1|1]] = 1,00 δ.\nR ne change pas : le verre passe de R + 2,00 à R + 1,00. Il diminue de 1,00 δ.",
   "indice": "Écris le verre du point neutre avec la formule pour chaque distance, puis compare.",
   "erreurs": {
     "1": { "type": "signe", "message": "Compare 1/d aux deux distances et regarde dans quel sens il change quand on s'éloigne." }
@@ -3199,6 +3363,7 @@ QUESTIONS.push(
   "question": "Au frontofocomètre, un verre montre un effet prismatique vertical de 1,0 Δ et un effet horizontal de 1,5 Δ. Quel est l'effet prismatique résultant (en Δ, au dixième) ?",
   "reponse": { "valeur": 1.8, "unite": "Δ", "decimales": 1, "signe": false },
   "explication": "Les deux effets sont perpendiculaires : P = √(1,0² + 1,5²) = √3,25 ≈ 1,8 Δ.",
+    surLaCopie: "Les deux effets sont perpendiculaires, je les compose avec Pythagore :\nP = √(1,0² + 1,5²) = √3,25 ≈ 1,8 Δ",
   "indice": "Deux effets perpendiculaires se composent comme les côtés d'un triangle rectangle.",
   "erreurs": [
     { "valeur": 2.5, "type": "notion", "message": "Tu as additionné les deux effets. Ils sont perpendiculaires : ils se composent avec le théorème de Pythagore." }
@@ -3218,6 +3383,7 @@ QUESTIONS.push(
   "question": "Une loupe de focale 50 mm est utilisée avec un objet placé à 40 mm devant elle. Où se forme l'image (OA', en mm) ?",
   "reponse": { "valeur": -200, "unite": "mm", "decimales": 0, "signe": true },
   "explication": "[[1|OA']] = [[1|50]] − [[1|40]] = [[4 − 5|200]] = [[−1|200]]\nOA' = −200 mm : l'image est virtuelle, à 200 mm devant la loupe.",
+    surLaCopie: "[[1|OA']] = [[1|f']] + [[1|OA]] = [[1|50]] + [[1|−40]] = [[−1|200]]\nOA' = −200 mm : l'image est virtuelle, 200 mm devant la loupe.",
   "indice": "Relation de conjugaison avec OA = −40 mm.",
   "erreurs": [
     { "valeur": 200, "type": "signe", "message": "L'objet est entre le foyer et la loupe : l'image est virtuelle, donc avant la loupe, avec une position négative." }
@@ -3233,7 +3399,8 @@ QUESTIONS.push(
     "On le remplace par un oculaire divergent"
   ],
   "bonne": 0,
-  "explication": "L'hypermétrope a son remotum derrière l'œil : l'image finale doit être virtuelle derrière l'œil, ce qui s'obtient en éloignant l'oculaire de l'image intermédiaire. C'est le contraire du myope.",
+  "explication": "L'hypermétrope a son remotum derrière l'œil : l'image finale doit se former sur ce remotum. Le faisceau qui sort de l'oculaire doit donc être convergent, ce qui s'obtient en éloignant l'oculaire de l'image intermédiaire. C'est le contraire du myope.",
+    surLaCopie: "L'hypermétrope a son remotum derrière l'œil : le faisceau qui sort de l'oculaire doit être convergent.\nL'image intermédiaire doit donc être avant Foc : on éloigne l'oculaire de l'image intermédiaire.",
   "indice": "Pense au contraire du réglage pour un myope."
 },
 {
@@ -3242,6 +3409,7 @@ QUESTIONS.push(
   "question": "Un myope de −2,50 δ regarde, sans lunettes, une image située à 25 cm devant son œil. Quelle accommodation lui faut-il (en δ, au centième) ?",
   "reponse": { "valeur": 1.5, "unite": "δ", "decimales": 2, "signe": false },
   "explication": "Vergence de l'image : [[1|0,25]] = 4,00 δ. Le remotum du myope est déjà à 40 cm (2,50 δ).\nAccommodation = 4,00 − 2,50 = 1,50 δ.",
+    surLaCopie: "Acc = R − [[1|HA']] = −2,50 − [[1|−0,25]] = −2,50 + 4,00 = 1,50 δ\nL'image est plus près que son remotum (40 cm) : il accommode de 1,50 δ.",
   "indice": "Compare la vergence de l'image à celle du remotum.",
   "erreurs": [
     { "valeur": 4, "type": "notion", "message": "Tu as ignoré la myopie, qui fournit déjà une partie de la puissance nécessaire." }
@@ -3253,6 +3421,7 @@ QUESTIONS.push(
   "question": "Dans un microscope, l'intervalle optique est de 160 mm et la focale de l'objectif de 8 mm. Quel est le grandissement de l'objectif (en valeur absolue) ?",
   "reponse": { "valeur": 20, "unite": "", "decimales": 0, "signe": false },
   "explication": "∣γ∣ = [[Δ|f'ob]] = [[160|8]] = 20.",
+    surLaCopie: "∣γob∣ = [[Δ|f'ob]] = [[160|8]] = 20\nLe grandissement algébrique est négatif : l'image intermédiaire est renversée.",
   "indice": "Le grandissement de l'objectif est l'intervalle optique divisé par sa focale.",
   "erreurs": [
     { "valeur": 0.05, "type": "notion", "message": "Tu as divisé la focale par l'intervalle optique. C'est l'inverse." }
@@ -3264,6 +3433,7 @@ QUESTIONS.push(
   "question": "Un objectif de focale 135 mm a une pupille d'entrée de 27 mm de diamètre. Quel est son nombre d'ouverture N (f/N) ?",
   "reponse": { "valeur": 5, "unite": "", "decimales": 0, "signe": false },
   "explication": "N = [[f'|d]] = [[135|27]] = 5. L'objectif est ouvert à f/5.",
+    surLaCopie: "N = [[f'|d]] = [[135|27]] = 5\nL'objectif est ouvert à f/5.",
   "indice": "Nombre d'ouverture = focale divisée par le diamètre de la pupille d'entrée.",
   "erreurs": [
     { "valeur": 0.2, "type": "notion", "message": "Tu as divisé le diamètre par la focale. Le nombre d'ouverture est l'inverse." }
@@ -3275,6 +3445,7 @@ QUESTIONS.push(
   "question": "Une vis micrométrique a un pas de 0,5 mm et un tambour de 50 graduations. De combien (en mm) la vis avance-t-elle quand le tambour tourne d'une graduation ?",
   "reponse": { "valeur": 0.01, "unite": "mm", "decimales": 2, "signe": false },
   "explication": "Un tour complet (50 graduations) fait avancer la vis de 0,5 mm. Une graduation : [[0,5|50]] = 0,01 mm.",
+    surLaCopie: "Un tour (50 graduations) fait avancer la vis d'un pas, 0,5 mm.\nPour une graduation : [[0,5|50]] = 0,01 mm",
   "indice": "Divise l'avance d'un tour par le nombre de graduations.",
   "erreurs": [
     { "valeur": 0.5, "type": "notion", "message": "0,5 mm est l'avance d'un tour complet. Une graduation en représente une petite fraction." }
@@ -3312,7 +3483,8 @@ QUESTIONS.push(
       "ligne": "A'B' = 4 × 5 = +20 mm"
     }
   ],
-  "explication": "L'image est virtuelle, à 120 mm devant la loupe, droite et quatre fois plus grande que l'objet (20 mm de haut)."
+  "explication": "L'image est virtuelle, à 120 mm devant la loupe, droite et quatre fois plus grande que l'objet (20 mm de haut).",
+    surLaCopie: "[[1|OA']] = [[1|40]] + [[1|−30]] = [[−1|120]], donc OA' = −120 mm : image virtuelle.\nγ = [[OA'|OA]] = [[−120|−30]] = +4\nA'B' = γ × AB = 4 × 5 = +20 mm : l'image est droite, haute de 20 mm."
 },
 {
   "id": "U43-307", "epreuve": "U43", "theme": "Chaîne des conjugués", "session": "complément", "difficulte": "moyen",
@@ -3320,6 +3492,7 @@ QUESTIONS.push(
   "question": "Une lentille convergente a une focale image de 60 mm. Un objet virtuel est situé à 60 mm après elle. Où se forme l'image (OA', en mm) ?",
   "reponse": { "valeur": 30, "unite": "mm", "decimales": 0, "signe": true },
   "explication": "OA = +60 mm (objet virtuel).\n[[1|OA']] = [[1|60]] + [[1|60]] = [[2|60]] = [[1|30]]\nOA' = +30 mm : l'image est réelle, plus proche que le foyer.",
+    surLaCopie: "Objet virtuel : OA = +60 mm.\n[[1|OA']] = [[1|f']] + [[1|OA]] = [[1|60]] + [[1|60]] = [[2|60]]\nOA' = +30 mm : l'image est réelle, 30 mm après la lentille.",
   "indice": "Un objet virtuel a une position positive : applique la relation avec OA = +60 mm.",
   "erreurs": [
     { "valeur": -30, "type": "signe", "message": "Un objet virtuel donne ici une image réelle, après la lentille : la position est positive." }
@@ -3347,6 +3520,7 @@ QUESTIONS.push(
   "question": "Un emmétrope presbyte a une amplitude d'accommodation de 1,50 δ. À quelle distance minimale peut-il voir net (en cm, au cm près) ?",
   "reponse": { "valeur": 67, "unite": "cm", "decimales": 0, "signe": false, "tolerance": 0.5 },
   "explication": "Distance minimale = [[1|A]] = [[1|1,50]] ≈ 0,667 m ≈ 67 cm.",
+    surLaCopie: "Emmétrope : R = 0. Amax = R − [[1|HP]], donc [[1|HP]] = 0 − 1,50 = −1,50 δ\nHP = [[1|−1,50]] ≈ −0,67 m : il voit net jusqu'à 67 cm devant l'œil.",
   "indice": "Le punctum proximum d'un emmétrope est à [[1|A]] de l'œil, A en dioptries.",
   "erreurs": [
     { "valeur": 0.67, "type": "unite", "message": "0,67 est en mètres. Convertis en centimètres." }
@@ -3358,6 +3532,7 @@ QUESTIONS.push(
   "question": "Un myope de −3,00 δ accommode de 1,00 δ, sans lunettes. À quelle distance devant son œil se trouve le point qu'il voit net (en cm) ?",
   "reponse": { "valeur": 25, "unite": "cm", "decimales": 0, "signe": false },
   "explication": "Sans accommoder, il voit net à son remotum, de vergence −3,00 δ. En accommodant de 1,00 δ, la vergence du point vu devient −3,00 − 1,00 = −4,00 δ.\nDistance : [[1|4,00]] = 0,25 m = 25 cm.",
+    surLaCopie: "Acc = R − [[1|HA]], donc [[1|HA]] = R − Acc = −3,00 − 1,00 = −4,00 δ\nHA = [[1|−4,00]] = −0,25 m : le point vu net est à 25 cm devant l'œil.",
   "indice": "L'accommodation rapproche le point vu : sa vergence devient plus négative.",
   "erreurs": [
     { "valeur": 50, "type": "notion", "message": "Accommoder rapproche le point vu du remotum, il ne l'éloigne pas." }
@@ -3369,6 +3544,7 @@ QUESTIONS.push(
   "question": "Un œil réduit a une vergence de 60 δ et une longueur de 16 mm (centre optique à la rétine). Quelle est sa réfraction (en δ, au centième) ?",
   "reponse": { "valeur": 2.5, "unite": "δ", "decimales": 2, "signe": true },
   "explication": "La rétine est conjuguée du remotum : [[1|0,016]] = 62,5 = 60 + R, donc R = +2,50 δ.\nL'œil est trop court : il est hypermétrope.",
+    surLaCopie: "Le remotum et la rétine sont conjugués : [[1|OR']] = D + R, donc R = [[1|0,016]] − 60\nR = 62,5 − 60 = +2,50 δ\nR est positif : l'œil est hypermétrope, trop court pour sa vergence.",
   "indice": "Compare [[1|longueur]] à la vergence de 60 δ : l'œil est-il trop long ou trop court ?",
   "erreurs": [
     { "valeur": -2.5, "type": "signe", "message": "L'œil est plus court qu'un œil emmétrope : il est hypermétrope, donc sa réfraction est positive." }
@@ -3396,6 +3572,7 @@ QUESTIONS.push(
   "question": "En skiascopie à 50 cm, le point neutre est obtenu avec un verre de −0,50 δ. Quelle est la réfraction de l'œil (en δ, au centième) ?",
   "reponse": { "valeur": -2.5, "unite": "δ", "decimales": 2, "signe": true },
   "explication": "Distance de travail : [[1|0,5]] = 2,00 δ\nR = verre − [[1|d]] = −0,50 − 2,00 = −2,50 δ",
+    surLaCopie: "R = verre − [[1|d]] = −0,50 − [[1|0,50]] = −0,50 − 2,00 = −2,50 δ\nL'œil est myope de 2,50 δ.",
   "indice": "R = verre au point neutre − [[1|d]], avec d en mètres.",
   "erreurs": [
     { "valeur": 1.5, "type": "signe", "message": "Tu as ajouté la distance de travail. Elle se retranche : R = verre − 1/d." }
@@ -3407,6 +3584,7 @@ QUESTIONS.push(
   "question": "Au frontofocomètre, un verre de +8,00 δ est décentré de 3 mm. Quel effet prismatique mesure-t-on (en Δ, au dixième) ?",
   "reponse": { "valeur": 2.4, "unite": "Δ", "decimales": 1, "signe": false },
   "explication": "Règle de Prentice : P = c × D avec c en cm.\nP = 0,3 × 8,00 = 2,4 Δ",
+    surLaCopie: "Prentice : P = c (cm) × ∣D∣ = 0,3 × 8,00 = 2,4 Δ",
   "indice": "Convertis 3 mm en cm, puis multiplie par la puissance.",
   "erreurs": [
     { "valeur": 24, "type": "unite", "message": "Tu as multiplié par 3 mm. Convertis le décentrement en centimètres." }
@@ -3423,6 +3601,7 @@ QUESTIONS.push(
   ],
   "bonne": 0,
   "explication": "Prentice : P = 0,4 × 2,00 = 0,8 Δ.\nPour un verre divergent, la base du prisme est tournée à l'opposé du centre optique. Le centre optique est du côté nasal : la base est temporale.",
+    surLaCopie: "Prentice : P = c (cm) × ∣D∣ = 0,4 × 2,00 = 0,8 Δ\nVerre divergent : la base est à l'opposé du centre optique, situé du côté nasal.\nEffet mesuré : 0,8 Δ base temporale.",
   "indice": "Un verre divergent est fait de deux prismes accolés par leur sommet. Où est la base par rapport au centre optique ?",
   "erreurs": {
     "1": { "type": "notion", "message": "Pour un verre divergent, la base est tournée à l'opposé du centre optique, pas vers lui." },
@@ -3435,6 +3614,7 @@ QUESTIONS.push(
   "question": "Un pignon de 15 dents engrène sur une roue de 45 dents. Le pignon tourne à 90 tours par minute. À quelle vitesse tourne la roue (en tr/min) ?",
   "reponse": { "valeur": 30, "unite": "tr/min", "decimales": 0, "signe": false },
   "explication": "Les dents défilent à la même vitesse : 90 × 15 = N × 45.\nN = [[90 × 15|45]] = 30 tr/min. La roue a plus de dents : elle tourne plus lentement.",
+    surLaCopie: "Le même nombre de dents défile sur les deux roues : N₁ × Z₁ = N₂ × Z₂\nN₂ = [[90 × 15|45]] = 30 tr/min",
   "indice": "Le nombre de dents qui passent par minute est le même pour les deux pièces.",
   "erreurs": [
     { "valeur": 270, "type": "notion", "message": "Tu as inversé le rapport. La roue, qui a plus de dents, tourne moins vite." }
@@ -3446,6 +3626,7 @@ QUESTIONS.push(
   "question": "Dans l'espace d'étude, la lucarne est à 100 mm du centre de la pupille et le demi-champ angulaire doit être de 6°. Quel diamètre doit avoir la lucarne (en mm, au dixième) ?",
   "reponse": { "valeur": 21, "unite": "mm", "decimales": 1, "signe": false, "tolerance": 0.1 },
   "explication": "Rayon de la lucarne = 100 × tan 6° ≈ 10,5 mm.\nDiamètre = 2 × 10,5 ≈ 21,0 mm.",
+    surLaCopie: "Rayon de la lucarne = 100 × tan 6° ≈ 10,5 mm\nDiamètre = 2 × 10,5 = 21,0 mm",
   "indice": "Le rayon de la lucarne est la distance multipliée par la tangente du demi-champ. N'oublie pas le diamètre.",
   "erreurs": [
     { "valeur": 10.5, "type": "notion", "message": "10,5 mm est le rayon de la lucarne. On demande son diamètre." }
@@ -3476,6 +3657,7 @@ QUESTIONS.push(
   "question": "À f/2, un temps de pose de 1/800 s donne la bonne exposition. À f/4, on veut la même exposition. Quel temps de pose faut-il, écrit 1/x s ? Donne x.",
   "reponse": { "valeur": 200, "unite": "", "decimales": 0, "signe": false },
   "explication": "Passer de f/2 à f/4 divise l'éclairement par 4. Il faut poser 4 fois plus longtemps : [[4|800]] = [[1|200]] s.",
+    surLaCopie: "L'éclairement varie comme [[1|N²]] : ([[4|2]])² = 4\nIl est divisé par 4, il faut donc poser 4 fois plus longtemps.\nt = [[4|800]] = [[1|200]] s, donc x = 200",
   "indice": "Un diaphragme deux fois plus petit en diamètre laisse passer quatre fois moins de lumière.",
   "erreurs": [
     { "valeur": 3200, "type": "notion", "message": "Tu as raccourci le temps de pose. Avec moins de lumière, il faut poser plus longtemps." }
@@ -3487,6 +3669,7 @@ QUESTIONS.push(
   "question": "Une loupe a une focale de 20 mm. Quel est son grossissement commercial (distance de référence 250 mm), au dixième ?",
   "reponse": { "valeur": 12.5, "unite": "", "decimales": 1, "signe": false },
   "explication": "G = [[250|f']] = [[250|20]] = 12,5.",
+    surLaCopie: "Gc = [[250|f']] = [[250|20]] = 12,5, avec f' en millimètres.",
   "indice": "G = 250 mm divisé par la focale en mm.",
   "erreurs": [
     { "valeur": 0.08, "type": "notion", "message": "Tu as divisé la focale par 250. C'est l'inverse." }
@@ -3498,6 +3681,7 @@ QUESTIONS.push(
   "question": "Un objectif de focale 200 mm photographie une cible de 1 m de haut située à 20 m de la lentille. Quelle est la hauteur de l'image sur le capteur (en mm, au mm près) ?",
   "reponse": { "valeur": 10, "unite": "mm", "decimales": 0, "signe": false, "tolerance": 0.5 },
   "explication": "[[1|OA']] = [[1|200]] − [[1|20 000]] (en mm) donne OA' ≈ 202 mm.\nγ = [[OA'|OA]] ≈ −0,0101, donc la hauteur est 1 000 × 0,0101 ≈ 10 mm. L'image est renversée.",
+    surLaCopie: "[[1|OA']] = [[1|200]] + [[1|−20 000]], donc OA' ≈ 202 mm\nγ = [[OA'|OA]] = [[202|−20 000]] ≈ −0,0101\nHauteur de l'image : 1 000 × 0,0101 ≈ 10 mm. L'image est renversée.",
   "indice": "Cherche OA', puis le grandissement, puis multiplie par la hauteur de l'objet. Garde les mm.",
   "erreurs": [
     { "valeur": 0.01, "type": "unite", "message": "0,01 est un résultat en mètres. Convertis-le en millimètres." }
@@ -3514,6 +3698,7 @@ QUESTIONS.push(
   ],
   "bonne": 0,
   "explication": "L'image d'un objet à l'infini est au foyer image : f' = [[1|4,00]] = 0,25 m = 25 cm après la lentille convergente.",
+    surLaCopie: "Objet à l'infini : l'image est au foyer image.\nf' = [[1|D]] = [[1|4,00]] = 0,25 m : l'image est à 25 cm après la lentille.",
   "indice": "Un objet à l'infini donne une image au foyer image, à f' = [[1|D]].",
   "erreurs": {
     "1": { "type": "unite", "message": "4 est la vergence en dioptries, pas une distance en cm. La focale est l'inverse de la vergence." }
@@ -3525,6 +3710,7 @@ QUESTIONS.push(
   "choix": ["Astigmatisme mixte","Myopique simple","Myopique composé","Hypermétropique composé"],
   "bonne": 0,
   "explication": "Un méridien est myope (−1,00 δ), l'autre hypermétrope (+1,00 δ) : l'astigmatisme est mixte. Dans les autres cas, les deux méridiens sont du même côté (ou l'un est emmétrope).",
+    surLaCopie: "Un méridien est myope (−1,00 δ), l'autre est hypermétrope (+1,00 δ).\nLes deux réfractions sont de signes opposés : l'astigmatisme est mixte.",
   "indice": "Regarde les signes des deux réfractions principales."
 },
 {
@@ -3539,6 +3725,7 @@ QUESTIONS.push(
   ],
   "bonne": 0,
   "explication": "Le cylindre n'agit pas le long de son axe : le méridien à 90° garde la sphère, +4,00 δ. Le méridien perpendiculaire (0°, horizontal) reçoit sphère + cylindre : +4,00 + (−1,50) = +2,50 δ.",
+    surLaCopie: "Méridien 90° (l'axe) : D = S = +4,00 δ\nMéridien 0° : D = S + C = 4,00 + (−1,50) = +2,50 δ",
   "indice": "Le cylindre n'agit pas dans la direction de son axe. Où agit-il ?",
   "erreurs": {
     "1": { "type": "notion", "message": "Tu as inversé les méridiens : le cylindre n'agit pas dans la direction de son axe." }
@@ -3570,6 +3757,7 @@ QUESTIONS.push(
   ],
   "bonne": 0,
   "explication": "Le verre est globalement convergent (+4,00 et +2,50 δ). Pour un verre convergent, la base du prisme est tournée vers le centre optique : ici, côté temporal.",
+    surLaCopie: "Le verre est convergent dans le méridien horizontal (+2,50 δ) : la base du prisme est tournée vers le centre optique.\nLe centre optique est du côté temporal : la base est temporale.",
   "indice": "Un verre convergent est fait de deux prismes accolés par leur base. Vers où est tournée la base, par rapport au centre optique ?",
   "erreurs": {
     "1": { "type": "notion", "message": "La base nasale conviendrait à un verre divergent. Les deux puissances de ce verre sont positives." }
@@ -3653,6 +3841,7 @@ QUESTIONS.push(
   ],
   "bonne": 0,
   "explication": "Les deux méridiens sont hypermétropes (+1,50 δ et +3,50 δ) et de réfractions différentes : c'est un astigmatisme hypermétropique composé. Il serait mixte si un méridien était myope et l'autre hypermétrope.",
+    surLaCopie: "Réfractions : +1,50 δ à l'horizontale, +3,50 δ à la verticale.\nLes deux méridiens sont hypermétropes et différents : l'astigmatisme est hypermétropique composé.",
   "indice": "Regarde les signes des deux réfractions. Sont-ils identiques ?",
   "erreurs": {
     "2": { "type": "notion", "message": "Pour qu'un astigmatisme soit mixte, un méridien doit être myope et l'autre hypermétrope. Ici, les deux ont le même signe." }
@@ -3761,6 +3950,7 @@ QUESTIONS.push(
     reponse: { valeur: 3, unite: "δ", decimales: 2, signe: true },
     erreurs: [{ valeur: 7, type: "notion", message: "Les deux faces sont bombées du même côté : on soustrait [[1|R2]], on ne l'ajoute pas." }],
     explication: "Lentille mince : D = (n − 1) × ([[1|R1]] − [[1|R2]]), rayons en mètres.\nD = 0,5 × ([[1|0,100]] − [[1|0,250]]) = 0,5 × (10 − 4) = 0,5 × 6 = +3,00 δ.\nC'est un ménisque convergent : la face avant est plus bombée que la face arrière.",
+    surLaCopie: "Verre mince : D = (n − 1) × ([[1|R1]] − [[1|R2]]), rayons en mètres\nD = 0,5 × ([[1|0,100]] − [[1|0,250]]) = 0,5 × (10 − 4) = +3,00 δ\nLe ménisque est convergent.",
     indice: "Écris les rayons en mètres et garde leurs signes dans la formule des lentilles minces."
   },
   {
@@ -3776,6 +3966,7 @@ QUESTIONS.push(
     reponse: { valeur: 33.3, unite: "cm", decimales: 1, signe: true, tolerance: 0.1 },
     erreurs: [{ valeur: 0.3, type: "unite", message: "0,33 est en mètres. Multiplie par 100 pour l'avoir en centimètres." }],
     explication: "f' = [[1|D]] = [[1|3]] m ≈ 0,333 m = 33,3 cm.\nf' est positive : le verre est convergent.",
+    surLaCopie: "f' = [[1|D]] = [[1|3,00]] ≈ 0,333 m = 33,3 cm\nf' est positive : le verre est convergent.",
     indice: "La focale est l'inverse de la vergence, en mètres."
   },
   {
@@ -3806,6 +3997,7 @@ QUESTIONS.push(
     reponse: { valeur: 1.2, unite: "Δ", decimales: 1, signe: false, tolerance: 0.05 },
     erreurs: [{ valeur: 12, type: "unite", message: "Dans la règle de Prentice, le décentrement est en centimètres : 4 mm = 0,4 cm." }],
     explication: "Règle de Prentice : P = c × D, avec c en centimètres.\nP = 0,4 × 3 = 1,2 Δ.",
+    surLaCopie: "Le verre vaut +3,00 δ, et 4 mm = 0,4 cm.\nPrentice : P = c (cm) × ∣D∣ = 0,4 × 3,00 = 1,2 Δ",
     indice: "Règle de Prentice : P (Δ) = c (cm) × D (δ). Convertis d'abord les millimètres."
   },
   {
@@ -3821,6 +4013,7 @@ QUESTIONS.push(
     question: "Combien de tours de molette faut-il pour déplacer la mire de 4,5 mm ?",
     reponse: { valeur: 6, unite: "tours", decimales: 0, signe: false },
     explication: "À chaque tour, l'écrou avance d'un pas.\nNombre de tours = [[déplacement|pas]] = [[4,5|0,75]] = 6 tours.",
+    surLaCopie: "Système vis-écrou : un tour fait avancer d'un pas.\nN = [[course|pas]] = [[4,5|0,75]] = 6 tours",
     indice: "Un tour de vis fait avancer l'écrou d'un pas."
   }
 );
@@ -3848,6 +4041,7 @@ QUESTIONS.push(
     question: "Calcule la position O1A1 de l'image intermédiaire A1B1 donnée par L1.",
     reponse: { valeur: 150, unite: "mm", decimales: 0, signe: true },
     explication: "Relation de Descartes pour L1 :\n[[1|O1A1]] = [[1|f'1]] + [[1|O1A]] = [[1|50]] + [[1|−75]] = [[3 − 2|150]] = [[1|150]]\nO1A1 = +150 mm : l'image intermédiaire est réelle, 150 mm après L1.",
+    surLaCopie: "[[1|O1A1]] = [[1|f'1]] + [[1|O1A]] = [[1|50]] + [[1|−75]] = [[1|150]]\nO1A1 = +150 mm : l'image intermédiaire est réelle, 150 mm après L1.",
     indice: "[[1|O1A1]] − [[1|O1A]] = [[1|f'1]], avec O1A négatif."
   },
   {
@@ -3863,6 +4057,7 @@ QUESTIONS.push(
     reponse: { valeur: -2, unite: "", decimales: 1, signe: true },
     erreurs: [{ valeur: 2, type: "signe", message: "L'image intermédiaire est renversée : γ1 est négatif." }],
     explication: "γ1 = [[O1A1|O1A]] = [[150|−75]] = −2.\nA1B1 est renversée et deux fois plus grande que AB.",
+    surLaCopie: "γ1 = [[O1A1|O1A]] = [[150|−75]] = −2\nA1B1 est renversée et deux fois plus grande que AB.",
     indice: "γ = [[OA'|OA]], avec les signes."
   },
   {
@@ -3878,6 +4073,7 @@ QUESTIONS.push(
     reponse: { valeur: -50, unite: "mm", decimales: 0, signe: true },
     erreurs: [{ valeur: 50, type: "signe", message: "A1 est avant L2 : O2A1 est négatif. C'est un objet réel pour L2." }],
     explication: "Relation de Chasles : O2A1 = O2O1 + O1A1 = −200 + 150 = −50 mm.\nA1B1 est 50 mm avant L2 : c'est un objet réel pour la deuxième lentille.",
+    surLaCopie: "Chasles : O2A1 = O2O1 + O1A1 = −200 + 150 = −50 mm\nA1B1 est 50 mm avant L2 : c'est un objet réel pour L2.",
     indice: "Passe de L1 à L2 avec la relation de Chasles : O2A1 = O2O1 + O1A1."
   },
   {
@@ -3892,6 +4088,7 @@ QUESTIONS.push(
     question: "Calcule la position O2A' de l'image finale.",
     reponse: { valeur: 50, unite: "mm", decimales: 0, signe: true },
     explication: "Relation de Descartes pour L2 :\n[[1|O2A']] = [[1|f'2]] + [[1|O2A1]] = [[1|25]] + [[1|−50]] = [[2 − 1|50]] = [[1|50]]\nO2A' = +50 mm : l'image finale est réelle, 50 mm après L2.",
+    surLaCopie: "[[1|O2A']] = [[1|f'2]] + [[1|O2A1]] = [[1|25]] + [[1|−50]] = [[1|50]]\nO2A' = +50 mm : l'image finale est réelle, 50 mm après L2.",
     indice: "Même relation qu'à l'étape 1, avec f'2 et l'objet A1."
   },
   {
@@ -3906,6 +4103,7 @@ QUESTIONS.push(
     choix: ["Renversée et deux fois plus grande", "Droite et deux fois plus grande", "Droite et de même taille", "Renversée et deux fois plus petite"],
     bonne: 1,
     explication: "γ2 = [[O2A'|O2A1]] = [[50|−50]] = −1.\nGrandissement total : γ = γ1 × γ2 = (−2) × (−1) = +2.\nPositif : l'image est droite. Deux lentilles qui renversent chacune donnent une image finale droite.",
+    surLaCopie: "γ2 = [[O2A'|O2A1]] = [[50|−50]] = −1\nγ = γ1 × γ2 = (−2) × (−1) = +2\nγ est positif : l'image finale est droite et deux fois plus grande que l'objet.",
     indice: "Calcule γ2, puis multiplie les deux grandissements."
   }
 );
