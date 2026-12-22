@@ -1899,7 +1899,8 @@ main.page-atelier.en-jeu { max-width: min(1240px, max(940px, calc((100vh - 334px
   #ecran-jeu .jeu-tete .retour-mot { display: none; }
   #ecran-jeu h2 { grid-area: titre; align-self: end; font-size: 1.06rem; line-height: 1.2; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   #ecran-jeu .jeu-tete .jeu-niveau { grid-area: niveau; align-self: center; margin: 0; font-size: 0.84rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .jeu-chapitre { display: none; }
+  .jeu-chapitre, .jeu-lieu { display: none; }
+  .jeu-niveau:has(.jeu-lieu:not(:empty)) .jeu-position::before { content: " · "; }
   .jeu-enjeu { grid-area: enjeu; }
   .jeu-enjeu-mot { display: none; }
   .etoiles-enjeu .ico { width: 20px; height: 20px; }
@@ -1925,7 +1926,8 @@ main.page-atelier.en-jeu { max-width: min(1240px, max(940px, calc((100vh - 334px
   #ecran-jeu.feuille-libre .jeu-dessin.avec-rappel .feuille { border-radius: 10px 10px 0 0; }
   #ecran-jeu.feuille-libre .rappel-consigne { border-radius: 0 0 10px 10px; }
   .feuille { border-radius: 0; box-shadow: none; }
-  .trace-legende { padding: 5px 12px 6px; font-size: 0.8rem; }
+  .trace-legende { gap: 2px 10px; padding: 5px 12px 6px; font-size: 0.8rem; }
+  .legende-echelle.deux + .legende-sens { display: none; }   /* deux échelles : une seule ligne ; le sens est déjà fléché en haut de la feuille */
   /* La question est passée au-dessus de l'écran : elle revient au pied de la feuille, à la place de l'échelle */
   .jeu-dessin.avec-rappel .trace-legende { display: none; }
   .rappel-consigne:not([hidden]) { position: relative; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; -webkit-box-pack: center; overflow: hidden; width: 100%; min-height: 49px; margin: 0; padding: 5px 44px 0 12px; font: inherit; font-size: 0.88rem; font-weight: 700; line-height: 1.35; text-align: left; color: var(--f-encre); background: var(--f-papier); border: 0; border-top: 1px solid var(--f-grille-fort); border-bottom: 5px solid transparent; border-radius: 0; cursor: pointer; }
@@ -1940,12 +1942,12 @@ main.page-atelier.en-jeu { max-width: min(1240px, max(940px, calc((100vh - 334px
   /* Un texte long (règle, énoncé) : deux lignes, et un bouton pour le lire en entier */
   .regle.repliable:not(.ouverte) .regle-texte { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .lire-regle { display: inline-flex; align-items: center; min-height: 44px; margin: 0 0 -8px; padding: 0; font: inherit; font-size: 0.9rem; font-weight: 600; color: var(--or-clair); background: none; border: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
-  /* Les outils : trois colonnes égales, l'icône au-dessus du mot ; puis Effacer et « Valider », qui prend la place qui reste */
+  /* Les outils : trois colonnes égales, l'icône à côté du mot ; puis Effacer et « Valider », qui prend la place qui reste */
   .aide-trace { min-height: 4.35em; font-size: 0.93rem; }
   .outils-trace { flex: 1 1 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .outil-trace { flex-direction: column; gap: 3px; min-height: 54px; padding: 6px 4px; font-size: 0.88rem; }
+  .outil-trace { gap: 6px; min-height: 48px; padding: 6px 2px; font-size: 0.88rem; }
   .jeu-actions > .bouton:not(.choix-rayon) { min-height: 50px; }
-  #ecran-jeu[data-zone="feuille"] .jeu-actions > .bouton:not(.secondaire) { flex: 1 1 auto; justify-content: center; margin-left: 0; padding-inline: 20px; }
+  #ecran-jeu[data-zone="feuille"] .jeu-actions > .bouton:not(.secondaire) { flex: 1 1 auto; justify-content: center; margin-left: 0; padding-inline: 14px; }
   /* La correction sous la feuille : le message, puis « Continuer » sur toute la largeur */
   #ecran-jeu[data-zone="feuille"][data-retour]:not([data-retour="essai"]) .jeu-commandes { grid-template-columns: minmax(0, 1fr); margin-top: 4px; padding: 12px; }
   #ecran-jeu[data-zone="feuille"][data-retour]:not([data-retour="essai"]) .jeu-retour { align-items: flex-start; }
@@ -1981,6 +1983,8 @@ main.page-atelier.en-jeu { max-width: min(1240px, max(940px, calc((100vh - 334px
   .trace .s-emplacement-zone { r: 33px; }
   .trace .t-zone-clic-rond { r: 33px; }
   .indice-detail { display: none; }
+  #ecran-jeu:not(.termine) .jeu-epreuve { display: none; }
+  #ecran-jeu:not(.termine) .jeu-niveau .jeu-position::before { content: none; }
   .outil-trace { font-size: 0.84rem; }
 }
 

@@ -323,6 +323,7 @@
     zone.innerHTML = '<span class="legende-echelle"><svg viewBox="0 0 22 12" aria-hidden="true"><path d="M2 3v6h18V3"/></svg><span></span></span>' +
       '<span class="legende-sens">Sens de la lumière<svg viewBox="0 0 30 12" aria-hidden="true"><path d="M2 6h24M21 2l5 4-5 4"/></svg></span>';
     zone.querySelector(".legende-echelle span").textContent = echelle;
+    zone.querySelector(".legende-echelle").classList.toggle("deux", / en largeur/.test(echelle));
     if (S.zoom || S.vision) zone.querySelector(".legende-echelle svg").remove();      // pas d'échelle : pas de cote
   }
 
@@ -1376,6 +1377,8 @@
       else if (depart) dire("Départ : " + depart.nom + ". Touche un point du dessin (un foyer, le centre de la lentille, un point du quadrillage…), ou retouche le départ pour l'annuler.");
       else { if (mode === "prolonger") choisirOutil("placer", false); poser(a.p0); }
       redessiner();
+      // Le point est posé : au téléphone, « Valider » vient à l'écran s'il était resté dessous
+      if (bouge && etroit() && bValider && bValider.getBoundingClientRect().bottom > innerHeight - 4) cadrerSousDessin(true, "");
     };
     const surAnnule = () => { appui = null; glisseDe = null; survol = null; survolRayon = null; svg.classList.remove("saisi"); svg.style.cursor = ""; apercu.setAttribute("visibility", "hidden"); viseur.setAttribute("visibility", "hidden"); };
     const surSortie = () => { if (!appui && !fait && (survol || survolRayon)) { survol = null; survolRayon = null; redessiner(); } };
@@ -3765,7 +3768,8 @@
     ligne.textContent = "";
     [["jeu-epreuve", (ATELIERS.find(a => a.code === N.epreuve) || {}).nom || N.epreuve],
      ["jeu-chapitre", N.chapitre && integre ? " · " + N.chapitre : ""],
-     ["jeu-position", integre ? (integre.mode === "essai" ? " · essai de ton tracé" : " · tracé de la série") : " · " + placeNiveau(N)]
+     ["jeu-lieu", integre || !N.chapitre ? "" : " · " + N.chapitre + ","],      // au téléphone il s'efface : le numéro du niveau reste lisible
+     ["jeu-position", integre ? (integre.mode === "essai" ? " · essai de ton tracé" : " · tracé de la série") : (N.chapitre ? " " : " · ") + placeNiveau(N).replace(/^.*, (?=niveau )/, "")]
     ].forEach(([classe, t]) => { if (!t) return; const m = document.createElement("span"); m.className = classe; m.textContent = t; ligne.appendChild(m); });
     $("jeu-titre").textContent = insecable(N.titre);
     if (!integre) {                      // la flèche du haut : le chemin du mode histoire si le niveau en vient, la liste des niveaux sinon
@@ -3989,7 +3993,14 @@
       if (!fin && bas - etapeHaut <= place) dy = etapeHaut;
     }
     // (écran trop bas : une nouvelle étape montre d'abord la question et le haut de la feuille, on descend ensuite pour répondre)
-    if (mode && !libre && bas - dy > place) dy = Math.max(dy, Math.min(bas - place, haut - plafond));
+    if (mode && !libre && bas - dy > place) {
+      const voulu = Math.max(dy, Math.min(bas - place, haut - plafond));
+      // La question se lit toujours en entier : soit elle reste à l'écran (le bas des réponses attend dessous), soit elle est
+      // assez haut pour que son rappel prenne le relais sous la feuille. Jamais une question coupée au milieu. (Point à
+      // placer : on attend plus longtemps, « Valider » vient de lui-même à l'écran une fois le point posé.)
+      const q = $("jeu-consigne").getBoundingClientRect(), tient = q.top - sousTete - 8, passee = q.bottom - sousTete;
+      dy = voulu <= tient + 2 ? voulu : bas - tient - place <= (niveau && $("ecran-jeu").dataset.geste === "placer" ? 170 : 90) || $("jeu-consigne").hidden ? Math.max(dy, tient) : Math.max(voulu, passee);
+    }
     if (Math.abs(dy) > 4) scrollBy({ top: dy, behavior: doux && !sansMouvement() ? "smooth" : "auto" });
     setTimeout(majRappel, 50);
   }
