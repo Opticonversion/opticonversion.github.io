@@ -202,7 +202,9 @@ main.qcm:not(.serie-lancee) .q-carte .numero-question { display: none; }
 .q-carte .choix button:is(:hover, .choisi):not(:disabled)::before { background: var(--or-vif); color: var(--encre); }
 .q-carte .choix button:active:not(:disabled) { transform: translateY(3px); }
 .q-carte .choix button.choisi { border-color: var(--nuit); }
-.q-carte .choix button.choisi::after { display: none; }
+/* Le trait qui se remplit pendant le court instant où l'on peut encore changer d'avis (DELAI_CHOIX, qcm.html) :
+   sans lui, l'attente semble inutile. Ne pas le cacher tant que ce délai existe. */
+.q-carte .choix button.choisi::after { left: 14px; right: 14px; bottom: 3px; height: 5px; border-radius: 99px; background: var(--nuit); }
 .q-carte .choix.repondu button:not(.juste, .faux) { opacity: 1; color: #626a7b; border-color: #e4dbc4; border-bottom-width: 2px; padding-bottom: 15px; }
 .q-carte .choix.repondu button:not(.juste, .faux)::before { color: #626a7b; }
 .q-carte .choix button.juste { background: var(--vert-fond); border-color: var(--vert-trait); } .q-carte .choix button.faux { background: var(--rouge-fond); border-color: var(--rouge-trait); }
