@@ -32,7 +32,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Opticonversion">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<link rel="stylesheet" href="style.css?v=426b14c9">
+<link rel="stylesheet" href="style.css?v=fa5f677b">
+<link rel="stylesheet" href="pages.css?v=0e1e5421">
 </head>
 <body data-rafraichir="oui">
 <header class="entete">
@@ -52,28 +53,35 @@
   </nav>
 </header>
 
-<main>
-  <!-- Le haut de la page : le titre, sa phrase, et le compagnon de l'élève qui dépasse de derrière le premier bloc -->
-  <div class="tete-page">
-    <h1 class="apparait">L'essentiel du BTS OL</h1>
-    <p class="sous-titre apparait" style="--d:2">Les <b id="nb-notions">27</b> notions qui tombent le plus souvent aux sujets officiels, classées de la plus rentable à la moins rentable. Si tu as peu de temps, commence par le haut de la liste.</p>
-    <img class="tete-compagnon apparait" style="--d:3" data-pose="clin-doeil" src="img/nounours-clin-doeil.svg" alt="" width="120" height="132">
+<main class="page-b page-essentiel">
+  <!-- L'en-tête doré : le titre, le compagnon de l'élève en pied, et où il en est avec le bouton pour continuer -->
+  <div class="tete-doree">
+    <div class="td-dedans">
+      <h1>L'essentiel du BTS OL</h1>
+      <p class="sous-titre">Plus c'est gros, plus ça tombe à l'examen.</p>
+      <img class="tete-compagnon" data-debout data-pose="bouche-ouverte" src="img/debout-diosl-ravi.svg" alt="" width="316" height="380">
+      <section class="tableau" aria-labelledby="jauge-titre">
+        <div class="tableau-rang"><h2 id="jauge-titre">Notions maîtrisées</h2><strong id="jauge-chiffre">0 / 28</strong></div>
+        <span class="trait-plein" aria-hidden="true"><i id="jauge-barre" style="width:0%"></i></span>
+        <p id="jauge-questions"></p>
+        <a class="bouton" id="jauge-continuer" href="qcm.html">Commencer</a>
+      </section>
+    </div>
   </div>
 
-  <section class="jauge apparait" style="--d:3">
-    <div class="jauge-texte">
-      <span>Ta progression</span>
-      <strong id="jauge-chiffre">0 / 27 notions maîtrisées</strong>
-    </div>
-    <div class="barre grosse"><div class="barre-remplie" id="jauge-barre" style="width:0%"></div></div>
-    <div id="jauge-questions"></div>
-    <p class="legende-progression" aria-hidden="true"><span><i class="l-reussies"></i>réussies</span><span><i class="l-ratees"></i>faites mais ratées</span><span><i class="l-vide"></i>à découvrir</span></p>
-    <p class="aide" id="jauge-conseil" style="margin-top:12px">Une notion est maîtrisée quand tu réussis au moins 80 % de ses questions. Ta progression est gardée dans ton navigateur, et en ligne si tu te connectes.</p>
-  </section>
-
-  <ol class="notions" id="notions"></ol>
-
-  <p class="aide apparait">Comment ce classement est calculé : pour chaque notion, on regarde combien de fois elle est tombée aux sujets officiels du BTS depuis 2016, et on multiplie par le coefficient de l'épreuve. Ce sont les notions qui tombent le plus souvent : personne ne peut garantir le sujet de l'année prochaine.</p>
+  <!-- L'échelle d'acuité : la première notion en énorme, les suivantes de plus en plus petites -->
+  <ul class="legende-matieres" id="legende-matieres" aria-label="Couleur de chaque matière"></ul>
+  <div class="echelle">
+    <div class="echelle-coin" aria-hidden="true"><svg viewBox="0 0 28 100" preserveAspectRatio="none"><path d="M0 1.5Q0 0 4 0H24Q28 0 28 1.5L16 99Q14 100 12 99z" fill="#1b2233"/></svg><b>Tombe le plus</b></div>
+    <ol id="notions" aria-label="Les notions, de celle qui tombe le plus à celle qui tombe le moins"></ol>
+  </div>
+  <div class="apres-echelle">
+    <p>Une notion est maîtrisée à partir de 80 % de questions réussies.</p>
+    <details>
+      <summary>Comment ce classement est calculé</summary>
+      <p>Pour chaque notion, on regarde combien de fois elle est tombée aux sujets officiels du BTS depuis 2016, et on multiplie par le coefficient de l'épreuve. Ce sont les notions qui tombent le plus souvent : personne ne peut garantir le sujet de l'année prochaine. Ta progression est gardée dans ton navigateur, et en ligne si tu te connectes.</p>
+    </details>
+  </div>
 </main>
 
 <footer><span class="pied-marque"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13" fill="none" stroke="#d9b26f" stroke-width="2.5"/><circle cx="16" cy="16" r="5.5" fill="#d9b26f"/><circle cx="18.5" cy="13.5" r="1.6" fill="#0b0d12"/></svg>Opticonversion</span><span>© 2026</span><span class="pied-liens"><a href="notions.html">Notions</a> <span aria-hidden="true">·</span> <a href="confidentialite.html">Confidentialité</a> <span aria-hidden="true">·</span> <a href="mentions-legales.html">Mentions légales</a> <span aria-hidden="true">·</span> <a href="mailto:opticonversion.bts@gmail.com">Contact</a></span></footer>
@@ -93,72 +101,74 @@
 <script src="sujets-U43.js?v=dfefbcf9"></script>
 <script src="sujets-U41.js?v=85599410"></script>
 <script src="coffre.js?v=6230ed28"></script>
-<script src="essentiel.js?v=d0859f51"></script>
+<script src="essentiel.js?v=9e580c84"></script>
 <script>
+  // Un petit dessin pour les notions du haut de l'échelle (une notion sans dessin s'affiche sans)
+  const N = "#1b2233", V = "#dcefff", dessin = (l, h, d) => '<svg class="essai-dessin" viewBox="0 0 ' + l + " " + h + '" aria-hidden="true">' + d + "</svg>";
+  const DESSINS = {
+    "Worth": dessin(120, 120, `<rect width="120" height="120" rx="26" fill="${N}"/><path d="M60 14l17 17-17 17-17-17z" fill="#ff6a5a"/><path d="M24 50h12v11h11v12H36v11H24V73H13V61h11zM84 50h12v11h11v12H96v11H84V73H73V61h11z" fill="#5fdc97"/><circle cx="60" cy="96" r="13" fill="#fff"/>`),
+    "Anisométropie": dessin(130, 100, `<path d="M34 6q30 44 0 88q-30-44 0-88zM82 6h34q-22 44 0 88H82q22-44 0-88z" fill="${V}" stroke="${N}" stroke-width="6" stroke-linejoin="round"/>`),
+    "Lentilles": dessin(130, 86, `<path d="M12 66C16 0 114 0 118 66Q65 96 12 66z" fill="${V}" stroke="${N}" stroke-width="6" stroke-linejoin="round"/><path d="M12 66Q65 40 118 66" fill="none" stroke="${N}" stroke-width="5"/><path d="M36 38Q46 22 62 20" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/>`),
+    "Réfraction": dessin(80, 100, `<path d="M40 66V95" stroke="${N}" stroke-width="11" stroke-linecap="round"/><circle cx="40" cy="38" r="33" fill="${V}" stroke="${N}" stroke-width="8"/><path d="M40 24v28M26 38h28" stroke="#d8432f" stroke-width="8" stroke-linecap="round"/>`),
+    "Examen préliminaire": dessin(110, 100, `<rect x="6" y="6" width="98" height="88" rx="12" fill="#fff" stroke="${N}" stroke-width="7"/><path d="M41 22h28v7H48v6h17v7H48v7h21v7H41zM26 66h9v14h-9zM50 66h9v14h-9zM74 66h9v14h-9z" fill="${N}"/>`),
+    "Masquage et phories": dessin(130, 86, `<path d="M68 40Q96 8 124 40Q96 72 68 40z" fill="#fff" stroke="${N}" stroke-width="6" stroke-linejoin="round"/><circle cx="96" cy="40" r="12" fill="#2f6fe0" stroke="${N}" stroke-width="5"/><path d="M30 60V80" stroke="${N}" stroke-width="10" stroke-linecap="round"/><circle cx="30" cy="32" r="27" fill="${N}"/><path d="M16 26Q20 15 31 13" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>`),
+  };
   const liste = document.getElementById("notions");
-  let maitrisees = 0;
+  const COURT = { U5: "Vision", U3: "Éco", U42: "OGP", U43: "ETSO", U41: "Maths" };
+  const lien = n => "qcm.html#" + n.epreuve + "/" + encodeURIComponent(n.theme);
+  const etats = ESSENTIEL.map(n => etatNotion(n.epreuve, n.theme));
+  const suite = etats.findIndex(e => !e.maitrisee), maitrisees = etats.filter(e => e.maitrisee).length;
 
   ESSENTIEL.forEach((n, i) => {
-    const e = EPREUVES.find(x => x.code === n.epreuve);
-    const etat = etatNotion(n.epreuve, n.theme);
-    if (etat.maitrisee) maitrisees++;
+    const etat = etats[i], matiere = COURT[n.epreuve] || n.epreuve, rang = i < 1 ? 1 : i < 3 ? 2 : i < 6 ? 3 : i < 10 ? 4 : 5;
+    const tombe = "tombé " + n.tombe + " fois sur " + n.sur, score = etat.reussies + " / " + etat.total;
     const video = typeof shortsDu === "function" && shortsDu(n.epreuve + "/" + n.theme).length > 0;
-    const lien = "qcm.html#" + n.epreuve + "/" + encodeURIComponent(n.theme);
-
-    const li = document.createElement("li");
-    li.className = "notion apparait" + (etat.maitrisee ? " maitrisee" : "") + (i < 3 ? " podium" : "");
-    li.dataset.epreuve = n.epreuve;
-    li.style.setProperty("--d", Math.min(4 + i * 0.4, 14));
-    li.innerHTML =
-      '<span class="rang"></span>' +
-      '<div class="notion-corps">' +
-        '<div class="notion-haut"><span class="pastille bts"></span><span class="pastille"></span></div>' +
-        '<strong class="notion-titre"></strong>' +
-        '<div class="notion-barre"><div class="barre"><div class="barre-remplie"></div></div><small></small></div>' +
-      "</div>" +
-      '<div class="notion-actions"><a class="bouton">S\'entraîner</a></div>';
-    li.querySelector(".rang").textContent = etat.maitrisee ? "✓" : i + 1;
-    li.querySelector(".pastille.bts").textContent = (e ? (e.court || e.nom) : n.epreuve) + " · coef " + n.coef;
-    li.querySelector(".pastille:not(.bts)").textContent = "Tombé " + n.tombe + " fois sur " + n.sur;
-    li.querySelector(".notion-titre").textContent = n.theme;
-    const pct = etat.total ? Math.round((etat.reussies / etat.total) * 100) : 0;
-    li.querySelector(".notion-barre .barre-remplie").style.width = pct + "%";
-    li.querySelector(".notion-barre small").textContent =
-      etat.tentees === 0 ? etat.total + " questions · pas encore commencé" : etat.reussies + " / " + etat.total + " réussies";
-    const bouton = li.querySelector(".bouton");
-    bouton.href = lien;
-    if (video) {
-      const v = document.createElement("a");
-      v.className = "bouton secondaire";
-      v.href = lien;
-      v.textContent = "▶ Short";
-      li.querySelector(".notion-actions").prepend(v);
-    }
+    const li = document.createElement("li"), a = document.createElement("a");
+    li.className = "r" + rang + " apparait";
+    li.style.setProperty("--d", Math.min(3 + i * 0.4, 13));
+    a.className = "essai touche" + (etat.maitrisee ? " maitrisee" : "") + (i === suite ? " suite" : "");
+    a.dataset.epreuve = n.epreuve;
+    a.href = lien(n);
+    a.innerHTML = '<span class="essai-nom"></span><small></small>' + (DESSINS[n.theme] && rang < 4 ? DESSINS[n.theme] : "") + '<span class="essai-trait"><i style="width:0%"></i></span>';
+    a.querySelector(".essai-nom").textContent = n.theme;
+    const ligne = a.querySelector("small");
+    if (etat.maitrisee) ligne.innerHTML = '<span class="ico i-valide"></span>';
+    ligne.append(etat.maitrisee ? "Maîtrisée" : rang < 3 ? matiere + " · " + tombe : rang === 3 ? tombe[0].toUpperCase() + tombe.slice(1) : score);
+    if (video) { const v = document.createElement("span"); v.className = "essai-short"; ligne.appendChild(v); }
+    if (i === suite) { const t = document.createElement("span"); t.className = "essai-toi"; t.textContent = "À toi"; a.appendChild(t); }
+    a.title = matiere + ", coef " + n.coef + " · " + tombe + " · " + score + " réussies" + (video ? " · avec un Short" : "");
+    a.setAttribute("aria-label", n.theme + ", " + matiere + ", coefficient " + n.coef + ", " + tombe + ", " + etat.reussies + " question" + (etat.reussies > 1 ? "s réussies" : " réussie") + " sur " + etat.total +
+      (etat.maitrisee ? ", maîtrisée" : "") + (i === suite ? ", la prochaine à travailler" : "") + (video ? ", avec un Short" : ""));
+    li.appendChild(a);
     liste.appendChild(li);
   });
+  // La couleur de chaque matière, dans l'ordre où elles arrivent sur l'échelle
+  [...new Set(ESSENTIEL.map(n => n.epreuve))].forEach(code => {
+    const li = document.createElement("li");
+    li.dataset.epreuve = code;
+    li.innerHTML = "<i></i>";
+    li.append(COURT[code] || code);
+    document.getElementById("legende-matieres").appendChild(li);
+  });
 
-  document.getElementById("jauge-questions").appendChild(
-    creerBarreProgression(bilanQuestions(questionsEssentielles()), { titre: "Questions de l'essentiel" }));
-
-  const total = ESSENTIEL.length;
-  document.getElementById("nb-notions").textContent = total;
-  document.getElementById("jauge-chiffre").textContent = maitrisees + " / " + total + " notions maîtrisées";
+  const total = ESSENTIEL.length, bilan = bilanQuestions(questionsEssentielles());
+  document.getElementById("jauge-chiffre").textContent = maitrisees + " / " + total;
+  document.getElementById("jauge-questions").textContent = bilan.faites ? bilan.reussies + " question" + (bilan.reussies > 1 ? "s réussies" : " réussie") + " sur " + bilan.total : "Les " + total + " notions qui tombent le plus souvent, " + bilan.total + " questions.";
+  const continuer = document.getElementById("jauge-continuer");
+  if (suite >= 0) { continuer.href = lien(ESSENTIEL[suite]); continuer.textContent = (bilan.faites ? "Continuer : " : "Commencer : ") + ESSENTIEL[suite].theme; }
+  else { continuer.href = "qcm.html"; continuer.textContent = "Tout est maîtrisé : les autres QCM"; }
+  // Les barres se remplissent une fois la page affichée
   requestAnimationFrame(() => {
     document.getElementById("jauge-barre").style.width = Math.round((maitrisees / total) * 100) + "%";
+    liste.querySelectorAll(".essai-trait i").forEach((x, i) => { x.style.width = (etats[i].total ? Math.round((etats[i].reussies / etats[i].total) * 100) : 0) + "%"; });
   });
-  if (maitrisees > 0) {
-    const prochaine = ESSENTIEL.find(n => !etatNotion(n.epreuve, n.theme).maitrisee);
-    document.getElementById("jauge-conseil").textContent = prochaine
-      ? "Prochaine notion à travailler : « " + prochaine.theme + " »."
-      : "Bravo, tu maîtrises toutes les notions essentielles. Passe au reste du programme dans les QCM.";
-  }
 </script>
 <script src="compter.js?v=234d3f31" defer></script>
 <script src="diosl-anime.js?v=dffd9af8" defer></script>
 <script src="linouche-anime.js?v=fdc25189" defer></script>
 <script src="compagnons-anime.js?v=3faac8ae" defer></script>
 <script src="montures.js?v=7da1b515" defer></script>
-<script src="compagnon-vivant.js?v=d7f64183" defer></script>
+<script src="compagnon-vivant.js?v=482415e2" defer></script>
 <script src="sons.js?v=a95ba623" data-toucher-seul defer></script>
 <script src="vivant.js?v=8de46d26" defer></script>
 <script src="recherche.js?v=cf3074dd" defer></script>

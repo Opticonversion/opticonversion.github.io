@@ -1329,105 +1329,16 @@ kbd.touche { display: inline-block; min-width: 1.9em; margin: 0 1px; padding: 0 
 /* ----- 13.1 La liste des niveaux ----- */
 main.page-atelier { max-width: 900px; }
 /* Tracé fabriqué joué dans une autre page (« Créer un tracé », traces.html?integre=1) : ni en-tête, ni pied, ni liste */
-html[data-integre] .entete, html[data-integre] footer, html[data-integre] .lien-prof, html[data-integre] main.page-atelier > .tete-page,
+html[data-integre] .entete, html[data-integre] footer, html[data-integre] .lien-prof, html[data-integre] main.page-atelier > .tete-doree,
 html[data-integre] #ecran-niveaux { display: none !important; }
 html[data-integre] body { padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
-/* Les onglets prennent toute la largeur ; le compagnon dépasse de derrière eux, à droite du titre */
-main.page-atelier .tete-page > .ateliers { grid-column: 1 / -1; }
-main.page-atelier .tete-compagnon { grid-row: 1 / span 2; }
-.ateliers { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 10px; margin: 0 0 18px; }
-.atelier { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 3px; min-width: 0; min-height: 64px; padding: 10px 16px; font: inherit; text-align: left; color: var(--doux);
-  background: var(--carte); background: color-mix(in srgb, rgb(var(--accent-rgb)) 7%, var(--carte));
-  border: 1px solid rgba(var(--accent-rgb), 0.34); border-radius: 14px; cursor: pointer; transition: color var(--vite), border-color var(--vite), background var(--vite); }
-.atelier-nom { font-family: var(--titre); font-size: 1.14rem; font-weight: 700; line-height: 1.2; color: var(--accent-texte); }
-.atelier-etoiles { display: inline-flex; align-items: center; gap: 5px; font-size: 0.9rem; line-height: 1.3; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.atelier-etoiles .ico { width: 14px; height: 14px; color: var(--or); }
-.atelier:hover:not(:disabled):not(.actif) { color: var(--texte); border-color: rgba(var(--accent-rgb), 0.8); }
-.atelier.actif { color: var(--encre); background: rgb(var(--accent-rgb)); border-color: rgb(var(--accent-rgb)); }
-.atelier.actif .atelier-nom, .atelier.actif .atelier-etoiles .ico { color: var(--encre); }
-.atelier:disabled { cursor: default; opacity: 0.5; }
-
 /* La carte des niveaux n'est pas une case : chaque chapitre a la sienne */
 #ecran-niveaux { padding: 0; background: none; border: 0; border-radius: 0; }
 .intro-atelier { max-width: 62ch; margin: 0 0 18px; color: var(--texte); line-height: 1.55; }
-.regles-etoiles { max-width: 70ch; margin: 18px 4px 0; }
-/* Le prochain niveau à faire, en grand : un seul geste pour reprendre */
-.reprise { display: grid; grid-template-columns: 220px minmax(0, 1fr) auto; align-items: center; gap: 10px 22px; width: 100%; margin: 0 0 18px; padding: 14px 20px 14px 14px; font: inherit; text-align: left; color: var(--texte);
-  background: var(--carte); background: color-mix(in srgb, rgb(var(--accent-rgb)) 9%, var(--carte));
-  border: 1px solid rgba(var(--accent-rgb), 0.42); border-radius: var(--rayon); cursor: pointer; transition: border-color var(--vite); }
-.reprise:hover { border-color: rgb(var(--accent-rgb)); }
-.reprise-vignette { display: block; border-radius: 10px; overflow: hidden; background: var(--f-papier); }
-.reprise-texte { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
-.reprise-titre { font-family: var(--titre); font-size: clamp(1.22rem, 1vw + 1rem, 1.5rem); font-weight: 700; line-height: 1.15; text-wrap: balance; }
-.reprise-detail { color: var(--doux); font-size: 0.95rem; line-height: 1.4; }
-.reprise .bouton { margin: 0; }
-.reprise:hover .bouton { background: var(--sol-clair); }
-.niveaux-fin { margin: 0 0 18px; padding: 14px 18px; border-radius: 14px; background: var(--carte); border: 1px solid var(--bord); color: var(--texte); }
-/* Un chapitre : son nom, où l'élève en est, un trait qui se remplit, puis ses niveaux */
-.chapitre-case { margin: 0 0 16px; padding: 18px; background: var(--carte); border: 1px solid var(--bord); border-radius: var(--rayon); }
-.chapitre-tete { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; margin: 0 0 10px; }
-#niveaux .chapitre { margin: 0; font-family: var(--titre); font-size: 1.25rem; font-weight: 700; line-height: 1.2; color: var(--or-clair); }
-.chapitre-avance { margin: 0; color: var(--doux); font-size: 0.92rem; font-variant-numeric: tabular-nums; }
-.chapitre-avance.fini { color: var(--accent-texte); font-weight: 700; }
-.chapitre-barre { height: 6px; margin: 0 0 14px; border-radius: 3px; background: var(--creux); overflow: hidden; }
-.chapitre-barre i { display: block; height: 100%; border-radius: 3px; background: rgb(var(--accent-rgb)); }
-.niveaux { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
-.niveaux > li { display: flex; min-width: 0; }
-/* Un niveau : sa vignette (le montage en petit, sur la feuille), son titre, son état */
-.niveau { display: flex; flex-direction: column; gap: 8px; width: 100%; min-width: 0; padding: 8px 8px 11px; font: inherit; text-align: left; color: var(--texte);
-  background: var(--fond-2); border: 1px solid var(--bord-fort); border-radius: 13px; cursor: pointer;
-  transform: perspective(700px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform 380ms var(--sortie), border-color var(--vite); }
-.niveau:hover:not(.ferme) { border-color: rgba(var(--accent-rgb), 0.85); }
-.niveau-vignette { display: block; border-radius: 7px; overflow: hidden; background: var(--f-papier); }
-.niveau-titre { flex: 1 1 auto; padding: 0 4px; font-size: 0.96rem; font-weight: 600; line-height: 1.32; overflow-wrap: anywhere; }
-.niveau-num { color: var(--doux); font-weight: 400; font-variant-numeric: tabular-nums; }
-.niveau-etoiles { display: flex; align-items: center; gap: 6px; min-height: 22px; padding: 0 4px; color: var(--doux); font-size: 0.9rem; line-height: 1.3; }
-.niveau-etoiles .ico { flex: none; width: 15px; height: 15px; }
-.niveau-etoiles .etoiles .ico { width: 17px; height: 17px; }
-.niveau.a-faire { border-color: rgb(var(--accent-rgb)); box-shadow: inset 0 0 0 1px rgb(var(--accent-rgb)); }
-.niveau.a-faire .niveau-etoiles { color: var(--accent-texte); font-weight: 700; }
-/* Verrouillé : contour en tirets, vignette éteinte, et la raison écrite (« Après le niveau 5 ») */
-.niveau.ferme { cursor: default; background: transparent; border-style: dashed; color: var(--doux); transform: none; }
-.niveau.ferme .niveau-titre { font-weight: 500; }
-.niveau.ferme .niveau-vignette { background: #262c38; }
-.niveau.ferme .vignette path { stroke: #6f7889; }
-.niveau.verrou-dit { border-color: var(--or); }
-.niveau.verrou-dit .niveau-etoiles { color: var(--or-clair); font-weight: 700; }
-.niveau.defi { --accent-rgb: 217, 178, 111; --accent-texte: #8a5f10; }
-/* La vignette : le montage du niveau en tout petit, à l'encre sur la feuille ; les rayons au stylo bleu */
-svg.vignette { display: block; width: 100%; height: auto; overflow: hidden; }
-.vignette path { fill: none; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
-.vignette .v-axe { stroke: var(--f-encre); stroke-width: 1; stroke-dasharray: 9 3 1.5 3; stroke-linecap: butt; }
-.vignette .v-lentille { stroke: var(--f-encre); stroke-width: 1.7; }
-.vignette .v-diaph { stroke: var(--f-encre); stroke-width: 3; stroke-linecap: butt; }
-.vignette .v-oeil { stroke: var(--f-encre); stroke-width: 1.4; }
-.vignette .v-objet { stroke: var(--f-encre); stroke-width: 2; }
-.vignette .v-rayon { stroke: var(--f-stylo); stroke-width: 1.6; }
 /* Étoiles dessinées : gagnées en or, les autres en creux */
 .etoiles { display: inline-flex; gap: 3px; vertical-align: middle; }
 .etoiles .ico { width: 15px; height: 15px; color: var(--or); }
 .etoiles .ico.vide { color: rgba(var(--voile), 0.38); }
-@media (max-width: 600px) {
-  .atelier { min-height: 60px; padding: 9px 10px; }
-  .atelier-nom { font-size: 1.05rem; }
-  .atelier-etoiles { gap: 4px; font-size: 0.84rem; }
-  .atelier-etoiles .ico { width: 13px; height: 13px; }
-  .reprise { grid-template-columns: 104px minmax(0, 1fr); gap: 12px 14px; padding: 12px; }
-  .reprise .bouton { grid-column: 1 / -1; justify-content: center; }
-  .chapitre-case { padding: 14px 12px; }
-  /* Téléphone : une ligne par niveau, la vignette à gauche */
-  .niveaux { grid-template-columns: minmax(0, 1fr); gap: 8px; }
-  .niveau { display: grid; grid-template-columns: 96px minmax(0, 1fr); grid-template-rows: auto auto; align-content: center; gap: 4px 12px; min-height: 72px; padding: 8px 10px 8px 8px; transform: none; }
-  .niveau-vignette { grid-row: 1 / 3; align-self: center; }
-  .niveau-titre { align-self: end; padding: 0; font-size: 1rem; }
-  .niveau-etoiles { align-self: start; padding: 0; }
-}
-@media (max-width: 340px) {
-  .ateliers { gap: 6px; }
-  .atelier { padding: 9px 8px; }
-  .niveau { grid-template-columns: 84px minmax(0, 1fr); }
-}
-
 /* ----- 13.2 Un niveau -----
    Le haut de la page s'efface (classes en-jeu et en-niveau posées par traces.js) : il reste la barre du niveau,
    la feuille, et ce qui sert à répondre. Deux façons de répondre, dites par traces.js sur #ecran-jeu :
@@ -1438,9 +1349,6 @@ svg.vignette { display: block; width: 100%; height: auto; overflow: hidden; }
 /* Page plus large que le reste du site : la feuille est un outil, il lui faut de la place.
    Sa largeur est aussi bornée par la hauteur de l'écran, pour que la feuille et ses outils tiennent sans défiler. */
 main.page-atelier.en-jeu { max-width: min(1240px, max(940px, calc((100vh - 334px) * 1.6 + 444px))); padding-top: 14px; padding-bottom: 40px; }
-main.en-jeu .tete-page { display: block; height: 0; margin: 0; }
-main.en-jeu .tete-page > :not(h1) { display: none; }
-main.en-jeu .tete-page > h1 { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }   /* invisible, mais toujours lu */
 #ecran-jeu { margin: 0; padding: 0; background: none; border: 0; border-radius: 0; }
 /* La barre du niveau : retour, titre, étoiles encore à gagner, son. (.jeu-tete et .jeu-niveau servent aussi aux Définitions.) */
 .jeu-tete { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 6px; }
@@ -3943,17 +3851,18 @@ nav a.lien-compte:not(.avec-avatar) .flamme-compte { left: 14px; }
 /* ---------------- Montures à collectionner (montures.js, montures-anime.js) ---------------- */
 /* L'écran « Nouvelle monture » : une scène de 375 × 640 mise à l'échelle au milieu d'un fond uni */
 html.ecran-monture-ouvert { overflow: hidden; }
-.ecran-monture { position: fixed; inset: 0; z-index: 1000; overflow: hidden; color: var(--texte); }
+.ecran-monture { position: fixed; inset: 0; z-index: 1000; overflow: hidden; color: #f3eee4; }   /* fonds de couleur foncés : texte ivoire, sauf .feuille */
+.ecran-monture.feuille { color: #161a23; }
 .em-scene { position: absolute; left: 50%; top: 50%; width: 375px; height: 640px; transform-origin: 50% 50%; }
 .em-scene > * { position: absolute; }
 .em-fx, .em-fx2 { left: 0; top: 0; width: 375px; height: 640px; pointer-events: none; overflow: visible; }
 .em-haut { left: 0; right: 0; top: 26px; text-align: center; }
 .em-petit { margin: 0; font-size: 15px; color: #e6dfd2; opacity: 0; }
-.em-titre { margin: 4px 0 0; font: 600 30px/1.15 var(--marque); color: var(--or-clair); opacity: 0; }
-.em-nom { margin: 4px 0 0; font: 600 22px/1.2 var(--marque); color: var(--texte); opacity: 0; }
+.em-titre { margin: 4px 0 0; font: 600 30px/1.15 var(--marque); color: #f0d49a; opacity: 0; }
+.em-nom { margin: 4px 0 0; font: 600 22px/1.2 var(--marque); color: #f3eee4; opacity: 0; }
 .ecran-monture.feuille .em-petit { color: #555c6c; }
 .ecran-monture.feuille .em-titre, .ecran-monture.feuille .em-nom { color: #161a23; }
-.em-perso { left: 72px; top: 150px; width: 231px; opacity: 0; }
+.em-perso { left: 86px; top: 150px; width: 203px; opacity: 0; }
 /* la fête du rang (confettis, étoiles, Miroir) : sur le personnage, sous le titre et les boutons */
 .em-fete { left: 0; top: 0; width: 375px; height: 640px; pointer-events: none; z-index: 2; }
 .em-haut, .em-bas { z-index: 3; }
@@ -3967,9 +3876,9 @@ html.ecran-monture-ouvert { overflow: hidden; }
 .em-bas .bouton { justify-content: center; width: 100%; box-sizing: border-box; }
 .em-bas .bouton.secondaire { color: var(--or-clair); box-shadow: inset 0 0 0 2px rgba(var(--or-rgb), 0.55); }
 .em-fermer { position: absolute; top: max(10px, env(safe-area-inset-top)); right: 10px; width: 44px; height: 44px; border: 0; border-radius: 50%;
-  background: rgba(0, 0, 0, 0.22); color: var(--texte); font-size: 26px; line-height: 1; cursor: pointer; }
+  background: rgba(0, 0, 0, 0.22); color: #f3eee4; font-size: 26px; line-height: 1; cursor: pointer; }
 .ecran-monture.feuille .em-fermer { color: #161a23; background: rgba(0, 0, 0, 0.08); }
-.em-fermer:focus-visible, .em-bas .bouton:focus-visible { outline: 3px solid var(--or-clair); outline-offset: 3px; }
+.em-fermer:focus-visible, .em-bas .bouton:focus-visible { outline: 3px solid #f0d49a; outline-offset: 3px; }
 
 /* La monture seule (vitrine, accueil) */
 svg.monture-seule { display: block; width: 100%; height: auto; overflow: visible; }
@@ -4027,7 +3936,7 @@ a.prochaine-monture:hover { box-shadow: inset 0 0 0 1px var(--or); }
 .place-monture.gagnee.portee small { color: var(--or-clair); }
 .montures-essai .rang { margin: 2px 0 0; font: 800 0.85rem/1.2 var(--titre); color: var(--rang); }
 .montures-essai .rang + .quand { margin-top: 2px; }
-.em-titre[class*="rang-"] { color: var(--rang-ecran, var(--or-clair)); }
+.em-titre[class*="rang-"] { color: var(--rang-ecran, #f0d49a); }
 .ecran-monture.feuille .em-titre.rang-mythique { color: #b3262c; }
 .titre-rares { display: flex; justify-content: space-between; font-size: 0.82rem; color: var(--or-clair); margin: 30px 4px 0; font-weight: 700; }
 .titre-rares span { color: var(--doux); font-weight: 400; }

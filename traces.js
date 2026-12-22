@@ -3764,10 +3764,10 @@
     const ligne = $("jeu-niveau");
     ligne.textContent = "";
     [["jeu-epreuve", (ATELIERS.find(a => a.code === N.epreuve) || {}).nom || N.epreuve],
-     ["jeu-chapitre", N.chapitre ? " · " + N.chapitre : ""],
-     ["jeu-position", integre ? (integre.mode === "essai" ? " · essai de ton tracé" : " · tracé de la série") : " · niveau " + (liste.indexOf(N) + 1) + " sur " + liste.length]
+     ["jeu-chapitre", N.chapitre && integre ? " · " + N.chapitre : ""],
+     ["jeu-position", integre ? (integre.mode === "essai" ? " · essai de ton tracé" : " · tracé de la série") : " · " + placeNiveau(N)]
     ].forEach(([classe, t]) => { if (!t) return; const m = document.createElement("span"); m.className = classe; m.textContent = t; ligne.appendChild(m); });
-    $("jeu-titre").textContent = N.titre.replace(/ ([:;?!])/g, "\u00a0$1");
+    $("jeu-titre").textContent = insecable(N.titre);
     // Ce qu'il faut savoir (la règle du niveau). Schéma de l'examen : l'énoncé, qui reste sous les yeux pendant toutes les étapes
     const situation = N.schema ? N.consigne : N.regle;
     const regle = $("jeu-regle"), savoir = $("jeu-savoir"), longue = (situation || "").length > 140;
@@ -4244,71 +4244,18 @@
       b.setAttribute("aria-label", nom + ", " + total + " étoile" + (total > 1 ? "s" : "") + " sur " + liste.length * 3);
     });
   }
-  // Vignette d'un niveau : son montage en tout petit (axe, lentilles, diaphragmes, objet, œil), dessiné d'après le niveau
-  function vignette(N) {
-    const w = 68, h = 40, m = h / 2, s = document.createElementNS(SVG_NS, "svg");
-    s.setAttribute("viewBox", "0 0 " + w + " " + h);
-    s.setAttribute("class", "vignette");
-    const trait = (d, classe) => { const e = document.createElementNS(SVG_NS, "path"); e.setAttribute("d", d); e.setAttribute("class", classe); s.appendChild(e); };
-    const lentille = (x, conv) => { const c = conv ? 1 : -1; trait(`M${x} 5 V${h - 5} M${x - 3} ${5 + c * 3.2} L${x} 5 L${x + 3} ${5 + c * 3.2} M${x - 3} ${h - 5 - c * 3.2} L${x} ${h - 5} L${x + 3} ${h - 5 - c * 3.2}`, "v-lentille"); };
-    if (N.mecanique) {
-      // Mécanique : le symbole d'une liaison pivot (l'axe, le palier, les deux butées)
-      trait(`M8 ${m} H${w - 8}`, "v-axe");
-      trait(`M22 ${m - 8} H46 V${m + 8} H22 Z`, "v-lentille");
-      trait(`M17 ${m - 6} V${m + 6} M51 ${m - 6} V${m + 6}`, "v-objet");
-      return s;
-    }
-    const DESSUS = ["couple-oculaire", "convergence", "prismes-couple", "prisme-dissociateur", "brouillage"];   // schémas vus de dessus
-    if (N.schema && !DESSUS.includes(N.schema.type)) {
-      // Les autres schémas : un axe, un verre (sauf œil nu) et l'œil réduit ; le prisme vertical : deux vues empilées
-      if (N.schema.type === "prisme-vertical") {
-        [11, 29].forEach(y => { trait(`M3 ${y} H${w - 3}`, "v-axe"); trait(`M28 ${y - 8} V${y + 8}`, "v-lentille"); trait(`M50 ${y} m-6 0 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0`, "v-oeil"); });
-        return s;
-      }
-      trait(`M2 ${m} H${w - 2}`, "v-axe");
-      if (!["oeil-reduit", "parcours"].includes(N.schema.type)) trait(`M22 6 V${h - 6}`, "v-lentille");
-      trait(`M44 8 V${h - 8} M47 8 V${h - 8}`, "v-lentille");
-      trait(`M60 8 V${h - 8}`, "v-oeil");
-      return s;
-    }
-    if (N.schema) {
-      // Le couple oculaire vu de dessus : T en haut, deux yeux, les lignes de regard
-      trait(`M34 4 L18 ${h - 13} M34 4 L50 ${h - 13}`, "v-axe");
-      trait(`M18 ${h - 13} m-7 0 a7 7 0 1 0 14 0 a7 7 0 1 0 -14 0 M50 ${h - 13} m-7 0 a7 7 0 1 0 14 0 a7 7 0 1 0 -14 0`, "v-oeil");
-      trait("M32 4 h4", "v-objet");
-      return s;
-    }
-    trait(`M2 ${m} H${w - 2}`, "v-axe");
-    if (N.defi) { lentille(w / 2, true); trait(`M14 ${m} V9 M11.500 12.500 L14 9 L16.500 12.500`, "v-objet"); trait(`M${w - 17} 13 a4 4 0 1 1 5.500 3.700 c-1.200.5 -1.500 1.300 -1.500 2.800 M${w - 13} 24.500 v.01`, "v-objet"); return s; }
-    let sys;
-    try { sys = Optique.preparer(N.systeme); } catch (err) { return s; }
-    const vue = N.vue || cadrageAuto(sys);
-    const x = mm => Math.max(4, Math.min(w - 4, 4 + (mm - vue.xmin) / (vue.xmax - vue.xmin) * (w - 8)));
-    sys.diaphragmes.filter(d => !d.monture).forEach(d => { const r = Math.max(3, Math.min(m - 7, d.rayon / vue.hmax * (m - 4))); trait(`M${x(d.x)} 4 V${m - r} M${x(d.x)} ${m + r} V${h - 4}`, "v-diaph"); });
-    sys.lentilles.forEach(L => lentille(x(L.x), L.f > 0));
-    if (sys.oeil) { const xo = Math.min(w - 12, x(sys.oeil.x)); trait(`M${xo} ${m - 6} Q${xo + 9} ${m - 7} ${xo + 9} ${m} Q${xo + 9} ${m + 7} ${xo} ${m + 6}`, "v-oeil"); }
-    const o = sys.objet;
-    if (o.infini) { const dy = Math.max(-5, Math.min(5, -o.s * 60)); trait(`M3 ${9 - dy / 2} L14 ${9 + dy / 2} M10.500 ${7 + dy / 2} L14 ${9 + dy / 2} L11 ${11.500 + dy / 2}`, "v-objet"); }
-    else if (o.x !== undefined) { const hy = Math.max(7, Math.min(m - 4, Math.abs(o.h) / vue.hmax * (m - 4))) * (o.h < 0 ? -1 : 1), xo = x(o.x), c = o.h < 0 ? -1 : 1; trait(`M${xo} ${m} V${m - hy} M${xo - 2.500} ${m - hy + c * 3.500} L${xo} ${m - hy} L${xo + 2.500} ${m - hy + c * 3.500}`, "v-objet"); }
-    // Les rayons que le niveau montre en s'ouvrant : celui de la première question, ou ceux donnés pour construire l'image
-    try {
-      const E = N.etapes && N.etapes[0], k = E && E.apres ? Optique.indexLentille(sys, E.apres) : -1;
-      const ky = !o.infini && o.x !== undefined && o.h ? Math.max(7, Math.min(m - 4, Math.abs(o.h) / vue.hmax * (m - 4))) / Math.abs(o.h) : (m - 4) / vue.hmax;
-      const xr = mm => 4 + (mm - vue.xmin) / (vue.xmax - vue.xmin) * (w - 8);
-      const depart = o.infini || o.x === undefined ? vue.xmin : Math.max(vue.xmin, Math.min(o.x, sys.lentilles.length ? sys.lentilles[0].x : o.x));
-      const rayon = (par, fin) => { const r = Optique.rayonType(sys, k, par); if (!r) return; const pts = Optique.parcours(sys, Optique.versEspaceObjet(sys, r), depart, fin).points; trait("M" + pts.map(q => xr(q.x).toFixed(1) + " " + (m - q.y * ky).toFixed(1)).join(" L"), "v-rayon"); };
-      if (k >= 0 && E.action === "rayon") rayon((E.rayon && E.rayon.par) || "parallele", sys.lentilles[k].x);
-      else if (k >= 0 && E.action === "placer" && E.quoi === "image" && E.rayons && !E.construire) E.rayons.forEach(par => rayon(par, k + 1 < sys.lentilles.length ? sys.lentilles[k + 1].x : vue.xmax));
-    } catch (err) {}
-    return s;
-  }
-  // Niveau verrouillé touché : on dit pourquoi, sous le niveau, un instant
-  function annoncerVerrou(b) {
+  // Niveau verrouillé touché : la ligne du chapitre dit lequel, et ce qui l'ouvre
+  function annoncerVerrou(b, ligne, texte) {
     b.classList.add("verrou-dit");
-    let annonce = $("annonce-verrou");
-    if (!annonce) { annonce = document.createElement("p"); annonce.id = "annonce-verrou"; annonce.className = "visuellement-cache"; annonce.setAttribute("role", "status"); $("ecran-niveaux").appendChild(annonce); }
-    annonce.textContent = "Niveau verrouillé : réussis d'abord le niveau d'avant.";
-    clearTimeout(b.minuterie); b.minuterie = setTimeout(() => b.classList.remove("verrou-dit"), 3500);
+    ligne.dire(texte, true);
+    clearTimeout(b.minuterie); b.minuterie = setTimeout(() => { b.classList.remove("verrou-dit"); ligne.dire(null); }, 3500);
+  }
+  const insecable = t => t.replace(/ ([:;?!])/g, "\u00a0$1");      // jamais de « : » seul en début de ligne
+  const pluriel = (n, mot, s2) => n + " " + mot + (n > 1 ? s2 || "s" : "");
+  // « Lentille mince, niveau 5 sur 9 » : la place d'un niveau dans son chapitre (la même sur sa touche et dans sa barre)
+  function placeNiveau(N) {
+    const memes = niveauxDe(N.epreuve).filter(x => (x.chapitre || "") === (N.chapitre || ""));
+    return (N.chapitre ? N.chapitre + ", niveau " : "Niveau ") + (memes.indexOf(N) + 1) + " sur " + memes.length;
   }
   function afficherNiveaux() {
     if (montureDifferee) setTimeout(montrerMontureSiLibre, 300);      // l'écran de monture attendait la fin du niveau
@@ -4332,71 +4279,79 @@
     }
     const liste = niveauxDe(atelier);
     const chapitres = [...new Set(liste.map(N => N.chapitre || ""))];
-    const numero = N => liste.indexOf(N) + 1, pluriel = (n, mot, s2) => n + " " + mot + (n > 1 ? s2 || "s" : "");
-    let total = 0;
-    // Le prochain niveau à faire (le premier ouvert et pas encore réussi) : en grand, tout en haut
-    const prochain = liste.find(N => debloque(N) && !etoiles[N.id]);
+    const total = liste.reduce((t, N) => t + (etoiles[N.id] || 0), 0);
+    // La carte blanche de l'en-tête : les étoiles de la matière et le prochain niveau (le premier ouvert et pas encore réussi)
+    const prochain = liste.find(N => debloque(N) && !etoiles[N.id]), carte = $("reprise");
+    carte.innerHTML = '<p class="reprise-etoiles"><span class="ico i-etoile" aria-hidden="true"></span></p><h2 id="reprise-titre"></h2><p class="reprise-detail"></p>';
+    carte.querySelector(".reprise-etoiles").append(pluriel(total, "étoile") + " sur " + liste.length * 3);
     if (prochain) {
-      const b = document.createElement("button");
-      b.type = "button"; b.className = "reprise";
-      b.innerHTML = '<span class="reprise-vignette" aria-hidden="true"></span><span class="reprise-texte"><span class="reprise-titre"></span><span class="reprise-detail"></span></span><span class="bouton"></span>';
-      b.querySelector(".reprise-vignette").appendChild(vignette(prochain));
-      b.querySelector(".reprise-titre").textContent = prochain.titre;
       const longueur = prochain.defi ? pluriel(prochain.defi.manches || 5, "manche") : prochain.etapes && prochain.etapes.length > 1 ? pluriel(prochain.etapes.length, "étape") : "";
-      b.querySelector(".reprise-detail").textContent = "Niveau " + numero(prochain) + " sur " + liste.length + (prochain.chapitre ? " · " + prochain.chapitre : "") + (longueur ? " · " + longueur : "");
-      b.querySelector(".bouton").textContent = liste.some(N => etoiles[N.id]) ? "Continuer" : "Commencer";
+      $("reprise-titre").textContent = insecable(prochain.titre);
+      carte.querySelector(".reprise-detail").textContent = placeNiveau(prochain) + (longueur ? " · " + longueur : "");
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "bouton";
+      b.textContent = liste.some(N => etoiles[N.id]) ? "Continuer" : "Commencer";
+      b.setAttribute("aria-describedby", "reprise-titre");
       b.onclick = () => ouvrir(prochain);
-      conteneur.appendChild(b);
+      carte.appendChild(b);
     } else if (liste.length) {
-      const fin = document.createElement("p");
-      fin.className = "niveaux-fin";
-      fin.textContent = liste.every(N => etoiles[N.id] === 3) ? "Tous les niveaux sont réussis, avec toutes les étoiles." : "Tous les niveaux sont réussis. Tu peux rejouer ceux à une ou deux étoiles pour les avoir toutes.";
-      conteneur.appendChild(fin);
+      const toutes = liste.every(N => etoiles[N.id] === 3);
+      $("reprise-titre").textContent = "Tous les niveaux sont réussis";
+      carte.querySelector(".reprise-detail").textContent = toutes ? "Avec toutes les étoiles." : "Tu peux rejouer ceux à une ou deux étoiles pour les avoir toutes.";
     }
+    // Une carte par chapitre : son dessin, son nom, ce qui reste à faire, puis ses niveaux en touches numérotées
+    const cartes = document.createElement("div");
+    cartes.className = "chapitres";
+    conteneur.appendChild(cartes);
     chapitres.forEach(ch => {
-      const duChapitre = liste.filter(N => (N.chapitre || "") === ch);
-      const boite = document.createElement("div");
-      boite.className = "chapitre-case";
-      if (chapitres.length > 1 && ch) {
-        // La tête du chapitre : son nom, où l'élève en est, et un trait qui se remplit
-        const faits = duChapitre.filter(N => etoiles[N.id]).length, gagnees = duChapitre.reduce((t, N) => t + (etoiles[N.id] || 0), 0);
-        const tete = document.createElement("div"); tete.className = "chapitre-tete";
-        const h = document.createElement("h3"); h.className = "chapitre"; h.textContent = ch;
-        const avance = document.createElement("p");
-        avance.className = "chapitre-avance" + (faits === duChapitre.length ? " fini" : "");
-        avance.textContent = faits ? pluriel(faits, "niveau", "x") + " sur " + duChapitre.length + " · " + pluriel(gagnees, "étoile") + " sur " + duChapitre.length * 3 : pluriel(duChapitre.length, "niveau", "x") + " · pas encore commencé";
-        tete.append(h, avance);
-        const barre = document.createElement("div"); barre.className = "chapitre-barre"; barre.setAttribute("aria-hidden", "true");
-        const plein = document.createElement("i"); plein.style.width = Math.round(100 * faits / duChapitre.length) + "%"; barre.appendChild(plein);
-        boite.append(tete, barre);
-      }
+      const duChapitre = liste.filter(N => (N.chapitre || "") === ch), nom = ch || "Niveaux";
+      const faits = duChapitre.filter(N => etoiles[N.id]).length, gagnees = duChapitre.reduce((t, N) => t + (etoiles[N.id] || 0), 0);
+      const boite = document.createElement("section");
+      boite.className = "chapitre-carte" + (faits === duChapitre.length ? " fini" : "");
+      boite.setAttribute("aria-label", nom);
+      boite.innerHTML = dessinChapitre(atelier, ch) + '<div class="chapitre-corps"><div class="chapitre-haut"><h3></h3><span class="chapitre-etoiles"><span class="ico i-etoile" aria-hidden="true"></span></span></div><p class="chapitre-ligne" role="status"></p></div>';
+      boite.querySelector("h3").textContent = nom;
+      const compte = boite.querySelector(".chapitre-etoiles");
+      compte.append(gagnees);
+      compte.setAttribute("role", "img");
+      compte.setAttribute("aria-label", pluriel(gagnees, "étoile") + " sur " + duChapitre.length * 3);
+      compte.title = pluriel(gagnees, "étoile") + " sur " + duChapitre.length * 3;
+      // La ligne sous le nom : le niveau à faire ; au passage sur une touche, le nom de ce niveau
+      const ligne = boite.querySelector(".chapitre-ligne"), aFaire = duChapitre.find(N => debloque(N) && !etoiles[N.id]);
+      ligne.dire = (texte, lu) => {
+        ligne.setAttribute("aria-live", lu ? "polite" : "off");              // lu à voix haute seulement pour un niveau verrouillé touché
+        ligne.textContent = "";
+        if (!texte && !aFaire) { ligne.textContent = "Chapitre fini"; return; }
+        const gras = document.createElement("b");
+        gras.textContent = insecable(texte ? texte[0] : aFaire.titre);
+        if (!texte) ligne.append("À faire : ");
+        ligne.append(gras);
+        if (texte && texte[1]) ligne.append(" · " + texte[1]);
+      };
+      ligne.dire(null);
       const ol = document.createElement("ol");
       ol.className = "niveaux";
       duChapitre.forEach((N, rang) => {
-        const n = numero(N), e = etoiles[N.id] || 0, ouvert = debloque(N);
-        total += e;
-        const li = document.createElement("li");
-        const b = document.createElement("button");
+        const n = rang + 1, e = etoiles[N.id] || 0, ouvert = debloque(N);
+        const etat = e ? pluriel(e, "étoile") + " sur 3" : ouvert ? "à faire" : "après le niveau " + rang;
+        const li = document.createElement("li"), b = document.createElement("button");
         b.type = "button";
-        b.className = "niveau" + (e ? " fait" : ouvert ? " a-faire" : " ferme") + (N.defi ? " defi" : "");
+        b.className = "niveau" + (e ? " fait" : ouvert ? " a-faire" : " ferme") + (N === prochain ? " suite" : "");
+        b.dataset.id = N.id;
         if (!ouvert) b.setAttribute("aria-disabled", "true");
-        b.innerHTML = '<span class="niveau-vignette" aria-hidden="true"></span><span class="niveau-titre"><span class="niveau-num"></span> </span><span class="niveau-etoiles"></span>';
-        b.querySelector(".niveau-num").textContent = n + ".";
-        b.querySelector(".niveau-titre").append(N.titre);
-        const pied = b.querySelector(".niveau-etoiles");
-        if (e) pied.innerHTML = etoilesHTML(e);
-        else if (ouvert) pied.textContent = "À faire";
-        else { pied.innerHTML = '<span class="ico i-cadenas" aria-hidden="true"></span> '; pied.append("Après le niveau " + numero(duChapitre[rang - 1])); }
-        b.querySelector(".niveau-vignette").appendChild(vignette(N));
-        b.setAttribute("aria-label", "Niveau " + n + " : " + N.titre + (ouvert ? (e ? ", " + e + (e > 1 ? " étoiles" : " étoile") + " sur 3" : ", à faire") : ", verrouillé : réussis le niveau d'avant pour l'ouvrir"));
-        if (!ouvert) b.title = "Réussis le niveau d'avant pour l'ouvrir";
-        b.onclick = () => { if (ouvert) ouvrir(N); else annoncerVerrou(b); };
+        b.innerHTML = '<span class="niveau-num"></span>' + (e ? etoilesHTML(e) : "");
+        b.querySelector(".niveau-num").textContent = n;
+        b.setAttribute("aria-label", "Niveau " + n + " : " + N.titre + (ouvert ? ", " + etat : ", verrouillé : réussis le niveau d'avant pour l'ouvrir"));
+        b.onclick = () => { if (ouvert) ouvrir(N); else annoncerVerrou(b, ligne, [N.titre, "réussis d'abord le niveau " + rang]); };
+        b.onpointerenter = ev => { if (ev.pointerType === "mouse") ligne.dire([N.titre, etat]); };
+        b.onfocus = () => { if (b.matches(":focus-visible")) ligne.dire([N.titre, etat]); };
+        b.onpointerleave = b.onblur = () => { if (!b.classList.contains("verrou-dit")) ligne.dire(null); };
         if (N.id === quitte) setTimeout(() => { b.scrollIntoView({ block: "center" }); b.focus({ preventScroll: true }); }, 0);   // retour à la liste : on retrouve le niveau quitté
         li.appendChild(b);
         ol.appendChild(li);
       });
-      boite.appendChild(ol);
-      conteneur.appendChild(boite);
+      boite.querySelector(".chapitre-corps").appendChild(ol);
+      cartes.appendChild(boite);
     });
     majOnglets();
     $("total-etoiles").innerHTML = '<span class="ico i-etoile" aria-hidden="true"></span> ';

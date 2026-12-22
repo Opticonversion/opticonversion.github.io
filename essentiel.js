@@ -572,7 +572,15 @@ function montrerCompagnon(img, pose) {
 }
 // Le compagnon en haut d'une page : <img data-pose="pensif"> montre DioSL par défaut,
 // et le personnage choisi par l'élève s'il en a pris un autre dans son profil.
+// <img data-debout data-pose="…"> (en-têtes dorés) : le personnage en pied, animé ensuite par compagnon-vivant.js.
 document.querySelectorAll("img[data-pose]").forEach(img => {
+  if ("debout" in img.dataset) {
+    const qui = compagnon();
+    if (!qui || qui === "clin-doeil") return;                               // DioSL : déjà dans la page
+    if (["renarde", "chat", "panda"].includes(qui)) img.src = "img/debout-" + qui + ".svg";
+    else montrerCompagnon(img, img.dataset.pose);
+    return;
+  }
   if (img.getAttribute("src") !== imageCompagnon(img.dataset.pose)) montrerCompagnon(img, img.dataset.pose);
 });
 

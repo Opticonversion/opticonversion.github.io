@@ -13,7 +13,7 @@
 // =====================================================================
 
 // <versionner> (partie écrite par versionner.py, ne pas modifier à la main)
-const VERSION = "3105e82d21";
+const VERSION = "9f86ea8659";
 const FICHIERS = [
   "accueil.css?v=3b8debac",
   "accueil.js?v=f219091b",
@@ -30,7 +30,7 @@ const FICHIERS = [
   "classe.html",
   "classe.js?v=7d2052bb",
   "coffre.js?v=6230ed28",
-  "compagnon-vivant.js?v=d7f64183",
+  "compagnon-vivant.js?v=482415e2",
   "compagnons-anime.js?v=3faac8ae",
   "compte.html",
   "compte.js?v=ded63c12",
@@ -47,6 +47,7 @@ const FICHIERS = [
   "definitions.html",
   "definitions.js?v=6e545e26",
   "demarrage.js?v=036acb1f",
+  "dessins-chapitres.js?v=50facbd3",
   "diosl-anime.js?v=dffd9af8",
   "entrainement-U3.js?v=86634a25",
   "entrainement-U41.js?v=51bc6f4f",
@@ -55,7 +56,7 @@ const FICHIERS = [
   "entrainement-U5.js?v=4f975c1e",
   "epreuves.js?v=0ffb53e9",
   "essentiel.html",
-  "essentiel.js?v=d0859f51",
+  "essentiel.js?v=9e580c84",
   "examen.js?v=5dc83fa0",
   "fiche-lentilles.html",
   "fiche-prentice.html",
@@ -313,6 +314,7 @@ const FICHIERS = [
   "montures.js?v=7da1b515",
   "notions.html",
   "optique.js?v=968042ca",
+  "pages.css?v=0e1e5421",
   "pdf-u5.html",
   "pieges-vision.html",
   "polices/atkinson-hyperlegible-next.woff2",
@@ -360,7 +362,7 @@ const FICHIERS = [
   "specificites-U42.js?v=33080df6",
   "specificites-U43.js?v=d64dab99",
   "specificites-U5.js?v=67020765",
-  "style.css?v=426b14c9",
+  "style.css?v=fa5f677b",
   "sujets-U3.js?v=f1429d02",
   "sujets-U41.js?v=85599410",
   "sujets-U42.js?v=c6f50368",
@@ -371,7 +373,7 @@ const FICHIERS = [
   "traces-U5.js?v=6c873d8a",
   "traces-controle.js?v=1abad619",
   "traces.html",
-  "traces.js?v=14acafe8",
+  "traces.js?v=1e3ec0c7",
   "videos.js?v=3f2ec5a5",
   "vivant.js?v=8de46d26"
 ];
