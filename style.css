@@ -2118,7 +2118,10 @@ footer a { display: inline-block; padding: 13px 2px; color: #d6dbe6; text-decora
 footer a:hover { color: #edc063; }
 footer a:focus-visible { outline-color: #edc063; }
 footer .pied-liens { margin-left: auto; }
-@media (max-width: 640px) { footer .pied-liens { margin-left: 0; } }
+@media (max-width: 640px) {   /* téléphone : deux colonnes nettes, au lieu de « Contact » seul sur sa ligne après un point */
+  footer .pied-liens { display: grid; grid-template-columns: max-content max-content; column-gap: 34px; width: 100%; margin-left: 0; }
+  footer .pied-liens > [aria-hidden] { display: none; }
+}
 
 /* ---------- 16. Le mouvement ---------- */
 /* Une seule idée : la MISE AU POINT. Ce qui arrive est flou, puis devient net, comme derrière une lentille. */
