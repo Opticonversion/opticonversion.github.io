@@ -1879,6 +1879,16 @@ main.page-atelier.en-jeu { max-width: min(1240px, max(940px, calc((100vh - 334px
 .fin-niveau.parfait .etoiles-fin .ico { width: 46px; height: 46px; }
 .jeu-retour .fin-bilan, .jeu-retour .fin-image, .jeu-retour .fin-conclusion { grid-column: 1 / -1; margin: 8px 0 0; color: var(--texte); }
 .jeu-retour .fin-image { margin-top: 2px; font-variant-numeric: tabular-nums; }
+/* Le chapitre avance : un trait par niveau */
+.fin-chapitre { grid-column: 1 / -1; margin: 12px 0 0; }
+.jeu-retour .fin-chapitre p { margin: 0 0 6px; font-size: 0.95rem; line-height: 1.3; }
+.fin-chapitre b { font-weight: 700; }
+.fin-chapitre b::after { content: " ·"; font-weight: 400; }
+.fin-chapitre-traits { display: flex; gap: 5px; }
+.fin-chapitre-traits i { flex: 1 1 0; height: 8px; border-radius: 4px; background: var(--bord); overflow: hidden; }
+.fin-chapitre-traits i.fait::before { content: ""; display: block; height: 100%; border-radius: inherit; background: var(--or-vif); transform-origin: left; }
+.fin-chapitre-traits i.neuf::before { animation: chapitre-avance 520ms var(--sortie) 900ms backwards; }
+@keyframes chapitre-avance { from { transform: scaleX(0); } }
 .fin-suite { margin: 12px 0 0; }
 .fin-suite.avant { margin: 0 0 12px; }
 .fin-details { margin: 0 0 10px; padding: 2px 16px 4px; border-radius: 14px; background: var(--carte); border: 1px solid var(--bord); }

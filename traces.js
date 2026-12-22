@@ -4207,13 +4207,24 @@
     try { sessionStorage.removeItem("chemin-en-cours"); } catch (e) {}
     location.href = c ? c.page : "histoire.html";
   }
+  // Le chapitre sur la carte de fin : un trait par niveau, celui qu'on vient de réussir pour la première fois se remplit.
+  // Rien pour un tracé fabriqué (page qui l'a ouvert), ni dans le mode histoire (c'est le chemin qui avance).
+  let reussiPourLaPremiereFois = null;       // lu une fois par la liste des niveaux, qui ouvre alors le suivant sous les yeux
+  function progresDuChapitre(nouveau) {
+    const memes = niveauxDe(niveau.epreuve).filter(x => (x.chapitre || "") === (niveau.chapitre || ""));
+    if (integre || !niveau.chapitre || memes.length < 2 || cheminDuNiveau(niveau.id)) return "";
+    const e = lireEtoiles(), faits = memes.filter(N => e[N.id]).length;
+    return '<div class="fin-chapitre"><p><b>' + echapper(niveau.chapitre) + "</b> " + (faits === memes.length ? "chapitre fini" : faits + " niveau" + (faits > 1 ? "x" : "") + " sur " + memes.length) + '</p><span class="fin-chapitre-traits" aria-hidden="true">' +
+      memes.map(N => "<i" + (e[N.id] ? ' class="fait' + (N === niveau && nouveau ? " neuf" : "") + '"' : "") + "></i>").join("") + "</span></div>";
+  }
   function terminer(message, apresLeSon, ton = "bien", conclusion = "") {
-    const etoiles = etoilesDuNiveau();
+    const etoiles = etoilesDuNiveau(), nouveau = !lireEtoiles()[niveau.id];
     // Tracé fabriqué (« Créer un tracé », mode intégré) : les étoiles partent à la page qui l'a ouvert, rien n'est rangé ici
     if (integre) {
       if (!integre.fini) { integre.fini = true; envoyerAuParent({ type: "trace-fini", etoiles, ratees: etat.ratees.slice(0, 8) }); }
     } else {
       noterEtoiles(niveau.id, etoiles);
+      if (nouveau) reussiPourLaPremiereFois = niveau.id;
       window.compter?.("atelier-reussi-" + niveau.epreuve, "Niveau de l'Atelier réussi (" + niveau.epreuve + ")");     // statistiques anonymes (compter.js)
     }
     // Les étoiles gagnées arrivent une à une, chacune avec son tintement (style.css, .etoiles-fin), puis le son de fin (1, 2
@@ -4251,7 +4262,7 @@
     choisirZone("");
     svg.querySelectorAll(".t-faux-trait, .t-candidat.t-faux, .t-faisceau-candidat.t-faux").forEach(x => x.remove());          // au téléphone, le dessin cesse d'être fixe : la carte de fin et ses boutons tiennent à l'écran
     retour('<div class="fin-niveau' + (etoiles === 3 && !etat.erreurs && !etat.corrigees && !etat.indice ? ' parfait' : '') + '"><p class="fin-titre">' + (etoiles === 3 && !etat.erreurs && !etat.corrigees && !etat.indice ? "Niveau terminé sans faute" : "Niveau terminé") + '</p>' + etoilesHTML(etoiles, "etoiles-fin") + (bilan ? '<p class="fin-bilan">' + echapper(bilan) + "</p>" : "") +
-      (image ? '<p class="fin-image">' + echapper(image) + "</p>" : "") + (conclusion ? '<p class="fin-conclusion">' + conclusion + "</p>" : "") + "</div>",
+      (image ? '<p class="fin-image">' + echapper(image) + "</p>" : "") + (conclusion ? '<p class="fin-conclusion">' + conclusion + "</p>" : "") + progresDuChapitre(nouveau) + "</div>",
       "fin", etoiles === 3 ? "clin-doeil" : etoiles === 2 ? "bouche-ouverte" : "pensif");
     boutons(integre ? (integre.mode === "essai"
       ? [["Revenir à l'éditeur", () => envoyerAuParent({ type: "trace-fermer" })], ["Rejouer", () => { integre.fini = false; ouvrir(niveau); }, "secondaire"]]
@@ -4495,6 +4506,13 @@
       boite.querySelector(".chapitre-corps").appendChild(ol);
       cartes.appendChild(boite);
     });
+    // Retour d'un niveau réussi pour la première fois : ses étoiles se posent sur sa touche, puis la touche suivante s'ouvre
+    if (quitte && quitte === reussiPourLaPremiereFois) {
+      const b = cartes.querySelector('.niveau[data-id="' + quitte + '"]'), apres = b && b.parentNode.nextElementSibling && b.parentNode.nextElementSibling.firstElementChild;
+      if (b) b.classList.add("vient-reussi");
+      if (apres && apres.classList.contains("a-faire")) apres.classList.add("vient-ouvrir");
+    }
+    reussiPourLaPremiereFois = null;
     majOnglets();
     $("total-etoiles").innerHTML = '<span class="ico i-etoile" aria-hidden="true"></span> ';
     $("total-etoiles").append(total + " / " + liste.length * 3);

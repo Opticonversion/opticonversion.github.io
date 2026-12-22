@@ -162,6 +162,11 @@ li:first-child > .niveau.suite { margin-left: 6px; }
   .niveau { transition: transform 120ms var(--sortie), background var(--vite); }
   .niveau:not(.ferme):hover { transform: translateY(-3px); } .niveau:not(.ferme):active { transform: translateY(3px); }
   .niveau.verrou-dit { animation: niveau-non 300ms; }
+  /* Retour d'un niveau réussi pour la première fois : ses étoiles se posent, puis la touche suivante s'ouvre (traces.js) */
+  .niveau.vient-reussi .etoiles .ico:not(.vide) { animation: niveau-etoile 360ms var(--rebond) calc(250ms + var(--n, 0) * 130ms) backwards; }
+  .niveau.vient-ouvrir { animation: niveau-ouvre 480ms var(--rebond) 700ms backwards; }
+  @keyframes niveau-etoile { from { opacity: 0; transform: scale(2.6); } }
+  @keyframes niveau-ouvre { from { opacity: 0.25; transform: translateY(5px) scale(0.72); } }
   @keyframes niveau-non { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
   .chapitre-carte:hover .d-rayon { stroke-dasharray: 1; animation: rayon-trace 900ms var(--sortie) both; }
   @keyframes rayon-trace { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
