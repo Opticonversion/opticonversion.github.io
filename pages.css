@@ -412,6 +412,43 @@ html:not(.vue-vitrine) :is(.tete-vitrine, .vitrine-complete), html.vue-vitrine m
   .rayon:last-child { grid-column: 1 / -1; } .rayon:last-child .monture-seule { width: 165px; margin: 0 auto; }
 }
 @media (max-width: 899px) { .montures-essai { margin-bottom: 16px; } }
+/* Mes amis : l'étagère. Le personnage de l'élève, ceux de ses amis et la place libre, debout sur le sol ; le nom est écrit dessus */
+.tete-bande.tete-bande .td-dedans { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 40px; align-items: end; min-height: 0; padding: 40px 0 9px; }
+.tete-bande.tete-bande .bande-texte { align-self: center; min-width: 15em; padding-bottom: 66px; } .tete-bande.tete-bande :is(h1, .sous-titre) { max-width: 23em; }
+.tete-bande.tete-bande .sous-titre b { font: 900 1.5em/1.1 var(--titre); white-space: nowrap; }
+.bande { position: relative; z-index: 2; display: flex; align-items: end; gap: 10px; max-width: 700px; margin: 0; padding: 14px 4px 0; list-style: none; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; } .bande::-webkit-scrollbar { display: none; }
+.bande-place { flex: 0 1 132px; min-width: 88px; text-align: center; } .bande-place[hidden] { display: none; }
+.bande-place img, .tete-bande.tete-bande .bande .tete-compagnon { position: static; display: block; width: 100%; height: auto; margin: 0; }
+.bande-place button { display: block; position: relative; width: 100%; margin: 0; padding: 0; font: inherit; color: inherit; background: none; border: 0; border-radius: 16px; cursor: pointer; }
+.bande-place button:focus-visible { outline: 3px solid var(--encre); outline-offset: -3px; }
+.bande-nom { display: block; height: 34px; margin-top: 3px; padding: 0 2px; overflow: hidden; font: 800 1rem/34px var(--titre); color: var(--encre); white-space: nowrap; text-overflow: ellipsis; }
+.bande-libre img { filter: brightness(0); opacity: 0.17; scale: 1.16; transform-origin: 50% 97%; } .bande-vide { padding-bottom: 37px; } .bande-vide img { opacity: 0.09; }
+.bande-plus { position: absolute; top: 40%; left: 50%; width: 46px; height: 46px; margin: -23px 0 0 -23px; color: var(--sur-nuit); background: var(--nuit); border-radius: 50%; }
+.bande-plus::before, .bande-plus::after { content: ""; position: absolute; top: 21px; left: 13px; width: 20px; height: 4px; background: currentColor; border-radius: 2px; } .bande-plus::after { rotate: 90deg; }
+html[data-fond="nuit"] .bande-libre img { filter: brightness(0) invert(1); opacity: 0.16; } html[data-fond="nuit"] .bande-plus { color: #1b2233; background: #e3b659; }
+@media (prefers-reduced-motion: no-preference) {
+  .bande-voir img, .bande-plus { transition: translate 200ms var(--sortie), scale 200ms var(--sortie); } .bande-voir:hover img { translate: 0 -5px; } .bande-inviter:hover .bande-plus { scale: 1.12; }
+  .bande-arrive { animation: bande-arrive 620ms var(--sortie) 250ms backwards; } @keyframes bande-arrive { from { opacity: 0; translate: 0 -70px; } 55% { opacity: 1; translate: 0 6px; } to { translate: none; } }
+}
+.page-amis .bloc-attente { border-color: var(--or); } .page-amis .demande-actions .bouton { min-height: 46px; padding-block: 9px; }
+.page-amis section > p:not(.aide) { margin: 0 0 14px; }
+.bouton-large { display: flex; justify-content: center; align-items: center; gap: 10px; width: 100%; margin: 6px 0 14px; } .bouton-large .ico { width: 21px; height: 21px; }
+.code-rangee { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 14px; } .code-rangee p { margin: 0; } .code-rangee .lien-correction { display: inline-flex; align-items: center; margin: 0; text-decoration: underline; text-underline-offset: 3px; }
+.page-amis .code-ami { margin: 0 0 0 6px; font-size: 1.45rem; } .champ-nom.champ-nom { text-transform: none; letter-spacing: 0; } #sans-pseudo { margin-bottom: 16px; }
+/* Un ami : ce qui s'est passé, ses thèmes à faire à ton tour, deux boutons ; le reste est replié */
+.page-amis .ami { padding: 20px 0 14px; } .page-amis .ami:first-child { padding-top: 6px; } .page-amis .ami-semaine { margin: 0 0 12px; line-height: 1.5; }
+.ami-flamme { display: inline-flex; align-items: center; gap: 5px; margin-left: 6px; font: 800 1rem/1.3 var(--titre); white-space: nowrap; vertical-align: text-bottom; } .ami-flamme .ico { width: 20px; height: 20px; color: #c96a1d; }
+.ami-tour { margin: 0 0 14px; } .ami-tour p { margin: 0 0 8px; color: var(--doux); font-size: 0.98rem; } .ami-tour ul { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.ami-tour li > :is(a, span) { display: flex; align-items: center; min-height: 44px; padding: 5px 15px; font: 800 1rem/1.2 var(--titre); color: var(--texte); text-decoration: none; background: rgba(var(--accent-rgb), 0.18); border-bottom: 3px solid rgb(var(--accent-rgb)); border-radius: 12px; } .ami-tour a:hover { background: rgba(var(--accent-rgb), 0.32); } .ami-tour-plus { align-self: center; color: var(--doux); }
+.ami-plus summary { display: flex; align-items: center; min-height: 44px; margin-top: 6px; font-weight: 700; color: var(--or-clair); cursor: pointer; } .ami-plus summary::before { content: ""; width: 9px; height: 9px; margin: 0 12px 3px 3px; border: solid currentColor; border-width: 0 3px 3px 0; rotate: 45deg; } .ami-plus[open] summary::before { margin-bottom: -5px; rotate: 225deg; } .ami-plus summary::-webkit-details-marker { display: none; }
+.ami-plus .vitrine-ami { margin-top: 16px; } .ami-plus .ami-retirer { margin: 10px 0 0 -12px; font-size: 0.98rem; }
+.ami-etiquette { flex: none; padding: 4px 12px; font: 800 0.92rem/1.3 var(--titre); color: var(--doux); background: var(--fond-2); border-radius: 9px; } .ami-exemple { user-select: none; }
+.page-amis #bloc-exemple { margin-bottom: 22px; padding: 22px 26px 8px; } .page-amis > section h2 { font-size: 1.55rem; }
+.fenetre-serie { width: min(92vw, 30rem); } .fenetre-serie fieldset { margin: 0; padding: 0; border: 0; } #serie-idees { display: grid; gap: 9px; }
+.serie-idee { position: relative; display: flex; flex-direction: row; color: var(--texte); font-size: 1rem; align-items: center; gap: 13px; min-height: 58px; padding: 9px 15px; background: var(--carte); border: 2px solid var(--bord); border-bottom-width: 4px; border-radius: 15px; cursor: pointer; } .serie-idee:has(:checked) { background: rgba(var(--accent-rgb), 0.18); border-color: rgb(var(--accent-rgb)); } .serie-idee:has(:focus-visible) { outline: 3px solid var(--or); outline-offset: 2px; }
+.fenetre-serie .serie-idee input { flex: none; width: 22px; min-width: 0; min-height: 0; padding: 0; height: 22px; margin: 0; accent-color: var(--nuit); } html[data-fond="nuit"] .serie-idee input { accent-color: var(--or); } .serie-idee b { display: block; font: 800 1.1rem/1.2 var(--titre); } .serie-idee small { display: block; margin-top: 2px; font-size: 0.94rem; line-height: 1.3; color: var(--doux); }
+#serie-autre { width: 100%; min-height: 48px; margin: 10px 0 0; } .fenetre-serie .bouton-large { margin: 14px 0 6px; }
+.page-amis .ami { scroll-margin-top: 84px; } .page-amis .ami:focus { outline: none; }
 .page-amis .ami-pseudo { font-weight: 900; } .page-amis .ami-epreuve .petite .progression-barre { height: 11px; }
 @media (min-width: 900px) { main.page-classe > section, main.page-classe > div:not(.tete-doree), main.page-classe > p, main.page-amis > :not(.tete-doree, .compte-grille, dialog) { max-width: 760px; margin-right: auto; } }
 @media (min-width: 721px) and (max-width: 1020px) {
@@ -427,6 +464,14 @@ html:not(.vue-vitrine) :is(.tete-vitrine, .vitrine-complete), html.vue-vitrine m
   .compte-grille .ligne-profil { padding: 14px 16px 16px; } .cg-compte .ligne-profil > .bouton { flex: none; } .compte-grille .ligne-texte h2 { font-size: 1.2rem; }
   .profil-epreuve { grid-template-columns: 9.4em minmax(0, 1fr); gap: 10px; padding: 11px 12px; } .profil-epreuve-nom { gap: 8px; font-size: 1.05rem; } .profil-epreuve-nom > .ico-matiere { width: 32px; height: 32px; }
   .tete-vitrine .td-dedans.td-dedans { padding: 14px 0 62px; } .tete-vitrine .sous-titre { font-size: 0.96rem; } .tete-vitrine .modif { margin-bottom: 12px; }
+}
+@media (max-width: 1020px) { .bande { max-width: 52vw; } .bande-place { flex-basis: 108px; min-width: 82px; } }
+@media (max-width: 720px) {
+  .tete-bande.tete-bande .td-dedans { display: block; padding: 16px 0 5px; } .tete-bande.tete-bande .bande-texte { padding: 0; } .tete-bande.tete-bande .bande-texte :is(h1, .sous-titre) { max-width: none; }
+  .bande { gap: 8px; max-width: none; margin: 0 -16px; padding: 12px 14px 0; } .bande-place { flex: 0 0 94px; } .bande-nom { height: 32px; font-size: 0.94rem; line-height: 32px; } .bande-vide { padding-bottom: 35px; }
+  .bande-plus { width: 40px; height: 40px; margin: -20px 0 0 -20px; } .bande-plus::before, .bande-plus::after { top: 18px; left: 11px; width: 18px; }
+  .page-amis .compte-grille:not([hidden]) { display: flex; flex-direction: column; align-items: stretch; } .page-amis .sans-ami .cg-compte { order: -1; }
+  .page-amis #bloc-exemple { padding: 16px 17px 4px; } .page-amis > section h2 { font-size: 1.32rem; } .page-amis .ami-actions .bouton { flex: 1 1 auto; justify-content: center; padding-inline: 12px; }
 }
 @media (max-width: 360px) { .carte-compte-boutons .bouton { padding-inline: 10px; font-size: 1rem; } .tuile strong { font-size: 1.2rem; } .profil-epreuve { grid-template-columns: 8.2em minmax(0, 1fr); } }
 .page-compte .choix-avatar { max-width: none; }

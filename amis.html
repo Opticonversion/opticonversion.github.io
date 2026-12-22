@@ -34,7 +34,7 @@
 <meta name="apple-mobile-web-app-title" content="Opticonversion">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="stylesheet" href="style.css?v=65c80535">
-<link rel="stylesheet" href="pages.css?v=b1858d5d">
+<link rel="stylesheet" href="pages.css?v=992e911e">
 </head>
 <body>
 <header class="entete">
@@ -55,11 +55,18 @@
 </header>
 
 <main class="page-b page-amis">
-  <div class="tete-doree">
+  <!-- L'étagère : le personnage de l'élève, ceux de ses amis à côté, et une place libre pour inviter (amis.js, afficherBande) -->
+  <div class="tete-doree tete-bande">
     <div class="td-dedans">
-    <h1>Mes amis</h1>
-    <p class="sous-titre">Ajoute tes amis de classe avec ton code ami. Vous voyez chacun un résumé de la progression de l'autre, jamais le détail de vos réponses.</p>
-    <img class="tete-compagnon" data-debout data-pose="clin-doeil" src="img/debout-diosl.svg" alt="" width="172" height="190">
+    <div class="bande-texte">
+      <h1>Mes amis</h1>
+      <p class="sous-titre" id="bande-phrase">Invite quelqu'un de ta classe. Chacun voit où en est l'autre, et vous vous envoyez des séries.</p>
+    </div>
+    <ul class="bande" id="bande">
+      <li class="bande-place bande-moi"><img class="tete-compagnon" data-debout data-pose="clin-doeil" src="img/debout-diosl.svg" alt="" width="172" height="190"><span class="bande-nom">Toi</span></li>
+      <li class="bande-place bande-libre"><button type="button" class="bande-inviter" id="bande-inviter"><img src="img/debout-diosl.svg" alt="" width="172" height="190"><span class="bande-plus" aria-hidden="true"></span><span class="bande-nom">Inviter<span class="visuellement-cache"> un ami</span></span></button></li>
+      <li class="bande-place bande-libre bande-vide" aria-hidden="true"><img src="img/debout-diosl.svg" alt="" width="172" height="190"></li>
+    </ul>
     </div>
   </div>
 
@@ -68,48 +75,44 @@
   </div>
 
   <section id="amis-deconnecte" class="apparait" hidden aria-labelledby="titre-sans-compte">
-    <h2 id="titre-sans-compte">Il te faut un compte</h2>
-    <p class="aide" id="amis-invitation-recue" hidden>Tu as reçu le code ami <b id="amis-invitation-code"></b>. Il est gardé : crée ton compte (ou connecte-toi), puis reviens sur cette page pour envoyer ta demande.</p>
-    <p class="aide">Mes amis marche avec un compte gratuit, pour que tes amis voient où tu en es, même si tu changes de téléphone.</p>
+    <h2 id="titre-sans-compte">Il te faut un compte gratuit</h2>
+    <p class="aide" id="amis-invitation-recue" hidden>Son code <b id="amis-invitation-code"></b> est gardé. Crée ton compte gratuit, ou connecte-toi : il te restera un bouton à toucher pour envoyer ta demande.</p>
+    <p class="aide" id="amis-pourquoi-compte">C'est ce qui permet à tes amis de te retrouver, même si tu changes de téléphone. Il faut une minute.</p>
     <a class="bouton" href="compte.html#creer-compte">Créer mon compte gratuit</a>
   </section>
 
-  <!-- Sur ordinateur : le code et l'ajout à droite, les amis à gauche (pages.css) -->
+  <section id="bloc-exemple" class="apparait" hidden aria-labelledby="titre-exemple">
+    <h2 id="titre-exemple">Ce que tu verras d'un ami</h2>
+    <ul class="liste-amis" id="exemple-deconnecte"></ul>
+  </section>
+
+  <!-- Au téléphone : ce qui attend une réponse, puis les amis, puis l'invitation (l'invitation d'abord tant qu'il n'y a
+       pas d'ami). Sur ordinateur : l'invitation et l'ajout à droite, les amis à gauche (pages.css) -->
   <div id="amis-connecte" class="compte-grille" hidden>
-    <div class="cg-compte">
-    <section class="apparait" aria-labelledby="titre-code">
-      <h2 id="titre-code">Ton code ami</h2>
-      <div id="code-inactif">
-        <p class="aide">Pour ajouter des amis, prends ton code et envoie-le. Ce que tes amis verront de toi : ton pseudo, ton personnage, ton année, le nombre de questions faites, ta réussite par épreuve et tes jours de révision. Rien n'est visible tant que tu n'as pas accepté quelqu'un.</p>
-        <button class="bouton" type="button" id="bouton-activer">Obtenir mon code ami</button>
-      </div>
-      <div id="code-actif" hidden>
-        <p class="code-ami" id="mon-code" aria-label="Ton code ami"></p>
-        <p class="aide">Envoie-le à tes amis (Insta, WhatsApp…) avec ce lien : <span class="code-lien" id="mon-lien"></span>. Ils te demandent en ami, et tu acceptes.</p>
-        <div class="bilan-actions" style="justify-content:flex-start">
-          <button class="bouton" type="button" id="bouton-partager">Partager mon lien</button>
-          <button class="bouton secondaire" type="button" id="bouton-copier">Copier le lien</button>
-        </div>
-      </div>
-      <p class="aide" id="sans-pseudo" hidden>Tu n'as pas encore de pseudo : choisis-en un dans <a href="compte.html">ton profil</a> pour que tes amis te reconnaissent.</p>
-      <p class="aide amis-message" id="code-etat" role="status"></p>
-    </section>
-
-    <section class="apparait" aria-labelledby="titre-ajout">
-      <h2 id="titre-ajout">Ajouter un ami</h2>
-      <form id="form-ajout" class="form-ajout" autocomplete="off" novalidate>
-        <label for="champ-code">Son code ami</label>
-        <div class="form-ajout-ligne">
-          <input id="champ-code" maxlength="8" placeholder="Ex. : K7MPQ3" autocapitalize="characters" spellcheck="false">
-          <button class="bouton" type="submit" id="bouton-ajouter">Ajouter</button>
-        </div>
-      </form>
-      <p class="aide amis-message" id="ajout-etat" role="status"></p>
-    </section>
-
-    </div>
-
     <div class="cg-travail">
+    <section class="apparait bloc-attente" id="bloc-invitation" hidden aria-labelledby="titre-invitation">
+      <h2 id="titre-invitation">Tu as reçu une invitation</h2>
+      <p>Envoie ta demande à la personne qui t'a donné le code <b id="invitation-code"></b>. Dès qu'elle l'accepte, vous êtes amis.</p>
+      <p class="aide" id="invitation-visible" hidden>Elle verra ton pseudo, ton personnage, ton année, tes questions faites, ta réussite par épreuve, tes thèmes réussis, tes montures et tes jours de révision. Jamais tes réponses une par une.</p>
+      <div class="demande-actions">
+        <button class="bouton" type="button" id="bouton-invitation">Envoyer ma demande</button>
+        <button class="bouton secondaire" type="button" id="bouton-invitation-non">Non merci</button>
+      </div>
+      <p class="aide amis-message" id="invitation-etat" role="status"></p>
+    </section>
+
+    <section class="apparait bloc-attente" id="bloc-demandes" hidden aria-labelledby="titre-demandes">
+      <h2 id="titre-demandes">Demandes en attente</h2>
+      <ul class="liste-demandes" id="liste-demandes"></ul>
+      <p class="aide amis-message" id="demandes-etat" role="status"></p>
+    </section>
+
+    <section class="apparait" id="bloc-amis" aria-labelledby="titre-amis">
+      <h2 id="titre-amis">Tes amis</h2>
+      <ul class="liste-amis" id="liste-amis"></ul>
+      <p class="aide amis-message" id="amis-etat" role="status"></p>
+    </section>
+
     <!-- La liste de la classe (3 déc. 2026) : les élèves de sa classe qui se montrent aussi, à demander en ami (amis.js).
          Case décochée au départ ; jamais le prénom, réservé aux profs. -->
     <section class="apparait" id="bloc-classe" hidden aria-labelledby="titre-classe">
@@ -120,29 +123,72 @@
       <p class="aide" id="camarades-vide" hidden></p>
       <p class="aide amis-message" id="classe-etat" role="status"></p>
     </section>
+    </div>
 
-    <section class="apparait" id="bloc-demandes" hidden aria-labelledby="titre-demandes">
-      <h2 id="titre-demandes">Demandes en attente</h2>
-      <ul class="liste-demandes" id="liste-demandes"></ul>
+    <div class="cg-compte">
+    <section class="apparait" id="bloc-inviter" aria-labelledby="titre-code">
+      <h2 id="titre-code">Inviter un ami</h2>
+      <p class="aide">Envoie ton lien à quelqu'un de ta classe. En l'ouvrant, cette personne peut te demander en ami, et tu acceptes.</p>
+      <!-- Sans pseudo, l'ami reçoit la demande d'« un élève sans pseudo » : on le demande ici, sans quitter la page -->
+      <form id="sans-pseudo" class="form-ajout" autocomplete="off" novalidate hidden>
+        <label for="champ-pseudo-ami">Ton prénom ou un pseudo, pour qu'on te reconnaisse</label>
+        <div class="form-ajout-ligne">
+          <input id="champ-pseudo-ami" class="champ-nom" maxlength="20" autocapitalize="words" spellcheck="false" enterkeyhint="done">
+          <button class="bouton secondaire" type="submit">C'est moi</button>
+        </div>
+      </form>
+      <button class="bouton bouton-large" type="button" id="bouton-partager"><span class="ico i-envoyer" aria-hidden="true"></span>Envoyer mon lien</button>
+      <p class="aide" id="code-inactif">Tes amis verront ton pseudo, ton personnage, ton année, tes questions faites, ta réussite par épreuve, tes thèmes réussis, tes montures et tes jours de révision. Jamais tes réponses une par une. Et rien du tout tant que tu n'as accepté personne.</p>
+      <div id="code-actif" class="code-rangee" hidden>
+        <p><span class="doux">Ton code</span> <b class="code-ami" id="mon-code"></b></p>
+        <button class="lien-correction" type="button" id="bouton-copier">Copier le lien</button>
+      </div>
+      <p class="aide amis-message" id="code-etat" role="status"></p>
     </section>
 
-    <section class="apparait" aria-labelledby="titre-amis">
-      <h2 id="titre-amis">Tes amis</h2>
-      <p class="aide" id="amis-vide">Pas encore d'ami ici. Envoie ton code à quelqu'un de ta classe.</p>
-      <ul class="liste-amis" id="liste-amis"></ul>
-      <p class="aide amis-message" id="amis-etat" role="status"></p>
+    <section class="apparait" aria-labelledby="titre-ajout">
+      <h2 id="titre-ajout">On t'a donné un code ?</h2>
+      <form id="form-ajout" class="form-ajout" autocomplete="off" novalidate>
+        <label for="champ-code">Son code ami, 6 lettres et chiffres</label>
+        <div class="form-ajout-ligne">
+          <input id="champ-code" maxlength="8" placeholder="Ex. : K7MPQ3" autocapitalize="characters" spellcheck="false">
+          <button class="bouton" type="submit" id="bouton-ajouter">Ajouter</button>
+        </div>
+      </form>
+      <p class="aide amis-message" id="ajout-etat" role="status"></p>
     </section>
-
     </div>
 
     <div class="cg-perso">
     <section class="apparait" id="bloc-arreter" hidden aria-labelledby="titre-arreter">
       <h2 id="titre-arreter">Ce que tes amis voient</h2>
-      <p class="aide">Ton pseudo, ton personnage, ton année, le nombre de questions faites, ta réussite par épreuve, tes jours de révision et ton activité de la semaine. Jamais tes réponses une par une, ni ton e-mail. Tu peux retirer un ami à tout moment, ou tout arrêter.</p>
+      <p class="aide">Ton pseudo, ton personnage, ton année, le nombre de questions faites, ta réussite par épreuve, tes thèmes réussis, tes montures, tes jours de révision et ton activité de la semaine. Jamais tes réponses une par une, ni ton e-mail. Tu peux retirer un ami à tout moment, ou tout arrêter.</p>
       <button class="bouton danger" type="button" id="bouton-arreter">Arrêter Mes amis</button>
     </section>
     </div>
   </div>
+
+  <!-- Envoyer une série à un ami : dix questions d'un thème, dans un lien (series.js) -->
+  <dialog id="fenetre-serie" class="fenetre-situation fenetre-serie" aria-labelledby="serie-titre" closedby="any">
+    <form method="dialog">
+      <h2 id="serie-titre">Une série</h2>
+      <div id="serie-choix">
+        <p>Dix questions d'un thème, dans un lien à envoyer. Chacun les fait quand il veut, puis vous comparez vos scores.</p>
+        <fieldset><legend class="visuellement-cache">Le thème de la série</legend>
+          <div id="serie-idees"></div>
+          <select id="serie-autre" aria-label="Un autre thème"></select>
+        </fieldset>
+        <p class="aide amis-message" id="serie-etat" role="status"></p>
+        <button class="bouton bouton-large" type="button" id="serie-envoyer"><span class="ico i-envoyer" aria-hidden="true"></span>Envoyer la série</button>
+        <div class="code-rangee"><a class="lien-correction" href="qcm.html#creer">Choisir les questions moi-même</a><button class="lien-correction" value="non">Annuler</button></div>
+      </div>
+      <div id="serie-partie" hidden>
+        <p>C'est prêt. Fais la même série de ton côté, et comparez vos scores.</p>
+        <a class="bouton bouton-large" id="serie-meme" href="qcm.html">Faire la même série</a>
+        <div class="code-rangee"><button class="lien-correction" value="non">Fermer</button></div>
+      </div>
+    </form>
+  </dialog>
 
   <dialog id="fenetre-retirer" class="fenetre-situation fenetre-confirmer" aria-labelledby="fenetre-retirer-titre" closedby="any">
     <form method="dialog">
@@ -170,7 +216,8 @@
 <script src="coffre.js?v=159f3452"></script>
 <script src="essentiel.js?v=9e580c84"></script>
 <script src="rythme.js?v=05866edc"></script>
-<script src="amis.js?v=717d3ab8"></script>
+<script src="series.js?v=dae74958" defer></script>
+<script src="amis.js?v=125cae66"></script>
 <script src="compter.js?v=234d3f31" defer></script>
 <script src="diosl-anime.js?v=dffd9af8" defer></script>
 <script src="linouche-anime.js?v=fdc25189" defer></script>

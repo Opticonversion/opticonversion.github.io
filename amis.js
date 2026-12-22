@@ -26,6 +26,7 @@
   const message = e => MESSAGES[e && e.code] || "Ça n'a pas marché. Vérifie ta connexion et réessaie.";
   const nomAvatar = id => (window.AVATARS || []).some(a => a.id === id) ? id : "clin-doeil";
   const image = id => (window.cheminAvatar ? window.cheminAvatar(nomAvatar(id)) : "img/nounours-clin-doeil.svg");
+  const mouvementDoux = () => (matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth");
   const pluriel = (n, mot) => n + " " + mot + (n > 1 ? "s" : "");
   const lienInvitation = code => "https://opticonversion.fr/amis.html#" + code;
 
@@ -52,14 +53,19 @@
   // ---------- Les trois états de la page ----------
   function montrer(qui) {
     $("amis-chargement").hidden = qui !== "chargement";
-    $("amis-deconnecte").hidden = qui !== "deconnecte";
+    $("amis-deconnecte").hidden = $("bloc-exemple").hidden = qui !== "deconnecte";
     $("amis-connecte").hidden = qui !== "connecte";
+    if (qui === "deconnecte") etat = { amis: [], recues: [], envoyees: [] };
+    if (qui !== "chargement") afficherBande();
   }
 
   function afficherDeconnecte() {
     montrer("deconnecte");
     $("amis-invitation-recue").hidden = !invitation;
+    $("amis-pourquoi-compte").hidden = !!invitation;
+    $("titre-sans-compte").textContent = invitation ? "Un ami t'invite" : "Il te faut un compte gratuit";
     if (invitation) $("amis-invitation-code").textContent = invitation;
+    $("exemple-deconnecte").replaceChildren(carteExemple());
   }
 
   async function charger() {
@@ -87,40 +93,119 @@
     afficherDemandes();
     afficherAmis();
     $("bloc-arreter").hidden = !monCode;
+    // Au téléphone, l'invitation passe en premier tant qu'il n'y a ni ami, ni demande, ni invitation reçue (pages.css)
+    $("amis-connecte").classList.toggle("sans-ami", !etat.amis.length && !etat.recues.length && !invitation);
   }
+
+  // ---------- L'étagère : toi et tes amis, debout côte à côte ----------
+  // Ceux qui ont révisé aujourd'hui d'abord, puis par ordre alphabétique : ni numéro, ni classement.
+  const PLACES = 8;
+  const nomDe = ami => (ami.resume && ami.resume.pseudo) || ami.pseudo || "Sans pseudo";
+  const aujourdhui = r => !!(r && r.jour === rythmeCle(rythmeMidi(0)));
+  const rangerAmis = liste => liste.slice().sort((a, b) => aujourdhui(b.resume) - aujourdhui(a.resume) || nomDe(a).localeCompare(nomDe(b), "fr"));
+  // Le personnage en pied, avec la monture qu'il porte (montures.js) ; sinon son portrait habituel
+  function enPied(id, portee, pose) {
+    const qui = nomAvatar(id), dioSL = qui === "clin-doeil";
+    try {
+      const dessin = Montures.dessinFixe(dioSL ? null : qui, pose, Number(portee) || 0);
+      const entier = (dioSL ? DioSL.dessin("neutre") : qui === "renarde" ? Linouche.dessin("neutre") : Compagnons.dessin(qui, "neutre")).match(/viewBox="([^"]*)"/)[1].split(" ").map(Number);
+      // un peu d'air en haut : les oreilles et les touffes dépassent du cadre, et une image les couperait
+      const s = dessin.replace(/viewBox="[^"]*"/, 'viewBox="' + [entier[0], entier[1] - 18, entier[2], entier[3] + 18].join(" ") + '"');
+      return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(/^<svg[^>]*xmlns=/.test(s) ? s : s.replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" '));
+    } catch (e) { return image(id); }
+  }
+  let dejaVus = null;            // les amis déjà sur l'étagère : un nouveau y monte sous les yeux
+  function afficherBande() {
+    const bande = $("bande"), libre = bande.querySelector(".bande-libre");
+    bande.querySelectorAll(".bande-ami").forEach(li => li.remove());
+    bande.querySelector(".bande-vide").hidden = etat.amis.length > 0;
+    rangerAmis(etat.amis).slice(0, PLACES).forEach(ami => {
+      const r = ami.resume, li = creer("li", "bande-place bande-ami"), b = creer("button", "bande-voir");
+      b.type = "button";
+      b.setAttribute("aria-label", "Voir " + nomDe(ami));
+      const img = creer("img");
+      img.src = enPied(r ? r.avatar : ami.avatar, r && r.portee, aujourdhui(r) ? "bouche-ouverte" : "neutre");
+      img.alt = ""; img.width = 172; img.height = 190;
+      b.append(img, creer("span", "bande-nom", nomDe(ami)));
+      b.onclick = () => montrerCarte(ami.id);
+      if (dejaVus && !dejaVus.has(ami.id)) li.classList.add("bande-arrive");
+      li.appendChild(b);
+      libre.before(li);
+    });
+    if (window.compteUid) dejaVus = new Set(etat.amis.map(a => a.id));
+    // La semaine, tous ensemble : un seul total, jamais qui a fait combien
+    const phrase = $("bande-phrase"), n = etat.amis.length;
+    let total = 0;
+    if (n) {
+      total = etat.amis.reduce((t, a) => t + semaineDe(a.resume).questions, 0);
+      try { total += calculerResumeAmi().semaine.questions; } catch (e) {}
+    }
+    if (total > 1) {
+      const vous = ["", "deux", "trois", "quatre", "cinq", "six", "sept", "huit"][n] || n + 1;
+      phrase.textContent = "Cette semaine, à vous " + vous + " : ";
+      phrase.appendChild(creer("b", "", total.toLocaleString("fr-FR") + " questions"));
+      phrase.append(".");
+    } else if (n) phrase.textContent = "Chacun voit où en est l'autre, et vous vous envoyez des séries.";
+    else phrase.textContent = "Invite quelqu'un de ta classe. Chacun voit où en est l'autre, et vous vous envoyez des séries.";
+  }
+  function montrerCarte(id) {
+    const carte = document.getElementById("ami-" + id);
+    if (!carte) return;
+    carte.scrollIntoView({ behavior: mouvementDoux(), block: "start" });
+    carte.focus({ preventScroll: true });
+  }
+  $("bande-inviter").addEventListener("click", () => {
+    const bouton = $("amis-connecte").hidden ? $("amis-deconnecte").querySelector(".bouton") : $("bouton-partager");
+    const bloc = bouton.closest("section");
+    if (bloc.hidden) return;
+    bloc.scrollIntoView({ behavior: mouvementDoux(), block: "center" });
+    bouton.focus({ preventScroll: true });
+  });
 
   // ---------- Ton code ami ----------
   function afficherCode() {
     $("code-actif").hidden = !monCode;
     $("code-inactif").hidden = !!monCode;
-    if (monCode) {
-      $("mon-code").textContent = monCode;
-      $("mon-lien").textContent = lienInvitation(monCode).replace("https://", "");
-    }
-    $("sans-pseudo").hidden = !!(Coffre.lireJson("profil").pseudo);
+    if (monCode) $("mon-code").textContent = monCode;
+    $("sans-pseudo").hidden = !!String(Coffre.lireJson("profil").pseudo || "").trim();
   }
-
-  $("bouton-activer").addEventListener("click", async () => {
-    $("bouton-activer").disabled = true;
-    dire("code-etat", "Création de ton code…");
-    try {
-      monCode = await Amis.activer();
-      dire("code-etat", "");
-      afficherTout();
-    } catch (e) {
-      console.error(e);
-      dire("code-etat", message(e), true);
-    } finally {
-      $("bouton-activer").disabled = false;
-    }
+  // Le pseudo tapé dans la page (carte « Inviter », ou carte de l'invitation reçue). Rend true s'il est enregistré.
+  function garderPseudo(champ) {
+    const pseudo = champ.value.trim().replace(/\s+/g, " ").slice(0, 20);
+    if (!pseudo) { champ.value = ""; return false; }
+    enregistrerProfil(Object.assign(Coffre.lireJson("profil"), { pseudo }));
+    window.dispatchEvent(new Event("progression-modifiee"));                         // compte.js : le profil part au compte
+    if (monCode) Amis.envoyerResume({ force: true }).catch(e => console.error(e));   // les amis voient le pseudo tout de suite
+    return true;
+  }
+  $("sans-pseudo").addEventListener("submit", e => {
+    e.preventDefault();
+    const champ = $("champ-pseudo-ami");
+    if (!garderPseudo(champ)) { champ.focus(); return; }
+    dire("code-etat", "Tes amis te verront sous le nom « " + Coffre.lireJson("profil").pseudo + " ».");
+    // La carte de l'invitation reçue : le pseudo est suivi de l'envoi de la demande
+    if (invitation) demander(invitation, $("bouton-invitation"), "invitation-etat"); else afficherCode();
   });
 
+  // Un seul appui : le code est créé s'il n'existe pas encore, puis la feuille de partage du téléphone s'ouvre
   async function partager() {
+    const bouton = $("bouton-partager");
+    if (!monCode) {
+      bouton.disabled = true;
+      dire("code-etat", "Un instant…");
+      try { monCode = await Amis.activer(); dire("code-etat", ""); afficherTout(); }
+      catch (e) { console.error(e); dire("code-etat", message(e), true); return; }
+      finally { bouton.disabled = false; }
+    }
     const url = lienInvitation(monCode);
-    const texte = "Ajoute-moi en ami sur Opticonversion, pour réviser le BTS OL ensemble. Mon code ami : " + monCode;
+    const texte = "On révise le BTS OL ensemble sur Opticonversion ? Voilà mon lien pour m'ajouter en ami (code " + monCode + ") :";
     if (navigator.share) {
       try { await navigator.share({ title: "Opticonversion", text: texte, url }); window.compter?.("amis-partage", "Lien d'ami partagé"); return; }
-      catch (e) { if (e.name === "AbortError") return; }
+      catch (e) {
+        if (e.name === "AbortError") return;
+        // Le téléphone refuse d'ouvrir le partage si la création du code a pris trop de temps : un deuxième appui suffit
+        if (e.name === "NotAllowedError") { dire("code-etat", "Ton lien est prêt. Touche encore « Envoyer mon lien »."); return; }
+      }
     }
     copier();
   }
@@ -130,47 +215,77 @@
       dire("code-etat", "Lien copié. Colle-le dans un message à ton ami.");
       window.compter?.("amis-partage", "Lien d'ami partagé");
     } catch (e) {
-      dire("code-etat", "Copie impossible ici : recopie le lien affiché au-dessus.", true);
+      dire("code-etat", "Copie impossible ici. Ton lien : " + lienInvitation(monCode).replace("https://", ""), true);
     }
+  }
+  // Un message pour un ami : la feuille de partage du téléphone, sinon le message est copié
+  async function envoyerMessage(texte, url, zone) {
+    if (navigator.share) {
+      try { await navigator.share(url ? { text: texte, url } : { text: texte }); return true; }
+      catch (e) { if (e.name === "AbortError") return false; }
+    }
+    const tout = texte + (url ? " " + url : "");
+    try { await navigator.clipboard.writeText(tout); dire(zone, "Message copié. Colle-le dans votre conversation."); return true; }
+    catch (e) { dire(zone, "Copie ce message : " + tout); return false; }
   }
   $("bouton-partager").addEventListener("click", partager);
   $("bouton-copier").addEventListener("click", copier);
 
-  // ---------- Ajouter un ami ----------
-  function afficherInvitation() {
-    if (!invitation) return;
-    const champ = $("champ-code");
-    if (invitation === monCode) {
-      dire("ajout-etat", "C'est ton propre lien d'invitation. Envoie-le à tes amis pour qu'ils t'ajoutent.");
-      Coffre.ecrireTexte("amis-invitation", null);
-      invitation = "";
-      return;
-    }
-    if (!champ.value) champ.value = invitation;
-    dire("ajout-etat", "Tu as reçu le code " + invitation + ". Appuie sur « Ajouter » pour envoyer ta demande.");
+  // ---------- Une invitation reçue (amis.html#CODE) : un bouton, rien à recopier ----------
+  function oublierInvitation() {
+    Coffre.ecrireTexte("amis-invitation", null);
+    invitation = "";
+    if (location.hash) history.replaceState(null, "", location.pathname);
   }
+  function afficherInvitation() {
+    if (invitation && invitation === monCode) {
+      oublierInvitation();
+      dire("code-etat", "C'est ton propre lien. Envoie-le à tes amis pour qu'ils t'ajoutent.");
+    }
+    $("bloc-invitation").hidden = !invitation;
+    // Le champ du pseudo va dans la carte à laquelle il sert ; dans celle de l'invitation, un seul bouton envoie tout
+    const form = $("sans-pseudo");
+    if (invitation) $("bloc-invitation").querySelector(".demande-actions").before(form); else $("bouton-partager").before(form);
+    form.querySelector("button").hidden = !!invitation;
+    if (!invitation) return;
+    $("invitation-code").textContent = invitation;
+    $("invitation-visible").hidden = !!monCode;
+  }
+  $("bouton-invitation").addEventListener("click", () => { garderPseudo($("champ-pseudo-ami")); demander(invitation, $("bouton-invitation"), "invitation-etat"); });
+  $("bouton-invitation-non").addEventListener("click", () => { oublierInvitation(); afficherTout(); });
 
-  $("form-ajout").addEventListener("submit", async e => {
+  // ---------- Demander quelqu'un en ami, par son code ----------
+  $("form-ajout").addEventListener("submit", e => {
     e.preventDefault();
-    const champ = $("champ-code"), bouton = $("bouton-ajouter");
+    demander($("champ-code").value, $("bouton-ajouter"), "ajout-etat");
+  });
+  async function demander(code, bouton, zone) {
+    const recue = zone === "invitation-etat";
     bouton.disabled = true;
-    dire("ajout-etat", "Envoi de ta demande…");
+    dire(zone, "Envoi de ta demande…");
     try {
-      const r = await Amis.demander(champ.value, etat);
-      champ.value = "";
-      Coffre.ecrireTexte("amis-invitation", null);
-      invitation = "";
-      if (location.hash) history.replaceState(null, "", location.pathname);
+      const r = await Amis.demander(code, etat);
+      $("champ-code").value = "";
+      dire(zone, "");
+      if (recue || Amis.normaliserCode(code) === invitation) oublierInvitation();
       await charger();
-      dire("ajout-etat", r === "accepte" ? "Vous êtes amis." : "Demande envoyée. Dès que ton ami l'accepte, vous voyez chacun le résumé de l'autre.");
+      if (r === "accepte") dire("amis-etat", "Vous êtes amis.");
+      else dire("demandes-etat", "Demande envoyée. Préviens ton ami, pour qu'il pense à l'accepter.");
+      const bloc = r === "accepte" ? $("bloc-amis") : $("bloc-demandes");
+      bloc.scrollIntoView({ behavior: mouvementDoux(), block: "center" });
     } catch (err) {
       if (!MESSAGES[err.code]) console.error(err);
-      dire("ajout-etat", message(err), true);
-      if (err.code === "soi") { Coffre.ecrireTexte("amis-invitation", null); invitation = ""; }
+      dire(zone, message(err), true);
+      // Rien à refaire avec ce code : l'invitation ne reste pas affichée pour toujours
+      if (recue && ["soi", "deja-ami", "deja-demande", "inconnu"].includes(err.code)) {
+        oublierInvitation();
+        $("bouton-invitation").hidden = true;
+        $("bouton-invitation-non").textContent = "D'accord";
+      }
     } finally {
       bouton.disabled = false;
     }
-  });
+  }
 
   // ---------- Ta classe : les élèves qui se montrent, à demander en ami ----------
   // Une erreur ici ne bloque pas le reste de la page : le bloc reste simplement caché.
@@ -262,12 +377,14 @@
     etat.envoyees.forEach(d => {
       const li = creer("li", "demande demande-envoyee");
       const texte = creer("p", "demande-texte");
-      texte.append("Ta demande avec le code ", creer("b", "", d.code), " attend sa réponse.");
-      const annuler = creer("button", "bouton secondaire", "Annuler");
-      annuler.type = "button";
+      texte.append("Ta demande au code ", creer("b", "", d.code), " attend une réponse.");
+      const prevenir = creer("button", "bouton", "Prévenir"), annuler = creer("button", "bouton secondaire", "Annuler");
+      prevenir.type = annuler.type = "button";
+      // L'autre ne reçoit rien tout seul : un message tout prêt, avec le lien où accepter
+      prevenir.onclick = () => envoyerMessage("Je t'ai demandé en ami sur Opticonversion. Pour accepter :", "https://opticonversion.fr/amis.html", "demandes-etat");
       annuler.onclick = () => agir(li, () => Amis.retirer(d.id));
       const actions = creer("div", "demande-actions");
-      actions.appendChild(annuler);
+      actions.append(prevenir, annuler);
       li.append(texte, actions);
       zone.appendChild(li);
     });
@@ -293,75 +410,219 @@
   const semaineDe = r => (r && r.semaine && r.semaine.lundi === lundiActuel() ? r.semaine : { questions: 0, jours: 0 });
   const dateMaj = r => (r && r.maj && typeof r.maj.toDate === "function" ? r.maj.toDate() : null);
 
+  // Ce qui s'est passé, jamais ce qui manque : un ami qui n'a pas révisé cette semaine n'est pas montré du doigt
   function phraseSemaine(r) {
     const s = semaineDe(r);
-    if (!s.questions) return "Pas encore de révision cette semaine.";
-    return "Cette semaine : " + pluriel(s.questions, "question") + ", " + pluriel(s.jours, "jour") + " de révision.";
+    const morceaux = [];
+    if (aujourdhui(r)) morceaux.push("A révisé aujourd'hui");
+    if (s.questions) morceaux.push(pluriel(s.questions, "question") + " cette semaine");
+    if (morceaux.length) return morceaux.join(" · ");
+    return r.questions ? pluriel(r.questions, "question") + (r.questions > 1 ? " faites" : " faite") + " depuis le début" : "Vient d'arriver sur le site";
   }
-  // La série n'est sûre que si le résumé date d'aujourd'hui ou d'hier ; sinon on dit le jour de la dernière révision
-  function phraseSerie(r) {
+  // La série n'est sûre que si le résumé date d'aujourd'hui ou d'hier
+  function serieSure(r) {
     const d = dateMaj(r);
-    if (!d) return "";
-    const auj = rythmeMidi(0), hier = rythmeMidi(-1);
-    if ((cleJour(d) === cleJour(auj) || cleJour(d) === cleJour(hier)) && r.serie >= 2) return "Série en cours : " + r.serie + " jours d'affilée.";
-    if (cleJour(d) === cleJour(auj) || cleJour(d) === cleJour(hier)) return "";
-    return "Dernier passage sur le site : le " + d.toLocaleDateString("fr-FR", { day: "numeric", month: "long" }) + ".";
+    return d && r.serie >= 2 && [0, -1].some(n => cleJour(d) === cleJour(rythmeMidi(n))) ? r.serie : 0;
+  }
+  const themesDe = r => (r && typeof r.themes === "string" && r.themes ? r.themes.split("|") : []);
+  const mesThemes = () => { try { return new Set(themesDe(calculerResumeAmi())); } catch (e) { return new Set(); } };
+  // Tous les thèmes du site : « U5/Worth » → { cle, epreuve, theme, n }
+  let catalogueThemes = null;
+  function themesDuSite() {
+    if (!catalogueThemes) {
+      catalogueThemes = new Map();
+      Catalogue.epreuves().forEach(e => Catalogue.ordinaires(e.code).forEach(q => {
+        const cle = q.epreuve + "/" + q.theme, t = catalogueThemes.get(cle);
+        if (t) t.n++; else catalogueThemes.set(cle, { cle, epreuve: q.epreuve, theme: q.theme, n: 1 });
+      }));
+    }
+    return catalogueThemes;
   }
 
   function carteAmi(ami) {
-    const r = ami.resume;
+    const r = ami.resume, nom = nomDe(ami);
     const carte = creer("li", "ami");
+    carte.id = "ami-" + ami.id;
+    carte.tabIndex = -1;
     const tete = creer("div", "ami-tete");
     const img = creer("img", "ami-avatar");
     img.src = (r && srcMonture(r.avatar, r.portee)) || image(r ? r.avatar : ami.avatar); img.alt = ""; img.width = 64; img.height = 64;
     const qui = creer("div", "ami-qui");
-    qui.appendChild(creer("p", "ami-pseudo", (r && r.pseudo) || ami.pseudo || "Sans pseudo"));
+    qui.appendChild(creer("p", "ami-pseudo", nom));
     if (r && r.annee) qui.appendChild(creer("p", "ami-annee", r.annee));
-    const retirer = creer("button", "ami-retirer", "Retirer");
-    retirer.type = "button";
-    retirer.setAttribute("aria-label", "Retirer " + ((r && r.pseudo) || "cet ami") + " de tes amis");
-    retirer.onclick = () => demanderRetrait(ami, carte);
-    tete.append(img, qui, retirer);
+    tete.append(img, qui);
+    if (ami.exemple) tete.appendChild(creer("span", "ami-etiquette", "Exemple"));
     carte.appendChild(tete);
+    const retirer = creer("button", "ami-retirer", "Retirer de mes amis");
+    retirer.type = "button";
+    retirer.onclick = () => demanderRetrait(ami, carte);
     if (!r) {
-      carte.appendChild(creer("p", "ami-semaine", "Son résumé n'est pas encore disponible."));
+      carte.append(creer("p", "ami-semaine", "Son résumé n'est pas encore disponible."), retirer);
       return carte;
     }
-    carte.appendChild(creer("p", "ami-semaine", phraseSemaine(r)));
-    const serie = phraseSerie(r);
-    carte.appendChild(creer("p", "ami-detail", pluriel(r.questions || 0, "question") + " faite" + ((r.questions || 0) > 1 ? "s" : "") + " en tout." + (serie ? " " + serie : "")));
+    const serie = serieSure(r);
+    const semaine = creer("p", "ami-semaine", phraseSemaine(r));
+    if (serie) {
+      const flamme = creer("span", "ami-flamme");
+      flamme.append(creer("span", "ico i-flamme"), pluriel(serie, "jour") + " d'affilée");
+      flamme.firstChild.setAttribute("aria-hidden", "true");
+      semaine.append(" ", flamme);
+    }
+    carte.appendChild(semaine);
+
+    // Ses thèmes réussis que tu n'as pas encore réussis : de quoi s'y mettre tout de suite
+    const site = themesDuSite(), miens = mesThemes();
+    const aTonTour = themesDe(r).filter(k => site.has(k) && !miens.has(k));
+    if (aTonTour.length) {
+      const bloc = creer("div", "ami-tour");
+      bloc.appendChild(creer("p", "", "Réussi par " + nom + ", pas encore par toi :"));
+      const liste = creer("ul");
+      aTonTour.slice(0, 3).forEach(k => {
+        const t = site.get(k), li = creer("li"), a = creer(ami.exemple ? "span" : "a", "", t.theme);
+        li.dataset.epreuve = t.epreuve;
+        if (!ami.exemple) a.href = "qcm.html#" + t.epreuve + "/" + encodeURIComponent(t.theme);
+        li.appendChild(a);
+        liste.appendChild(li);
+      });
+      if (aTonTour.length > 3) liste.appendChild(creer("li", "ami-tour-plus", "et " + (aTonTour.length - 3) + (aTonTour.length > 4 ? " autres" : " autre")));
+      bloc.appendChild(liste);
+      carte.appendChild(bloc);
+    }
+    if (ami.exemple) return carte;
+
+    const actions = creer("div", "demande-actions ami-actions");
+    const envoyer = creer("button", "bouton", "Envoyer une série");
+    envoyer.type = "button";
+    envoyer.setAttribute("aria-label", "Envoyer une série à " + nom);
+    envoyer.onclick = () => ouvrirSerie(ami);
+    actions.appendChild(envoyer);
+    // Un mot d'encouragement, seulement quand il y a vraiment de quoi (jamais une relance)
+    const s = semaineDe(r);
+    const bravo = serie >= 3 ? serie + " jours d'affilée sur Opticonversion, bravo !" : s.questions >= 10 ? s.questions + " questions cette semaine sur Opticonversion, bravo !" : "";
+    const dit = creer("p", "aide amis-message");
+    dit.setAttribute("role", "status");
+    dit.id = "dit-" + ami.id;
+    if (bravo) {
+      const b = creer("button", "bouton secondaire", "Dire bravo");
+      b.type = "button";
+      b.setAttribute("aria-label", "Dire bravo à " + nom);
+      b.onclick = () => envoyerMessage(bravo, "", dit.id);
+      actions.appendChild(b);
+    }
+    carte.append(actions, dit);
+
+    // Le détail, replié : les épreuves, la vitrine, et « Retirer » tout en bas
+    const detail = creer("details", "ami-plus");
+    detail.appendChild(creer("summary", "", "Sa progression et sa vitrine"));
+    detail.appendChild(creer("p", "ami-detail", pluriel(r.questions || 0, "question") + ((r.questions || 0) > 1 ? " faites" : " faite") + " en tout."));
     const epreuves = creer("div", "ami-epreuves");
     Catalogue.epreuves().forEach(e => {
       const p = r.reussite && r.reussite[e.code];
       if (!p || !p[1]) return;
       const ligne = creer("div", "ami-epreuve");
       ligne.dataset.epreuve = e.code;
-      const nom = creer("span", "ami-epreuve-nom");
-      nom.append(creer("b", "", e.court || e.code), " " + Math.round(p[0] / p[1] * 100) + " % de réussite");
+      const nomE = creer("span", "ami-epreuve-nom");
+      nomE.append(creer("b", "", e.court || e.code), " " + Math.round(p[0] / p[1] * 100) + " % de réussite");
       const total = Math.max(Catalogue.ordinaires(e.code).length, p[1]);
-      ligne.append(nom, creerBarreProgression({ total, faites: p[1], reussies: p[0] }, { petite: true,
+      ligne.append(nomE, creerBarreProgression({ total, faites: p[1], reussies: p[0] }, { petite: true,
         detail: p[1] + " / " + total + (p[1] > 1 ? " faites · " : " faite · ") + motReussies(p[0]),
         aria: (e.court || e.nom) + " : " + p[1] + " questions faites sur " + total + ", " + p[0] + " réussies" }));
       epreuves.appendChild(ligne);
     });
-    if (epreuves.children.length) carte.appendChild(epreuves);
+    if (epreuves.children.length) detail.appendChild(epreuves);
     const vitrine = vitrineDe(r);
-    if (vitrine) carte.appendChild(vitrine);
+    if (vitrine) {                       // déjà dans un volet : son contenu seul, sans second volet à ouvrir
+      const div = creer("div", "vitrine-ami");
+      vitrine.querySelector("summary").remove();
+      div.append(...vitrine.childNodes);
+      detail.appendChild(div);
+    }
+    detail.appendChild(retirer);
+    carte.appendChild(detail);
     return carte;
   }
+
+  // ---------- Envoyer une série à un ami ----------
+  // Dix questions d'un thème, rangées dans le lien (series.js, version 1) : rien n'est enregistré en ligne. L'ami la fait
+  // quand il veut et peut renvoyer son score ; celui qui l'envoie peut faire la même.
+  const TAILLE_SERIE = 10;
+  let serieEnCours = null;
+  function idees(ami) {
+    const site = [...themesDuSite().values()].filter(t => t.n >= 5), miens = mesThemes(), siens = new Set(themesDe(ami.resume));
+    const travaille = e => { const p = ami.resume && ami.resume.reussite && ami.resume.reussite[e]; return p ? p[1] : 0; };
+    const nom = nomDe(ami), choix = [];
+    const prendre = (raison, garde, max) => site.filter(t => garde(t.cle) && !choix.some(c => c.t === t))
+      .sort((a, b) => travaille(b.epreuve) - travaille(a.epreuve)).slice(0, max).forEach(t => choix.push({ t, raison }));
+    prendre("Tu l'as réussi, pas encore " + nom, k => miens.has(k) && !siens.has(k), 1);
+    prendre("Réussi par " + nom + ", pas encore par toi", k => !miens.has(k) && siens.has(k), 1);
+    prendre("Nouveau pour vous deux", k => !miens.has(k) && !siens.has(k), 3 - choix.length);
+    return choix;
+  }
+  function ouvrirSerie(ami) {
+    serieEnCours = { ami };
+    $("serie-titre").textContent = "Une série pour " + nomDe(ami);
+    const zone = $("serie-idees");
+    zone.replaceChildren();
+    idees(ami).forEach((c, i) => {
+      const l = creer("label", "serie-idee"), radio = creer("input"), texte = creer("span");
+      l.dataset.epreuve = c.t.epreuve;
+      radio.type = "radio"; radio.name = "serie-theme"; radio.value = c.t.cle; radio.checked = !i;
+      texte.append(creer("b", "", c.t.theme), creer("small", "", c.raison));
+      l.append(radio, texte);
+      zone.appendChild(l);
+    });
+    const autre = $("serie-autre");
+    autre.replaceChildren(new Option("Un autre thème…", ""));
+    Catalogue.epreuves().forEach(e => {
+      const g = document.createElement("optgroup");
+      g.label = e.nom;
+      themesDuSite().forEach(t => { if (t.epreuve === e.code && t.n >= 5) g.appendChild(new Option(t.theme, t.cle)); });
+      if (g.children.length) autre.appendChild(g);
+    });
+    $("serie-choix").hidden = false; $("serie-partie").hidden = true;
+    dire("serie-etat", "");
+    $("fenetre-serie").showModal();
+  }
+  $("serie-autre").addEventListener("change", () => {
+    if ($("serie-autre").value) document.querySelectorAll("[name=serie-theme]").forEach(r => { r.checked = false; });
+    else { const r = document.querySelector("[name=serie-theme]"); if (r) r.checked = true; }
+  });
+  $("serie-idees").addEventListener("change", () => { $("serie-autre").value = ""; });
+  $("serie-envoyer").addEventListener("click", async () => {
+    const coche = document.querySelector("[name=serie-theme]:checked");
+    const t = themesDuSite().get($("serie-autre").value || (coche && coche.value));
+    if (!t || !serieEnCours) return;
+    // Le même thème touché deux fois (partage annulé puis repris) : la même série, pas une autre
+    if (!serieEnCours.serie || serieEnCours.serie.titre !== t.theme) {
+      const ids = Catalogue.ordinaires(t.epreuve, t.theme).map(q => ({ id: q.id, h: Math.random() })).sort((a, b) => a.h - b.h).slice(0, TAILLE_SERIE).map(x => x.id);
+      serieEnCours.serie = { titre: t.theme, ids };
+    }
+    const lien = Series.lien(serieEnCours.serie);
+    if (!(await envoyerMessage("Une série pour toi : " + serieEnCours.serie.ids.length + " questions, « " + t.theme + " ». On compare nos scores ?", lien, "serie-etat"))) return;
+    window.compter?.("serie-creee", "Série envoyée à un ami");
+    $("serie-meme").href = lien;
+    $("serie-choix").hidden = true; $("serie-partie").hidden = false;
+    $("serie-meme").focus();
+  });
   // Montures à collectionner (montures-vitrine.js) : la monture portée sur la photo, la vitrine et les thèmes réussis
   function srcMonture(avatar, portee) { try { return window.MonturesVitrine ? MonturesVitrine.src(avatar, portee) : null; } catch (e) { return null; } }
   function vitrineDe(r) { try { return window.MonturesVitrine ? MonturesVitrine.ami(r) : null; } catch (e) { return null; } }
 
+  // Tant qu'il n'y a personne : la carte d'un ami inventé, marquée « Exemple », montre à quoi sert la page
+  function carteExemple() {
+    const carte = carteAmi({ id: "exemple", exemple: true, resume: { pseudo: "Linouche", avatar: "renarde", annee: "2e année de BTS", questions: 180, serie: 5,
+      jour: rythmeCle(rythmeMidi(0)), maj: { toDate: () => new Date() }, semaine: { lundi: lundiActuel(), questions: 42, jours: 3 },
+      reussite: {}, themes: "U5/Vision binoculaire|U3/Prix et marges" } });
+    carte.classList.add("ami-exemple");
+    return carte;
+  }
+
   function afficherAmis() {
     const zone = $("liste-amis");
     zone.innerHTML = "";
-    // Les plus actifs de la semaine d'abord, sans numéro ni podium
-    const tries = etat.amis.slice().sort((a, b) => semaineDe(b.resume).questions - semaineDe(a.resume).questions
-      || ((a.resume && a.resume.pseudo) || "").localeCompare((b.resume && b.resume.pseudo) || "", "fr"));
-    tries.forEach(a => zone.appendChild(carteAmi(a)));
-    $("amis-vide").hidden = etat.amis.length > 0;
-    $("titre-amis").textContent = etat.amis.length ? "Tes amis (" + etat.amis.length + ")" : "Tes amis";
+    if (!etat.amis.length) zone.appendChild(carteExemple());
+    rangerAmis(etat.amis).forEach(a => zone.appendChild(carteAmi(a)));
+    $("titre-amis").textContent = etat.amis.length ? "Tes amis (" + etat.amis.length + ")" : "Ce que tu verras d'un ami";
   }
 
   // ---------- Retirer un ami, tout arrêter ----------
