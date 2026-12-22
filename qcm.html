@@ -909,7 +909,7 @@
     lieu.textContent = lieu.title.replace(/ les thèmes$/, "");
     if (/ les thèmes$/.test(lieu.title)) lieu.insertAdjacentHTML("beforeend", '<span class="bs-fin"> les thèmes</span>');   // « U5 · Tous » au téléphone
     const fini = numero >= serie.length;
-    barre.querySelector(".bs-num").innerHTML = fini ? "Terminé" : serie[numero].retour ? "Erreurs à revoir" : (cas ? '<span class="bs-etape">Étape </span>' : "") + Math.min(numero + 1, serieNotee) + " / " + serieNotee;
+    barre.querySelector(".bs-num").innerHTML = fini ? "Terminé" : serie[numero].retour ? 'Erreurs<span class="bs-fin"> à revoir</span>' : (cas ? '<span class="bs-etape">Étape </span>' : "") + Math.min(numero + 1, serieNotee) + " / " + serieNotee;
     // « 2 justes » sur ordinateur, « 2 ✓ » au téléphone (CSS)
     barre.querySelector(".bs-score").innerHTML = '<span class="bs-long"></span><span class="bs-court" aria-hidden="true"></span>';
     barre.querySelector(".bs-score .bs-long").textContent = score + (score > 1 ? " justes" : " juste");
