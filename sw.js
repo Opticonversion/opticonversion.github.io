@@ -13,7 +13,7 @@
 // =====================================================================
 
 // <versionner> (partie écrite par versionner.py, ne pas modifier à la main)
-const VERSION = "95e211ae20";
+const VERSION = "ff63595173";
 const FICHIERS = [
   "accueil.css?v=15c18c11",
   "accueil.js?v=626c42ff",
@@ -331,7 +331,7 @@ const FICHIERS = [
   "prof.css?v=dc91661a",
   "prof.html",
   "prof.js?v=b85bc9b4",
-  "qcm.css?v=b0114917",
+  "qcm.css?v=13092b1a",
   "qcm.html",
   "qr.js?v=bc3e300c",
   "questions-U3.js?v=984188c6",
@@ -341,7 +341,7 @@ const FICHIERS = [
   "questions-U5.js?v=b90dc95d",
   "recherche.js?v=0af7b93d",
   "rythme.js?v=d067e13b",
-  "series.js?v=dae74958",
+  "series.js?v=68856196",
   "sons.js?v=9205f414",
   "sons/appui.mp3",
   "sons/carte.mp3",

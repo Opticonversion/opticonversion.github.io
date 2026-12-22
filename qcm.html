@@ -38,7 +38,7 @@
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js">
 <link rel="stylesheet" href="style.css?v=65c80535">
-<link rel="stylesheet" href="qcm.css?v=b0114917">
+<link rel="stylesheet" href="qcm.css?v=13092b1a">
 <!-- Espace prof en clair (4 déc. 2026) : l'écran où un prof crée ou modifie une série de classe (#creer/classe/CODE, #mes-series/classe/CODE,
      #modifier/classe/CODE/id) passe dans le monde clair de prof.html. La feuille ne compte que sur ces adresses. -->
 <link rel="stylesheet" href="prof.css?v=dc91661a" media="not all" id="feuille-prof">
@@ -180,7 +180,7 @@
 <script src="optique.js?v=968042ca"></script>
 <script src="traces-controle.js?v=1abad619"></script>
 <script src="creer-trace.js?v=fbb47353"></script>
-<script src="series.js?v=dae74958"></script>
+<script src="series.js?v=68856196"></script>
 <script>
   // ---------------- L'état du QCM ----------------
   let epreuveChoisie = null;   // ex. "U5"
@@ -3730,6 +3730,26 @@
       p.append(b, etat);
       actions.after(p);
     }
+    // « Envoyer cette série à un ami » : les mêmes questions, dans un lien (series.js, version 1 : rien n'est enregistré en
+    // ligne, pas besoin de compte). Seulement pour une série de questions du site, assez courte pour tenir dans un lien.
+    if (!premiers && !seanceRevision && !casFini && !serieArretee && !(serieSpeciale && serieSpeciale.ami) && typeof Series !== "undefined") {
+      const faites = serie.slice(0, serieNotee), permises = new Set(Catalogue.ordinaires().map(q => q.id));
+      const ids = faites.map(q => idQuestion(q));
+      if (ids.length >= Series.MIN && ids.length <= Series.MAX && ids.every(id => permises.has(id))) {
+        const titre = onglet === "theme" && themeChoisi && !estGlobal(themeChoisi) ? themeChoisi : new Set(faites.map(q => q.theme)).size === 1 ? faites[0].theme : "";
+        const p = document.createElement("p"), b = document.createElement("button"), etat = document.createElement("span");
+        p.className = "bilan-partage bilan-defi";
+        b.type = "button"; b.className = "lien-correction"; b.textContent = "Envoyer cette série à un ami";
+        etat.className = "doux"; etat.setAttribute("role", "status");
+        b.onclick = async () => {
+          const quoi = ids.length + " questions" + (titre ? " (« " + titre + " »)" : "");
+          const texte = pourcent >= 60 ? "J'ai fait " + score + "/" + nbNotees + " à cette série de " + quoi + ". Et toi ?" : "Une série pour toi : " + quoi + ". On compare nos scores ?";
+          if (await Series.partager(texte, Series.lien({ titre, ids }), etat, " Message copié : colle-le dans votre conversation.")) window.compter?.("serie-creee", "Série envoyée à un ami");
+        };
+        p.append(b, etat);
+        actions.after(p);
+      }
+    }
 
     // Proposition de créer un compte (rythme.js) : jamais pendant une question, seulement ici, sous les boutons
     if (typeof invitationDuMoment === "function") {
@@ -3745,8 +3765,7 @@
       const plus = document.createElement("div"), tous = [...actions.querySelectorAll(":scope > button.bouton")].filter(b => !b.hidden);
       plus.className = "bilan-plus";
       tous.slice(2).forEach(b => { b.className = "lien-correction"; plus.appendChild(b); });
-      const partage = zone.querySelector(".bilan-partage");
-      if (partage) plus.appendChild(partage);
+      plus.append(...zone.querySelectorAll(".bilan-partage"));
       if (plus.childElementCount) apres.appendChild(plus);
     }
 
@@ -3786,7 +3805,7 @@
         p.className = "bilan-amis";
         const lien = document.createElement("a");
         lien.href = "amis.html";
-        lien.textContent = "Envoie ton code à un ami de ta classe";
+        lien.textContent = "Invite un ami de ta classe";
         p.append(lien, " : vous verrez chacun où en est l'autre.");
         const fin = zone.querySelector(".bilan-actions");
         if (fin) fin.after(p); else zone.querySelector(".bilan").appendChild(p);

@@ -1666,7 +1666,8 @@ const Series = (() => {
     const etat = el("span", "doux");
     etat.setAttribute("role", "status");
     const b = bouton("Renvoyer mon score", "bouton", async () => {
-      const texte = score + "/" + total + " sur ta série" + (serie.titre ? " « " + serie.titre + " »" : "") + ".";
+      // Une phrase qui va dans les deux sens : à celui qui a envoyé la série, ou à celui à qui on l'a envoyée
+      const texte = "J'ai fait " + score + "/" + total + " à la série" + (serie.titre ? " « " + serie.titre + " »" : "") + ". Et toi ?";
       // Le lien de la série, pour que celui qui l'a créée puisse la refaire ou la renvoyer
       if (await partager(texte, lien(serie), etat, "Message copié : colle-le dans votre conversation.")) window.compter?.("serie-score-renvoye", "Score renvoyé à celui qui a créé la série");
     });
@@ -1782,6 +1783,6 @@ const Series = (() => {
     }
   }
 
-  return { MIN, MAX, MENTION, TYPES, adresse, lien, lire, afficherCreation, afficherBibliotheque, afficherReception, creerRenvoiScore,
+  return { MIN, MAX, MENTION, TYPES, adresse, lien, partager, lire, afficherCreation, afficherBibliotheque, afficherReception, creerRenvoiScore,
     creerSignalementSerie, habillerQuestion, lireMesSeries, questionsJouables, creerEnvoiNote, envoyerAvancement, afficherAFaire, nomMatiere, texteLimite };
 })();
