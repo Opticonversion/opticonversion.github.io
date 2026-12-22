@@ -3755,7 +3755,7 @@
       b.innerHTML = '<span class="m-case-nom"></span><span class="m-case-val">0</span>';
       b.querySelector(".m-case-nom").textContent = k;
       const maj = () => { b.querySelector(".m-case-val").textContent = valeurs[k]; b.setAttribute("aria-pressed", String(!!valeurs[k])); b.setAttribute("aria-label", k + " : " + NOMS[k[0]] + k[1].toUpperCase() + ", " + (valeurs[k] ? "1, possible" : "0, bloqué")); b.classList.toggle("libre", !!valeurs[k]); };
-      b.onclick = () => { valeurs[k] = valeurs[k] ? 0 : 1; maj(); };
+      b.onclick = () => { valeurs[k] = valeurs[k] ? 0 : 1; maj(); if (window.Sons && Sons.tic) Sons.tic(); };
       maj();
       cases.appendChild(b);
     });
