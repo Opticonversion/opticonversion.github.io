@@ -13,7 +13,7 @@
 // =====================================================================
 
 // <versionner> (partie écrite par versionner.py, ne pas modifier à la main)
-const VERSION = "99fed98f97";
+const VERSION = "40f1257235";
 const FICHIERS = [
   "accueil.css?v=3b8debac",
   "accueil.js?v=f219091b",
@@ -30,7 +30,7 @@ const FICHIERS = [
   "classe.html",
   "classe.js?v=7d2052bb",
   "coffre.js?v=6230ed28",
-  "compagnon-vivant.js?v=482415e2",
+  "compagnon-vivant.js?v=453d08be",
   "compagnons-anime.js?v=3faac8ae",
   "compte.html",
   "compte.js?v=ded63c12",
@@ -310,11 +310,11 @@ const FICHIERS = [
   "mecanique.js?v=8254878a",
   "mentions-legales.html",
   "montures-anime.js?v=bc126cc3",
-  "montures-vitrine.js?v=2240375a",
+  "montures-vitrine.js?v=f9ffc759",
   "montures.js?v=7da1b515",
   "notions.html",
   "optique.js?v=968042ca",
-  "pages.css?v=5bb1ef2a",
+  "pages.css?v=7a0041e0",
   "pdf-u5.html",
   "pieges-vision.html",
   "polices/atkinson-hyperlegible-next.woff2",
@@ -362,7 +362,7 @@ const FICHIERS = [
   "specificites-U42.js?v=33080df6",
   "specificites-U43.js?v=d64dab99",
   "specificites-U5.js?v=67020765",
-  "style.css?v=7e6177a1",
+  "style.css?v=4da4f21d",
   "sujets-U3.js?v=f1429d02",
   "sujets-U41.js?v=85599410",
   "sujets-U42.js?v=c6f50368",

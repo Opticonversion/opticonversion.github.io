@@ -31,18 +31,28 @@
   document.querySelectorAll("img.tete-compagnon[data-pose]").forEach(img => {
     const debout = "debout" in img.dataset;
     if (calme() && !debout) return;
-    const qui = typeof compagnon === "function" ? compagnon() : null;
+    let qui = typeof compagnon === "function" ? compagnon() : null;
     const hote = document.createElement("span");
     hote.className = img.className + " tete-pantin";
     if (img.getAttribute("style")) hote.setAttribute("style", img.getAttribute("style"));
     hote.setAttribute("aria-hidden", "true");
     img.replaceWith(hote);
-    const p = creerPantin(qui, hote, {});
+    let p = creerPantin(qui, hote, {});
     if (!p) { hote.replaceWith(img); return; }
     if (!debout) p.svg.setAttribute("viewBox", cadre(qui));
     p.expression(EXPRESSION[img.dataset.pose] || "neutre", debout ? 0 : undefined);
     // le clic : son tic (et pas le petit saut de vivant.js, qui écoute la page)
     if (!calme()) hote.addEventListener("click", e => { e.stopPropagation(); jouerTic(p); });
+    // Mon profil : un autre personnage enregistré, l'en-tête le montre tout de suite
+    document.addEventListener("profil-modifie", () => {
+      const autre = compagnon();
+      if (autre === qui) return;
+      qui = autre;
+      p.arreter();
+      hote.innerHTML = "";
+      p = creerPantin(qui, hote, {});
+      if (p) p.expression(EXPRESSION[img.dataset.pose] || "neutre", debout ? 0 : undefined);
+    });
   });
   if (calme()) return;
 

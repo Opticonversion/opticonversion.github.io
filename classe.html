@@ -37,7 +37,8 @@
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js">
-<link rel="stylesheet" href="style.css?v=7e6177a1">
+<link rel="stylesheet" href="style.css?v=4da4f21d">
+<link rel="stylesheet" href="pages.css?v=7a0041e0">
 </head>
 <body>
 <header class="entete">
@@ -57,11 +58,13 @@
   </nav>
 </header>
 
-<main class="page-classe">
-  <div class="tete-page">
-    <h1 class="apparait" id="classe-titre">Ta classe</h1>
-    <p class="sous-titre apparait" style="--d:2" id="classe-sous-titre">Rejoins la classe de ton prof avec le QR code affiché en classe, ou avec le code de la classe.</p>
-    <img class="tete-compagnon" data-pose="clin-doeil" src="img/nounours-clin-doeil.svg" alt="" width="120" height="120">
+<main class="page-b page-classe">
+  <div class="tete-doree">
+    <div class="td-dedans">
+    <h1 id="classe-titre">Ta classe</h1>
+    <p class="sous-titre" id="classe-sous-titre">Rejoins la classe de ton prof avec le QR code affiché en classe, ou avec le code de la classe.</p>
+    <img class="tete-compagnon" data-debout data-pose="clin-doeil" src="img/debout-diosl.svg" alt="" width="172" height="190">
+    </div>
   </div>
 
   <div id="classe-chargement" role="status">

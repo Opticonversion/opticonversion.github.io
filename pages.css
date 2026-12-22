@@ -25,8 +25,8 @@ main.page-b > .tete-doree { position: relative; overflow: hidden; max-width: non
 .trait-plein > i { display: block; height: 100%; background: rgb(var(--accent-rgb)); border-radius: 7px; transition: width 900ms var(--sortie); }
 /* Sans tableau : le compagnon passe à droite, le titre prend la place */
 .tete-doree:not(:has(.tableau)) .td-dedans { min-height: 250px; }
-.tete-doree:not(:has(.tableau)) .tete-compagnon { right: 70px; }
-.tete-doree:not(:has(.tableau)) :is(h1, .sous-titre) { max-width: calc(100% - 270px); }
+.tete-doree:not(:has(.tableau)) .tete-compagnon { right: 130px; }
+.tete-doree:not(:has(.tableau)) :is(h1, .sous-titre) { max-width: calc(100% - 330px); }
 /* « Vous êtes prof ? » et « Pack » : posés sur l'or, en haut à droite */
 body:has(> main.page-b) { position: relative; }
 body:has(> main.page-b) > :is(.lien-prof, .lien-pack) { position: absolute; z-index: 6; top: 68px; right: max(24px, 50% - var(--large) / 2); margin: 0; }
@@ -343,3 +343,82 @@ body:has(#ecran-liste[hidden]) > :is(.lien-prof, .lien-pack) { display: none; }
 }
 @media (max-width: 360px) { .page-calculs .sommaire-calculs a { padding: 7px 8px 6px; font-size: 0.93rem; } }
 @media (max-width: 720px) { .page-calculs:not(.outil-ouvert) .sommaire-calculs a[aria-current] { color: var(--texte); background: var(--carte); border-color: var(--bord); } }
+
+/* ---------- 6. Mon profil, Mes amis, Ta classe, la vitrine ---------- */
+.modif { display: inline-flex; align-items: center; gap: 7px; min-height: 46px; margin-top: 20px; padding: 8px 18px; font: 800 1.06rem/1.2 var(--titre); color: var(--encre); text-decoration: none; background: var(--carte); border: 0; border-bottom: 4px solid var(--sol); border-radius: 14px; cursor: pointer; }
+.modif:hover { color: var(--encre); background: var(--fond); } .modif:focus-visible { outline: 3px solid var(--nuit); outline-offset: 3px; }
+.modif .ico { width: 19px; height: 19px; }
+.page-compte .tete-doree h1 { overflow-wrap: anywhere; }
+.profil-sauvegarde { display: flex; align-items: flex-start; gap: 8px; max-width: min(23em, 100% - 610px); margin: 16px 0 0; font-size: 0.96rem; font-weight: 600; line-height: 1.4; color: var(--encre); } .profil-sauvegarde[hidden] { display: none; }
+.profil-sauvegarde .ico { flex: none; width: 19px; height: 19px; margin-top: 1px; }
+.tableau .flamme-profil { display: flex; align-items: center; gap: 11px; margin: 0 0 15px; font: 900 1.38rem/1.15 var(--titre); color: var(--encre); } .tableau .flamme-profil[hidden] { display: none; }
+.flamme-profil .ico { width: 33px; height: 33px; color: #c96a1d; }
+.page-compte .tableau { padding: 22px 26px 26px; }
+.profil-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
+.tuile { padding: 14px 4px 11px; background: var(--fond-2); border-radius: 14px; text-align: center; }
+.tuile strong { display: block; font: 1000 1.75rem/1 var(--titre); color: var(--encre); white-space: nowrap; font-variant-numeric: lining-nums tabular-nums; }
+.tuile span { display: block; margin-top: 6px; font-size: 0.93rem; line-height: 1.2; color: var(--doux); }
+main.page-b > .profil { padding: 22px 26px 26px; margin-bottom: 24px; scroll-margin: 84px; }
+/* Deux colonnes : .cg-travail à gauche, .cg-compte puis .cg-perso à droite, l'un sous l'autre */
+.compte-grille { display: grid; grid-template-columns: minmax(0, 1fr) 376px; grid-template-rows: auto 1fr; column-gap: 24px; align-items: start; }
+.compte-grille[hidden] { display: none; }
+.cg-travail { grid-column: 1; grid-row: 1 / 3; } .cg-compte { grid-column: 2; grid-row: 1; } .cg-perso { grid-column: 2; grid-row: 2; }
+.compte-grille > div { min-width: 0; }
+.compte-grille section { margin-bottom: 22px; padding: 22px 26px 24px; border-bottom-width: 7px; border-radius: 22px; }
+.compte-grille h2 { margin: 0 0 12px; font: 900 1.55rem/1.15 var(--titre); }
+.page-compte .carte-compte { border-color: #c98a2b; } .carte-compte-texte { margin: 0 0 14px; }
+.cg-compte .carte-compte-boutons { grid-template-columns: minmax(0, 1fr); max-width: none; }
+.compte-grille .ligne-texte h2 { margin: 0; font-size: 1.3rem; } .compte-grille .ligne-profil { padding: 18px 22px 20px; } .cg-perso .montures-court-vitrine { max-width: none; }
+.cg-compte .ligne-profil > .bouton { flex: 1 1 100%; justify-content: center; } .bouton-google svg { flex: none; }
+main.page-b > .reglages-profil { padding: 0; border-radius: 20px; }
+/* Mes épreuves : une rangée par matière, la barre en face du nom */
+.profil-epreuve { display: grid; grid-template-columns: 200px minmax(0, 1fr); align-items: center; gap: 18px; margin: 0 -12px; padding: 13px 12px; border-top: 2px solid var(--creux); color: var(--texte); text-decoration: none; }
+.profil-epreuve:first-child { border-top: 0; }
+.profil-epreuve:hover { color: var(--texte); background: rgba(var(--accent-rgb), 0.16); border-radius: 12px; }
+.profil-epreuve-nom { display: flex; align-items: center; gap: 11px; font: 900 1.2rem/1.1 var(--titre); }
+.profil-epreuve-nom > .ico-matiere { width: 38px; height: 38px; }
+.profil-epreuve-nom b { display: none; } .profil-epreuve .nom-long { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.profil-epreuve .progression-bloc { margin: 0; } .profil-epreuve .progression-bloc.petite .progression-barre { height: 13px; }
+.profil-epreuve .part-reussies { background: rgb(var(--accent-rgb)); } .profil-epreuve .part-ratees { background: rgba(var(--accent-rgb), 0.35); }
+#bloc-records h3 { margin: 20px 0 10px; }
+/* Les dernières gagnées : sur fond nuit, comme dans la vitrine (les montures claires s'y voient) */
+.mc-dernieres li:not(.mc-prochaine) { background: var(--nuit); border-color: var(--nuit); }
+/* La vitrine : le meuble reste bleu nuit, ses textes sont clairs, les tablettes dorées */
+.vitrine-montures, .fond-vitrine { --texte: #f3eee4; --doux: #bcc3d1; --or-clair: #f0d49a; --or: #edc063; color: var(--texte); }
+.fond-vitrine .etagere::after { background: #a87a2b; border-top-color: #edc063; }
+.montures-essai .rang-commune { --rang: #596072; } .montures-essai .rang-rare { --rang: #1f5fae; } .montures-essai .rang-epique { --rang: #6b3fb0; } .montures-essai .rang-legendaire { --rang: #805400; } .montures-essai .rang-mythique { --rang: #b3262c; } .montures-essai .rang-secrete { --rang: #a03468; }
+html:not(.vue-vitrine) :is(.tete-vitrine, .vitrine-complete), html.vue-vitrine main > :not(.tete-vitrine, .vitrine-complete), html.vue-vitrine footer { display: none !important; }
+.tete-vitrine .td-dedans.td-dedans { min-height: 0; padding-top: 26px; padding-bottom: 76px; } .tete-vitrine .modif { margin: 0 0 18px; padding-left: 12px; }
+.tete-vitrine.tete-vitrine.tete-vitrine :is(h1, .sous-titre) { max-width: 46em; outline: none; } .tete-vitrine .sous-titre { font-size: 1.05rem; }
+.montures-essai h3 { font: 900 1.6rem/1.15 var(--titre); color: var(--encre); }
+.montures-essai .rang { font-size: 1rem; } .montures-essai :is(.quand, .porte) { font-size: 0.95rem; }
+.vitrine-montures { margin-top: 0; } .vitrine-montures .enseigne b { font: 900 1.35rem var(--titre); }
+@media (min-width: 900px) {
+  .vitrine-complete { display: grid; grid-template-columns: 330px minmax(0, 1fr); gap: 28px; align-items: start; }
+  .montures-essai { position: sticky; top: 92px; grid-template-columns: minmax(0, 1fr); justify-items: center; padding: 22px 20px 24px; text-align: center; border: 2px solid var(--bord); border-bottom-width: 7px; border-radius: 24px; box-shadow: none; }
+  .montures-essai .figure svg { width: 230px; } .montures-essai .actions { justify-content: center; }
+  .fond-vitrine:has(.rayon) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 18px; } .fond-vitrine:has(.rayon)::before { grid-column: 1 / -1; }
+  .rayon.large { grid-column: 1 / -1; } .rayon.large .etageres { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 18px; row-gap: 16px; } .rayon.large .etagere { margin-top: 0; }
+  .rayon:last-child { grid-column: 1 / -1; } .rayon:last-child .monture-seule { width: 165px; margin: 0 auto; }
+}
+@media (max-width: 899px) { .montures-essai { margin-bottom: 16px; } }
+.page-amis .ami-pseudo { font-weight: 900; } .page-amis .ami-epreuve .petite .progression-barre { height: 11px; }
+@media (min-width: 900px) { main.page-classe > section, main.page-classe > div:not(.tete-doree), main.page-classe > p, main.page-amis > :not(.tete-doree, .compte-grille, dialog) { max-width: 760px; margin-right: auto; } }
+@media (min-width: 721px) and (max-width: 1020px) {
+  .profil-sauvegarde { max-width: calc(100% - 390px); }
+  .compte-grille { grid-template-columns: minmax(0, 1fr) 316px; column-gap: 18px; } .compte-grille section { padding: 18px 18px 20px; } .profil-epreuve { grid-template-columns: 158px minmax(0, 1fr); gap: 10px; } .profil-epreuve-nom { font-size: 1.1rem; }
+}
+@media (max-width: 720px) {
+  .modif { margin-top: 12px; min-height: 44px; padding: 6px 14px; font-size: 1rem; } .profil-sauvegarde { max-width: calc(100% - 104px); margin-top: 12px; font-size: 0.9rem; }
+  .page-compte .tableau { padding: 15px 14px 16px; } .tableau .flamme-profil { margin-bottom: 11px; font-size: 1.2rem; } .flamme-profil .ico { width: 28px; height: 28px; }
+  .profil-stats { gap: 7px; } .tuile { padding: 11px 2px 9px; } .tuile strong { font-size: 1.4rem; } .tuile span { font-size: 0.86rem; }
+  main.page-b > .profil { padding: 16px 17px 20px; }
+  .compte-grille { display: block; } .compte-grille section { margin-bottom: 14px; padding: 16px 17px 18px; border-radius: 18px; } .compte-grille h2 { font-size: 1.32rem; }
+  .compte-grille .ligne-profil { padding: 14px 16px 16px; } .cg-compte .ligne-profil > .bouton { flex: none; } .compte-grille .ligne-texte h2 { font-size: 1.2rem; }
+  .profil-epreuve { grid-template-columns: 9.4em minmax(0, 1fr); gap: 10px; padding: 11px 12px; } .profil-epreuve-nom { gap: 8px; font-size: 1.05rem; } .profil-epreuve-nom > .ico-matiere { width: 32px; height: 32px; }
+  .tete-vitrine .td-dedans.td-dedans { padding: 14px 0 62px; } .tete-vitrine .sous-titre { font-size: 0.96rem; } .tete-vitrine .modif { margin-bottom: 12px; }
+}
+@media (max-width: 360px) { .carte-compte-boutons .bouton { padding-inline: 10px; font-size: 1rem; } .tuile strong { font-size: 1.2rem; } .profil-epreuve { grid-template-columns: 8.2em minmax(0, 1fr); } }
+.page-compte .choix-avatar { max-width: none; }
+.titre-rares { gap: 10px; } .titre-rares span { white-space: nowrap; }
+@media (max-width: 360px) { .page-amis .ami-tete { gap: 9px; } .page-amis .ami-avatar { width: 50px; height: 50px; } .page-amis .ami-pseudo { font-size: 1.15rem; } .page-amis .ami-retirer { padding: 0 4px; } .titre-rares { font-size: 0.76rem; } }
