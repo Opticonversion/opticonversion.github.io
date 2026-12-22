@@ -511,6 +511,10 @@ function missionsDuJour() {
   return toutes.filter((x, i) => i !== repos).map(x => Object.assign(x, { faite: x.n >= x.cible }));
 }
 // Le bloc « Missions du jour » (accueil et écran de la flamme). options.aide : la petite phrase sous le titre.
+// Où en était chaque mission la dernière fois qu'elle a été montrée dans cet onglet, aujourd'hui (sessionStorage)
+function missionsVues() {
+  try { const v = JSON.parse(sessionStorage.getItem("missions-vues") || "{}"); return v && v.le === jourLocal() && v.n ? v.n : {}; } catch (e) { return {}; }
+}
 function creerMissions(options) {
   options = options || {};
   const liste = missionsDuJour(), toutesFaites = liste.every(x => x.faite);
@@ -521,6 +525,7 @@ function creerMissions(options) {
   sec.querySelector("h2").textContent = toutesFaites ? "Missions du jour : toutes faites" : "Missions du jour";
   const aide = toutesFaites ? "Reviens demain pour les suivantes." : options.aide || "";
   if (aide) sec.querySelector(".missions-aide").textContent = aide; else sec.querySelector(".missions-aide").remove();
+  const vues = missionsVues();
   liste.forEach(x => {
     const li = document.createElement("li");
     if (x.faite) li.className = "faite";
@@ -537,10 +542,20 @@ function creerMissions(options) {
     corps.querySelector(".m-texte").appendChild(Object.assign(document.createElement("span"), { className: "visuellement-cache",
       textContent: (x.faite ? " : faite" : " : " + n + " sur " + x.cible) + (x.va ? ". " + x.va.charAt(0).toUpperCase() + x.va.slice(1) + "." : "") }));
     corps.querySelector(".m-compte").textContent = n + "/" + x.cible;
-    corps.querySelector(".m-barre i").style.width = Math.round(n / x.cible * 100) + "%";
+    // De retour sur la page : la barre repart de ce que l'élève avait vu et se remplit sous ses yeux ; une mission finie
+    // entre-temps s'allume (missionsVues, dans cet onglet seulement). À la première visite, rien ne bouge.
+    const barre = corps.querySelector(".m-barre i"), avant = vues[x.id];
+    barre.style.width = Math.round(n / x.cible * 100) + "%";
+    if (avant < n) {
+      barre.style.setProperty("--avant", Math.round(avant / x.cible * 100) + "%");
+      li.classList.add("avance");
+      if (x.faite) li.classList.add("vient-de-finir");
+    }
+    vues[x.id] = n;
     li.appendChild(corps);
     sec.querySelector("ol").appendChild(li);
   });
+  try { sessionStorage.setItem("missions-vues", JSON.stringify({ le: jourLocal(), n: vues })); } catch (e) {}
   // La prochaine monture à collectionner, sous les missions (montures.js, s'il est chargé sur la page)
   if (typeof Montures !== "undefined" && Montures.blocProchaine) {
     let p = Montures.blocProchaine(); if (p) sec.appendChild(p);

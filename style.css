@@ -3750,6 +3750,10 @@ nav a.lien-compte:not(.avec-avatar) .flamme-compte { left: 14px; }
 .missions .m-compte { color: var(--doux); font-size: .88rem; font-variant-numeric: tabular-nums; }
 .missions .m-barre { grid-column: 2 / -1; height: 7px; border-radius: 7px; background: var(--creux); overflow: hidden; }
 .missions .m-barre i { display: block; height: 100%; border-radius: 7px; background: var(--or-vif); }
+.missions .avance .m-barre i { animation: mission-avance 900ms 450ms var(--sortie) backwards; }
+@keyframes mission-avance { from { width: var(--avant, 0%); } }
+.missions .vient-de-finir .m-ico { animation: mission-finie 520ms 1150ms var(--rebond) backwards; }
+@keyframes mission-finie { from { transform: scale(0.4) rotate(-30deg); background: var(--creux); } }
 .missions .faite .m-ico { background: var(--or-vif); color: var(--encre); }
 .missions .faite .m-texte { color: var(--doux); }
 .missions .faite .m-compte { color: var(--or-clair); font-weight: 700; }
