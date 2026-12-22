@@ -188,7 +188,7 @@ main.page-b.page-atelier.en-jeu { margin: 0 auto; }
   .page-b #ecran-jeu .jeu-tete .bouton-son { background: none; border: 0; }
 }
 @media (min-width: 721px) and (max-height: 500px) { .page-b #ecran-jeu .jeu-tete { margin-top: -8px; padding: 6px 0; } }
-.page-b .atelier { flex-direction: row; } .page-b .atelier > .ico-matiere { position: static; margin: 0; } .page-b .atelier-nom { line-height: 1; }
+.page-b .atelier.atelier { display: flex; flex-direction: row; } .page-b .atelier > .ico-matiere { position: static; margin: 0; } .page-b .atelier-nom { line-height: 1; }
 @media (min-width: 721px) and (max-width: 1020px) { .ateliers { gap: 7px; } .atelier { padding-right: 12px; font-size: 1.02rem; } .atelier .ico-matiere { width: 27px; height: 27px; } }
 .page-b .etoiles-fin .ico { color: #d9961f; } .page-b .etoiles-fin .ico.vide { color: rgba(27, 34, 51, 0.2); }
 
@@ -239,7 +239,8 @@ body:has(#ecran-liste[hidden]) > :is(.lien-prof, .lien-pack) { display: none; }
 /* La barre dorée d'une révision */
 .page-definitions > :is(#ecran-revision, #ecran-exercice) { margin-top: 0; margin-bottom: 0; padding: 0; background: none; border: 0; border-radius: 0; box-shadow: none; }
 .barre-doree { display: flex; align-items: center; gap: 18px; padding: 11px 0; font: 900 1.14rem var(--titre); color: var(--encre); background: var(--or-vif); position: relative; box-shadow: 0 0 0 100vmax var(--or-vif); clip-path: inset(0 -100vmax); }
-.barre-doree::before { content: ""; position: absolute; top: 0; left: -100vw; right: -100vw; height: 2px; background: rgba(27, 34, 51, 0.18); }
+/* Le filet va d'un bord à l'autre par border-image : un bloc plus large que l'écran décalerait la barre d'onglets du téléphone */
+.barre-doree::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 2px; border-image: linear-gradient(rgba(27, 34, 51, 0.18), rgba(27, 34, 51, 0.18)) fill 0 / 0 / 0 100vw; }
 .bd-trait { flex: 1; min-width: 40px; height: 14px; overflow: hidden; background: var(--fond-2); border-radius: 8px; } .bd-trait i { display: block; height: 100%; background: var(--nuit); border-radius: 8px; transition: width 500ms var(--sortie); }
 .bd-reste { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .bd-arreter { min-height: 44px; margin: 0; padding: 8px 17px; font: 700 1rem var(--corps); color: var(--encre); background: var(--carte); border: 2px solid #c9ced8; border-radius: 13px; cursor: pointer; } .bd-arreter:hover { border-color: var(--nuit); }

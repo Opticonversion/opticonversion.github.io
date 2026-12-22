@@ -13,7 +13,7 @@
 // =====================================================================
 
 // <versionner> (partie écrite par versionner.py, ne pas modifier à la main)
-const VERSION = "40f1257235";
+const VERSION = "6c6014c603";
 const FICHIERS = [
   "accueil.css?v=3b8debac",
   "accueil.js?v=f219091b",
@@ -314,7 +314,7 @@ const FICHIERS = [
   "montures.js?v=7da1b515",
   "notions.html",
   "optique.js?v=968042ca",
-  "pages.css?v=7a0041e0",
+  "pages.css?v=20e3a6ad",
   "pdf-u5.html",
   "pieges-vision.html",
   "polices/atkinson-hyperlegible-next.woff2",
