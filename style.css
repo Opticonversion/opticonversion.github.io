@@ -3591,8 +3591,13 @@ html.demarrage-ouvert body > :not(.demarrage) { visibility: hidden; }
 .dm-options input { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; border: 0; opacity: 0; pointer-events: none; }
 .dm-options small { color: var(--doux); font-size: .88rem; font-weight: 400; text-align: right; }
 .dm-options label:has(input:checked) { background: var(--or-fond); border-color: var(--or); }
+/* Les réponses en relief, comme celles du QCM (style B) */
+.dm-options label { background: var(--carte); border: 2px solid var(--bord); border-bottom-width: 5px; }
+.dm-options .dm-libelle { font-weight: 700; }
 .dm-options label:has(input:focus-visible) { outline: 2px solid var(--or); outline-offset: 2px; }
 .dm-pied { position: sticky; bottom: 0; display: grid; gap: 6px; margin-top: auto; padding-top: 10px; background: var(--fond); }
+.dm-pied { margin-bottom: -14px; padding-bottom: 14px; }   /* quand la liste défile dessous, le bouton ne touche plus le bord de l'écran */
+@media (max-height: 700px) { .dm-options { gap: 7px; } .dm-options:has(> :nth-child(6)) label { min-height: 46px; padding-top: 7px; padding-bottom: 7px; } .dm-options:has(> :nth-child(6)) { margin-bottom: 8px; } }
 .dm-pied .bouton { width: 100%; justify-content: center; text-align: center; }
 .dm-pied .bouton:disabled { color: var(--tres-doux); background: rgba(var(--voile), .08); box-shadow: none; opacity: 1; }
 .dm-liens { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0 10px; margin: 4px 0 0; color: var(--doux); font-size: .92rem; }
