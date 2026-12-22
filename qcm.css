@@ -448,6 +448,11 @@ main.qcm .examen-bilan { --c-palier: #c98a2b; --c-palier-clair: var(--texte); } 
   .barre-serie-q { order: 9; flex: 1 0 100%; } .barre-serie-q .barre, .pas-cas i { height: 12px; }
   /* Pendant une série : la place va à la question */
   body:has(> main.serie-lancee) > footer { display: none; }
+  /* … et le haut du site (logo, lune, loupe, profil) s'efface jusqu'au bilan, comme dans un niveau de l'Atelier : 60 px de plus pour les réponses.
+     Le menu du bas est DANS .entete : on la réduit à zéro au lieu de la cacher. */
+  body:has(> main.serie-lancee):not(:has(#zone > .bilan-grille)) > .entete { height: 0; min-height: 0; padding: 0; border: 0; }
+  body:has(> main.serie-lancee):not(:has(#zone > .bilan-grille)) > .entete > :not(nav), body:has(> main.serie-lancee):not(:has(#zone > .bilan-grille)) > .entete nav a.lien-compte { display: none; }
+  body:has(> main.serie-lancee):not(:has(#zone > .bilan-grille)) .bs-dedans { padding-top: 9px; }
 
   main.qcm #zone { margin: 12px 16px 0; padding: 16px 15px; }
   main.qcm #zone:is(.zone-liste, :has(> .q-grille), :has(> .bilan-grille)) { margin: 0; padding: 11px 16px 0; }
