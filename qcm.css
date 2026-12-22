@@ -520,6 +520,13 @@ main.qcm .examen-bilan { --c-palier: #c98a2b; --c-palier-clair: var(--texte); } 
   main.qcm .sur-la-copie { padding: 9px 11px 12px 36px; font-size: 1rem; line-height: 26px; background: var(--carte) repeating-linear-gradient(transparent 0 25px, var(--ligne-copie) 25px 26px) 0 9px; } main.qcm .sur-la-copie::before { left: 25px; } main.qcm .sur-la-copie p { line-height: 26px; } main.qcm .sur-la-copie .sur-la-copie-titre { font-size: 1.12rem; }
   /* « Question suivante » : fixé en bas, dans une bande blanche au-dessus des onglets */
   .suite-serie, .explication.bien .suite-serie, .explication.mal .suite-serie { position: fixed; left: 0; right: 0; bottom: var(--bas-onglets, 0px); z-index: 14; margin: 0; padding: 11px 16px 15px; background: var(--carte); border-top: 2px solid #e5d8b8; }
+  /* Fin de série : le bouton principal (« Notion suivante », « Revoir mes erreurs »…) reste au-dessus des onglets tant que sa
+     place est plus bas : on enchaîne sans chercher. Les autres boutons gardent leur place */
+  .bilan-grille .bilan { overflow: clip; } .bilan-grille .bilan-actions { display: contents; }
+  .bilan-grille .bilan-actions > .bouton { margin: 0 0 14px; }
+  .bilan-grille .bilan-actions > .bouton:not(.secondaire):first-child { position: sticky; margin-bottom: 22px; bottom: calc(var(--bas-onglets, 0px) + 14px); z-index: 2; box-shadow: 0 5px 0 var(--nuit-bord), 0 9px 0 11px var(--fond-2); }
+  /* le bord de la même couleur que la carte : ce qui passe dessous ne touche pas le bouton */
+  .bilan-grille .bilan-actions > .bouton:not(.secondaire):first-child:active { box-shadow: 0 1px 0 var(--nuit-bord), 0 5px 0 11px var(--fond-2); }
   .suite-serie.suite-retour { max-width: none; } main.qcm #zone .suite-serie .bouton { padding: 14px; font-size: 1.25rem; }
   main.qcm:has(.suite-serie) { padding-bottom: 98px; }
   html.calculette-ouverte .suite-serie { bottom: var(--haut-calculette, 0px); }
