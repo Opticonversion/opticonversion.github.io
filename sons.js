@@ -4,8 +4,9 @@
 // Sept vrais sons, rangés dans le dossier sons/ (fichiers mp3 choisis par
 // David sur Pixabay, licence libre Pixabay ; sources et auteurs dans
 // notes/coordination/site-dev-sons.md et dans les mentions légales).
-//   Sons.juste()                 bonne réponse ;
-//   Sons.faux()                  erreur ;
+//   Sons.juste()                 bonne réponse ; plusieurs de suite : le même son monte d'une note à chaque fois
+//                                (cinq notes au plus), une erreur le ramène à la première ;
+//   Sons.faux()                  erreur ; Sons.rompre() : la suite s'arrête sans bruit (« Je ne sais pas ») ;
 //   Sons.fin(pourcent, attendre) fin d'une série, un son par palier de note
 //                                (100, 80 et plus, 60 et plus, 50 et plus ;
 //                                rien sous 50 % : pas de son joyeux sur une série ratée).
@@ -16,6 +17,8 @@
 //   Sons.monture(nom)            une nouvelle monture (normale, perles, prisme,
 //                                or, etoiles, epreuves, miroir) ; Sons.yay() son « Yay ! »
 //                                au saut de joie de la fin ; Sons.couper().
+//   Sons.appui(), Sons.tic(i, n), Sons.etoile(i), Sons.carte(), Sons.pas(), Sons.porte()
+//                                les bruits d'objets du geste (voir « Les bruits du geste » plus bas) ;
 //   Sons.vibrer(juste)           une vibration légère dans le QCM (voir « La vibration » plus bas).
 // Le bouton « Son » est ajouté dans la barre du haut d'une série (QCM,
 // Atelier, révision des définitions). Le choix est gardé dans localStorage
@@ -62,7 +65,15 @@
     "toucher-hmpf":     { fichier: "toucher-hmpf.mp3",     debut: 0, fin: 0.4,  volume: 1 },     // un « hmpf », souffle avec un peu de voix grave (choisi par David le 11 déc. 2026, à la place du coussin)
     // Quand on clique sur le personnage et qu'il saute (vivant.js) : il retombe dans l'herbe (Pixabay, choisi par David le
     // 11 déc. 2026). Coupé (0,4 s), mis à −24 LUFS : plus doux que le toucher. Joué au moment où il retombe (voir bruit()).
-    saut:               { fichier: "saut.mp3",             debut: 0, fin: 0.4,  volume: 1 }
+    saut:               { fichier: "saut.mp3",             debut: 0, fin: 0.4,  volume: 1 },
+    // Les bruits du geste (22 déc. 2026) : de petits objets, pas des notes. Coupés dans les bruitages ElevenLabs des Shorts
+    // (notes/shorts/sons/elevenlabs), mis au niveau tel qu'un haut-parleur de téléphone le rend : 8 à 10 dB sous « juste »
+    appui:  { fichier: "appui.mp3",  debut: 0, fin: 0.16, volume: 0.5 },    // un verre posé : la réponse touchée
+    tic:    { fichier: "tic.mp3",    debut: 0, fin: 0.09, volume: 0.5 },    // un cran de molette : le score qui monte
+    etoile: { fichier: "etoile.mp3", debut: 0, fin: 0.52, volume: 1 },    // deux verres qui tintent : une étoile gagnée
+    carte:  { fichier: "carte.mp3",  debut: 0, fin: 0.52, volume: 0.5 },    // une page : la carte de définition retournée
+    pas:    { fichier: "pas.mp3",    debut: 0, fin: 0.13, volume: 1 },    // un pas sur la plateforme (mode histoire)
+    porte:  { fichier: "porte.mp3",  debut: 0, fin: 0.58, volume: 1 }     // la porte d'un palier qui s'ouvre
   };
   // La famille de chaque personnage (les autres, DioSL compris : « voix »)
   const FAMILLE = {
@@ -111,28 +122,32 @@
     });
     enCours = [];
   }
-  function jouer(nom, attendre, pardessus) {
+  // ton : la note, en demi-tons au-dessus du son d'origine ; apres : dans combien de secondes
+  function jouer(nom, attendre, pardessus, ton = 0, apres = 0) {
     if (!actif || !contexte()) return;
     const demande = ctx.currentTime;
     tampon(nom).then(son => {
       if (!actif) return;
       const maintenant = ctx.currentTime;
       if (maintenant - demande > 1.5) return;        // fichier arrivé trop tard (connexion lente) : un son en retard gêne plus qu'il n'aide
-      const r = SONS[nom];
-      let quand = maintenant;
+      const r = SONS[nom], vitesse = Math.pow(2, ton / 12), duree = (r.fin - r.debut) / vitesse;
+      // plus la note est haute, plus le son est doux : sans cela, elle paraîtrait plus forte
+      const force = r.volume * VOLUME * Math.pow(10, -ton / 80);
+      let quand = maintenant + Math.max(0, apres - (maintenant - demande));
       if (attendre) quand = Math.max(maintenant, finDuDernier + 0.1);
       else if (!pardessus) couper();
       const source = ctx.createBufferSource(), gain = ctx.createGain();
       source.buffer = son;
-      gain.gain.value = r.volume * VOLUME;
+      source.playbackRate.value = vitesse;
+      gain.gain.value = force;
       source.connect(gain);
       gain.connect(ctx.destination);
       source.start(quand, r.debut);
       const piste = { source, gain };
-      if (!pardessus) finDuDernier = quand + (r.fin - r.debut);
+      if (!pardessus) finDuDernier = quand + duree;
       else {                                          // un son par-dessus (le toucher) : coupé à sa « fin », en fondu, sans « clac »
-        const t1 = quand + (r.fin - r.debut);
-        gain.gain.setValueAtTime(r.volume * VOLUME, quand);
+        const t1 = quand + duree;
+        gain.gain.setValueAtTime(force, quand);
         gain.gain.setTargetAtTime(0, Math.max(quand, t1 - 0.08), 0.025);
         source.stop(t1 + 0.06);
         // on retouche le personnage : le bruit précédent s'efface très vite (pas de vacarme), le nouveau part.
@@ -153,7 +168,19 @@
     if (nom === "juste" || nom === "faux") FINS.forEach(telecharger);
   }
 
-  const juste = () => jouer("juste");
+  // Une suite de bonnes réponses monte la gamme (do, ré, mi, fa, sol) puis reste en haut ; une erreur la ramène en bas
+  const GAMME = [0, 2, 4, 5, 7];
+  let suite = 0;
+  const juste = () => { jouer("juste", false, false, GAMME[Math.min(suite, GAMME.length - 1)]); suite++; };
+  const rompre = () => { suite = 0; };
+  // ---- Les bruits du geste ---- (par-dessus le son en cours, sans jamais le couper)
+  const geste = (nom, ton, apres) => jouer(nom, false, "fete", ton, apres);
+  const appui = () => geste("appui");
+  const tic = (i = 0, n = 1) => geste("tic", n > 1 ? (i / (n - 1)) * 7 : 0);       // le cran monte un peu jusqu'au dernier
+  const etoile = (i = 0, apres = 0) => geste("etoile", [0, 2, 4][i] || 0, apres);
+  const carte = () => geste("carte"), pas = () => geste("pas"), porte = () => geste("porte");
+  // Un bruit dont la page aura besoin : téléchargé d'avance, il part avec le geste
+  const prevoir = (...noms) => { if (actif) noms.forEach(n => { if (SONS[n]) telecharger(n); }); };
   // L'écran « Nouvelle monture » : son fichier est téléchargé d'avance (prechargerMonture), il part avec l'animation
   const monture = nom => { if (SONS["monture-" + nom]) jouer("monture-" + nom); };
   const prechargerMonture = nom => {
@@ -163,7 +190,7 @@
   // Le « Yay ! » au saut de joie de la fin (montures-anime.js, joie) : par-dessus le son de l'écran, sans le couper
   const yay = () => jouer("monture-yay", false, "fete");
   const arreter = () => { if (ctx) couper(); };
-  const faux = () => jouer("faux");
+  const faux = () => { suite = 0; jouer("faux"); };
 
   // ---- La vibration (David, 12 déc. 2026 : « faut que ça soit léger », comme Duolingo) ----
   // Dans le QCM seulement (qcm.html, à chaque réponse). Elle suit le bouton « Son » : son coupé, pas de vibration ; aucun
@@ -237,6 +264,7 @@
   }, true);
   function fin(pourcent, attendre) {
     const p = Number(pourcent) || 0;
+    suite = 0;                      // la série d'après repart de la première note
     // Moins de la moitié : pas de son de fin (les sons de fin sont joyeux) ; le son de la dernière réponse suffit
     if (p < 50) return;
     jouer(p >= 100 ? "fin100" : p >= 80 ? "fin80" : p >= 60 ? "fin60" : "fin40", attendre);
@@ -248,7 +276,7 @@
     if (!actif) return;
     if (!calme()) { telecharger(sonDe(quiEstLa())); telecharger("saut"); }     // le toucher du personnage choisi et le saut (quelques Ko)
     if (toucherSeul) return;
-    telecharger("juste"); telecharger("faux");
+    telecharger("juste"); telecharger("faux"); telecharger("appui");
   }
   function premierGeste() {
     document.removeEventListener("pointerdown", premierGeste, true);
@@ -256,7 +284,7 @@
     if (!actif || !contexte()) return;
     if (!calme()) { tampon(sonDe(quiEstLa())); tampon("saut"); }    // prêts avant le premier toucher ou le premier saut
     if (toucherSeul) return;
-    tampon("juste"); tampon("faux");
+    tampon("juste"); tampon("faux"); tampon("appui");
   }
   if ("requestIdleCallback" in window) requestIdleCallback(preparer, { timeout: 3000 }); else setTimeout(preparer, 1200);
   document.addEventListener("pointerdown", premierGeste, true);
@@ -274,7 +302,7 @@
     actif = !actif;
     try { localStorage.setItem("son", actif ? "oui" : "non"); } catch (e) {}
     mettreAJour();
-    if (actif) juste();                      // on entend tout de suite que le son est revenu
+    if (actif) jouer("juste");                   // on entend tout de suite que le son est revenu
     else if (ctx) couper();
   }
   // Une barre par série : celle du QCM, celle d'un niveau de l'Atelier, celle de la révision des définitions
@@ -296,5 +324,5 @@
     mettreAJour();
   });
 
-  window.Sons = { juste, faux, fin, monture, yay, prechargerMonture, couper: arreter, actif: () => actif, basculer, vibrer };
+  window.Sons = { juste, faux, fin, monture, yay, prechargerMonture, rompre, appui, tic, etoile, carte, pas, porte, prevoir, couper: arreter, actif: () => actif, basculer, vibrer };
 })();

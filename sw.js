@@ -13,7 +13,7 @@
 // =====================================================================
 
 // <versionner> (partie écrite par versionner.py, ne pas modifier à la main)
-const VERSION = "ab0e2e9cf4";
+const VERSION = "1119861e5e";
 const FICHIERS = [
   "accueil.css?v=05ac823d",
   "accueil.js?v=f219091b",
@@ -342,7 +342,10 @@ const FICHIERS = [
   "recherche.js?v=0af7b93d",
   "rythme.js?v=02cf28d5",
   "series.js?v=dae74958",
-  "sons.js?v=a95ba623",
+  "sons.js?v=09bee5ca",
+  "sons/appui.mp3",
+  "sons/carte.mp3",
+  "sons/etoile.mp3",
   "sons/faux.mp3",
   "sons/fin-0.mp3",
   "sons/fin-100.mp3",
@@ -358,7 +361,10 @@ const FICHIERS = [
   "sons/monture-perles.mp3",
   "sons/monture-prisme.mp3",
   "sons/monture-yay.mp3",
+  "sons/pas.mp3",
+  "sons/porte.mp3",
   "sons/saut.mp3",
+  "sons/tic.mp3",
   "sons/toucher-hmpf.mp3",
   "sons/toucher-pop.mp3",
   "sons/toucher-voix.mp3",
