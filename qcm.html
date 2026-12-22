@@ -38,7 +38,7 @@
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js">
 <link rel="stylesheet" href="style.css?v=65c80535">
-<link rel="stylesheet" href="qcm.css?v=13092b1a">
+<link rel="stylesheet" href="qcm.css?v=175f4b80">
 <!-- Espace prof en clair (4 déc. 2026) : l'écran où un prof crée ou modifie une série de classe (#creer/classe/CODE, #mes-series/classe/CODE,
      #modifier/classe/CODE/id) passe dans le monde clair de prof.html. La feuille ne compte que sur ces adresses. -->
 <link rel="stylesheet" href="prof.css?v=dc91661a" media="not all" id="feuille-prof">
@@ -906,12 +906,13 @@
     if (!oui) majPersoTete();
   }
   // Ce que l'élève est en train de faire : « Worth », « Tous les thèmes », « Ta séance du jour », « Mme V., 23 ans »…
+  const NOM_MATIERE = { U41: "Maths", U42: "OGP", U43: "ETSO", U5: "Vision", U3: "Éco" };
   function lieuSerie() {
     if (serieAPart()) return document.getElementById("titre").textContent;
     const cas = serieSpeciale && serieSpeciale.cas;
     const lieu = cas ? cas.titre.split(" : ")[0].split(", ").slice(0, 2).join(", ") : onglet === "entrainement" ? "Entraînement" + (themeEntrainement ? " : " + themeEntrainement : "")
       : onglet === "selection" ? (cheminActuel ? "Mode histoire" : "Questions choisies") : modeRevision ? "Mes erreurs" : themeChoisi === "Tous" ? "Tous les thèmes" : themeChoisi === PREMIERE ? "1re année" : themeChoisi === DEUXIEME ? "2e année" : themeChoisi;
-    return cas ? lieu : epreuveChoisie + " · " + lieu;
+    return cas ? lieu : (NOM_MATIERE[epreuveChoisie] || epreuveChoisie) + " · " + lieu;      // « Vision · Worth »
   }
   function majBarreSerie() {
     const barre = document.getElementById("barre-serie");
