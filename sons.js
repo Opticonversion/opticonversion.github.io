@@ -178,7 +178,13 @@
   const appui = () => geste("appui");
   const tic = (i = 0, n = 1) => geste("tic", n > 1 ? (i / (n - 1)) * 7 : 0);       // le cran monte un peu jusqu'au dernier
   const etoile = (i = 0, apres = 0) => geste("etoile", [0, 2, 4][i] || 0, apres);
-  const carte = () => geste("carte"), pas = () => geste("pas"), porte = () => geste("porte");
+  const carte = () => geste("carte");
+  // Le chemin du mode histoire s'anime tout seul quand on y revient : ces bruits attendent que l'élève ait touché la page
+  // (rien ne sonne à l'arrivée sur une page)
+  let pageTouchee = false;
+  ["pointerdown", "keydown"].forEach(t => document.addEventListener(t, () => { pageTouchee = true; }, { capture: true, once: true }));
+  const pas = () => { if (pageTouchee) geste("pas"); }, porte = () => { if (pageTouchee) geste("porte"); };
+  const gagnee = () => { if (pageTouchee) geste("etoile"); };
   // Un bruit dont la page aura besoin : téléchargé d'avance, il part avec le geste
   const prevoir = (...noms) => { if (actif) noms.forEach(n => { if (SONS[n]) telecharger(n); }); };
   // L'écran « Nouvelle monture » : son fichier est téléchargé d'avance (prechargerMonture), il part avec l'animation
@@ -324,5 +330,5 @@
     mettreAJour();
   });
 
-  window.Sons = { juste, faux, fin, monture, yay, prechargerMonture, rompre, appui, tic, etoile, carte, pas, porte, prevoir, couper: arreter, actif: () => actif, basculer, vibrer };
+  window.Sons = { juste, faux, fin, monture, yay, prechargerMonture, rompre, appui, tic, etoile, carte, pas, porte, gagnee, prevoir, couper: arreter, actif: () => actif, basculer, vibrer };
 })();

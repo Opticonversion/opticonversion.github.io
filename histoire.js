@@ -472,6 +472,7 @@
     });
     if (o.fondu === "sort") { plier(0); return; }
     occuper(o.c); appuyer(o.c); poussiere(b);
+    window.Sons?.pas?.();                         // le petit choc du pas (sons.js : muet tant que la page n'a pas été touchée)
     // il amortit : les genoux plient vite, la plateforme s'enfonce avec lui, puis il se redresse
     await trame(380, u => {
       const p = u < 0.26 ? doux(u / 0.26) : 1 - doux((u - 0.26) / 0.74);
@@ -541,6 +542,7 @@
     porte.classList.add("tombe");
     await attendre(260);
     porte.classList.add("ouverte");
+    window.Sons?.porte?.();
     expression("emerveille", 300);
     // la pièce suivante s'allume
     const e = lire(), p = PALIERS[ip + 1];
@@ -557,6 +559,7 @@
     const e = lire();
     if (!jouable(c, e)) {
       barre.classList.remove("refus"); void barre.offsetWidth; barre.classList.add("refus");
+      window.Sons?.appui?.();
       barre.querySelector(".info-case").innerHTML = '<span class="nom-case">Pas encore ouverte</span><span class="detail-case">Joue d\'abord la case où tu es.</span>';
       annoncer("Pas encore ouverte. Joue d'abord la case où tu es.");
       return;
@@ -655,7 +658,12 @@
     // les cases gagnées « s'allument » l'une après l'autre
     for (const c of nouvelles) {
       const b = carte.querySelector('.case[data-id="' + c.id + '"]');
-      if (b) { b.classList.add("vient-de-gagner"); }
+      if (b) {
+        b.classList.add("vient-de-gagner");
+        // au moment où la coche arrive : quelques étincelles (vivant.js) et un tintement
+        const r = b.getBoundingClientRect();
+        if (r.bottom > 0 && r.top < innerHeight) setTimeout(() => { window.etincelles?.(r.left + r.width / 2, r.top + r.height / 2); window.Sons?.gagnee?.(); }, 380 + 140 * Math.min(3, nouvelles.indexOf(c)));
+      }
     }
     expression("ravi", 300);
     await attendre(500);
@@ -793,6 +801,7 @@
     window.scrollTo({ top: Math.max(0, c.y + carte.getBoundingClientRect().top + scrollY - innerHeight * 0.45), behavior: "instant" });
   }
   function demarrer() {
+    addEventListener("load", () => window.Sons?.prevoir?.("pas", "porte", "etoile", "appui"), { once: true });     // sons.js arrive après ce fichier
     dessiner();
     cadrer();
     const retour = lireRetour();

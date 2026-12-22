@@ -13,7 +13,7 @@
 // =====================================================================
 
 // <versionner> (partie écrite par versionner.py, ne pas modifier à la main)
-const VERSION = "f06d71dcb6";
+const VERSION = "e21fbe9ba9";
 const FICHIERS = [
   "accueil.css?v=05ac823d",
   "accueil.js?v=f219091b",
@@ -67,7 +67,7 @@ const FICHIERS = [
   "gestion.js?v=9ce8d8bf",
   "histoire.css?v=8d2d048c",
   "histoire.html",
-  "histoire.js?v=3165db92",
+  "histoire.js?v=13791421",
   "icones-matieres.js?v=22087986",
   "img/avatar-alpaga-bouche-ouverte.svg",
   "img/avatar-alpaga-choque.svg",
@@ -342,7 +342,7 @@ const FICHIERS = [
   "recherche.js?v=0af7b93d",
   "rythme.js?v=02cf28d5",
   "series.js?v=dae74958",
-  "sons.js?v=09bee5ca",
+  "sons.js?v=1e18284b",
   "sons/appui.mp3",
   "sons/carte.mp3",
   "sons/etoile.mp3",
