@@ -949,6 +949,8 @@
         b.disabled = true;
         if (liste[n].juste && !cache) b.classList.add("bon"); else if (n === i) b.classList.add("mauvais");
       });
+      // Le bon rayon passe des tirets au trait plein en se traçant, depuis la lentille
+      { const l = lignes[liste.findIndex(x => x.juste)]?.querySelector(".t-candidat-trait"); if (l) { l.setAttribute("pathLength", 1); l.classList.add("t-trouve"); } }
       if (!cache) S.revele.push({ type: "rayon", r0, debut: xDepart(), fin: xFin });
       const c = liste[i], bon = liste.find(x => x.juste);
       const deuxieme = essais.rate();
@@ -1144,8 +1146,14 @@
         el("line", { x1: X(s.x1), y1: Y(s.y1), x2: X(s.x2), y2: Y(s.y2), class: "t-trait-eleve" + (s.pointille ? " t-virtuel" : "") }, gEleve);
         if (!s.pointille) flecheDeSens(X(s.x1), Y(s.y1), X(s.x2), Y(s.y2), gEleve);
       };
-      traits.forEach(t => t.segs.forEach(ligne));
-      prolonges.forEach(ligne);
+      // Le dernier rayon tiré se trace sous les yeux, du départ vers l'arrivée ; un prolongement apparaît. Le dessin est refait
+      // au moindre survol : le retard négatif reprend le mouvement là où il en était.
+      const neuf = o => {
+        const passe = performance.now() - (o.ne || -9999), n = gEleve.childNodes.length;
+        return () => { if (passe < 420) [...gEleve.childNodes].slice(n).forEach(x => { x.classList.add("t-neuf"); x.style.setProperty("--deja", -Math.round(passe) + "ms"); if (x.tagName === "line" && !x.classList.contains("t-virtuel")) x.setAttribute("pathLength", 1); }); };
+      };
+      traits.forEach(t => { const f = neuf(t); t.segs.forEach(ligne); f(); });
+      prolonges.forEach(d => { const f = neuf(d); ligne(d); f(); });
       aimants = pointsDuDessin().concat(traits.filter(t => t.arret).map(t => ({ x: t.arret.x, y: t.arret.y, type: "lentille", nom: "l'arrivée sur " + t.arret.lentille })));
       if (outils) croisements(toutes()).forEach(k => { if (!aimants.some(a => meme6(a, k))) aimants.push(k); });
       const rond = (a, r, classe) => { const p = ecran(a); return el("circle", { cx: p.x, cy: p.y, r, class: "t-accroche " + classe }, gAccroches); };
@@ -1197,7 +1205,8 @@
       if (!segs.length) return;
       const rayon = "e" + (S.nbRayons = (S.nbRayons || 0) + 1);
       segs.forEach(sg => { sg.rayon = rayon; });
-      const t = { p1: P1, segs, arret };
+      const t = { p1: P1, segs, arret, ne: performance.now() };
+      if (window.Sons && Sons.trait) Sons.trait();
       traits.push(t); actes.push({ type: "trait", t });
       if (arret) depart = { x: arret.x, y: arret.y, type: "lentille", nom: "l'arrivée sur " + arret.lentille, suite: t };
       dire(arret ? "Ton rayon arrive sur " + arret.lentille + ". Touche le point par où il repart."
@@ -1223,6 +1232,8 @@
     function prolonger(seg) {
       const d = droiteDe(seg);
       if (dejaProlonge(seg)) { dire("Ce rayon est déjà prolongé."); return; }
+      d.ne = performance.now();
+      if (window.Sons && Sons.trait) Sons.trait();
       prolonges.push(d); actes.push({ type: "prolonge", d });
       dire("Rayon prolongé en pointillés. Un croisement de pointillés donne une image virtuelle (ou un objet virtuel).");
       if (mode === "prolonger" && aides.length && prolonges.length >= aides.length) {
@@ -1236,6 +1247,8 @@
     // Le plan focal d'un foyer (là où se forme l'image d'un objet à l'infini)
     function planFocal(foyer) {
       const d = { x1: foyer.x, y1: -v.hmax, x2: foyer.x, y2: v.hmax, pointille: true };
+      d.ne = performance.now();
+      if (window.Sons && Sons.trait) Sons.trait();
       prolonges.push(d); actes.push({ type: "prolonge", d });
       dire("Plan focal de " + foyer.nom + " tracé en pointillés.");
     }
@@ -1281,10 +1294,21 @@
       if (Math.abs(p.y - H / 2) < 3) return { x: mm.x, y: 0, sur: "l'axe" };
       return { x: mm.x, y: mm.y, sur: "" };
     }
+    // Le point vient de s'accrocher à un repère du dessin (n'importe lequel, pas seulement le bon) : un cran, l'anneau se resserre
+    const estRepere = nom => !!nom && nom !== "le quadrillage" && nom !== "l'axe";
+    let dernierCran = 0;
+    function accrocher() {
+      g.classList.remove("t-accroche-net"); void g.getBoundingClientRect(); g.classList.add("t-accroche-net");
+      if (performance.now() - dernierCran < 70) return;
+      dernierCran = performance.now();
+      if (window.Sons && Sons.tic) Sons.tic();
+    }
     function poser(p, libre) {
+      const avant = sur, x0 = posMm.x, y0 = posMm.y;
       const q = { x: Math.max(4, Math.min(W - 4, p.x)), y: c.axe ? H / 2 : Math.max(4, Math.min(H - 4, p.y)) };
       const a = libre ? { ...versMm(q), sur: "" } : aimanter(q);
       posMm = { x: a.x, y: c.axe ? 0 : a.y }; sur = a.sur;
+      if (!enDepart && estRepere(sur) && (sur !== avant || Math.hypot(posMm.x - x0, posMm.y - y0) > 1e-9)) accrocher();
       const x = X(posMm.x), y = Y(posMm.y);
       g.setAttribute("transform", `translate(${x} ${y})`);
       placerEtiquette(x, y);
@@ -1340,7 +1364,6 @@
       if (sur) span((val ? " · " : c.nom + " est ") + "sur " + sur);
       if (!outils) {
         if (!val && !sur) span("Fais glisser " + c.nom + " : il s'aimante au quadrillage et à l'axe.");
-        else if (tactile && !sur) span(" Astuce : pose ton doigt à côté du point pour le voir pendant que tu le déplaces.");
       } else if (!aimants.some(a => a.type === "croisement")) span((val || sur ? " · " : "") + "Pour tracer un rayon, touche deux points du dessin. Pour le prolonger en pointillés, touche-le.");
       else if (!val && !sur && !/croisement/.test($("jeu-consigne").textContent)) span("Amène " + c.nom + " sur le croisement des rayons : touche le croisement, ou fais glisser le réticule doré.");
       else if (!val && !sur) span("Fais glisser le réticule doré, ou touche le croisement.");
@@ -1415,7 +1438,7 @@
       if (appui.deplace) {
         // Le réticule suit le déplacement du doigt (ou de la souris quand on l'a attrapé) sans sauter dessous ; sinon il suit la souris
         if (appui.bouge) poser(appui.doigt || appui.quoi === "cible" ? { x: appui.pos0.x + p.x - appui.p0.x, y: appui.pos0.y + p.y - appui.p0.y } : p);
-        if (appui.bouge && e.pointerType === "touch") loupe.montrer({ x: X(posMm.x), y: Y(posMm.y) }, e, sur && sur !== "le quadrillage" && sur !== "l'axe");
+        if (appui.bouge && e.pointerType === "touch") loupe.montrer({ x: X(posMm.x), y: Y(posMm.y) }, e, estRepere(sur));
       } else if (trace && appui.bouge) {
         // Glisser d'un point à l'autre : aperçu du rayon
         const vise = candidatPres(p, appui.cand), a = ecran(appui.cand), b = vise && !meme(vise, appui.cand) ? ecran(vise) : p;
@@ -1453,6 +1476,8 @@
       else if (depart) dire("Départ : " + depart.nom + ". Touche un point du dessin (un foyer, le centre de la lentille, un point du quadrillage…), ou retouche le départ pour l'annuler.");
       else { if (mode === "prolonger") choisirOutil("placer", false); poser(a.p0); }
       redessiner();
+      // Un petit bruit d'objet posé quand le réticule a été déplacé (accroché, son cran a déjà sonné)
+      if (a.deplace && a.bouge && !estRepere(sur) && window.Sons && Sons.appui) Sons.appui();
       // Le point est posé : au téléphone, « Valider » vient à l'écran s'il était resté dessous
       if (bouge && etroit() && bValider && bValider.getBoundingClientRect().bottom > innerHeight - 4) cadrerSousDessin(true, "");
     };
@@ -1486,7 +1511,7 @@
         let best = null, db = 60;
         aimants.forEach(a => { const d = Math.hypot(X(a.x) - X(posMm.x), c.axe ? 0 : Y(a.y) - Y(posMm.y)); if (d < db) { db = d; best = a; } });
         if (!best) dire("Aucun repère tout près : rapproche " + c.nom + " avec les flèches, puis Espace.");
-        if (best) { posMm = { x: best.x, y: c.axe ? 0 : best.y }; sur = best.nom; pose = true; bouge = true; if (bValider) bValider.disabled = false; g.setAttribute("transform", `translate(${X(posMm.x)} ${Y(posMm.y)})`); placerEtiquette(X(posMm.x), Y(posMm.y)); message = ""; dire(); }
+        if (best) { posMm = { x: best.x, y: c.axe ? 0 : best.y }; sur = best.nom; accrocher(); pose = true; bouge = true; if (bValider) bValider.disabled = false; g.setAttribute("transform", `translate(${X(posMm.x)} ${Y(posMm.y)})`); placerEtiquette(X(posMm.x), Y(posMm.y)); message = ""; dire(); }
         e.preventDefault();
       } else if (e.key === "Enter") { if (bouge) valider(); else dire("Déplace d'abord " + c.nom + " avec les flèches."); e.preventDefault(); }
       else if (outils && (e.key === "n" || e.key === "N")) {
@@ -1514,7 +1539,10 @@
           else if (dist <= 1.5) piste = "Tu n'es pas loin : l'image est exactement là où " + (sens ? "les prolongements des rayons" : "les rayons") + " se croisent. Pose le point <b>sur le croisement</b>, il s'y aimante.";
           else piste = "Ton point est loin de l'image : elle est exactement là où " + (sens ? "les prolongements des rayons" : "les rayons") + " se croisent. Pose le point <b>sur le croisement</b>, il s'y aimante.";
         } else if (c.axe) piste = (posMm.x < c.x ? "Trop à gauche" : "Trop à droite") + (dist <= 1.5 ? ", mais tout près." : ".");
-        else piste = "Regarde où le point est vraiment.";
+        // Aucune règle particulière : on dit de quel côté il s'est trompé, comme pour un point de l'axe
+        else if (Math.abs(posMm.x - c.x) / v.carreauX > tol) piste = "Ton point est " + (posMm.x < c.x ? "trop à gauche" : "trop à droite") + (dist <= 1.5 ? ", mais tout près." : ".");
+        else if (posMm.y * c.y < 0) piste = "Ton point est du mauvais côté de l'axe.";
+        else piste = "Le point est à la bonne distance de la lentille, mais trop " + (Math.abs(posMm.y) < Math.abs(c.y) ? "près" : "loin") + " de l'axe.";
             return piste;
     }
     let dejaRate = false;
@@ -1775,7 +1803,7 @@
       choisis.push(p);
       g.classList.add("t-choisi");
       if (b) { b.classList.add("choisi"); b.setAttribute("aria-pressed", "true"); }
-      if (choisis.length < 2) return;
+      if (choisis.length < 2) { if (window.Sons && Sons.appui) Sons.appui(); return; }
       document.querySelectorAll("#jeu-actions button").forEach(x => { x.disabled = true; });
       const [a, b2] = choisis;
       if (Math.abs(a.x - b2.x) > 1e-6) {
@@ -2300,6 +2328,7 @@
         b.setAttribute("aria-pressed", choisie === t);
         b.onclick = () => {
           choisie = choisie === t ? null : t; puces(); rendre();
+          if (choisie && window.Sons && Sons.appui) Sons.appui();
           aideSchema(choisie ? "Touche sur le dessin l'endroit où va « " + t.etiquette + " »" + (typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches ? "." : " (au clavier : Maj+Tab pour remonter jusqu'aux emplacements du dessin, puis Entrée).") : "");
           const meme = [...zone.querySelectorAll(".etiquette-schema")].find(x => x.textContent === t.etiquette); if (meme) meme.focus({ preventScroll: true });
         };
@@ -3899,6 +3928,7 @@
     etat = { erreurs: 0, corrigees: 0, indice: false, ratees: [], resultats: [], notes: [] };
     majEnjeu();
     nettoyerGlisser();
+    if (window.Sons && Sons.prevoir) Sons.prevoir("trait", "tic", "etoile");      // prêts avant le premier geste
     ouverture = true;                 // les rayons déjà donnés se tracent une fois, à l'ouverture du niveau
     if (N.defi) jouerDefi(N);
     else { nouvelleScene(N, N.systeme); etape(0); }

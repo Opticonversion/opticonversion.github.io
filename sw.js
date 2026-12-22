@@ -13,7 +13,7 @@
 // =====================================================================
 
 // <versionner> (partie écrite par versionner.py, ne pas modifier à la main)
-const VERSION = "355498c3f8";
+const VERSION = "5619c719fe";
 const FICHIERS = [
   "accueil.css?v=05ac823d",
   "accueil.js?v=f219091b",
@@ -342,7 +342,7 @@ const FICHIERS = [
   "recherche.js?v=0af7b93d",
   "rythme.js?v=05866edc",
   "series.js?v=dae74958",
-  "sons.js?v=1e18284b",
+  "sons.js?v=9205f414",
   "sons/appui.mp3",
   "sons/carte.mp3",
   "sons/etoile.mp3",
@@ -368,12 +368,13 @@ const FICHIERS = [
   "sons/toucher-hmpf.mp3",
   "sons/toucher-pop.mp3",
   "sons/toucher-voix.mp3",
+  "sons/trait.mp3",
   "specificites-U3.js?v=df9dbcdc",
   "specificites-U41.js?v=bd5cd703",
   "specificites-U42.js?v=33080df6",
   "specificites-U43.js?v=d64dab99",
   "specificites-U5.js?v=67020765",
-  "style.css?v=30e7393d",
+  "style.css?v=fda4d6eb",
   "sujets-U3.js?v=f1429d02",
   "sujets-U41.js?v=85599410",
   "sujets-U42.js?v=c6f50368",
@@ -384,7 +385,7 @@ const FICHIERS = [
   "traces-U5.js?v=6c873d8a",
   "traces-controle.js?v=1abad619",
   "traces.html",
-  "traces.js?v=d05e881d",
+  "traces.js?v=3f7bb6bb",
   "videos.js?v=3f2ec5a5",
   "vivant.js?v=a68ef2c9"
 ];

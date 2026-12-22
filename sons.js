@@ -17,7 +17,7 @@
 //   Sons.monture(nom)            une nouvelle monture (normale, perles, prisme,
 //                                or, etoiles, epreuves, miroir) ; Sons.yay() son « Yay ! »
 //                                au saut de joie de la fin ; Sons.couper().
-//   Sons.appui(), Sons.tic(i, n), Sons.etoile(i), Sons.carte(), Sons.pas(), Sons.porte()
+//   Sons.appui(), Sons.tic(i, n), Sons.etoile(i), Sons.carte(), Sons.trait(), Sons.pas(), Sons.porte()
 //                                les bruits d'objets du geste (voir « Les bruits du geste » plus bas) ;
 //   Sons.vibrer(juste)           une vibration légère dans le QCM (voir « La vibration » plus bas).
 // Le bouton « Son » est ajouté dans la barre du haut d'une série (QCM,
@@ -71,6 +71,7 @@
     appui:  { fichier: "appui.mp3",  debut: 0, fin: 0.16, volume: 0.5 },    // un verre posé : la réponse touchée
     tic:    { fichier: "tic.mp3",    debut: 0, fin: 0.09, volume: 0.5 },    // un cran de molette : le score qui monte
     etoile: { fichier: "etoile.mp3", debut: 0, fin: 0.52, volume: 1 },    // deux verres qui tintent : une étoile gagnée
+    trait:  { fichier: "trait.mp3",  debut: 0, fin: 0.3,  volume: 0.5 },    // un coup de crayon : un rayon tiré ou prolongé (Atelier)
     carte:  { fichier: "carte.mp3",  debut: 0, fin: 0.52, volume: 0.5 },    // une page : la carte de définition retournée
     pas:    { fichier: "pas.mp3",    debut: 0, fin: 0.13, volume: 1 },    // un pas sur la plateforme (mode histoire)
     porte:  { fichier: "porte.mp3",  debut: 0, fin: 0.58, volume: 1 }     // la porte d'un palier qui s'ouvre
@@ -179,6 +180,7 @@
   const tic = (i = 0, n = 1) => geste("tic", n > 1 ? (i / (n - 1)) * 7 : 0);       // le cran monte un peu jusqu'au dernier
   const etoile = (i = 0, apres = 0) => geste("etoile", [0, 2, 4][i] || 0, apres);
   const carte = () => geste("carte");
+  const trait = () => geste("trait");
   // Le chemin du mode histoire s'anime tout seul quand on y revient : ces bruits attendent que l'élève ait touché la page
   // (rien ne sonne à l'arrivée sur une page)
   let pageTouchee = false;
@@ -330,5 +332,5 @@
     mettreAJour();
   });
 
-  window.Sons = { juste, faux, fin, monture, yay, prechargerMonture, rompre, appui, tic, etoile, carte, pas, porte, gagnee, prevoir, couper: arreter, actif: () => actif, basculer, vibrer };
+  window.Sons = { juste, faux, fin, monture, yay, prechargerMonture, rompre, appui, tic, etoile, carte, trait, pas, porte, gagnee, prevoir, couper: arreter, actif: () => actif, basculer, vibrer };
 })();

@@ -1687,6 +1687,14 @@ main.page-atelier.en-jeu { max-width: min(1240px, max(940px, calc((100vh - 334px
 .trace .t-fait-net { animation: mise-au-point 900ms var(--sortie) backwards; animation-delay: 420ms; }
 .trace .t-vient { animation: vient 420ms ease-out backwards; animation-delay: 420ms; }
 .trace .t-anneau-net { fill: none; stroke: var(--f-or); stroke-width: 1.8; opacity: 0; pointer-events: none; transform-box: fill-box; transform-origin: center; animation: anneau-net 1100ms var(--sortie) 420ms; }
+/* Le rayon que l'élève vient de tirer se trace du départ vers l'arrivée ; son prolongement apparaît (traces.js, redessiner) */
+.trace line.t-neuf:not(.t-virtuel) { stroke-dasharray: 1; animation: se-trace 380ms var(--sortie) var(--deja, 0ms) backwards; }
+.trace .t-neuf:not(line), .trace line.t-neuf.t-virtuel { animation: vient 300ms ease-out calc(var(--deja, 0ms) + 80ms) backwards; }
+/* Le bon rayon d'une étape « que devient ce rayon ? » : des tirets au trait plein, depuis la lentille */
+.trace .t-candidat.t-juste .t-trouve, .trace .t-candidat.t-corrige .t-trouve { stroke-dasharray: 1; animation: se-trace 480ms var(--sortie) backwards; }
+/* Le réticule s'accroche à un repère : l'anneau se resserre une fois */
+.trace .t-cible.t-accroche-net .t-cible-anneau { transform-box: fill-box; transform-origin: center; animation: accroche-net 220ms var(--sortie); }
+@keyframes accroche-net { from { transform: scale(1.45); } }
 @keyframes se-trace { from { stroke-dashoffset: 1; } }
 @keyframes vient { from { opacity: 0; } }
 @keyframes mise-au-point { from { opacity: 0; filter: blur(9px); } 50% { opacity: 1; } }
