@@ -55,59 +55,16 @@ window.TUNNEL = {
   // Lignes déjà écrites dans les pages (calculateurs.html, sous Prentice) : visibles seulement une fois la fiche ouverte
   document.querySelectorAll("[data-fiche-gratuite]").forEach(el => { el.hidden = !T.fiche.ouverte; });
 
-  // ---------- Fin de série du QCM en Vision : « Préviens-moi quand le guide sort » ----------
-  // Décidé par David le 28 nov. 2026 : on récolte les adresses dès maintenant (collection Firestore `lettre`,
-  // source "guide", via window.inscrireLettre de compte.js), importées dans MailerLite mi-décembre, dans un
-  // groupe à part qui ne reçoit que l'annonce du guide. qcm.html décide OÙ et QUAND (Vision, pas aux premiers pas,
-  // jamais avec une autre demande) ; ici : une fois par visite, jamais si ce navigateur est déjà inscrit.
+  // ---------- Fin de série du QCM en Vision : une ligne vers le guide ----------
+  // Le guide est sorti le 19 déc. 2026 : la ligne remplace l'ancien formulaire « Préviens-moi ».
+  // qcm.html décide OÙ et QUAND (Vision, pas aux premiers pas, jamais avec une autre demande) ; ici : une fois par visite.
   window.ligneGuideBilan = () => {
-    if (lire("guide-inscrit") === "1" || lire("lettre") === "1") return null;
+    if (!T.vente.ouverte) return null;
     try { if (sessionStorage.getItem("guide-bilan-vu") === "1") return null; sessionStorage.setItem("guide-bilan-vu", "1"); } catch (e) {}
-    const form = document.createElement("form");
-    form.className = "bilan-guide";
-    form.noValidate = true;
-    form.innerHTML =
-      '<label for="guide-email">Le guide des pièges de calcul en Vision (9 €) sort le 25 janvier. Laisse ton e-mail pour être prévenu.</label>' +
-      '<div class="bilan-guide-ligne">' +
-      '<input id="guide-email" type="email" autocomplete="email" inputmode="email" maxlength="254" required placeholder="prenom@gmail.com" aria-describedby="guide-etat guide-mention">' +
-      '<button class="bouton secondaire" type="submit">Préviens-moi</button>' +
-      "</div>" +
-      '<p id="guide-etat" class="lettre-etat" role="status" aria-live="polite"></p>' +
-      '<p id="guide-mention" class="bilan-guide-mention">Ton adresse sert seulement à te prévenir de sa sortie. <a href="confidentialite.html#guide">Ce qu\'on en fait</a></p>';
-    const champ = form.querySelector("input"), bouton = form.querySelector("button"), etat = form.querySelector(".lettre-etat");
-    form.addEventListener("submit", async ev => {
-      ev.preventDefault();
-      const adresse = champ.value.trim().toLowerCase();
-      etat.className = "lettre-etat";
-      if (!adresseValide(adresse)) {
-        etat.textContent = MESSAGES.adresse;
-        etat.classList.add("erreur");
-        champ.setAttribute("aria-invalid", "true");
-        champ.focus();
-        return;
-      }
-      champ.removeAttribute("aria-invalid");
-      if (typeof window.inscrireLettre !== "function") { etat.textContent = MESSAGES.reseau; etat.classList.add("erreur"); return; }
-      bouton.disabled = true;
-      etat.textContent = "Envoi…";
-      try {
-        await window.inscrireLettre(adresse, "guide");
-        try { localStorage.setItem("guide-inscrit", "1"); } catch (e) {}
-        window.compter?.("guide-inscription", "Inscription : prévenir de la sortie du guide");   // jamais l'adresse
-        const merci = document.createElement("p");
-        merci.className = "bilan-guide-merci";
-        merci.tabIndex = -1;
-        merci.textContent = "C'est noté : on t'écrit à " + adresse + " quand le guide sort.";
-        form.replaceWith(merci);
-        merci.focus({ preventScroll: true });
-      } catch (err) {
-        console.error(err);
-        etat.textContent = MESSAGES[err && err.code] || "L'inscription n'a pas marché. Réessaie dans un moment.";
-        etat.classList.add("erreur");
-        bouton.disabled = false;
-      }
-    });
-    return form;
+    const p = document.createElement("p");
+    p.className = "bilan-guide";
+    p.innerHTML = 'Le guide des pièges de calcul en Vision est sorti (9\u00a0€). <a href="pdf-u5.html">Voir le guide</a>';
+    return p;
   };
 
   // ---------- Blocs « lettre » (accueil, profil, notions) ----------
