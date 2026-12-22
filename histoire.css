@@ -1,14 +1,15 @@
 /* Mode histoire (histoire.html) : le chemin de cases de chaque épreuve. Couleurs et polices du site (style.css), chargé après lui.
    Décors : decors.js ; logique : histoire.js. */
-.page-histoire { padding-bottom: 180px; }
 .page-histoire main { max-width: 640px; margin: 0 auto; padding: 10px 18px 0; }
+.titre-page { margin: 0; } .mode-histoire, .compte-matiere { display: none; }
+.panneau-histoire { display: contents; }   /* téléphone : la barre et les ronds se placent seuls ; ordinateur : une colonne (fin du fichier) */
 .page-histoire footer { display: none; }   /* la barre de la case prend le bas de l'écran */
 .titre-histoire { font-family: var(--titre); font-weight: 1000; font-size: clamp(1.9rem, 6vw, 2.5rem); margin: 18px 0 4px; }
 .sous-titre-histoire { color: var(--doux); margin: 0 0 8px; max-width: 34em; }
 /* Les matières : des ronds à icône rangés au bord droit du décor (20 déc. 2026, demande de David ; avant, sous 1100 px, des
    onglets à mots en haut de la page, hors de l'écran dès qu'on suit le chemin). L'anneau autour = les cases faites.
    La colonne part du coin haut du décor et reste collée sous l'en-tête quand on descend le chemin (sticky, sans hauteur :
-   elle ne pousse rien). Dès qu'il y a la place, elle sort du décor ; à 1100 px, le nom s'écrit sous chaque icône. */
+   elle ne pousse rien). Sur ordinateur (22 déc. 2026) : une liste dans le panneau de gauche, avec les cases faites (fin du fichier). */
 .matieres-histoire { position: sticky; z-index: 6; top: 68px; height: 0; display: flex; flex-direction: column; align-items: flex-end; gap: 2px;
   margin-right: calc(-1 * clamp(14px, (100vw - 640px) / 2 + 6px, 76px)); pointer-events: none; }
 .matieres-histoire a { flex: none; pointer-events: auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; width: 46px; min-height: 46px; margin-top: 2px; border-radius: 14px; color: var(--doux); text-decoration: none; }
@@ -23,16 +24,8 @@
 .matieres-histoire a[aria-current] { color: var(--accent-texte); }
 .matieres-histoire a[aria-current] .disque-matiere { --plat: rgb(var(--accent-rgb)); --i2: color-mix(in srgb, var(--encre) 45%, var(--plat)); color: var(--encre); }
 .matieres-histoire a:focus-visible { outline: 3px solid var(--or); outline-offset: 2px; }
-@media (min-width: 721px) { .matieres-histoire { top: 84px; } }
 /* téléphone peu haut : ronds un peu plus petits, pour que les cinq tiennent entre l'en-tête et la barre de la case */
 @media (max-width: 720px) and (max-height: 560px) { .matieres-histoire { gap: 0; } .matieres-histoire a { min-height: 42px; margin-top: 0; } .rond-matiere { width: 40px; height: 40px; } .disque-matiere .ico-matiere-svg { width: 21px; height: 21px; } }
-@media (min-width: 1100px) {
-  .matieres-histoire { margin-right: -114px; gap: 4px; }
-  .matieres-histoire a { width: 76px; padding: 4px 0; }
-  .rond-matiere { width: 58px; height: 58px; padding: 4px; box-shadow: none; }
-  .disque-matiere .ico-matiere-svg { width: 30px; height: 30px; }
-  .nom-matiere { display: block; }
-}
 @media (prefers-reduced-motion: reduce) { .rond-matiere, .disque-matiere { transition: none; } .matieres-histoire a:hover .rond-matiere { transform: none; } }
 /* Changer de matière sans recharger (changerMatiere, histoire.js) : l'ancien chemin part dans le flou (.part), le nouveau se met au point (.arrive) */
 .titre-histoire, .sous-titre-histoire, .plateau, .barre-dedans { transition: opacity 200ms, filter 200ms; }
@@ -42,52 +35,55 @@ main.arrive .plateau { animation-duration: 640ms; }
 @keyframes net-chemin { from { opacity: 0; filter: blur(9px); } }
 
 /* ---------- La carte ---------- */
-/* Les pièces du chemin restent sombres, même sur le site clair : leurs textes et leurs ors gardent les teintes d'avant */
-.plateau { --texte: #f3eee4; --or: #d9b26f; --or-clair: #ecd3a0; }
+.plateau { --texte: var(--encre); --or: #d99f33; --or-clair: #f8dc9a; }
 .plateau { position: relative; margin: 0 -18px; overflow: hidden; display: flex; flex-direction: column-reverse; }   /* paliers rangés 1 → 4, le 1er en bas */
 .plateau .palier { position: relative; margin: 0; padding: 0; background: transparent; border: none; border-radius: 0; box-shadow: none; max-width: none; }
 .plateau .palier::before, .plateau .palier::after { content: none; }
-/* Chaque palier est une pièce : ses couleurs (sol, lames du parquet, mur, plinthe, chemin, jetons pas encore ouverts) */
-.decor-examen { --haut-mur: #4b6a5a; --sol: #1e2b2c; --lame: #25363a; --mur: #3b5648; --plinthe: #2a3e34; --route: #3b514e; --jeton: #4d655d; --jeton-clair: #5a756b; --tranche: #33463f; --chiffre: #c5d6ce; }
-.decor-couple { --haut-mur: #704466; --sol: #2b1f2c; --lame: #36273b; --mur: #5b3552; --plinthe: #44263d; --route: #4f3b52; --jeton: #66516b; --jeton-clair: #765f7c; --tranche: #473749; --chiffre: #decde2; }
-.decor-lentilles { --haut-mur: #3a7080; --sol: #172a33; --lame: #1d3641; --mur: #2c5b69; --plinthe: #1f4450; --route: #2f4d59; --jeton: #46687a; --jeton-clair: #52788c; --tranche: #2e4754; --chiffre: #cbe0ea; }
-.decor-fond { --haut-mur: #88553a; --sol: #2c201a; --lame: #382921; --mur: #70432c; --plinthe: #563220; --route: #523a30; --jeton: #6e5346; --jeton-clair: #806152; --tranche: #4b382f; --chiffre: #ead7ca; }
+/* Chaque palier est une pièce, en plein jour (22 déc. 2026) : une teinte par pièce, plus bas, et tout le reste s'en déduit
+   (sol, lames du parquet, mur, plinthe, jetons pas encore ouverts, icônes). */
+[class*="decor-"] {
+  --sol: color-mix(in srgb, var(--teinte) 9%, #fff6e2); --lame: color-mix(in srgb, var(--teinte) 17%, #fff6e2);
+  --mur: color-mix(in srgb, var(--teinte) 48%, #fff); --plinthe: color-mix(in srgb, var(--teinte) 72%, #fff); --haut-mur: color-mix(in srgb, var(--teinte) 80%, #fff);
+  --jeton: color-mix(in srgb, var(--teinte) 38%, #fff); --jeton-clair: #fffdf6; --tranche: color-mix(in srgb, var(--teinte) 62%, #fff); --chiffre: color-mix(in srgb, var(--teinte) 72%, #1b2233); }
+.decor-examen { --teinte: #4b6a5a; }
+.decor-couple { --teinte: #704466; }
+.decor-lentilles { --teinte: #3a7080; }
+.decor-fond { --teinte: #88553a; }
 /* Économie-gestion (U3) : la boutique (turquoise sombre), la caisse (ardoise), le bureau du gérant (olive), le droit (bordeaux) */
-.decor-boutique { --haut-mur: #45807a; --sol: #182927; --lame: #1e3330; --mur: #33665f; --plinthe: #244c47; --route: #31504c; --jeton: #4a6b66; --jeton-clair: #577b76; --tranche: #30474a; --chiffre: #cde5e1; }
-.decor-caisse { --haut-mur: #4f6488; --sol: #1b2130; --lame: #222a3c; --mur: #3d4f70; --plinthe: #2c3a55; --route: #39465e; --jeton: #52607a; --jeton-clair: #606f8b; --tranche: #363f53; --chiffre: #d0daec; }
-.decor-gerant { --haut-mur: #6b7046; --sol: #23251a; --lame: #2d3021; --mur: #555a35; --plinthe: #3f4327; --route: #474a35; --jeton: #61654a; --jeton-clair: #6f7456; --tranche: #42452f; --chiffre: #e0e2c8; }
-.decor-droit { --haut-mur: #7c3b45; --sol: #281619; --lame: #331d21; --mur: #642e37; --plinthe: #4b2129; --route: #4e3034; --jeton: #69474c; --jeton-clair: #7a555a; --tranche: #48302f; --chiffre: #ebcfd2; }
+.decor-boutique { --teinte: #45807a; }
+.decor-caisse { --teinte: #4f6488; }
+.decor-gerant { --teinte: #6b7046; }
+.decor-droit { --teinte: #7c3b45; }
 /* OGP (U42) : la salle de TP (indigo), le cabinet des instruments (ocre), le coin photo (vert sapin), la lumière (violet) */
-.decor-tp { --haut-mur: #4f5b9a; --sol: #1b1d30; --lame: #22253c; --mur: #3e4880; --plinthe: #2c345f; --route: #3a4062; --jeton: #525a85; --jeton-clair: #616a96; --tranche: #373d5a; --chiffre: #d4d8f0; }
-.decor-instruments { --haut-mur: #8a7440; --sol: #2a2416; --lame: #352d1c; --mur: #6f5c31; --plinthe: #544524; --route: #514631; --jeton: #6e6449; --jeton-clair: #807558; --tranche: #4b432f; --chiffre: #ece0c2; }
-.decor-champs { --haut-mur: #3f7356; --sol: #16261d; --lame: #1c3025; --mur: #305d44; --plinthe: #224632; --route: #2f4a3a; --jeton: #46664f; --jeton-clair: #52765d; --tranche: #2e4636; --chiffre: #cde6d5; }
-.decor-lumiere { --haut-mur: #6a4a8f; --sol: #1f1829; --lame: #282034; --mur: #553a75; --plinthe: #3f2a58; --route: #463a58; --jeton: #5f5178; --jeton-clair: #6e6089; --tranche: #423852; --chiffre: #e0d6f0; }
+.decor-tp { --teinte: #4f5b9a; }
+.decor-instruments { --teinte: #8a7440; }
+.decor-champs { --teinte: #3f7356; }
+.decor-lumiere { --teinte: #6a4a8f; }
 /* ETSO (U43) : la chaîne des images (bleu pétrole), l'œil et l'instrument (brique), l'atelier de mécanique (acier), les appareils (prune) */
-.decor-chaine { --haut-mur: #3e6e84; --sol: #15232b; --lame: #1b2c36; --mur: #2f5a6d; --plinthe: #224453; --route: #30495a; --jeton: #47657a; --jeton-clair: #54758b; --tranche: #2f4554; --chiffre: #cfe2ec; }
-.decor-regard { --haut-mur: #8c513d; --sol: #2b1c17; --lame: #36241e; --mur: #72402f; --plinthe: #573022; --route: #523a31; --jeton: #6e5248; --jeton-clair: #806056; --tranche: #4b3730; --chiffre: #ecd5cb; }
-.decor-meca { --haut-mur: #5d6b78; --sol: #1c2026; --lame: #242a31; --mur: #4a5662; --plinthe: #36404a; --route: #3f4750; --jeton: #58626d; --jeton-clair: #67727e; --tranche: #3b434c; --chiffre: #d6dde4; }
-.decor-appareils { --haut-mur: #7d4a6e; --sol: #261a23; --lame: #31212d; --mur: #643a58; --plinthe: #4b2a42; --route: #4c3647; --jeton: #664f61; --jeton-clair: #775d71; --tranche: #463543; --chiffre: #e8d3e2; }
+.decor-chaine { --teinte: #3e6e84; }
+.decor-regard { --teinte: #8c513d; }
+.decor-meca { --teinte: #5d6b78; }
+.decor-appareils { --teinte: #7d4a6e; }
 /* Maths (U41) : la salle de classe (bleu marine), le temps qui passe (mauve), les jeux de hasard (vert), les lois (moutarde) */
-.decor-classe { --haut-mur: #4a6896; --sol: #182030; --lame: #1f283b; --mur: #3a547c; --plinthe: #2a3e5e; --route: #36455e; --jeton: #4f5f7a; --jeton-clair: #5d6e8b; --tranche: #344055; --chiffre: #d2dcec; }
-.decor-integrales { --haut-mur: #5e5494; --sol: #1d1a2e; --lame: #262238; --mur: #4a4278; --plinthe: #363059; --route: #403b5c; --jeton: #585279; --jeton-clair: #67608a; --tranche: #3c3853; --chiffre: #dcd8f0; }
-.decor-stats { --haut-mur: #4d7d55; --sol: #18241a; --lame: #1f2e21; --mur: #3c6443; --plinthe: #2c4b32; --route: #354a39; --jeton: #4c654f; --jeton-clair: #59755c; --tranche: #334536; --chiffre: #d2e6d4; }
-.decor-lois { --haut-mur: #8f7a3a; --sol: #2a2515; --lame: #352e1b; --mur: #73622d; --plinthe: #574a21; --route: #524931; --jeton: #6f6649; --jeton-clair: #817758; --tranche: #4b442f; --chiffre: #ede2c0; }
-.tete-palier { position: absolute; z-index: 3; left: 22px; bottom: 22px; max-width: min(40%, 230px); pointer-events: none; }
-.tete-palier h2 { margin: 0 0 2px; font-family: var(--titre); font-weight: 1000; font-size: clamp(1.15rem, 4.6vw, 1.5rem); line-height: 1.15; color: var(--or-clair); }
-.num-palier { font-family: var(--titre); font-weight: 800; font-size: 0.92rem; color: var(--chiffre); }
+.decor-classe { --teinte: #4a6896; }
+.decor-integrales { --teinte: #5e5494; }
+.decor-stats { --teinte: #4d7d55; }
+.decor-lois { --teinte: #8f7a3a; }
+.tete-palier { position: absolute; z-index: 3; left: 22px; bottom: 22px; max-width: min(42%, 230px); padding: 11px 15px; background: var(--carte); border-radius: 15px; box-shadow: 0 5px 0 rgba(60, 40, 0, 0.14); pointer-events: none; }
+.tete-palier h2 { margin: 0 0 2px; font-family: var(--titre); font-weight: 1000; font-size: clamp(1.15rem, 4.6vw, 1.5rem); line-height: 1.15; color: var(--encre); }
+.num-palier { font-family: var(--titre); font-weight: 800; font-size: 0.92rem; color: var(--doux); }
 .flou { position: absolute; inset: 0; background: var(--sol); transition: filter 900ms var(--sortie); }
-/* palier fermé : la pièce est dans le noir, on devine les meubles */
-.palier.ferme .flou { filter: brightness(0.7) saturate(0.7) blur(2px); }
+/* palier fermé : la pièce est pâle et floue, on devine les meubles */
+.palier.ferme .flou { filter: saturate(0.6) opacity(0.72) blur(2px); }
 .palier.ferme .tete-palier { max-width: min(56%, 300px); }
 @media (max-width: 360px) { .palier.ferme .tete-palier { max-width: 50%; } }
-.palier.ferme .tete-palier h2 { color: var(--chiffre); }
 .palier.mise-au-point .flou { animation: net-palier 1100ms var(--sortie); }
-@keyframes net-palier { from { filter: brightness(0.7) saturate(0.7) blur(7px); } to { filter: none; } }
+@keyframes net-palier { from { filter: saturate(0.6) opacity(0.72) blur(7px); } to { filter: none; } }
 
 /* le décor de la pièce : parquet, mur du fond percé d'une porte, meubles posés à côté du chemin */
 .sol { position: absolute; inset: 0; width: 100%; height: 100%; }
 /* les murs des côtés, vus d'en haut : deux bandes fines qui ferment la pièce */
-.flou::before, .flou::after { content: ""; position: absolute; top: 0; bottom: 0; z-index: 3; width: 7px; background: var(--haut-mur); }
+.flou::before, .flou::after { content: ""; position: absolute; top: 0; bottom: 0; z-index: 3; width: 9px; background: var(--haut-mur); }
 .flou::before { left: 0; } .flou::after { right: 0; }
 .sol pattern rect { fill: var(--lame); }
 .mur { position: absolute; left: 0; right: 0; top: 0; z-index: 2; pointer-events: none; }
@@ -95,11 +91,10 @@ main.arrive .plateau { animation-duration: 640ms; }
 .face-mur { fill: var(--mur); }
 .haut-mur { fill: var(--haut-mur); }
 .plinthe { fill: var(--plinthe); }
-.ombre-mur { fill: rgba(0, 0, 0, 0.24); }
+.ombre-mur { fill: rgba(60, 40, 0, 0.12); }
 .cadre-porte { fill: #a96f3a; }
 .meubles, .lueurs { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
 .lueurs { display: none; }
-.palier.ferme .lueurs { display: block; }
 .decor { position: absolute; }
 .decor svg { display: block; width: 100%; height: auto; overflow: visible; }
 .porte { position: absolute; z-index: 4; }
@@ -125,8 +120,8 @@ main.arrive .plateau { animation-duration: 640ms; }
 
 .route { position: absolute; left: 0; top: 0; z-index: 1; overflow: visible; clip-path: inset(0 -40px); }
 .route path { fill: none; stroke-linecap: round; }
-.route-fond { stroke: var(--route); stroke-width: 22; }
-.route-or { stroke: #b3945c; stroke-width: 22; }
+.route-fond { stroke: #ecd6a6; stroke-width: 26; }
+.route-or { stroke: #d3a146; stroke-width: 26; }
 
 /* ---------- Les cases : des plateformes rondes, vues un peu d'en haut (aplats : un dessus, un bord, une tranche) ----------
    Réglages d'une case : --l largeur, --f hauteur du dessus (un ovale), --ep épaisseur de la tranche.
@@ -138,7 +133,7 @@ main.arrive .plateau { animation-duration: 640ms; }
   position: absolute; width: var(--l); height: var(--l); margin: calc(var(--l) / -2) 0 0 calc(var(--l) / -2); padding: 0;
   border: none; background: none; cursor: pointer; color: var(--chiffre); font: inherit; -webkit-tap-highlight-color: transparent; }
 /* l'ombre au sol, sous toutes les plateformes */
-.case::after { content: ""; position: absolute; z-index: -1; left: -3px; right: -3px; top: 16px; height: var(--f); border-radius: 50%; background: rgba(0, 0, 0, 0.34); }
+.case::after { content: ""; position: absolute; z-index: -1; left: -3px; right: -3px; top: 16px; height: var(--f); border-radius: 50%; background: rgba(60, 40, 0, 0.18); }
 .jeton { position: absolute; left: 0; top: calc(11px - var(--ep)); display: grid; place-items: center; width: 100%; height: var(--f); border-radius: 50%;
   background: var(--bord); box-shadow: 0 var(--ep) 0 var(--cote);
   transition: transform 260ms var(--rebond), box-shadow 160ms, background var(--vite); }
@@ -155,20 +150,20 @@ main.arrive .plateau { animation-duration: 640ms; }
 .case.fermee { cursor: default; }
 .case.fermee:hover .jeton, .case.fermee:active .jeton { transform: none; box-shadow: 0 var(--ep) 0 var(--cote); }
 /* faite : en or, avec sa coche */
-.case.faite { --ep: 9px; --bord: var(--or); --plat: var(--or-clair); --cote: #8a6630; color: #3b2a0f; }
+.case.faite { --ep: 9px; --bord: var(--or); --plat: var(--or-clair); --cote: #a1701c; color: #3b2a0f; }
 .coche-case { position: absolute; right: -5px; top: -7px; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%;
-  background: var(--texte); color: #2c6a4b; box-shadow: 0 3px 0 rgba(0, 0, 0, 0.3); }
+  background: #1b6b43; color: #fff; box-shadow: 0 0 0 2px #fff; }
 .coche-case svg { width: 16px; height: 16px; }
 /* la prochaine : ivoire, la plus haute, avec un anneau au sol qui respire */
-.case.actuelle { --ep: 11px; --bord: #e3dbca; --plat: #fdf9f0; --cote: #a99c85; color: var(--mur); }
+.case.actuelle { --ep: 11px; --bord: #fff; --plat: #fffaf0; --cote: #a99c85; color: var(--chiffre); }
 .case.actuelle::before { content: ""; position: absolute; left: -9px; right: -9px; top: 3px; bottom: -9px; border-radius: 50%; border: 3px solid rgba(217, 178, 111, 0.75); animation: respire 2.2s ease-in-out infinite; }
 @keyframes respire { 50% { transform: scale(1.1); opacity: 0.35; } }
 /* celle où se tient le personnage : turquoise (la couleur du mode histoire), quel que soit son état. Elle change de couleur
    à l'instant où il retombe dessus et la reprend quand il la quitte (occuper, histoire.js) */
 .case.occupee { --bord: #3fb9aa; --plat: #8ce8db; --cote: #1f756c; color: #0b3b38; }
-.case.occupee.actuelle::before, .case.occupee.choisie::before { border-color: rgba(95, 214, 198, 0.8); }
+.case.occupee.actuelle::before, .case.occupee.choisie::before { border-color: rgba(31, 150, 136, 0.75); }
 /* la case montrée dans la barre du bas, quand ce n'est pas la prochaine (ordinateur) */
-.case.choisie:not(.actuelle)::before { content: ""; position: absolute; left: -8px; right: -8px; top: 5px; bottom: -8px; border-radius: 50%; border: 3px solid rgba(243, 238, 228, 0.55); }
+.case.choisie:not(.actuelle)::before { content: ""; position: absolute; left: -8px; right: -8px; top: 5px; bottom: -8px; border-radius: 50%; border: 3px solid rgba(27, 34, 51, 0.5); }
 /* fin de palier : plus grande, elle porte la clé de la porte (la coupe au bout du chemin) */
 .case.fin { --l: 84px; --f: 66px; }
 .case.fin .jeton::before { inset: 5px 7px; }
@@ -183,7 +178,7 @@ main.arrive .plateau { animation-duration: 640ms; }
 @keyframes appui { 28% { transform: translateY(4px); box-shadow: 0 calc(var(--ep) - 4px) 0 var(--cote); } 62% { transform: translateY(-1.5px); } }
 /* un peu de poussière part des deux côtés */
 .poussiere { position: absolute; z-index: 4; width: 0; height: 0; pointer-events: none; }
-.poussiere::before, .poussiere::after { content: ""; position: absolute; top: -7px; width: 15px; height: 11px; border-radius: 50%; background: rgba(243, 238, 228, 0.62); animation: bouffee 520ms var(--sortie) forwards; }
+.poussiere::before, .poussiere::after { content: ""; position: absolute; top: -7px; width: 15px; height: 11px; border-radius: 50%; background: rgba(150, 115, 55, 0.4); animation: bouffee 520ms var(--sortie) forwards; }
 .poussiere::before { left: -32px; --dx: -22px; }
 .poussiere::after { left: 17px; --dx: 22px; }
 @keyframes bouffee { from { transform: scale(0.5); opacity: 0.9; } to { transform: translate(var(--dx), -8px) scale(1.5); opacity: 0; } }
@@ -202,7 +197,7 @@ main.arrive .plateau { animation-duration: 640ms; }
    --ol, --oh, --ob : largeur, hauteur et place de l'ombre du dessin, lues à sa création (creerPerso). */
 .pas-perso .ombre { display: none; }
 .ombre-perso { position: absolute; left: calc(var(--lp) * var(--ol, 0.554) / -2); bottom: calc(var(--pied) + var(--lp) * var(--ob, 0.0308));
-  width: calc(var(--lp) * var(--ol, 0.554)); height: calc(var(--lp) * var(--oh, 0.0615)); border-radius: 50%; background: rgba(0, 0, 0, 0.35); }
+  width: calc(var(--lp) * var(--ol, 0.554)); height: calc(var(--lp) * var(--oh, 0.0615)); border-radius: 50%; background: rgba(60, 40, 0, 0.28); }
 /* Il avance par petits sauts, de case en case : tout est réglé image par image dans histoire.js (sauter).
    Il PLIE LES GENOUX avant de sauter et en retombant (plier : --pli, de 0 debout à 1 accroupi). Tout son corps descend sur
    ses pieds, qui ne bougent pas (--plie : de combien, selon la longueur de ses jambes) ; ses jambes penchent vers l'extérieur :
@@ -213,16 +208,16 @@ main.arrive .plateau { animation-duration: 640ms; }
 
 /* ---------- La barre du bas (façon panneau de jeu) ---------- */
 .barre-case { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; padding: 10px 14px calc(12px + env(safe-area-inset-bottom));
-  background: var(--carte); border-top: 2px solid var(--bord); }
+  background: var(--carte); }
 .barre-dedans { max-width: 640px; margin: 0 auto; }
 .progres-palier { display: flex; align-items: center; gap: 12px; font-family: var(--titre); font-weight: 800; font-size: 0.85rem; color: var(--doux); }
 .progres-palier > span:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .jauge { flex: 1; min-width: 60px; height: 10px; border-radius: 99px; background: var(--creux); overflow: hidden; }
-.jauge i { display: block; height: 100%; background: var(--sol); border-radius: 99px; transition: width 600ms var(--sortie); }
+.jauge i { display: block; height: 100%; background: var(--menthe-texte); border-radius: 99px; transition: width 600ms var(--sortie); }
 .ligne-jouer { display: flex; align-items: center; gap: 12px; margin-top: 8px; }
 /* l'icône de la case choisie, sur un petit jeton (ivoire : à jouer ; or : déjà faite) */
 .pion-barre { --plat: #fdf9f0; --i2: color-mix(in srgb, currentColor 42%, var(--plat)); flex: none; display: grid; place-items: center; width: 48px; height: 48px;
-  border-radius: 50%; background: var(--plat); color: var(--mur); box-shadow: 0 4px 0 #a99c85; }
+  border-radius: 50%; background: var(--plat); color: var(--menthe-texte); box-shadow: 0 4px 0 #cdbf9f; }
 .pion-barre.faite { --plat: var(--or-vif); color: #3b2a0f; box-shadow: 0 4px 0 #8a6630; }
 .pion-barre .ico-case { width: 31px; height: 31px; overflow: visible; }
 .pion-barre .num { font-size: 1.25rem; }
@@ -238,15 +233,15 @@ main.arrive .plateau { animation-duration: 640ms; }
 
 /* ---------- La fenêtre d'une case (série, Atelier, palier fini) ---------- */
 body.fenetre-ouverte { overflow: hidden; }
-.fenetre { position: fixed; inset: 0; z-index: 40; overflow-y: auto; background: var(--fond); animation: net 360ms var(--sortie); }
+.fenetre { position: fixed; inset: 0; z-index: 40; overflow-y: auto; color: var(--encre); background: var(--or-vif); animation: net 360ms var(--sortie); }
 .fenetre-dedans { max-width: 640px; min-height: 100%; margin: 0 auto; padding: 14px 20px calc(40px + env(safe-area-inset-bottom)); }
 .ecran-palier { text-align: center; padding-top: 10px; }
 .perso-resultat { width: 150px; margin: 10px auto 0; }
 .perso-resultat svg { width: 100%; height: auto; }
-.phrase-resultat { margin: 0 auto 6px; max-width: 26em; color: var(--doux); font-size: 1.05rem; }
+.phrase-resultat { margin: 0 auto 6px; max-width: 26em; color: var(--encre); font-size: 1.12rem; }
 .boutons-resultat { display: flex; flex-direction: column; align-items: center; gap: 4px; max-width: 360px; margin: 10px auto 0; }
 .boutons-resultat .bouton { width: 100%; justify-content: center; }
-.ecran-palier h2 { margin: 6px 0 10px; font-family: var(--titre); font-weight: 1000; font-size: 1.7rem; color: var(--or-clair); }
+.ecran-palier h2 { margin: 6px 0 10px; font-family: var(--titre); font-weight: 1000; font-size: 2.2rem; line-height: 1.1; color: var(--encre); }
 .fond-palier { display: flex; flex-direction: column; justify-content: center; }
 .medaille { width: 140px; margin: 30px auto 6px; animation: medaille 900ms var(--rebond); }
 @keyframes medaille { from { transform: scale(0.3) rotate(-25deg); filter: blur(8px); opacity: 0; } to { transform: none; filter: none; opacity: 1; } }
@@ -279,6 +274,34 @@ body.fenetre-ouverte { overflow: hidden; }
 /* Téléphone : la barre d'onglets du site est fixée en bas ; la barre de la case se pose juste au-dessus */
 @media (max-width: 720px) {
   .page-histoire { padding-bottom: calc(260px + env(safe-area-inset-bottom)); }
-  .barre-case { bottom: calc(76px + env(safe-area-inset-bottom)); left: 10px; right: 10px; padding: 10px 12px 12px; border: 1px solid var(--bord-fort); border-radius: 18px; box-shadow: var(--ombre); }
+  .barre-case { bottom: calc(76px + env(safe-area-inset-bottom)); left: 10px; right: 10px; padding: 10px 12px 12px; border: 2px solid var(--menthe-texte); border-bottom-width: 6px; border-radius: 18px; }
   .plateau .case { scroll-margin: 90px 0 240px; }
+}
+
+/* Ordinateur : un panneau fixe à gauche (la case à jouer, puis les cinq matières), le chemin à droite */
+@media (min-width: 721px) {
+  body.page-histoire { background: var(--fond); }
+  .page-histoire > :is(.lien-prof, .lien-pack) { display: none; }
+  .page-histoire main { display: grid; grid-template-columns: 370px minmax(0, 1fr); gap: 48px; align-items: start; max-width: calc(var(--large) + 48px); padding: 0 24px; }
+  .page-histoire .plateau { margin: 0; }
+  .panneau-histoire { display: block; position: sticky; top: var(--haut-entete, 64px); max-height: calc(100vh - var(--haut-entete, 64px)); overflow-y: auto; margin: 0 -4px; padding: 26px 4px 20px; scrollbar-width: none; }
+  .titre-page { margin: 0 0 16px; font: 1000 2.6rem/1 var(--titre); letter-spacing: -0.015em; color: var(--texte); } .mode-histoire { display: inline; }
+  .titre-histoire { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } .sous-titre-histoire { display: none; }
+  .barre-case { position: static; padding: 19px 22px 22px; border: 2px solid var(--menthe-texte); border-bottom-width: 8px; border-radius: 22px; }
+  .barre-dedans { max-width: none; } .progres-palier { flex-wrap: wrap; gap: 8px; font-size: 1rem; } .progres-palier .jauge { flex: 1 0 100%; height: 12px; } .progres-palier > span:first-child { max-width: 100%; }
+  .ligne-jouer { flex-wrap: wrap; margin-top: 16px; } .nom-case { font-size: 1.4rem; -webkit-line-clamp: 3; line-clamp: 3; } .detail-case { font-size: 1rem; } .info-case { min-width: 200px; } .ligne-jouer .bouton { flex: 1 0 100%; justify-content: center; margin-top: 4px; padding: 14px; font-size: 1.3rem; }
+  .matieres-histoire { position: static; height: auto; align-items: stretch; gap: 8px; margin: 18px 0 0; }
+  .matieres-histoire a { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 12px; width: auto; margin: 0; padding: 7px 15px 6px 8px; color: var(--texte); background: var(--carte); border: 2px solid var(--bord); border-bottom-width: 5px; border-radius: 15px; }
+  .matieres-histoire a:hover { border-color: var(--nuit); } .matieres-histoire a[aria-current] { color: var(--texte); border-color: var(--nuit); box-shadow: 0 0 0 2px var(--nuit); }
+  .rond-matiere { padding: 0; border-radius: 12px; box-shadow: none; background: none; } .matieres-histoire .disque-matiere { --plat: rgb(var(--accent-rgb)); --i2: rgba(255, 255, 255, 0.65); color: var(--encre); width: 44px; height: 44px; border-radius: 12px; box-shadow: none; } .disque-matiere .ico-matiere-svg { width: 27px; height: 27px; }
+  .nom-matiere { display: block; font-size: 1.12rem; } .compte-matiere { display: block; font-weight: 600; font-size: 0.98rem; color: var(--doux); font-variant-numeric: tabular-nums; }
+  .plateau .case { scroll-margin: 110px 0 60px; }
+}
+@media (min-width: 721px) and (max-width: 1020px) {
+  .page-histoire main { grid-template-columns: 286px minmax(0, 1fr); gap: 22px; padding: 0 16px; } .titre-page { font-size: 2.1rem; } .barre-case { padding: 15px 16px 17px; } .nom-case { font-size: 1.2rem; } .info-case { min-width: 150px; }
+}
+/* Écran d'ordinateur peu haut : tout le panneau tient sans défiler */
+@media (min-width: 721px) and (max-height: 820px) {
+  .panneau-histoire { padding-top: 16px; } .titre-page { margin-bottom: 11px; font-size: 2.1rem; } .barre-case { padding: 13px 18px 15px; } .ligne-jouer { margin-top: 10px; gap: 8px 12px; } .ligne-jouer .bouton { padding: 10px; font-size: 1.15rem; }
+  .matieres-histoire { gap: 6px; margin-top: 12px; } .matieres-histoire a { min-height: 0; padding: 3px 13px 2px 5px; border-bottom-width: 4px; } .matieres-histoire .rond-matiere, .matieres-histoire .disque-matiere { width: 36px; height: 36px; } .matieres-histoire a { grid-template-columns: 36px minmax(0, 1fr) auto; }
 }

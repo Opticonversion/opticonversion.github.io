@@ -703,8 +703,8 @@
   function ecranPalier(ip) {
     return new Promise(fin => {
       const suivant = PALIERS[ip + 1];
-      ouvrirFenetre('<div class="ecran-palier"><div class="medaille"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54" fill="#d9b26f"/><circle cx="60" cy="60" r="42" fill="#ecd3a0"/>' +
-        '<path d="M60 22 Q80 60 60 98 Q40 60 60 22 Z" fill="#d9b26f"/><text x="60" y="71" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="1000" font-size="34" fill="#1a1408">' + (ip + 1) + "</text></svg></div>" +
+      ouvrirFenetre('<div class="ecran-palier"><div class="medaille"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54" fill="#1b2233"/><circle cx="60" cy="60" r="44" fill="#fff3cf"/>' +
+        '<path d="M60 22 Q80 60 60 98 Q40 60 60 22 Z" fill="#edc063"/><text x="60" y="71" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="1000" font-size="34" fill="#1a1408">' + (ip + 1) + "</text></svg></div>" +
         '<h2>Palier terminé</h2><p class="phrase-resultat">« ' + PALIERS[ip].nom + " » est fini." + (suivant ? " Le palier suivant s'ouvre : " + suivant.nom + "." : " Tout le chemin " + (/^[AEÉIOUY]/.test(NOM_EP) ? "d'" : "de ") + NOM_EP + " est fait.") + "</p>" +
         '<div class="perso-resultat"></div>' +
         '<div class="boutons-resultat"><button type="button" class="bouton" data-focus>Continuer</button></div></div>');
@@ -746,7 +746,7 @@
       return '<a href="#' + code + '" data-epreuve="' + code + '"' + (code === visee ? ' aria-current="page"' : "") +
         ' title="' + nom + '" aria-label="' + nom + " : " + faites + " case" + (faites > 1 ? "s" : "") + " sur " + toutes.length + '"' +
         ' style="--p:' + Math.round(100 * faites / toutes.length) + '%"><span class="rond-matiere"><span class="disque-matiere">' +
-        (window.iconeMatiere ? iconeMatiere(code) : "") + '</span></span><span class="nom-matiere" aria-hidden="true">' + (COURT[code] || code) + "</span></a>";
+        (window.iconeMatiere ? iconeMatiere(code) : "") + '</span></span><span class="nom-matiere" aria-hidden="true">' + (COURT[code] || code) + '</span><span class="compte-matiere" aria-hidden="true">' + faites + " / " + toutes.length + "</span></a>";
     }).join("");
   }
   majMatieres();
