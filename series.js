@@ -588,7 +588,7 @@ const Series = (() => {
       carte.appendChild(el("p", "doux", "Vos élèves la trouvent en haut du QCM et sur la page de leur classe. Dans votre espace prof, vous voyez en direct à quelle question en est chacun, puis sa note et ses réponses (premier essai)."
         + (gardee ? " Elle est aussi gardée dans « Mes séries », pour l'envoyer à une autre classe ou l'an prochain." : "")));
       const retour = el("a", "bouton", "Voir les résultats");
-      retour.href = "prof.html#" + classe.code;
+      retour.href = "prof.html#" + classe.code + "/series";
       const autre = bouton("Créer une autre série", "bouton secondaire", () => afficherCreation(conteneur, { classe }));
       const actions = el("p", "creer-form-actions");
       actions.append(retour, autre);
@@ -614,7 +614,7 @@ const Series = (() => {
         : n ? (n > 1 ? "Les " + n + " élèves qui l'avaient déjà faite gardent leur note" : "L'élève qui l'avait déjà faite garde sa note") + ", marquée « faite avant la modification ». Les autres font la nouvelle version."
         : "Vos élèves font la nouvelle version."));
       const retour = el("a", "bouton", "Revenir à l'espace prof");
-      retour.href = "prof.html#" + classe.code;
+      retour.href = "prof.html#" + classe.code + "/series";
       const actions = el("p", "creer-form-actions");
       actions.append(retour);
       carte.appendChild(actions);
@@ -1277,7 +1277,7 @@ const Series = (() => {
             const st = li ? li.querySelector(".ma-serie-statut") : annonce;
             st.textContent = "Série envoyée à « " + (c.nom || c.code) + " ». ";
             const a = el("a", null, "Voir les résultats");
-            a.href = "prof.html#" + c.code;
+            a.href = "prof.html#" + c.code + "/series";
             st.appendChild(a);
             if (li) li.querySelector(".outil-serie").focus({ preventScroll: true });
           } catch (e) {

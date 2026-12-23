@@ -41,7 +41,7 @@
 <link rel="stylesheet" href="qcm.css?v=3684aea6">
 <!-- Espace prof en clair (4 déc. 2026) : l'écran où un prof crée ou modifie une série de classe (#creer/classe/CODE, #mes-series/classe/CODE,
      #modifier/classe/CODE/id) passe dans le monde clair de prof.html. La feuille ne compte que sur ces adresses. -->
-<link rel="stylesheet" href="prof.css?v=ca271616" media="not all" id="feuille-prof">
+<link rel="stylesheet" href="prof.css?v=4504c5b2" media="not all" id="feuille-prof">
 <script>(function () { function monde() { var c = /^#(creer|modifier|mes-series)\/classe\//.test(location.hash), h = document.documentElement, l = document.getElementById("feuille-prof"); if (c) h.setAttribute("data-monde", "classe"); else h.removeAttribute("data-monde"); if (l) l.media = c ? "all" : "not all"; } monde(); addEventListener("hashchange", monde); })();</script>
 </head>
 <body>
@@ -188,7 +188,7 @@
 <script src="optique.js?v=968042ca"></script>
 <script src="traces-controle.js?v=1abad619"></script>
 <script src="creer-trace.js?v=fbb47353"></script>
-<script src="series.js?v=68856196"></script>
+<script src="series.js?v=805da65c"></script>
 <script>
   // ---------------- L'état du QCM ----------------
   let epreuveChoisie = null;   // ex. "U5"

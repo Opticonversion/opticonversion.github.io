@@ -13,7 +13,7 @@
 // =====================================================================
 
 // <versionner> (partie écrite par versionner.py, ne pas modifier à la main)
-const VERSION = "f6fe117b3f";
+const VERSION = "5f69e4d271";
 const FICHIERS = [
   "accueil.css?v=5c01ed87",
   "accueil.js?v=626c42ff",
@@ -339,9 +339,9 @@ const FICHIERS = [
   "polices/nunito.woff2",
   "polices/public-sans.woff2",
   "pour-les-profs.html",
-  "prof.css?v=ca271616",
+  "prof.css?v=4504c5b2",
   "prof.html",
-  "prof.js?v=bf5d1dd7",
+  "prof.js?v=5cd8c980",
   "qcm.css?v=3684aea6",
   "qcm.html",
   "qr.js?v=bc3e300c",
@@ -359,7 +359,7 @@ const FICHIERS = [
   "schemas-questions-U43.js?v=2695579e",
   "schemas-questions-U5.js?v=e8f4d35d",
   "schemas-questions.js?v=2d948073",
-  "series.js?v=68856196",
+  "series.js?v=805da65c",
   "sons.js?v=7c1ac3db",
   "sons/appui.mp3",
   "sons/carte.mp3",

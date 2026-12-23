@@ -133,6 +133,49 @@
     $("tuile-semaine").textContent = pret ? actifs : "…";
     $("tuile-semaine-mot").textContent = (actifs > 1 ? "ont" : "a") + " révisé en 7 jours";
   }
+  // ---------- Les quatre parties d'une classe : Élèves, Séries, Questions ratées, Réglages (23 déc. 2026, choix de David) ----------
+  // Une seule à l'écran ; toutes restent dans la page (l'impression et la projection en montrent deux à la suite).
+  const PARTIES = ["eleves", "series", "ratees", "reglages"];
+  let partie = "eleves";
+  // L'adresse : prof.html#CODE, ou #CODE/series. Recharger la page ou revenir d'une série rouvre la même partie.
+  function lireAdresse() {
+    const [code, p] = location.hash.slice(1).split("/");
+    return { code: (code || "").toUpperCase(), partie: PARTIES.includes(p) ? p : "" };
+  }
+  function ecrireAdresse() {
+    if (!courante || exemple) return;
+    const a = "#" + courante.code + (partie === "eleves" ? "" : "/" + partie);
+    if (location.hash !== a) history.replaceState(null, "", a);
+  }
+  function montrerPartie(p, main) {
+    // Projection et classe d'exemple : rien à montrer dans les séries ni dans les réglages
+    partie = projection || (exemple && p !== "ratees") || !PARTIES.includes(p) ? "eleves" : p;
+    PARTIES.forEach(x => {
+      const o = $("ong-" + x), oui = x === partie;
+      o.setAttribute("aria-selected", String(oui));
+      o.tabIndex = oui ? 0 : -1;
+      $("partie-" + x).classList.toggle("ouverte", oui);
+    });
+    // Le choix de l'épreuve sert au tableau et aux questions ratées : il suit la partie ouverte
+    const place = $("place-epreuves-" + (partie === "ratees" ? "ratees" : "eleves"));
+    if (!place.contains($("prof-epreuves"))) place.append($("prof-epreuves"));
+    ecrireAdresse();
+    if (partie === "eleves") { mesurerTitres(); indiceDefilement(); }      // le tableau ne se mesure que visible
+    if (main) $("ong-" + partie).focus();
+  }
+  $("prof-parties").addEventListener("click", ev => {
+    const b = ev.target.closest("[data-partie]");
+    if (b) montrerPartie(b.dataset.partie);
+  });
+  // Au clavier : flèches, Début et Fin passent d'un onglet à l'autre
+  $("prof-parties").addEventListener("keydown", ev => {
+    const visibles = PARTIES.filter(x => !$("ong-" + x).hidden), i = visibles.indexOf(partie);
+    const vers = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: visibles.length - 1 }[ev.key];
+    if (vers === undefined) return;
+    ev.preventDefault();
+    montrerPartie(visibles[(vers + visibles.length) % visibles.length], true);
+  });
+  function nombreOnglet(p, n) { $("nombre-" + p).textContent = n || ""; $("nombre-" + p).hidden = !n; }
   function dire(id, texte, erreur) {
     const el = $(id);
     if (!el) return;
@@ -167,7 +210,8 @@
         afficherNouvelle(true, true);
         return;
       }
-      const voulue = (invite || (location.hash || "").slice(1)).toUpperCase();
+      const adresse = lireAdresse(), voulue = invite ? invite.toUpperCase() : adresse.code;
+      partie = adresse.partie || "eleves";
       const choix = classes.find(c => c.code === voulue) || classes.find(c => courante && c.code === courante.code) || classes[0];
       // Les demandes en attente des classes dont il est responsable : leur nombre arrive sur l'onglet après coup,
       // sans retarder l'ouverture de la classe
@@ -300,8 +344,10 @@
       $("champ-nom-classe").value = "";
       dire("nouvelle-etat", "");
       classes = await Prof.classes();
-      await ouvrirClasse(code);
-      $("prof-qr").open = true;
+      partie = "eleves";          // la classe neuve s'ouvre sur ses trois étapes
+      const ouvre = ouvrirClasse(code);
+      window.scrollTo(0, 0);          // le formulaire était plus bas : la classe neuve se lit depuis le haut
+      await ouvre;
     } catch (err) {
       if (!MESSAGES[err.code]) console.error(err);
       dire("nouvelle-etat", message(err), true);
@@ -323,7 +369,7 @@
     if (ouverture !== code) { eleves = []; totaux = {}; }
     afficherModes();          // projection : la page reste sans prénom dès le chargement
     montrer("classe");
-    if (location.hash.slice(1) !== code) history.replaceState(null, "", "#" + code);
+    montrerPartie(partie);    // en changeant de classe, on reste sur la même partie
     const fiche = (courante.equipe && courante.equipe[window.compteUid]) || {};
     if (ouverture !== code) { epreuveVue = fiche.matiere || "U5"; ouverture = code; }
     afficherOnglets();
@@ -352,22 +398,28 @@
       // Retiré de la classe par son responsable, ou classe supprimée entre-temps : on recharge la liste des classes
       if (err && err.code === "permission-denied" && tour === charge) { courante = null; history.replaceState(null, "", location.pathname); charger(); return; }
       console.error(err);
-      eleves = []; totaux = {}; refVisite = null;
+      eleves = []; totaux = {}; refVisite = null; lue = null;          // pas lue : ne pas la dire vide
       $("eleves-maj").textContent = "";
       dire("eleves-etat", "Impossible de charger les élèves. Vérifiez votre connexion, puis « Actualiser ».", true);
     } finally {
       if (tour === charge) { actualiser.disabled = false; texteOutil(actualiser, "Actualiser"); }
     }
-    $("prof-qr").open = !eleves.length;
-    // Le QR code sert surtout au début : en haut tant que la classe est vide, sous les questions ratées ensuite
-    const qr = $("prof-qr");
-    if (eleves.length) $("prof-reglages").before(qr); else $("prof-series").before(qr);
     majFiche(true);
     afficherEpreuves();
     afficherRatees();
     afficherTableau();
     seriesEnCours = afficherSeries(devoirsP);
   }
+  // Classe vide : « Vérifier maintenant » relit les élèves, et dit s'il n'y a toujours personne
+  $("bouton-verifier").addEventListener("click", async () => {
+    if (!courante) return;
+    const b = $("bouton-verifier");
+    b.disabled = true;
+    try { await ouvrirClasse(courante.code); } finally { b.disabled = false; }
+    if ($("eleves-etat").classList.contains("erreur")) return;
+    if (eleves.length) { const t = $("titre-eleves"); t.tabIndex = -1; t.focus({ preventScroll: true }); }
+    else { b.focus({ preventScroll: true }); dire("eleves-etat", "Toujours personne pour l'instant."); }
+  });
   $("bouton-actualiser").addEventListener("click", async () => {
     if (!courante) return;
     await ouvrirClasse(courante.code);
@@ -376,7 +428,7 @@
   });
   // Une page pour l'école : le tableau de l'épreuve affichée, la synthèse et les questions ratées (styles d'impression de prof.html)
   $("bouton-imprimer").addEventListener("click", () => window.print());
-  // Le QR code en grand en un geste, quel que soit l'endroit du volet (en haut ou en bas de la page)
+  // Le QR code en grand en un geste, depuis l'en-tête, quelle que soit la partie ouverte
   $("bouton-qr-rapide").addEventListener("click", () => $("bouton-grand").click());
 
   // ---------- QR code ----------
@@ -432,7 +484,6 @@
       b.title = epreuve(code).nom + (vide ? " : personne n'a encore travaillé cette épreuve" : "");
       if (vide) b.appendChild(creer("span", "visuellement-cache", " (pas encore travaillée)"));
       b.onclick = () => {
-        $("prof-qr").open = false;          // on regarde le tableau : le QR code ouvert le pousserait sous le pli
         epreuveVue = code; afficherEpreuves(); afficherRatees(); afficherTableau(); mettreAuPoint();
         const choisi = $("prof-epreuves").querySelector('[data-epreuve="' + code + '"]');
         if (choisi) choisi.focus();
@@ -608,10 +659,11 @@
       // La main suit : au clavier, la tabulation suivante part de la liste, pas de la synthèse
       vers.onclick = ev => {
         ev.preventDefault();
+        montrerPartie("ratees");          // projection : la liste est déjà sous les thèmes, on y descend
         const t = $("titre-ratees");
         t.tabIndex = -1;
         t.focus({ preventScroll: true });
-        t.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+        (projection ? t : $("prof-parties")).scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
       };
       liens.append(vers);
     }
@@ -640,7 +692,13 @@
     $("titre-eleves").textContent = projection && courante ? courante.nom
       : exemple ? "Élèves fictifs (" + eleves.length + ")"
       : eleves.length ? "Vos élèves (" + eleves.length + ")" : "Vos élèves";
-    $("eleves-vide").hidden = eleves.length > 0;
+    // Classe lue et encore vide : les trois étapes à la place du tableau, avec le QR code dans la première
+    const neuve = !exemple && !eleves.length && !!courante && lue === courante.code;
+    $("prof-etapes").hidden = !neuve;
+    $("prof-eleves").hidden = neuve;
+    $("prof-qr").hidden = neuve;
+    $(neuve ? "place-qr-etape" : "place-qr-reglages").append($("qr-corps"));
+    nombreOnglet("eleves", eleves.length);
     $("prof-epreuves").hidden = !eleves.length;      // classe encore vide : pas d'épreuve à choisir
     afficherModes();
     const code = epreuveVue, themes = themesDe(code), e = epreuve(code);
@@ -934,9 +992,10 @@
       liste.appendChild(li);
     });
     const vide = $("ratees-vide");
+    $("ratees-intro").hidden = !ratees.length;
     vide.hidden = ratees.length > 0;
     vide.textContent = eleves.length < MINIMUM
-      ? "Elles apparaissent quand au moins " + MINIMUM + " élèves ont fait les mêmes questions, pour que personne ne soit reconnu."
+      ? "Elles apparaissent ici quand au moins " + MINIMUM + " élèves ont fait les mêmes questions, pour que personne ne soit reconnu."
       : "Pas encore de question ratée par au moins " + RATEE_PAR + " élèves en " + epreuve(code).nom + ", parmi celles faites par au moins " + MINIMUM + " élèves.";
     const serie = $("ratees-serie");
     serie.hidden = !ratees.length;
@@ -1029,6 +1088,16 @@
       .map(e => ({ e, c: encours[e.uid], arrete: Date.now() - encours[e.uid].maj > ARRET_MIN * 60000 }))
       .sort((a, b) => a.arrete - b.arrete || b.c.fait / b.c.total - a.c.fait / a.c.total);
   }
+  // Classe encore vide, troisième étape : envoyer une série, ou celle qui attend déjà les élèves
+  function etapeSerie(liste) {
+    const n = liste.length, lien = $("lien-etape-serie");
+    $("titre-etape-serie").textContent = n ? (n > 1 ? "Vos séries sont prêtes" : "Votre première série est prête") : "Envoyez-leur une première série";
+    $("texte-etape-serie").textContent = n
+      ? "Vos élèves " + (n > 1 ? "les" : "la") + " trouveront en haut du QCM dès qu'ils auront rejoint la classe."
+      : "Choisissez des questions du site ou écrivez les vôtres. Vos élèves les trouvent en haut du QCM, et vous voyez la note de chacun.";
+    lien.textContent = n ? "Voir " + (n > 1 ? "les séries" : "la série") : "Créer une série";
+    lien.href = n ? "#" + courante.code + "/series" : "qcm.html#creer/classe/" + courante.code;
+  }
   async function afficherSeries(pret) {
     arreterSuivis();
     const zone = $("prof-series"), ul = $("liste-series");
@@ -1037,13 +1106,17 @@
     $("bouton-creer-serie").href = "qcm.html#creer/classe/" + code;
     $("bouton-mes-series").href = "qcm.html#mes-series/classe/" + code;
     zone.hidden = false;
+    etapeSerie([]);
+    nombreOnglet("series", 0);
     let liste;
     try { liste = await (pret || Prof.devoirs(code, courante)); }
-    catch (e) { console.error(e); dire("series-etat", "Impossible de charger les séries. Vérifiez votre connexion, puis « Actualiser ».", true); return; }
+    catch (e) { console.error(e); dire("series-etat", "Impossible de charger les séries. Vérifiez votre connexion et rechargez la page.", true); return; }
     if (tour !== charge || !courante || courante.code !== code) return;
     dire("series-etat", "");
     ul.innerHTML = "";
     $("series-intro").hidden = liste.length > 0;
+    nombreOnglet("series", liste.length);
+    etapeSerie(liste);
     // Les séries récentes (7 jours, les 5 dernières) sont suivies en direct dès l'affichage, sans rien ouvrir
     liste.forEach((x, i) => ul.appendChild(ligneSerie(x, i < DIRECT_MAX && Date.now() - x.cree < DIRECT_JOURS * 864e5)));
   }
@@ -1479,6 +1552,7 @@
     $("prof-classe").closest(".page-prof").classList.toggle("projection", projection);
     $("projection-bandeau").hidden = !projection;
     $("exemple-bandeau").hidden = !exemple;
+    $("ong-series").hidden = $("ong-reglages").hidden = exemple;      // ceux de la vraie classe
     $("bouton-projeter").hidden = !eleves.length;
   }
 
@@ -1491,7 +1565,7 @@
     projection = oui;
     try { if (oui) sessionStorage.setItem("prof-projection", "1"); else sessionStorage.removeItem("prof-projection"); } catch (e) {}
     if (oui && $("fenetre-eleve").open) $("fenetre-eleve").close();
-    if (oui) $("prof-qr").open = false;
+    montrerPartie("eleves");
     afficherTableau();
     if (oui) { window.scrollTo({ top: 0, behavior: mouvementReduit() ? "auto" : "smooth" }); $("bouton-fin-projection").focus({ preventScroll: true }); }
     else $("bouton-projeter").focus();
@@ -1694,17 +1768,17 @@
     exemple = true; eleves = ex.eleves; totaux = ex.totaux;
     majFiche(true);
     arreterSuivis();
-    $("prof-series").hidden = true;          // les séries sont celles de la vraie classe
     tri = { cle: "reussite", sens: 1 }; seulsFaibles = false;
-    $("prof-qr").open = false;
+    montrerPartie("eleves");
     afficherEpreuves(); afficherRatees(); afficherTableau();
     $("bouton-fin-exemple").focus();
     dire("eleves-etat", "Exemple affiché : " + eleves.length + " élèves fictifs.");
   });
   $("bouton-fin-exemple").addEventListener("click", async () => {
     if (!courante) return;
+    partie = "eleves";          // on revient aux trois étapes
     await ouvrirClasse(courante.code);
-    if (!$("eleves-vide").hidden) $("bouton-exemple").focus();
+    if (!$("prof-etapes").hidden) $("bouton-exemple").focus();
   });
 
   // ---------- Le détail d'un élève ----------
@@ -1858,6 +1932,7 @@
         try {
           await Prof.accepter(c.code, d.uid);
           classes = await Prof.classes();
+          partie = "eleves";          // le message ci-dessous est dans cette partie
           await ouvrirClasse(c.code);
           dire("demandes-etat", "");
           dire("eleves-etat", d.nom + " fait maintenant partie de la classe et voit les mêmes élèves que vous.");
@@ -1946,7 +2021,6 @@
       await Prof.retirerCollegue(courante.code, uid);
       classes = await Prof.classes();
       await ouvrirClasse(courante.code);
-      $("prof-reglages").open = true;
       dire("profs-etat", nom + " ne fait plus partie de la classe.");
     } catch (err) {
       console.error(err);
@@ -1961,7 +2035,6 @@
       await Prof.nommerResponsable(courante.code, uid);
       classes = await Prof.classes();
       await ouvrirClasse(courante.code);
-      $("prof-reglages").open = true;
       dire("profs-etat", nom + " est maintenant responsable de la classe.");
     } catch (err) {
       console.error(err);
@@ -1975,7 +2048,7 @@
       await Prof.quitterClasse(courante.code);
       courante = null;
       history.replaceState(null, "", location.pathname);
-      $("prof-reglages").open = false;
+      partie = "eleves";
       await charger();
     } catch (err) {
       console.error(err);
@@ -1991,7 +2064,6 @@
       classes = await Prof.classes();
       ouverture = null;          // la matière a pu changer : elle redevient l'épreuve affichée
       await ouvrirClasse(courante.code);
-      $("prof-reglages").open = true;
       dire("modifier-etat", "Enregistré.");
     } catch (err) {
       if (!MESSAGES[err.code]) console.error(err);
@@ -2007,7 +2079,7 @@
       await Prof.supprimerClasse(courante.code);
       courante = null;
       history.replaceState(null, "", location.pathname);
-      $("prof-reglages").open = false;
+      partie = "eleves";
       await charger();
     } catch (err) {
       console.error(err);
@@ -2032,8 +2104,10 @@
   // Une adresse prof.html#CODE ouverte alors que la page est déjà affichée : on montre cette classe
   window.addEventListener("hashchange", () => {
     if (/^#rejoindre-/i.test(location.hash) && window.compteUid) { charger(); return; }
-    const voulue = location.hash.slice(1).toUpperCase();
-    if (classes.some(c => c.code === voulue) && (!courante || courante.code !== voulue)) ouvrirClasse(voulue);
+    const a = lireAdresse();
+    if (!classes.some(c => c.code === a.code)) return;
+    if (!courante || courante.code !== a.code) { partie = a.partie || "eleves"; ouvrirClasse(a.code); }
+    else montrerPartie(a.partie || "eleves");
   });
 
   // ---------- Connexion ----------
@@ -2064,7 +2138,7 @@
     return () => {
       if (document.activeElement && document.activeElement !== document.body) return;      // la main n'a pas été perdue
       const z = $(zone.id), b = a.id ? $(a.id) : z && pareils(z)[rang];
-      if (b && !b.disabled && !b.closest("[hidden]")) b.focus({ preventScroll: true });
+      if (b && !b.disabled && b.offsetParent) b.focus({ preventScroll: true });
     };
   }
 })();

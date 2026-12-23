@@ -31,7 +31,7 @@ html[data-monde="classe"] main :is(h2, h3) { font-family: var(--titre); font-wei
 /* style.css met toute <section> dans une case : ici, une partie est posée sur la page, et ce sont ses blocs qui sont en cases */
 html[data-monde="classe"] :is(#gestion-admin, .page-pour-profs) > section:not(.gestion-case) { padding: 0; background: none; border: 0; border-radius: 0; }
 /* Une case : blanche, un trait, un bord bas épais. Jamais une case dans une case. */
-html[data-monde="classe"] :is(.prof-entree > section, .prof-apercu, .prof-case, .serie-classe, .liste-ratees, .liste-cas, .prof-qr, .prof-reglages, .projection-themes, .gestion-case, .gestion-classe) { background: var(--carte); border: 2px solid var(--bord); border-bottom-width: 7px; border-radius: 22px; }
+html[data-monde="classe"] :is(.prof-entree > section, .prof-apercu, .prof-case, .serie-classe, .liste-ratees, .liste-cas, .projection-themes, .gestion-case, .gestion-classe) { background: var(--carte); border: 2px solid var(--bord); border-bottom-width: 7px; border-radius: 22px; }
 
 /* Icônes de l'espace prof (même dessin que celles de style.css) */
 .i-actualiser { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19.5 12a7.5 7.5 0 1 1-2.2-5.3'/%3E%3Cpath d='M19.5 4.5v4.8h-4.8'/%3E%3C/svg%3E"); }
@@ -118,8 +118,21 @@ main.page-prof > .aide:last-of-type { max-width: none; margin-top: 30px; }
 .prof-onglet-plus:not([aria-pressed="true"]):hover { background: rgba(var(--voile), 0.08); }
 .prof-onglet-plus::before { content: "+"; margin-right: -3px; font-size: 1.2em; line-height: 1; }
 
-/* Dans une classe : chaque partie a son titre posé sur le fond, puis ses cases */
-#prof-classe > section:not(.prof-demandes) { margin: 40px 0 0; padding: 0; background: none; border: 0; border-radius: 0; }
+/* Les quatre parties d'une classe : une seule à l'écran ; l'impression garde le tableau et les questions ratées */
+.prof-parties { display: flex; gap: 6px; margin: 0 0 26px; border-bottom: 2px solid var(--bord); }
+.prof-parties button { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 54px; margin: 0 0 -2px; padding: 6px 20px; font: 900 1.15rem/1.15 var(--titre); color: var(--doux); background: none; border: 0; border-bottom: 5px solid transparent; border-radius: 14px 14px 0 0; cursor: pointer; transition: background var(--vite), color var(--vite), border-color var(--vite); }
+.prof-parties button[hidden] { display: none; }
+.prof-parties button:hover { color: var(--texte); background: var(--fond-2); }
+.prof-parties button[aria-selected="true"] { color: var(--texte); border-bottom-color: #d2a044; }
+.prof-parties button:focus-visible { outline: 3px solid var(--texte); outline-offset: -3px; }
+.partie-nombre { padding: 3px 9px; color: #1b2233; background: #f6d68c; border-radius: 9px; font-size: 0.875rem; font-variant-numeric: tabular-nums; }
+.partie-nombre[hidden] { display: none; }
+@media screen {
+  .prof-partie:not(.ouverte) { display: none; }
+  .page-prof.projection #partie-ratees { display: block; }
+}
+/* Dans une partie : chaque bloc a son titre posé sur le fond, puis ses cases */
+#prof-classe .prof-partie > section { margin: 0; padding: 0; background: none; border: 0; border-radius: 0; }
 .prof-eleves-tete { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 24px; margin: 0 0 16px; }
 .prof-eleves-tete h2 { margin: 0; }
 .prof-eleves-tete .bouton { margin: 0; }
@@ -127,6 +140,10 @@ main.page-prof > .aide:last-of-type { max-width: none; margin-top: 30px; }
 .prof-maj { margin-right: 8px; color: var(--tres-doux); font-size: 0.875rem; font-variant-numeric: tabular-nums; }
 .prof-maj:empty { display: none; }
 .prof-case { min-width: 0; padding: 20px 24px; }
+
+#prof-classe .prof-partie > section + section { margin-top: 40px; }
+.prof-partie > section[hidden] { display: none; }
+.page-prof.projection #partie-ratees { margin-top: 40px; }
 
 /* Demandes de collègues, en haut de la classe (responsable seul) : la case qui attend une réponse, teintée d'or */
 .prof-demandes { margin: 0 0 24px; padding: 18px 24px 16px; background: var(--or-pale); border: 2px solid var(--trait-or); border-bottom-width: 7px; border-radius: 22px; }
@@ -284,10 +301,16 @@ main.page-prof > .aide:last-of-type { max-width: none; margin-top: 30px; }
 .prof-depuis p { margin: 0 0 2px; }
 .prof-depuis .aide { margin: 0; }
 .prof-depuis b { color: var(--texte); }
-/* Classe encore vide : la phrase, puis « Voir un exemple » */
-.prof-vide { margin: 0 0 8px; padding: 20px 24px; background: var(--carte); border: 2px dashed var(--bord-fort); border-radius: 22px; }
-.prof-vide p { margin: 0 0 14px; font-size: 1.0625rem; line-height: 1.5; }
-.prof-vide .bouton { margin: 0; }
+/* Classe encore vide : trois étapes numérotées, le QR code dans la première */
+.prof-etapes { counter-reset: etape; list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.prof-etapes[hidden] { display: none; }
+.prof-etapes > li { counter-increment: etape; position: relative; padding: 24px 28px 24px 90px; }
+.prof-etapes > li::before { content: counter(etape); position: absolute; left: 24px; top: 20px; display: grid; place-items: center; width: 44px; height: 44px; color: #1b2233; background: #edc063; border-radius: 14px; font: 900 1.35rem/1 var(--titre); }
+.prof-etapes h2 { margin: 3px 0 8px; font-size: 1.4rem; }
+.prof-etapes p { margin: 0; line-height: 1.5; }
+.prof-etapes .bilan-actions { justify-content: flex-start; margin-top: 14px; }
+.prof-etapes .bilan-actions .bouton { margin: 0; }
+#place-epreuves-ratees .prof-epreuves { margin-bottom: 24px; }
 /* La lecture en 1 minute : deux cases côte à côte, teintées par le niveau dont elles parlent */
 .prof-synthese { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 12px; margin: 0 0 12px; }
 .synthese-case { display: flex; flex-direction: column; min-width: 0; padding: 16px 22px 8px; border: 2px solid transparent; border-bottom-width: 7px; border-radius: 22px; }
@@ -443,20 +466,20 @@ button.prof-synthese-lien[aria-pressed="true"] { font-weight: 700; text-decorati
 .cas-jauge.a-reprendre .cas-jauge-part { background: var(--rouge-trait); }
 .page-prof #cas-reste { margin: 10px 0 0; }
 
-/* ---------- 8. QR code de la classe et réglages : deux cases qui se déplient ---------- */
-.prof-qr, .prof-reglages { margin: 12px 0 0; padding: 0 24px; }
-#prof-classe > .prof-series + .prof-qr, #prof-classe > section + .prof-qr, #prof-classe > section + .prof-reglages { margin-top: 44px; }
-.prof-qr > summary, .prof-reglages > summary { cursor: pointer; list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 64px; font: 900 1.25rem/1.2 var(--titre); }
-.prof-reglages > summary h2 { margin: 0; font: inherit; letter-spacing: 0; text-wrap: wrap; }
-.prof-qr > summary::-webkit-details-marker, .prof-reglages > summary::-webkit-details-marker, .prof-lire > summary::-webkit-details-marker { display: none; }
-.prof-qr > summary::after, .prof-reglages > summary::after, .prof-lire > summary::after { content: ""; flex: none; width: 12px; height: 8px; background: var(--or);
+/* ---------- 8. Réglages : le QR code en haut, puis une case par sujet ---------- */
+.prof-reglages { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; }
+.prof-reglages > .prof-case { margin: 0; padding: 22px 26px 24px; }
+.prof-reglages > .prof-qr { grid-column: 1 / -1; }
+.prof-reglages h2 { margin: 0 0 12px; font-size: 1.35rem; }
+.prof-reglages .form-classe { max-width: none; }
+.prof-reglages .bouton.danger { margin: 12px 0 0; }
+.prof-lire > summary::-webkit-details-marker { display: none; }
+.prof-lire > summary::after { content: ""; flex: none; width: 12px; height: 8px; background: var(--or);
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
   transition: transform 220ms var(--sortie); }
-.prof-qr[open] > summary::after, .prof-reglages[open] > summary::after, .prof-lire[open] > summary::after { transform: rotate(180deg); }
-.prof-reglages[open] { padding-bottom: 26px; }
-.prof-reglages h3 { margin: 28px 0 6px; }
-.prof-qr-corps { display: grid; grid-template-columns: minmax(0, 220px) minmax(0, 1fr); gap: 32px; align-items: start; padding: 4px 0 26px; }
+.prof-lire[open] > summary::after { transform: rotate(180deg); }
+.prof-qr-corps { display: grid; grid-template-columns: minmax(0, 220px) minmax(0, 1fr); gap: 32px; align-items: start; padding: 4px 0 0; }
 .qr-carte svg { display: block; width: 100%; height: auto; border-radius: 10px; }
 .prof-qr-texte p { margin: 0 0 10px; line-height: 1.5; }
 .prof-qr-texte .code-ami { margin: 0 0 6px; color: var(--texte); }
@@ -517,7 +540,7 @@ button.prof-synthese-lien[aria-pressed="true"] { font-weight: 700; text-decorati
 .fenetre-qr .bouton { margin: 0; }
 
 /* ---------- 10. Projection au tableau : aucun prénom, tout se lit du fond de la salle ---------- */
-.page-prof.projection :is(#prof-sous-titre, #prof-onglets, #prof-demandes, #prof-qr, #prof-series, #prof-reglages, #prof-tableau, #tableau-cadre, #liste-classe, #prof-aide-tableau, #prof-export, #prof-depuis, #bouton-projeter, .prof-filtre, .synthese-case.noms) { display: none !important; }
+.page-prof.projection :is(#prof-sous-titre, #prof-onglets, #prof-demandes, #prof-parties, #prof-etapes, #prof-tableau, #tableau-cadre, #liste-classe, #prof-aide-tableau, #prof-export, #prof-depuis, #bouton-projeter, .prof-filtre, .synthese-case.noms) { display: none !important; }
 .page-prof.projection .synthese-phrase { font-size: 1.5rem; }
 .page-prof.projection .ratee-enonce { max-width: 38em; font-size: 1.1875rem; }
 .projection-themes { margin: 12px 0 0; padding: 20px 24px 22px; }
@@ -614,7 +637,7 @@ html[data-monde="classe"] .creer-liste li:last-child { border-bottom: 0; }
 @media (max-width: 720px) {
   .tableau-classe-cadre, #prof-legende { display: none; }
   .liste-classe:not([hidden]) { display: block; }
-  html[data-monde="classe"] .prof-tableau { padding: 0; background: none; border: 0; border-radius: 0; }
+  html[data-monde="classe"] #prof-tableau { padding: 0; background: none; border: 0; border-radius: 0; }
   .prof-aide-tableau { border-top: 0; }
   .prof-aide-tableau.deborde .aide-glisser, .prof-lire .aide-tableau { display: none; }
   .prof-lire .aide-liste { display: list-item; }
@@ -628,8 +651,17 @@ html[data-monde="classe"] .creer-liste li:last-child { border-bottom: 0; }
   .prof-entree > section, .prof-apercu { padding: 18px 17px 20px; }
   .page-prof h2, .page-gestion h2 { font-size: 1.4rem; }
   .gestion-case { padding: 18px 17px 20px; }
-  #prof-classe > section:not(.prof-demandes) { margin-top: 34px; }
-  #prof-classe > section + .prof-qr, #prof-classe > section + .prof-reglages { margin-top: 34px; }
+  #prof-classe .prof-partie > section + section { margin-top: 34px; }
+  /* Les quatre onglets tiennent sur la largeur, « Questions ratées » sur deux lignes */
+  .prof-parties { gap: 0; margin: 0 -6px 20px; }
+  .prof-parties button { flex: 1 1 auto; min-height: 56px; padding: 6px 5px; font-size: 1rem; }
+  .prof-parties #ong-ratees { flex: 0 1 5.6rem; }
+  .partie-nombre { display: none; }
+  .prof-etapes > li { padding: 18px 17px 20px; }
+  .prof-etapes > li::before { left: 17px; top: 17px; }
+  .prof-etapes h2 { min-height: 44px; margin: 0 0 12px; padding-left: 58px; display: flex; align-items: center; }
+  .prof-reglages { grid-template-columns: minmax(0, 1fr); }
+  .prof-reglages > .prof-case { padding: 18px 17px 20px; }
   .prof-maj { flex-basis: 100%; margin: 0; }
   /* Les cinq épreuves tiennent sur une ligne */
   .prof-epreuves { display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
@@ -652,7 +684,6 @@ html[data-monde="classe"] .creer-liste li:last-child { border-bottom: 0; }
   .liste-cas { padding: 2px 16px; }
   .cas-ligne { grid-template-columns: minmax(0, 1fr); }
   .cas-mesure { grid-column: 1; grid-row: auto; margin: 8px 0 2px; }
-  .prof-qr, .prof-reglages { padding: 0 16px; }
 }
 @media (max-width: 620px) {
   .prof-qr-corps { grid-template-columns: minmax(0, 1fr); gap: 20px; }

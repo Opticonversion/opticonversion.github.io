@@ -41,7 +41,7 @@
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js">
 <link rel="stylesheet" href="style.css?v=1edfacd2">
 <link rel="stylesheet" href="pages.css?v=64b29751">
-<link rel="stylesheet" href="prof.css?v=ca271616">
+<link rel="stylesheet" href="prof.css?v=4504c5b2">
 <style>
 /* Impression seulement (bloc @media print : rien ne change à l'écran) */
 @media print {
@@ -52,10 +52,10 @@
 html, body { background: #fff !important; color: #111 !important; }
 /* Filet de sécurité : tout texte encore à sa couleur d'écran (gris clair, or) s'imprime foncé sur le papier blanc */
 html:root, html:root[data-fond] { --texte: #111; --doux: #333; --tres-doux: #555; --or: #6b5320; --or-clair: #6b5320; --bord: #bbb; --bord-fort: #999; }
-.entete, footer, .tete-compagnon, .tete-doree::after, .tete-doree h1, #prof-onglets, #classe-lieu, .prof-tuiles, #bouton-qr-rapide, #prof-sous-titre, #prof-qr, #prof-series, #prof-demandes, .prof-reglages, .prof-eleves-outils,
+.entete, footer, .tete-compagnon, .tete-doree::after, .tete-doree h1, #prof-onglets, #classe-lieu, .prof-tuiles, #bouton-qr-rapide, #prof-sous-titre, #prof-parties, #prof-etapes, #partie-series, #prof-demandes, #partie-reglages, .prof-eleves-outils,
 .prof-epreuves, #eleves-etat, #ratees-serie, .ratee-info a, .ratee-sep, .lien-prof, .bandeau-safari, main > p.aide:last-of-type,
 #prof-aide-tableau, .synthese-liens, .liste-classe, .prof-bandeau, #prof-depuis,
-#epreuve-vide-copier, #bouton-exemple { display: none !important; }
+#epreuve-vide-copier { display: none !important; }
 /* Imprimé depuis un téléphone : le tableau, pas la liste */
 #tableau-cadre:not([hidden]) { display: block !important; }
 #prof-legende:not([hidden]) { display: flex !important; }
@@ -69,7 +69,10 @@ h2 { font-size: 14pt !important; margin: 10pt 0 4pt !important; color: #111 !imp
 main.page-b > * { max-width: none !important; margin-left: 0 !important; margin-right: 0 !important; }
 section, .apparait { break-inside: avoid; background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; animation: none !important; opacity: 1 !important; filter: none !important; transform: none !important; }
 /* La partie des élèves peut passer d'une page à l'autre (sinon le titre reste seul sur la première), jamais une ligne coupée */
-#prof-classe > section:has(.tableau-classe) { break-inside: auto; margin-top: 0 !important; }
+.prof-partie > section:has(.tableau-classe) { break-inside: auto; margin-top: 0 !important; }
+/* Les questions ratées suivent le tableau, sans attendre une page neuve ; un titre ne reste jamais seul en bas */
+#prof-ratees, #prof-cas { break-inside: auto; margin-top: 16pt !important; }
+h2, #ratees-intro, #cas-intro { break-after: avoid; }
 .tableau-classe tr { break-inside: avoid; }
 .tableau-classe thead { display: table-row-group; }   /* répété en page 2, il n'y laisse qu'un grand vide */
 .prof-synthese { margin: 4pt 0 0 !important; gap: 10pt !important; }
@@ -269,40 +272,36 @@ section, .apparait { break-inside: avoid; background: none !important; border: 0
         <ul class="liste-profs" id="liste-demandes"></ul>
         <p class="aide amis-message" id="demandes-etat" role="status"></p>
       </section>
-      <!-- Le QR code : ouvert tant que la classe est vide, replié ensuite -->
-      <details class="prof-qr apparait" id="prof-qr">
-        <summary>QR code de la classe</summary>
-        <div class="prof-qr-corps">
-          <div class="qr-carte" id="qr-carte"></div>
-          <div class="prof-qr-texte">
-            <p>Vos élèves le scannent avec l'appareil photo de leur téléphone, créent leur compte s'ils n'en ont pas, puis donnent leur prénom et l'initiale de leur nom.</p>
-            <p class="aide">Code de la classe, à taper sur <span class="code-lien" id="qr-adresse"></span> :</p>
-            <p class="code-ami" id="qr-code"></p>
-            <div class="bilan-actions">
-              <button class="bouton" type="button" id="bouton-grand">Afficher en grand</button>
-              <button class="bouton secondaire" type="button" id="bouton-copier-lien">Copier le lien</button>
-              <a class="bouton secondaire" id="bouton-image" href="#" download>Enregistrer l'image</a>
-            </div>
-            <p class="aide amis-message" id="qr-etat" role="status"></p>
+      <!-- Les quatre parties de la classe, une seule à l'écran (prof.js, montrerPartie). À l'impression et en projection,
+           les élèves et les questions ratées se suivent. Adresse directe : prof.html#CODE/series -->
+      <div class="prof-parties" id="prof-parties" role="tablist" aria-label="Dans cette classe">
+        <button type="button" role="tab" id="ong-eleves" data-partie="eleves" aria-controls="partie-eleves" aria-selected="true">Élèves <span class="partie-nombre" id="nombre-eleves" hidden></span></button>
+        <button type="button" role="tab" id="ong-series" data-partie="series" aria-controls="partie-series" aria-selected="false" tabindex="-1">Séries <span class="partie-nombre" id="nombre-series" hidden></span></button>
+        <button type="button" role="tab" id="ong-ratees" data-partie="ratees" aria-controls="partie-ratees" aria-selected="false" tabindex="-1">Questions ratées</button>
+        <button type="button" role="tab" id="ong-reglages" data-partie="reglages" aria-controls="partie-reglages" aria-selected="false" tabindex="-1">Réglages</button>
+      </div>
+
+      <div class="prof-partie ouverte" id="partie-eleves" role="tabpanel" aria-labelledby="ong-eleves">
+      <!-- Classe encore vide : quoi faire, dans l'ordre. Dès le premier élève, le tableau prend la place -->
+      <ol class="prof-etapes" id="prof-etapes" hidden>
+        <li class="prof-case">
+          <h2>Montrez ce QR code à vos élèves</h2>
+          <div id="place-qr-etape"></div>
+        </li>
+        <li class="prof-case">
+          <h2 id="titre-etape-eleves">Vos élèves arrivent ici</h2>
+          <p>Personne pour l'instant. Chaque élève apparaît dès qu'il a scanné le code et donné son prénom.</p>
+          <div class="bilan-actions">
+            <button class="bouton secondaire" type="button" id="bouton-verifier">Vérifier maintenant</button>
+            <button class="bouton secondaire" type="button" id="bouton-exemple">Voir une classe d'exemple</button>
           </div>
-        </div>
-      </details>
-
-      <!-- Séries de la classe (prof.js) : le prof crée une série (qcm.html#creer/classe/CODE), elle arrive en haut du QCM de
-           ses élèves ; il voit la note de chacun au premier essai et, sans nom, les questions les plus ratées -->
-      <section id="prof-series" class="prof-series apparait" aria-labelledby="titre-series" hidden>
-        <div class="prof-eleves-tete">
-          <h2 id="titre-series">Séries de la classe</h2>
-          <p class="prof-series-boutons">
-            <a class="bouton secondaire" id="bouton-mes-series" href="qcm.html"><span class="ico i-cartes" aria-hidden="true"></span>Mes séries</a>
-            <a class="bouton" id="bouton-creer-serie" href="qcm.html"><span class="ico i-crayon" aria-hidden="true"></span>Créer une série</a>
-          </p>
-        </div>
-        <p class="aide" id="series-intro">Des questions du site ou les vôtres, à faire pour une date si vous voulez. La série arrive en haut du QCM de vos élèves ; vous voyez en direct à quelle question en est chacun, puis sa note et ses réponses, question par question (premier essai).</p>
-        <ul class="liste-series-classe" id="liste-series"></ul>
-        <p class="aide amis-message" id="series-etat" role="status"></p>
-      </section>
-
+        </li>
+        <li class="prof-case">
+          <h2 id="titre-etape-serie">Envoyez-leur une première série</h2>
+          <p id="texte-etape-serie"></p>
+          <div class="bilan-actions"><a class="bouton secondaire" id="lien-etape-serie" href="qcm.html">Créer une série</a></div>
+        </li>
+      </ol>
       <section id="prof-eleves" class="apparait" aria-labelledby="titre-eleves">
         <div class="prof-eleves-tete">
           <h2 id="titre-eleves">Vos élèves</h2>
@@ -313,13 +312,10 @@ section, .apparait { break-inside: avoid; background: none !important; border: 0
             <button class="prof-outil" type="button" id="bouton-projeter" title="Pour le vidéoprojecteur : la classe thème par thème et les questions les plus ratées, sans aucun prénom" hidden><span class="ico i-projeter" aria-hidden="true"></span><span>Projeter</span></button>
           </div>
         </div>
-        <div class="prof-epreuves" id="prof-epreuves" role="group" aria-label="Épreuve affichée"></div>
+        <!-- Le choix de l'épreuve : il sert aussi aux questions ratées, prof.js le range dans l'onglet ouvert -->
+        <div id="place-epreuves-eleves"><div class="prof-epreuves" id="prof-epreuves" role="group" aria-label="Épreuve affichée"></div></div>
         <!-- Ce qui a changé depuis la dernière visite du prof : chiffres gardés sur cet appareil seulement (prof.js) -->
         <div class="prof-depuis" id="prof-depuis" hidden></div>
-        <div class="prof-vide" id="eleves-vide" hidden>
-          <p>Personne pour l'instant. Montrez le QR code à vos élèves&nbsp;: chacun apparaît ici dès qu'il a rejoint la classe.</p>
-          <button class="bouton secondaire" type="button" id="bouton-exemple">Voir un exemple</button>
-        </div>
         <!-- La lecture en 1 minute : le thème le plus faible de la classe et les élèves sous 50 % (prof.js) -->
         <div class="prof-synthese" id="prof-synthese" hidden></div>
         <!-- Projection : la classe thème par thème, en barres, sans aucun prénom (prof.js) -->
@@ -371,7 +367,35 @@ section, .apparait { break-inside: avoid; background: none !important; border: 0
           </details>
         </div>
         </div>
-        <p class="aide amis-message" id="eleves-etat" role="status"></p>
+      </section>
+      <p class="aide amis-message" id="eleves-etat" role="status"></p>
+      </div>
+
+      <div class="prof-partie" id="partie-series" role="tabpanel" aria-labelledby="ong-series">
+      <!-- Séries de la classe (prof.js) : le prof crée une série (qcm.html#creer/classe/CODE), elle arrive en haut du QCM de
+           ses élèves ; il voit la note de chacun au premier essai et, sans nom, les questions les plus ratées -->
+      <section id="prof-series" class="prof-series apparait" aria-labelledby="titre-series" hidden>
+        <div class="prof-eleves-tete">
+          <h2 id="titre-series">Séries de la classe</h2>
+          <p class="prof-series-boutons">
+            <a class="bouton secondaire" id="bouton-mes-series" href="qcm.html"><span class="ico i-cartes" aria-hidden="true"></span>Mes séries</a>
+            <a class="bouton" id="bouton-creer-serie" href="qcm.html"><span class="ico i-crayon" aria-hidden="true"></span>Créer une série</a>
+          </p>
+        </div>
+        <p class="aide" id="series-intro">Des questions du site ou les vôtres, à faire pour une date si vous voulez. La série arrive en haut du QCM de vos élèves ; vous voyez en direct à quelle question en est chacun, puis sa note et ses réponses, question par question (premier essai).</p>
+        <ul class="liste-series-classe" id="liste-series"></ul>
+        <p class="aide amis-message" id="series-etat" role="status"></p>
+      </section>
+      </div>
+
+      <div class="prof-partie" id="partie-ratees" role="tabpanel" aria-labelledby="ong-ratees">
+      <div id="place-epreuves-ratees"></div>
+      <section id="prof-ratees" class="apparait" aria-labelledby="titre-ratees">
+        <h2 id="titre-ratees">Les questions les plus ratées</h2>
+        <p class="aide" id="ratees-intro">Comptées sans nom : parmi les questions faites par au moins 3 élèves de la classe, celles que le plus d'élèves ont ratées à leur dernière réponse (au moins 2 élèves).</p>
+        <ol class="liste-ratees" id="liste-ratees"></ol>
+        <p class="aide" id="ratees-vide" hidden></p>
+        <a class="bouton secondaire" id="ratees-serie" href="qcm.html" hidden>Envoyer ces questions en série à la classe</a>
       </section>
 
       <!-- Les cas pratiques de l'épreuve affichée, pour la classe : le plus raté en tête, puis chaque cas (prof.js, afficherCas) -->
@@ -382,53 +406,72 @@ section, .apparait { break-inside: avoid; background: none !important; border: 0
         <ol class="liste-cas" id="liste-cas"></ol>
         <p class="aide" id="cas-reste" hidden></p>
       </section>
+      </div>
 
-      <section id="prof-ratees" class="apparait" aria-labelledby="titre-ratees">
-        <h2 id="titre-ratees">Les questions les plus ratées</h2>
-        <p class="aide" id="ratees-intro">Comptées sans nom : parmi les questions faites par au moins 3 élèves de la classe, celles que le plus d'élèves ont ratées à leur dernière réponse (au moins 2 élèves).</p>
-        <ol class="liste-ratees" id="liste-ratees"></ol>
-        <p class="aide" id="ratees-vide" hidden></p>
-        <a class="bouton secondaire" id="ratees-serie" href="qcm.html" hidden>Envoyer ces questions en série à la classe</a>
-      </section>
-
-      <details class="prof-reglages apparait" id="prof-reglages">
-        <summary><h2 id="titre-reglages">Réglages de la classe</h2></summary>
-        <form id="form-modifier" class="form-classe" autocomplete="off" novalidate>
-          <label for="champ-modif-classe">Nom de la classe</label>
-          <input id="champ-modif-classe" maxlength="40">
-          <label for="champ-modif-ecole">École</label>
-          <input id="champ-modif-ecole" maxlength="80" autocapitalize="words">
-          <label for="champ-modif-prof">Votre nom, tel que vos élèves le voient</label>
-          <input id="champ-modif-prof" maxlength="40" autocapitalize="words">
-          <label for="champ-modif-matiere">Votre matière</label>
-          <select id="champ-modif-matiere"></select>
-          <div class="bilan-actions">
-            <button class="bouton" type="submit">Enregistrer</button>
+      <div class="prof-partie" id="partie-reglages" role="tabpanel" aria-labelledby="ong-reglages">
+      <div class="prof-reglages" id="prof-reglages">
+        <!-- Le QR code : dans la première étape tant que la classe est vide, ici ensuite (prof.js, rangerQR) -->
+        <section class="prof-case prof-qr" id="prof-qr" aria-labelledby="titre-qr">
+          <h2 id="titre-qr">QR code de la classe</h2>
+          <div id="place-qr-reglages">
+          <div class="prof-qr-corps" id="qr-corps">
+            <div class="qr-carte" id="qr-carte"></div>
+            <div class="prof-qr-texte">
+              <p>Vos élèves le scannent avec l'appareil photo de leur téléphone, créent leur compte s'ils n'en ont pas, puis donnent leur prénom et l'initiale de leur nom.</p>
+              <p class="aide">Code de la classe, à taper sur <span class="code-lien" id="qr-adresse"></span> :</p>
+              <p class="code-ami" id="qr-code"></p>
+              <div class="bilan-actions">
+                <button class="bouton" type="button" id="bouton-grand">Afficher en grand</button>
+                <button class="bouton secondaire" type="button" id="bouton-copier-lien">Copier le lien</button>
+                <a class="bouton secondaire" id="bouton-image" href="#" download>Enregistrer l'image</a>
+              </div>
+              <p class="aide amis-message" id="qr-etat" role="status"></p>
+            </div>
           </div>
-        </form>
-        <p class="aide amis-message" id="modifier-etat" role="status"></p>
+          </div>
+        </section>
+        <section class="prof-case" aria-labelledby="titre-reglages">
+          <h2 id="titre-reglages">Nom, école et matière</h2>
+          <form id="form-modifier" class="form-classe" autocomplete="off" novalidate>
+            <label for="champ-modif-classe">Nom de la classe</label>
+            <input id="champ-modif-classe" maxlength="40">
+            <label for="champ-modif-ecole">École</label>
+            <input id="champ-modif-ecole" maxlength="80" autocapitalize="words">
+            <label for="champ-modif-prof">Votre nom, tel que vos élèves le voient</label>
+            <input id="champ-modif-prof" maxlength="40" autocapitalize="words">
+            <label for="champ-modif-matiere">Votre matière</label>
+            <select id="champ-modif-matiere"></select>
+            <div class="bilan-actions">
+              <button class="bouton" type="submit">Enregistrer</button>
+            </div>
+          </form>
+          <p class="aide amis-message" id="modifier-etat" role="status"></p>
+        </section>
         <!-- Les profs de la classe (prof.js) : un collègue la rejoint avec son code, si le responsable accepte -->
-        <h3>Les profs de la classe</h3>
-        <ul class="liste-profs" id="liste-profs"></ul>
-        <p class="aide" id="profs-regle"></p>
-        <div id="inviter-collegue">
-          <p class="aide" id="inviter-texte"></p>
-          <div class="bilan-actions">
-            <button class="bouton secondaire" type="button" id="bouton-inviter">Copier le message</button>
+        <section class="prof-case" aria-labelledby="titre-profs">
+          <h2 id="titre-profs">Les profs de la classe</h2>
+          <ul class="liste-profs" id="liste-profs"></ul>
+          <p class="aide" id="profs-regle"></p>
+          <div id="inviter-collegue">
+            <p class="aide" id="inviter-texte"></p>
+            <div class="bilan-actions">
+              <button class="bouton secondaire" type="button" id="bouton-inviter">Copier le message</button>
+            </div>
           </div>
-        </div>
-        <p class="aide amis-message" id="profs-etat" role="status"></p>
-        <div id="zone-quitter" hidden>
-          <h3>Quitter la classe</h3>
+          <p class="aide amis-message" id="profs-etat" role="status"></p>
+        </section>
+        <section class="prof-case" id="zone-quitter" aria-labelledby="titre-quitter" hidden>
+          <h2 id="titre-quitter">Quitter la classe</h2>
           <p class="aide" id="quitter-texte"></p>
           <button class="bouton danger" type="button" id="bouton-quitter-classe">Quitter la classe</button>
-        </div>
-        <div id="zone-supprimer">
-          <h3>Supprimer la classe</h3>
+        </section>
+        <section class="prof-case" id="zone-supprimer" aria-labelledby="titre-supprimer">
+          <h2 id="titre-supprimer">Supprimer la classe</h2>
           <p class="aide" id="supprimer-texte">Les élèves en sont retirés et leur résumé est effacé. Leur progression personnelle ne change pas.</p>
           <button class="bouton danger" type="button" id="bouton-supprimer-classe">Supprimer la classe</button>
-        </div>
-      </details>
+        </section>
+      </div>
+      </div>
     </div>
 
   <!-- Le détail d'un élève : totaux par épreuve et par thème, jours, notes ; jamais ses réponses une par une -->
@@ -481,7 +524,7 @@ section, .apparait { break-inside: avoid; background: none !important; border: 0
 <script src="coffre.js?v=8931d9a5"></script>
 <script src="essentiel.js?v=9e580c84"></script>
 <script src="qr.js?v=bc3e300c"></script>
-<script src="prof.js?v=bf5d1dd7"></script>
+<script src="prof.js?v=5cd8c980"></script>
 <script src="compter.js?v=234d3f31" defer></script>
 <!-- La vitrine de montures d'un élève dans sa fiche (son personnage porte sa monture) -->
 <script src="diosl-anime.js?v=dffd9af8" defer></script>
