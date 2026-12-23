@@ -88,5 +88,5 @@
   // Tube d'instrument (lunette, microscope, objectif) et pièce de métal
   const tube = (x, y, w, h, c = "tube") => `<rect x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}" rx="3" fill="url(#so-${c})" class="so-piece"/>`;
 
-  window.Objets = { n, rad, texte, largeur, pastille, ligne, fleche, cote, axe, verre, faisceau, rayon, objet, point, oeil, lumiereOeil, iris, patient, ecran, lettre, bloc, rangee, accolade, monture, prix, coche, feuille, tube };
+  window.Objets = { DEFS, n, rad, texte, largeur, pastille, ligne, fleche, cote, axe, verre, faisceau, rayon, objet, point, oeil, lumiereOeil, iris, patient, ecran, lettre, bloc, rangee, accolade, monture, prix, coche, feuille, tube };
 })();

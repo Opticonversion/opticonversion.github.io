@@ -4246,5 +4246,27 @@ body:has(> .volet-pastille.posee) footer { padding-bottom: 74px; }
 
 .schema-dessine { margin: 12px 0; padding: 10px 12px; border: 2px solid var(--bord); border-radius: 14px; background: var(--carte); }
 .schema-dessine[hidden] { display: none; }
+/* Schémas qui se manipulent (schemas-questions.js) : la poignée posée sur le dessin, puis les défis dessous */
+.schema-zone { position: relative; max-width: 460px; margin: 0 auto; }
+.schema-dessine svg.schema-poignee { position: absolute; inset: 0; height: 100%; pointer-events: none; overflow: visible; }
+.schema-poignee g { pointer-events: auto; touch-action: none; cursor: grab; outline: none; }
+.schema-poignee g.tenue { cursor: grabbing; }
+.schema-poignee .rond { fill: #fff; stroke: #b07d1f; stroke-width: 2.6; }
+.schema-poignee .fleches { fill: none; stroke: #1b2233; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.schema-poignee g:is(:hover, .tenue) .rond { fill: #edc063; }
+.schema-poignee g:focus-visible .rond { stroke: var(--texte); stroke-width: 4; }
+.schema-geste { max-width: 460px; margin: 8px auto 0; text-align: center; }
+.schema-geste p { margin: 0; font-size: 0.95rem; line-height: 1.4; }
+.schema-consigne { color: var(--doux); }
+.schema-boutons { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 8px 0; }
+.schema-boutons button { min-height: 44px; padding: 8px 14px; border: 2px solid var(--bord-fort); border-bottom-width: 4px; border-radius: 12px; background: var(--carte); color: var(--texte); font: 800 0.95rem Nunito, sans-serif; cursor: pointer; }
+.schema-boutons button:hover { border-color: var(--or); }
+.schema-boutons button[aria-pressed="true"] { border-color: var(--or); background: #edc063; color: #1b2233; }
+.schema-boutons button.discret { border-color: transparent; background: none; color: var(--doux); text-decoration: underline; text-underline-offset: 3px; }
+.schema-boutons button[hidden] { display: none; }
+.schema-dit:not(:empty) { padding: 4px 6px 6px; font-weight: 700; }
+.schema-dit.juste { color: var(--vert); }
+.schema-faux { max-width: 460px; margin: 8px auto 0; font-size: 0.95rem; line-height: 1.4; }
+.schema-faux strong { color: var(--rouge); }
 .schema-dessine svg { display: block; width: 100%; max-width: 460px; height: auto; margin: 0 auto; }
 @media (max-width: 520px) { .schema-dessine { margin-left: -14px; margin-right: -14px; padding: 8px 4px; } .explication .schema-dessine { margin-left: -8px; margin-right: -8px; padding: 8px 6px; } }

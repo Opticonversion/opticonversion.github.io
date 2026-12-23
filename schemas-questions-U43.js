@@ -135,7 +135,7 @@
     return [alt, () => s + (o.plus ? o.plus(y, C, xs - f, xs) : ""), o.H];
   }
   const miroirFC = (alt, p) => concave(alt, { R: 232, para: true, hs: [44], H: 194, plus: (y, C, F, xs) => point(C, y) + g(C, y - 10, "C") + g(F, y - 14, "F", "middle", "rouge") + trait(C, y + 6, C, 152) + trait(F, y + 6, F, 124) + trait(xs, y + 54, xs, 152) + ct(F, xs, 130, "300 mm", "", "rouge") + ct(C, xs, 158, "R = 600 mm") + past(168, p) });
-  const centreC = alt => [alt, () => { const y = 58, xs = 286, C = 60, Fo = 173, h = 32; return axe(6, 314, y) + faisceau([[C, y - h], [xs - 2, y - h], [C, y + h]], [[C, y - h], [xs - 2, y + h], [C, y + h]]) + miroir([...Array(27)].map((_, i) => { const v = -52 + i * 4; return [xs - v * v / 460, y + v]; })) + objet(C, y, h, { c: "vert" }) + objet(C, y, -h) + point(Fo, y) + g(Fo, y - 12, "F") + g(C - 10, y + 4, "C", "end") + g(C + 10, y - h - 6, "objet", "start", "vert") + g(C + 10, y + h + 14, "image", "start", "rouge") + trait(C, y + h + 4, C, 122) + trait(xs, y + 54, xs, 122) + ct(C, xs, 128, "R = 600 mm") + past(138, "objet en C : image en C, renversée"); }, 164];
+  const centreC = (alt, R = "R = 600 mm") => [alt, () => { const y = 58, xs = 286, C = 60, Fo = 173, h = 32; return axe(6, 314, y) + faisceau([[C, y - h], [xs - 2, y - h], [C, y + h]], [[C, y - h], [xs - 2, y + h], [C, y + h]]) + miroir([...Array(27)].map((_, i) => { const v = -52 + i * 4; return [xs - v * v / 460, y + v]; })) + objet(C, y, h, { c: "vert" }) + objet(C, y, -h) + point(Fo, y) + g(Fo, y - 12, "F") + g(C - 10, y + 4, "C", "end") + g(C + 10, y - h - 6, "objet", "start", "vert") + g(C + 10, y + h + 14, "image", "start", "rouge") + trait(C, y + h + 4, C, 122) + trait(xs, y + 54, xs, 122) + ct(C, xs, 128, R) + past(138, "objet en C : image en C, renversée"); }, 164];
   // Télescope de Newton
   function newton(alt, o = {}) {
     const xs = 296, f = 226, y = 92, xF = xs - f, xm = xF + 52, h = 26, yo = y - 52, tb = 34;
@@ -227,6 +227,7 @@
     s += fleche(l0, (y1 + y2) / 2 + 5, l1, (y1 + y2) / 2 + 5, "rouge", Math.abs(dx) > 16 ? 4 : 3) + trait(l1, (y1 + y2) / 2 + 10, l1, y2 - 34);
     if (gros && !o.sansValeur) s += d2(l0 + (my ? 12 : 24), (y1 + y2) / 2 + 9, "agrandi", "start");
     const val = nb(Math.abs(vrai)), q = o.past || (o.sansValeur ? (my ? "myope : rapprocher l'oculaire de A₁" : "hypermétrope : éloigner l'oculaire de A₁") : `${nb(f)}² × ${nb(Math.abs(R), 2).replace(/,?0+$/, "")} ÷ 1 000 = ${val} mm|` + (o.pas ? `${val} ÷ ${nb(o.pas, 2).replace(/0$/, "")} = ${nb(Math.abs(vrai) / o.pas)} tours de bague` : (my ? "rapprocher" : "éloigner") + " l'oculaire de A₁"));
+    if (o.faux) { const xf = l0 - o.faux / Math.abs(vrai) * Math.abs(dx); s += trait(xf, y2 - 32, xf, y2 + 30, "rouge") + coche(xf, y2 + 30, false); }       // l'oculaire là où la réponse choisie le met
     return [`Au-dessus, réglage de l'emmétrope : A₁ au foyer objet, rayons parallèles. En dessous, ${my ? "pour le myope, l'oculaire est rapproché" : "pour l'hypermétrope, l'oculaire est éloigné"} de l'image intermédiaire${o.sansValeur ? "" : " de " + mm(Math.abs(vrai))} : les rayons sortent ${my ? "divergents" : "convergents"}.`, () => s + past(174, q), 178 + q.split("|").length * 16 - (q.includes("|") ? 10 : 0) + (q.includes("|") ? 14 : 6)];
   }
 
@@ -961,6 +962,56 @@
     "U43-350": mono("Vu du centre de l'objectif, le diaphragme de champ est sous un angle plus petit que la monture de l'oculaire.", "lucarne", "le plus petit angle : le diaphragme de champ"),
     "U43-351": mono("Un faisceau qui converge dans l'ouverture passe en entier ; un faisceau qui converge à côté est arrêté en entier.", "contour", "tout ou rien : les trois champs sont égaux"),
     "U43-352": paysage("Le même angle des deux côtés de l'objectif : 7 mm à 200 mm correspondent à 35 m à 1 000 m, soit 70 m en tout."),
+  });
+
+  // =====================================================================
+  // Ces questions avaient une image à part (img/schemas/U43) : redessinées avec les objets le 23 déc. 2026
+  // =====================================================================
+  // Microscope : A₁ entre les deux montures, chacune vue sous son angle (hauteurs agrandies)
+  const deuxMontures = () => { const y = 54, X = v => 26 + v * 1.76, a = X(120), k = 4; return axe(8, 312, y) + faisceau([[a, y], [X(0), y - 4 * k]], [[a, y], [X(0), y + 4 * k]], "rouge") + faisceau([[a, y], [X(145), y - 10 * k]], [[a, y], [X(145), y + 10 * k]], "bleu") + monte(X(0), y, 4 * k) + monte(X(145), y, 10 * k) + halo(a, y, 4) + point(a, y) + g(a - 6, y - 12, "A₁") + g(8, 22, "objectif", "start") + g(a - 26, 14, "oculaire", "end") + ligne(a - 24, 10, X(145) - 12, 14, "faible", 1.2) + O.cote(X(0), a, 112, "120 mm") + O.cote(a, X(145), 112, "25") + g((X(0) + a) / 2, 134, "4 ÷ 120 ≈ 0,03", "middle", "rouge") + g(X(145) + 14, 134, "10 ÷ 25 = 0,40", "end", "bleu") + past(143, "le plus petit angle : l'objectif est la pupille"); };
+  // Ce qu'on voit dans l'instrument : pleine lumière, contour, bord du champ total
+  const contour = () => { const x = 82, y = 60, a = 26, b = 47; return vue(x, y, 56, a, b) + rond(x, y, a, "none", 'class="so-l so-l-vert" stroke-width="2.6"').replace('fill="none" class', 'class') + rond(x, y, b, "none", 'class="so-l so-l-bleu" stroke-width="2.6"').replace('fill="none" class', 'class') + fleche(x + a + 1, y, x + b - 1, y, "rouge", 3.4) + fleche(x + b - 1, y, x + a + 1, y, "rouge", 3.4)
+    + ligne(x + 12, y - 16, 156, 26, "vert", 1.4) + g(161, 30, "pleine lumière", "start", "vert") + ligne(x + b + 1, y, 156, y, "rouge", 1.4) + g(161, y + 4, "champ de contour", "start", "rouge") + ligne(x + 36, y + 31, 156, 92, "bleu", 1.4) + g(161, 96, "bord du champ total", "start", "bleu") + past(128, "contour : l'éclairement baisse jusqu'à 0"); };
+
+  // Les champs dans le plan x = 0 : diaphragme D₁ (rayon r) à 120 mm, D₂ (rayon 50 mm) à 300 mm. Le rôle de pupille va à celui
+  // qu'on voit du centre sous le plus petit angle. Tout est recalculé quand r change ; les hauteurs sont agrandies.
+  const DF = 120, DG = 300, RG = 50, KV = 0.7, XD = v => 46 + v * 0.5, YD = v => 84 - v * KV;
+  function lesChamps(r) { const second = r / DF > RG / DG, [xP, rP, xL, rL] = second ? [DG, RG, DF, r] : [DF, r, DG, RG], u = xL / xP, k = Math.abs(1 - u); return { second, pl: Math.max(0, (rL - rP * u) / k), moy: rL / k, tot: (rL + rP * u) / k }; }
+  function champsVivants({ v = 35 } = {}) {
+    const { second, pl, tot } = lesChamps(v), y = YD(0), x0 = XD(0), xf = 266, kf = 0.44, nul = pl < 0.5, bout = second ? [DG, RG] : [DG, RG];
+    let s = axe(x0 - 10, 210, y);
+    // le faisceau du bord de la pleine lumière remplit la pupille ; le dernier rayon du champ total ne fait que la frôler
+    const xP = second ? DG : DF, rP = second ? RG : v, droite = (h, b) => [[x0, YD(h)], [XD(xP), YD(b)]];
+    s += faisceau(droite(pl, rP), droite(pl, -rP), nul ? "" : "vert") + (YD(tot) > 2 ? rayon(droite(tot, -rP), "bleu") : "");
+    s += `<rect x="${x0 - 2.5}" y="8" width="5" height="152" rx="2" fill="#fff" stroke="#7d8698" stroke-width="1.4"/>` + diaph(XD(DF), y, v * KV, 72) + diaph(XD(DG), y, RG * KV, 72) + point(x0, YD(pl), "vert") + (YD(tot) > 2 ? point(x0, YD(tot), "bleu") : "");
+    s += vue(xf, 66, 50, pl * kf, tot * kf) + (nul ? "" : `<circle cx="${xf}" cy="66" r="${n(pl * kf)}" class="so-l so-l-vert" stroke-width="2.6"/>`) + `<circle cx="${xf}" cy="66" r="${n(tot * kf)}" class="so-l so-l-bleu" stroke-width="2.6"/>` + g(xf, 134, "pleine lumière", "middle", "vert") + g(xf, 151, "champ total", "middle", "bleu");
+    s += g(XD(DF), 174, second ? "lucarne" : "pupille") + g(XD(DG), 174, second ? "pupille" : "lucarne") + d2(24, 174, "plan");
+    return s + past(182, "pleine lumière : " + (nul ? "0" : nb(pl)) + " mm|champ total : " + nb(tot) + " mm");
+  }
+  const gesteChamps = {
+    depart: 35, min: 9, max: 50, pas: 1, nom: "Rayon du premier diaphragme", aide: "Fais glisser le bord du premier diaphragme", sens: "v",
+    lire: (x, y) => (84 - y) / KV, poignee: v => [XD(DF), YD(v)], valeur: v => "rayon " + nb(v) + " mm",
+    defis: [
+      { texte: "règle le champ de pleine lumière à 40 mm", cible: 44, ok: v => Math.abs(lesChamps(v).pl - 40) < 2, bravo: "À 44 mm de rayon, la lucarne laisse passer tous les faisceaux jusqu'à 40 mm du centre." },
+      { texte: "fais disparaître la pleine lumière", cible: 20, ok: v => lesChamps(v).pl < 1, bravo: "À 20 mm, les deux diaphragmes sont vus sous le même angle : aucun point ne remplit plus la pupille." },
+      { texte: "fais du premier diaphragme la pupille", cible: 14, ok: v => !lesChamps(v).second && v < 18.5, bravo: "Vu du centre, il est maintenant sous le plus petit angle : c'est lui la pupille." }
+    ]
+  };
+  // Une fausse réponse sur le réglage de l'oculaire : la marque est posée à l'échelle du dessin
+  const reglageMyope = f => oculaire(-4, 25, { nom: "myope −4,00 δ", faux: f });
+
+  mettre({
+    "U43-006": micro("La préparation est un peu plus loin que le foyer objet F de l'objectif. L'image A₁ est réelle, agrandie, au foyer objet de l'oculaire : la lumière sort parallèle.", [[0, 40, "objectif", 8], [145, 25, "oculaire", 8]], -60, [[-60, "préparation", 20, 33], [120, "A₁", -8]], undefined, { oeil: 172, a: 214, plus: (X, y) => point(X(-40), y, "rouge") + g(X(-40), y + 18, "F", "middle", "rouge"), past: "un peu plus loin que F : image réelle, agrandie" }),
+    "U43-042": micro("L'image A₁B₁ se forme à 120 mm après l'objectif, réelle et renversée.", [[0, 20, "objectif", 12], [145, 25, "oculaire", 6]], -24, [[-24, "AB", -8], [120, "A₁", -8]], [[[0, 120, "OA₁ = +120 mm", "", "rouge"]]], { oeil: 172, a: 226, past: "1/20 − 1/24 = 1/120" }),
+    "U43-015": Object.assign([reglageMyope()[0], (e = {}) => reglageMyope({ 0: 0.25, 2: 4, 3: 25 }[e.faux])[1](), reglageMyope()[2]], { erreurs: { 0: ["0,25 mm", "x' = −625 / 0,25 = −2 500 mm : réglage pour −0,40 δ. Vérifie l'unité : x = 625 / 250 = 2,5 mm."], 2: ["4 mm", "x' = −625 / 4 ≈ −156 mm : réglage pour −6,40 δ. 4 est la valeur de l'amétropie, pas un déplacement."], 3: ["25 mm", "A₁ serait sur l'oculaire : plus d'image du tout. Utilise x·x' = −f'², avec x' = −250 mm."] } }),
+    "U43-016": angles("Trois diaphragmes vus du centre du plan des champs : celui du milieu est vu sous le plus petit angle, c'est la pupille.", [[60, 14, "D₁"], [140, 9, "D₂"], [200, 20, "D₃"]], "vu sous le plus petit angle : la pupille est D₂"),
+    "U43-017": Object.assign(["Du bord de la pleine lumière, le faisceau remplit encore toute la pupille. Du bord du champ total, un seul rayon passe. À droite, ce que l'œil voit.", champsVivants, 226], { 3: gesteChamps }),
+    "U43-018": ["Vu dans l'instrument : au centre la pleine lumière, autour le champ de contour qui s'assombrit, jusqu'au bord du champ total.", contour, 154],
+    "U43-024": liaison("Le tube tourne sur lui-même et coulisse sur le même axe, sans lien entre les deux : pivot glissant.", S.tirage, "X", "X", "indépendantes : pivot glissant d'axe X", { H: 118 }),
+    "U43-037": mouvement("Le remotum est entre l'examinateur et l'œil, à moins de 50 cm : le reflet va en sens inverse.", "50 cm", -1, "remotum à moins de 50 cm", "sens inverse : myopie de plus de 1 ÷ 0,5 = 2 δ"),
+    "U43-044": ["Depuis A₁, la monture de l'objectif est vue sous un angle bien plus petit que celle de l'oculaire : c'est la pupille.", deuxMontures, 169],
+    "U43-157": une(40, -60, [[[-60, 0, "60 mm"], [0, 120, "OA' = +120 mm", "", "rouge"]]], { plus: (X, y) => [-60, -40, -20, 20, 40, 60, 80, 100, 120].map(v => ligne(X(v), y - 4, X(v), y + 4, "faible", 1.6)).join(""), past: "un trait tous les 20 mm : A' est au 6e trait" }),
+    "U43-160": centreC("L'objet est au centre de courbure C : les rayons réfléchis se recoupent sous l'axe, l'image est en C, renversée, de même taille.", "R")
   });
   (window.SCHEMAS_QUESTIONS = window.SCHEMAS_QUESTIONS || {}).U43 = D;
 })();

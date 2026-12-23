@@ -66,7 +66,7 @@
     return o;
   }
   // Une question : le texte lu, le dessin, et la hauteur du cadre (calculée au premier affichage)
-  const M = (t, fn) => { let H = 0; return Object.defineProperty([t, fn], 2, { enumerable: true, get() { if (!H) { fn(); H = hauteur; } return H; } }); };
+  const M = (t, fn, geste) => { let H = 0; return Object.defineProperty([t, fn, 0, geste], 2, { enumerable: true, get() { if (!H) { fn(); H = hauteur; } return H; } }); };
 
   // ---------- Objets propres à l'optique ----------
   // Couleur d'une longueur d'onde (nm)
@@ -221,7 +221,7 @@
   }
   // Lunette afocale : tube, objectif, oculaire, faisceau plein ; le long de l'axe, à l'échelle
   // r : la réponse en rouge ("f1", "f2", "L") ; co : le faisceau de sortie est coté [entrée, sortie] ; oeil : pupille au cercle oculaire
-  function lun({ f1, f2, bas, co, sans, u = 27, r = "", noms = 1 }) {
+  function lun({ f1, f2, bas, co, sans, u = 27, r = "", noms = 1, faux }) {
     const e = f1 + f2, gal = f2 < 0, L0 = Math.max(e, f1), droite = co ? 190 : gal ? 226 : 216, k = Math.min(droite / L0, 2.4), x1 = 46, X = v => x1 + v * k, y = 54, x2 = X(e), F1 = X(f1), HL = 32, H2 = Math.max(19, u * Math.abs(f2 / f1) + 5), c = q => (r === q ? "rouge" : "");
     const S = feuille(co ? 108 : sans ? 98 : 142); S.Z[3] = 92; S.axe(y); const court = Math.max(X(0) + 12, Math.min(x2 - 26, F1 - (gal ? 0 : 12))), bague = (x, h) => rect(x - 5, y - h - 3, 10, 5, "url(#so-laiton)", 1) + rect(x - 5, y + h - 2, 10, 5, "url(#so-laiton)", 1);
     S.brut(0, gal ? O.tube(x1 - 3, y - 34, x2 - x1 - 20, 68) + O.tube(x2 - 28, y - 21, 33, 42) + bague(x1, 34) + bague(x2, 21) : O.tube(x1 - 3, y - 34, court - x1 + 3, 68) + O.tube(court - 2, y - H2 - 2, x2 - court + 7, 2 * H2 + 4) + bague(x1, 34) + bague(x2, H2 + 2));
@@ -230,6 +230,8 @@
     S.pt(F1, y, "or"); if (gal) S.m("F'₁ = F₂", F1, y, "b13h79", "fort"); else { const xt = Math.min(court - 5, F1 - 4), h = u * (F1 - xt + 48) / (F1 - x1); S.t("F'₁ = F₂", xt, y - Math.min(22, h + 4), "end", "blanc fort"); }
     if (co) { S.oeil(284, y, 16); const w = Math.abs(u * f2 / f1); S.cotev(y - u, y + u, 14, "", "d"); S.t(co[0], 6, 104, "start", "fort"); S.t(co[1], 266, 90, "middle", "fort rouge"); }
     if (!sans) { S.cote(x1, F1, 112, "f'ob = " + fr(f1) + " mm", c("f1")); if (gal) S.cote(x2, F1, 137, "|f'oc| = " + fr(-f2), c("f2")); else S.cote(F1, x2, 112, "f'oc = " + fr(f2), c("f2")); S.cote(x1, x2, 137, "longueur = " + fr(e) + " mm", c("L")); }
+    if (faux && X(faux) > 306) S.brut(4, O.fleche(284, y - 30, 314, y - 30, "rouge", 3) + O.coche(274, y - 30, false));       // elle sort du dessin : une flèche le dit
+    else if (faux) S.l(X(faux), y - 40, X(faux), y + 36, "rouge", 2.4, 1).brut(4, O.coche(X(faux), y + 30, false));       // l'oculaire là où la réponse choisie le met
     return S.fin(bas);
   }
   // Lunette et angles : le faisceau entre sous l'angle w et sort sous l'angle w' (tan w' = G tan w)
@@ -288,15 +290,45 @@
   // 4. CHAMPS ET DIAPHRAGMES
   // =====================================================================
   // Pupille (rayon Rp, x = 0), diaphragme de champ (Rd, xd), plan des champs (xc) : les droites limites, à l'échelle le long de l'axe
-  function champs({ Rp, Rd, xd, xc, quoi = ["pl"], bas, Rp2 }) {
-    const r = { pl: Rp + (Rd - Rp) * xc / xd, moy: Rd * xc / xd, tot: -Rp + (Rd + Rp) * xc / xd }, y = 62, k = 206 / Math.max(xc, xd), X = v => 52 + v * k, mx = Math.max(Rp, Rd, Rp2 || 0, ...quoi.map(q => Math.abs(r[q]))), kv = Math.min(46 / mx, 5.4), S = feuille(134), Yv = v => y - v * kv, xe = X(xc), dans = xc === xd; S.Z[3] = 114; S.Z[1] = 8; S.axe(y);
+  function champs({ Rp, Rd, xd, xc, quoi = ["pl"], bas, Rp2, n1 = "pupille", n2 = "diaphragme", faux }) {
+    const r = { pl: Rp + (Rd - Rp) * xc / xd, moy: Rd * xc / xd, tot: -Rp + (Rd + Rp) * xc / xd }, y = 62, k = 206 / Math.max(xc, xd), X = v => 52 + v * k, mx = Math.max(Rp, Rd, Rp2 || 0, ...quoi.map(q => Math.abs(r[q]))), kv = Math.min(46 / mx, 5.4), S = feuille(134), Yv = v => y - v * kv, xe = X(xc), dans = xc === xd; S.Z[3] = 114; S.Z[1] = 8; S.axe(y, 6, quoi.length > 1 && !dans ? xe : 314);
     S.mur(xe + (dans ? 3 : 0), 8, 114); const dia = (x, R0) => S.lame(X(x), 8, Yv(R0), 6).lame(X(x), Yv(-R0), 114, 6); if (Rp2) S.brut(1, rect(X(0) - 3, Yv(Rp2), 6, (Rp2 - Rp) * kv, "#d2432f", 1, 'opacity=".55"') + rect(X(0) - 3, Yv(-Rp), 6, (Rp2 - Rp) * kv, "#d2432f", 1, 'opacity=".55"')); dia(0, Rp); dia(xd, Rd);
     const CO = { pl: "", moy: "bleu", tot: "rouge" }; [...quoi].reverse().forEach(q => { const d0 = q === "pl" ? Rp : q === "moy" ? 0 : -Rp, v = s => [[X(0), Yv(s * d0)], [xe, Yv(s * r[q])]]; S.lum(v(1), v(-1), CO[q]); }); quoi.forEach(q => { const d0 = q === "pl" ? Rp : q === "moy" ? 0 : -Rp; S.pt(X(0), Yv(d0), CO[q]); }); S.pt(X(xd), Yv(Rd));
     if (!dans && r[quoi[0]] > 0.01) quoi.slice().reverse().forEach(q => S.brut(4, rect(xe, Yv(r[q]), 6, 2 * r[q] * kv, { pl: "#ffcf4d", moy: "#9bbcf0", tot: "#f0a79a" }[q], 1, 'stroke="#8b93a5" stroke-width=".8"')));
     quoi.forEach((q, i) => { if (!dans || !i) { const t = fr(r[q], 1) + " mm"; S.t(t, xe + 13, Yv(r[q]) + (quoi.length > 1 ? 4 : r[q] * kv < 12 ? -6 : 4), "start", "fort" + (quoi.length > 1 && !dans ? { pl: " or", moy: " bleu", tot: " rouge" }[q] : " rouge")); } });
     S.t(fr(Rp) + " mm", X(0) - 8, Yv(Rp / 2) + 4, "end", "fort"); if (!dans) S.t(fr(Rd) + " mm", X(xd) + (xe - X(xd) < 60 ? -7 : 7), 18, xe - X(xd) < 60 ? "end" : "start", "fort");
-    S.t("pupille", X(0), 129).t(dans ? "diaphragme et plan des champs" : "diaphragme", dans ? Math.min(X(xd), 220) : X(xd) - (xe - X(xd) < 90 ? 18 : 0), 129); if (!dans) S.t("plan des champs", Math.min(xe, 268) + (xe - X(xd) < 80 ? 4 : 0), xe - X(xd) < 100 ? 4 + 125 : 129, "middle"); return S.fin(bas);
+    if (faux) S.brut(4, O.coche(xe + 3, Yv(faux), false)); S.t(n1, X(0), 129).t(dans ? "diaphragme et plan des champs" : n2, dans ? Math.min(X(xd), 220) : X(xd) - (xe - X(xd) < 90 ? 18 : 0), 129); if (!dans) S.t("plan des champs", Math.min(xe, 268) + (xe - X(xd) < 80 ? 4 : 0), xe - X(xd) < 100 ? 4 + 125 : 129, "middle"); return S.fin(bas);
   }
+  // Le plan des champs ENTRE la pupille et le diaphragme : en haut la bonne droite (bords opposés), en bas celle de la copie (même côté)
+  function entreDeux() {
+    const S = feuille(134), y = 62, X = v => 44 + v * 2.2, Y = v => y - v * 9, xc = X(80); S.Z[1] = 6; S.Z[3] = 116; S.axe(y, 6, X(100) + 8);
+    S.lame(X(0), 8, Y(2), 6).lame(X(0), Y(-2), 114, 6).lame(X(100), 6, Y(5), 6).lame(X(100), Y(-5), 116, 6); S.brut(1, rect(xc - 2, 8, 4, 106, "#fff", 1, 'stroke="#8b93a5" stroke-width="1.2"'));
+    S.lum([[X(0), Y(2)], [xc, Y(3.6)]], [[X(0), Y(-2)], [xc, Y(3.6)]], "", { bord: false }); S.ray([[X(0), Y(-2)], [X(100), Y(5)]], "vert", 0, 3).ray([[X(0), Y(-2)], [X(100), Y(-5)]], "rouge", 0, 3);
+    S.l(xc, y, xc, Y(3.6), "vert", 5).l(xc, y, xc, Y(-4.4), "rouge", 5).pt(xc, Y(3.6), "vert").pt(xc, Y(-4.4), "rouge").pt(X(0), Y(-2));
+    S.t("bords opposés : 3,6 mm", xc - 12, Y(4.2), "end", "fort vert").t("même côté : 4,4 mm", xc - 12, Y(-5) + 4, "end", "fort rouge");
+    S.t("2 mm", X(0) - 8, y - 8, "end", "fort").t("5 mm", X(100) + 9, Y(2.4), "start", "fort").t("pupille", X(0), 130).t("plan des champs", xc - 24, 130).t("diaphragme", X(100) + 24, 130);
+    return S.fin("bords opposés : −2 + 0,07 × 80 = 3,6 mm", "vert");
+  }
+  // L'objet se déplace devant une lentille de 50 mm : l'image est recalculée. Échelle fixe, 1 px pour 1 mm
+  const XC = v => 160 + v, FC = 50;
+  function conjugaison({ v = -75, faux } = {}) {
+    const S = feuille(148), y = 60, h = 14, loin = Math.abs(v + FC) < 1.2, i = 1 / (1 / FC + 1 / v), g = i / v, vu = !loin && Math.abs(i) < 156; S.Z[3] = 112; S.axe(y);
+    const voie = ho => { const a = ho ? -h / FC : h / v, fin = !loin && i > 0 && i < 156 ? i : 156; return [[XC(v), y - h], [160, y - ho], [XC(fin), y - (ho + a * fin)]]; }, A = voie(h), B = voie(0); S.lum(A, B);
+    if (!loin && i < 0) [h, 0].forEach(ho => { const a = ho ? -h / FC : h / v, m = Math.max(i, -156); S.ray([[160, y - ho], [XC(m), y - (ho + a * m)]], "", 1); });
+    S.l(XC(v), y + 2, XC(v), 128, "faible", 1.2, 1); S.verre(160, y, 46); S.pt(XC(-FC), y).pt(XC(FC), y); S.objet(XC(v), y, h); S.m("objet", XC(v), y - h, "h79", ""); if (vu) { S.objet(XC(i), y, h * g, i < 0 ? { virtuel: 1 } : {}); S.m(i > 0 ? "image réelle" : "image virtuelle", XC(i), i > 0 ? y - h * g : y, i > 0 ? "b1g" : "b13h", "fort"); }
+    S.m("F", XC(-FC), y, "b13", "fort").m("F'", XC(FC), y, "h9b", "fort"); if (faux) S.brut(4, O.coche(XC(faux), y, false));
+    S.cote(XC(v), 160, 134, "OA = " + mm(v)); if (vu) { if (i > 0) S.cote(160, XC(i), 134, "OA' = " + mm(i), "rouge"); else S.t("OA' = " + mm(i), 170, 138, "start", "fort rouge"); } else if (!loin) S.t("OA' = " + mm(Math.round(i)) + ", plus loin", 166, 138, "start", "fort rouge");
+    return S.fin(v === -75 ? "1/OA' = 1/50 − 1/75 = 1/150" : loin ? "objet au foyer F : l'image part à l'infini" : (i > 0 ? "image réelle, à l'envers, " : "image virtuelle, à l'endroit, ") + fr(Math.abs(g), 1) + " fois");
+  }
+  const gesteConjugaison = {
+    depart: -75, min: -89, max: -8, pas: 1, nom: "Position de l'objet", aide: "Fais glisser l'objet",
+    lire: x => x - 160, poignee: v => [XC(v), 91], valeur: v => "OA = " + mm(v),
+    defis: [
+      { texte: "place l'objet pour une image réelle 1,5 fois plus grande", cible: -250 / 3, ok: v => { const g = FC / (FC + v); return g < 0 && Math.abs(-g - 1.5) < 0.12; }, bravo: "OA = −83,3 mm donne OA' = +125 mm : 1,5 fois plus grande, à l'envers." },
+      { texte: "place l'objet pour une image virtuelle 2 fois plus grande", cible: -25, ok: v => { const g = FC / (FC + v); return g > 0 && Math.abs(g - 2) < 0.15; }, bravo: "OA = −25 mm donne OA' = −50 mm : objet entre F et la lentille, comme une loupe." },
+      { texte: "envoie l'image à l'infini", cible: -50, ok: v => Math.abs(v + FC) <= 2.5, bravo: "Objet au foyer F : les rayons sortent parallèles, l'image est à l'infini." }
+    ]
+  };
   const bateau = (x, y, k = 1) => { const p = tracer(x, y, k); return `<path d="${p("M-20 0L20 0L14 9L-14 9Z")}" fill="#7a4417"/><path d="${p("M0 0L0 -26")}" stroke="#4a5263" stroke-width="2"/><path d="${p("M2 -25L2 -4L17 -4Z")}" fill="#fff" stroke="#8b93a5" stroke-width="1"/><path d="${p("M-2 -20L-2 -4L-13 -4Z")}" fill="#d2432f"/>`; };
   // Le champ vu à travers l'objectif : le même angle ω de chaque côté du centre optique (distances pas à l'échelle)
   // quoi : "bateau", "scene", "pixel" ou rien ; tot : largeur totale du champ, en rouge ; r : rayon du diaphragme de champ
@@ -909,7 +941,20 @@
     "U42-368": M("95,7 % après la première face, 89,4 % après la seconde.", () => (() => { const S = feuille(112), y = 50; S.brut(2, rect(6, y - 28, 144, 56, "#f6b21b", 0, 'opacity=".85"') + rect(150, y - 25, 166, 50, "#f6b21b", 0, 'opacity=".85"')).brut(1, rect(136, y - 26.8, 30, 53.6, "#f6b21b", 0, 'opacity=".01"')).brut(3, colle(150, y, 46)); S.t("100 %", 54, y + 5, "middle", "montant encre").t("89,4 %", 262, y + 5, "middle", "montant encre").t("face avant : − 4,3 %", 128, 106, "end", "fort rouge").t("face arrière : − 6,6 %", 178, 106, "start", "fort rouge"); return S.fin("0,957 × 0,934 = 0,894 : 89,4 %"); })()),
     "U42-369": M("L'indice 1,30 est au milieu, au sens du produit, entre l'air et le verre.", () => indices(1.69, 1.3, "√1,69 = 1,30 : le reflet s'annule")),
     "U42-370": M("Un quart d'onde dans la couche : 106 nanomètres.", () => couche({ nc: 1.3, lam: 550, bas: "un quart d'onde : 550 ÷ (4 × 1,30) = 106" })),
-    "U42-371": M("Antireflet : les deux réflexions déphasent d'une demi-onde. Bulle : une seule.", () => dephasages())
+    "U42-371": M("Antireflet : les deux réflexions déphasent d'une demi-onde. Bulle : une seule.", () => dephasages()),
+    // Ces questions avaient une image à part (img/schemas/U42) : redessinées avec les objets le 23 déc. 2026
+    "U42-001": Object.assign(M("Lentille de focale 50 mm, objet à 75 mm devant elle : les rayons se croisent à 150 mm derrière, image réelle et renversée.", (e = {}) => conjugaison({ v: e.v, faux: { 1: 37.5, 2: -150, 3: 30 }[e.faux] }), gesteConjugaison), { erreurs: { 1: ["+37,5 mm", "Une image réelle se forme toujours après F'."], 2: ["−150 mm", "Les rayons se croisent après la lentille : image réelle."], 3: ["+30 mm", "Erreur de signe : l'objet réel a OA = −75 mm, pas +75."] } }),
+    "U42-012": M("Lunette de Kepler : les deux foyers se touchent. La longueur est la somme des focales, 140 mm.", () => lun({ f1: 120, f2: 20, r: "L", bas: "120 + 20 = 140 mm" })),
+    "U42-013": Object.assign(M("Lunette de Galilée : l'oculaire divergent est placé 30 mm avant le foyer de l'objectif. La longueur est 60 mm.", (e = {}) => lun({ f1: 90, f2: -30, r: "L", bas: "90 + (−30) = 60 mm", faux: { 0: 120, 1: 30, 3: 90 }[e.faux] })), { erreurs: { 0: ["120 mm", "Tu as ajouté +30 : la focale d'un divergent est négative."], 1: ["30 mm", "30 mm, c'est |f'₂| seul : il faut f'₁ + f'₂."], 3: ["90 mm", "À 90 mm, L₂ serait sur F'₁ : il faut f'₁ + f'₂."] } }),
+    "U42-016": M("Deux lentilles de 40 mm séparées de 30 mm : la focale, comptée depuis le plan principal H', vaut 32 mm.", () => doublet({ f1: 40, f2: 40, e: 30, bas: "40 × 40 ÷ (40 + 40 − 30) = 32 mm" })),
+    "U42-022": Object.assign(M("Trois droites limites depuis la pupille : pleine lumière 2 mm, champ moyen 8 mm, champ total 14 mm.", (e = {}) => champs({ Rp: 6, Rd: 4, xd: 20, xc: 40, quoi: ["pl", "moy", "tot"], bas: "pleine lumière : 6 − 0,1 × 40 = 2 mm", faux: { 0: 4, 1: 8, 2: 14 }[e.faux] })), { erreurs: { 0: ["4 mm", "4 mm est le rayon du diaphragme, pas du champ en x = 40."], 1: ["8 mm", "8 mm = champ moyen (centre de la pupille), pas pleine lumière."], 2: ["14 mm", "14 mm = champ total : droite par les bords opposés."] } }),
+    "U42-024": M("Capteur de 18 sur 24 mm : ses coins, à 15 mm du centre, sortent du cercle de 14 mm.", () => capteur({ l: 24, h: 18, r: 14 })),
+    "U42-046": M("Le plan des champs est entre la pupille et le diaphragme. Bords opposés : 3,6 mm. Même côté, comme la copie : 4,4 mm.", entreDeux),
+    "U42-035": M("Un quart d'onde dans la couche : 100 nanomètres.", () => couche({ nc: 1.3, lam: 520, bas: "un quart d'onde : 520 ÷ (4 × 1,30) = 100" })),
+    "U42-037": M("Réseau de pas 2 micromètres : l'ordre 1 sort à 17,5 degrés, l'ordre 2 à 36,9 degrés.", () => reseau({ a: 2, l: [[0, 0.6, "ordre 0"], [1, 0.6, "ordre 1 : 17,5°"], [2, 0.6, "ordre 2 : 36,9°"], [-1, 0.6], [-2, 0.6]], bas: "sin i' = 0,6 ÷ 2 = 0,3" })),
+    "U42-039": M("Lumière naturelle : 100 %, puis 50 % après le premier filtre, puis 12,5 % après le second.", () => filtres([["nat", 100], { f: 0 }, [0, 50], { f: 60 }, [60, 12.5]], "0,5 × cos² 60° = 0,5 × 0,25 = 0,125")),
+    "U42-040": M("Lac : à 53,1 degrés, le rayon réfléchi et le rayon réfracté sont perpendiculaires, le reflet est polarisé.", () => brewster({ n2: 1.33, m2: "eau", bas: "tan i = 1,33 : i = 53,1°" })),
+    "U42-050": M("Jumelles : droites limites par l'objectif et l'oculaire. Pleine lumière 5 mm, champ moyen 15 mm, champ total 25 mm.", () => champs({ Rp: 20, Rd: 10, xd: 80, xc: 120, quoi: ["pl", "moy", "tot"], n1: "objectif", n2: "oculaire", bas: "pleine lumière : 20 − 0,125 × 120 = 5 mm" }))
   };
   (window.SCHEMAS_QUESTIONS = window.SCHEMAS_QUESTIONS || {}).U42 = Q;
 })();

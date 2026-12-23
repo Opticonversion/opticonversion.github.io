@@ -122,7 +122,7 @@
   const bicolore = (x, y, w, h, fr1, fv, r = 15) => ecran(x, y, w, h, boite(x + 4, y + 4, w / 2 - 4, h - 8, 3, "#e8483c") + boite(x + w / 2, y + 4, w / 2 - 4, h - 8, 3, "#36b56a") + landolt(x + w / 4 + 2, y + h / 2, r, 0, fr1) + landolt(x + 3 * w / 4 - 2, y + h / 2, r, 90, fv));
   const flouDe = v => abs(v) < 4 ? 0 : abs(v) < 9 ? 1 : abs(v) < 16 ? 2 : 3;
   // Rouge-vert : dv et dr, écarts des foyers vert et rouge à la rétine (px)
-  const rougeVert = (lu, dv, dr, fin) => fig(lu, 122, () => { const X = 232, Y = 62, r = 44, xr = retine0(X, r), xe = X - 1.05 * r, f = (d, c, h) => faisceau([[142, Y - h], [xe, Y - h], [xr + d, Y]], [[142, Y + h], [xe, Y + h], [xr + d, Y]], c) + rond(xr + d, Y, 4.5, c === "vert" ? "#1f8f55" : "#d2321f", "#fff", 1.2); return t(68, 16, "ce qu'il voit", "middle", "fort") + bicolore(10, 26, 116, 74, abs(dr) === abs(dv) ? 1 : flouDe(dr), abs(dr) === abs(dv) ? 1 : 0, 20) + oeil(X, Y, r, { nerf: false }) + f(dr, "rouge", 17) + f(dv, "vert", 17); }, fin);
+  const rougeVert = (lu, dv, dr, fin) => fig(lu, 122, () => { const X = 232, Y = 62, r = 44, xr = retine0(X, r), xe = X - 1.05 * r, f = (d, c, h) => faisceau([[142, Y - h], [xe, Y - h], [xr + d, Y]], [[142, Y + h], [xe, Y + h], [xr + d, Y]], c) + rond(xr + d, Y, 4.5, c === "vert" ? "#1f8f55" : "#d2321f", "#fff", 1.2); return t(68, 16, "ce qu'il voit", "middle", "fort") + bicolore(10, 26, 116, 74, abs(dr) === abs(dv) ? 1 : abs(dr) < abs(dv) ? 0 : flouDe(dr), abs(dr) === abs(dv) ? 1 : abs(dv) < abs(dr) ? 0 : flouDe(dv), 20) + oeil(X, Y, r, { nerf: false }) + f(dr, "rouge", 17) + f(dv, "vert", 17); }, fin);
   const cadran = (lu, a, l) => fig(lu, 152, () => {                       // a : direction de la ligne la plus noire (TABO)
     const x = 78, y = 76, r = 46, ax = parseInt(l[3]); let s = ecran(6, 4, 144, 144, "", 1);
     for (let i = 0; i < 6; i++) { const b = i * 30, k = abs(sin((b - a) * deg)); s += `<g${k > 0.1 ? ` filter="url(#so-flou${k > 0.7 ? 2 : 1})"` : ""}>` + forme(poly([[x - r * cos(b * deg), y + r * sin(b * deg)], [x + r * cos(b * deg), y - r * sin(b * deg)]]), "none", "#10141d", 5.5 - 2 * k, 1 - 0.45 * k) + "</g>"; }
@@ -728,6 +728,61 @@
     "U5-364": fig("Champ d'un œil au début, puis rétréci : le centre reste bon longtemps.", 125, () => champ(80, 52, true, 0.68) + champ(236, 52, true, 0.68, { tunnel: 26 }) + fleche(152, 54, 172, 54, "faible", 3) + t(86, 118, "champ normal", "middle", "faible") + t(242, 118, "glaucome non suivi", "middle", "fort"), "10/10 ne rassure pas : le bord part d'abord", "rouge"),
     "U5-365": lunettesLentille("La lentille est posée sur la cornée et suit l'œil : le regard passe toujours par son centre.", "moins d'effort, sans prisme, aniséiconie réduite", 12)
   };
+
+  // =====================================================================
+  // Ces questions avaient une image à part (img/schemas/U5) : redessinées avec les objets le 23 déc. 2026
+  // =====================================================================
+  // Le masquage de l'OD, joué dans le temps (t en secondes) : les deux yeux fixent, on cache, l'œil dévie, on découvre, il revient
+  const SENS = {
+    exo: ["exophorie", "l'OD part vers la tempe", "il revient vers le nez"], eso: ["ésophorie", "l'OD part vers le nez", "il revient vers la tempe"],
+    hyper: ["hyperphorie D/G", "l'OD monte", "il redescend"], hypo: ["hypophorie D/G", "l'OD descend", "il remonte"]
+  };
+  const doux = (t, a, b) => { const u = max(0, min(1, (t - a) / (b - a))); return u * u * (3 - 2 * u); };
+  const FIN_MASQUAGE = 7.2;
+  function masquageJoue(d, t0, muet) {
+    const e = ecart("OD", d), k = doux(t0, 2.6, 3.4) * (1 - doux(t0, 5, 5.8)), c = doux(t0, 1, 1.6) * (1 - doux(t0, 4.3, 4.8)), dx = -70 * (1 - c);
+    const cache = c > 0.01 ? `<g transform="translate(${n(dx)} 0)" opacity="${n(min(1, c * 3) * 100) / 100}"><path d="M-31 24l-10 26" class="so-manche" stroke-width="7" stroke-linecap="round"/><circle cx="-25" cy="-2" r="25" fill="#1b2233" fill-opacity="${muet ? 1 : 0.5}" class="${muet ? "" : "so-cache"}"${muet ? ' stroke="#7d8698" stroke-width="1.6"' : ""}/></g>` : "";
+    const s0 = SENS[d], dit = t0 < 1 ? "les deux yeux fixent" : t0 < 2.5 ? "je cache l'OD : l'OG ne bouge pas" : t0 < 4.3 ? (muet ? "l'OD est derrière le cache" : `sous le cache, ${s0[1]}`) : t0 < 5 ? "je découvre l'OD" : muet ? "quel mouvement as-tu vu ?" : s0[2];
+    return t(160, 18, dit, "middle", "fort") + patient(160, 92, { echelle: 1.15, od: [e[0] * k, e[1] * k], plus: cache }) + (t0 > 5 && !muet ? sens(160 - 4, "OD", e) + pastille(158, s0[0]) : "") + t(60, 150, "OD", "middle", "faible") + t(260, 150, "OG", "middle", "faible");
+  }
+  const masquage = phorie("Sous le cache, l'OD part vers la tempe. Au démasquage il revient vers le nez : exophorie.", "OD", "exo", "il était parti vers la tempe : exophorie");
+  const FINALES = { exo: "il était parti vers la tempe : exophorie", eso: "il était parti vers le nez : ésophorie", hyper: "il était monté : hyperphorie D/G", hypo: "il était descendu : hypophorie D/G" };
+  const gesteMasquage = {
+    duree: FIN_MASQUAGE, depart: "exo", aide: "Regarde l'œil découvert, selon la phorie",
+    scenes: [["exo", "Exo"], ["eso", "Éso"], ["hyper", "Hyper D/G"], ["hypo", "Hypo D/G"]],
+    devine: "Le cache est opaque : regarde seulement le mouvement au démasquage.", dire: v => SENS[v][2] + " : " + SENS[v][0]
+  };
+
+  // Myope de 2,00 : le livre se rapproche ou s'éloigne. Position du livre proportionnelle à la vergence (1 ÷ distance)
+  const LIVRE = v => 34 + 19 * v;
+  function lectureMyope({ v = 4 } = {}) {
+    const acc = v - 2, loin = acc < -0.05, xl = LIVRE(v), d = 100 / v, w = 29.6, y = 46, X = 280, rr = 28, dist = d >= 100 ? fr(d / 100, 1) + " m" : fr(d, d % 1 && d < 20 ? 1 : 0) + " cm";
+    const bandes = t(12, 116, `le texte demande ${fr(v)} δ`, "start", "fort") + bloc(12, 122, v * w, 18, "nuit") + t(12, 157, loin ? "sa myopie en donne trop : il voit flou" : `sa myopie donne 2,00, il accommode de ${fr(max(0, acc))}`, "start", "fort" + (loin ? " rouge" : "")) + bloc(12, 163, 2 * w, 18, "sable") + (acc > 0.05 ? bloc(12 + 2 * w, 163, acc * w, 18, "vert") : "");
+    return tirets(LIVRE(2), 12, LIVRE(2), y + 24, "bleu", 1.8) + t(LIVRE(2), 99, "remotum : 50 cm", "middle", "fort bleu") + oeil(X, y, rr, { cristallin: acc > 0.3 ? "bombe" : undefined, nerf: false }) + lumiereOeil(X, y, rr, 9, loin ? max(-16, acc * 9) : 0, 0, { depuis: xl + 10 }) + livre(xl, y, 0.9) + t(max(xl, 26), 14, dist, "middle", "fort") + bandes
+      + pastille(190, loin ? `au-delà du remotum : flou` : `${fr(v)} − 2,00 = ${fr(max(0, acc))} δ`, loin ? "rouge" : "");
+  }
+  const gesteLecture = {
+    depart: 4, min: 0.4, max: 10, pas: 0.1, nom: "Position du livre", aide: "Fais glisser le livre",
+    lire: x => (x - 34) / 19, poignee: v => [LIVRE(v), 75], valeur: v => "texte à " + fr(100 / v, 0) + " cm",
+    defis: [
+      { texte: "place le livre pour qu'il accommode de 1 δ", cible: 3, ok: v => abs(v - 3) < 0.3, bravo: "À 33 cm, le texte demande 3 δ : sa myopie en donne 2, il en ajoute 1." },
+      { texte: "place le livre pour qu'il accommode de 5 δ", cible: 7, ok: v => abs(v - 7) < 0.3, bravo: "À 14 cm, le texte demande 7 δ : sa myopie en donne 2, il en ajoute 5." },
+      { texte: "place le livre pour qu'il voie net sans accommoder", cible: 2, ok: v => abs(v - 2) < 0.3, bravo: "À 50 cm, au remotum : sa myopie suffit." }
+    ]
+  };
+  Object.assign(S, {
+    "U5-001": worth("Worth : le sujet voit 2 symboles rouges, ceux de l'OD. L'OG au filtre vert ne perçoit rien.", "R", "OD", [1, 0], "rien de vert : l'OG est neutralisé"),
+    "U5-005": worth("Worth : les rouges de l'OD sont vus à droite, les verts de l'OG à gauche : images homonymes.", "5D", "OD", [1, 1], "image de l'OD à droite : homonyme, donc éso"),
+    "U5-006": Object.assign([masquage[0], (e = {}) => e.t !== undefined ? masquageJoue(e.v, e.t, e.muet) : e.v && e.v !== "exo" ? phorie("", "OD", e.v, FINALES[e.v])[1]() : masquage[1](), masquage[2], gesteMasquage], { erreurs: { 1: ["Ésophorie", "Une ésophorie : l'œil reviendrait vers la tempe."], 2: ["Exotropie", "Une tropie se voit au masquage : l'OG bougerait."], 3: ["Ésotropie", "Une tropie se voit au masquage : l'OG bougerait."] } }),
+    "U5-016": induite("Verres à 14 millimètres, 5 dioptries d'écart : 7 % d'aniséiconie, l'OD voit plus gros.", 14, 5, 7, "OD", "gêne possible"),
+    "U5-019": deuxVerres("Regard 1 centimètre sous les centres : 1 dioptrie base supérieure à l'OD, 4 à l'OG.", 1, 4, 1, "même sens : 4 − 1 = 3 Δ, base sup. sur l'OG"),
+    "U5-025": cadran("Cadran de Parent : la ligne 3 heures 9 heures est la plus noire. L'axe du cylindre négatif est à 90 degrés.", 0, ["3h-9h, horizontale", "= direction de la", "focale arrière", "90°"]),
+    "U5-027": Object.assign(["Myope de 2,00 qui lit à 25 centimètres : le texte demande 4,00, sa myopie en donne 2,00, il accommode de 2,00.", lectureMyope, 216, gesteLecture], { erreurs: { 0: ["0 δ", "0 δ seulement si le texte est au remotum (50 cm)."], 2: ["4 δ", "4 δ = 1/0,25 : c'est oublier que R = −2 δ."], 3: ["6 δ", "6 δ : erreur de signe, R d'un myope est négatif."] } }),
+    "U5-029": fig("Cylindre croisé : points rouges à 90 degrés, axe du cylindre négatif. La puissance est +0,25 à 90 degrés et −0,25 à 180 degrés.", 122, () => ccr(62, 58, 36, 90, 45, 90) + t(70, 112, "axe du cyl. −", "start", "fort or") + meridiens(196, 66, 34, 0.25, -0.5, 90), "de +0,25 à −0,25 : +0,25 (−0,50) 90°"),
+    "U5-031": rougeVert("Le rouge est plus net : les foyers sont devant la rétine, le rouge est le plus proche.", -20, -5, "foyers trop en avant : ajouter −0,25 δ"),
+    "U5-040": adaptee("Image à la fluorescéine : sombre au centre, verte au bord. De profil, la lentille touche au centre et s'écarte en périphérie.", "plate", ["appui au centre,", "larmes au bord"], "adaptation plate : diminuer ro"),
+    "U5-218": fig("Trois images à la fluorescéine. Image 1, verte au centre : serrée. Image 2, régulière : alignée. Image 3, sombre au centre et verte au bord : plate.", 122, () => [["serree", "serrée"], ["alignee", "alignée"], ["plate", "plate"]].map(([g, s], i) => { const x = 56 + i * 104; return t(x, 14, "image " + (i + 1), "middle", i === 2 ? "fort" : "faible") + fluo(x, 56, 31, g) + t(x + (i === 2 ? 11 : 0), 112, s, "middle", i === 2 ? "fort vert" : "") + (i === 2 ? coche(x - 22, 108) : ""); }).join(""), "sombre au centre, vert au bord : appui central")
+  });
 
   (window.SCHEMAS_QUESTIONS = window.SCHEMAS_QUESTIONS || {}).U5 = S;
 })();

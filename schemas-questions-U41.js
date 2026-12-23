@@ -785,6 +785,38 @@
     "U41-398": vingt(0.83, 0.0368)
   };
 
+  // =====================================================================
+  // Ces questions avaient une image à part (img/schemas/U41) : redessinées avec les objets le 23 déc. 2026
+  // =====================================================================
+  // Loi normale du diamètre (moyenne 14, écart type 0,1) : la zone centrale va de 14 − kσ à 14 + kσ, k se règle
+  const NM = 14, NS = 0.1, NA = 13.59, NB = 14.41, NX = x => 14 + (x - NA) / (NB - NA) * 286, probaNormale = k => somme(gauss(NM, NS), NM - k * NS, NM + k * NS);
+  const FAUXN = { 0: [1], 2: [3], 3: [0] };
+  function zoneNormale({ v = 2, faux } = {}) {
+    const f = gauss(NM, NS), a = NM - v * NS, b = NM + v * NS, m = f(NM), P0 = probaNormale(v), d = Math.abs(v * 10 - Math.round(v * 10)) < 0.01 && Math.round(v * 10) % 10 === 0 ? 1 : 2, q = FAUXN[faux];
+    return gr("La zone entre 13,8 et 14,2, à deux écarts types de chaque côté de la moyenne, contient environ 95,4 % des lentilles", { x: [NA, NB], y: [0, m * 1.08], ga: 14, sansY: 1, h: 98, haut: 10, tx: [[a, nb(a, d), "fort"], [b, nb(b, d), "fort"], [NM, "14"]], leg: [`14 ± ${nb(v, Number.isInteger(v) ? 0 : 2)} écart${v >= 2 ? "s" : ""} type${v >= 2 ? "s" : ""} : probabilité ≈ ${nb(P0, 3)}`] }, g => {
+      g.aire(f, NA, a, "a").aire(f, b, NB, "a").aire(f, a, b, "ag").c(f, NA, NB).seg(NM, 0, NM, m, "p"); if (v > 0.8) g.ici(NM, m * 0.4, nb(P0, 3), "montant");
+      if (q) { const k = q[0]; (k ? [-k, k] : [0]).forEach(u => g.seg(NM + u * NS, 0, NM + u * NS, k ? m * 0.62 : m, "rouge")); g.brut(O.coche(g.X(k ? NM + k * NS : NM - 1.4 * NS), g.Y(k ? m * 0.62 : m * 0.75), false)); }
+      return g; });
+  }
+  Object.assign(S, {
+    "U41-005": suite("Les points montent de moins en moins vite et se rapprochent de la droite horizontale 300 sans la toucher", { f: n => 300 - 200 * 0.8 ** n, N: 16, lim: 300, y: [0, 330], ty: [300, 100], leg: "0,8ⁿ tend vers 0 : il reste 300" }),
+    "U41-006": suite("Les termes dépassent 250 pour la première fois au rang 7", { r: [100, 0.8, 60], N: 12, seuil: 250, cle: 7, y: [0, 320], ty: [250, 100], leg: "u₆ ≈ 247,6, puis u₇ ≈ 258,1 : n = 7" }),
+    "U41-010": gr("La température part de 80 degrés et se rapproche de 30, la température de la pièce", { x: [0, 30], y: [0, 92], tx: [0, 10, 20], ty: [80, [30, "30", "fort"]], nx: "t (min)", ny: "°C", leg: "le verre finit à la température de la pièce" }, g => g.h(30, "pièce : 30 °C").c(refroid, 0, 30, "r", "f", 5)),
+    "U41-012": gr("Près de 0, la courbe est au-dessus de sa tangente y = 80 − 10t", { x: [0, 5], y: [25, 88], tx: [0, 2, 4], ty: [80], nx: "t", leg: "écart ≈ + t² : courbe au-dessus de la tangente" }, g => g.aire(refroid, 0, 5, "ag", t => 80 - 10 * t).c(refroid, 0, 5, "r", "courbe", 3.6).c(t => 80 - 10 * t, 0, 5, "vert", "tangente", 2.6).p(0, 80)),
+    "U41-022": avecR(-0.998, "|r| = 0,998, tout près de 1 : presque alignés"),
+    "U41-026": arbre("", [["P", 0.4, [["R", 0.75], ["non R", 0.25]]], ["non P", 0.6, [["R", 0.5], ["non R", 0.5]]]], [[0, 0], [1, 0]], "deux chemins mènent à R : 0,30 + 0,30 = 0,60"),
+    "U41-035": Object.assign([zoneNormale()[0], (e = {}) => zoneNormale(e)[1](), zoneNormale()[2], {
+      depart: 2, min: 0.1, max: 3.9, pas: 0.1, nom: "Largeur de la zone, en écarts types", aide: "Fais glisser le bord de la zone",
+      lire: x => ((x - 14) / 286 * (NB - NA) + NA - NM) / NS, poignee: v => [NX(NM + v * NS), 104], valeur: v => "14 ± " + nb(+v.toFixed(2)) + " écarts types",
+      defis: [
+        { texte: "règle la zone pour une probabilité d'environ 0,683", cible: 1, ok: v => Math.abs(v - 1) < 0.08, bravo: "Un écart type de chaque côté : environ 68 % des lentilles." },
+        { texte: "règle la zone pour une probabilité de 0,95", cible: 1.96, ok: v => Math.abs(v - 1.96) < 0.08, bravo: "1,96 écart type de chaque côté : c'est le nombre des intervalles de confiance à 95 %." },
+        { texte: "règle la zone pour une probabilité d'environ 0,997", cible: 3, ok: v => Math.abs(v - 3) < 0.08, bravo: "Trois écarts types de chaque côté : presque toutes les lentilles." }
+      ] }], { erreurs: { 0: ["0,68 (de 13,9 à 14,1)", "0,68, c'est μ ± 1σ. Ici 0,2 mm = 2 écarts types."], 2: ["0,997 (de 13,7 à 14,3)", "0,997, c'est μ ± 3σ : intervalle trop large."], 3: ["0,5 (tout ce qui est sous 14)", "0,5, c'est P(X ≤ 14) : la moitié de la courbe."] } }),
+    "U41-039": test("Test bilatéral : la moyenne observée, 14,12, tombe dans la zone de rejet de droite", 14, 0.05, "bi", { obs: 14.12, d: 2, dobs: 2, leg: "14,12 sort de [13,90 ; 14,10] : on rejette H0" }),
+    "U41-040": droite({ A: 0, B: 6, C: 2, D: -6, cible: "D", leg: "même rapport : 2 ÷ 4 = 6 ÷ 12 = 0,5" })
+  });
+
   // Un objet seulement s'il aide à lire : l'écran de la calculatrice, le lot compté, le verre à la racine d'un arbre
   const lot = (n, k, par, r) => () => FIGURES.lot(n, k, par, { r });
   const cal = (r, ...l) => () => { const f = FIGURES.calc(124, l.concat(r)); f.dr = 176; return f; }, tab = (f, a, b, d = 1, w = "u") => () => cal(`${b}\t${nb(f(b), d)}`, `n\t${w}(n)`, `${a}\t${nb(f(a), d)}`)(), rg = (x, y, k, d) => () => cal(`${k} ≈ ${nb(regr(x, y)[k], d)}`, "RégLin(ax+b)", "L1, L2")();
@@ -798,12 +830,13 @@
     "U41-055": tab(terme(200, 0.9, 40), 13, 14), "U41-226": tab(n => 100 * 1.1 ** n, 7, 8), "U41-061": tab(terme(50, 0.9, 30), 15, 16), "U41-406": tab(terme(...solaires), 10, 11), "U41-192": tab(n => 3 * 2 ** n, 8, 9, 0, "v"), "U41-196": tab(n => 5000 * 0.85 ** n, 9, 10, 0),
     "U41-056": rg([0, 1, 2, 3, 4, 5], [4.38, 4.11, 3.75, 3.52, 3.18, 2.93], "a", 2), "U41-071": rg([0, 1, 2, 3, 4, 5], [3.9, 3.52, 3.21, 2.83, 2.52, 2.2], "a", 2), "U41-142": rg([0, 1, 2, 3, 4, 5], [4.09, 3.69, 3.3, 2.9, 2.49, 2.09], "a", 2), "U41-120": rg([1, 2, 3, 4, 5], [3, 5, 4, 8, 10], "r", 3), "U41-152": rg([1, 2, 3, 4, 5, 6], [2.1, 3.4, 5, 4.6, 7.2, 8.1], "r", 3), "U41-330": rg([1, 2, 3, 4, 5], [3, 5, 6, 8, 10], "a", 1)
   };
+  FIG["U41-006"] = tab(terme(100, 0.8, 60), 6, 7);
   Object.entries({
     verre: "254 173 174 122 342 025 138 073 336 386 387 165 186",
     defaut: "255 175 123 343 388",
     monture: "418 419"
   }).forEach(([f, ids]) => ids.split(" ").forEach(i => { FIG["U41-" + i] = FIG["U41-" + i] || FIGURES[f]; }));
 
-  Object.keys(S).forEach(k => { const f = S[k][1]; S[k][1] = () => { aplats = []; figure = FIG[k] ? FIG[k]() : null; if (figure) figure.id = k; return f(); }; });
+  Object.keys(S).forEach(k => { const f = S[k][1]; S[k][1] = e => { aplats = []; figure = FIG[k] ? FIG[k]() : null; if (figure) figure.id = k; return f(e); }; });
   (window.SCHEMAS_QUESTIONS = window.SCHEMAS_QUESTIONS || {}).U41 = S;
 })();

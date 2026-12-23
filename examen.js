@@ -977,7 +977,8 @@ const Examen = (() => {
     const expl = el("span", "doux");
     ecrireTexteMath(expl, q.explication);
     li.appendChild(expl);
-    const dessin = q.schema ? creerSchema(q.schema, q.schemaTexte, l.juste || l.vide || q.type === "calcul" ? null : l.r.i) : typeof creerSchemaDessine === "function" && creerSchemaDessine(q);
+    const faux = l.juste || l.vide || q.type === "calcul" ? null : l.r.i, ancienne = () => creerSchema(q.schema, q.schemaTexte, faux);
+    const dessin = typeof creerSchemaDessine === "function" ? creerSchemaDessine(q, faux, ancienne) : q.schema && ancienne();
     if (dessin) li.appendChild(dessin);
     return li;
   }

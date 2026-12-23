@@ -37,7 +37,7 @@
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js">
-<link rel="stylesheet" href="style.css?v=d533f940">
+<link rel="stylesheet" href="style.css?v=5452d78a">
 <link rel="stylesheet" href="qcm.css?v=2793681e">
 <!-- Espace prof en clair (4 déc. 2026) : l'écran où un prof crée ou modifie une série de classe (#creer/classe/CODE, #mes-series/classe/CODE,
      #modifier/classe/CODE/id) passe dans le monde clair de prof.html. La feuille ne compte que sur ces adresses. -->
@@ -170,19 +170,19 @@
 <script src="compagnons-anime.js?v=3faac8ae"></script>
 <script src="montures.js?v=7da1b515"></script>
 <script src="montures-anime.js?v=81632e9e"></script>
-<script src="schemas-questions.js?v=0d0d6324"></script>
+<script src="schemas-questions.js?v=61cf5b2f"></script>
 <script src="dessin-vivant.js?v=2730b3fa"></script>
 <!-- Dessins des corrections : chargés par schemas-questions.js, seulement pour l'épreuve ouverte -->
 <template id="schemas-a-charger">
-<script src="schemas-objets.js?v=b41561e4"></script>
-<script src="schemas-questions-U41.js?v=260a1364"></script>
-<script src="schemas-questions-U42.js?v=72089126"></script>
-<script src="schemas-questions-U43.js?v=8533db12"></script>
-<script src="schemas-questions-U5.js?v=3af62c26"></script>
-<script src="schemas-questions-U3.js?v=457037ce"></script>
+<script src="schemas-objets.js?v=7eddce58"></script>
+<script src="schemas-questions-U41.js?v=2001b571"></script>
+<script src="schemas-questions-U42.js?v=e6ccdf17"></script>
+<script src="schemas-questions-U43.js?v=8d5cfb4e"></script>
+<script src="schemas-questions-U5.js?v=180b5b32"></script>
+<script src="schemas-questions-U3.js?v=759a3b7b"></script>
 </template>
 <!-- Examen blanc chronométré (#U5/examen) : avant le script de la page, qui l'ouvre dès le chargement -->
-<script src="examen.js?v=5ce27bdb"></script>
+<script src="examen.js?v=97ba7dc0"></script>
 <script src="calculette.js?v=481476d2"></script>
 <script src="atelier-calculatrice.js?v=e8bc793f"></script>
 <script src="optique.js?v=968042ca"></script>
@@ -1709,13 +1709,12 @@
         msg.after(regle);
       }
     }
-    // Le schéma (image de la question, sinon dessiné par schemas-questions.js) : AVANT les textes et jamais replié,
-    // « un schéma vaut mieux que mille mots » (David, 23 déc. 2026)
+    // Le schéma (dessiné par schemas-questions.js, sinon l'ancienne image de la question) : AVANT les textes et jamais replié
     {
-      const dessin = q.schema ? creerSchema(q.schema, q.schemaTexte, reponse.juste ? null : reponse.i) : creerSchemaDessine(q);
+      const faux = reponse.juste ? null : reponse.i, dessin = creerSchemaDessine(q, faux, () => creerSchema(q.schema, q.schemaTexte, faux));
       const texte = expl.querySelector(":scope > span");
       if (dessin) texte ? texte.before(dessin) : expl.appendChild(dessin);
-      if (dessin && !q.schema) window.animerDessin?.(dessin, reponse.juste ? 420 : 200);     // il se construit, une fois le grain de lumière arrivé
+      if (dessin && dessin.matches(".schema-dessine")) window.animerDessin?.(dessin, reponse.juste ? 420 : 200);     // il se construit, une fois le grain de lumière arrivé
     }
     // « Hors annales » : la phrase une seule fois par série (étude du 10 déc. 2026 : elle revenait sur 3 questions sur 4) ;
     // ensuite, l'étiquette « Hors annales » au-dessus de l'énoncé suffit (son infobulle dit la même chose)
@@ -3931,9 +3930,9 @@
         // Le même schéma que dans la correction, avant l'explication ; posé seulement quand l'élève déplie la question
         const poserSchema = () => {
           if (!li.firstChild.open || li.querySelector("figure")) return;
-          const dessin = q.schema ? creerSchema(q.schema, q.schemaTexte) : creerSchemaDessine(q);
+          const dessin = creerSchemaDessine(q, null, () => creerSchema(q.schema, q.schemaTexte));
           if (dessin) li.querySelector(".doux").before(dessin);
-          if (dessin && !q.schema) window.animerDessin?.(dessin, 60);
+          if (dessin && dessin.matches(".schema-dessine")) window.animerDessin?.(dessin, 60);
         };
         li.firstChild.addEventListener("toggle", poserSchema);
         poserSchema();
