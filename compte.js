@@ -639,6 +639,14 @@ async function demarrer() {
       const p = lire("profil");
       const donnees = Object.assign({ code: local.code, pseudo: String(p.pseudo || "").slice(0, 20), avatar: String(p.avatar || "").slice(0, 20),
         annee: String(p.annee || "").slice(0, 40) }, window.calculerResumeAmi());
+      // Page sans les questions (Définitions, Atelier) : le nombre de questions et les thèmes viennent du dernier résumé envoyé
+      if (donnees.sansQuestions) {
+        delete donnees.sansQuestions;
+        let avant = {};
+        try { avant = JSON.parse(local.empreinte || "{}"); } catch (e) {}
+        if (!avant.questions && Object.keys(lire("progression")).length) return false;
+        Object.assign(donnees, { questions: avant.questions || 0, reussite: avant.reussite || {}, themes: avant.themes || "" });
+      }
       const empreinte = JSON.stringify(donnees);
       if (!force && empreinte === local.empreinte) return false;
       const attendre = (local.t || 0) + DELAI_RESUME - Date.now();
@@ -1010,8 +1018,9 @@ async function demarrer() {
       clearTimeout(minuterieClasse);
       const local = lire("classe");
       if (!utilisateur || !local.code || typeof window.calculerResumeClasse !== "function") return false;
-      const p = lire("profil");
-      const resume = Object.assign({ pseudo: String(p.pseudo || "").slice(0, 20), avatar: String(p.avatar || "").slice(0, 20) }, window.calculerResumeClasse());
+      const p = lire("profil"), totaux = window.calculerResumeClasse();
+      if (!totaux) return false;        // page sans les questions (Définitions, Atelier) : rien à compter ici
+      const resume = Object.assign({ pseudo: String(p.pseudo || "").slice(0, 20), avatar: String(p.avatar || "").slice(0, 20) }, totaux);
       const etats = window.etatsQuestionsClasse();
       // La vitrine (montures et thèmes réussis) part dans la liste de la classe ; les profs, eux, voient seulement les
       // montures (gagnées et portée), dans la fiche de l'élève (10 déc. 2026, choix de David) : jamais les thèmes réussis

@@ -1929,6 +1929,9 @@ function phrasePlanSeance() {
 // questions = questions faites (hors cas, comme le profil) ; reussite = { U5: [réussies, faites], … } ;
 // serie = jours de révision d'affilée ; semaine = effort de la semaine en cours (questions répondues, jours de révision) ;
 // jour = date (AAAA-MM-JJ) du dernier jour où l'élève a répondu à une question (« Lina a révisé aujourd'hui » sur l'accueil).
+// Définitions et Atelier ne chargent pas les questions : ce qui en dépend manque alors au résumé (sansQuestions), et
+// compte.js garde le dernier compte connu. Avant le 23 déc. 2026, ces pages envoyaient « 0 question » aux amis et aux profs.
+const sansQuestions = () => typeof QUESTIONS === "undefined" || !QUESTIONS.length;
 function calculerResumeAmi() {
   const reussite = {};
   let questions = 0;
@@ -1947,8 +1950,10 @@ function calculerResumeAmi() {
     if (e && e.n) { q += e.n; j++; }
   }
   const jour = Object.keys(jours).filter(k => jours[k].n > 0).sort().pop() || "";
-  return Object.assign({ questions, reussite, serie: calculerRythme().serie, semaine: { lundi: rythmeCle(lundi), questions: q, jours: j } },
-    jour ? { jour } : {}, vitrinePourAutres());
+  const vitrine = vitrinePourAutres();
+  if (sansQuestions()) delete vitrine.themes;
+  return Object.assign(sansQuestions() ? { sansQuestions: true } : { questions, reussite },
+    { serie: calculerRythme().serie, semaine: { lundi: rythmeCle(lundi), questions: q, jours: j } }, jour ? { jour } : {}, vitrine);
 }
 // Ce que voient les amis (resumes) et la classe (liste des élèves qui se montrent) : les montures gagnées, celle que
 // le compagnon porte, et les thèmes réussis (une série du thème finie à 80 % ou plus), sans aucun pourcentage
@@ -1969,6 +1974,7 @@ window.vitrinePourAutres = vitrinePourAutres;
 // le détail des réponses : réussite par épreuve et par thème [réussies, faites], réponses des 28 derniers jours
 // (nombre par jour), meilleures notes d'examen blanc et de sujet blanc (en %, comme records).
 function calculerResumeClasse() {
+  if (sansQuestions()) return null;        // il partira de la prochaine page qui les charge (accueil, QCM, profil)
   const p = lireProgression();
   const reussite = {}, themes = {};
   let questions = 0;
