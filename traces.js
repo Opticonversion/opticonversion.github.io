@@ -212,10 +212,21 @@
     el("path", { d: `M${W - 13} ${H / 2 - 4.5} L${W - 4.5} ${H / 2} L${W - 13} ${H / 2 + 4.5}`, class: "t-axe-pointe" });
     // Le sens positif des mesures algébriques : dans un coin de la feuille (posé plus bas, quand on sait quel coin est libre)
     const occupes = [];          // ce qui est dessiné près des bords : { x, haut, bas } en unités du dessin
+    // Vue « Réel » : les vrais objets sous le tracé (traces-reel.js). La vue « Copie » les cache, sans rien redessiner.
+    const enVrai = reelPossible();
+    svg.classList.toggle("a-decor", enVrai);
+    S.demis = S.sys.lentilles.map((L, k) => S.vision ? 46 : L.oeil ? Math.max(30, Math.min(H / 2 - (enVrai ? 58 : 40), 11 * S.sy)) : L.rayon ? Math.min(H / 2 - 6, L.rayon * S.sy) : enVrai ? DecorReel.demiHauteur(S, k, H) : H / 2 - 28);
+    if (enVrai) {
+      svg.insertBefore(el("g", { class: "t-decor t-lumiere", id: "t-lumiere", "aria-hidden": "true", "clip-path": "url(#t-cadre)" }), svg.querySelector(".t-axe"));
+      const d = el("g", { class: "t-decor", "aria-hidden": "true", "clip-path": "url(#t-cadre)" });
+      svg.insertBefore(d, svg.querySelector(".t-axe"));
+      d.innerHTML = DecorReel.decor(S, { X, H, demis: S.demis, retine: X(Optique.retine(S.sys) || 0) });
+      eclairer();
+    }
     // Lentilles : le symbole du BTS (pointes vers l'extérieur = convergente) sur une silhouette de verre très légère
     S.sys.lentilles.forEach((L, k) => {
       const conv = L.f > 0;
-      const demi = S.vision ? 46 : L.oeil ? Math.max(30, Math.min(H / 2 - 40, 11 * S.sy)) : L.rayon ? Math.min(H / 2 - 6, L.rayon * S.sy) : H / 2 - 28;
+      const demi = S.demis[k];
       if (L.oeil) {
         // L'œil réduit à l'échelle : le globe, la lentille de 60 δ en H, la rétine R'
         const xr = X(Optique.retine(S.sys)), xh = X(L.x);
@@ -236,7 +247,9 @@
       };
       pointe(conv ? y1 : y1 + 10, true); pointe(conv ? y2 : y2 - 10, false);
       // (œil réduit : le contour du globe part du haut de sa lentille vers la droite, son nom se range à gauche)
-      if (S.sys.lentilles.length > 1 || L.nom !== "L") texte(x + (L.oeil ? 3 : 0), Math.max(14, y1 - 7), L.nom, (L.oeil ? "droite" : "centre") + " repere");
+      // (vue « Réel » : la bague et le tube sont au-dessus de la lentille, son nom passe plus haut)
+      const hautNom = enVrai && !L.oeil ? H / 2 - Math.max(...S.demis.filter((d, j) => !S.sys.lentilles[j].oeil)) - 23 : y1 - 7;
+      if (S.sys.lentilles.length > 1 || L.nom !== "L") texte(x + (L.oeil ? 3 : 0), Math.max(14, hautNom), L.nom, (L.oeil ? "droite" : "centre") + " repere");
       else if (!S.vision && !L.oeil) texte(x + 10, y1 + 13, "L", "repere");
       occupes.push({ x, haut: y1 - 22, bas: y2 + 2 });
       if (!S.vision) [[L.x - L.f, nomFoyer(k, false)], [L.x + L.f, nomFoyer(k, true)]].forEach(([xf, nom]) => {
@@ -298,6 +311,34 @@
     legende();
     placerLegendeInfini();
     decollerEtiquettes();
+  }
+  // ---------------- Réel ou Copie ----------------
+  // « Réel » : les vrais objets du montage ; « Copie » : les symboles seuls, comme sur la feuille du BTS. Le choix est gardé.
+  const reelPossible = () => typeof DecorReel !== "undefined" && DecorReel.possible(S);
+  let vueCopie = false;
+  try { vueCopie = localStorage.getItem("atelier-vue") === "copie"; } catch (e) {}
+  function majVue() {
+    const b = $("vue-dessin");
+    document.querySelector(".feuille").classList.toggle("en-copie", vueCopie);
+    if (!b) return;
+    b.hidden = !reelPossible();
+    b.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String((x.dataset.vue === "copie") === vueCopie)));
+  }
+  if ($("vue-dessin")) $("vue-dessin").addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    vueCopie = b.dataset.vue === "copie";
+    try { localStorage.setItem("atelier-vue", vueCopie ? "copie" : "reel"); } catch (err) {}
+    majVue();
+  });
+  // La lumière avance avec l'élève : jusqu'à la première lentille, puis jusqu'à la dernière image trouvée.
+  // Pas de lumière dans les niveaux où l'on cherche justement ce qui l'arrête (pupille, lucarne, champs, faisceau).
+  function eclairer() {
+    const g = $("t-lumiere");
+    if (!g || S.esp || S.N.defi || (S.N.etapes || []).some(E => ["designer", "relier", "faisceau"].includes(E.action))) return;
+    const trouvee = Math.max(-1, ...S.revele.filter(r => r.type === "image").map(r => r.k));
+    let h = "";
+    for (let k = -1; k <= trouvee; k++) h += DecorReel.lumiere(S, k, { X, Y, demis: S.demis, debut: xDepart() });
+    g.innerHTML = h;
   }
   // Sous le dessin : l'échelle du quadrillage (un carreau = tant de mm) et le sens de la lumière.
   // Écrite hors du dessin : rien ne la recouvre, et elle reste lisible sur téléphone.
@@ -378,6 +419,14 @@
     const lignes = S.lignes || (S.lignes = []), rayon = "m" + (S.nbRayons = (S.nbRayons || 0) + 1);
     // Le rayon vient d'être trouvé, ou le niveau s'ouvre : il se trace sous les yeux de l'élève
     if (S.anim || S.entree) { grp.classList.add("t-se-trace"); if (S.entree) grp.style.setProperty("--retard", (300 + 160 * S.entree++) + "ms"); }
+    // Un rayon de construction qui passe par une image déjà trouvée peut manquer la lentille d'avant (trop haut) : il part
+    // alors de cette image, comme le dit la consigne (« Ce rayon part de B₁ »), et pas d'un trajet impossible
+    if (S.demis && !S.vision) for (let i = p.points.length - 2; i > 0; i--) {
+      const j = S.sys.lentilles.findIndex(L => Math.abs(L.x - p.points[i].x) < 1e-6), im = S.ch[j + 1], suite = p.points[i + 1];
+      if (j < 0 || Math.abs(p.points[i].y) * S.sy <= S.demis[j] + 4) continue;
+      if (im && !im.infini && im.x > p.points[i].x && im.x < suite.x - 1e-6) { p.points.splice(0, i + 1, { x: im.x, y: im.h }); p.pentes.splice(0, i); }
+      break;
+    }
     let rang = 0;
     const morceau = (a, b, pointille) => {
       // pathLength = 1 sert à tracer le trait plein sous les yeux de l'élève ; jamais sur un pointillé (il deviendrait plein)
@@ -478,7 +527,8 @@
       const b = { x: b0.x - (+I.legende.getAttribute("x") - D[0]), y: b0.y - (+I.legende.getAttribute("y") - D[1]), width: b0.width, height: b0.height };
       const haut = Math.min(b.y, f[0], f[1]), bas = Math.max(b.y + b.height, f[0], f[1]);
       const segs = [...svg.querySelectorAll(".t-rayon line, line.t-lentille, .t-image > line, line.t-objet:not(.fin), line.t-diaphragme, .t-image-diaph > line, .t-champ line")]
-        .map(l => ["x1", "y1", "x2", "y2"].map(k => +l.getAttribute(k)));
+        .map(l => ["x1", "y1", "x2", "y2"].map(k => +l.getAttribute(k)))
+        .concat([...svg.querySelectorAll(".r-paroi")].map(q => { const [x, y, w, h] = ["x", "y", "width", "height"].map(k => +q.getAttribute(k)); return [[x, y, x + w, y], [x, y + h, x + w, y + h]]; }).flat());      // vue « Réel » : pas sur le tube
       const autres = etiquettesFixes().filter(t => t !== I.legende).map(t => t.getBBox()).filter(q => q.width > 0);
       // (les pastilles numérotées et les points à relier comptent comme des étiquettes)
       svg.querySelectorAll("circle.t-numero-fond, circle.t-poignee-point").forEach(c => {
@@ -664,7 +714,7 @@
     // dessin dans sa colonne, collant : grand écran, ou téléphone tenu à l'horizontale (même règle que style.css, 13.2)
     const large = typeof matchMedia === "function" && matchMedia("(min-width: 1000px), (min-width: 721px) and (max-height: 500px)").matches;
     if (garderDessin && !large) cadrer(document.querySelector(".jeu-dessin"), true, true, "milieu");
-    else cadrer(garderDessin ? $("jeu-consigne") : $("jeu-retour"), true, true, garderDessin ? true : false);
+    else cadrer(garderDessin ? document.querySelector(".jeu-dessin") : $("jeu-retour"), true, true, false);
   }
   function remettreActions() { const f = $("fin-suite"); if (f) f.remove(); }
   function effacerRetour() {
@@ -3891,24 +3941,24 @@
     }
     // Ce qu'il faut savoir (la règle du niveau). Schéma de l'examen : l'énoncé, qui reste sous les yeux pendant toutes les étapes
     const situation = N.schema ? N.consigne : N.regle;
-    const regle = $("jeu-regle"), savoir = $("jeu-savoir"), longue = (situation || "").length > 140;
+    const regle = $("jeu-regle"), savoir = $("jeu-savoir"), longue = !N.schema || (situation || "").length > 140;
     regle.textContent = "";
-    if (situation) {
-      const t = document.createElement("b"), corpsRegle = document.createElement("span");
-      t.className = "regle-titre";
-      t.innerHTML = '<span class="ico ' + (N.schema ? "i-dossier" : "i-ampoule") + '" aria-hidden="true"></span>';
-      t.append(N.schema ? "L'énoncé" : "À savoir");
-      corpsRegle.className = "regle-texte"; corpsRegle.textContent = situation;
-      regle.append(t, " ", corpsRegle);
-    }
+    const bloc = (titre, icone, contenu) => {
+      const t = document.createElement("b"), c = document.createElement("span");
+      t.className = "regle-titre"; t.innerHTML = '<span class="ico ' + icone + '" aria-hidden="true"></span>'; t.append(titre);
+      c.className = "regle-texte"; ecrireTexteMath(c, contenu);
+      regle.append(t, " ", c);
+    };
+    if (situation) bloc(N.schema ? "L'énoncé" : "À savoir", N.schema ? "i-dossier" : "i-ampoule", situation);
+    // Niveau à étapes : les données du montage (focales, distances) ne sont pas dans la consigne de l'étape
+    if (!N.schema && situation && N.consigne && N.etapes && N.etapes.length > 1) bloc("Le montage", "i-dossier", N.consigne);
     savoir.hidden = !situation;
     jeu.toggleAttribute("data-enonce", !!N.schema);
     regle.classList.toggle("situation", !!N.schema);
-    // L'énoncé se lit avant l'étape, la règle après le dessin : l'ordre de la page suit l'ordre de lecture
+    // L'énoncé se lit avant l'étape, la règle après le tracé : l'ordre de la page suit l'ordre de lecture
     const corps = document.querySelector(".jeu-corps");
-    corps.appendChild($("jeu-notes"));          // à sa place, en dernier (une étape « calcul » la remonte sous l'étape)
-    if (N.schema) corps.insertBefore(savoir, $("jeu-etape")); else corps.insertBefore(savoir, $("jeu-notes"));
-    // Au téléphone, un texte long tient sur deux lignes, avec un bouton pour le lire en entier
+    if (N.schema) corps.insertBefore(savoir, document.querySelector(".jeu-table")); else corps.appendChild(savoir);
+    // La règle s'ouvre par son bouton. L'énoncé d'un schéma reste visible : au téléphone, deux lignes et un bouton s'il est long
     regle.classList.toggle("repliable", longue);
     regle.classList.remove("ouverte");
     let lire = $("lire-regle");
@@ -3917,16 +3967,16 @@
       lire.type = "button"; lire.id = "lire-regle"; lire.className = "lire-regle";
       lire.setAttribute("aria-controls", "jeu-regle");
       lire.onclick = () => { const o = regle.classList.toggle("ouverte"); lire.textContent = lire.mots[o ? 1 : 0]; lire.setAttribute("aria-expanded", String(o)); };
-      regle.after(lire);
+      savoir.prepend(lire);
     }
-    lire.mots = N.schema ? ["Lire tout l'énoncé", "Replier l'énoncé"] : ["Lire toute la règle", "Replier la règle"];
+    lire.mots = N.schema ? ["Lire tout l'énoncé", "Replier l'énoncé"] : ["La règle", "Cacher la règle"];
     lire.hidden = !longue; lire.textContent = lire.mots[0]; lire.setAttribute("aria-expanded", "false");
     ecrireConsigne("", N.consigne || "");          // fractions [[haut|bas]] et lignes (essentiel.js)
     effacerRetour();
     $("jeu-consigne").hidden = false;
     $("ecran-jeu").classList.remove("termine");
     const av = $("annonce-verrou"); if (av) av.textContent = "";
-    etat = { erreurs: 0, corrigees: 0, indice: false, ratees: [], resultats: [], notes: [] };
+    etat = { erreurs: 0, corrigees: 0, indice: false, ratees: [], resultats: [], trouve: [] };
     majEnjeu();
     nettoyerGlisser();
     if (window.Sons && Sons.prevoir) Sons.prevoir("trait", "tic", "etoile", "appui");      // prêts avant le premier geste
@@ -3980,21 +4030,15 @@
     etat.cle = N.id + ":" + i;
     // Au téléphone : la règle reste repliée sur deux lignes, le dessin d'abord
     const lire = $("lire-regle");
-    if (lire && !lire.hidden && i > 0) { $("jeu-regle").classList.remove("ouverte"); lire.textContent = lire.mots[0]; lire.setAttribute("aria-expanded", "false"); }
+    if (lire && !lire.hidden && i > 0 && etroit()) { $("jeu-regle").classList.remove("ouverte"); lire.textContent = lire.mots[0]; lire.setAttribute("aria-expanded", "false"); }
     filEtapes(n, i, etat.resultats.slice(0, i).concat(["en-cours"]));
     const consigne = E.texte || (CONSIGNES[E.action] ? CONSIGNES[E.action](E) : "");
     ecrireConsigne(n > 1 ? "Étape " + (i + 1) + " sur " + n : "", n > 1 ? consigne : (N.consigne || consigne));
     const geste = GESTES[E.action];
     // Là où l'on répond : sur la feuille (les outils restent dessous) ou par une réponse à choisir ou à taper (colonne de droite)
     choisirZone(E.action);
-    // Ce qui a déjà été trouvé aux étapes d'avant (utile pour un calcul)
-    const notes = $("jeu-notes");
-    notes.hidden = !etat.notes.length;
-    if (etat.notes.length) {
-      notes.innerHTML = "<summary>Déjà trouvé <span>(" + etat.notes.length + ")</span></summary><ul>" + etat.notes.map(t => { const m = /^(Étape \d+) : (.*)$/.exec(t); return "<li>" + (m ? "<span>" + m[1] + ".</span> " + echapper(m[2]) : echapper(t)) + "</li>"; }).join("") + "</ul>";
-      notes.open = true;
-    }
-    if (E.action === "calcul") $("jeu-etape").after(notes); else document.querySelector(".jeu-corps").appendChild(notes);
+    ecrireTrace(i, etroit() ? E.action === "calcul" && i > 0 : true);
+    majVue();
     // Nouvelle étape : clavier et lecteur d'écran repartent de la consigne ; au téléphone, la consigne remonte en haut de l'écran
     if (i > 0) {
       $("jeu-consigne").tabIndex = -1;
@@ -4007,15 +4051,8 @@
     geste(E, (juste, message, indice, corrige) => {
       placerLegendeInfini();
       decollerEtiquettes();
-      // Les valeurs trouvées à cette étape (lignes « Par le calcul », tan u…) restent lisibles pour les étapes suivantes
-      try {
-        const tmp = document.createElement("div"); tmp.innerHTML = message || "";
-        if (E.action === "designer" || E.action === "relier") {
-          const p0 = tmp.querySelector("p");
-          if (p0) { const t = p0.textContent.replace(/^(Juste au 2e essai|Juste|Faux)\s?[.:]?\s*/, "").trim(); if (t) etat.notes.push("Étape " + (i + 1) + " : " + t.charAt(0).toUpperCase() + t.slice(1)); }
-        }
-        tmp.querySelectorAll(".verif").forEach(v => { const t = v.textContent.replace(/^(Par le calcul|Méthode|À retenir)\s?:\s?/, "").trim(); if (t && !/^Méthode/.test(v.textContent)) etat.notes.push("Étape " + (i + 1) + " : " + t); });
-      } catch (e) {}
+      etat.trouve[i] = trouveDe(E, message);
+      if (S && S.sys && reelPossible()) eclairer();
       if (indice) etat.indice = true;
       setTimeout(majEnjeu, 0);                      // les étoiles encore à gagner, une fois l'étape comptée
       // Trois états, toujours dessinés pareil : juste (vert ✓), corrigé après une erreur (or, sans croix), faux (rouge ✕)
@@ -4023,6 +4060,7 @@
       if (!juste && !corrige) etat.essaisFaux = (etat.essaisFaux || 0) + 1;
       if (!juste) { if (corrige) etat.corrigees++; else etat.erreurs++; if (!etat.ratees.includes(i + 1)) etat.ratees.push(i + 1); }
       etat.resultats[i] = juste && !etat.ratees.includes(i + 1) ? "reussie" : corrige ? "corrigee" : "ratee";
+      ecrireTrace(i + 1);
       // Le son de l'étape. Si cette bonne réponse termine le niveau, on laisse la place au son de fin.
       const termine = i + 1 >= n && !(n === 1 && !juste && !corrige);
       if (window.Sons && !(termine && juste)) Sons[juste ? "juste" : "faux"]();
@@ -4046,11 +4084,73 @@
     function suite(message, ton) { if (S && S.meca) { nettoyerGlisser(); S.fin = true; S.cible = null; S.anime = null; S.touche = false; dessiner(); } filEtapes(n, n, etat.resultats); terminer(message || "", true, ton || "bien", N.conclusion ? texteMathHTML(N.conclusion) : ""); }
   }
 
+  // ---------------- « Ton tracé » : les étapes du niveau, avec ce que l'élève a trouvé ----------------
+  const TITRES_CALCUL = { "A'B'": "La taille de l'image", "OA'": "La position de l'image", gamma: "Le grandissement", grossissement: "Le grossissement", FA: "Le réglage de l'oculaire",
+    "f-systeme": "La focale de l'ensemble", "rayon-champ": "Le rayon du champ", remotum: "Le remotum", punctum: "Le punctum" };
+  function titreEtape(E) {
+    const ls = S.sys ? S.sys.lentilles : [], k = E.apres && S.sys ? Optique.indexLentille(S.sys, E.apres) : 0, L = ls[k], plusieurs = ls.length > 1;
+    if (E.action === "placer") return E.quoi === "image" ? "Placer " + nomImage(k, "B") : E.quoi === "remotum" ? "Placer R" : E.quoi === "foyer-image" ? "Placer F'" : E.quoi === "image-diaphragme" ? "Placer l'image de " + E.diaphragme : "Placer le point";
+    if (E.action === "rayon") {
+      const par = (E.rayon && E.rayon.par) || "parallele", de = plusieurs && L ? " de " + L.nom : "";
+      return par === "O" ? "Le rayon par le centre" + de : par === "F" ? "Le rayon par le foyer" + de : "Le rayon parallèle à l'axe" + (plusieurs && L ? ", dans " + L.nom : "");
+    }
+    if (E.action === "calcul") return TITRES_CALCUL[E.grandeur] || "Le calcul";
+    if (E.action === "designer") return { "pupille-entree": "La pupille d'entrée", "lucarne-entree": "La lucarne d'entrée", "diaphragme-ouverture": "Le diaphragme d'ouverture" }[E.quoi] || "Le diaphragme de champ";
+    if (E.action === "relier") return "Le champ " + ({ "champ-total": "total", "champ-moyen": "moyen" }[E.quoi] || "de pleine lumière");
+    if (E.liaison) return { liaison: "La liaison ", mobilites: "Les mouvements, ", symbole: "Le symbole, " }[E.action] + E.liaison;
+    return { faisceau: "Le faisceau", legender: "Les étiquettes", regard: "La ligne de regard", pointer: "Montrer sur le schéma", conclure: "La conclusion", piece: "La pièce", transformation: "Le système" }[E.action] || "L'étape";
+  }
+  // Ce que l'étape a donné, en quelques mots (la bonne réponse, même si l'élève s'est trompé : elle sert à la suite)
+  function trouveDe(E, message) {
+    try {
+      if (E.action === "calcul") { const v = valeurCalcul(E); return v ? nb(v.signe ? v.valeur : Math.abs(v.valeur), v.decimales, v.signe) + (v.unite ? "\u00a0" + v.unite : "") : ""; }
+      if (E.action === "rayon") { const b = document.querySelector("#jeu-actions .choix-rayon.bon"); return b ? b.lastChild.textContent.replace(/^\d+\. /, "") : ""; }
+      const tmp = document.createElement("div"); tmp.innerHTML = message || "";
+      if (E.action === "placer") {
+        // La position se dit, sauf si une étape d'après la fait calculer
+        const calculs = S.N.etapes.slice(S.N.etapes.indexOf(E) + 1).filter(x => x.action === "calcul"), k = E.quoi === "image" ? Optique.indexLentille(S.sys, E.apres) : -1;
+        const im = k >= 0 ? S.ch[k + 1] : null, L = k >= 0 ? S.sys.lentilles[k] : null;
+        if (!im || im.infini || L.oeil || calculs.some(x => x.grandeur !== "A'B'")) return "";
+        return nomImage(k, "A") + " à " + nb(Math.abs(im.x - L.x), 0) + " mm " + (im.x > L.x ? "après " : "avant ") + (L.nom === "L" ? "la lentille" : L.nom);
+      }
+      if (E.action === "designer" || E.action === "relier") {
+        const p = tmp.querySelector("p"), t = p ? p.textContent.replace(/^(Juste au 2e essai|Juste|Faux)\s?[.:]?\s*/, "").trim() : "";
+        return [t.charAt(0).toUpperCase() + t.slice(1)].concat([...tmp.querySelectorAll(".verif")].map(v => v.textContent.trim()).filter(x => !/^Méthode/.test(x)).map(x => x.replace(/^(Par le calcul|À retenir)\s?:\s?/, ""))).filter(Boolean).join(" ");
+      }
+      return [...tmp.querySelectorAll(".verif")].map(v => v.textContent.trim()).filter(x => !/^Méthode/.test(x)).map(x => x.replace(/^(Par le calcul|À retenir)\s?:\s?/, "")).join(" ");
+    } catch (e) { return ""; }
+  }
+  // faites : nombre d'étapes répondues ; ouvert : déplier la liste (téléphone : seulement pour un calcul, qui s'en sert)
+  function ecrireTrace(faites, ouvert) {
+    const d = $("jeu-notes"), etapes = niveau && niveau.etapes;
+    if (!d) return;
+    d.hidden = !etapes || etapes.length < 2 || !!niveau.defi;
+    if (d.hidden) return;
+    if (ouvert !== undefined) d.open = ouvert;
+    const DIT = { reussie: "juste", ratee: "à revoir", corrigee: "juste au 2e essai" };
+    const ol = document.createElement("ol");
+    etapes.forEach((E, k) => {
+      const li = document.createElement("li"), r = k < faites ? etat.resultats[k] || "reussie" : k === faites ? "ici" : "";
+      li.className = r;
+      li.dataset.n = k + 1;
+      if (r === "ici") li.setAttribute("aria-current", "step");
+      li.append(titreEtape(E));
+      if (DIT[r]) { const c = document.createElement("span"); c.className = "visuellement-cache"; c.textContent = " (" + DIT[r] + ")"; li.appendChild(c); }
+      const t = k < faites ? etat.trouve[k] : "";
+      if (t) { const e = document.createElement("em"); e.textContent = t; li.append(" ", e); }
+      ol.appendChild(li);
+    });
+    d.innerHTML = "<summary>Ton tracé</summary>";
+    d.appendChild(ol);
+  }
+
   // La consigne de l'étape. Le rang (« Étape 2 sur 5 ») s'écrit à côté du fil ; un lecteur d'écran le lit avec la consigne.
   function ecrireConsigne(rang, texteConsigne) {
     const c = $("jeu-consigne");
     ecrireTexteMath(c, texteConsigne || "");          // fractions [[haut|bas]] et lignes (essentiel.js)
-    $("jeu-rang").textContent = rang || "";
+    $("jeu-rang").textContent = (rang || "").replace("Étape ", "");
+    const num = $("jeu-num"), m0 = /^Étape (\d+)/.exec(rang || "");
+    if (num) { num.hidden = !m0; num.textContent = m0 ? m0[1] : ""; }
     $("jeu-avance").hidden = !rang;
     if (rang) { const m = document.createElement("span"); m.className = "visuellement-cache"; m.textContent = rang + " : "; c.prepend(m); }
   }

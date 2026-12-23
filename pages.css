@@ -180,6 +180,7 @@ main.page-b.en-jeu > .tete-doree { position: absolute; width: 1px; height: 1px; 
 main.page-b.en-jeu > .tete-doree .td-dedans > :not(h1) { display: none; }
 body:has(> main.en-jeu) > :is(.lien-prof, .lien-pack) { display: none; }
 main.page-b.page-atelier.en-jeu { margin: 0 auto; }
+@media (min-width: 721px) and (max-width: 1240px) { main.page-b.page-atelier.en-jeu { padding-inline: 18px; } }
 .page-b #ecran-jeu .jeu-tete { margin-top: -14px; padding: 11px 0; color: var(--encre); background: var(--or-vif); box-shadow: 0 0 0 100vmax var(--or-vif); clip-path: inset(0 -100vmax); }
 .page-b #ecran-jeu .jeu-tete :is(h2, .jeu-niveau, .jeu-epreuve, .jeu-enjeu) { color: var(--encre); }
 .page-b #ecran-jeu .jeu-tete :is(.retour, .bouton-son) { background: var(--carte); border: 2px solid var(--bord-froid); color: var(--encre); }

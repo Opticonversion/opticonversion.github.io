@@ -34,8 +34,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Opticonversion">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<link rel="stylesheet" href="style.css?v=5452d78a">
-<link rel="stylesheet" href="pages.css?v=b31323bf">
+<link rel="stylesheet" href="style.css?v=a0a8a4f9">
+<link rel="stylesheet" href="pages.css?v=64b29751">
 </head>
 <body>
 <header class="entete">
@@ -91,22 +91,28 @@
       <!-- Les étoiles encore à gagner : une erreur ou un indice en éteint une (traces.js) -->
       <p class="jeu-enjeu" id="jeu-enjeu"></p>
     </div>
+    <!-- Toujours le même ordre : la consigne, le dessin, la réponse (puis la correction, à la même place). À côté : « Ton tracé » et la règle -->
     <div class="jeu-corps">
-      <div class="jeu-etape" id="jeu-etape">
-        <div class="jeu-avance" id="jeu-avance" hidden>
-          <ol class="fil-etapes" id="jeu-etapes" aria-label="Étapes du niveau" hidden></ol>
-          <span class="jeu-rang" id="jeu-rang" aria-hidden="true"></span>
-        </div>
-        <p class="consigne" id="jeu-consigne"></p>
+      <div class="jeu-avance" id="jeu-avance" hidden>
+        <ol class="fil-etapes" id="jeu-etapes" aria-label="Étapes du niveau" hidden></ol>
+        <span class="jeu-rang" id="jeu-rang" aria-hidden="true"></span>
       </div>
       <div class="jeu-table">
+        <div class="jeu-etape" id="jeu-etape">
+          <span class="jeu-num" id="jeu-num" aria-hidden="true" hidden></span>
+          <p class="consigne" id="jeu-consigne"></p>
+        </div>
         <div class="jeu-dessin">
           <figure class="feuille">
             <div class="trace-cadre">
               <svg class="trace" id="trace" viewBox="0 0 480 300" role="img" aria-labelledby="jeu-consigne" aria-describedby="trace-legende"></svg>
             </div>
-            <!-- Au pied de la feuille, comme sur un document réponse : l'échelle et le sens de la lumière (traces.js) -->
-            <figcaption class="trace-legende" id="trace-legende"></figcaption>
+            <div class="pied-feuille">
+              <!-- Au pied de la feuille, comme sur un document réponse : l'échelle et le sens de la lumière (traces.js) -->
+              <figcaption class="trace-legende" id="trace-legende"></figcaption>
+              <!-- Les vrais objets, ou les symboles seuls comme sur la feuille du BTS -->
+              <div class="vue-dessin" id="vue-dessin" role="group" aria-label="Dessin" hidden><button type="button" data-vue="reel" aria-pressed="true">Réel</button><button type="button" data-vue="copie" aria-pressed="false">Copie</button></div>
+            </div>
           </figure>
         </div>
         <div class="jeu-commandes">
@@ -115,12 +121,12 @@
           <div class="jeu-actions" id="jeu-actions"></div>
         </div>
       </div>
-      <!-- Ce qu'il faut savoir (la règle du niveau) ; pour un schéma de l'examen, l'énoncé : traces.js le remonte alors avant l'étape -->
+      <!-- Les étapes du niveau et ce que l'élève a déjà trouvé (traces.js, ecrireTrace) -->
+      <details class="jeu-notes" id="jeu-notes" hidden></details>
+      <!-- La règle, derrière son bouton ; pour un schéma de l'examen, l'énoncé : traces.js le remonte avant l'étape -->
       <div class="jeu-savoir" id="jeu-savoir">
         <p class="regle" id="jeu-regle"></p>
       </div>
-      <!-- Ce que l'élève a déjà trouvé aux étapes d'avant -->
-      <details class="jeu-notes" id="jeu-notes" hidden></details>
     </div>
   </section>
 </main>
@@ -133,14 +139,16 @@
 <script src="traces-U42.js?v=6b6df119"></script>
 <script src="traces-U43.js?v=5a77250b"></script>
 <script src="traces-U5.js?v=6c873d8a"></script>
-<script src="coffre.js?v=a9ba1e39"></script>
+<script src="coffre.js?v=8931d9a5"></script>
 <script src="icones-matieres.js?v=22087986"></script>
 <script src="essentiel.js?v=9e580c84"></script>
 <script src="optique.js?v=968042ca"></script>
 <script src="mecanique.js?v=8254878a"></script>
 <script src="calculette.js?v=481476d2"></script>
 <script src="dessins-chapitres.js?v=50facbd3"></script>
-<script src="traces.js?v=e2671f45"></script>
+<script src="schemas-objets.js?v=7eddce58"></script>
+<script src="traces-reel.js?v=ed45d768"></script>
+<script src="traces.js?v=9402683c"></script>
 <script src="compter.js?v=234d3f31" defer></script>
 <script src="rythme.js?v=a9334961" defer></script>
 <script src="diosl-anime.js?v=dffd9af8" defer></script>

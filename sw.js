@@ -13,7 +13,7 @@
 // =====================================================================
 
 // <versionner> (partie écrite par versionner.py, ne pas modifier à la main)
-const VERSION = "192801e57f";
+const VERSION = "6332c8f9f8";
 const FICHIERS = [
   "accueil.css?v=5c01ed87",
   "accueil.js?v=626c42ff",
@@ -29,7 +29,7 @@ const FICHIERS = [
   "catalogue.js?v=9842205d",
   "classe.html",
   "classe.js?v=7d2052bb",
-  "coffre.js?v=a9ba1e39",
+  "coffre.js?v=8931d9a5",
   "compagnon-vivant.js?v=453d08be",
   "compagnons-anime.js?v=3faac8ae",
   "compte.html",
@@ -325,7 +325,7 @@ const FICHIERS = [
   "montures.js?v=7da1b515",
   "notions.html",
   "optique.js?v=968042ca",
-  "pages.css?v=b31323bf",
+  "pages.css?v=64b29751",
   "pdf-u3.html",
   "pdf-u41.html",
   "pdf-u42.html",
@@ -391,7 +391,7 @@ const FICHIERS = [
   "specificites-U42.js?v=33080df6",
   "specificites-U43.js?v=d64dab99",
   "specificites-U5.js?v=67020765",
-  "style.css?v=5452d78a",
+  "style.css?v=a0a8a4f9",
   "sujets-U3.js?v=57dee90f",
   "sujets-U41.js?v=85599410",
   "sujets-U42.js?v=c6f50368",
@@ -401,8 +401,9 @@ const FICHIERS = [
   "traces-U43.js?v=5a77250b",
   "traces-U5.js?v=6c873d8a",
   "traces-controle.js?v=1abad619",
+  "traces-reel.js?v=ed45d768",
   "traces.html",
-  "traces.js?v=e2671f45",
+  "traces.js?v=9402683c",
   "videos.js?v=3f2ec5a5",
   "vivant.js?v=a68ef2c9",
   "volet-amis.js?v=4551a542"

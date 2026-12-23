@@ -68,6 +68,7 @@ const Coffre = (() => {
     "fond":                 { efface: false, quoi: "fond clair (jour) ou sombre (nuit), voir fond.js" },
     "son":                  { efface: false, quoi: "son coupé ou non" },
     "calculatrice":         { efface: false, quoi: "modèle de calculatrice choisi" },
+    "atelier-vue":          { efface: false, quoi: "dessin de l'Atelier : « reel » (vrais objets) ou « copie » (symboles seuls)" },
     "vue":                  { efface: false, quoi: "affichage du QCM (questions, Shorts ou les deux)" },
     "lettre":               { efface: false, quoi: "ce navigateur est inscrit à la lettre" },
     "lettre-envois":        { efface: false, quoi: "garde-fou : inscriptions à la lettre du jour" },
