@@ -959,6 +959,8 @@ const Examen = (() => {
       const expl = el("span", "doux");
       ecrireTexteMath(expl, q.explication);
       li.appendChild(expl);
+      const croquis = typeof creerSchemaDessine === "function" && creerSchemaDessine(q);
+      if (croquis) li.appendChild(croquis);
       return li;
     }
     const ta = el("span", "examen-ta-reponse");
@@ -975,7 +977,8 @@ const Examen = (() => {
     const expl = el("span", "doux");
     ecrireTexteMath(expl, q.explication);
     li.appendChild(expl);
-    if (q.schema) li.appendChild(creerSchema(q.schema, q.schemaTexte, l.juste || l.vide || q.type === "calcul" ? null : l.r.i));
+    const dessin = q.schema ? creerSchema(q.schema, q.schemaTexte, l.juste || l.vide || q.type === "calcul" ? null : l.r.i) : typeof creerSchemaDessine === "function" && creerSchemaDessine(q);
+    if (dessin) li.appendChild(dessin);
     return li;
   }
 

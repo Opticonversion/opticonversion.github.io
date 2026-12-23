@@ -598,7 +598,7 @@ QUESTIONS.push(
     theme: "Masquage et phories",
     session: "complément",
     entrainement: true,
-    question: "Esophorie de 8 Δ. La réserve en divergence (prismes base interne) est de 6 Δ. Le critère de Sheard est-il respecté ?",
+    question: "Ésophorie de 8 Δ. La réserve en divergence (prismes base interne) est de 6 Δ. Le critère de Sheard est-il respecté ?",
     choix: ["Non : il faudrait au moins 4 Δ de réserve en divergence", "Oui : une réserve de 6 Δ est dans la norme", "Non : il faudrait au moins 16 Δ de réserve en convergence (base externe)", "Non : il faudrait au moins 16 Δ de réserve en divergence (base interne)"],
     bonne: 3,
     explication: "Sheard : la réserve opposée à la phorie doit valoir au moins deux fois la phorie. Pour une ésophorie, la réserve opposée est celle en divergence (base interne) : 2 × 8 = 16 Δ attendus, 6 Δ mesurés. Le critère n'est pas respecté, le sujet risque l'inconfort.",

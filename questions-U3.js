@@ -2618,7 +2618,7 @@ QUESTIONS.push(
     erreurs: [
       { valeur: 125, type: "notion", message: "Tu as divisé les capitaux propres par les dettes. Les dettes financières sont au numérateur." }
     ],
-    explication: "Ratio d'endettement = [[80 000|100 000]] = 80 %. Plus il est élevé, plus le magasin dépend de ses emprunts.",
+    explication: "Ratio d'endettement = [[80 000|100 000]] = 0,8, soit 80 %. On le compare à 1 (100 %) : plus il est élevé, plus le magasin dépend de ses emprunts.",
     surLaCopie: "Ratio d'endettement = [[80 000|100 000]] × 100 = 80 %\nIl est inférieur à 100 % : les dettes financières restent sous les capitaux propres, le magasin garde une capacité d'emprunt.",
     indice: "Compare ce que le magasin doit à ce que lui ont apporté ses propriétaires."
   },

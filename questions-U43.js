@@ -1182,7 +1182,7 @@ QUESTIONS.push(
   "etape": 4,
   "contexte": "Le client suivant est myope de −4 δ et enlève ses lunettes.",
   "type": "calcul",
-  "question": "Le client suivant est myope de −4 δ et enlève ses lunettes. Il règle la lunette sans accommoder, l'œil au foyer image de l'oculaire. Calcule x = Foc A₁ (en mm, avec son signe), la position de l'image intermédiaire par rapport au foyer objet de l'oculaire.",
+  "question": "Il règle la lunette sans accommoder, l'œil au foyer image de l'oculaire. Calcule x = Foc A₁ (en mm, avec son signe), la position de l'image intermédiaire par rapport au foyer objet de l'oculaire.",
   "reponse": {
     "valeur": 1.6,
     "unite": "mm",

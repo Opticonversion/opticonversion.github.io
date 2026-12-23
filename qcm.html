@@ -37,7 +37,7 @@
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js">
-<link rel="stylesheet" href="style.css?v=0669dbce">
+<link rel="stylesheet" href="style.css?v=4856467d">
 <link rel="stylesheet" href="qcm.css?v=2e5f15a8">
 <!-- Espace prof en clair (4 déc. 2026) : l'écran où un prof crée ou modifie une série de classe (#creer/classe/CODE, #mes-series/classe/CODE,
      #modifier/classe/CODE/id) passe dans le monde clair de prof.html. La feuille ne compte que sur ces adresses. -->
@@ -135,21 +135,21 @@
 <script src="epreuves.js?v=0ffb53e9"></script>
 <script src="catalogue.js?v=9842205d"></script>
 <script src="questions-U41.js?v=66230174"></script>
-<script src="questions-U42.js?v=a126920c"></script>
-<script src="questions-U43.js?v=95eb1936"></script>
+<script src="questions-U42.js?v=4fc15d60"></script>
+<script src="questions-U43.js?v=9eda0b75"></script>
 <script src="questions-U5.js?v=b90dc95d"></script>
-<script src="questions-U3.js?v=984188c6"></script>
+<script src="questions-U3.js?v=b372fa74"></script>
 <!-- Sujets blancs (#U5/sujet) : un fichier par épreuve, après les questions ; un fichier absent ne casse rien -->
 <script src="sujets-U5.js?v=cdb57d8d"></script>
-<script src="sujets-U3.js?v=f1429d02"></script>
+<script src="sujets-U3.js?v=ad245790"></script>
 <script src="sujets-U42.js?v=c6f50368"></script>
 <script src="sujets-U43.js?v=dfefbcf9"></script>
 <script src="sujets-U41.js?v=85599410"></script>
 <!-- Questions d'entraînement (mêmes notions, autres chiffres) : chargées ici seulement, hors Essentiel -->
 <script src="entrainement-U41.js?v=d9f68db4"></script>
-<script src="entrainement-U42.js?v=b8336c15"></script>
+<script src="entrainement-U42.js?v=29ad520f"></script>
 <script src="entrainement-U43.js?v=a7ed9414"></script>
-<script src="entrainement-U5.js?v=3b122c48"></script>
+<script src="entrainement-U5.js?v=744cb31e"></script>
 <script src="entrainement-U3.js?v=8588e11c"></script>
 <!-- Fiches « Spécificités » (facultatives : la page marche sans elles) -->
 <!-- Niveaux de l'Atelier (pour compter niveaux et étoiles sur la page de l'épreuve) -->
@@ -170,8 +170,19 @@
 <script src="compagnons-anime.js?v=3faac8ae"></script>
 <script src="montures.js?v=7da1b515"></script>
 <script src="montures-anime.js?v=81632e9e"></script>
+<script src="schemas-questions.js?v=63cc9de4"></script>
+<!-- Dessins des corrections : chargés par schemas-questions.js, seulement pour l'épreuve ouverte -->
+<template id="schemas-a-charger">
+<script src="definitions-schemas.js?v=02b3720b"></script>
+<script src="schemas-objets.js?v=b41561e4"></script>
+<script src="schemas-questions-U41.js?v=88f88786"></script>
+<script src="schemas-questions-U42.js?v=e89ec3e7"></script>
+<script src="schemas-questions-U43.js?v=39fec781"></script>
+<script src="schemas-questions-U5.js?v=9b2ab498"></script>
+<script src="schemas-questions-U3.js?v=07a06532"></script>
+</template>
 <!-- Examen blanc chronométré (#U5/examen) : avant le script de la page, qui l'ouvre dès le chargement -->
-<script src="examen.js?v=5dc83fa0"></script>
+<script src="examen.js?v=5ce27bdb"></script>
 <script src="calculette.js?v=481476d2"></script>
 <script src="atelier-calculatrice.js?v=e8bc793f"></script>
 <script src="optique.js?v=968042ca"></script>
@@ -1106,6 +1117,7 @@
     const niveau = creerDifficulte(q);
     if (niveau) zone.querySelector(".progression .affilee").before(niveau);
 
+    preparerSchemas(q.epreuve);     // les dessins de la correction, prêts avant la réponse
     // Schéma qui fait partie de l'énoncé (rare : seulement s'il faut le lire pour répondre)
     if (q.schemaQuestion) zone.querySelector(".enonce").after(creerSchema(q.schemaQuestion, q.schemaTexte));
 
@@ -1698,6 +1710,11 @@
       }
     }
     if (q.schema) expl.appendChild(creerSchema(q.schema, q.schemaTexte, reponse.juste ? null : reponse.i));
+    // Sinon le schéma dessiné (schemas-questions.js), AVANT les textes et jamais replié : « un schéma vaut mieux que mille mots » (David, 23 déc. 2026)
+    else {
+      const dessin = creerSchemaDessine(q), texte = expl.querySelector(":scope > span");
+      if (dessin) texte ? texte.before(dessin) : expl.appendChild(dessin);
+    }
     // « Hors annales » : la phrase une seule fois par série (étude du 10 déc. 2026 : elle revenait sur 3 questions sur 4) ;
     // ensuite, l'étiquette « Hors annales » au-dessus de l'énoncé suffit (son infobulle dit la même chose)
     if (q.session === "complément" && horsAnnalesDitPour !== serie) {
@@ -1754,7 +1771,7 @@
         texteExpl.replaceWith(pourquoi);
         pourquoi.appendChild(texteExpl);
         compterPourquoi(pourquoi);
-        const schema = expl.querySelector(":scope > .schema, :scope > figure");
+        const schema = expl.querySelector(":scope > .schema, :scope > figure:not(.schema-dessine)");
         if (schema) pourquoi.appendChild(schema);
       }
     }

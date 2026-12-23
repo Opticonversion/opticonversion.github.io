@@ -55,10 +55,10 @@ QUESTIONS.push(
   },
   {
     id: "U42-004", difficulte: "facile", epreuve: "U42", theme: "Conjugaison", session: "2025",
-    question: "Un objectif assimilé à une lentille mince de f' = 20 mm donne d'un objet placé à OA = −25 mm une image à OA' = +100 mm. Quel est le grandissement transversal gy ?",
+    question: "Un objectif assimilé à une lentille mince de f' = 20 mm donne d'un objet placé à OA = −25 mm une image à OA' = +100 mm. Quel est le grandissement transversal γ ?",
     choix: ["−0,25", "−4", "−5", "+4"],
     bonne: 1,
-    explication: "gy = OA'/OA = 100 / (−25) = −4. L'image est 4 fois plus grande et renversée (signe −). C'est le calcul de l'objectif d'un microscope ou d'une télé-loupe.",
+    explication: "γ = OA'/OA = 100 / (−25) = −4. L'image est 4 fois plus grande et renversée (signe −). C'est le calcul de l'objectif d'un microscope ou d'une télé-loupe.",
     indice: "Le grandissement transversal compare la position de l'image à celle de l'objet, par rapport au centre O. Garde bien les signes : son signe dit si l'image est droite ou renversée."
   },
   {
@@ -346,10 +346,10 @@ QUESTIONS.push(
   },
   {
     id: "U42-010", difficulte: "facile", epreuve: "U42", theme: "Loupe et microscope", session: "2025",
-    question: "Un microscope a un objectif de grandissement gy = −40 et un oculaire de grossissement commercial 10×. Quel est le grossissement commercial du microscope ?",
+    question: "Un microscope a un objectif de grandissement γ = −40 et un oculaire de grossissement commercial 10×. Quel est le grossissement commercial du microscope ?",
     choix: ["−4", "4 000", "50", "400"],
     bonne: 3,
-    explication: "Gc microscope = |gy objectif| × Gc oculaire = 40 × 10 = 400. L'objectif agrandit l'objet en une image intermédiaire, l'oculaire joue le rôle de loupe sur cette image.",
+    explication: "Gc microscope = |γ objectif| × Gc oculaire = 40 × 10 = 400. L'objectif agrandit l'objet en une image intermédiaire, l'oculaire joue le rôle de loupe sur cette image.",
     indice: "Dans un microscope, l'objectif agrandit d'abord l'objet, puis l'oculaire sert de loupe sur cette image. Les deux effets se multiplient (on prend le grandissement en valeur absolue)."
   },
   {
@@ -400,10 +400,10 @@ QUESTIONS.push(
   },
   {
     id: "U42-015", difficulte: "difficile", epreuve: "U42", theme: "Lunettes afocales", session: "2026",
-    question: "Dans une lunette terrestre, un véhicule redresseur (lentille mince f'V = 25 mm) donne une image de même taille et renversée (gy = −1). De combien allonge-t-il la lunette ?",
+    question: "Dans une lunette terrestre, un véhicule redresseur (lentille mince f'V = 25 mm) donne une image de même taille et renversée (γ = −1). De combien allonge-t-il la lunette ?",
     choix: ["100 mm", "25 mm", "50 mm", "75 mm"],
     bonne: 0,
-    explication: "gy = −1 : l'objet est à 2f' avant la lentille (−50 mm) et l'image à 2f' après (+50 mm). L'image intermédiaire est donc déplacée de 50 + 50 = 100 mm, soit 4 × f'V.",
+    explication: "γ = −1 : l'objet est à 2f' avant la lentille (−50 mm) et l'image à 2f' après (+50 mm). L'image intermédiaire est donc déplacée de 50 + 50 = 100 mm, soit 4 × f'V.",
     indice: "Avec un grandissement de −1, l'objet et l'image sont à la même distance de la lentille, de part et d'autre. Laquelle ? Pense au cas « 2f' »."
   },
   {
@@ -1727,7 +1727,7 @@ QUESTIONS.push(
     question: "Que dit-on de l'éclairement de l'image dans le champ de pleine lumière ?",
     choix: ["Il diminue vers les bords, sans jamais s'annuler", "Il est nul au centre et maximal sur les bords", "Il est uniforme : aucun faisceau n'est coupé", "Il est la moitié de celui du centre, partout dans le champ"],
     bonne: 2,
-    explication: "Dans le champ de pleine lumière, tout le faisceau de chaque point passe : l'éclairement est uniforme.\nEntre le champ de pleine lumière et le champ de contour, il décroît : c'est le vignettage. Au-delà, il est nul.",
+    explication: "Dans le champ de pleine lumière, tout le faisceau de chaque point passe : l'éclairement est uniforme.\nAutour, dans le champ de contour, il décroît : c'est le vignettage. Il s'annule au bord du champ total.",
     indice: "Pleine lumière veut dire que rien n'est coupé."
   },
 
@@ -1872,7 +1872,7 @@ QUESTIONS.push(
     question: "Une lentille convergente en verre, utilisée dans l'air, est plongée dans l'eau. Que devient sa vergence ?",
     choix: ["Elle augmente, car l'eau est plus réfringente que l'air", "Elle diminue, l'eau étant d'indice proche du verre", "Elle ne change pas : la lentille reste la même", "Elle change de signe : la lentille devient divergente"],
     bonne: 1,
-    explication: "La vergence dépend de l'écart d'indice entre le verre et le milieu : V = (n_verre / n_milieu − 1) × (…). Dans l'eau (n ≈ 1,33), cet écart est plus faible que dans l'air : la lentille est moins convergente.\nElle ne change de signe que si le milieu a un indice supérieur à celui du verre.",
+    explication: "La vergence dépend de l'écart d'indice entre le verre et le milieu : V = (n_verre − n_milieu) × (…). Dans l'eau (n ≈ 1,33), cet écart est plus faible que dans l'air : la lentille est moins convergente.\nElle ne change de signe que si le milieu a un indice supérieur à celui du verre.",
     indice: "Ce qui compte, c'est le rapport des indices entre le verre et le milieu qui l'entoure."
   },
   {

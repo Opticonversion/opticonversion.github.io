@@ -589,15 +589,15 @@ QUESTIONS.push(
   {
     id: "U3-359", epreuve: "U3", theme: "Réglementation de l'opticien", session: "complément", difficulte: "moyen",
     sujet: "SUJET-U3-01", partie: "D", etape: 8,
-    question: "Une mère présente l'ordonnance de son fils de 12 ans, valable, et demande au nouvel opticien de l'adapter après un examen de vue. Est-ce possible ?",
+    question: "Une mère présente l'ordonnance de lunettes de son fils de 12 ans, datée de 14 mois, et demande au nouvel opticien de l'adapter après un examen de vue. Est-ce possible ?",
     choix: [
-      "Oui, l'opticien peut adapter toute ordonnance en cours de validité",
+      "Oui, une ordonnance de lunettes reste valable 3 ans, quel que soit l'âge",
       "Oui, si l'ophtalmologiste n'a pas écrit d'opposition sur l'ordonnance",
-      "Non, l'opticien ne peut adapter que pour les 16 ans et plus",
+      "Non, avant 16 ans une ordonnance de lunettes n'est valable qu'un an",
       "Non, seul le gérant du magasin a le droit d'adapter une ordonnance"
     ],
     bonne: 2,
-    explication: "L'opticien diplômé peut adapter la correction d'une ordonnance en cours de validité, sauf opposition du médecin, mais seulement pour les personnes de 16 ans et plus. Pour un enfant de 12 ans, il délivre l'équipement prescrit ; si la vue semble avoir changé, la famille doit revoir l'ophtalmologiste. Un point à expliquer aux parents dans l'espace enfants."
+    explication: "L'opticien ne peut adapter qu'une ordonnance encore valable, et si le prescripteur ne s'y est pas opposé. La durée dépend de l'âge : 1 an avant 16 ans, 5 ans de 16 à 42 ans, 3 ans au-delà de 42 ans. À 12 ans, une ordonnance de 14 mois est périmée : la famille doit revoir l'ophtalmologiste. Un point à expliquer aux parents dans l'espace enfants."
   },
   {
     id: "U3-360", epreuve: "U3", theme: "Droit des entreprises", session: "complément", difficulte: "moyen",

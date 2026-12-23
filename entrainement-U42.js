@@ -273,11 +273,11 @@ QUESTIONS.push(
   },
   {
     id: "U42-091", difficulte: "difficile", epreuve: "U42", theme: "Conjugaison", session: "complément", entrainement: true,
-    question: "Deux lentilles minces convergentes : L₁ (f'₁ = +60 mm) puis L₂ (f'₂ = +30 mm), séparées de 120 mm. Un objet réel est à 90 mm avant L₁ (OA1 = −90 mm). Où se forme l'image finale, comptée depuis L₂ ?",
-    choix: ["OA2' = +60 mm", "OA2' = +20 mm", "OA2' = +180 mm", "OA2' = −20 mm"],
+    question: "Deux lentilles minces convergentes : L₁ (f'₁ = +60 mm) puis L₂ (f'₂ = +30 mm), séparées de 120 mm. Un objet réel est à 90 mm avant L₁ (OA₁ = −90 mm). Où se forme l'image finale, comptée depuis L₂ ?",
+    choix: ["OA'₂ = +60 mm", "OA'₂ = +20 mm", "OA'₂ = +180 mm", "OA'₂ = −20 mm"],
     bonne: 1,
-    explication: "L₁ : 1/OA1' = 1/60 − 1/90 = 1/180, donc OA1' = +180 mm (après L₁). L₂ est à 120 mm de L₁ : l'image de L₁ est 60 mm après L₂, donc objet virtuel pour L₂ : OA2 = +60 mm. 1/OA2' = 1/30 + 1/60 = 3/60 = 1/20, donc OA2' = +20 mm. +60 mm vient d'un OA2 pris négatif. +180 mm est l'image de L₁, qui n'est pas l'image finale.",
-    indice: "L'image donnée par L₁ sert d'objet à L₂. Compte sa position depuis L₂ : après L₂, elle est virtuelle (OA2 positif)."
+    explication: "L₁ : 1/OA'₁ = 1/60 − 1/90 = 1/180, donc OA'₁ = +180 mm (après L₁). L₂ est à 120 mm de L₁ : l'image de L₁ est 60 mm après L₂, donc objet virtuel pour L₂ : OA₂ = +60 mm. 1/OA'₂ = 1/30 + 1/60 = 3/60 = 1/20, donc OA'₂ = +20 mm. +60 mm vient d'un OA₂ pris négatif. +180 mm est l'image de L₁, qui n'est pas l'image finale.",
+    indice: "L'image donnée par L₁ sert d'objet à L₂. Compte sa position depuis L₂ : après L₂, elle est virtuelle (OA₂ positif)."
   },
   {
     id: "U42-092", difficulte: "difficile", epreuve: "U42", theme: "Conjugaison", session: "complément", entrainement: true,

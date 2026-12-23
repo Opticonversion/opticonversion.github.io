@@ -4224,7 +4224,28 @@ body:has(> .volet-pastille.posee) footer { padding-bottom: 74px; }
 .sd .sd-ptrouge2 { fill: var(--accent-texte); } .sd .sd-ptrouge3 { fill: #d2432f; fill-opacity: 0.6; } .sd .sd-ptvert3 { fill: #1f8f55; fill-opacity: 0.6; }
 .sd text { fill: var(--texte); stroke: none; font-family: inherit; font-size: 12.5px; } .sd text.sd-fort { font-weight: 750; }
 /* Le schéma dessiné d'une correction (schemas-questions.js) : une case claire, à la largeur de la correction */
+/* Les objets des schémas (schemas-objets.js) : ce qui change entre le fond clair et le fond sombre */
+.so { overflow: visible; }
+.so text { font-family: inherit; font-size: 12.5px; fill: var(--texte); }
+.so .so-fort { font-weight: 750; } .so .so-titre { font-weight: 750; font-size: 13.5px; } .so .so-faible { fill: var(--doux); font-size: 12px; } .so .so-petit { font-size: 11.5px; font-weight: 750; } .so .so-montant { font-weight: 750; font-size: 15px; }
+.so text.so-rouge { fill: #b5301d; } .so text.so-vert { fill: #1c7045; } .so text.so-bleu { fill: #2a5a99; } .so text.so-or { fill: #8a5f10; } .so text:is(.so-encre, .so-t-sable, .so-t-gris, .so-t-or, .so-t-clair) { fill: #1b2233; } .so text:is(.so-blanc, .so-t-nuit, .so-t-vert, .so-t-rouge, .so-t-bleu) { fill: #fff; }
+.so-pastille { fill: #1b2233; } .so-p-vert { fill: #1c7045; } .so-p-rouge { fill: #b5301d; } .so text.so-dans { fill: #fff; font-weight: 750; font-size: 13px; }
+.so-l { fill: none; stroke: var(--texte); stroke-linecap: round; stroke-linejoin: round; } .so-l-faible { stroke: var(--doux); } .so-l-rouge { stroke: #d2432f; } .so-l-vert { stroke: #1c7045; } .so-l-bleu { stroke: #3b74d6; } .so-l-or { stroke: #c98a10; }
+.so-f { fill: var(--texte); } .so-f-rouge { fill: #d2432f; } .so-f-vert { fill: #1c7045; } .so-f-bleu { fill: #3b74d6; } .so-f-or { fill: #d9a441; }
+.so-verre { fill: url(#so-verre); fill-opacity: 0.82; stroke: #3f86b3; stroke-width: 1.6; } .so-sclere { fill: none; stroke: #b9a58f; stroke-width: 1.4; }
+.so-lum { fill: #f6b21b; fill-opacity: 0.42; } .so-lum-bleu { fill: #3b74d6; fill-opacity: 0.25; } .so-lum-rouge { fill: #d2432f; fill-opacity: 0.25; } .so-lum-vert { fill: #1f8f55; fill-opacity: 0.25; }
+.so-rayon { fill: none; stroke: #d18a00; stroke-width: 2; stroke-linejoin: round; } .so-rayon-bleu { stroke: #3b74d6; } .so-rayon-rouge { stroke: #d2432f; } .so-rayon-vert { stroke: #1f8f55; }
+.so-ecran { fill: #2a3244; } .so-cache { stroke: #1b2233; stroke-width: 4; } .so-manche { stroke: #1b2233; } .so-piece { stroke: #4a5263; stroke-width: 1.2; } .so-monture { fill: rgba(142, 201, 238, 0.45); stroke: var(--texte); stroke-width: 4; stroke-linecap: round; }
+.so-b-nuit { fill: #1b2233; } .so-b-vert { fill: #1c7045; } .so-b-sable { fill: #f1d3a6; } .so-b-gris { fill: #cfd3dd; } .so-b-rouge { fill: #b5301d; } .so-b-or { fill: #edc063; } .so-b-bleu { fill: #2f5fa8; } .so-b-clair { fill: #fff2d0; }
+@media screen {
+  html[data-fond="nuit"] .so text.so-rouge { fill: #ff9c8a; } html[data-fond="nuit"] .so text.so-vert { fill: #7fdba6; } html[data-fond="nuit"] .so text.so-bleu { fill: #9cc2f5; } html[data-fond="nuit"] .so text.so-or { fill: #edc063; }
+  html[data-fond="nuit"] .so-pastille:not(.so-p-vert, .so-p-rouge) { fill: #edc063; } html[data-fond="nuit"] .so text.so-dans:not(.so-d-vert, .so-d-rouge) { fill: #1b2233; }
+  html[data-fond="nuit"] :is(.so-l-rouge) { stroke: #ff7a63; } html[data-fond="nuit"] .so-l-vert { stroke: #5fcf92; } html[data-fond="nuit"] .so-l-bleu { stroke: #7fb0f5; } html[data-fond="nuit"] .so-l-or { stroke: #edc063; }
+  html[data-fond="nuit"] .so-f-rouge { fill: #f0634c; } html[data-fond="nuit"] .so-f-vert { fill: #2c8f5b; } html[data-fond="nuit"] .so-rayon:not(.so-rayon-bleu, .so-rayon-rouge, .so-rayon-vert) { stroke: #ffc64a; } html[data-fond="nuit"] .so-rayon-bleu { stroke: #7fb0f5; } html[data-fond="nuit"] .so-rayon-rouge { stroke: #ff7a63; } html[data-fond="nuit"] .so-rayon-vert { stroke: #5fcf92; }
+  html[data-fond="nuit"] .so-b-nuit { fill: #46536f; } html[data-fond="nuit"] .so-ecran { fill: #67728a; } html[data-fond="nuit"] :is(.so-cache, .so-manche) { stroke: #8791a6; } html[data-fond="nuit"] .so-piece { stroke: #aab2c2; }
+}
+
 .schema-dessine { margin: 12px 0; padding: 10px 12px; border: 2px solid var(--bord); border-radius: 14px; background: var(--carte); }
 .schema-dessine[hidden] { display: none; }
 .schema-dessine svg { display: block; width: 100%; max-width: 460px; height: auto; margin: 0 auto; }
-@media (max-width: 520px) { .explication .schema-dessine { margin-left: -8px; margin-right: -8px; padding: 8px 6px; } }
+@media (max-width: 520px) { .schema-dessine { margin-left: -14px; margin-right: -14px; padding: 8px 4px; } .explication .schema-dessine { margin-left: -8px; margin-right: -8px; padding: 8px 6px; } }
