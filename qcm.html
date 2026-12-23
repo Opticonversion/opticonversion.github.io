@@ -37,8 +37,8 @@
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js">
-<link rel="stylesheet" href="style.css?v=4856467d">
-<link rel="stylesheet" href="qcm.css?v=2e5f15a8">
+<link rel="stylesheet" href="style.css?v=73cac916">
+<link rel="stylesheet" href="qcm.css?v=2793681e">
 <!-- Espace prof en clair (4 déc. 2026) : l'écran où un prof crée ou modifie une série de classe (#creer/classe/CODE, #mes-series/classe/CODE,
      #modifier/classe/CODE/id) passe dans le monde clair de prof.html. La feuille ne compte que sur ces adresses. -->
 <link rel="stylesheet" href="prof.css?v=dc91661a" media="not all" id="feuille-prof">
@@ -1708,10 +1708,11 @@
         msg.after(regle);
       }
     }
-    if (q.schema) expl.appendChild(creerSchema(q.schema, q.schemaTexte, reponse.juste ? null : reponse.i));
-    // Sinon le schéma dessiné (schemas-questions.js), AVANT les textes et jamais replié : « un schéma vaut mieux que mille mots » (David, 23 déc. 2026)
-    else {
-      const dessin = creerSchemaDessine(q), texte = expl.querySelector(":scope > span");
+    // Le schéma (image de la question, sinon dessiné par schemas-questions.js) : AVANT les textes et jamais replié,
+    // « un schéma vaut mieux que mille mots » (David, 23 déc. 2026)
+    {
+      const dessin = q.schema ? creerSchema(q.schema, q.schemaTexte, reponse.juste ? null : reponse.i) : creerSchemaDessine(q);
+      const texte = expl.querySelector(":scope > span");
       if (dessin) texte ? texte.before(dessin) : expl.appendChild(dessin);
     }
     // « Hors annales » : la phrase une seule fois par série (étude du 10 déc. 2026 : elle revenait sur 3 questions sur 4) ;
@@ -1758,7 +1759,7 @@
         compterPourquoi(pourquoi);
       }
     }
-    // Bonne réponse : l'explication (et son schéma) se replie sous « Voir l'explication », comme chez Khan Academy.
+    // Bonne réponse : l'explication se replie sous « Voir l'explication », comme chez Khan Academy.
     // « Sur la copie » reste ouvert. Une réponse fausse garde tout ouvert.
     if (reponse.juste && !expl.querySelector("details.pourquoi")) {
       const texteExpl = expl.querySelector(":scope > span");
@@ -1770,8 +1771,6 @@
         texteExpl.replaceWith(pourquoi);
         pourquoi.appendChild(texteExpl);
         compterPourquoi(pourquoi);
-        const schema = expl.querySelector(":scope > .schema, :scope > figure:not(.schema-dessine)");
-        if (schema) pourquoi.appendChild(schema);
       }
     }
     if (persoQuestion) { persoQuestion.arreter(); persoQuestion = null; }
@@ -3927,6 +3926,14 @@
           ? ecrireNombre(q.reponse.valeur, q.reponse.decimales === undefined ? 2 : q.reponse.decimales, q.reponse.signe === true) + (q.reponse.unite ? " " + q.reponse.unite : "")
           : q.choix[q.bonne]));
         ecrireTexteMath(li.querySelector(".doux"), q.explication);
+        // Le même schéma que dans la correction, avant l'explication ; posé seulement quand l'élève déplie la question
+        const poserSchema = () => {
+          if (!li.firstChild.open || li.querySelector("figure")) return;
+          const dessin = q.schema ? creerSchema(q.schema, q.schemaTexte) : creerSchemaDessine(q);
+          if (dessin) li.querySelector(".doux").before(dessin);
+        };
+        li.firstChild.addEventListener("toggle", poserSchema);
+        poserSchema();
         const envoi = creerEnvoiQuestion(q);
         if (envoi) {
           const p = document.createElement("p");

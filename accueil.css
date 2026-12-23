@@ -120,6 +120,7 @@ html:not([data-accueil="jour"]) :is(.ecran-jour-outil, .ecran-jour-compte) { dis
 .suite-jour > * { margin: 0 0 16px; }
 .suite-jour .reprise { padding: 16px 20px 14px; background: color-mix(in srgb, rgb(var(--accent-rgb)) 16%, var(--carte)); border: 2px solid rgb(var(--accent-rgb)); border-bottom-width: 6px; border-radius: 20px; box-shadow: none; }
 .suite-jour .reprise strong { font-size: 1.5rem; font-weight: 900; }
+.suite-jour > .missions { margin: 0 0 16px; }
 .suite-jour .missions { padding: 18px 20px 12px; background: var(--carte); border: 2px solid var(--bord); border-bottom-width: 6px; border-radius: 20px; box-shadow: none; }
 .suite-jour .missions h2 { color: var(--texte); font-size: 1.5rem; font-weight: 900; }
 /* Mes amis : une ligne, seulement quand il s'est passé quelque chose (accueil.js, afficherCarteAmis) */
@@ -314,7 +315,7 @@ main.accueil .reviser { padding-top: 66px; padding-bottom: 60px; }
   html:not([data-accueil]) .hero:not(.hero-retour) .mise-au-point { width: 210px; height: 210px; top: 0; margin-left: -105px; border-width: 9px; }
   .mise-au-point > div { top: 5px; width: 340px; margin-left: -170px; }
 
-  .suite-jour { padding-top: 18px; } .suite-jour > * { margin-bottom: 10px; }
+  .suite-jour { padding-top: 18px; } .suite-jour > *, .suite-jour > .missions { margin-bottom: 10px; }
   .suite-jour .reprise { padding: 11px 13px 10px; border-bottom-width: 5px; border-radius: 14px; } .suite-jour .reprise strong { font-size: 1.2rem; }
   .suite-jour .missions { padding: 12px 13px 4px; border-bottom-width: 5px; border-radius: 14px; } .suite-jour .missions h2 { margin: 0; font-size: 1.16rem; } .suite-jour .missions-aide { display: none; }
   .suite-jour .missions .mission { padding: 7px 0; }

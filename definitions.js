@@ -472,7 +472,6 @@
     const carte = $("def-carte");
     carte.classList.add("sans-tour"); carte.classList.remove("retournee");
     void carte.offsetWidth; carte.classList.remove("sans-tour");
-    $("ecran-revision").classList.remove("carte-longue");
     $("def-annonce").textContent = "";
     $("def-carte").classList.toggle("par-coeur", parCoeur(d));
     $("def-carte-theme").textContent = $("def-carte-theme-2").textContent = d.theme + (parCoeur(d) ? " · " + MENTION : "");
@@ -481,7 +480,7 @@
     ecrireTexteMath($("def-carte-question"), envers ? d.definition : "");
     $("def-carte-consigne").textContent = envers ? "Quel est ce mot ? Dis-le dans ta tête, puis retourne la carte." : "Récite la définition dans ta tête (ou à voix haute), puis retourne la carte.";
     ecrireAvecMots($("def-carte-definition"), d);
-    $("def-carte-attendus").hidden = envers || !motsDe(d).length;
+    $("def-carte-attendus").hidden = envers || attendusDits || !motsDe(d).length;
     const dessin = window.schemaDefinition ? schemaDefinition(d.id) : null;
     $("def-carte-schema").replaceChildren(...[dessin].filter(Boolean)); $("def-carte-schema").hidden = !dessin;
     // Le cadre du schéma se resserre sur le dessin : pas de blanc au-dessus ni au-dessous, la carte tient mieux au téléphone
@@ -500,6 +499,7 @@
     if (y < haut) window.scrollBy({ top: y - haut, behavior: "auto" });
   }
   // ----- Annuler la dernière réponse (« Je savais » ou « À revoir » touché trop vite) -----
+  let attendusDits = false;  // la phrase qui explique le gras a déjà été montrée
   let annulable = null;      // { pile, toutes, sues1, ratees, id, avant } : l'état juste avant la réponse
   function montrerAnnuler(oui) {
     const d = oui && annulable ? DEFS.find(x => x.id === annulable.id) : null;
@@ -535,27 +535,18 @@
     $("def-annonce").textContent = pile[0].terme + " : " + texteMathLu(pile[0].definition) + (!envers && motsDe(pile[0]).length ? " Mots attendus : " + motsDe(pile[0]).map(texteMathLu).join(", ") + "." : "") + (pile[0].explication ? " Pour comprendre : " + texteMathLu(pile[0].explication) : "");
     $("def-actions-recto").hidden = true;
     $("def-actions-verso").hidden = false;
+    if (!$("def-carte-attendus").hidden) attendusDits = true;      // la phrase « En gras, les mots attendus » : une fois par visite
     $("def-glisser").hidden = dejaGlisse;
     $("def-savais").focus({ preventScroll: true });
     calmeJusqua = Date.now() + PAUSE_APPUI;      // un double appui sur la carte ne choisit pas « Je savais » à sa place
     montrerBoutonsCarte();
   }
-  // Petits écrans (moins de ~700 px de haut) : la carte et ses boutons doivent tenir au-dessus de la barre d'onglets.
-  // Les boutons sont collés en bas (style.css) ; ici, la page remonte juste ce qu'il faut pour voir le haut de la carte.
-  // Une définition trop longue pour tenir avec ses boutons au-dessus de la barre d'onglets (320x568, longues cartes
-  // U42/U43) : les boutons ne sont plus collés, ils viennent après le texte, qu'ils ne cachent plus (style.css, .carte-longue).
+  // Les boutons restent collés en bas de l'écran (pages.css), même quand le schéma allonge la carte : la fin de la carte
+  // passe dessous et se lit en descendant, comme la correction du QCM. Ici, une carte qui ne tient pas remonte tout en haut.
   function montrerBoutonsCarte() {
-    const ecran = $("ecran-revision"), telephone = matchMedia("(max-width: 720px)").matches, haut = telephone ? 70 : 90;
-    ecran.classList.remove("carte-longue");
-    let carte = $("def-carte").getBoundingClientRect();
-    if (carte.top < haut || carte.top > window.innerHeight * 0.4) { window.scrollBy({ top: carte.top - haut, behavior: "auto" }); carte = $("def-carte").getBoundingClientRect(); }
-    if (!telephone) return;
-    // Le bas de la définition passe-t-il sous les boutons collés ? On remonte la carte tout en haut ; si elle ne tient
-    // toujours pas, les boutons viennent après le texte
-    const boutons = () => $("def-actions-verso").getBoundingClientRect().top;
-    if (carte.bottom <= boutons() + 1) return;
-    window.scrollBy({ top: carte.top - haut, behavior: "auto" });
-    if ($("def-carte").getBoundingClientRect().bottom > boutons() + 1) ecran.classList.add("carte-longue");
+    const haut = matchMedia("(max-width: 720px)").matches ? 70 : 90, carte = $("def-carte").getBoundingClientRect();
+    const tient = carte.bottom <= $("def-actions-verso").getBoundingClientRect().top + 1;
+    if (carte.top < haut || carte.top > window.innerHeight * 0.4 || !tient) window.scrollBy({ top: carte.top - haut, behavior: "auto" });
   }
   // Le grain de lumière d'une bonne réponse (vivant.js) : la barre attend son arrivée pour avancer
   function allumer(barre, depart) {

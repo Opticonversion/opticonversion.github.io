@@ -13,9 +13,9 @@
 // =====================================================================
 
 // <versionner> (partie écrite par versionner.py, ne pas modifier à la main)
-const VERSION = "97f05b52ba";
+const VERSION = "6b6160faa4";
 const FICHIERS = [
-  "accueil.css?v=15c18c11",
+  "accueil.css?v=b36467b6",
   "accueil.js?v=626c42ff",
   "amis.html",
   "amis.js?v=51842d50",
@@ -52,7 +52,7 @@ const FICHIERS = [
   "definitions-schemas-U5.js?v=11597961",
   "definitions-schemas.js?v=4941e989",
   "definitions.html",
-  "definitions.js?v=4803f7a3",
+  "definitions.js?v=d331aaca",
   "demarrage.js?v=036acb1f",
   "dessins-chapitres.js?v=50facbd3",
   "diosl-anime.js?v=dffd9af8",
@@ -324,7 +324,7 @@ const FICHIERS = [
   "montures.js?v=7da1b515",
   "notions.html",
   "optique.js?v=968042ca",
-  "pages.css?v=9cfe8ecd",
+  "pages.css?v=96d6838a",
   "pdf-u3.html",
   "pdf-u41.html",
   "pdf-u42.html",
@@ -340,7 +340,7 @@ const FICHIERS = [
   "prof.css?v=dc91661a",
   "prof.html",
   "prof.js?v=b85bc9b4",
-  "qcm.css?v=2e5f15a8",
+  "qcm.css?v=2793681e",
   "qcm.html",
   "qr.js?v=bc3e300c",
   "questions-U3.js?v=9da95e67",
@@ -390,7 +390,7 @@ const FICHIERS = [
   "specificites-U42.js?v=33080df6",
   "specificites-U43.js?v=d64dab99",
   "specificites-U5.js?v=67020765",
-  "style.css?v=4856467d",
+  "style.css?v=73cac916",
   "sujets-U3.js?v=57dee90f",
   "sujets-U41.js?v=85599410",
   "sujets-U42.js?v=c6f50368",

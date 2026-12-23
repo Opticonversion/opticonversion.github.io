@@ -277,6 +277,8 @@ body:has(#ecran-liste[hidden]) > :is(.lien-prof, .lien-pack) { display: none; }
 .page-definitions .def-carte-retour { padding: 4px 13px; color: var(--encre); background: var(--or-vif); border-radius: 99px; }
 .page-definitions #ecran-revision .def-actions:not([hidden]) { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; } .page-definitions #ecran-revision #def-actions-recto:not([hidden]) { grid-template-columns: 1fr; }
 .page-definitions #ecran-revision .def-actions .bouton { max-width: none; width: 100%; padding: 15px 10px; font-size: 1.3rem; }
+/* Les boutons restent sous les yeux : le schéma allonge la carte, sa fin passe dessous (comme la correction du QCM) */
+@media (min-width: 721px) { .page-definitions #ecran-revision .def-actions { position: sticky; bottom: 0; z-index: 5; padding: 12px 0 16px; background: var(--fond); } }
 .page-definitions .raccourcis { margin-top: 18px; } .page-definitions #ecran-revision > .def-annuler { display: block; margin: 10px auto 0; } .page-definitions #ecran-revision > .def-annuler[hidden] { display: none; }
 /* Au dos de la carte : les mots attendus, le schéma ; la carte qui suit le doigt */
 .mot-attendu { font-weight: 800; color: var(--accent-texte); }
