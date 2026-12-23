@@ -869,13 +869,14 @@ async function demarrer() {
   const Classe = {
     normaliserCode,
     codeValide: c => /^[A-HJ-NP-Z2-9]{6}$/.test(c),
-    // La classe d'un code (nom, école, profs) : lisible même sans compte ; null si le code ne correspond à rien.
+    // La classe d'un code (nom, école, profs) : lisible même sans compte ; null si le code ne correspond à rien, ou si
+    // David est en train de la supprimer (fermee, Gestion.supprimerClasse).
     // Gardée 8 secondes (une page lit souvent la même classe deux ou trois fois de suite en s'ouvrant) ;
     // { frais: true } relit toujours (avant de modifier la classe).
     async lire(code, options) {
       const deja = classesLues.get(code);
       if (!(options && options.frais) && deja && Date.now() - deja.t < 8000) return deja.p.then(c => c && Object.assign({}, c));
-      const p = F.getDoc(F.doc(db, "classes", code)).then(s => (s.exists() ? Object.assign({ code }, s.data()) : null));
+      const p = F.getDoc(F.doc(db, "classes", code)).then(s => (s.exists() && !s.data().fermee ? Object.assign({ code }, s.data()) : null));
       classesLues.set(code, { t: Date.now(), p });
       p.catch(() => classesLues.delete(code));
       return p.then(c => c && Object.assign({}, c));
@@ -1030,7 +1031,7 @@ async function demarrer() {
         const code = a.data().classe;
         const c = await t.get(F.doc(db, "classes", code));
         if (c.exists()) {
-          poserEcarts(t, code, ecartsTotaux(lireCompte(a.data().compte), {}));
+          if (!c.data().fermee) poserEcarts(t, code, ecartsTotaux(lireCompte(a.data().compte), {}));
           t.delete(F.doc(db, "classes", code, "eleves", moi));
           t.delete(F.doc(db, "classes", code, "visibles", moi));
         }
@@ -1117,11 +1118,22 @@ async function demarrer() {
   };
   window.Classe = Classe;
 
+  // Efface une liste de documents par paquets (un envoi Firestore prend 500 écritures au plus), dans l'ordre donné
+  async function effacerTout(refs) {
+    for (let i = 0; i < refs.length; i += 400) {
+      const b = F.writeBatch(db);
+      refs.slice(i, i + 400).forEach(ref => b.delete(ref));
+      await b.commit();
+    }
+  }
+
+  // Espace prof. Depuis le 23 déc. 2026 (choix de David), plus de code prof : tout compte crée sa classe.
   const Prof = {
     normaliserCode,
-    codeValide: c => /^[A-HJ-NP-Z2-9]{8}$/.test(c),
     ELEVES_MAX,
-    // La fiche prof du compte connecté ({ code, ecole }), null s'il n'est pas prof
+    CLASSES_MAX: 10,
+    DEMANDES_MAX: 10,
+    // La fiche prof du compte connecté ({ cree, demandes }), null s'il n'a jamais créé ni demandé de classe
     async moi() {
       if (!utilisateur) return null;
       const s = await F.getDoc(F.doc(db, "profs", utilisateur.uid));
@@ -1129,7 +1141,7 @@ async function demarrer() {
     },
     // Ce compte est-il prof ? Une seule lecture Firestore par onglet : la réponse est gardée dans sessionStorage
     // « compte-prof » ("uid:1" ou "uid:0", liée au compte : un autre compte redemande ; onglet seulement, donc hors
-    // Coffre.CLES). Même clé, même format que le guide à 9 € de qcm.html. Mise à "uid:1" par activer.
+    // Coffre.CLES). Même clé, même format que le guide à 9 € de qcm.html. Mise à "uid:1" par marquerProf.
     async estProf() {
       if (!utilisateur) return false;
       const uid = utilisateur.uid;
@@ -1138,49 +1150,39 @@ async function demarrer() {
       try { if (utilisateur && utilisateur.uid === uid) sessionStorage.setItem("compte-prof", uid + ":" + (prof ? "1" : "0")); } catch (e) {}
       return prof;
     },
-    // Ouvre l'espace prof avec le code donné par David (il ne sert qu'une fois, pour ce compte)
-    async activer(texte) {
-      if (!utilisateur) throw erreurAmis("deconnecte");
-      const code = normaliserCode(texte);
-      if (!Prof.codeValide(code)) throw erreurAmis("format");
-      const s = await F.getDoc(F.doc(db, "codesProf", code));
-      if (!s.exists()) throw erreurAmis("inconnu");
-      const d = s.data();
-      if (d.uid && d.uid !== utilisateur.uid) throw erreurAmis("utilise");
-      const b = F.writeBatch(db);
-      if (!d.uid) b.update(s.ref, { uid: utilisateur.uid, utilise: F.serverTimestamp() });
-      b.set(F.doc(db, "profs", utilisateur.uid), { code, ecole: d.ecole, cree: F.serverTimestamp() });
-      await b.commit();
-      try { sessionStorage.setItem("compte-prof", utilisateur.uid + ":1"); } catch (e) {}     // voir estProf
-      window.compter?.("prof-active", "Espace prof ouvert");
-      return { code, ecole: d.ecole, pour: d.pour || "" };
-    },
+    marquerProf() { try { sessionStorage.setItem("compte-prof", utilisateur.uid + ":1"); } catch (e) {} },
     async classes() {
       if (!utilisateur) return [];
       const s = await F.getDocs(F.query(F.collection(db, "classes"), F.where("profs", "array-contains", utilisateur.uid)));
       const temps = c => (c.cree && typeof c.cree.toMillis === "function" ? c.cree.toMillis() : 0);
-      return s.docs.map(d => Object.assign({ code: d.id }, d.data())).sort((a, b) => temps(a) - temps(b));
+      return s.docs.map(d => Object.assign({ code: d.id }, d.data())).filter(c => !c.fermee).sort((a, b) => temps(a) - temps(b));
     },
-    // Nouvelle classe : nom, nom du prof vu par les élèves, matière ("" = autre). Renvoie son code (celui du QR code).
+    // Nouvelle classe : nom, école, nom du prof vu par les élèves, matière ("" = autre). Renvoie son code (celui du
+    // QR code). La fiche prof du compte s'écrit avec sa première classe.
     async creerClasse(champs) {
-      const moi = await Prof.moi();
-      if (!moi) throw erreurAmis("pas-prof");
-      const nom = nettoyerTexte(champs.nom, 40), nomProf = nettoyerTexte(champs.nomProf, 40);
-      if (!nom || !nomProf) throw erreurAmis("champs");
+      if (!utilisateur) throw erreurAmis("deconnecte");
+      const nom = nettoyerTexte(champs.nom, 40), ecole = nettoyerTexte(champs.ecole, 80), nomProf = nettoyerTexte(champs.nomProf, 40);
+      if (!nom || !ecole || !nomProf) throw erreurAmis("champs");
+      const [moi, siennes] = await Promise.all([Prof.moi(), Prof.classes()]);
+      if (siennes.length >= Prof.CLASSES_MAX) throw erreurAmis("trop-de-classes");
       for (let essai = 0; essai < 6; essai++) {
         const code = tirerCode(6);
         if ((await F.getDoc(F.doc(db, "classes", code))).exists()) continue;     // code déjà pris : on en tire un autre
-        await F.setDoc(F.doc(db, "classes", code), { nom, ecole: moi.ecole, profs: [utilisateur.uid],
+        const b = F.writeBatch(db);
+        if (!moi) b.set(F.doc(db, "profs", utilisateur.uid), { cree: F.serverTimestamp() });
+        b.set(F.doc(db, "classes", code), { nom, ecole, profs: [utilisateur.uid],
           equipe: { [utilisateur.uid]: { nom: nomProf, matiere: champs.matiere || "" } }, cree: F.serverTimestamp() });
+        await b.commit();
+        Prof.marquerProf();
         window.compter?.("classe-creee", "Classe créée");
         return code;
       }
       throw erreurAmis("code");
     },
     async modifierClasse(code, champs) {
-      const nom = nettoyerTexte(champs.nom, 40), nomProf = nettoyerTexte(champs.nomProf, 40);
-      if (!nom || !nomProf) throw erreurAmis("champs");
-      await F.updateDoc(F.doc(db, "classes", code), { nom, ["equipe." + utilisateur.uid]: { nom: nomProf, matiere: champs.matiere || "" } });
+      const nom = nettoyerTexte(champs.nom, 40), ecole = nettoyerTexte(champs.ecole, 80), nomProf = nettoyerTexte(champs.nomProf, 40);
+      if (!nom || !ecole || !nomProf) throw erreurAmis("champs");
+      await F.updateDoc(F.doc(db, "classes", code), { nom, ecole, ["equipe." + utilisateur.uid]: { nom: nomProf, matiere: champs.matiere || "" } });
     },
     // Les élèves de la classe (prénom, pseudo et résumé), et les totaux sans nom des questions ratées
     async eleves(code) {
@@ -1287,64 +1289,70 @@ async function demarrer() {
       ];
       return () => arrets.forEach(a => a());
     },
-    // Supprimer une série (son auteur ou le responsable) : photos, notes et totaux d'abord
+    // Supprimer une série (son auteur, le responsable, ou David dans une classe fermée) : photos, notes et totaux d'abord
     async supprimerDevoir(code, id) {
       const base = ["classes", code, "devoirs", id];
       const s = await F.getDoc(F.doc(db, ...base));
       const pids = s.exists() ? photosDevoir(lireJSON(s.data().questions)) : [];
       const [ns, ec] = await Promise.all(["notes", "encours"].map(n => F.getDocs(F.collection(db, ...base, n))));
-      const b = F.writeBatch(db);
-      pids.forEach(p => b.delete(F.doc(db, ...base, "photos", p)));
-      ns.forEach(d => b.delete(d.ref));
-      ec.forEach(d => b.delete(d.ref));
-      b.delete(F.doc(db, ...base, "totaux", "total"));
-      b.delete(F.doc(db, ...base));
-      await b.commit();
+      await effacerTout([...pids.map(p => F.doc(db, ...base, "photos", p)), ...ns.docs.map(d => d.ref), ...ec.docs.map(d => d.ref),
+        F.doc(db, ...base, "totaux", "total"), F.doc(db, ...base)]);
     },
-    // Supprimer une classe (le responsable) : les fiches des élèves, les totaux et les demandes d'abord, puis la classe
+    // Supprimer une classe (le responsable, ou David une fois la classe fermée) : les fiches des élèves, les totaux et les demandes d'abord, puis la classe
     async supprimerClasse(code) {
       // Les séries du prof (photos, notes, totaux) d'abord, une par une (un envoi pourrait dépasser 500 écritures)
       for (const d of (await F.getDocs(F.collection(db, "classes", code, "devoirs"))).docs) await Prof.supprimerDevoir(code, d.id);
       const [el, st, de] = await Promise.all(["eleves", "stats", "demandes"].map(n => F.getDocs(F.collection(db, "classes", code, n))));
-      const b = F.writeBatch(db);
-      el.forEach(d => { b.delete(d.ref); b.delete(F.doc(db, "classes", code, "visibles", d.id)); });
-      st.forEach(d => b.delete(d.ref));
-      de.forEach(d => b.delete(d.ref));
-      b.delete(F.doc(db, "classes", code));
-      await b.commit();
+      await effacerTout([...el.docs.flatMap(d => [d.ref, F.doc(db, "classes", code, "visibles", d.id)]),
+        ...st.docs.map(d => d.ref), ...de.docs.map(d => d.ref), F.doc(db, "classes", code)]);
+      classesLues.delete(code);
     },
     // ---------- Plusieurs profs dans une classe (3 déc. 2026) ----------
     // Le responsable est le premier de « profs » : celui qui a créé la classe, ou le plus ancien s'il est parti.
     PROFS_MAX: 8,
     estResponsable: c => !!(c && utilisateur && (c.profs || [])[0] === utilisateur.uid),
-    // Les classes de SON école où il n'est pas encore (onglet « Rejoindre un collègue »), avec sa demande s'il en a
-    // fait une. Les règles ne montrent que celles de son école ; jamais les élèves.
-    async classesEcole() {
-      const moi = await Prof.moi();
-      if (!moi) return [];
-      const s = await F.getDocs(F.query(F.collection(db, "classes"), F.where("ecole", "==", moi.ecole)));
-      const temps = c => (c.cree && typeof c.cree.toMillis === "function" ? c.cree.toMillis() : 0);
-      const liste = s.docs.map(d => Object.assign({ code: d.id }, d.data()))
-        .filter(c => !(c.profs || []).includes(utilisateur.uid)).sort((a, b) => temps(a) - temps(b));
-      await Promise.all(liste.map(async c => {
-        const d = await F.getDoc(F.doc(db, "classes", c.code, "demandes", utilisateur.uid));
-        c.maDemande = d.exists() ? d.data() : null;
-      }));
-      return liste;
+    // Ses demandes pour rejoindre la classe d'un collègue : [{ code, classe, demande }], les plus anciennes d'abord ;
+    // refusee: true si la demande n'y est plus sans qu'il soit entré (dit une fois, puis oubliée). Une demande acceptée
+    // ou une classe supprimée s'oublie sans rien dire.
+    async mesDemandes() {
+      const moi = await Prof.moi(), codes = (moi && moi.demandes) || [];
+      const liste = (await Promise.all(codes.map(async code => {
+        const [classe, d] = await Promise.all([Classe.lire(code, { frais: true }), F.getDoc(F.doc(db, "classes", code, "demandes", utilisateur.uid))]);
+        if (classe && d.exists()) return { code, classe, demande: d.data() };
+        return { code, classe, refusee: !!classe && !(classe.profs || []).includes(utilisateur.uid), finie: true };
+      })));
+      const finies = liste.filter(x => x.finie).map(x => x.code);
+      if (finies.length) F.updateDoc(F.doc(db, "profs", utilisateur.uid), { demandes: F.arrayRemove(...finies) }).catch(e => console.error(e));
+      return liste.filter(x => !x.finie || x.refusee);
     },
-    // Demander à rejoindre la classe d'un collègue (même école) : le responsable, ou David, accepte
-    async demander(code, champs) {
-      if (!(await Prof.moi())) throw erreurAmis("pas-prof");
-      const nomProf = nettoyerTexte(champs.nomProf, 40);
+    // Demander à rejoindre la classe d'un collègue, avec son code : le responsable, ou David, accepte
+    async demander(texteCode, champs) {
+      if (!utilisateur) throw erreurAmis("deconnecte");
+      const code = normaliserCode(texteCode), nomProf = nettoyerTexte(champs.nomProf, 40);
+      if (!Classe.codeValide(code)) throw erreurAmis("format");
       if (!nomProf) throw erreurAmis("nom-prof");
-      const c = await Classe.lire(code, { frais: true });
+      const [moi, c, m, deja] = await Promise.all([Prof.moi(), Classe.lire(code, { frais: true }),
+        F.getDoc(F.doc(db, "classes", code, "eleves", utilisateur.uid)), F.getDoc(F.doc(db, "classes", code, "demandes", utilisateur.uid))]);
       if (!c) throw erreurAmis("classe-inconnue");
       if ((c.profs || []).includes(utilisateur.uid)) throw erreurAmis("deja-prof");
+      if (m.exists()) throw erreurAmis("eleve");
+      if (deja.exists()) throw erreurAmis("deja-demande");
       if ((c.retires || []).includes(utilisateur.uid)) throw erreurAmis("retire");
       if ((c.profs || []).length >= Prof.PROFS_MAX) throw erreurAmis("pleine");
-      await F.setDoc(F.doc(db, "classes", code, "demandes", utilisateur.uid), { nom: nomProf, matiere: champs.matiere || "", cree: F.serverTimestamp() });
+      if (((moi && moi.demandes) || []).length >= Prof.DEMANDES_MAX) throw erreurAmis("trop-de-demandes");
+      const b = F.writeBatch(db), fiche = F.doc(db, "profs", utilisateur.uid);
+      if (moi) b.update(fiche, { demandes: F.arrayUnion(code) }); else b.set(fiche, { cree: F.serverTimestamp(), demandes: [code] });
+      b.set(F.doc(db, "classes", code, "demandes", utilisateur.uid), { nom: nomProf, matiere: champs.matiere || "", cree: F.serverTimestamp() });
+      await b.commit();
+      Prof.marquerProf();
+      return c;
     },
-    async annulerDemande(code) { await F.deleteDoc(F.doc(db, "classes", code, "demandes", utilisateur.uid)); },
+    async annulerDemande(code) {
+      const b = F.writeBatch(db);
+      b.delete(F.doc(db, "classes", code, "demandes", utilisateur.uid));
+      b.update(F.doc(db, "profs", utilisateur.uid), { demandes: F.arrayRemove(code) });
+      await b.commit();
+    },
     // Les demandes en attente d'une classe (lues par son responsable et par David), les plus anciennes d'abord
     async demandes(code) {
       const s = await F.getDocs(F.collection(db, "classes", code, "demandes"));
@@ -1384,7 +1392,7 @@ async function demarrer() {
     // supprime les autres (élèves et totaux compris), puis sa fiche prof
     async arreter() {
       if (!utilisateur || !(await Prof.moi())) return;
-      for (const c of await Prof.classesEcole()) if (c.maDemande) await Prof.annulerDemande(c.code);
+      for (const x of await Prof.mesDemandes()) if (x.demande) await Prof.annulerDemande(x.code);
       for (const c of await Prof.classes()) {
         if ((c.profs || []).length > 1) await Prof.quitterClasse(c.code);
         else await Prof.supprimerClasse(c.code);
@@ -1397,37 +1405,30 @@ async function demarrer() {
   // Page de gestion de David (gestion.html) : seulement le compte Opticonversion (vérifié aussi par les règles)
   const Gestion = {
     estAdmin: () => !!(utilisateur && utilisateur.email === ADMIN && utilisateur.emailVerified),
-    async creerCode(champs) {
-      if (!Gestion.estAdmin()) throw erreurAmis("admin");
-      const ecole = nettoyerTexte(champs.ecole, 80), pour = nettoyerTexte(champs.pour, 80);
-      if (!ecole) throw erreurAmis("champs");
-      for (let essai = 0; essai < 6; essai++) {
-        const code = tirerCode(8);
-        if ((await F.getDoc(F.doc(db, "codesProf", code))).exists()) continue;
-        await F.setDoc(F.doc(db, "codesProf", code), { ecole, pour, cree: F.serverTimestamp() });
-        return code;
-      }
-      throw erreurAmis("code");
-    },
-    async codes() {
-      const s = await F.getDocs(F.collection(db, "codesProf"));
-      const temps = d => (d && typeof d.toMillis === "function" ? d.toMillis() : 0);
-      return s.docs.map(d => Object.assign({ code: d.id }, d.data())).sort((a, b) => temps(b.cree) - temps(a.cree));
-    },
-    async supprimerCode(code) { await F.deleteDoc(F.doc(db, "codesProf", code)); },
-    // Toutes les classes (nom, école, profs ; jamais les élèves) avec leurs demandes en attente, pour accepter ou
-    // refuser à la place d'un responsable absent (mêmes écritures que le responsable : Prof.accepter, Prof.refuser)
+    // Toutes les classes, les plus récentes d'abord (nom, école, profs ; jamais les élèves) avec leurs demandes en
+    // attente, pour accepter ou refuser à la place d'un responsable absent (mêmes écritures que le responsable :
+    // Prof.accepter, Prof.refuser). fermee : une suppression commencée et pas finie (réseau coupé), à relancer.
     async classes() {
       if (!Gestion.estAdmin()) throw erreurAmis("admin");
       const s = await F.getDocs(F.collection(db, "classes"));
-      const liste = s.docs.map(d => Object.assign({ code: d.id }, d.data()));
+      const liste = s.docs.map(d => Object.assign({ code: d.id }, d.data(), { cree: millis(d.data().cree) })).sort((a, b) => b.cree - a.cree);
       await Promise.all(liste.map(async c => { c.demandes = await Prof.demandes(c.code); }));
       return liste;
+    },
+    // Supprimer n'importe quelle classe (23 déc. 2026, demande de David) : elle est d'abord fermée (plus personne n'y
+    // entre, elle disparaît de l'espace des profs), puis tout ce qu'elle contient s'efface, la classe en dernier.
+    // Rien de ce qu'elle contient n'est affiché. Interrompue, elle se relance : la classe reste dans la liste, fermée.
+    async supprimerClasse(code) {
+      if (!Gestion.estAdmin()) throw erreurAmis("admin");
+      const s = await F.getDoc(F.doc(db, "classes", code));
+      if (!s.exists()) return;
+      if (!s.data().fermee) await F.updateDoc(s.ref, { fermee: true });
+      await Prof.supprimerClasse(code);
     },
     accepter: (code, uid) => Prof.accepter(code, uid),
     refuser: (code, uid) => Prof.refuser(code, uid),
     // Questionnaire du 3 déc. 2026 : David nomme un autre responsable, retire un prof (jamais le dernier ; le
-    // suivant devient responsable) et débloque un prof retiré (il peut de nouveau demander). Pas de suppression de classe.
+    // suivant devient responsable) et débloque un prof retiré (il peut de nouveau demander).
     nommerResponsable: (code, uid) => Prof.nommerResponsable(code, uid),
     async retirerProf(code, uid) {
       const c = await Classe.lire(code, { frais: true });

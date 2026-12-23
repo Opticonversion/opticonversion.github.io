@@ -126,8 +126,9 @@ service cloud.firestore {
     }
 
     // ---------- Espace prof (gestion.html, prof.html, classe.html) ----------
-    // David (compte Google opticonversion.bts@gmail.com) crée les codes prof (codesProf/{CODE}, 8 caractères).
-    // Un enseignant tape son code une seule fois : il devient prof (profs/{uid}) et crée ses classes.
+    // David = le compte Google opticonversion.bts@gmail.com (estAdmin).
+    // Depuis le 23 déc. 2026 (choix de David), plus de code prof : tout compte crée sa classe. Sa fiche prof (profs/{uid})
+    // s'écrit avec sa première classe, ou avec sa première demande pour rejoindre celle d'un collègue.
     // Une classe (classes/{CODE}, 6 caractères, le code du QR code) range ses élèves dans classes/{CODE}/eleves/{uid} :
     // « Prénom + initiale » et un RÉSUMÉ de la progression (totaux par épreuve et par thème, jours, meilleures notes),
     // lisibles par l'élève lui-même et par les profs de SA classe seulement. Jamais le détail des réponses.
@@ -144,9 +145,17 @@ service cloud.firestore {
     function cheminVisible(code, uid) { return /databases/$(database)/documents/classes/$(code)/visibles/$(uid); }
     function cheminAppartenance(uid) { return /databases/$(database)/documents/appartenances/$(uid); }
     function cheminProf(uid) { return /databases/$(database)/documents/profs/$(uid); }
-    function cheminCodeProf(code) { return /databases/$(database)/documents/codesProf/$(code); }
     function estProfDe(code) {
       return request.auth != null && exists(cheminClasse(code)) && request.auth.uid in get(cheminClasse(code)).data.profs;
+    }
+    // David supprime une classe en deux temps (23 déc. 2026) : il la ferme (fermee: true, sans retour), et alors seulement il
+    // peut lister ce qu'elle contient, pour tout effacer (Gestion.supprimerClasse, compte.js). Une classe ouverte garde
+    // ses élèves hors de sa vue. Dans une classe fermée, rien de nouveau ne s'écrit.
+    function classeOuverte(code) { return exists(cheminClasse(code)) && get(cheminClasse(code)).data.get("fermee", false) == false; }
+    function davidEfface(code) { return estAdmin() && exists(cheminClasse(code)) && get(cheminClasse(code)).data.get("fermee", false) == true; }
+    function classeFermee() {
+      return estAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["fermee"])
+        && request.resource.data.fermee == true;
     }
     // La fiche d'un prof dans sa classe : son nom vu par les élèves et sa matière ("" = autre matière)
     function equipierValide(e) {
@@ -159,7 +168,7 @@ service cloud.firestore {
       return request.auth != null && exists(cheminClasse(code)) && request.auth.uid == get(cheminClasse(code)).data.profs[0];
     }
     // Le responsable, ou David à sa place (responsable absent), accepte UNE demande : le collègue est ajouté à la fin, avec
-    // le nom et la matière de sa demande (même école, jamais retiré, 8 profs au plus). La demande est effacée en même temps.
+    // le nom et la matière de sa demande (jamais retiré, 8 profs au plus). La demande est effacée en même temps.
     function demandeAcceptee(code) {
       let avant = resource.data;
       let apres = request.resource.data;
@@ -168,7 +177,6 @@ service cloud.firestore {
         && nouveaux.size() == 1 && apres.profs == avant.profs.concat(nouveaux) && apres.profs.size() <= 8
         && !(nouveaux[0] in avant.get("retires", []))
         && exists(cheminDemande(code, nouveaux[0])) && exists(cheminProf(nouveaux[0]))
-        && get(cheminProf(nouveaux[0])).data.ecole == avant.ecole
         && apres.diff(avant).affectedKeys().hasOnly(["profs", "equipe"])
         && apres.equipe is map && apres.equipe.diff(avant.equipe).affectedKeys().hasOnly(nouveaux)
         && equipierValide(apres.equipe[nouveaux[0]])
@@ -244,68 +252,61 @@ service cloud.firestore {
         && d.maj == request.time;
     }
 
+    // Les anciens codes prof (avant le 23 déc. 2026) : ils n'ouvrent plus rien. David peut les relire et les effacer.
     match /codesProf/{code} {
-      // Le prof lit le code qu'il a reçu (école, pour qui), jamais la liste. David voit la liste.
-      allow get: if request.auth != null;
-      allow list: if estAdmin();
-      allow create: if estAdmin() && code.matches('^[A-HJ-NP-Z2-9]{8}$')
-        && request.resource.data.keys().hasOnly(["ecole", "pour", "cree"])
-        && texteValide(request.resource.data.ecole, 1, 80)
-        && texteValide(request.resource.data.get("pour", ""), 0, 80)
-        && request.resource.data.cree == request.time;
-      // Le prof qui tape le code le prend pour lui, une seule fois.
-      allow update: if request.auth != null && !("uid" in resource.data)
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["uid", "utilise"])
-        && request.resource.data.uid == request.auth.uid
-        && request.resource.data.utilise == request.time;
-      // David retire un code donné par erreur, tant qu'il n'a pas servi.
-      allow delete: if estAdmin() && !("uid" in resource.data);
+      allow read, delete: if estAdmin();
     }
 
+    // La fiche prof d'un compte : elle dit seulement qu'il a (ou a demandé) une classe. demandes = les codes des classes
+    // qu'il a demandé à rejoindre, pour retrouver ses demandes et les effacer avec son compte.
+    // Les fiches d'avant gardent leur champ « code ».
+    function demandesProf(d) { return d is list && d.size() <= 10 && d.join("").size() <= 60; }
     match /profs/{uid} {
       allow get: if request.auth != null && (request.auth.uid == uid || estAdmin());
       allow list: if estAdmin();
-      // Devenir prof : seulement avec un code prof pris pour soi dans la même écriture (prof.html)
       allow create: if request.auth != null && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(["code", "ecole", "cree"])
-        && request.resource.data.code is string && request.resource.data.code.matches('^[A-HJ-NP-Z2-9]{8}$')
-        && getAfter(cheminCodeProf(request.resource.data.code)).data.uid == uid
-        && request.resource.data.ecole == getAfter(cheminCodeProf(request.resource.data.code)).data.ecole
+        && request.resource.data.keys().hasOnly(["cree", "demandes"])
+        && demandesProf(request.resource.data.get("demandes", []))
         && request.resource.data.cree == request.time;
-      allow update: if false;
+      allow update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["demandes"])
+        && demandesProf(request.resource.data.get("demandes", []));
       allow delete: if request.auth != null && (request.auth.uid == uid || estAdmin());
     }
 
     match /classes/{code} {
       // Une classe dont on a le code (QR code) se lit même sans compte : nom, école, profs (nom et matière).
-      // La liste : un prof cherche les siennes, ou celles de SON école (pour demander à en rejoindre une) ; David, toutes.
+      // La liste : un prof cherche les siennes ; David, toutes. Pas celles d'une même école : l'école est tapée par le prof,
+      // personne ne la vérifie.
       allow get: if true;
-      allow list: if request.auth != null && (request.auth.uid in resource.data.profs || estAdmin()
-        || (exists(cheminProf(request.auth.uid)) && resource.data.ecole == get(cheminProf(request.auth.uid)).data.ecole));
+      allow list: if request.auth != null && (request.auth.uid in resource.data.profs || estAdmin());
       allow create: if request.auth != null && codeClasseValide(code)
-        && exists(cheminProf(request.auth.uid))
+        && existsAfter(cheminProf(request.auth.uid))
         && request.resource.data.keys().hasOnly(["nom", "ecole", "profs", "equipe", "cree"])
         && texteValide(request.resource.data.nom, 1, 40)
-        && request.resource.data.ecole == get(cheminProf(request.auth.uid)).data.ecole
+        && texteValide(request.resource.data.ecole, 1, 80)
         && request.resource.data.profs == [request.auth.uid]
         && request.resource.data.equipe is map && request.resource.data.equipe.keys().hasOnly([request.auth.uid])
         && equipierValide(request.resource.data.equipe[request.auth.uid])
         && request.resource.data.cree == request.time;
-      // Un prof de la classe change le nom de la classe, son propre nom ou sa matière ; rien d'autre.
-      // Plusieurs profs (depuis le 3 déc. 2026) : un collègue de la MÊME école, qui a ouvert son espace avec son propre
-      // code prof (donné par David), DEMANDE à rejoindre la classe (demandes/{uid}) ; le responsable (profs[0], celui qui
+      // Un prof de la classe change le nom de la classe, son école, son propre nom ou sa matière ; rien d'autre.
+      // Plusieurs profs (depuis le 3 déc. 2026) : un collègue qui a le code de la classe DEMANDE à la rejoindre
+      // (demandes/{uid}) ; le responsable (profs[0], celui qui
       // l'a créée, ou le plus ancien s'il est parti) ou David accepte. Connaître le code de la classe ne suffit pas.
       // Un prof peut quitter la classe ; le responsable retire un collègue, qui ne peut plus revenir (retires), ou passe
       // la main à un collègue. David peut nommer un autre responsable, retirer un prof et débloquer un prof retiré.
       allow update: if request.auth != null && (
         (request.auth.uid in resource.data.profs
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["nom", "equipe"])
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["nom", "ecole", "equipe"])
           && texteValide(request.resource.data.nom, 1, 40)
+          && texteValide(request.resource.data.ecole, 1, 80)
           && request.resource.data.equipe is map
           && request.resource.data.equipe.diff(resource.data.equipe).affectedKeys().hasOnly([request.auth.uid])
           && equipierValide(request.resource.data.equipe[request.auth.uid]))
-        || demandeAcceptee(code) || profQuitte() || profRetire() || responsableNomme() || profDebloque());
-      allow delete: if request.auth != null && request.auth.uid == resource.data.profs[0];
+        || demandeAcceptee(code) || profQuitte() || profRetire() || responsableNomme() || profDebloque()
+        || classeFermee());
+      allow delete: if request.auth != null && (request.auth.uid == resource.data.profs[0]
+        || (estAdmin() && resource.data.get("fermee", false) == true));
 
       // Demande d'un collègue pour rejoindre la classe : son nom et sa matière, rien d'autre. Lue par lui, par le
       // responsable et par David ; annulée par lui, refusée (effacée) par le responsable ou David.
@@ -313,8 +314,8 @@ service cloud.firestore {
         allow get: if request.auth != null && (request.auth.uid == uid || estResponsableDe(code) || estAdmin());
         allow list: if estResponsableDe(code) || estAdmin();
         allow create: if request.auth != null && request.auth.uid == uid
-          && exists(cheminClasse(code)) && exists(cheminProf(uid))
-          && get(cheminProf(uid)).data.ecole == get(cheminClasse(code)).data.ecole
+          && classeOuverte(code) && existsAfter(cheminProf(uid))
+          && !exists(cheminMembre(code, uid))      // un élève de la classe n'en devient pas prof
           && !(uid in get(cheminClasse(code)).data.profs)
           && !(uid in get(cheminClasse(code)).data.get("retires", []))
           && get(cheminClasse(code)).data.profs.size() < 8
@@ -344,15 +345,15 @@ service cloud.firestore {
           && request.resource.data.code is string && request.resource.data.code.matches('^[A-HJ-NP-Z2-9]{6}$')
           && getAfter(/databases/$(database)/documents/codes/$(request.resource.data.code)).data.uid == uid
           && request.resource.data.maj == request.time;
-        allow delete: if request.auth != null && (request.auth.uid == uid || estProfDe(code));
+        allow delete: if request.auth != null && (request.auth.uid == uid || estProfDe(code) || davidEfface(code));
       }
 
       match /eleves/{uid} {
         allow get: if request.auth != null && (request.auth.uid == uid || estProfDe(code));
-        allow list: if estProfDe(code);
+        allow list: if estProfDe(code) || davidEfface(code);
         // Rejoindre : l'élève lui-même, et son appartenance dit cette classe après l'écriture (une classe à la fois)
         allow create: if request.auth != null && request.auth.uid == uid
-          && exists(cheminClasse(code))
+          && classeOuverte(code)
           && getAfter(cheminAppartenance(uid)).data.classe == code
           && membreValide(request.resource.data)
           && request.resource.data.rejoint == request.time;
@@ -360,15 +361,15 @@ service cloud.firestore {
           && membreValide(request.resource.data)
           && request.resource.data.rejoint == resource.data.rejoint;
         // Quitter (l'élève) ou retirer (un prof de la classe) : le prénom et le résumé disparaissent
-        allow delete: if request.auth != null && (request.auth.uid == uid || estProfDe(code));
+        allow delete: if request.auth != null && (request.auth.uid == uid || estProfDe(code) || davidEfface(code));
       }
 
       // Questions les plus ratées : n = élèves de la classe qui ont fait la question, f = ceux dont la dernière
       // réponse est fausse. Des totaux sans nom, que chaque élève corrige de sa part (appartenances.compte).
       match /stats/{epreuve} {
-        allow read: if estProfDe(code);
+        allow read: if estProfDe(code) || davidEfface(code);
         allow create, update: if request.auth != null && epreuve in ["U41", "U42", "U43", "U5", "U3"]
-          && exists(cheminClasse(code))
+          && classeOuverte(code)
           && (exists(cheminMembre(code, request.auth.uid)) || existsAfter(cheminMembre(code, request.auth.uid))
               // un élève retiré par son prof enlève sa part en effaçant son appartenance
               || (get(cheminAppartenance(request.auth.uid)).data.classe == code && !existsAfter(cheminAppartenance(request.auth.uid))))
@@ -376,8 +377,7 @@ service cloud.firestore {
           && request.resource.data.get("n", {}) is map && request.resource.data.get("n", {}).size() <= 3000
           && request.resource.data.get("f", {}) is map && request.resource.data.get("f", {}).size() <= 3000;
         // Seulement avec la classe (supprimerClasse) : le responsable, pas un collègue
-        allow delete: if request.auth != null && exists(cheminClasse(code))
-          && request.auth.uid == get(cheminClasse(code)).data.profs[0];
+        allow delete: if estResponsableDe(code) || davidEfface(code);
       }
 
       // Séries du prof (3 déc. 2026, choix de David) : un prof de la classe envoie une série (questions du site et/ou
@@ -385,8 +385,8 @@ service cloud.firestore {
       // chaque élève au PREMIER essai (notes/{uid}, jamais modifiée) et, sans nom, combien d'élèves ont raté chaque
       // question (totaux/total). Jamais les réponses données une par une.
       match /devoirs/{id} {
-        allow read: if estProfDe(code) || estMembreDe(code);
-        allow create: if id.matches('^[a-z0-9]{8}$') && estProfDe(code)
+        allow read: if estProfDe(code) || estMembreDe(code) || davidEfface(code);
+        allow create: if id.matches('^[a-z0-9]{8}$') && estProfDe(code) && classeOuverte(code)
           && devoirValide(request.resource.data) && request.resource.data.cree == request.time
           && !("modifie" in request.resource.data);
         allow update: if estProfDe(code) && resource.data.auteur == request.auth.uid
@@ -394,7 +394,7 @@ service cloud.firestore {
           && (!("modifie" in request.resource.data) || request.resource.data.modifie == request.time
               || request.resource.data.modifie == resource.data.get("modifie", null));
         // L'auteur, ou le responsable de la classe (auteur parti, classe supprimée)
-        allow delete: if estProfDe(code) && (resource.data.auteur == request.auth.uid || estResponsableDe(code));
+        allow delete: if (estProfDe(code) && (resource.data.auteur == request.auth.uid || estResponsableDe(code))) || davidEfface(code);
 
         // Une photo par question écrite par le prof (JPEG réduit dans le navigateur), envoyée avec la série
         match /photos/{pid} {
@@ -405,16 +405,16 @@ service cloud.firestore {
             && texteValide(request.resource.data.image, 100, 210000)
             && request.resource.data.image.matches('^data:image/jpeg;base64,[A-Za-z0-9+/=]+$');
           allow update: if false;
-          allow delete: if estProfDe(code);
+          allow delete: if estProfDe(code) || davidEfface(code);
         }
         // La note d'un élève : posée une fois (premier essai), par lui, élève de la classe ; lue par lui et les profs.
         // Depuis le 4 déc. 2026 (choix de David), avec le détail de ses réponses (reponses : un texte court par question,
         // séparés par « | » : juste ou faux, puis le choix, « ? », un nombre tapé…), l'élève en est prévenu avant la série.
         match /notes/{uid} {
           allow get: if request.auth != null && (request.auth.uid == uid || estProfDe(code));
-          allow list: if estProfDe(code);
+          allow list: if estProfDe(code) || davidEfface(code);
           allow create: if request.auth != null && request.auth.uid == uid && exists(cheminMembre(code, uid))
-            && exists(cheminDevoir(code, id))
+            && classeOuverte(code) && exists(cheminDevoir(code, id))
             && request.resource.data.keys().hasOnly(["score", "total", "date", "reponses"])
             && (!("reponses" in request.resource.data) || (request.resource.data.reponses is string
                 && request.resource.data.reponses.size() <= 600
@@ -425,30 +425,30 @@ service cloud.firestore {
             && request.resource.data.date == request.time;
           allow update: if false;
           // Quitter la classe (l'élève), retirer un élève ou supprimer la série (un prof)
-          allow delete: if request.auth != null && (request.auth.uid == uid || estProfDe(code));
+          allow delete: if request.auth != null && (request.auth.uid == uid || estProfDe(code) || davidEfface(code));
         }
         // Où en est l'élève pendant son premier essai (4 déc. 2026, choix de David) : le nombre de questions faites sur le
         // total et l'heure de sa dernière réponse, jamais juste ou faux. Écrit par lui après chaque réponse, lu par lui et
         // les profs (en direct) ; effacé par lui quand sa note part, ou avec ses notes (quitter, retirer, supprimer la série).
         match /encours/{uid} {
           allow get: if request.auth != null && (request.auth.uid == uid || estProfDe(code));
-          allow list: if estProfDe(code);
+          allow list: if estProfDe(code) || davidEfface(code);
           allow create, update: if request.auth != null && request.auth.uid == uid && exists(cheminMembre(code, uid))
-            && exists(cheminDevoir(code, id))
+            && classeOuverte(code) && exists(cheminDevoir(code, id))
             && request.resource.data.keys().hasOnly(["fait", "total", "maj"])
             && request.resource.data.total is int && request.resource.data.total >= 1 && request.resource.data.total <= 30
             && request.resource.data.fait is int && request.resource.data.fait >= 0
             && request.resource.data.fait <= request.resource.data.total
             && request.resource.data.maj == request.time;
-          allow delete: if request.auth != null && (request.auth.uid == uid || estProfDe(code));
+          allow delete: if request.auth != null && (request.auth.uid == uid || estProfDe(code) || davidEfface(code));
         }
         // Totaux sans nom : n = élèves qui ont fini la série, f = { position de la question : élèves qui l'ont ratée }.
         // Un élève y ajoute sa part une seule fois, dans le même envoi que sa note (qui n'existait pas avant).
         match /totaux/{doc} {
-          allow read: if estProfDe(code);
+          allow read: if estProfDe(code) || davidEfface(code);
           allow create: if doc == "total" && partDevoir(code, id) && request.resource.data.n == 1;
           allow update: if doc == "total" && partDevoir(code, id) && request.resource.data.n == resource.data.n + 1;
-          allow delete: if estProfDe(code);
+          allow delete: if estProfDe(code) || davidEfface(code);
         }
       }
     }

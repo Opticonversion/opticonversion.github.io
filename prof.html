@@ -6,6 +6,8 @@
 <meta name="description" content="L'espace prof d'Opticonversion : créez votre classe, partagez son QR code et suivez la progression de vos élèves de BTS OL.">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#edc063">
+<meta name="color-scheme" content="light"><style>html { background: #fff8ea; } html[data-fond="nuit"] { background: #111722; }</style><!-- fond crème dès la première image : pas de flash entre deux pages -->
+<script src="fond.js?v=a49cb490"></script>
 <title>Espace prof · Opticonversion</title>
 <!-- Partage d'un lien (ajouter-balises-partage.py) -->
 <meta property="og:type" content="website">
@@ -38,7 +40,8 @@
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js">
 <link rel="stylesheet" href="style.css?v=1edfacd2">
-<link rel="stylesheet" href="prof.css?v=dc91661a">
+<link rel="stylesheet" href="pages.css?v=64b29751">
+<link rel="stylesheet" href="prof.css?v=ca271616">
 <style>
 /* Impression seulement (bloc @media print : rien ne change à l'écran) */
 @media print {
@@ -49,9 +52,9 @@
 html, body { background: #fff !important; color: #111 !important; }
 /* Filet de sécurité : tout texte encore à sa couleur d'écran (gris clair, or) s'imprime foncé sur le papier blanc */
 html:root, html:root[data-fond] { --texte: #111; --doux: #333; --tres-doux: #555; --or: #6b5320; --or-clair: #6b5320; --bord: #bbb; --bord-fort: #999; }
-.entete, footer, .tete-compagnon, #prof-sous-titre, #prof-qr, #prof-series, #prof-demandes, .prof-reglages, .prof-eleves-outils,
+.entete, footer, .tete-compagnon, .tete-doree::after, .tete-doree h1, #prof-onglets, #classe-lieu, .prof-tuiles, #bouton-qr-rapide, #prof-sous-titre, #prof-qr, #prof-series, #prof-demandes, .prof-reglages, .prof-eleves-outils,
 .prof-epreuves, #eleves-etat, #ratees-serie, .ratee-info a, .ratee-sep, .lien-prof, .bandeau-safari, main > p.aide:last-of-type,
-#prof-aide-tableau, .synthese-liens, .liste-classe, .prof-bandeau, #prof-depuis, .prof-onglet,
+#prof-aide-tableau, .synthese-liens, .liste-classe, .prof-bandeau, #prof-depuis,
 #epreuve-vide-copier, #bouton-exemple { display: none !important; }
 /* Imprimé depuis un téléphone : le tableau, pas la liste */
 #tableau-cadre:not([hidden]) { display: block !important; }
@@ -60,21 +63,27 @@ main { max-width: none !important; padding: 0 !important; }
 .page-prof p { max-width: none !important; }
 h1 { font-size: 20pt !important; margin: 0 0 4pt !important; color: #111 !important; }
 h2 { font-size: 14pt !important; margin: 10pt 0 4pt !important; color: #111 !important; }
-/* Le nom de la classe : l'onglet choisi, écrit comme un titre */
-.prof-onglets { margin: 0 0 6pt !important; padding: 0 !important; border: 0 !important; overflow: visible !important; }
-.prof-onglet[aria-pressed="true"] { display: inline !important; padding: 0 !important; min-height: 0 !important; background: none !important; color: #111 !important; border: 0 !important; font-size: 14pt; }
+/* Le nom de la classe : le titre de la carte de l'en-tête */
+.tete-doree, .td-dedans, .prof-fiche { position: static !important; min-height: 0 !important; width: auto !important; margin: 0 0 6pt !important; padding: 0 !important; background: none !important; border: 0 !important; }
+.prof-fiche h2 { font-size: 16pt !important; margin: 0 !important; }
+main.page-b > * { max-width: none !important; margin-left: 0 !important; margin-right: 0 !important; }
 section, .apparait { break-inside: avoid; background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; animation: none !important; opacity: 1 !important; filter: none !important; transform: none !important; }
-.prof-synthese { margin: 4pt 0 0 !important; font-size: 12pt !important; }
+/* La partie des élèves peut passer d'une page à l'autre (sinon le titre reste seul sur la première), jamais une ligne coupée */
+#prof-classe > section:has(.tableau-classe) { break-inside: auto; margin-top: 0 !important; }
+.tableau-classe tr { break-inside: avoid; }
+.tableau-classe thead { display: table-row-group; }   /* répété en page 2, il n'y laisse qu'un grand vide */
+.prof-synthese { margin: 4pt 0 0 !important; gap: 10pt !important; }
+.prof-synthese .synthese-case p { font-size: 10pt !important; }
 .prof-synthese, .prof-synthese b, .prof-legende, .aide, .ratee-info, .ratee-part, .ratee-part b, .ratee-enonce { color: #111 !important; }
 .page-prof .prof-legende { margin: 8pt 0 2pt !important; font-size: 9pt !important; }
 .niveau-pastille.peu { box-shadow: inset 0 0 0 1px #777 !important; }
 .tableau-classe-cadre { overflow: visible !important; margin: 0 !important; padding: 0 !important; }
-.prof-tableau, .synthese-case { padding: 0 !important; background: none !important; border: 0 !important; }
+.prof-tableau, .synthese-case, .liste-ratees, .liste-cas { padding: 0 !important; background: none !important; border: 0 !important; }
 /* L'épreuve imprimée : la légende du tableau, cachée à l'écran (les pastilles d'épreuve y suffisent) */
 .tableau-classe caption { position: static !important; width: auto !important; height: auto !important; margin: 0 0 4pt !important; clip: auto !important; clip-path: none !important; overflow: visible !important; white-space: normal !important; caption-side: top; text-align: left; font-weight: 700; font-size: 11pt; }
 .tableau-classe { margin: 0 !important; font-size: 9pt !important; animation: none !important; }
 .tableau-classe tbody { animation: none !important; }
-.tableau-classe th, .tableau-classe td { height: 20pt !important; color: #111 !important; box-shadow: none !important; }
+.tableau-classe th, .tableau-classe td { height: 17pt !important; padding-top: 1pt !important; padding-bottom: 1pt !important; line-height: 1.1 !important; color: #111 !important; box-shadow: none !important; }
 .tableau-classe thead th { height: var(--haut-titres, 8.5rem) !important; font-size: 8.5pt !important; }
 .tableau-classe .col-eleve { position: static !important; background: none !important; }
 .tableau-classe .tri, .lien-eleve, .lien-eleve .eleve-nom, .lien-eleve .eleve-pseudo { color: #111 !important; text-decoration: none !important; }
@@ -84,7 +93,8 @@ section, .apparait { break-inside: avoid; background: none !important; border: 0
 .case-niveau.acquis { background: #d8f3e4 !important; }
 .case-niveau.en-cours { background: #f7ebcf !important; }
 .case-niveau.a-reprendre { background: #fbdcdc !important; }
-.case-niveau.peu, .case-niveau.vide { background: none !important; box-shadow: inset 0 0 0 1px #999 !important; }
+.case-niveau.peu, .case-niveau.vide { background: none !important; }
+.tableau-classe td.case-niveau.peu { box-shadow: inset 0 0 0 1px #999 !important; }
 /* La légende prend les couleurs des cases imprimées */
 .niveau-pastille { box-shadow: inset 0 0 0 1px #999 !important; }
 .niveau-pastille.acquis { background: #d8f3e4 !important; }
@@ -124,21 +134,36 @@ section, .apparait { break-inside: avoid; background: none !important; border: 0
   </nav>
 </header>
 
-<main class="large page-prof">
-  <div class="tete-page">
-    <h1 class="apparait">Espace prof</h1>
-    <p class="sous-titre apparait" style="--d:2" id="prof-sous-titre">Créez votre classe, montrez son QR code à vos élèves, puis suivez leur progression thème par thème.</p>
-    <img class="tete-compagnon" data-pose="pensif" src="img/nounours-pensif.svg" alt="" width="120" height="120">
+<main class="page-b page-prof">
+  <!-- L'en-tête doré : les classes en onglets à gauche, la classe ouverte dans la carte à droite (prof.js, majFiche) -->
+  <div class="tete-doree">
+    <div class="td-dedans">
+      <h1>Espace prof</h1>
+      <p class="sous-titre" id="prof-sous-titre">Créez votre classe, montrez son QR code à vos élèves, puis suivez leur progression thème par thème.</p>
+      <div class="prof-onglets" id="prof-onglets" role="group" aria-label="Vos classes" hidden></div>
+      <img class="tete-compagnon" data-debout data-pose="pensif" src="img/debout-diosl.svg" alt="" width="172" height="190">
+      <div class="prof-fiche" id="prof-fiche" hidden>
+        <h2 id="titre-classe"></h2>
+        <p id="classe-lieu"></p>
+        <div class="prof-tuiles">
+          <p class="tuile"><strong id="tuile-eleves"></strong><span id="tuile-eleves-mot"></span></p>
+          <p class="tuile"><strong id="tuile-semaine"></strong><span id="tuile-semaine-mot"></span></p>
+        </div>
+        <button class="bouton" type="button" id="bouton-qr-rapide"><span class="ico i-qr" aria-hidden="true"></span>Afficher le QR code</button>
+      </div>
+    </div>
   </div>
 
   <div id="prof-chargement" role="status">
     <p class="aide" id="prof-chargement-texte">Chargement…</p>
   </div>
 
+  <!-- L'entrée : à gauche le compte, puis la nouvelle classe ; à droite, ce que ça donne (tant qu'il n'a pas de classe) -->
+  <div class="prof-entree" id="prof-entree" hidden>
   <!-- Sans compte : le prof le crée (ou se connecte) ici, formulaire branché par compte.js -->
   <section id="prof-deconnecte" class="apparait" hidden aria-labelledby="titre-prof-connexion">
-    <h2 id="titre-prof-connexion">Connectez-vous</h2>
-    <p class="aide">L'espace prof s'ouvre avec un compte Opticonversion gratuit (Google ou e-mail), puis avec le code prof que nous vous avons envoyé.</p>
+    <h2 id="titre-prof-connexion">Connectez-vous pour créer votre classe</h2>
+    <p class="aide">Un compte Opticonversion gratuit suffit, avec Google ou votre e-mail.</p>
     <div id="compte-deconnecte">
 <!-- Navigateur intégré d'Instagram, Facebook ou TikTok : Google y refuse sa connexion (« disallowed_useragent »).
            compte.js montre ce bloc et cache le bouton Google ; l'e-mail reste possible. -->
@@ -177,50 +202,54 @@ section, .apparait { break-inside: avoid; background: none !important; border: 0
     <p class="aide amis-message" id="compte-etat" role="status"></p>
   </section>
 
-  <!-- Connecté, pas encore prof : le code prof donné par Opticonversion -->
-  <section id="prof-code" class="apparait" hidden aria-labelledby="titre-code-prof">
-    <h2 id="titre-code-prof">Votre code prof</h2>
-    <form id="form-code-prof" class="form-ajout" autocomplete="off" novalidate>
-      <label for="champ-code-prof">8 lettres et chiffres. Il ouvre votre espace prof, une seule fois, pour ce compte.</label>
-      <div class="form-ajout-ligne">
-        <input id="champ-code-prof" maxlength="12" placeholder="Ex. : ABCD-EFGH" autocapitalize="characters" spellcheck="false">
-        <button class="bouton" type="submit" id="bouton-code-prof">Ouvrir mon espace prof</button>
+  <!-- Créer sa classe, ou demander à rejoindre celle d'un collègue avec son code (acceptée par son responsable) -->
+  <section id="prof-nouvelle" class="apparait" hidden aria-labelledby="titre-nouvelle">
+    <h2 id="titre-nouvelle">Créer votre classe</h2>
+    <div class="onglets-compte onglets-nouvelle" role="tablist" aria-label="Nouvelle classe">
+      <button type="button" role="tab" id="mode-creer" aria-selected="true">Créer une classe</button>
+      <button type="button" role="tab" id="mode-rejoindre" aria-selected="false">Rejoindre un collègue</button>
+    </div>
+    <form id="form-classe" class="form-classe" autocomplete="off" novalidate>
+      <div id="champs-creer">
+        <label for="champ-nom-classe">Nom de la classe</label>
+        <input id="champ-nom-classe" maxlength="40" placeholder="Ex. : 2e année alternants">
+        <label for="champ-ecole">École</label>
+        <input id="champ-ecole" maxlength="80" placeholder="Ex. : Lycée Fresnel, Paris" autocapitalize="words">
+      </div>
+      <div id="champs-rejoindre" hidden>
+        <label for="champ-code-collegue">Code de la classe</label>
+        <input id="champ-code-collegue" class="champ-code" maxlength="8" placeholder="Ex. : K7MPQ3" autocapitalize="characters" spellcheck="false" aria-describedby="aide-code-collegue">
+        <p class="aide" id="aide-code-collegue">6 lettres et chiffres : votre collègue le voit en haut de son espace prof. Il accepte ensuite votre demande.</p>
+      </div>
+      <label for="champ-nom-prof">Votre nom, tel que vos élèves le verront</label>
+      <input id="champ-nom-prof" maxlength="40" placeholder="Ex. : Mme Martin" autocapitalize="words">
+      <label for="champ-matiere">Votre matière</label>
+      <select id="champ-matiere"></select>
+      <div class="bilan-actions">
+        <button class="bouton" type="submit" id="bouton-creer">Créer la classe</button>
+        <button class="bouton secondaire" type="button" id="bouton-annuler-classe" hidden>Annuler</button>
       </div>
     </form>
-    <p class="aide amis-message" id="code-prof-etat" role="status"></p>
-    <p class="aide">Pas encore de code ? Écrivez à <a href="mailto:opticonversion.bts@gmail.com">opticonversion.bts@gmail.com</a>, ou à @opticonversion sur Instagram, avec le nom de votre école et votre matière.</p>
+    <p class="aide amis-message" id="nouvelle-etat" role="status"></p>
+    <!-- Ses demandes en attente (prof.js, afficherMesDemandes) -->
+    <div id="mes-demandes" hidden>
+      <h3 id="titre-mes-demandes">Vos demandes</h3>
+      <ul class="liste-mes-demandes" id="liste-mes-demandes" aria-labelledby="titre-mes-demandes"></ul>
+    </div>
+    <p class="aide" id="nouvelle-eleve">Vous êtes élève ? <a href="classe.html">Rejoignez la classe de votre prof</a> avec le code qu'il vous a donné.</p>
   </section>
 
-  <div id="prof-espace" hidden>
-    <div class="prof-onglets apparait" id="prof-onglets" role="group" aria-label="Vos classes"></div>
-
-    <section id="prof-nouvelle" class="apparait" hidden aria-labelledby="titre-nouvelle">
-      <h2 id="titre-nouvelle">Créer votre classe</h2>
-      <!-- Rejoindre la classe qu'un collègue de l'école a déjà créée (demande acceptée par son responsable), ou créer sa classe -->
-      <div class="onglets-compte onglets-nouvelle" role="tablist" aria-label="Nouvelle classe">
-        <button type="button" role="tab" id="mode-rejoindre" aria-selected="false">Rejoindre un collègue</button>
-        <button type="button" role="tab" id="mode-creer" aria-selected="true">Créer une classe</button>
-      </div>
-      <form id="form-classe" class="form-classe" autocomplete="off" novalidate>
-        <label for="champ-nom-classe" id="label-nom-classe">Nom de la classe</label>
-        <input id="champ-nom-classe" maxlength="40" placeholder="Ex. : 2e année alternants">
-        <!-- Rejoindre un collègue : les classes déjà créées dans son école (prof.js) ; il en choisit une et envoie sa demande -->
-        <div class="classes-ecole" id="classes-ecole" hidden>
-          <p class="aide" id="ecole-intro"></p>
-          <ul class="liste-classes-ecole" id="liste-ecole" aria-label="Les classes de votre école"></ul>
-        </div>
-        <label for="champ-nom-prof" id="label-nom-prof">Votre nom, tel que vos élèves le verront</label>
-        <input id="champ-nom-prof" maxlength="40" placeholder="Ex. : Mme Martin" autocapitalize="words">
-        <label for="champ-matiere" id="label-matiere">Votre matière</label>
-        <select id="champ-matiere"></select>
-        <p class="aide" id="nouvelle-ecole"></p>
-        <div class="bilan-actions" style="justify-content:flex-start">
-          <button class="bouton" type="submit" id="bouton-creer">Créer la classe</button>
-          <button class="bouton secondaire" type="button" id="bouton-annuler-classe" hidden>Annuler</button>
-        </div>
-      </form>
-      <p class="aide amis-message" id="nouvelle-etat" role="status"></p>
-    </section>
+  <aside class="prof-apercu" id="prof-apercu" hidden aria-labelledby="titre-apercu">
+    <h2 id="titre-apercu">Ce que vous verrez</h2>
+    <img src="img/espace-prof-exemple.webp" width="1400" height="1124" decoding="async" alt="Le tableau d'une classe : une ligne par élève, une colonne par thème, chaque case en pourcentage de réussite, en vert, jaune ou rouge.">
+    <p class="aide">Une classe d'exemple, avec des élèves fictifs.</p>
+    <ol class="etapes-prof">
+      <li>Vous créez votre classe : le site vous donne son QR code.</li>
+      <li>Vos élèves le scannent, créent leur compte et donnent leur prénom.</li>
+      <li>Vous suivez leur progression et vous leur envoyez des séries de questions.</li>
+    </ol>
+  </aside>
+  </div>
 
     <div id="prof-classe" hidden>
       <!-- Projection au tableau (prof.js) : la classe par thème et les questions ratées, sans aucun prénom -->
@@ -233,9 +262,10 @@ section, .apparait { break-inside: avoid; background: none !important; border: 0
         <p>Exemple&nbsp;: des élèves fictifs, pour voir ce que donnera votre classe. Rien n'est enregistré.</p>
         <button class="bouton secondaire" type="button" id="bouton-fin-exemple">Revenir à ma classe</button>
       </div>
-      <!-- Demandes de collègues de l'école, vues par le responsable seul (prof.js) : accepter ou refuser -->
+      <!-- Demandes de collègues, vues par le responsable seul (prof.js) : accepter ou refuser -->
       <section id="prof-demandes" class="prof-demandes apparait" hidden aria-labelledby="titre-demandes">
         <h2 id="titre-demandes">Demandes de collègues</h2>
+        <p class="aide">N'acceptez que quelqu'un que vous connaissez : il verra le prénom et les résultats de vos élèves.</p>
         <ul class="liste-profs" id="liste-demandes"></ul>
         <p class="aide amis-message" id="demandes-etat" role="status"></p>
       </section>
@@ -248,7 +278,7 @@ section, .apparait { break-inside: avoid; background: none !important; border: 0
             <p>Vos élèves le scannent avec l'appareil photo de leur téléphone, créent leur compte s'ils n'en ont pas, puis donnent leur prénom et l'initiale de leur nom.</p>
             <p class="aide">Code de la classe, à taper sur <span class="code-lien" id="qr-adresse"></span> :</p>
             <p class="code-ami" id="qr-code"></p>
-            <div class="bilan-actions" style="justify-content:flex-start">
+            <div class="bilan-actions">
               <button class="bouton" type="button" id="bouton-grand">Afficher en grand</button>
               <button class="bouton secondaire" type="button" id="bouton-copier-lien">Copier le lien</button>
               <a class="bouton secondaire" id="bouton-image" href="#" download>Enregistrer l'image</a>
@@ -280,7 +310,6 @@ section, .apparait { break-inside: avoid; background: none !important; border: 0
           <div class="prof-eleves-outils">
             <span class="prof-maj" id="eleves-maj"></span>
             <button class="prof-outil" type="button" id="bouton-actualiser"><span class="ico i-actualiser" aria-hidden="true"></span><span>Actualiser</span></button>
-            <button class="prof-outil" type="button" id="bouton-qr-rapide"><span class="ico i-qr" aria-hidden="true"></span><span>QR code</span></button>
             <button class="prof-outil" type="button" id="bouton-projeter" title="Pour le vidéoprojecteur : la classe thème par thème et les questions les plus ratées, sans aucun prénom" hidden><span class="ico i-projeter" aria-hidden="true"></span><span>Projeter</span></button>
           </div>
         </div>
@@ -367,22 +396,24 @@ section, .apparait { break-inside: avoid; background: none !important; border: 0
         <form id="form-modifier" class="form-classe" autocomplete="off" novalidate>
           <label for="champ-modif-classe">Nom de la classe</label>
           <input id="champ-modif-classe" maxlength="40">
+          <label for="champ-modif-ecole">École</label>
+          <input id="champ-modif-ecole" maxlength="80" autocapitalize="words">
           <label for="champ-modif-prof">Votre nom, tel que vos élèves le voient</label>
           <input id="champ-modif-prof" maxlength="40" autocapitalize="words">
           <label for="champ-modif-matiere">Votre matière</label>
           <select id="champ-modif-matiere"></select>
-          <div class="bilan-actions" style="justify-content:flex-start">
+          <div class="bilan-actions">
             <button class="bouton" type="submit">Enregistrer</button>
           </div>
         </form>
         <p class="aide amis-message" id="modifier-etat" role="status"></p>
-        <!-- Les profs de la classe (prof.js) : un collègue de la même école la rejoint avec son propre code prof -->
+        <!-- Les profs de la classe (prof.js) : un collègue la rejoint avec son code, si le responsable accepte -->
         <h3>Les profs de la classe</h3>
         <ul class="liste-profs" id="liste-profs"></ul>
         <p class="aide" id="profs-regle"></p>
         <div id="inviter-collegue">
           <p class="aide" id="inviter-texte"></p>
-          <div class="bilan-actions" style="justify-content:flex-start">
+          <div class="bilan-actions">
             <button class="bouton secondaire" type="button" id="bouton-inviter">Copier le message</button>
           </div>
         </div>
@@ -399,7 +430,6 @@ section, .apparait { break-inside: avoid; background: none !important; border: 0
         </div>
       </details>
     </div>
-  </div>
 
   <!-- Le détail d'un élève : totaux par épreuve et par thème, jours, notes ; jamais ses réponses une par une -->
   <dialog id="fenetre-eleve" class="fenetre-situation fenetre-eleve" aria-labelledby="eleve-prenom" closedby="any">
@@ -451,7 +481,7 @@ section, .apparait { break-inside: avoid; background: none !important; border: 0
 <script src="coffre.js?v=8931d9a5"></script>
 <script src="essentiel.js?v=9e580c84"></script>
 <script src="qr.js?v=bc3e300c"></script>
-<script src="prof.js?v=b85bc9b4"></script>
+<script src="prof.js?v=bf5d1dd7"></script>
 <script src="compter.js?v=234d3f31" defer></script>
 <!-- La vitrine de montures d'un élève dans sa fiche (son personnage porte sa monture) -->
 <script src="diosl-anime.js?v=dffd9af8" defer></script>
@@ -462,7 +492,7 @@ section, .apparait { break-inside: avoid; background: none !important; border: 0
 <script src="vivant.js?v=a68ef2c9" defer></script>
 <script src="recherche.js?v=0af7b93d" defer></script>
 <script src="appli.js?v=d46115d9" defer></script>
-<script type="module" src="compte.js?v=653eb6cd"></script>
+<script type="module" src="compte.js?v=b331c3a7"></script>
 <!-- Mesure d'audience anonyme, sans cookies (GoatCounter) -->
 <script data-goatcounter="https://opticonversion.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>

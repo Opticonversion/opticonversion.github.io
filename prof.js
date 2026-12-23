@@ -1,8 +1,8 @@
 // ---------- Espace prof (prof.html) : la classe, son QR code, la progression des élèves ----------
 // Affichage seul. L'accès à Firestore est dans compte.js (window.Prof), le QR code est fabriqué par qr.js.
-// Un prof ouvre son espace une fois avec le code prof donné par David, puis crée ses classes (une par onglet), ou
-// rejoint celle d'un collègue de la même école avec son code (plusieurs profs par classe, 3 déc. 2026 ; le responsable,
-// premier de « profs », retire un collègue et supprime la classe).
+// Tout compte crée ses classes, une par onglet (plus de code prof depuis le 23 déc. 2026, choix de David), ou demande à
+// rejoindre celle d'un collègue avec le code de la classe (plusieurs profs par classe, 3 déc. 2026 ; le responsable,
+// premier de « profs », accepte la demande, retire un collègue et supprime la classe).
 // Il voit, par élève : prénom + initiale, pseudo, questions faites, réussite par épreuve et par thème, jours de
 // révision des 4 dernières semaines, meilleures notes d'examen blanc et de sujet blanc ; pour la classe : les
 // questions les plus ratées, comptées sans nom (au moins 3 élèves). Le détail des réponses d'un élève
@@ -28,16 +28,16 @@
   };
   const texteOutil = (b, texte) => { const s = b.querySelector(":scope > span:not(.ico)"); if (s) s.textContent = texte; else b.textContent = texte; };
   const MESSAGES = {
-    format: "Un code prof a 8 caractères, lettres et chiffres.",
-    inconnu: "Ce code ne correspond à rien. Vérifiez-le, ou écrivez-nous.",
-    utilise: "Ce code a déjà servi pour un autre compte. Écrivez-nous pour en recevoir un nouveau.",
-    champs: "Remplissez le nom de la classe et votre nom.",
-    "pas-prof": "Votre espace prof n'est pas encore ouvert.",
+    champs: "Remplissez le nom de la classe, l'école et votre nom.",
+    "trop-de-classes": "Vous avez déjà 10 classes, le maximum. Supprimez celles qui ne servent plus.",
     deconnecte: "Connectez-vous d'abord.",
     // Rejoindre la classe d'un collègue : demande (Prof.demander), acceptée par le responsable ou par Opticonversion
-    choisir: "Choisissez d'abord la classe à rejoindre.",
+    format: "Le code d'une classe a 6 lettres et chiffres.",
+    "classe-inconnue": "Aucune classe n'a ce code. Vérifiez-le avec votre collègue.",
+    eleve: "Vous êtes élève de cette classe avec ce compte : vous ne pouvez pas en devenir prof.",
+    "deja-demande": "Votre demande est déjà envoyée : elle attend la réponse de votre collègue.",
+    "trop-de-demandes": "Vous avez déjà 10 demandes en attente. Annulez-en une d'abord.",
     "nom-prof": "Écrivez votre nom, tel que vos élèves le verront.",
-    "classe-inconnue": "Cette classe n'existe plus.",
     "deja-prof": "Vous êtes déjà prof de cette classe.",
     retire: "Vous ne faites plus partie de cette classe et ne pouvez plus la rejoindre. Si c'est une erreur, écrivez à Opticonversion.",
     pleine: "Cette classe a déjà 8 profs, le maximum.",
@@ -93,9 +93,10 @@
   }
 
   // ---------- État de la page ----------
-  let moi = null, classes = [], courante = null, eleves = [], totaux = {}, epreuveVue = "U5", charge = 0, ouverture = null;
+  let classes = [], courante = null, eleves = [], totaux = {}, epreuveVue = "U5", charge = 0, ouverture = null;
   let seriesEnCours = null;      // le chargement des séries lancé par ouvrirClasse (il finit après le tableau)
-  let classesEcole = [], demandesEnAttente = {};      // classes de son école à demander ; demandes reçues, par classe
+  let lue = null;                  // code de la classe dont les élèves sont lus
+  let demandesEnAttente = {};      // demandes de collègues reçues, par classe
   // Colonne qui range les élèves (1 croissant, -1 décroissant). Au départ : la réussite, les élèves en difficulté d'abord
   let tri = { cle: "reussite", sens: 1 };
   let seulsFaibles = false;      // le tableau ne montre que les élèves sous 50 % (bouton de la synthèse)
@@ -105,8 +106,33 @@
   try { projection = sessionStorage.getItem("prof-projection") === "1"; } catch (e) {}
   let exemple = false;           // classe d'exemple affichée (élèves fictifs, tant que la vraie classe est vide)
   let refVisite = null;          // photo de la classe à la dernière visite du prof (« Depuis votre dernière visite »)
-  const ETATS = ["chargement", "deconnecte", "code", "espace"];
-  function montrer(qui) { ETATS.forEach(e => { $("prof-" + e).hidden = e !== qui; }); }
+  // Ce que montre la page : "chargement", "deconnecte" (le compte), "nouvelle" (créer, rejoindre) ou "classe".
+  // Sans classe, l'aperçu d'une classe d'exemple est à côté du formulaire.
+  function montrer(qui) {
+    ["chargement", "deconnecte", "nouvelle", "classe"].forEach(e => { $("prof-" + e).hidden = e !== qui; });
+    $("prof-entree").hidden = qui !== "deconnecte" && qui !== "nouvelle";
+    $("prof-apercu").hidden = qui === "nouvelle" && classes.length > 0;
+    $("prof-onglets").hidden = !classes.length || (qui !== "nouvelle" && qui !== "classe");
+    majFiche(qui === "classe");
+    $("prof-sous-titre").hidden = (qui === "nouvelle" || qui === "classe") && classes.length > 0;
+  }
+  // La carte de l'en-tête : la classe ouverte, ses élèves, ceux qui ont révisé en 7 jours, son QR code. La classe
+  // « tableau » lui donne sa place à droite (pages.css) ; sans elle, le personnage prend toute la place.
+  function majFiche(visible) {
+    const f = $("prof-fiche"), oui = !!(visible && courante);
+    f.hidden = !oui;
+    f.classList.toggle("tableau", oui);
+    if (!oui) return;
+    const pret = exemple || lue === courante.code;      // avant : des points, pas « 0 élève »
+    const n = eleves.length, actifs = eleves.filter(e => { const d = joursEleve(e).dernier; return d && joursDepuis(d) < 7; }).length;
+    $("titre-classe").textContent = exemple ? "Classe d'exemple" : courante.nom;
+    $("bouton-qr-rapide").hidden = exemple;
+    $("classe-lieu").textContent = exemple ? "Des élèves fictifs, pour voir" : courante.ecole + " · code " + courante.code;
+    $("tuile-eleves").textContent = pret ? n : "…";
+    $("tuile-eleves-mot").textContent = n > 1 ? "élèves" : "élève";
+    $("tuile-semaine").textContent = pret ? actifs : "…";
+    $("tuile-semaine-mot").textContent = (actifs > 1 ? "ont" : "a") + " révisé en 7 jours";
+  }
   function dire(id, texte, erreur) {
     const el = $(id);
     if (!el) return;
@@ -129,16 +155,19 @@
   async function charger() {
     const tour = ++charge;
     if (!window.Prof) return;
-    if (!window.compteUid) { montrer("deconnecte"); return; }
+    if (!window.compteUid) { classes = []; courante = null; montrer("deconnecte"); return; }
     try {
-      // Sa fiche prof et ses classes en même temps (un aller-retour avec Firebase au lieu de deux)
-      const [m, cl] = await Promise.all([Prof.moi(), Prof.classes()]);
-      moi = m;
+      const cl = await Prof.classes();
       if (tour !== charge) return;
-      if (!moi) { montrer("code"); return; }
       classes = cl;
-      montrer("espace");
-      const voulue = (location.hash || "").slice(1).toUpperCase();
+      // Le lien envoyé par un collègue (prof.html#rejoindre-K7MPQ3) : le formulaire s'ouvre avec le code de sa classe
+      const invite = (location.hash.match(/^#rejoindre-([a-z0-9]{6})$/i) || [])[1];
+      if (invite && !classes.some(c => c.code === invite.toUpperCase())) {
+        $("champ-code-collegue").value = invite.toUpperCase();
+        afficherNouvelle(true, true);
+        return;
+      }
+      const voulue = (invite || (location.hash || "").slice(1)).toUpperCase();
       const choix = classes.find(c => c.code === voulue) || classes.find(c => courante && c.code === courante.code) || classes[0];
       // Les demandes en attente des classes dont il est responsable : leur nombre arrive sur l'onglet après coup,
       // sans retarder l'ouverture de la classe
@@ -146,13 +175,10 @@
       Promise.all(classes.filter(c => Prof.estResponsable(c)).map(async c => {
         try { demandesEnAttente[c.code] = (await Prof.demandes(c.code)).length; } catch (e) { console.error(e); }
       })).then(() => { if (classes === cl) afficherOnglets(); });
-      afficherOnglets();
       if (choix) await ouvrirClasse(choix.code);
       else {
-        // Pas encore de classe : si son école en a déjà, il voit d'abord celles-ci (« Rejoindre un collègue »)
-        await chargerEcole();
-        if (tour !== charge) return;
-        afficherNouvelle(false, classesEcole.length > 0);
+        courante = null;
+        afficherNouvelle(false);
       }
     } catch (e) {
       console.error(e);
@@ -161,29 +187,10 @@
     }
   }
 
-  // ---------- Code prof ----------
-  $("form-code-prof").addEventListener("submit", async e => {
-    e.preventDefault();
-    const bouton = $("bouton-code-prof");
-    bouton.disabled = true;
-    dire("code-prof-etat", "Un instant…");
-    try {
-      await Prof.activer($("champ-code-prof").value);
-      dire("code-prof-etat", "");
-      await charger();
-    } catch (err) {
-      if (!MESSAGES[err.code]) console.error(err);
-      dire("code-prof-etat", message(err), true);
-    } finally {
-      bouton.disabled = false;
-    }
-  });
-
   // ---------- Onglets des classes ----------
   function afficherOnglets() {
     const zone = $("prof-onglets");
     zone.innerHTML = "";
-    zone.hidden = !classes.length;
     classes.forEach(c => {
       const n = demandesEnAttente[c.code] || 0;
       // Les demandes de collègues : à la suite du nom, en or (le texte reste lu : « 2nde A, 1 demande »)
@@ -202,129 +209,105 @@
   }
 
   function afficherNouvelle(annulable, rejoindre) {
-    $("prof-nouvelle").hidden = false;
-    $("prof-classe").hidden = true;
+    montrer("nouvelle");
     $("bouton-annuler-classe").hidden = !annulable || !classes.length;
-    // Le nom et la matière de la classe précédente, pour aller plus vite
+    // Le nom, l'école et la matière de la classe précédente, pour aller plus vite
     const derniere = classes[classes.length - 1], fiche = derniere && derniere.equipe && derniere.equipe[window.compteUid];
     if (fiche && !$("champ-nom-prof").value) { $("champ-nom-prof").value = fiche.nom; $("champ-matiere").value = fiche.matiere; }
-    choisirMode(!!rejoindre);
+    if (derniere && !$("champ-ecole").value) $("champ-ecole").value = derniere.ecole;
+    choisirMode(!!rejoindre, annulable);
     afficherOnglets();
+    afficherMesDemandes();
   }
-  $("bouton-annuler-classe").addEventListener("click", () => { if (courante) ouvrirClasse(courante.code); });
+  $("bouton-annuler-classe").addEventListener("click", () => {
+    const c = classes.find(x => courante && x.code === courante.code) || classes[0];
+    if (c) ouvrirClasse(c.code);
+  });
 
-  // Créer une classe, ou rejoindre celle d'un collègue de la même école (même formulaire : son nom et sa matière servent
-  // aux deux). Rejoindre : il choisit une des classes de son école et envoie une demande ; le responsable de la classe
-  // (ou Opticonversion, s'il est absent) l'accepte. Connaître le code de la classe ne suffit pas.
-  let modeRejoindre = false, classeChoisie = null;
+  // Créer une classe, ou demander à rejoindre celle d'un collègue avec son code (même formulaire : son nom et sa matière
+  // servent aux deux). Le responsable de la classe (ou Opticonversion, s'il est absent) accepte la demande.
+  let modeRejoindre = false;
   function choisirMode(rejoindre, focus) {
     modeRejoindre = rejoindre;
     $("mode-creer").setAttribute("aria-selected", String(!rejoindre));
     $("mode-rejoindre").setAttribute("aria-selected", String(rejoindre));
-    ["label-nom-classe", "champ-nom-classe"].forEach(id => { $(id).hidden = rejoindre; });
-    $("classes-ecole").hidden = !rejoindre;
+    $("champs-creer").hidden = rejoindre;
+    $("champs-rejoindre").hidden = !rejoindre;
     $("titre-nouvelle").textContent = rejoindre ? "Rejoindre la classe d'un collègue" : classes.length ? "Créer une autre classe" : "Créer votre classe";
     $("bouton-creer").textContent = rejoindre ? "Demander à rejoindre" : "Créer la classe";
     dire("nouvelle-etat", "");
-    if (rejoindre) afficherEcole(); else afficherChamps(true);
-    $("nouvelle-ecole").textContent = rejoindre ? "" : "École : " + (moi ? moi.ecole : "") + ". Pour une autre école, écrivez-nous.";
-    if (focus !== false && !rejoindre) $("champ-nom-classe").focus();
+    if (focus) $(rejoindre ? "champ-code-collegue" : "champ-nom-classe").focus();
   }
-  $("mode-creer").addEventListener("click", () => choisirMode(false));
-  $("mode-rejoindre").addEventListener("click", async () => { choisirMode(true); await chargerEcole(); afficherEcole(); });
+  $("mode-creer").addEventListener("click", () => choisirMode(false, true));
+  $("mode-rejoindre").addEventListener("click", () => choisirMode(true, true));
 
-  // Son nom, sa matière et le bouton : cachés s'il n'y a aucune classe à demander
-  function afficherChamps(oui) {
-    ["label-nom-prof", "champ-nom-prof", "label-matiere", "champ-matiere", "bouton-creer"].forEach(id => { $(id).hidden = !oui; });
-  }
-  async function chargerEcole() {
-    try { classesEcole = await Prof.classesEcole(); }
-    catch (e) { console.error(e); classesEcole = []; }
-  }
-  const avecQui = c => (c.profs || []).map(uid => (c.equipe || {})[uid]).filter(Boolean)
-    .map(p => p.nom + (p.matiere ? " (" + nomCourt(p.matiere) + ")" : "")).join(", ");
-  function afficherEcole() {
-    const liste = $("liste-ecole");
+  // Ses demandes en attente. Le site n'envoie pas d'e-mail : il prévient lui-même son collègue (message à copier).
+  async function afficherMesDemandes() {
+    const liste = $("liste-mes-demandes");
+    let demandes = [];
+    try { demandes = await Prof.mesDemandes(); } catch (e) { console.error(e); return; }
     liste.innerHTML = "";
-    if (classeChoisie && !classesEcole.some(c => c.code === classeChoisie && !c.maDemande)) classeChoisie = null;
-    const libres = classesEcole.filter(c => !c.maDemande);
-    $("ecole-intro").textContent = classesEcole.length
-      ? "Les classes déjà créées dans votre école (" + (moi ? moi.ecole : "") + "). Choisissez la vôtre et envoyez votre demande : son responsable l'accepte, puis vous voyez les mêmes élèves."
-      : "Aucune classe n'a encore été créée dans votre école (" + (moi ? moi.ecole : "") + "). Créez la vôtre : vos collègues pourront demander à la rejoindre.";
-    classesEcole.forEach(c => {
-      const li = creer("li", "classe-ecole-ligne");
-      const responsable = ((c.equipe || {})[(c.profs || [])[0]] || {}).nom || "son responsable";
-      if (c.maDemande) {
-        const texte = creer("p", "classe-ecole-attente");
-        texte.append(creer("b", "", c.nom), creer("span", "", "Demande envoyée à " + responsable + ". Vous entrerez dans la classe dès qu'elle sera acceptée. Le site ne prévient pas " + responsable + " : envoyez-lui le message à copier."));
-        // Le site n'envoie pas d'e-mail : le prof prévient lui-même le responsable (e-mail, messagerie de l'école)
-        const prevenir = creer("button", "prof-outil", "Copier un message pour " + responsable);
-        prevenir.type = "button";
-        prevenir.onclick = async () => {
-          const texte = "Bonjour,\n\nJ'ai demandé à rejoindre la classe « " + c.nom + " » sur Opticonversion, pour suivre ses élèves avec vous.\n" +
-            "Vous pouvez accepter ma demande dans votre espace prof, en haut de la classe : " + new URL("prof.html", location.href).href + "\n\n" +
-            "Merci,\n" + (c.maDemande.nom || "");
-          try { await navigator.clipboard.writeText(texte); dire("nouvelle-etat", "Message copié : envoyez-le à " + responsable + " (e-mail, messagerie de l'école)."); }
-          catch (err) {
-            // Copie refusée par le navigateur : le message s'affiche, prêt à être sélectionné
-            let zone = li.querySelector("textarea");
-            if (!zone) { zone = creer("textarea", "gestion-message"); zone.readOnly = true; zone.rows = 6; zone.setAttribute("aria-label", "Message pour " + responsable); li.appendChild(zone); }
-            zone.value = texte;
-            zone.focus(); zone.select();
-            dire("nouvelle-etat", "Copie impossible ici : sélectionnez le message et copiez-le, puis envoyez-le à " + responsable + ".", true);
-          }
-        };
-        const annuler = creer("button", "prof-outil", "Annuler la demande");
-        annuler.type = "button";
-        annuler.onclick = async () => {
-          annuler.disabled = true;
-          try { await Prof.annulerDemande(c.code); await chargerEcole(); afficherEcole(); dire("nouvelle-etat", "Demande annulée."); }
-          catch (err) { console.error(err); dire("nouvelle-etat", message(err), true); annuler.disabled = false; }
-        };
-        const actions = creer("div", "demande-actions");
-        actions.append(prevenir, annuler);
-        li.append(texte, actions);
-      } else {
-        const b = creer("button", "classe-ecole");
-        b.type = "button";
-        b.setAttribute("aria-pressed", String(classeChoisie === c.code));
-        b.append(creer("b", "", c.nom), creer("span", "", "avec " + (avecQui(c) || "un collègue")));
-        b.onclick = () => { classeChoisie = c.code; afficherEcole(); dire("nouvelle-etat", ""); $("champ-nom-prof").focus(); };
-        li.appendChild(b);
-      }
+    $("mes-demandes").hidden = !demandes.length;
+    demandes.forEach(x => {
+      const li = creer("li"), c = x.classe, responsable = nomEquipier(c, (c.profs || [])[0]);
+      li.append(creer("b", "", c.nom), creer("span", "", c.ecole));
       liste.appendChild(li);
+      if (x.refusee) { li.append(creer("p", "aide", "Votre demande n'a pas été acceptée.")); return; }
+      li.append(creer("p", "aide", "En attente de " + responsable + ". Le site ne le prévient pas : envoyez-lui le message à copier."));
+      const prevenir = creer("button", "prof-outil", "Copier le message"), annuler = creer("button", "prof-outil", "Annuler la demande");
+      prevenir.type = annuler.type = "button";
+      prevenir.onclick = async () => {
+        const texte = "Bonjour,\n\nJ'ai demandé à rejoindre la classe « " + c.nom + " » sur Opticonversion, pour suivre ses élèves avec vous.\n" +
+          "Vous pouvez accepter ma demande dans votre espace prof, en haut de la classe : " + new URL("prof.html", location.href).href + "#" + x.code + "\n\n" +
+          "Merci,\n" + (x.demande.nom || "");
+        try { await navigator.clipboard.writeText(texte); dire("nouvelle-etat", "Message copié : envoyez-le à " + responsable + "."); }
+        catch (err) {
+          // Copie refusée par le navigateur : le message s'affiche, prêt à être sélectionné
+          let zone = li.querySelector("textarea");
+          if (!zone) { zone = creer("textarea", "gestion-message"); zone.readOnly = true; zone.rows = 6; zone.setAttribute("aria-label", "Message pour " + responsable); li.appendChild(zone); }
+          zone.value = texte;
+          zone.focus(); zone.select();
+          dire("nouvelle-etat", "Copie impossible ici : sélectionnez le message et copiez-le.", true);
+        }
+      };
+      annuler.onclick = async () => {
+        annuler.disabled = true;
+        try { await Prof.annulerDemande(x.code); await afficherMesDemandes(); dire("nouvelle-etat", "Demande annulée."); }
+        catch (err) { console.error(err); dire("nouvelle-etat", message(err), true); annuler.disabled = false; }
+      };
+      const actions = creer("div", "demande-actions");
+      actions.append(prevenir, annuler);
+      li.append(actions);
     });
-    afficherChamps(libres.length > 0);
   }
 
   $("form-classe").addEventListener("submit", async e => {
     e.preventDefault();
     const bouton = $("bouton-creer");
-    const champs = { nom: $("champ-nom-classe").value, nomProf: $("champ-nom-prof").value, matiere: $("champ-matiere").value };
-    if (modeRejoindre && !classeChoisie) { dire("nouvelle-etat", message({ code: "choisir" }), true); return; }
+    const champs = { nom: $("champ-nom-classe").value, ecole: $("champ-ecole").value, nomProf: $("champ-nom-prof").value, matiere: $("champ-matiere").value };
     bouton.disabled = true;
     dire("nouvelle-etat", modeRejoindre ? "Envoi de la demande…" : "Création de la classe…");
     try {
       if (modeRejoindre) {
-        const c = classesEcole.find(x => x.code === classeChoisie);
-        await Prof.demander(classeChoisie, champs);
-        classeChoisie = null;
-        await chargerEcole();
-        afficherEcole();
-        const responsable = c && ((c.equipe || {})[(c.profs || [])[0]] || {}).nom;
-        dire("nouvelle-etat", "Demande envoyée" + (responsable ? " à " + responsable : "") + ". Vous verrez la classe ici dès qu'elle sera acceptée.");
+        const c = await Prof.demander($("champ-code-collegue").value, champs);
+        $("champ-code-collegue").value = "";
+        if (/^#rejoindre-/i.test(location.hash)) history.replaceState(null, "", location.pathname);
+        await afficherMesDemandes();
+        dire("nouvelle-etat", "Demande envoyée. Vous verrez la classe « " + c.nom + " » ici dès que " + nomEquipier(c, c.profs[0]) + " l'aura acceptée.");
         return;
       }
       const code = await Prof.creerClasse(champs);
       $("champ-nom-classe").value = "";
       dire("nouvelle-etat", "");
       classes = await Prof.classes();
-      $("prof-nouvelle").hidden = true;
       await ouvrirClasse(code);
       $("prof-qr").open = true;
     } catch (err) {
       if (!MESSAGES[err.code]) console.error(err);
       dire("nouvelle-etat", message(err), true);
+      // La main va à la première case à remplir
+      const vide = ["champ-nom-classe", "champ-ecole", "champ-code-collegue", "champ-nom-prof"].find(id => $(id).offsetParent && !$(id).value.trim());
+      if (vide && ["champs", "nom-prof", "format"].includes(err.code)) $(vide).focus();
     } finally {
       bouton.disabled = false;
     }
@@ -337,9 +320,9 @@
     courante = classes.find(c => c.code === code) || null;
     if (!courante) return;
     exemple = false;          // la vraie classe revient (Actualiser, autre onglet, « Revenir à ma classe »)
+    if (ouverture !== code) { eleves = []; totaux = {}; }
     afficherModes();          // projection : la page reste sans prénom dès le chargement
-    $("prof-nouvelle").hidden = true;
-    $("prof-classe").hidden = false;
+    montrer("classe");
     if (location.hash.slice(1) !== code) history.replaceState(null, "", "#" + code);
     const fiche = (courante.equipe && courante.equipe[window.compteUid]) || {};
     if (ouverture !== code) { epreuveVue = fiche.matiere || "U5"; ouverture = code; }
@@ -359,6 +342,7 @@
       if (tour !== charge) return;
       eleves = e.sort((a, b) => String(a.prenom || "").localeCompare(String(b.prenom || ""), "fr"));
       totaux = t;
+      lue = code;
       refVisite = noterVisite();
       dire("eleves-etat", "");
       // L'heure des chiffres affichés : le prof sait s'ils sont frais
@@ -378,7 +362,7 @@
     // Le QR code sert surtout au début : en haut tant que la classe est vide, sous les questions ratées ensuite
     const qr = $("prof-qr");
     if (eleves.length) $("prof-reglages").before(qr); else $("prof-series").before(qr);
-    $("prof-sous-titre").hidden = eleves.length > 0;      // le mode d'emploi du début ne sert plus une fois la classe remplie
+    majFiche(true);
     afficherEpreuves();
     afficherRatees();
     afficherTableau();
@@ -1708,6 +1692,7 @@
     const fiche = (courante.equipe && courante.equipe[window.compteUid]) || {};
     const ex = classeExemple(fiche.matiere || epreuveVue || "U5");
     exemple = true; eleves = ex.eleves; totaux = ex.totaux;
+    majFiche(true);
     arreterSuivis();
     $("prof-series").hidden = true;          // les séries sont celles de la vraie classe
     tri = { cle: "reussite", sens: 1 }; seulsFaibles = false;
@@ -1893,6 +1878,7 @@
   const nomEquipier = (c, uid) => ((c.equipe || {})[uid] || {}).nom || "un collègue";
   function remplirReglages(fiche) {
     $("champ-modif-classe").value = courante.nom;
+    $("champ-modif-ecole").value = courante.ecole;
     $("champ-modif-prof").value = fiche.nom || "";
     $("champ-modif-matiere").value = fiche.matiere || "";
     dire("modifier-etat", "");
@@ -1932,7 +1918,7 @@
     const pleine = profs.length >= Prof.PROFS_MAX;
     $("inviter-texte").textContent = pleine
       ? "La classe a " + Prof.PROFS_MAX + " profs, le maximum."
-      : "Un collègue de votre école peut suivre cette classe avec vous. Il ouvre son espace prof avec son propre code prof, demandé à Opticonversion, choisit « Rejoindre un collègue » puis « " + c.nom + " », et envoie sa demande. " +
+      : "Un collègue peut suivre cette classe avec vous. Envoyez-lui le message à copier : le lien ouvre son espace prof avec le code de la classe, et il envoie sa demande. " +
         (responsable ? "Vous l'acceptez ici, en haut de la classe." : nomEquipier(c, profs[0]) + ", responsable de la classe, l'accepte.");
     $("bouton-inviter").hidden = pleine;
     // Quitter : seulement s'il reste un autre prof (le dernier supprime la classe) ; supprimer : le responsable seul
@@ -1947,12 +1933,11 @@
   // Le message à envoyer à un collègue (e-mail, messagerie de l'école)
   $("bouton-inviter").addEventListener("click", async () => {
     const texte = "Bonjour,\n\nPour suivre avec moi la classe « " + courante.nom + " » sur Opticonversion :\n" +
-      "1. Si vous n'avez pas encore de code prof, demandez-le à opticonversion.bts@gmail.com, avec le nom de l'école et votre matière.\n" +
-      "2. Ouvrez " + new URL("prof.html", location.href).href + ", connectez-vous et tapez votre code prof.\n" +
-      "3. Choisissez « Rejoindre un collègue », puis la classe « " + courante.nom + " », et envoyez votre demande.\n\n" +
+      "1. Ouvrez " + new URL("prof.html", location.href).href + "#rejoindre-" + courante.code + " et connectez-vous (le compte est gratuit).\n" +
+      "2. Écrivez votre nom et votre matière, puis « Demander à rejoindre ». Le code de la classe est " + courante.code + ".\n\n" +
       "Dès que la demande est acceptée, vous voyez les mêmes élèves que moi, thème par thème.";
     try { await navigator.clipboard.writeText(texte); dire("profs-etat", "Message copié : collez-le dans un e-mail à votre collègue."); }
-    catch (e) { dire("profs-etat", "Copie impossible ici. Dites à votre collègue de choisir « Rejoindre un collègue » dans son espace prof.", true); }
+    catch (e) { dire("profs-etat", "Copie impossible ici. Dites à votre collègue de choisir « Rejoindre un collègue » dans son espace prof, avec le code " + courante.code + ".", true); }
   });
   async function retirerCollegue(uid) {
     const nom = nomEquipier(courante, uid);
@@ -2002,7 +1987,7 @@
   $("form-modifier").addEventListener("submit", async e => {
     e.preventDefault();
     try {
-      await Prof.modifierClasse(courante.code, { nom: $("champ-modif-classe").value, nomProf: $("champ-modif-prof").value, matiere: $("champ-modif-matiere").value });
+      await Prof.modifierClasse(courante.code, { nom: $("champ-modif-classe").value, ecole: $("champ-modif-ecole").value, nomProf: $("champ-modif-prof").value, matiere: $("champ-modif-matiere").value });
       classes = await Prof.classes();
       ouverture = null;          // la matière a pu changer : elle redevient l'épreuve affichée
       await ouvrirClasse(courante.code);
@@ -2046,6 +2031,7 @@
 
   // Une adresse prof.html#CODE ouverte alors que la page est déjà affichée : on montre cette classe
   window.addEventListener("hashchange", () => {
+    if (/^#rejoindre-/i.test(location.hash) && window.compteUid) { charger(); return; }
     const voulue = location.hash.slice(1).toUpperCase();
     if (classes.some(c => c.code === voulue) && (!courante || courante.code !== voulue)) ouvrirClasse(voulue);
   });

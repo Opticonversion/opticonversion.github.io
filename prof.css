@@ -1,87 +1,37 @@
 /* ================================================================================================================
-   Espace prof (prof.html, gestion.html, écran « Créer une série » d'une classe) : la salle de classe, lumière allumée.
-   Le site des élèves est sombre ; l'espace des profs est clair. Ce sont les deux couleurs du site, inversées : l'ivoire
-   du texte devient le fond, le bleu-nuit du fond devient l'encre. L'or reste, plus soutenu pour se lire sur du clair.
-   Chaque partie est faite de cases blanches posées sur le fond. Une seule chose reste sombre : la bande « En direct »
-   d'une série, parce que c'est une fenêtre sur les téléphones des élèves.
-   Chargé après style.css, par les pages qui portent <html data-monde="classe">.
+   Espace prof (prof.html, gestion.html, pour-les-profs.html, écran « Créer une série » d'une classe).
+   Depuis le 23 déc. 2026, le même style que le site des élèves : en-tête doré, cases blanches à gros bord bas, boutons
+   bleu nuit, et le fond sombre au choix (fond.js). Les couleurs viennent de style.css ; ici, seulement celles des niveaux
+   de réussite. Chargé après style.css (et pages.css), par les pages qui portent <html data-monde="classe">.
    ================================================================================================================ */
 
-/* ---------- 1. La police et les couleurs du monde clair ---------- */
-/* Public Sans pour le texte (choix de David, 4 déc. 2026 ; titres en Nunito comme chez les élèves depuis le 10 déc.) : l'espace des profs garde une écriture sobre, avec des zéros simples ; le site
-   des élèves garde Atkinson Hyperlegible pour le texte (@font-face dans style.css). Les signes qu'elle n'a pas (δ, −, ≈, ≤…) viennent d'Atkinson, juste derrière. */
+/* ---------- 1. La police et les couleurs des niveaux ---------- */
+/* Public Sans pour le texte (choix de David, 4 déc. 2026) : des chiffres sobres, avec des zéros simples. Les signes qu'elle
+   n'a pas (δ, −, ≈, ≤…) viennent d'Atkinson, juste derrière. L'en-tête du site garde la police du site. */
 html[data-monde="classe"] {
   --corps: "Public Sans", "Atkinson Hyperlegible Next", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, Roboto, sans-serif;
-  --fond: #f2ede2;            /* le papier : l'ivoire du site */
-  --fond-2: #e8e2d4;          /* les creux : pistes des jauges */
-  --carte: #fffdf9;           /* les cases */
-  --carte-survol: #f8f4ea;
-  --bord: rgba(19, 23, 31, 0.13);
-  --bord-fort: rgba(19, 23, 31, 0.3);
-
-  --texte: #13171f;           /* l'encre : le bleu-nuit du site */
-  --doux: #4a5262;
-  --tres-doux: #5f6777;
-
-  --or: #b3832a;              /* l'or dessiné sur du clair (traits, jauges, contours) */
-  --or-clair: #765410;        /* l'or écrit sur du clair */
-  --or-fond: rgba(217, 178, 111, 0.26);
-  --or-marque: #d9b26f;       /* l'or du site, en aplat sous un texte foncé */
-
-  --vert: #17694a; --vert-fond: #c3ead3; --vert-encre: #125c40; --vert-trait: #1f8a5b;
-  --rouge: #b3261e; --rouge-fond: #f9c9c0; --rouge-encre: #96201a; --rouge-trait: #cf3b30;
-  --ambre-fond: #fbe09d; --ambre-encre: #6b4800; --ambre-trait: #b97f0e;
-
-  --nuit: #13171f; --nuit-2: #1c222d; --ivoire: #f3eee4;
-  --accent-encre: #765410;    /* la couleur de l'épreuve, assez foncée pour s'écrire sur du clair */
-  --rayon-outil: 10px;        /* tout ce qui se touche : boutons, onglets, outils, champs */
-  --large: 1200px;
-  color-scheme: light;
-  scrollbar-color: #bdb5a3 transparent;
+  --vert-fond: #c3ead3; --vert-encre: #125c40; --vert-pale: #e6f5ec;
+  --rouge-fond: #f9c9c0; --rouge-encre: #96201a; --rouge-pale: #fdeae5;
+  --ambre-fond: #fbe09d; --ambre-encre: #6b4800; --ambre-trait: #b97f0e; --ambre-pale: #fdf0c9;
+  --direct: #1b2233;          /* la bande « En direct » : sombre dans les deux fonds */
+  --rayon-outil: 13px;        /* tout ce qui se touche : boutons, onglets, outils, champs */
 }
-html[data-monde="classe"] [data-epreuve="U42"] { --accent-encre: #1d4f91; }
-html[data-monde="classe"] [data-epreuve="U43"] { --accent-encre: #2c6a3d; }
-html[data-monde="classe"] [data-epreuve="U41"] { --accent-encre: #5a40ad; }
-html[data-monde="classe"] [data-epreuve="U3"] { --accent-encre: #a03a1a; }
-/* L'en-tête du site (et sa barre d'onglets sur téléphone) reste comme partout : doré, avec la police du site */
-html[data-monde="classe"] .entete {
-  --texte: #1b2233; --doux: #4f586c; --carte: #ffffff; --bord: #dccfae; --bord-fort: #cfc3a3;
-  --corps: "Atkinson Hyperlegible Next", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, Roboto, sans-serif;
-  color: var(--texte); font-family: var(--corps);
+html[data-monde="classe"] .entete { --corps: "Atkinson Hyperlegible Next", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, Roboto, sans-serif; font-family: var(--corps); }
+@media screen {
+  html[data-monde="classe"][data-fond="nuit"] {
+    --vert-fond: #1f4d3c; --vert-encre: #b3efcf; --vert-pale: #1d3830;
+    --rouge-fond: #5c2f2e; --rouge-encre: #ffcabd; --rouge-pale: #3d2729;
+    --ambre-fond: #55431a; --ambre-encre: #ffe2a0; --ambre-trait: #d9a13c; --ambre-pale: #3a3325;
+    --direct: #0d131f;
+  }
 }
 
 /* ---------- 2. Ce qui change partout dans ce monde ---------- */
-/* Titres en écriture sobre partout (espace prof, création de série, gestion), à l'encre : le grand titre doré à traits fins
-   se lisait mal sur le fond clair (retour de David, 4 déc. 2026). Seul le logo garde la police du site. */
-html[data-monde="classe"] main :is(h2, h3) { font-family: var(--titre); font-weight: 700; letter-spacing: -0.012em; }
-html[data-monde="classe"] main h1 { font-family: var(--titre); font-weight: 900; letter-spacing: -0.022em; line-height: 1.1; color: var(--texte); }
-/* Le bouton « Espace prof » posé sous la barre (moins de 1120 px) : sur le fond clair, l'or se lisait mal ; bouton plein à l'encre */
-html[data-monde="classe"] .entete + .lien-prof.espace-prof { color: var(--ivoire); background: var(--nuit); box-shadow: none; }
-html[data-monde="classe"] .entete + .lien-prof.espace-prof:hover { color: #fff; background: #2a3242; }
-html[data-monde="classe"] .entete + .lien-prof.espace-prof:focus-visible { outline-color: var(--texte); }
-html[data-monde="classe"] ::selection { background: rgba(217, 178, 111, 0.55); color: #13171f; }
-:where(html[data-monde="classe"]) a { color: var(--or-clair); }
-:where(html[data-monde="classe"]) a:hover { color: var(--texte); }
-:where(html[data-monde="classe"]) :is(a, button, summary, [tabindex]):focus-visible { outline-color: var(--texte); }
-html[data-monde="classe"] .entete :is(a, button):focus-visible { outline-color: var(--texte); }
-/* Boutons : le bouton principal en bleu-nuit (l'or du site ne se détache pas d'un fond clair) */
-:where(html[data-monde="classe"]) .bouton { color: var(--ivoire); background: var(--nuit); border-radius: var(--rayon-outil); }
-:where(html[data-monde="classe"]) .bouton:hover { color: #fff; background: #2a3242; }
-:where(html[data-monde="classe"]) .bouton .ico { color: var(--or-marque); }
-:where(html[data-monde="classe"]) .bouton.secondaire { color: var(--texte); background: var(--carte); box-shadow: inset 0 0 0 1px var(--bord-fort); }
-:where(html[data-monde="classe"]) .bouton.secondaire:hover { color: var(--texte); background: var(--carte-survol); box-shadow: inset 0 0 0 1px var(--texte); }
-:where(html[data-monde="classe"]) .bouton.danger { color: var(--rouge); background: var(--carte); box-shadow: inset 0 0 0 1px rgba(179, 38, 30, 0.5); }
-:where(html[data-monde="classe"]) .bouton.danger:hover { color: var(--rouge); background: #fdeeeb; }
-:where(html[data-monde="classe"]) .bouton-google, :where(html[data-monde="classe"]) .bouton-google:hover { color: #1f1f1f; box-shadow: inset 0 0 0 1px var(--bord-fort); }
-:where(html[data-monde="classe"]) .bouton-google { background: #fff; }
-:where(html[data-monde="classe"]) .bouton-google:hover { background: #f6f3ec; }
-/* Champs */
-:where(html[data-monde="classe"]) :is(input, select, textarea) { background: #fff; border-color: rgba(19, 23, 31, 0.45); border-radius: var(--rayon-outil); }
-:where(html[data-monde="classe"]) :is(input, select, textarea):focus { border-color: var(--texte); box-shadow: 0 0 0 3px var(--or-fond); }
-:where(html[data-monde="classe"]) .onglets-compte { background: var(--fond-2); }
-:where(html[data-monde="classe"]) .onglets-compte button[aria-selected="true"] { color: var(--ivoire); background: var(--nuit); }
-:where(html[data-monde="classe"]) .fenetre-situation::backdrop { background: rgba(19, 23, 31, 0.55); }
-:where(html[data-monde="classe"]) .lien-correction { text-decoration-color: var(--or); }
+html[data-monde="classe"] main :is(h2, h3) { font-family: var(--titre); font-weight: 900; letter-spacing: -0.012em; }
+/* style.css met toute <section> dans une case : ici, une partie est posée sur la page, et ce sont ses blocs qui sont en cases */
+html[data-monde="classe"] :is(#gestion-admin, .page-pour-profs) > section:not(.gestion-case) { padding: 0; background: none; border: 0; border-radius: 0; }
+/* Une case : blanche, un trait, un bord bas épais. Jamais une case dans une case. */
+html[data-monde="classe"] :is(.prof-entree > section, .prof-apercu, .prof-case, .serie-classe, .liste-ratees, .liste-cas, .prof-qr, .prof-reglages, .projection-themes, .gestion-case, .gestion-classe) { background: var(--carte); border: 2px solid var(--bord); border-bottom-width: 7px; border-radius: 22px; }
 
 /* Icônes de l'espace prof (même dessin que celles de style.css) */
 .i-actualiser { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19.5 12a7.5 7.5 0 1 1-2.2-5.3'/%3E%3Cpath d='M19.5 4.5v4.8h-4.8'/%3E%3C/svg%3E"); }
@@ -94,61 +44,98 @@ html[data-monde="classe"] .entete :is(a, button):focus-visible { outline-color: 
 
 /* ---------- 3. La page ---------- */
 .page-prof { font-size: 1rem; }
-.page-prof h1 { margin-bottom: 10px; font-size: clamp(2.1rem, 2vw + 1.4rem, 3rem); color: var(--texte); }
-.page-prof .sous-titre { margin-bottom: 24px; }
-.page-prof .tete-compagnon { width: 96px; }
-.page-prof h2 { font-family: var(--titre); font-size: 1.375rem; font-weight: 700; letter-spacing: -0.012em; line-height: 1.2; }
-.page-prof h3 { font-family: var(--corps); font-size: 1.0625rem; font-weight: 700; line-height: 1.3; }
-.page-prof p { max-width: 34em; }
+.page-prof h2 { font-size: 1.6rem; line-height: 1.15; }
+.page-prof h3 { font-size: 1.15rem; line-height: 1.3; }
+.page-prof p { max-width: 40em; }
 .page-prof p, .page-prof li { text-wrap: pretty; }
 .page-prof .aide { font-size: 0.9375rem; }
-/* Connexion, code prof, nouvelle classe : une seule case, pas plus large que son formulaire */
-.page-prof > section, #prof-nouvelle { max-width: 620px; }
-#prof-nouvelle { margin-top: 26px; }
-.page-prof > .aide:last-of-type { margin-top: 26px; }
+main.page-b > dialog { margin: auto; max-width: 44rem; }
+main.page-b > dialog.fenetre-qr { max-width: 900px; }
+.page-prof .prof-reglages .bilan-actions { justify-content: flex-start; margin-top: 12px; }
+html[data-monde="classe"] .fenetre-confirmer { width: min(92vw, 540px); padding: 24px 26px; border: 2px solid var(--bord); border-bottom-width: 7px; border-radius: 22px; }
+html[data-monde="classe"] .fenetre-confirmer h2 { margin: 0 0 8px; font-size: 1.45rem; line-height: 1.2; }
+html[data-monde="classe"] .fenetre-confirmer .bilan-actions { justify-content: flex-end; margin-top: 20px; }
+main.page-prof > .aide:last-of-type { max-width: none; margin-top: 30px; }
+
+/* L'en-tête : les classes à la place du sous-titre, la carte de la classe ouverte à droite (.tableau, pages.css) */
+.prof-fiche h2 { font-size: 1.6rem; overflow-wrap: anywhere; }
+.prof-fiche #classe-lieu { overflow-wrap: anywhere; }
+.prof-tuiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; margin: 14px 0 0; }
+.page-prof .prof-tuiles .tuile { max-width: none; margin: 0; }
+
+/* L'entrée : le formulaire à gauche, une classe d'exemple à droite */
+.prof-entree { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+.prof-entree[hidden] { display: none; }
+.prof-entree > section, .prof-apercu { min-width: 0; margin: 0; padding: 24px 28px 26px; }
+.prof-entree:has(> .prof-apercu[hidden]) { grid-template-columns: minmax(0, 620px); }
+.prof-entree h2 { margin: 0 0 14px; }
+.prof-entree .form-classe, .prof-entree .form-compte { max-width: none; }
+.prof-entree .bilan-actions { justify-content: flex-start; margin-top: 18px; }
+.prof-entree #nouvelle-eleve { margin: 18px 0 0; padding-top: 14px; border-top: 2px solid var(--creux); }
+#champs-creer, #champs-rejoindre { display: grid; gap: 6px; }
+#champs-creer[hidden], #champs-rejoindre[hidden] { display: none; }
+.champ-code { text-transform: uppercase; letter-spacing: 0.14em; font-weight: 700; }
+.champ-code::placeholder { font-weight: 400; }
+.prof-apercu img { display: block; width: 100%; height: auto; border: 2px solid var(--bord); border-radius: 14px; }
+.prof-apercu > .aide { margin: 8px 0 14px; }
+.etapes-prof { counter-reset: etape; margin: 0; padding: 0; list-style: none; display: grid; gap: 12px; }
+.etapes-prof li { counter-increment: etape; position: relative; min-height: 34px; padding: 4px 0 0 48px; line-height: 1.45; }
+.etapes-prof li::before { content: counter(etape); position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 34px; height: 34px; color: #1b2233; background: #edc063; border-radius: 11px; font: 900 1.1rem/1 var(--titre); }
+/* Ses demandes pour rejoindre un collègue */
+#mes-demandes { margin-top: 20px; }
+#mes-demandes h3 { margin: 0 0 8px; }
+.liste-mes-demandes { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.liste-mes-demandes > li { padding: 14px 16px; background: var(--fond-2); border-radius: 14px; overflow-wrap: anywhere; }
+.liste-mes-demandes b { display: block; font: 900 1.1rem/1.25 var(--titre); }
+.liste-mes-demandes span:not(.ico) { color: var(--doux); font-size: 0.9375rem; }
+.liste-mes-demandes .aide { margin: 6px 0 0; }
+.liste-mes-demandes .demande-actions { flex-wrap: wrap; justify-content: flex-start; margin-top: 10px; }
+.liste-mes-demandes textarea { width: 100%; margin-top: 10px; }
 
 /* Petit bouton d'outil (Actualiser, Imprimer, Voir les notes…) : une vraie case à toucher */
-.prof-outil { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; font: inherit; font-size: 0.9375rem; font-weight: 500; color: var(--texte); text-decoration: none; white-space: nowrap; background: var(--carte); border: 1px solid var(--bord-fort); border-radius: var(--rayon-outil); cursor: pointer; transition: background var(--vite), border-color var(--vite), color var(--vite), box-shadow var(--vite); }
-.prof-outil:hover { color: var(--texte); background: var(--carte-survol); border-color: var(--texte); }
+.prof-outil { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; font: inherit; font-size: 0.9375rem; font-weight: 600; color: var(--texte); text-decoration: none; white-space: nowrap; background: var(--carte); border: 2px solid var(--bord-fort); border-bottom-width: 4px; border-radius: var(--rayon-outil); cursor: pointer; transition: background var(--vite), border-color var(--vite), color var(--vite), box-shadow var(--vite); }
+.prof-outil:hover { color: var(--texte); background: var(--carte-survol); border-color: var(--or); }
 .prof-outil:disabled { color: var(--tres-doux); cursor: progress; }
 .prof-outil:focus-visible { outline: 2px solid var(--texte); outline-offset: 2px; }
 .prof-outil .ico { width: 17px; height: 17px; color: var(--or); }
-.prof-outil[aria-expanded="true"], .prof-outil[aria-pressed="true"] { font-weight: 700; border-color: var(--texte); box-shadow: inset 0 0 0 1px var(--texte); }
+.prof-outil[aria-expanded="true"], .prof-outil[aria-pressed="true"] { font-weight: 700; border-color: var(--or); background: var(--or-pale); }
 .prof-outil.outil-supprimer { margin-left: auto; color: var(--doux); background: transparent; border-color: transparent; }
 .prof-outil.outil-supprimer .ico { color: currentColor; }
-.prof-outil.outil-supprimer:hover, .prof-outil.outil-supprimer:focus-visible { color: var(--rouge); background: #fdeeeb; border-color: rgba(179, 38, 30, 0.5); }
+.prof-outil.outil-supprimer:hover, .prof-outil.outil-supprimer:focus-visible { color: var(--rouge); background: var(--rouge-pale); border-color: rgba(var(--rouge-rgb), 0.5); }
 
-/* Les classes : une case par classe, celle qu'on regarde en blanc cerné de bleu-nuit ; « Ajouter une classe » au bout, en pointillé */
-.prof-onglets { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 0; }
-.prof-onglet { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 18px; font: inherit; font-weight: 500; color: var(--doux); background: transparent; border: 1px solid var(--bord-fort); border-radius: var(--rayon-outil); cursor: pointer; overflow-wrap: anywhere; transition: background var(--vite), border-color var(--vite), color var(--vite), box-shadow var(--vite); }
-/* Le texte pour lecteur d'écran d'un onglet (« 1 demande ») reste dans l'onglet : sinon, quand les onglets défilent
-   (téléphone) et que les animations sont coupées, il sort de la ligne et la page déborde à droite */
-.prof-onglet { position: relative; }
-.prof-onglet:hover { color: var(--texte); background: var(--carte); border-color: var(--texte); }
-.prof-onglet[aria-pressed="true"] { font-weight: 700; color: var(--texte); background: var(--carte); border-color: var(--texte); box-shadow: inset 0 0 0 1px var(--texte); }
-/* Une demande de collègue attend dans cette classe : écrit à la suite du nom, à la couleur de l'or */
-.prof-onglet-demandes { padding-left: 10px; font-weight: 700; color: var(--or-clair); border-left: 1px solid var(--bord-fort); white-space: nowrap; }
-.prof-onglet-plus { margin-left: auto; color: var(--texte); border-style: dashed; }
-.prof-onglet-plus::before { content: "+"; margin-right: -3px; color: var(--or-clair); font-weight: 700; font-size: 1.15em; line-height: 1; }
+/* Les classes, sur l'en-tête doré : celle qu'on regarde en bleu nuit, « Ajouter une classe » au bout, en pointillé */
+.prof-onglets { display: flex; flex-wrap: wrap; gap: 10px; max-width: calc(100% - 610px); margin: 18px 0 0; }
+.prof-onglets[hidden] { display: none; }
+.tete-doree:not(:has(.tableau)) .prof-onglets { max-width: calc(100% - 330px); }
+/* position : le texte pour lecteur d'écran d'un onglet (« 1 demande ») reste dans l'onglet, sinon la page déborde au téléphone */
+.prof-onglet { position: relative; display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 6px 18px; font: 900 1.1rem/1.2 var(--titre); color: var(--texte); text-align: left; background: var(--carte); border: 0; border-radius: 14px; cursor: pointer; overflow-wrap: anywhere; transition: background var(--vite), color var(--vite); }
+.prof-onglet:hover { background: var(--fond-2); }
+.prof-onglet[aria-pressed="true"] { color: var(--sur-nuit); background: var(--nuit); }
+.prof-onglet:focus-visible { outline: 3px solid var(--encre); outline-offset: 3px; }
+/* Une demande de collègue attend dans cette classe */
+.prof-onglet-demandes { padding: 2px 9px; color: #1b2233; background: #f6d68c; border-radius: 9px; font-size: 0.875rem; white-space: nowrap; }
+.prof-onglet-plus:not([aria-pressed="true"]) { color: var(--encre); background: transparent; box-shadow: inset 0 0 0 2px var(--encre); }
+.prof-onglet-plus:not([aria-pressed="true"]):hover { background: rgba(var(--voile), 0.08); }
+.prof-onglet-plus::before { content: "+"; margin-right: -3px; font-size: 1.2em; line-height: 1; }
 
 /* Dans une classe : chaque partie a son titre posé sur le fond, puis ses cases */
-#prof-classe > section:not(.prof-demandes) { margin: 44px 0 0; padding: 0; background: none; border: 0; border-radius: 0; }
+#prof-classe > section:not(.prof-demandes) { margin: 40px 0 0; padding: 0; background: none; border: 0; border-radius: 0; }
 .prof-eleves-tete { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 24px; margin: 0 0 16px; }
 .prof-eleves-tete h2 { margin: 0; }
 .prof-eleves-tete .bouton { margin: 0; }
 .prof-eleves-outils { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .prof-maj { margin-right: 8px; color: var(--tres-doux); font-size: 0.875rem; font-variant-numeric: tabular-nums; }
 .prof-maj:empty { display: none; }
-/* Une case : fond blanc, un filet, coins de 16 px. Jamais une case dans une case. */
-.prof-case { min-width: 0; padding: 20px 24px; background: var(--carte); border: 1px solid var(--bord); border-radius: var(--rayon); }
+.prof-case { min-width: 0; padding: 20px 24px; }
 
 /* Demandes de collègues, en haut de la classe (responsable seul) : la case qui attend une réponse, teintée d'or */
-.prof-demandes { margin: 20px 0 0; padding: 16px 22px 14px; background: #fbf1d9; border: 1px solid rgba(179, 131, 42, 0.5); border-radius: var(--rayon); }
-.prof-demandes h2 { margin: 0 0 4px; font-size: 1.1875rem; }
+.prof-demandes { margin: 0 0 24px; padding: 18px 24px 16px; background: var(--or-pale); border: 2px solid var(--trait-or); border-bottom-width: 7px; border-radius: 22px; }
+.prof-demandes h2 { margin: 0 0 4px; font-size: 1.35rem; }
+.prof-demandes > .aide { margin: 0; }
 .prof-demandes .liste-profs { max-width: none; }
 .prof-demandes .bouton { min-height: 44px; padding: 9px 20px; }
 /* Bandeau d'un mode (projection, classe d'exemple) : en haut de la classe, avec le bouton pour en sortir */
-.prof-bandeau { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 18px; margin: 20px 0 0; padding: 12px 20px; background: #fbf1d9; border: 1px solid rgba(179, 131, 42, 0.5); border-radius: var(--rayon); }
+.prof-bandeau { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 18px; margin: 0 0 24px; padding: 14px 24px; background: var(--or-pale); border: 2px solid var(--trait-or); border-bottom-width: 7px; border-radius: 22px; }
 .prof-bandeau[hidden] { display: none; }
 .page-prof .prof-bandeau p { flex: 1 1 22em; max-width: none; margin: 0; line-height: 1.5; }
 .prof-bandeau .bouton { flex: none; margin: 0; min-height: 44px; padding: 9px 20px; }
@@ -159,15 +146,15 @@ html[data-monde="classe"] .entete :is(a, button):focus-visible { outline-color: 
 .page-prof #series-intro { margin: -6px 0 16px; }
 .liste-series-classe { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
 .liste-series-classe:empty { display: none; }
-.serie-classe { display: grid; grid-template-columns: minmax(0, 1fr) minmax(13rem, 16rem); column-gap: 36px; align-items: start; min-width: 0; padding: 20px 24px 16px; background: var(--carte); border: 1px solid var(--bord); border-radius: var(--rayon); }
+.serie-classe { display: grid; grid-template-columns: minmax(0, 1fr) minmax(13rem, 16rem); column-gap: 36px; align-items: start; min-width: 0; padding: 20px 24px 16px; }
 .page-prof .serie-classe-titre { grid-column: 1; max-width: none; margin: 0; overflow-wrap: anywhere; line-height: 1.4; }
-.serie-classe-titre b { display: block; font-size: 1.1875rem; letter-spacing: -0.01em; }
+.serie-classe-titre b { display: block; font: 900 1.25rem/1.25 var(--titre); letter-spacing: -0.01em; }
 .serie-classe-titre small { display: block; margin-top: 2px; color: var(--doux); font-size: 0.875rem; }
 .page-prof .serie-classe-outils { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; max-width: none; margin: 14px 0 0; }
 /* À droite : la moyenne, puis la part de la classe qui a fait la série */
 .page-prof .serie-classe-mesure { grid-column: 2; grid-row: 1; display: grid; gap: 8px; max-width: none; margin: 0; color: var(--doux); font-size: 0.875rem; line-height: 1.35; }
-.serie-classe-part b { display: block; margin-bottom: 1px; font-size: 1.25rem; font-weight: 700; line-height: 1.2; letter-spacing: -0.01em; color: var(--texte); font-variant-numeric: tabular-nums lining-nums; }
-.serie-jauge { height: 8px; border-radius: 999px; background: var(--fond-2); overflow: hidden; }
+.serie-classe-part b { display: block; margin-bottom: 1px; font: 900 1.4rem/1.2 var(--titre); letter-spacing: -0.01em; color: var(--texte); font-variant-numeric: tabular-nums lining-nums; }
+.serie-jauge { height: 8px; border-radius: 999px; background: var(--creux); overflow: hidden; }
 /* La moyenne de la classe : rouge jusqu'au tiers des points, orange jusqu'aux deux tiers, vert au-delà (prof.js, majResume) */
 .serie-jauge-part { display: block; width: 0; height: 100%; border-radius: 999px; background: var(--bord-fort); transition: width 0.5s ease; }
 .serie-jauge-part.faible { background: var(--rouge-trait); }
@@ -176,8 +163,8 @@ html[data-monde="classe"] .entete :is(a, button):focus-visible { outline-color: 
 
 /* En direct : la seule bande sombre de la page. Une ligne par élève qui répond, une case par question, pleine quand
    la question est faite. Le prof voit où en est chacun, jamais si c'est juste ou faux. */
-.direct { grid-column: 1 / -1; margin: 18px -24px 0; padding: 16px 24px 18px; color: #f3eee4; background: #13171f; color-scheme: dark; }
-.direct.en-bas, .direct:last-child { margin-bottom: -16px; border-radius: 0 0 15px 15px; }
+.direct { grid-column: 1 / -1; margin: 18px -24px 0; padding: 16px 24px 18px; color: #f3eee4; background: var(--direct); color-scheme: dark; }
+.direct.en-bas, .direct:last-child { margin-bottom: -16px; border-radius: 0 0 19px 19px; }
 .page-prof .direct-tete { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; max-width: none; margin: 0 0 12px; font-size: 0.9375rem; line-height: 1.4; }
 .direct-tete b { color: #ecd3a0; font-weight: 700; }
 .direct-temoin { flex: none; width: 9px; height: 9px; border-radius: 50%; background: #d9b26f; animation: direct-bat 1.8s ease-in-out infinite; }
@@ -240,7 +227,7 @@ html[data-monde="classe"] .entete :is(a, button):focus-visible { outline-color: 
 .cases-questions { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 27rem), 1fr)); gap: 14px; margin: 0; padding: 0; list-style: none; }
 .case-question { display: flex; flex-direction: column; min-width: 0; padding: 14px 16px 12px; background: var(--fond); border: 1px solid var(--bord); border-radius: var(--rayon); }
 .case-question-tete { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-bottom: 8px; }
-.case-question-num { display: inline-grid; place-items: center; min-width: 2.4rem; height: 2rem; padding: 0 8px; color: var(--ivoire); background: var(--nuit); border-radius: 8px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.case-question-num { display: inline-grid; place-items: center; min-width: 2.4rem; height: 2rem; padding: 0 8px; color: var(--sur-nuit); background: var(--nuit); border-radius: 8px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .case-question-vous { color: var(--or-clair); font-size: 0.8125rem; font-weight: 700; }
 .case-question-tete .case-niveau { margin-left: auto; padding: 4px 10px; border-radius: 8px; font-size: 0.875rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .page-prof .case-question-enonce { max-width: none; margin: 0 0 10px; line-height: 1.5; }
@@ -250,8 +237,8 @@ html[data-monde="classe"] .entete :is(a, button):focus-visible { outline-color: 
 .case-question-choix li:first-child { border-top: 0; }
 .lettre-choix { display: inline-grid; place-items: center; width: 1.75rem; height: 1.75rem; color: var(--doux); border-radius: 6px; box-shadow: inset 0 0 0 1px var(--bord-fort); font-size: 0.875rem; }
 .texte-choix { min-width: 0; padding-top: 2px; overflow-wrap: anywhere; }
-.case-question-choix li.bonne { background: #e6f5ec; }
-.case-question-choix li.bonne .lettre-choix { color: #fff; background: var(--vert-trait); box-shadow: none; }
+.case-question-choix li.bonne { background: var(--vert-pale); }
+.case-question-choix li.bonne .lettre-choix { color: #fff; background: #1b6b43; box-shadow: none; }
 .case-question-choix li.bonne .texte-choix { color: var(--vert-encre); font-weight: 700; }
 .case-question-choix li.choisie .lettre-choix { color: var(--rouge-encre); box-shadow: inset 0 0 0 1.5px var(--rouge-trait); }
 .case-question-choix li.nsp .texte-choix { color: var(--doux); font-style: italic; }
@@ -260,7 +247,7 @@ html[data-monde="classe"] .entete :is(a, button):focus-visible { outline-color: 
 .nom-eleve { padding: 3px 8px; border-radius: 6px; font-size: 0.8125rem; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums lining-nums; }
 .nom-eleve.juste { color: var(--vert-encre); background: var(--vert-fond); }
 .nom-eleve.faux { color: var(--rouge-encre); background: var(--rouge-fond); }
-.page-prof .case-question-attendu { margin: 0 0 8px; padding: 8px 12px; color: var(--vert-encre); background: #e6f5ec; border-radius: 10px; font-weight: 700; }
+.page-prof .case-question-attendu { margin: 0 0 8px; padding: 8px 12px; color: var(--vert-encre); background: var(--vert-pale); border-radius: 10px; font-weight: 700; }
 .case-question-corrige { margin-top: 10px; }
 .case-question-corrige summary { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 14px; color: var(--texte); background: var(--carte); border: 1px solid var(--bord-fort); border-radius: var(--rayon-outil); font-weight: 700; cursor: pointer; list-style: none; }
 .case-question-corrige summary::-webkit-details-marker { display: none; }
@@ -279,17 +266,17 @@ html[data-monde="classe"] .entete :is(a, button):focus-visible { outline-color: 
 .case-niveau.vide { color: var(--tres-doux); background: transparent; font-weight: 400; }
 .case-niveau.peu { color: var(--doux); background: transparent; box-shadow: inset 0 0 0 1px var(--bord-fort); font-weight: 500; }
 .niveau-pastille { display: inline-block; width: 14px; height: 14px; margin-right: 8px; border-radius: 4px; vertical-align: -2px; }
-.niveau-pastille.acquis { background: var(--vert-fond); box-shadow: inset 0 0 0 1px rgba(18, 92, 64, 0.4); }
-.niveau-pastille.en-cours { background: var(--ambre-fond); box-shadow: inset 0 0 0 1px rgba(107, 72, 0, 0.4); }
-.niveau-pastille.a-reprendre { background: var(--rouge-fond); box-shadow: inset 0 0 0 1px rgba(150, 32, 26, 0.4); }
+.niveau-pastille.acquis { background: var(--vert-fond); box-shadow: inset 0 0 0 1px var(--vert-trait); }
+.niveau-pastille.en-cours { background: var(--ambre-fond); box-shadow: inset 0 0 0 1px var(--ambre-trait); }
+.niveau-pastille.a-reprendre { background: var(--rouge-fond); box-shadow: inset 0 0 0 1px var(--rouge-trait); }
 .niveau-pastille.peu { box-shadow: inset 0 0 0 1px var(--bord-fort); }
 
 /* ---------- 6. Vos élèves ---------- */
 /* Choix de l'épreuve : un seul bloc de cinq cases, celle de l'épreuve vue à sa couleur */
-.prof-epreuves { position: relative; display: inline-flex; flex-wrap: wrap; gap: 2px; max-width: 100%; margin: 0 0 16px; padding: 3px; background: var(--carte); border: 1px solid var(--bord-fort); border-radius: 13px; }
-.prof-epreuve { min-height: 44px; padding: 0 18px; font: inherit; font-size: 0.9375rem; font-weight: 500; color: var(--texte); background: transparent; border: 0; border-radius: var(--rayon-outil); cursor: pointer; transition: background var(--vite), color var(--vite); }
+.prof-epreuves { position: relative; display: inline-flex; flex-wrap: wrap; gap: 2px; max-width: 100%; margin: 0 0 16px; padding: 4px; background: var(--carte); border: 2px solid var(--bord); border-radius: 17px; }
+.prof-epreuve { min-height: 44px; padding: 0 18px; font: 900 1.05rem/1.2 var(--titre); color: var(--texte); background: transparent; border: 0; border-radius: var(--rayon-outil); cursor: pointer; transition: background var(--vite), color var(--vite); }
 .prof-epreuve:hover { background: rgba(var(--accent-rgb), 0.3); }
-.prof-epreuve[aria-pressed="true"] { color: #1a1408; background: rgb(var(--accent-rgb)); font-weight: 700; }
+.prof-epreuve[aria-pressed="true"] { color: #1b2233; background: rgb(var(--accent-rgb)); }
 .prof-epreuve:focus-visible { outline-offset: 1px; }
 .prof-epreuve.sans-donnees:not([aria-pressed="true"]) { color: var(--tres-doux); }
 /* Depuis votre dernière visite */
@@ -298,16 +285,16 @@ html[data-monde="classe"] .entete :is(a, button):focus-visible { outline-color: 
 .prof-depuis .aide { margin: 0; }
 .prof-depuis b { color: var(--texte); }
 /* Classe encore vide : la phrase, puis « Voir un exemple » */
-.prof-vide { margin: 0 0 8px; padding: 20px 24px; background: var(--carte); border: 1px dashed var(--bord-fort); border-radius: var(--rayon); }
+.prof-vide { margin: 0 0 8px; padding: 20px 24px; background: var(--carte); border: 2px dashed var(--bord-fort); border-radius: 22px; }
 .prof-vide p { margin: 0 0 14px; font-size: 1.0625rem; line-height: 1.5; }
 .prof-vide .bouton { margin: 0; }
 /* La lecture en 1 minute : deux cases côte à côte, teintées par le niveau dont elles parlent */
 .prof-synthese { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 12px; margin: 0 0 12px; }
-.synthese-case { display: flex; flex-direction: column; min-width: 0; padding: 16px 22px 8px; border: 1px solid transparent; border-radius: var(--rayon); }
-.synthese-case.en-cours { color: #3f2b00; background: #fdf0c9; border-color: rgba(107, 72, 0, 0.16); }
-.synthese-case.a-reprendre { color: #4d100c; background: #fde5df; border-color: rgba(150, 32, 26, 0.16); }
-.synthese-case.acquis { color: #0b3a27; background: #dcf3e6; border-color: rgba(18, 92, 64, 0.16); }
-.page-prof .synthese-phrase { max-width: none; margin: 0; font-size: 1.0625rem; line-height: 1.45; text-wrap: balance; }
+.synthese-case { display: flex; flex-direction: column; min-width: 0; padding: 16px 22px 8px; border: 2px solid transparent; border-bottom-width: 7px; border-radius: 22px; }
+.synthese-case.en-cours { background: var(--ambre-pale); border-color: var(--ambre-trait); }
+.synthese-case.a-reprendre { background: var(--rouge-pale); border-color: var(--rouge-trait); }
+.synthese-case.acquis { background: var(--vert-pale); border-color: var(--vert-trait); }
+.page-prof .synthese-phrase { max-width: none; margin: 0; font-size: 1.125rem; line-height: 1.45; }
 .synthese-phrase b { font-weight: 700; }
 .synthese-liens { display: flex; flex-wrap: wrap; gap: 0 22px; margin: auto 0 0; padding-top: 2px; font-size: 0.9375rem; }
 .prof-synthese-lien { display: inline-flex; align-items: center; min-height: 44px; color: inherit; font-weight: 500; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; transition: text-decoration-thickness var(--vite); }
@@ -382,7 +369,7 @@ button.prof-synthese-lien[aria-pressed="true"] { font-weight: 700; text-decorati
 .prof-lire ul { max-width: 34em; margin: 0 0 4px; padding-left: 1.15em; display: grid; gap: 5px; color: var(--doux); font-size: 0.9375rem; line-height: 1.5; }
 .prof-lire .aide-liste { display: none; }
 /* Épreuve que personne n'a encore travaillée : une phrase et le lien à donner aux élèves */
-.prof-epreuve-vide { max-width: 38em; margin: 0 0 6px; padding: 20px 24px; background: var(--carte); border: 1px dashed var(--bord-fort); border-radius: var(--rayon); }
+.prof-epreuve-vide { max-width: 38em; margin: 0 0 6px; padding: 20px 24px; background: var(--carte); border: 2px dashed var(--bord-fort); border-radius: 22px; }
 .prof-epreuve-vide p { margin: 0 0 8px; font-size: 1.0625rem; line-height: 1.5; }
 .prof-epreuve-vide-lien a { overflow-wrap: anywhere; }
 .prof-epreuve-vide .bouton { margin-top: 4px; }
@@ -394,7 +381,7 @@ button.prof-synthese-lien[aria-pressed="true"] { font-weight: 700; text-decorati
 .liste-classe-tri label { flex: none; font-size: 0.875rem; color: var(--doux); }
 .liste-classe-tri select { flex: 1 1 0%; width: 100%; min-width: 0; min-height: 44px; margin: 0; }
 .liste-eleves { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.carte-eleve, .carte-classe { display: grid; gap: 4px; padding: 14px 16px; background: var(--carte); border: 1px solid var(--bord); border-radius: 14px; }
+.carte-eleve, .carte-classe { display: grid; gap: 4px; padding: 14px 16px; background: var(--carte); border: 2px solid var(--bord); border-bottom-width: 5px; border-radius: 16px; }
 .carte-eleve { width: 100%; font: inherit; color: var(--texte); text-align: left; cursor: pointer; }
 .carte-eleve:focus-visible { outline: 2px solid var(--texte); outline-offset: 2px; }
 .carte-classe { background: transparent; border-style: dashed; border-color: var(--bord-fort); }
@@ -415,7 +402,7 @@ button.prof-synthese-lien[aria-pressed="true"] { font-weight: 700; text-decorati
 /* ---------- 7. Les questions les plus ratées : un classement, dans une case ---------- */
 #prof-ratees > h2 { margin: 0 0 6px; }
 .page-prof #ratees-intro { margin: 0 0 16px; }
-.liste-ratees { list-style: none; counter-reset: rang; margin: 0; padding: 4px 24px; background: var(--carte); border: 1px solid var(--bord); border-radius: var(--rayon); }
+.liste-ratees { list-style: none; counter-reset: rang; margin: 0; padding: 4px 24px; }
 .liste-ratees:empty { display: none; }
 .ratee { counter-increment: rang; display: grid; grid-template-columns: 1.4rem minmax(0, 1fr) minmax(0, 17.5rem); column-gap: 14px; align-items: start; padding: 15px 0 13px; border-top: 1px solid var(--bord); }
 .ratee:first-child { border-top: 0; }
@@ -426,7 +413,7 @@ button.prof-synthese-lien[aria-pressed="true"] { font-weight: 700; text-decorati
 .ratee-mesure { grid-column: 3; grid-row: 1 / span 2; display: grid; gap: 8px; margin-left: 22px; padding-top: 2px; font-size: 0.875rem; line-height: 1.4; }
 .ratee-part { order: -1; color: var(--doux); }
 .ratee-part b { font-size: 1rem; font-weight: 700; color: var(--rouge); font-variant-numeric: tabular-nums lining-nums; }
-.ratee-jauge { height: 6px; border-radius: 999px; background: #f6dcd6; overflow: hidden; }
+.ratee-jauge { height: 6px; border-radius: 999px; background: var(--rouge-fond); overflow: hidden; }
 .ratee-jauge-part { display: block; height: 100%; border-radius: 999px; background: var(--rouge-trait); }
 .page-prof #ratees-vide { margin: 0; }
 #ratees-serie { margin-top: 16px; }
@@ -435,21 +422,21 @@ button.prof-synthese-lien[aria-pressed="true"] { font-weight: 700; text-decorati
    sous le tableau, le cas le plus raté dans une case teintée, puis chaque cas avec sa jauge (du plus raté au mieux réussi) ---------- */
 .tableau-classe td.col-cas { height: auto; min-width: 4.6rem; padding: 4px 8px; line-height: 1.2; }
 .tableau-classe td.col-cas:not(.case-niveau) { color: var(--tres-doux); font-weight: 400; }
-.tableau-classe .ligne-eleve td.col-cas, .tableau-classe .ligne-classe td.col-cas { border-left: 10px solid transparent; background-clip: padding-box; }
+.tableau-classe .ligne-eleve td.col-cas, .tableau-classe .ligne-classe td.col-cas { border-left: 10px solid transparent; background-clip: padding-box; border-top-left-radius: 18px 8px; border-bottom-left-radius: 18px 8px; }
 .col-cas .cas-score { display: block; }
 .col-cas .cas-nombre { display: block; font-size: 0.75rem; font-weight: 500; opacity: 0.85; }
 .tableau-classe thead th:last-child:has(.tri[data-tri="cas"]) { padding-left: 16px; }
 #prof-cas > h2 { margin: 0 0 6px; }
 .page-prof #cas-intro { margin: 0 0 16px; }
 .cas-plus-rate { margin: 0 0 12px; }
-.liste-cas { list-style: none; margin: 0; padding: 4px 24px; background: var(--carte); border: 1px solid var(--bord); border-radius: var(--rayon); }
+.liste-cas { list-style: none; margin: 0; padding: 4px 24px; }
 .cas-ligne { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 17.5rem); column-gap: 22px; align-items: center; padding: 14px 0 12px; border-top: 1px solid var(--bord); }
 .cas-ligne:first-child { border-top: 0; }
 .cas-titre { grid-column: 1; margin: 0 0 2px; font-weight: 700; line-height: 1.4; }
 .cas-ligne .ratee-info { grid-column: 1; }
 .cas-mesure { grid-column: 2; grid-row: 1 / span 2; display: flex; align-items: center; gap: 12px; }
 .cas-moyenne { flex: none; min-width: 4.2rem; padding: 5px 10px; border-radius: 8px; text-align: center; font-variant-numeric: tabular-nums lining-nums; }
-.cas-jauge { flex: 1 1 auto; height: 8px; border-radius: 999px; background: var(--fond-2); overflow: hidden; }
+.cas-jauge { flex: 1 1 auto; height: 8px; border-radius: 999px; background: var(--creux); overflow: hidden; }
 .cas-jauge-part { display: block; height: 100%; border-radius: 999px; }
 .cas-jauge.acquis .cas-jauge-part { background: var(--vert-trait); }
 .cas-jauge.en-cours .cas-jauge-part { background: var(--ambre-trait); }
@@ -457,9 +444,9 @@ button.prof-synthese-lien[aria-pressed="true"] { font-weight: 700; text-decorati
 .page-prof #cas-reste { margin: 10px 0 0; }
 
 /* ---------- 8. QR code de la classe et réglages : deux cases qui se déplient ---------- */
-.prof-qr, .prof-reglages { margin: 12px 0 0; padding: 0 24px; background: var(--carte); border: 1px solid var(--bord); border-radius: var(--rayon); }
+.prof-qr, .prof-reglages { margin: 12px 0 0; padding: 0 24px; }
 #prof-classe > .prof-series + .prof-qr, #prof-classe > section + .prof-qr, #prof-classe > section + .prof-reglages { margin-top: 44px; }
-.prof-qr > summary, .prof-reglages > summary { cursor: pointer; list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 60px; font-weight: 700; }
+.prof-qr > summary, .prof-reglages > summary { cursor: pointer; list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 64px; font: 900 1.25rem/1.2 var(--titre); }
 .prof-reglages > summary h2 { margin: 0; font: inherit; letter-spacing: 0; text-wrap: wrap; }
 .prof-qr > summary::-webkit-details-marker, .prof-reglages > summary::-webkit-details-marker, .prof-lire > summary::-webkit-details-marker { display: none; }
 .prof-qr > summary::after, .prof-reglages > summary::after, .prof-lire > summary::after { content: ""; flex: none; width: 12px; height: 8px; background: var(--or);
@@ -476,7 +463,9 @@ button.prof-synthese-lien[aria-pressed="true"] { font-weight: 700; text-decorati
 .prof-qr-texte .bilan-actions { justify-content: flex-start; }
 .prof-qr-texte .bilan-actions .bouton { margin: 0; }
 /* Plusieurs profs dans une classe */
-.onglets-nouvelle { max-width: 420px; margin: 0 0 10px; }
+.page-prof .onglets-compte { margin: 0 0 14px; background: var(--fond-2); border: 0; border-radius: 17px; }
+.page-prof .onglets-compte button { min-height: 46px; padding: 6px 8px; font: 900 1.05rem/1.2 var(--titre); color: var(--texte); border-radius: 13px; }
+.page-prof .onglets-compte button[aria-selected="true"] { color: var(--sur-nuit); background: var(--nuit); font-weight: 900; }
 .liste-profs { list-style: none; margin: 0 0 8px; padding: 0; max-width: 560px; }
 .prof-equipier { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 18px; padding: 8px 0; border-bottom: 1px solid var(--bord); }
 .prof-equipier:last-child { border-bottom: 0; }
@@ -485,25 +474,15 @@ button.prof-synthese-lien[aria-pressed="true"] { font-weight: 700; text-decorati
 .prof-equipier .prof-outil { flex: none; }
 .prof-equipier .demande-actions { justify-content: flex-end; margin-left: auto; }
 .page-prof .demande-actions { align-items: center; gap: 8px; }
-.classes-ecole .aide { margin: 4px 0 8px; }
-.liste-classes-ecole { list-style: none; margin: 0 0 4px; padding: 0; display: grid; gap: 8px; }
-.classe-ecole-ligne { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }
-.classe-ecole { flex: 1 1 100%; display: grid; gap: 2px; min-height: 44px; padding: 12px 16px; font: inherit; text-align: left; color: var(--texte); background: #fff; border: 1px solid var(--bord-fort); border-radius: 12px; cursor: pointer; overflow-wrap: anywhere; }
-.classe-ecole:hover { border-color: var(--texte); }
-.classe-ecole:focus-visible { outline: 2px solid var(--texte); outline-offset: 2px; }
-.classe-ecole[aria-pressed="true"] { border-color: var(--texte); background: #fbf1d9; box-shadow: inset 0 0 0 1px var(--texte); }
-.classe-ecole span, .classe-ecole-attente span { color: var(--doux); font-size: 0.875rem; }
-.classe-ecole-attente { flex: 1 1 220px; min-width: 0; margin: 0; display: grid; gap: 2px; line-height: 1.45; }
-.classe-ecole-ligne .demande-actions, .classe-ecole-ligne textarea { flex: 1 1 100%; }
 
 /* ---------- 9. La fiche d'un élève et le QR code en grand ---------- */
-.fenetre-eleve { position: fixed; width: min(94vw, 44rem); padding: 26px 28px 20px; overscroll-behavior: contain; border-color: var(--bord-fort); }
-.fenetre-eleve h2, .fenetre-eleve .ami-pseudo { font-family: var(--titre); font-weight: 700; letter-spacing: -0.012em; }
+.fenetre-eleve { position: fixed; width: min(94vw, 44rem); padding: 26px 28px 20px; overscroll-behavior: contain; border: 2px solid var(--bord); border-bottom-width: 7px; border-radius: 22px; }
+.fenetre-eleve h2, .fenetre-eleve .ami-pseudo { font-family: var(--titre); font-weight: 900; letter-spacing: -0.012em; }
 .page-prof .eleve-fermer { position: absolute; top: 14px; right: 16px; }
 .fenetre-eleve .eleve-tete { min-height: 64px; }
 .fenetre-eleve .eleve-tete .ami-pseudo { padding-right: 92px; }
 .fenetre-eleve .eleve-tete .ami-annee { margin-top: 16px; }
-.fenetre-eleve .ami-avatar { background: var(--or-fond); border-color: var(--or-marque); }
+.fenetre-eleve .ami-avatar { background: var(--or-fond); border-color: #edc063; }
 /* Sa vitrine de montures (montures-vitrine.js, à ouvrir d'un clic) : séparée de la suite de la fiche */
 .fenetre-eleve .vitrine-ami { margin: 0 0 18px; }
 .eleve-retirer-zone { margin-top: 18px; padding-top: 8px; border-top: 1px solid var(--bord); }
@@ -516,11 +495,11 @@ button.prof-synthese-lien[aria-pressed="true"] { font-weight: 700; text-decorati
 .eleve-jour { aspect-ratio: 1; border-radius: 3px; background: var(--fond-2); }
 .eleve-jour.fait { background: var(--nuit); }
 .eleve-epreuve { padding: 14px 0 6px; border-top: 1px solid var(--bord); }
-.eleve-epreuve h3 { margin: 0 0 8px; color: var(--accent-encre); }
+.eleve-epreuve h3 { margin: 0 0 8px; color: var(--accent-texte); }
 .eleve-epreuve .progression-bloc { margin: 0; }
 .eleve-epreuve .progression-pct { font-family: var(--corps); font-weight: 700; color: var(--texte); }
 .eleve-epreuve .progression-barre { background: var(--fond-2); }
-.eleve-epreuve .part-reussies { background: var(--accent-encre); }
+.eleve-epreuve .part-reussies { background: var(--accent-texte); }
 .eleve-epreuve .part-ratees { background: rgba(var(--accent-rgb), 0.75); }
 .eleve-themes { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 3px; }
 .eleve-theme { display: grid; grid-template-columns: minmax(0, 1fr) auto 3.8em; gap: 10px; align-items: center; font-size: 0.9375rem; }
@@ -541,12 +520,12 @@ button.prof-synthese-lien[aria-pressed="true"] { font-weight: 700; text-decorati
 .page-prof.projection :is(#prof-sous-titre, #prof-onglets, #prof-demandes, #prof-qr, #prof-series, #prof-reglages, #prof-tableau, #tableau-cadre, #liste-classe, #prof-aide-tableau, #prof-export, #prof-depuis, #bouton-projeter, .prof-filtre, .synthese-case.noms) { display: none !important; }
 .page-prof.projection .synthese-phrase { font-size: 1.5rem; }
 .page-prof.projection .ratee-enonce { max-width: 38em; font-size: 1.1875rem; }
-.projection-themes { margin: 12px 0 0; padding: 20px 24px 22px; background: var(--carte); border: 1px solid var(--bord); border-radius: var(--rayon); }
+.projection-themes { margin: 12px 0 0; padding: 20px 24px 22px; }
 .projection-themes h3 { margin: 0 0 16px; font-size: 1.1875rem; }
 .liste-projection { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
 .projection-theme { display: grid; grid-template-columns: minmax(7em, 15em) minmax(5em, 1fr) 4.4em; gap: 6px 22px; align-items: center; font-size: 1.25rem; line-height: 1.3; }
 .projection-nom { min-width: 0; overflow-wrap: anywhere; }
-.projection-jauge { height: 16px; border-radius: 999px; background: var(--fond-2); overflow: hidden; }
+.projection-jauge { height: 16px; border-radius: 999px; background: var(--creux); overflow: hidden; }
 .projection-jauge-part { display: block; height: 100%; border-radius: 999px; background: var(--tres-doux); }
 .projection-jauge-part.acquis { background: var(--vert-trait); }
 .projection-jauge-part.en-cours { background: var(--ambre-trait); }
@@ -557,60 +536,104 @@ button.prof-synthese-lien[aria-pressed="true"] { font-weight: 700; text-decorati
 .projection-theme:has(.projection-chiffre.vide) .projection-jauge { display: none; }
 
 /* ---------- 11. Page de gestion (David) ---------- */
-.gestion-message { width: 100%; max-width: 560px; margin: 6px 0 0; line-height: 1.45; font-size: 0.9375rem; }
-.liste-codes { list-style: none; margin: 0; padding: 0; display: grid; }
-.code-prof { padding: 12px 0; border-top: 1px solid var(--bord); }
-.code-prof:first-child { border-top: 0; }
-.code-prof-tete { margin: 0 0 2px; overflow-wrap: anywhere; }
-.gestion-demande { margin-top: 10px; padding: 10px 14px; background: #fbf1d9; border: 1px solid rgba(179, 131, 42, 0.5); border-radius: 12px; }
+.gestion-message { width: 100%; margin: 6px 0 0; line-height: 1.45; font-size: 0.9375rem; }
+.page-gestion p { max-width: 46em; }
+.page-gestion h2 { margin: 0 0 6px; font-size: 1.6rem; }
+.gestion-refuse { max-width: 620px; }
+.gestion-case { margin: 0; padding: 22px 26px 24px; }
+.gestion-haut { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 10px 24px; margin: 0 0 16px; }
+.gestion-haut > div { min-width: 0; }
+.gestion-haut p { margin: 0; }
+.gestion-chercher { display: grid; gap: 4px; width: min(100%, 20rem); font-size: 0.9375rem; }
+.gestion-chercher input { width: 100%; margin: 0; }
+.gestion-classes { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 25rem), 1fr)); gap: 14px; align-items: start; }
+.gestion-classe { display: flex; flex-direction: column; min-width: 0; padding: 18px 20px 16px; }
+html[data-monde="classe"] .gestion-classe.attend { border-color: var(--trait-or); background: var(--or-pale); }
+.gestion-classe h3 { margin: 0; font-size: 1.3rem; line-height: 1.2; overflow-wrap: anywhere; }
+.gestion-classe > .aide { margin: 3px 0 0; overflow-wrap: anywhere; }
+.gestion-demande { margin-top: 12px; padding: 12px 14px; background: var(--carte); border: 2px solid var(--trait-or); border-radius: 14px; }
 .gestion-demande p { margin: 0 0 8px; overflow-wrap: anywhere; }
-.gestion-demande-longue { background: #fde5df; border-color: rgba(179, 38, 30, 0.5); }
+.gestion-demande-longue { border-color: var(--rouge-trait); }
 .gestion-demande-longue b { color: var(--rouge); }
-.gestion-profs { list-style: none; margin: 6px 0 0; padding: 0; }
+.gestion-profs { list-style: none; margin: 10px 0 0; padding: 0; border-top: 2px solid var(--creux); }
 .gestion-retire { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; padding: 8px 0 0; }
 .gestion-retire p { margin: 0; flex: 1 1 220px; min-width: 0; overflow-wrap: anywhere; }
-.code-prof-code { margin-right: 6px; letter-spacing: 0.08em; color: var(--or-clair); }
-.code-prof .code-prof-etat { margin: 0 0 8px; font-size: 0.875rem; }
+.gestion-bas { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; margin-top: auto; padding-top: 12px; }
+.gestion-bas .prof-outil.outil-supprimer { margin: 0; color: var(--rouge); background: var(--carte); border-color: var(--rouge-trait); }
+.gestion-bas .prof-outil.outil-supprimer:hover { background: var(--rouge-pale); }
+.gestion-serie-zone { margin-top: 44px; }
+.fenetre-confirmer b { overflow-wrap: anywhere; }
+
+/* ---------- 11 bis. Page « Pour les profs » ---------- */
+.page-pour-profs > section { margin-top: 44px; }
+.page-pour-profs h2 { margin: 0 0 14px; font-size: 1.6rem; line-height: 1.15; }
+.page-pour-profs :is(p, li, dd) { max-width: 38em; line-height: 1.55; text-wrap: pretty; }
+.page-pour-profs p { margin: 0 0 12px; }
+.tete-boutons { margin: 0; }
+.tete-boutons .bouton { margin-top: 14px; }
+.pp-exemple { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+.pp-exemple figure { margin: 0; }
+.pp-exemple img { display: block; width: 100%; height: auto; border: 2px solid var(--bord); border-bottom-width: 7px; border-radius: 22px; }
+.pp-exemple figcaption { margin-top: 10px; }
+.pp-fonctions { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: 14px; margin: 0; }
+.pp-fonctions dt { margin: 0 0 6px; font: 900 1.25rem/1.2 var(--titre); letter-spacing: -0.012em; }
+.pp-fonctions dd { margin: 0; }
+.pp-deux { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 48px; }
+.liens-epreuves { list-style: none; margin: 0; padding: 0; }
+.liens-epreuves li { display: grid; padding: 9px 0; border-top: 2px solid var(--creux); }
+.liens-epreuves .nom { font-weight: 700; }
+.liens-epreuves a { justify-self: start; padding: 5px 0; overflow-wrap: anywhere; }
+.adresse-prof { overflow-wrap: anywhere; }
+.page-pour-profs .contact-prof { display: flex; flex-wrap: wrap; gap: 10px 12px; margin: 16px 0 0; max-width: none; }
+.contact-prof .bouton { margin-top: 0; }
+@media (max-width: 860px) {
+  .pp-exemple, .pp-deux { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 720px) {
+  .page-pour-profs h2 { font-size: 1.4rem; }
+}
 
 /* ---------- 12 bis. Créer ou modifier une série de classe (qcm.html#creer/classe/CODE) ---------- */
-/* Les règles de l'écran sont dans style.css (partagées avec l'élève) ; ici seulement ce que le monde clair change. */
-html[data-monde="classe"] .bouton:disabled { color: var(--doux); background: var(--fond-2); box-shadow: inset 0 0 0 1px var(--bord); opacity: 1; }
-html[data-monde="classe"] .creer-coche { border-color: var(--or); }
-html[data-monde="classe"] .creer-question:hover { background: var(--carte-survol); }
-/* Les questions du site : une case blanche, une ligne par question */
-html[data-monde="classe"] .creer-liste { padding: 0 18px; background: var(--carte); border: 1px solid var(--bord); border-radius: var(--rayon); }
+/* Les règles de l'écran sont dans style.css (partagées avec l'élève) ; ici, les questions et la série dans leurs cases. */
+html[data-monde="classe"] .creer-liste { padding: 0 18px; background: var(--carte); border: 2px solid var(--bord); border-bottom-width: 7px; border-radius: 22px; }
 html[data-monde="classe"] .creer-liste li:first-child { border-top: 0; }
 html[data-monde="classe"] .creer-liste li:last-child { border-bottom: 0; }
-html[data-monde="classe"] .creer-barre { box-shadow: 0 8px 20px rgba(19, 23, 31, 0.16); }
 @media (min-width: 960px) {
   /* La série, à droite : une case blanche qui reste à l'écran */
-  html[data-monde="classe"] .creer-panneau { padding: 22px 20px 20px 24px; background: var(--carte); border: 1px solid var(--bord); border-radius: var(--rayon); }
+  html[data-monde="classe"] .creer-panneau { padding: 22px 20px 20px 24px; background: var(--carte); border: 2px solid var(--bord); border-bottom-width: 7px; border-radius: 22px; }
 }
 
 /* ---------- 12. Écrans étroits ---------- */
+@media (min-width: 721px) and (max-width: 1020px) {
+  .prof-onglets { max-width: calc(100% - 390px); }
+  .prof-entree { grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr); gap: 18px; }
+}
 @media (max-width: 900px) {
   .serie-classe-detail { grid-template-columns: minmax(0, 1fr); gap: 22px; }
 }
 @media (max-width: 720px) {
-  /* La barre d'onglets du site passe ici sur une page claire : fond plein, rien ne se lit au travers */
-  html[data-monde="classe"] .entete nav { background: #ffffff; }
   .tableau-classe-cadre, #prof-legende { display: none; }
   .liste-classe:not([hidden]) { display: block; }
-  .prof-tableau { padding: 0; background: none; border: 0; border-radius: 0; }
+  html[data-monde="classe"] .prof-tableau { padding: 0; background: none; border: 0; border-radius: 0; }
   .prof-aide-tableau { border-top: 0; }
   .prof-aide-tableau.deborde .aide-glisser, .prof-lire .aide-tableau { display: none; }
   .prof-lire .aide-liste { display: list-item; }
   /* Les classes sur une ligne qui défile */
-  .prof-onglets { flex-wrap: nowrap; margin: 0 -18px; padding: 0 18px 2px; overflow-x: auto; scrollbar-width: none; }
+  .prof-onglets.prof-onglets.prof-onglets { flex-wrap: nowrap; max-width: none; margin: 14px -16px 0; padding: 3px 16px; overflow-x: auto; scrollbar-width: none; }
   .prof-onglets::-webkit-scrollbar, .prof-epreuves::-webkit-scrollbar { display: none; }
   .prof-onglet { flex: none; overflow-wrap: normal; white-space: nowrap; }
-  .prof-onglet-plus { margin-left: 0; }
+  .tete-doree:has(.prof-onglets:not([hidden])) .td-dedans { min-height: 0; padding-bottom: 26px; }
+  .page-prof .tete-doree h1 { min-height: 92px; }
+  .prof-entree, .prof-entree:has(> .prof-apercu[hidden]) { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .prof-entree > section, .prof-apercu { padding: 18px 17px 20px; }
+  .page-prof h2, .page-gestion h2 { font-size: 1.4rem; }
+  .gestion-case { padding: 18px 17px 20px; }
   #prof-classe > section:not(.prof-demandes) { margin-top: 34px; }
   #prof-classe > section + .prof-qr, #prof-classe > section + .prof-reglages { margin-top: 34px; }
   .prof-maj { flex-basis: 100%; margin: 0; }
   /* Les cinq épreuves tiennent sur une ligne */
   .prof-epreuves { display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
-  .prof-epreuve { flex: 1 0 auto; padding: 0 8px; }
+  .prof-epreuve { flex: 1 0 auto; padding: 0 7px; font-size: 0.98rem; }
   /* Une série : la moyenne et sa jauge passent sous le titre, puis les outils */
   .serie-classe { grid-template-columns: minmax(0, 1fr); padding: 16px 16px 12px; }
   .page-prof .serie-classe-mesure { grid-column: 1; grid-row: auto; margin-top: 10px; }
@@ -636,7 +659,6 @@ html[data-monde="classe"] .creer-barre { box-shadow: 0 8px 20px rgba(19, 23, 31,
   .qr-carte { max-width: 240px; }
 }
 @media (max-width: 520px) {
-  .prof-onglets { margin: 0 -16px; padding: 0 16px 2px; }
   .prof-demandes { padding: 14px 18px 12px; }
   .projection-themes { padding: 16px; }
   .projection-theme { grid-template-columns: minmax(0, 1fr) 4.2em; font-size: 1rem; }
@@ -657,16 +679,16 @@ html[data-monde="classe"] .creer-barre { box-shadow: 0 8px 20px rgba(19, 23, 31,
   .serie-jauge-part { transition: none; }
 }
 
-/* « Mes séries » du prof (qcm.html#mes-series/classe/CODE, 4 déc. 2026) : cases à l'encre, état en couleur */
-html[data-monde="classe"] .series-onglets { border-radius: calc(var(--rayon-outil) + 3px); }
-html[data-monde="classe"] .series-onglets a, html[data-monde="classe"] .outil-serie { border-radius: var(--rayon-outil); }
-html[data-monde="classe"] .series-onglets a[aria-current="page"],
-html[data-monde="classe"] .outil-serie.principal { color: var(--ivoire); background: var(--nuit); border-color: var(--nuit); }
-html[data-monde="classe"] .series-onglets a[aria-current="page"] .series-onglets-n { background: rgba(255, 255, 255, 0.2); }
-html[data-monde="classe"] .ma-serie { --trait: var(--ambre-trait); --etat-fond: var(--ambre-fond); --etat-texte: var(--ambre-encre); box-shadow: 0 1px 2px rgba(19, 23, 31, 0.06); }
+/* « Mes séries » du prof (qcm.html#mes-series/classe/CODE, 4 déc. 2026) : l'état en couleur */
+html[data-monde="classe"] .ma-serie { --trait: var(--ambre-trait); --etat-fond: var(--ambre-fond); --etat-texte: var(--ambre-encre); }
 html[data-monde="classe"] .ma-serie.envoyee { --trait: var(--vert-trait); --etat-fond: var(--vert-fond); --etat-texte: var(--vert-encre); }
-html[data-monde="classe"] .outil-serie { background: var(--carte); }
-html[data-monde="classe"] .outil-serie:hover { background: var(--carte-survol); }
 html[data-monde="classe"] .outil-serie.outil-supprimer { color: var(--rouge); }
-html[data-monde="classe"] .ma-serie-envoi a, html[data-monde="classe"] .ma-serie-statut a { color: var(--or-clair); }
 .prof-series-boutons { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
+@media (max-width: 720px) {
+  /* « Mes séries » et « Créer une série » tiennent côte à côte */
+  .prof-series-boutons { width: 100%; }
+  .prof-series-boutons .bouton { flex: 1 1 auto; justify-content: center; padding-left: 12px; padding-right: 12px; }
+}
+/* Ses séries rangées : les mêmes cases que le reste, l'état se lit dans sa bande de couleur */
+html[data-monde="classe"] .ma-serie { border: 2px solid var(--bord); border-bottom-width: 7px; border-radius: 22px; }
+html[data-monde="classe"] .ma-serie .outil-serie { border-width: 2px; border-bottom-width: 4px; border-radius: var(--rayon-outil); }
