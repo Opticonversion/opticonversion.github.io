@@ -48,11 +48,12 @@
   const point = (x, y, c = "") => `<circle cx="${n(x)}" cy="${n(y)}" r="3.2" class="${c ? "so-f-" + c : "so-f"}"/>`;
 
   // Œil en coupe, de rayon r (défaut 40), qui regarde à gauche. Rétine en x + 0,92 r ; plan de réfraction en x − 1,05 r
+  // o.pupille : demi-ouverture de l'iris (défaut 9, pour r = 40 ; 27 : pas d'iris)
   // o.cristallin : "bombe" (il accommode), "opaque", "aucun" (aphaque), "implant" ; o.nerf : false ; o.long : allongement axial en px (myope > 0)
-  const oeil = (x, y, r = 40, o = {}) => { const k = r / 40, X = v => n(x + v * k), Yy = v => n(y + v * k), d = (o.long || 0) / k, rx = 40 + d / 2, cx = d / 2;
+  const oeil = (x, y, r = 40, o = {}) => { const k = r / 40, X = v => n(x + v * k), Yy = v => n(y + v * k), d = (o.long || 0) / k, rx = 40 + d / 2, cx = d / 2, pu = o.pupille || 9;
     return `<ellipse cx="${X(cx)}" cy="${n(y)}" rx="${n(rx * k)}" ry="${n(r)}" fill="url(#so-vitre)" stroke="#fff" stroke-width="${n(5 * k)}"/><ellipse cx="${X(cx)}" cy="${n(y)}" rx="${n((rx + 2.5) * k)}" ry="${n(42.5 * k)}" class="so-sclere"/><path d="M${X(12 + d)} ${Yy(-36)}A${n((38 + d / 2) * k)} ${n(38 * k)} 0 0 1 ${X(12 + d)} ${Yy(36)}" fill="none" stroke="#d9583f" stroke-width="${n(4 * k)}"/>`
       + (o.nerf === false ? "" : `<path d="M${X(37 + d)} ${Yy(13)}l${n(17 * k)} ${n(7 * k)}M${X(34 + d)} ${Yy(20)}l${n(16 * k)} ${n(9 * k)}" stroke="#e2b04a" stroke-width="${n(4 * k)}"/>`)
-      + `<path d="M${X(-35)} ${Yy(-22)}Q${X(-56)} ${n(y)} ${X(-35)} ${Yy(22)}" fill="#dff2fb" stroke="#7db7d6" stroke-width="${n(2 * k)}"/><path d="M${X(-29)} ${Yy(-27)}V${Yy(-9)}M${X(-29)} ${Yy(27)}V${Yy(9)}" stroke="#8a4f1f" stroke-width="${n(5 * k)}"/>`
+      + `<path d="M${X(-35)} ${Yy(-22)}Q${X(-56)} ${n(y)} ${X(-35)} ${Yy(22)}" fill="#dff2fb" stroke="#7db7d6" stroke-width="${n(2 * k)}"/><path d="M${X(-29)} ${Yy(-27)}V${Yy(-pu)}M${X(-29)} ${Yy(27)}V${Yy(pu)}" stroke="#8a4f1f" stroke-width="${n(5 * k)}"/>`
       + (o.cristallin === "aucun" ? "" : `<ellipse cx="${X(-20)}" cy="${n(y)}" rx="${n((o.cristallin === "bombe" ? 11 : o.cristallin === "implant" ? 3.5 : 7) * k)}" ry="${n((o.cristallin === "implant" ? 13 : 16) * k)}" ${o.cristallin === "opaque" ? 'fill="#b9b3a4" stroke="#7d7666"' : 'fill="url(#so-verre)" stroke="#4d93bd"'}/>`); };
   // Lumière dans l'œil : faisceau de demi-hauteur h venu de x0, qui converge à d px de la rétine (d < 0 : devant, myope ; d > 0 : derrière)
   // o.depuis : x d'un point proche (sinon parallèle). Rend aussi la tache rouge sur la rétine.

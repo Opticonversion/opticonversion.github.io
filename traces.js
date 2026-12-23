@@ -197,6 +197,7 @@
     });
     const clip = el("clipPath", { id: "t-cadre" }, defs);
     el("rect", { x: 0, y: 0, width: W, height: H }, clip);
+    svg.classList.toggle("a-decor", !!(S.schema || S.meca) && reelPossible());
     if (S.schema) { dessinerSchema(); return; }
     if (S.meca) { dessinerMeca(); return; }
     if (S.zoom) { dessinerOeilGrossi(); return; }
@@ -319,7 +320,7 @@
   try { vueCopie = localStorage.getItem("atelier-vue") === "copie"; } catch (e) {}
   function majVue() {
     const b = $("vue-dessin");
-    document.querySelector(".feuille").classList.toggle("en-copie", vueCopie);
+    svg.classList.toggle("en-copie", vueCopie);          // sur le dessin lui-même : la loupe, qui le recopie, suit
     if (!b) return;
     b.hidden = !reelPossible();
     b.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String((x.dataset.vue === "copie") === vueCopie)));
@@ -1108,7 +1109,7 @@
       if (vieille) {
         copie = svg.cloneNode(true);
         ["id", "role", "tabindex", "style", "aria-labelledby", "aria-describedby"].forEach(a => copie.removeAttribute(a));
-        copie.setAttribute("class", "trace");
+        copie.setAttribute("class", "trace" + ["a-decor", "en-copie"].filter(c => svg.classList.contains(c)).map(c => " " + c).join(""));
         boite.replaceChildren(copie);
         vieille = false;
       }
@@ -2172,10 +2173,9 @@
     ];
   }
 
-  function dessinerCouple() {
+  function dessinerCouple(g) {
     const c = S.co, sch = S.schema, r = CO.r, Q = CO.yeux, T = CO.T, fix = c.fixateur, dev = c.devie;
     const pose = id => S.etiq[id];
-    const g = el("g", { class: "s-schema" });
     // Repères : la médiane (de T au milieu des yeux) et la ligne des centres
     el("line", { x1: T.x, y1: T.y, x2: T.x, y2: Q.OG.y, class: "s-repere" }, g);
     el("line", { x1: Q.OG.x, y1: Q.OG.y, x2: Q.OD.x, y2: Q.OD.y, class: "s-repere" }, g);
@@ -2242,21 +2242,22 @@
     // Ce que voit le sujet (vue de face), en haut à droite
     const P = sch.perception, cx = CO.C.x;
     texte(cx, 21, "Vu par le sujet", "centre s-note", g);
+    const vu = el("g", { class: "s-vu", "data-cadre": sch.filtres ? `${cx - 41} 25 82 33` : `${cx - 25} 25 50 29` }, g);
     if (sch.filtres) {
       // Worth : les symboles vus par chaque œil, de sa couleur, côte à côte (5 symboles = diplopie)
       const cote = { droite: 1, gauche: -1 }[P.cote], autre = P.oeil === "OD" ? "OG" : "OD";
       const groupe = (o, k) => {
         const rouge = sch.filtres[o] === "rouge", x0 = cx + k * 24, pts = rouge ? [[0, 33], [0, 51]] : [[-7, 32], [7, 32], [0, 50]];
-        pts.forEach(([dx, y]) => el("circle", { cx: x0 + dx, cy: y, r: 4.6, class: rouge ? "s-point-rouge" : "", style: rouge ? "" : "fill:" + VERT_WORTH }, g));
+        pts.forEach(([dx, y]) => el("circle", { cx: x0 + dx, cy: y, r: 4.6, class: rouge ? "s-point-rouge" : "", style: rouge ? "" : "fill:" + VERT_WORTH }, vu));
       };
       groupe(P.oeil, cote); groupe(autre, -cote);
       texte(cx, 72, "5 symboles", "centre s-note", g);
     }
     const sx = (P.cote === "droite" ? 1 : -1) * 22;
     if (!sch.filtres) {
-      el("circle", { cx: cx - sx / 2, cy: 38, r: 3.6, class: "s-point-or" }, g);
-      if (/raie/.test(P.image)) el("line", { x1: cx + sx / 2, y1: 24, x2: cx + sx / 2, y2: 52, class: "s-dissociateur fin" }, g);
-      else el("circle", { cx: cx + sx / 2, cy: 38, r: 4.2, class: "s-point-rouge" }, g);
+      el("circle", { cx: cx - sx / 2, cy: 39.5, r: 3.6, class: "s-point-or" }, vu);
+      if (/raie/.test(P.image)) el("line", { x1: cx + sx / 2, y1: 29, x2: cx + sx / 2, y2: 50, class: "s-dissociateur fin" }, vu);
+      else el("circle", { cx: cx + sx / 2, cy: 39.5, r: 4.2, class: "s-point-rouge" }, vu);
     }
     if (P.ecart) {
       el("line", { x1: cx - sx / 2, y1: 60, x2: cx + sx / 2, y2: 60, class: "s-cote", "marker-start": "url(#pointe-axe)", "marker-end": "url(#pointe-axe)" }, g);
@@ -2604,7 +2605,14 @@
       const m = el("pattern", { id: "s-hachures", width: 7, height: 7, patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" }, defs);
       el("line", { x1: 0, y1: 0, x2: 0, y2: 7, class: "s-hachure-trait" }, m);
     }
-    T.dessiner(el("g", { class: "s-schema" }));
+    const g = el("g", { class: "s-schema" });
+    T.dessiner(g);
+    // Vue « Réel » : les vrais objets, sous le schéma (traces-reel.js)
+    if (reelPossible()) {
+      const d = el("g", { class: "t-decor", "aria-hidden": "true", "clip-path": "url(#t-cadre)" });
+      svg.insertBefore(d, g);
+      d.innerHTML = DecorReel.schema(S, g);
+    }
     legende();
   }
   // Petits dessins communs
@@ -3312,9 +3320,9 @@
         el("line", { x1: fC.x, y1: fC.y, x2: C.x + e * dx, y2: 96, class: "s-exterio devie", "marker-end": "url(#pointe-image)" }, g);
         texte(C.x + e * (dx + 5), 92, "T''" + minus(dev), (e > 0 ? "" : "droite") + " petit-etiq or", g);
         // Ce que voit le sujet : la ligne de l'œil fixateur, et celle de l'œil au prisme décalée
-        const cx = C.x, sx = e * 26;
-        ligne(g, cx, 30, cx, 56, "s-exterio");
-        ligne(g, cx + sx, 30, cx + sx, 56, "s-exterio devie");
+        const cx = C.x, sx = e * 26, vu = el("g", { class: "s-vu", "data-cadre": `${cx + sx / 2 - 27} 26 54 32` }, g);
+        ligne(vu, cx, 31, cx, 53, "s-exterio");
+        ligne(vu, cx + sx, 31, cx + sx, 53, "s-exterio devie");
         texte(cx - e * 5, 70, minus(fix).toUpperCase(), "s-note " + (e > 0 ? "droite" : ""), g);
         texte(cx + sx + e * 5, 70, minus(dev).toUpperCase(), "s-note or-note " + (e > 0 ? "" : "droite"), g);
       }
@@ -3439,7 +3447,7 @@
   };
 
   const TYPES_SCHEMA = {
-    "couple-oculaire": { dessiner: () => dessinerCouple(), emplacements: () => emplacementsCouple(), conclusions: () => phrasesCouple(),
+    "couple-oculaire": { dessiner: g => dessinerCouple(g), emplacements: () => emplacementsCouple(), conclusions: () => phrasesCouple(),
       legende: "C'est ce que le correcteur cherche en premier : la vue, les deux yeux complets, l'œil fixateur et le dissociateur.",
       bravo: "Nature, valeur, et base du prisme : les trois y sont." },
     "oeil-reduit": TYPE_OEIL, "parcours": TYPE_PARCOURS, "image-retinienne": TYPE_IMAGE, "aniseiconie": TYPE_ANISEICONIE, "prisme-vertical": TYPE_PRISME,
@@ -3590,24 +3598,29 @@
     } else if (forme === "verre") {
       const [cx, cy, h, e] = v, ep = e || Math.max(6, h * 0.28);
       el("path", { d: `M${cx} ${cy - h} Q${cx + ep} ${cy} ${cx} ${cy + h} Q${cx - ep} ${cy} ${cx} ${cy - h} Z`, class: "m-verre" }, gp);
-    } else if (forme === "dents") {
-      const [x1, y1, x2, y2, pas, haut] = v, L = Math.hypot(x2 - x1, y2 - y1) || 1, u = { x: (x2 - x1) / L, y: (y2 - y1) / L }, n = { x: u.y * haut, y: -u.x * haut };
-      let d = `M${x1} ${y1}`;
-      for (let s = 0; s + pas <= L + 0.01; s += pas) {
-        const P = k => ({ x: x1 + u.x * (s + k * pas), y: y1 + u.y * (s + k * pas) });
-        const a = P(0.2), b = P(0.35), c = P(0.65), e2 = P(0.8);
-        d += ` L${a.x} ${a.y} L${b.x + n.x} ${b.y + n.y} L${c.x + n.x} ${c.y + n.y} L${e2.x} ${e2.y} L${P(1).x} ${P(1).y}`;
-      }
-      el("path", { d, class: "m-forme m-plein m-dents" }, gp);
-    } else if (forme === "roue") {
-      const [cx, cy, r, nd] = v, pts = [];
-      for (let k = 0; k < nd * 4; k++) {
-        const a = (k / (nd * 4)) * 2 * Math.PI, rr = k % 4 < 2 ? r : r - Math.max(2.5, r * 0.16);
-        pts.push((cx + rr * Math.cos(a)).toFixed(1) + " " + (cy + rr * Math.sin(a)).toFixed(1));
-      }
-      el("path", { d: "M" + pts.join(" L") + " Z", class: "m-forme m-plein" }, gp);
-      el("circle", { cx, cy, r: Math.max(2, r * 0.28), class: "m-moyeu" }, gp);
+    } else if (forme === "dents") el("path", { d: cheminDents(v), class: "m-forme m-plein m-dents" }, gp);
+    else if (forme === "roue") {
+      el("path", { d: cheminRoue(v), class: "m-forme m-plein" }, gp);
+      el("circle", { cx: v[0], cy: v[1], r: Math.max(2, v[2] * 0.28), class: "m-moyeu" }, gp);
     }
+  }
+  function cheminDents([x1, y1, x2, y2, pas, haut]) {
+    const L = Math.hypot(x2 - x1, y2 - y1) || 1, u = { x: (x2 - x1) / L, y: (y2 - y1) / L }, n = { x: u.y * haut, y: -u.x * haut };
+    let d = `M${x1} ${y1}`;
+    for (let s = 0; s + pas <= L + 0.01; s += pas) {
+      const P = k => ({ x: x1 + u.x * (s + k * pas), y: y1 + u.y * (s + k * pas) });
+      const a = P(0.2), b = P(0.35), c = P(0.65), e2 = P(0.8);
+      d += ` L${a.x} ${a.y} L${b.x + n.x} ${b.y + n.y} L${c.x + n.x} ${c.y + n.y} L${e2.x} ${e2.y} L${P(1).x} ${P(1).y}`;
+    }
+    return d;
+  }
+  function cheminRoue([cx, cy, r, nd]) {
+    const pts = [];
+    for (let k = 0; k < nd * 4; k++) {
+      const a = (k / (nd * 4)) * 2 * Math.PI, rr = k % 4 < 2 ? r : r - Math.max(2.5, r * 0.16);
+      pts.push((cx + rr * Math.cos(a)).toFixed(1) + " " + (cy + rr * Math.sin(a)).toFixed(1));
+    }
+    return "M" + pts.join(" L") + " Z";
   }
 
   function dessinerMeca() {
@@ -3631,11 +3644,15 @@
     });
     // Les pièces : le groupe de la pièce qui bouge est à part (on l'anime)
     const anime = S.anime ? liaisonDe(S.anime) : null, bouge = anime ? Mecanique.classeDe(M, mobileDe(anime)) : [];
-    const gPieces = el("g", { class: S.fin ? "m-estompe" : "" });     // à la fin, les pièces s'effacent derrière le schéma cinématique
+    const gPieces = el("g", { class: (S.fin ? "m-estompe" : "") + (S.groupes ? " m-groupes" : "") });     // à la fin, les pièces s'effacent derrière le schéma cinématique
+    const enVrai = reelPossible();
     const gFixe = el("g", {}, gPieces), gBouge = el("g", { id: "m-bouge" }, gPieces);
     M.pieces.forEach(p => {
       const gp = el("g", { class: "m-piece " + couleurPiece(p.id) + (S.touche ? " m-touchable" : "") + (S.marquee === p.id ? " m-marquee" : ""), "data-piece": p.id }, bouge.includes(p.id) ? gBouge : gFixe);
-      (p.formes || []).forEach(f => dessinerForme(gp, f));
+      // Les deux dessins de la pièce : les tons plats de la copie, et sa vraie matière (traces-reel.js) ; style.css montre l'un ou l'autre
+      const gc = el("g", { class: enVrai ? "t-copie" : "", "data-piece": p.id }, gp);
+      (p.formes || []).forEach(f => dessinerForme(gc, f));
+      if (enVrai) el("g", { class: "t-reel" }, gp).innerHTML = DecorReel.matiere(S.N.id, p, couleurPiece(p.id).slice(3), { dents: cheminDents, roue: cheminRoue });
     });
     // Repères des pièces : un numéro cerclé relié à la pièce (comme une nomenclature de sujet)
     M.pieces.forEach(p => {
@@ -3693,6 +3710,7 @@
     };
     function image(t) {
       if (S !== sc || !g.isConnected) return;
+      t = Math.max(t, debut);              // la première image peut porter une heure un rien plus ancienne que l'appui
       const n = Math.min(phases.length - 1, Math.floor((t - debut) / duree));
       const loc = ((t - debut) - n * duree) / duree;
       if (t - debut >= duree * phases.length) { g.removeAttribute("transform"); svg.querySelectorAll(".m-repere-bouge").forEach(r => r.classList.remove("m-repere-bouge")); return; }

@@ -13,7 +13,7 @@
 // =====================================================================
 
 // <versionner> (partie écrite par versionner.py, ne pas modifier à la main)
-const VERSION = "6332c8f9f8";
+const VERSION = "24bcfa17ef";
 const FICHIERS = [
   "accueil.css?v=5c01ed87",
   "accueil.js?v=626c42ff",
@@ -217,6 +217,7 @@ const FICHIERS = [
   "img/debout-diosl.svg",
   "img/debout-panda.svg",
   "img/debout-renarde.svg",
+  "img/ecaille.png",
   "img/icone-192.png",
   "img/icone-512.png",
   "img/icone-apple-180.png",
@@ -351,7 +352,7 @@ const FICHIERS = [
   "questions-U5.js?v=e2d9b2a9",
   "recherche.js?v=0af7b93d",
   "rythme.js?v=a9334961",
-  "schemas-objets.js?v=7eddce58",
+  "schemas-objets.js?v=4fdd89bd",
   "schemas-questions-U3.js?v=6f3cc630",
   "schemas-questions-U41.js?v=f4fab842",
   "schemas-questions-U42.js?v=dbd59803",
@@ -391,7 +392,7 @@ const FICHIERS = [
   "specificites-U42.js?v=33080df6",
   "specificites-U43.js?v=d64dab99",
   "specificites-U5.js?v=67020765",
-  "style.css?v=a0a8a4f9",
+  "style.css?v=1edfacd2",
   "sujets-U3.js?v=57dee90f",
   "sujets-U41.js?v=85599410",
   "sujets-U42.js?v=c6f50368",
@@ -401,9 +402,9 @@ const FICHIERS = [
   "traces-U43.js?v=5a77250b",
   "traces-U5.js?v=6c873d8a",
   "traces-controle.js?v=1abad619",
-  "traces-reel.js?v=ed45d768",
+  "traces-reel.js?v=9b0604cc",
   "traces.html",
-  "traces.js?v=9402683c",
+  "traces.js?v=680b412c",
   "videos.js?v=3f2ec5a5",
   "vivant.js?v=a68ef2c9",
   "volet-amis.js?v=4551a542"
