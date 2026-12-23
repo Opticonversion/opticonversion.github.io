@@ -1,5 +1,5 @@
 // Schémas dessinés par le code dans la correction d'une question (QCM et bilan d'examen blanc).
-// Les dessins sont dans schemas-questions-<épreuve>.js, leurs outils dans definitions-schemas.js et schemas-objets.js : ces fichiers ne sont
+// Les dessins sont dans schemas-questions-<épreuve>.js, leurs outils dans schemas-objets.js : ces fichiers ne sont
 // chargés que si l'élève ouvre une question de l'épreuve. Leurs adresses (avec ?v=) sont dans <template id="schemas-a-charger">.
 // Contrôle des dessins : node notes/tests/tester-schemas-questions.js U5
 (function () {
@@ -21,7 +21,7 @@
 
   // Dès que la question est affichée : les dessins sont prêts quand l'élève répond
   window.preparerSchemas = epreuve => dessins(epreuve) ? Promise.resolve() :
-    Promise.all([charger("definitions-schemas"), charger("schemas-objets")]).then(() => charger("schemas-questions-" + epreuve)).catch(() => {});
+    charger("schemas-objets").then(() => charger("schemas-questions-" + epreuve)).catch(() => {});
 
   // Le cadre du schéma d'une question, ou null si elle n'en a pas. Caché tant que son dessin n'est pas chargé.
   window.creerSchemaDessine = q => {
@@ -36,7 +36,7 @@
       if (!s) { if (dessins(q.epreuve)) cadre.remove(); return; }      // pas de dessin pour cette question
       try {
         const trace = s[1]();
-        // « so » : dessin fait avec les objets (schemas-objets.js) ; « sd » : dessin au trait (definitions-schemas.js)
+        // « so » : dessin fait avec les objets (schemas-objets.js) ; « sd » : ancien tracé au trait
         cadre.innerHTML = '<svg class="' + (/class="so-/.test(trace) ? "so" : "sd") + '" role="img" viewBox="0 0 320 ' + (s[2] || 130) + '">' + trace + "</svg>";
         cadre.firstChild.setAttribute("aria-label", s[0]);
         cadre.hidden = false;

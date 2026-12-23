@@ -485,7 +485,7 @@
     const dessin = window.schemaDefinition ? schemaDefinition(d.id) : null;
     $("def-carte-schema").replaceChildren(...[dessin].filter(Boolean)); $("def-carte-schema").hidden = !dessin;
     // Le cadre du schéma se resserre sur le dessin : pas de blanc au-dessus ni au-dessous, la carte tient mieux au téléphone
-    if (dessin) try { const b = dessin.getBBox(); if (b.height) dessin.setAttribute("viewBox", "0 " + Math.floor(b.y - 4) + " 320 " + Math.ceil(b.height + 8)); } catch (e) {}
+    if (dessin) try { const b = dessin.getBBox(), h = dessin.viewBox.baseVal.height, y1 = Math.max(-8, Math.floor(b.y - 4)), y2 = Math.min(h, Math.ceil(b.y + b.height + 5)); if (y2 > y1 + 20) dessin.setAttribute("viewBox", "0 " + y1 + " 320 " + (y2 - y1)); } catch (e) {}
     $("ecran-revision").setAttribute("aria-labelledby", envers ? "def-carte-question" : "def-carte-terme");
     $("def-carte-explication").hidden = !d.explication;
     ecrireTexteMath($("def-carte-explication"), d.explication ? "Pour comprendre : " + d.explication : "");

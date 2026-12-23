@@ -212,7 +212,7 @@ DEFINITIONS.push(
     explication: "La vergence varie un peu avec la couleur : on mesure donc toujours à cette longueur d'onde.",
     sessions: ["2019"], indispensable: true },
   { id: "D-U43-056", epreuve: "U43", theme: "Frontofocomètre", terme: "Effet prismatique et règle de Prentice",
-    definition: "Déviation de la lumière à travers un verre hors de son centre optique (en Δ). Règle de Prentice : P = décentrement (cm) × vergence (δ).",
+    definition: "Déviation de la lumière à travers un verre hors de son centre optique (en Δ). Règle de Prentice : P = décentrement (cm) × vergence (δ), sans le signe.",
     sessions: [], utilise: ["2019"] },
 
   // ---------- Aberrations ----------

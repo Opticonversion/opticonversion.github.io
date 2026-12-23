@@ -1,14 +1,13 @@
-// Schémas des corrections : mathématiques. Outils : definitions-schemas.js (SchemaOutils). Contrôle : node notes/tests/tester-schemas-questions.js U41
+// Schémas des corrections : mathématiques. Objets : schemas-objets.js (window.Objets). Contrôle : node notes/tests/tester-schemas-questions.js U41
 // Tout est calculé à partir des nombres de la question : courbes, termes, probabilités, droites de régression, bornes.
 // Les textes se placent tout seuls à côté des tracés (placer), jamais dessus.
 (function () {
-  const { poly } = window.SchemaOutils, O = window.Objets;
+  const poly = pts => "M" + pts.map(p => Math.round(p[0] * 10) / 10 + " " + Math.round(p[1] * 10) / 10).join("L"), O = window.Objets;
 
   // ---------- Les traits, dans le style des objets (schemas-objets.js) ----------
   // Chaque classe courte donne une couleur et une épaisseur : r courbe principale, bleu seconde courbe, vert tangente, rouge seuil, asy asymptote, p projection, f axe fin, g trait fort, ag2 zone sur un axe
   const TR = { r: ["bleu", 3.4], bleu: ["or", 3], vert: ["vert", 3], rouge: ["rouge", 2.4], asy: ["or", 2.4, "7 5"], p: ["faible", 1.4, "2 4"], f: ["faible", 1.3], ff: ["faible", 2.2], g: ["", 3], ag2: ["bleu", 8], t: ["faible", 2.4], bon: ["bleu", 5.4], gris: ["faible", 3], seg: ["bleu", 8], "": ["", 2] };
   const PL = { a: "so-lum so-lum-bleu", ag: "so-lum", rejet: "so-f-rouge", v: "so-lum so-lum-vert" }, BL = { a: "sable", ag: "bleu", v: "gris", t: "clair", rejet: "rouge" };
-  const definition = window.SchemaOutils.definition;
   let aplats = [], figure = null;                        // blocs de couleur déjà posés : un texte écrit dessus prend la couleur qui se lit
   const trait = c => { const [k, e, d] = TR[c || ""] || [c, 2.4]; return `class="so-l${k ? " so-l-" + k : ""}" stroke-width="${e}"${d ? ` stroke-dasharray="${d}"` : ""}`; };
   const L = (x1, y1, x2, y2, c) => `<path d="M${O.n(x1)} ${O.n(y1)}L${O.n(x2)} ${O.n(y2)}" ${trait(c)}/>`;
