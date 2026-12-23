@@ -1646,7 +1646,7 @@ QUESTIONS.push(
   {
     id: "U41-261", epreuve: "U41", theme: "Division harmonique", session: "complément",
     difficulte: "facile",
-    question: "Sur une droite graduée, quand dit-on que (A, B ; C, D) est une division harmonique ?",
+    question: "Sur une droite graduée, avec des mesures algébriques, quand dit-on que (A, B ; C, D) est une division harmonique ?",
     choix: ["CA / CB = −DA / DB", "CA / CB = DA / DB", "CA × CB = DA × DB", "CA + CB = 0"],
     bonne: 0,
     erreurs: { 1: { type: "signe", message: "Le signe moins est essentiel : C et D sont de part et d'autre (l'un à l'intérieur de [AB], l'autre à l'extérieur)." } },
