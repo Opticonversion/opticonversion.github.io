@@ -1207,14 +1207,31 @@ function dessinerSemaineAccueil(zone, r) {
     '<ol class="planche-jours" aria-hidden="true"></ol><p class="visuellement-cache"></p>';
   zone.querySelector("b").textContent = r.serie || "";
   zone.querySelector("small").textContent = r.serie > 1 ? "jours de suite" : r.serie ? "jour de suite" : "Nouvelle série";
-  r.semaine.forEach(j => {
+  r.semaine.forEach((j, i) => {
     const li = document.createElement("li");
     li.className = j.etat + (j.estAujourdhui ? " est-aujourdhui" : "");
+    li.style.setProperty("--i", i);
     li.title = j.nom.charAt(0).toUpperCase() + j.nom.slice(1) + "\u00a0: " + ETATS[j.etat];
     li.textContent = j.nom.charAt(0).toUpperCase();
     zone.querySelector("ol").appendChild(li);
   });
   zone.lastChild.textContent = "Cette semaine\u00a0: " + Object.keys(parEtat).map(e => ETATS[e] + " " + parEtat[e].join(", ")).join(" ; ") + ".";
+  animerSemaineAccueil(zone, r);
+}
+// La semaine s'anime deux fois par jour au plus (accueil.css) : la première fois que l'élève arrive (« arrivee » : la flamme
+// monte, les jours réussis se posent un par un), et la première fois qu'il revient avec sa séance faite (« gagnee » : le jour
+// se coche, la flamme saute et son nombre passe à un de plus). sessionStorage « semaine-vue » = "2026-12-23:arrivee".
+// Animations coupées : tout est en place d'emblée.
+function animerSemaineAccueil(zone, r) {
+  const fait = r.aujourdhui.atteint, moment = jourLocal() + (fait ? ":gagnee" : ":arrivee");
+  zone.classList.remove("arrivee", "gagnee");
+  try { if (sessionStorage.getItem("semaine-vue") === moment) return; sessionStorage.setItem("semaine-vue", moment); } catch (e) { return; }
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  zone.classList.add(fait ? "gagnee" : "arrivee");
+  if (!fait || r.serie < 2) return;
+  const nombre = zone.querySelector(".planche-flamme b");
+  nombre.textContent = r.serie - 1;
+  setTimeout(() => { nombre.textContent = r.serie; }, 1000);
 }
 function preparerEcranDuJour(el) {
   const html = document.documentElement;
@@ -1470,6 +1487,13 @@ function afficherCarteJour(el, options) {
   // sur quelle matière (ses questions seulement) ou « Aléatoire » (le mélange : à revoir, puis l'Essentiel), puis « Commencer ».
   // « Passer pour aujourd'hui » replie le tout jusqu'au lendemain ; l'élève peut revenir dessus.
   ligne.append(boite, texte);
+  // Accueil, séance faite : la même flamme et la même semaine qu'avant la séance, en grand, avec le jour coché
+  if (a.atteint && !options.profil && el.closest(".planche")) {
+    texte.querySelectorAll(".jour-serie, .semaine, .semaine + .visuellement-cache").forEach(x => x.remove());
+    const grande = creer("div", "planche-semaine");
+    el.appendChild(grande);
+    dessinerSemaineAccueil(grande, r);
+  }
   const rafraichir = cible => {
     afficherCarteJour(el, options);
     const n = el.querySelector(cible) || el.querySelector(".jour-titre");

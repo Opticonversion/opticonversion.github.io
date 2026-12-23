@@ -37,7 +37,7 @@
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js">
-<link rel="stylesheet" href="style.css?v=73cac916">
+<link rel="stylesheet" href="style.css?v=d533f940">
 <link rel="stylesheet" href="qcm.css?v=2793681e">
 <!-- Espace prof en clair (4 déc. 2026) : l'écran où un prof crée ou modifie une série de classe (#creer/classe/CODE, #mes-series/classe/CODE,
      #modifier/classe/CODE/id) passe dans le monde clair de prof.html. La feuille ne compte que sur ces adresses. -->
@@ -164,13 +164,14 @@
 <script src="coffre.js?v=a9ba1e39"></script>
 <script src="icones-matieres.js?v=22087986"></script>
 <script src="essentiel.js?v=9e580c84"></script>
-<script src="rythme.js?v=630e5617"></script>
+<script src="rythme.js?v=a9334961"></script>
 <script src="diosl-anime.js?v=dffd9af8"></script>
 <script src="linouche-anime.js?v=fdc25189"></script>
 <script src="compagnons-anime.js?v=3faac8ae"></script>
 <script src="montures.js?v=7da1b515"></script>
 <script src="montures-anime.js?v=81632e9e"></script>
 <script src="schemas-questions.js?v=0d0d6324"></script>
+<script src="dessin-vivant.js?v=2730b3fa"></script>
 <!-- Dessins des corrections : chargés par schemas-questions.js, seulement pour l'épreuve ouverte -->
 <template id="schemas-a-charger">
 <script src="schemas-objets.js?v=b41561e4"></script>
@@ -1714,6 +1715,7 @@
       const dessin = q.schema ? creerSchema(q.schema, q.schemaTexte, reponse.juste ? null : reponse.i) : creerSchemaDessine(q);
       const texte = expl.querySelector(":scope > span");
       if (dessin) texte ? texte.before(dessin) : expl.appendChild(dessin);
+      if (dessin && !q.schema) window.animerDessin?.(dessin, reponse.juste ? 420 : 200);     // il se construit, une fois le grain de lumière arrivé
     }
     // « Hors annales » : la phrase une seule fois par série (étude du 10 déc. 2026 : elle revenait sur 3 questions sur 4) ;
     // ensuite, l'étiquette « Hors annales » au-dessus de l'énoncé suffit (son infobulle dit la même chose)
@@ -3931,6 +3933,7 @@
           if (!li.firstChild.open || li.querySelector("figure")) return;
           const dessin = q.schema ? creerSchema(q.schema, q.schemaTexte) : creerSchemaDessine(q);
           if (dessin) li.querySelector(".doux").before(dessin);
+          if (dessin && !q.schema) window.animerDessin?.(dessin, 60);
         };
         li.firstChild.addEventListener("toggle", poserSchema);
         poserSchema();

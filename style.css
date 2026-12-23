@@ -1305,6 +1305,11 @@ html.carte-en-vol { overflow-x: hidden; } html.carte-en-vol body { overflow-x: c
 .def-carte.carte-partie { position: fixed; z-index: 5; margin: 0; pointer-events: none; } .def-carte.carte-partie .def-face { transition: none; }
 .def-carte.retournee .def-recto { transform: rotateY(-180deg); }
 .def-carte.retournee .def-verso { transform: rotateY(0); }
+/* Le retournement : la carte se soulève du paquet, tourne, se repose. Chaque face n'est visible que de son côté du profil
+   (atteint à 200 ms) : même un navigateur qui dessine l'envers des faces ne montre jamais la réponse en miroir. */
+.def-carte.retournee:not(.sans-tour) .def-face { transition: transform 600ms cubic-bezier(.45, .1, .2, 1), visibility 0s 200ms; }
+@media (prefers-reduced-motion: no-preference) { .def-carte.retournee:not(.sans-tour, .carte-partie) .def-face { animation: carte-leve 600ms ease-in-out; } }
+@keyframes carte-leve { 38% { translate: 0 -12px; scale: 1.025; } }
 .def-carte-theme { font-size: 0.92rem; font-weight: 700; color: var(--or); }
 .def-carte-terme { margin: 0; font-family: var(--titre); font-size: clamp(1.8rem, 5vw + 0.5rem, 2.9rem); font-weight: 600; line-height: 1.12; }
 .def-carte-terme.petit { font-size: 1.3rem; color: var(--or-clair); }

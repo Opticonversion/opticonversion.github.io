@@ -18,7 +18,7 @@
 // Synchronisée avec le compte élève (coffre.js, champ « definitions ») : pour chaque carte, la plus récente gagne entre appareils.
 // Une réponse annulée garde l'heure de l'annulation (m) ; sur une carte jamais vue, elle laisse { m } seul (sans s), que la
 // page lit comme « pas encore vue » : ainsi la réponse annulée ne revient pas d'un autre appareil.
-// Révision en cours : localStorage « definitions-seances » = { "U42": { pile: [ids qui restent], toutes: [ids], sues1, ratees: [ids] } }.
+// Révision en cours : localStorage « definitions-seances » = { "U42": { pile: [ids qui restent], toutes: [ids], sues1, ratees: [ids], depart: [sues, acquises] } }.
 // Une révision quittée (changement de matière, « Arrêter », page fermée) reste en pause : la page de sa matière
 // propose de la reprendre là où l'élève s'était arrêté.
 // =====================================================================
@@ -382,6 +382,12 @@
   // pile : les cartes qui restent à voir, dans l'ordre (la première est à l'écran). Une carte « à revoir » y retourne
   // quelques cartes plus loin. toutes : les cartes du tour. sues1 : sues du premier coup. ratees : celles qui ont dû revenir.
   let pile = [], toutes = [], sues1 = 0, ratees = [];
+  // Où en était la matière au début du tour : [définitions sues, définitions acquises]. La fin du tour montre ce qui s'est ajouté.
+  let depart = [0, 0];
+  function compterMatiere(code) {
+    const m = lireMemoire(), l = DEFS.filter(d => d.epreuve === code).map(d => tiroirDe(m[d.id]));
+    return [l.filter(b => b >= 2).length, l.filter(b => b >= DERNIER).length];
+  }
   // Une carte pas sue revient après ce nombre d'autres cartes (à la fin s'il en reste moins) : assez tôt pour que
   // l'élève s'en souvienne encore, assez tard pour qu'il doive la retrouver de mémoire. Pour changer : ce nombre.
   const RETOUR_CARTE = 4;
@@ -401,7 +407,7 @@
   function garderSeance() {
     if (!toutes.length || envers) return;
     const s = lireSeances(), ids = t => t.map(d => d.id);
-    s[toutes[0].epreuve] = { pile: ids(pile), toutes: ids(toutes), sues1, ratees: ids(ratees) };
+    s[toutes[0].epreuve] = { pile: ids(pile), toutes: ids(toutes), sues1, ratees: ids(ratees), depart };
     ecrireSeances(s);
   }
   function oublierSeance(code) {
@@ -418,7 +424,8 @@
     const trouver = id => DEFS.find(d => d.id === id && d.epreuve === code), liste = t => (Array.isArray(t) ? t : []).map(trouver).filter(Boolean);
     const p = liste(g.pile), t = liste(g.toutes), r = liste(g.ratees);
     if (!p.length || (p.length >= t.length && !r.length)) return null;
-    return { pile: p, toutes: t, ratees: r, sues1: Math.max(0, Math.min(Number(g.sues1) || 0, t.length)) };
+    return { pile: p, toutes: t, ratees: r, sues1: Math.max(0, Math.min(Number(g.sues1) || 0, t.length)),
+      depart: Array.isArray(g.depart) && g.depart.length === 2 ? g.depart.map(x => Number(x) || 0) : compterMatiere(code) };
   }
 
   function lancerRevision(defs, reprise) {
@@ -426,14 +433,14 @@
     exoMax = Infinity;                    // remis à 3 par reviserDepuisMission, juste après
     if (reprise) {
       // On reprend là où l'élève s'était arrêté : même pile, même carte
-      pile = reprise.pile; toutes = reprise.toutes; sues1 = reprise.sues1; ratees = reprise.ratees;
+      pile = reprise.pile; toutes = reprise.toutes; sues1 = reprise.sues1; ratees = reprise.ratees; depart = reprise.depart;
     } else {
       // L'ordre des tiroirs : d'abord le tiroir 1 (à revoir), puis les cartes jamais vues, puis les tiroirs suivants ;
       // et dans chacun de ces paquets, les « à savoir par cœur » passent avant les autres.
       const m = lireMemoire(), rang = d => { const b = tiroirDe(m[d.id]); return (b === 1 ? 0 : b === 0 ? 1 : b) * 2 + (parCoeur(d) ? 0 : 1); };
       pile = [...new Set(defs.map(rang))].sort((x, y) => x - y).flatMap(g => melanger(defs.filter(d => rang(d) === g)));
       pile = pile.slice(0, tailleTour(pile.length));
-      toutes = pile.slice(); sues1 = 0; ratees = [];
+      toutes = pile.slice(); sues1 = 0; ratees = []; depart = compterMatiere(toutes[0].epreuve);
       garderSeance();                    // une nouvelle révision remplace celle qui était en pause dans cette matière
     }
     ouvrirRevision();
@@ -540,6 +547,10 @@
     $("def-savais").focus({ preventScroll: true });
     calmeJusqua = Date.now() + PAUSE_APPUI;      // un double appui sur la carte ne choisit pas « Je savais » à sa place
     montrerBoutonsCarte();
+    // La carte est retournée : les mots attendus s'allument l'un après l'autre, puis le schéma se construit
+    const mots = $("def-carte-definition").querySelectorAll(".mot-attendu");
+    mots.forEach((mot, i) => { mot.style.setProperty("--rang", i); mot.classList.add("s-allume"); });
+    window.animerDessin?.($("def-carte-schema"), 380 + mots.length * 60);
   }
   // Les boutons restent collés en bas de l'écran (pages.css), même quand le schéma allonge la carte : la fin de la carte
   // passe dessous et se lit en descendant, comme la correction du QCM. Ici, une carte qui ne tient pas remonte tout en haut.
@@ -664,6 +675,56 @@
     defs.forEach(d => { const li = document.createElement("li"); li.textContent = d.terme; ul.appendChild(li); });
     zone.append(p, ul);
   }
+  // ----- Les cartes du tour, posées une par une -----
+  // Au-dessus du résultat : une petite carte par définition, dans l'ordre du tour. Elles se retournent l'une après l'autre
+  // (un cran de molette pour chaque carte sue du premier coup), puis vient le son de fin ; toutes sues : une vague passe
+  // dessus. Animations coupées : elles sont déjà retournées, le son de fin part tout de suite. fini : ce qui suit la dernière.
+  const PAS_CARTE = 95;
+  let tourDeCartes = 0;                 // un écran de fin quitté ne fait plus de bruit
+  function poserCartes(sues, fini) {
+    const zone = $("def-fin-cartes"), numero = ++tourDeCartes, ecran = $("ecran-fin"), nbSues = sues.filter(Boolean).length;
+    zone.hidden = false;
+    zone.className = "def-fin-cartes";
+    zone.replaceChildren(...sues.map((sue, i) => {
+      const c = document.createElement("span");
+      c.className = sue ? "sue" : "revenue";
+      c.style.setProperty("--rang", i);
+      c.innerHTML = '<i></i><b><span class="ico ' + (sue ? "i-valide" : "i-annuler") + '"></span></b>';
+      return c;
+    }));
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) { fini(); return; }
+    const encore = () => numero === tourDeCartes && !ecran.hidden;
+    let crans = 0;
+    zone.classList.add("se-posent");
+    ecran.classList.add("compte");
+    sues.forEach((sue, i) => { if (sue) setTimeout(() => { if (encore()) window.Sons?.tic?.(crans++, nbSues); }, 330 + i * PAS_CARTE); });
+    setTimeout(() => {
+      ecran.classList.remove("compte");
+      if (!encore()) return;
+      if (nbSues === sues.length) zone.classList.add("vague");
+      fini();
+    }, 420 + sues.length * PAS_CARTE);
+  }
+  // Ce que le tour a ajouté dans la matière : « Vision : 34 sues sur 71 », avec le « + 6 » et la part neuve de la barre.
+  // Rien si rien ne s'est ajouté ; un nombre qui baisse n'est jamais montré.
+  function montrerGains() {
+    const zone = $("def-fin-gains"), code = toutes[0].epreuve, total = DEFS.filter(d => d.epreuve === code).length;
+    zone.replaceChildren();
+    if (!envers) compterMatiere(code).forEach((n, i) => {
+      const plus = n - depart[i];
+      if (plus <= 0) return;
+      const p = document.createElement("p");
+      p.className = "def-gain";
+      p.innerHTML = '<span></span> <b></b><i aria-hidden="true"><u></u><u class="neuf"></u></i>';
+      p.querySelector("span").textContent = nomCourt(code) + "\u00a0: " + n + (i ? (n > 1 ? " acquises" : " acquise") : (n > 1 ? " sues" : " sue")) + " sur " + total;
+      p.querySelector("b").textContent = "+\u00a0" + plus;
+      p.querySelector("b").setAttribute("aria-label", ", " + plus + " de plus");
+      p.querySelector("u").style.width = depart[i] / total * 100 + "%";
+      p.querySelector(".neuf").style.width = plus / total * 100 + "%";
+      zone.appendChild(p);
+    });
+    zone.hidden = !zone.childElementCount;
+  }
   function terminer() {
     if (!envers) oublierSeance(toutes[0].epreuve);      // tour fini : plus rien à reprendre
     window.compter?.("definitions-finies-" + toutes[0].epreuve, "Révision de définitions finie (" + toutes[0].epreuve + ")");     // statistiques anonymes (compter.js)
@@ -672,10 +733,11 @@
     $("ecran-fin").hidden = false;
     calmeJusqua = Date.now() + PAUSE_APPUI;      // un double appui sur la dernière réponse ne lance pas l'exercice
     const total = toutes.length, parfait = sues1 === total, n = ratees.length;
-    if (window.Sons) Sons.fin(Math.round((sues1 / total) * 100));
+    montrerGains();
+    poserCartes(toutes.map(d => !ratees.includes(d)), () => window.Sons?.fin(Math.round((sues1 / total) * 100)));
     // Montures « paliers » : 20, 80, 160 définitions sues (montures.js) ; l'écran vient après le bilan
     // (pas si l'élève est déjà passé à l'exercice ou au tour suivant : elle attend alors le prochain bilan ou la liste)
-    if (window.EcranMonture) EcranMonture.verifierEtMontrer(1800, () => !$("ecran-fin").hidden);
+    if (window.EcranMonture) EcranMonture.verifierEtMontrer(2600, () => !$("ecran-fin").hidden);
     $("def-fin-titre").textContent = parfait ? (total > 1 ? "Toutes sues du premier coup" : "Sue du premier coup") : sues1 + " / " + total + " sues du premier coup";
     // Deux phrases : ce qui s'est passé, puis quand les cartes reviennent (une carte sue revient demain, ou dans 3 jours
     // si elle était déjà « sue une fois » : TIROIRS)
@@ -839,7 +901,8 @@
     $("ecran-exercice").style.minHeight = "";
     $("ecran-fin").hidden = false;
     $("def-fin-exo").hidden = true;
-    if (window.Sons) Sons.fin(Math.round((justes / total) * 100), true);
+    $("def-fin-gains").hidden = true;
+    poserCartes(exo.questions.map(d => !aRevoir.includes(d)), () => window.Sons?.fin(Math.round((justes / total) * 100), true));
     $("def-fin-titre").textContent = "Exercice : " + justes + " / " + total;
     $("def-fin-texte").textContent = justes === total
       ? "Tu as retrouvé chaque définition parmi les quatre cartes. Elles reviendront plus tard, pour vérifier que tu les sais toujours."

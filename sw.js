@@ -13,9 +13,9 @@
 // =====================================================================
 
 // <versionner> (partie écrite par versionner.py, ne pas modifier à la main)
-const VERSION = "6b6160faa4";
+const VERSION = "28a631537b";
 const FICHIERS = [
-  "accueil.css?v=b36467b6",
+  "accueil.css?v=5c01ed87",
   "accueil.js?v=626c42ff",
   "amis.html",
   "amis.js?v=51842d50",
@@ -52,8 +52,9 @@ const FICHIERS = [
   "definitions-schemas-U5.js?v=11597961",
   "definitions-schemas.js?v=4941e989",
   "definitions.html",
-  "definitions.js?v=d331aaca",
+  "definitions.js?v=5c66e58e",
   "demarrage.js?v=036acb1f",
+  "dessin-vivant.js?v=2730b3fa",
   "dessins-chapitres.js?v=50facbd3",
   "diosl-anime.js?v=dffd9af8",
   "entrainement-U3.js?v=009e8e26",
@@ -324,7 +325,7 @@ const FICHIERS = [
   "montures.js?v=7da1b515",
   "notions.html",
   "optique.js?v=968042ca",
-  "pages.css?v=96d6838a",
+  "pages.css?v=b31323bf",
   "pdf-u3.html",
   "pdf-u41.html",
   "pdf-u42.html",
@@ -349,7 +350,7 @@ const FICHIERS = [
   "questions-U43.js?v=9eda0b75",
   "questions-U5.js?v=ea112ff9",
   "recherche.js?v=0af7b93d",
-  "rythme.js?v=630e5617",
+  "rythme.js?v=a9334961",
   "schemas-objets.js?v=b41561e4",
   "schemas-questions-U3.js?v=457037ce",
   "schemas-questions-U41.js?v=260a1364",
@@ -390,7 +391,7 @@ const FICHIERS = [
   "specificites-U42.js?v=33080df6",
   "specificites-U43.js?v=d64dab99",
   "specificites-U5.js?v=67020765",
-  "style.css?v=73cac916",
+  "style.css?v=d533f940",
   "sujets-U3.js?v=57dee90f",
   "sujets-U41.js?v=85599410",
   "sujets-U42.js?v=c6f50368",
