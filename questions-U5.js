@@ -2821,8 +2821,8 @@ QUESTIONS.push(
     question: "Comment une lentille souple torique reste-t-elle orientée sur l'œil ?",
     choix: ["Stabilisation : bas plus épais (prisme-ballast) ou bords tronqués, en appui sur les paupières", "Collage léger de la lentille à la cornée par un gel adhésif de quelques gouttes, avant la pose", "Rotation libre : l'orientation de la lentille torique n'a aucune importance pour la correction", "Aimantation d'une pièce de la lentille, attirée par les paupières à chaque clignement"],
     bonne: 0,
-    explication: "Une lentille torique doit garder l'axe de son cylindre aligné avec celui de l'œil. On la stabilise avec une forme asymétrique : prisme-ballast (bas plus épais, qui tombe sous l'effet de la pesanteur), double troncature ou zones amincies qui s'appuient sur les paupières. On contrôle sur l'œil que le repère ne tourne pas trop.",
-    indice: "Pesanteur et paupières : une forme asymétrique évite que la lentille tourne."
+    explication: "Une lentille torique doit garder l'axe de son cylindre aligné avec celui de l'œil. On la stabilise avec une forme asymétrique : prisme-ballast (bas plus épais : les paupières le poussent vers le bas, la pesanteur aide un peu), double troncature ou zones amincies qui s'appuient sur les paupières. On contrôle sur l'œil que le repère ne tourne pas trop.",
+    indice: "Paupières et pesanteur : une forme asymétrique évite que la lentille tourne."
   },
   {
     id: "U5-310", epreuve: "U5", theme: "Lentilles", session: "complément",

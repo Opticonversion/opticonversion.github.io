@@ -514,7 +514,7 @@ QUESTIONS.push(
   },
   {
     id: "U3-047", difficulte: "moyen", epreuve: "U3", theme: "Analyse financière", session: "2024",
-    contexte: "Le magasin réalise 300 000 € de chiffre d'affaires HT et envisage d'acheter une meuleuse à 30 000 €.",
+    contexte: "Le magasin réalise 300 000 € de chiffre d'affaires HT et envisage d'acheter une meuleuse à 30 000 € HT (on laisse de côté la TVA, récupérée ensuite).",
     annexe: {
       titre: "Indicateurs du bilan fonctionnel",
       colonnes: ["", "Montant (€)"],
@@ -785,7 +785,7 @@ QUESTIONS.push(
   {
     id: "U3-065", difficulte: "difficile", epreuve: "U3", theme: "Investissement et financement", session: "complément",
     cas: "CAS-U3-02", etape: 6,
-    contexte: "L'équipement coûte 30 000 € HT. Le gérant hésite entre le payer comptant ou emprunter sur 5 ans.",
+    contexte: "L'équipement coûte 30 000 € HT (on laisse de côté la TVA, récupérée ensuite). Le gérant hésite entre le payer comptant ou emprunter sur 5 ans.",
     question: "Que conseilles-tu au gérant ?",
     choix: [
       "Le payer comptant, puisque la trésorerie est positive.",

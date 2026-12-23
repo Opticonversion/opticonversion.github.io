@@ -713,7 +713,7 @@ QUESTIONS.push(
     question: "Un opticien vend son fonds de commerce. Après la publication de la vente dans un journal d'annonces légales et au BODACC, qui dispose d'un délai de 10 jours pour faire opposition au paiement du prix ?",
     choix: ["Les créanciers du vendeur", "Les clients habituels du magasin", "Le propriétaire des murs", "Les salariés du magasin"],
     bonne: 0,
-    explication: "La vente d'un fonds de commerce doit être publiée. Dans les 10 jours qui suivent la publication au BODACC, les créanciers du vendeur peuvent faire opposition entre les mains de l'acquéreur, pour être payés sur le prix avant que le vendeur ne reçoive son argent. L'acquéreur garde donc le prix pendant ce délai. Cela protège ceux à qui le vendeur doit de l'argent.",
+    explication: "La vente d'un fonds de commerce doit être publiée. Dans les 10 jours qui suivent la publication au BODACC, les créanciers du vendeur peuvent faire opposition entre les mains de l'acquéreur, pour être payés sur le prix avant que le vendeur ne reçoive son argent. L'acquéreur garde donc le prix pendant ce délai. En pratique il reste souvent bloqué plusieurs mois, le temps de régler les impôts du vendeur. Cela protège ceux à qui le vendeur doit de l'argent.",
     indice: "Celui qui peut perdre de l'argent quand le vendeur encaisse et part."
   },
 

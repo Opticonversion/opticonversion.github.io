@@ -126,7 +126,7 @@
     "D-U41-024": ["Exemple : on lance un dé et on note la moyenne des résultats. Au début elle bouge beaucoup, puis elle se stabilise vers 3,5, l'espérance.", () => {
       let g0 = 3645, s = 0; const M = [], N = 120; for (let i = 1; i <= N; i++) { g0 = (g0 * 48271) % 2147483647; s += 1 + Math.floor(g0 / 2147483647 * 6); M.push(s / i); }
       const g = rep(0, N, 1, 6, { u: 80 }), p = M.map((v, i) => [g.X(i + 1), g.Y(v)]).filter((_, i) => i < 60 || i % 2 === 0);
-      return de(28, 36, 30, 5) + de(44, 78, 30, 3) + g.axes(1, 1) + F(g.X(0), 100, g.X(0), 4) + L(g.X(0), g.Y(3.5), g.X(N), g.Y(3.5), "rouge", 2.4, "7 5") + D(chemin(p), "bleu", 2.8) + T(300, g.Y(3.5) + 20, "espérance : 3,5", "end", "fort rouge") + T(88, 16, "moyenne des lancers", "start") + T(304, 115, "nombre de lancers", "end") + bas("la moyenne quand on répète très longtemps");
+      return de(38, 56, 40, 5) + g.axes(1, 1) + F(g.X(0), 100, g.X(0), 4) + L(g.X(0), g.Y(3.5), g.X(N), g.Y(3.5), "rouge", 2.4, "7 5") + D(chemin(p), "bleu", 2.8) + T(300, g.Y(3.5) + 20, "espérance : 3,5", "end", "fort rouge") + T(88, 16, "moyenne des lancers", "start") + T(304, 115, "nombre de lancers", "end") + bas("la moyenne quand on répète très longtemps");
     }, 148],
     "D-U41-025": ["Deux séries de même moyenne. Valeurs serrées : petit écart type. Valeurs étalées : grand écart type.", () => {
       const v = [-2.1, -1.4, -0.9, -0.5, -0.15, 0.15, 0.5, 0.9, 1.4, 2.1], sd = Math.sqrt(v.reduce((a, b) => a + b * b, 0) / v.length), c = 186;

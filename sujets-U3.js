@@ -393,7 +393,7 @@ QUESTIONS.push(
   {
     id: "U3-347", epreuve: "U3", theme: "Investissement et financement", session: "complément", difficulte: "difficile",
     sujet: "SUJET-U3-01", partie: "C", etape: 4,
-    question: "Si Claire payait l'aménagement de 40 000 € sur sa trésorerie, sans emprunter, que deviendrait sa situation (toutes choses égales par ailleurs) ?",
+    question: "Si Claire payait l'aménagement de 40 000 € HT (TVA laissée de côté) sur sa trésorerie, sans emprunter, que deviendrait sa situation (toutes choses égales par ailleurs) ?",
     choix: [
       "Rien ne changerait, car un aménagement n'entre pas dans le bilan",
       "Le BFR augmenterait de 40 000 € et la trésorerie resterait à 9 000 €",

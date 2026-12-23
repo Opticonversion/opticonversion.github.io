@@ -201,9 +201,9 @@
   // Deux événements sur une échelle de probabilité : A, B, ce qu'ils ont en commun, la réunion. cible : "ou", "ni", "B sans A"
   function bandes(a, b, c, cible, leg, o = {}) {
     const [nA, nB] = o.noms || ["A", "B"], M = o.max || 1, x0 = 70, x1 = 300, X = v => x0 + (x1 - x0) * v / M, u = a + b - c, H = 114 + hl(leg), ou = `${nA} ou ${nB} : ${nb(u)}`;
-    return [`${nA} : ${nb(a)}, ${nB} : ${nb(b)}, les deux ensemble : ${nb(c)}. ${[].concat(leg).join(" ")}`, () => {
+    return [`${o.muetA ? nA : `${nA} : ${nb(a)}`}, ${nB} : ${nb(b)}, les deux ensemble : ${nb(c)}. ${[].concat(leg).join(" ")}`, () => {
       const bar = (y, u1, u2, cl, t, f) => R(X(u1), y, X(u2) - X(u1), 18, cl, 2) + (t ? T((X(u1) + X(u2)) / 2, y + 13.4, t, "middle", f) : "");
-      let s = T(62, 21, `${nA} : ${nb(a)}`, "end", "fort") + T(62, 47, `${nB} : ${nb(b)}`, "end", "fort") + bar(8, 0, a, "a") + bar(34, a - c, u, "v");
+      let s = T(62, 21, o.muetA ? nA : `${nA} : ${nb(a)}`, "end", "fort") + T(62, 47, `${nB} : ${nb(b)}`, "end", "fort") + bar(8, 0, a, "a") + bar(34, a - c, u, "v");
       if (c) { const t = X(c) - X(0) > 34 ? nb(c) : ""; s += bar(8, a - c, a, "ag", t, "fort") + bar(34, a - c, a, "ag", t, "fort"); }
       if (cible === "ou") s += bar(62, 0, u, "ag", ou, "fort");
       if (cible === "ni") s += bar(62, 0, u, "a", ou) + bar(62, u, M, "ag", "ni A ni B", "fort");
@@ -366,7 +366,7 @@
     "U41-225": suite("Les termes montent de plus en plus vite, sans limite", { f: n => 4 * 1.05 ** n, N: 60, y: [0, 80], ty: [4, 40, 80], leg: "raison 1,05 > 1 : aucun plafond" }),
     "U41-226": suite("Les ventes dépassent 200 pour la première fois au rang 8", { f: n => 100 * 1.1 ** n, N: 10, seuil: 200, cle: 8, y: [80, 270], ty: [200, 100], leg: "u₇ ≈ 194,9, puis u₈ ≈ 214,4" }),
     "U41-227": suite("Les puissances de 0,8 passent sous 0,1 pour la première fois au rang 11", { f: n => 0.8 ** n, N: 14, seuil: 0.1, cle: 11, ty: [1, [0.1, "0,1"]], ny: "0,8ⁿ", leg: "0,8¹⁰ ≈ 0,107, puis 0,8¹¹ ≈ 0,086" }),
-    "U41-228": suite("Les termes 8, moins 4, 2, moins 1 changent de signe à chaque rang", { f: n => 8 * (-0.5) ** n, N: 5, y: [-6, 9.5], ty: [0], ny: "v(n)", v: { 0: "8", 1: "−4", 2: "2", 3: "−1" }, cle: 3, leg: "raison négative : le signe change à chaque fois" }),
+    "U41-228": suite("Les termes 8, moins 4, 2, moins 1 changent de signe à chaque rang", { f: n => 8 * (-0.5) ** n, N: 5, y: [-6, 9.5], ty: [0], ny: "v(n)", v: { 0: "8", 1: "−4", 2: "2", 3: "−1" }, cle: 3, tx: [1, 2, [3, "n = 3", "fort"], 4, 5], leg: "raison négative : le signe change à chaque fois" }),
     "U41-229": barres("Un prix de 100 devient 110, puis 132", { v: [100, 110, 132], n: ["départ", "+ 10 %", "+ 20 %"], entre: ["× 1,1", "× 1,2"], fort: 2, leg: "1,1 × 1,2 = 1,32 : + 32 %, pas + 30 %" }),
     "U41-230": suite("Les termes montent de 3 en 3 et atteignent 100 au rang 31", { f: n => 7 + 3 * n, N: 35, seuil: 100, cle: 31, tx: [0, 10, 20, [31, "31", "fort"]], ty: [100, 7], leg: "7 + 3 × 31 = 100" }),
     "U41-319": fixe(2, -1, undefined, 5, "Au croisement, ℓ = 2 ℓ − 1 : ℓ = 1", -1),
@@ -601,7 +601,7 @@
     "U41-257": couples(2, 5, "2 ÷ 20 = 0,1, comme 2/5 × 1/4"),
     "U41-258": contraire(0.95, 3, "bon", "", 3, "1 − 0,95³ ≈ 0,143"),
     "U41-259": ["Cinq verres reliés deux à deux : dix traits, donc dix paires.", () => { const q = [...Array(5)].map((_, i) => { const a = -Math.PI / 2 + i * 2 * Math.PI / 5; return [92 + 52 * Math.cos(a), 72 + 52 * Math.sin(a)]; }); let s = ""; q.forEach((p, i) => q.slice(i + 1).forEach(r => { s += L(p[0], p[1], r[0], r[1], "bleu"); })); return s + q.map(p => disque(p[0], p[1], 13)).join("") + T(180, 56, "5 verres", "start") + T(180, 76, "1 trait = 1 paire", "start") + T(180, 98, "10 traits", "start", "montant") + legende("5 × 4 ÷ 2 = 10 paires", 164); }, 164],
-    "U41-335": bandes(0.4, 0.5, 0.2, "B sans A", "0,5 − 0,2 = 0,3"),
+    "U41-335": bandes(0.4, 0.5, 0.2, "B sans A", "0,5 − 0,2 = 0,3", { muetA: 1 }),
     "U41-336": arbre("Arbre du tirage sans remise de deux verres", [["défaut", 0.4, [["défaut", 0.25, "1/4"], ["bon", 0.75, "3/4"]], "2/5"], ["bon", 0.6, [["défaut", 0.5, "2/4"], ["bon", 0.5, "2/4"]], "3/5"]], [[0, 0], [1, 0]], "second défectueux : 0,1 + 0,3 = 0,4"),
     "U41-337": remise("E(X) = 0 + 3 + 4 = 7 €", g => g.seg(7, 0, 7, 0.55, "rouge").t(7, 0.5, "moyenne 7 €", "etiq rouge")),
     "U41-338": remise("V = 110 − 7² = 61, donc σ = √61 ≈ 7,8", g => g.seg(7, 0, 7, 0.55, "rouge").fleche(7, 0.4, 7 - Math.sqrt(61), 0.4, "g").fleche(7, 0.4, 7 + Math.sqrt(61), 0.4, "g").t(7 + Math.sqrt(61), 0.4, "σ ≈ 7,8", "etiq rouge")),
@@ -733,7 +733,7 @@
 
     // ===== Division harmonique =====
     "U41-041": droite({ A: -5, B: 5, C: 2, D: 12.5, newton: 1, sansVal: 1, u: " cm", leg: "5² = 2 × 12,5" }),
-    "U41-261": droite({ A: 0, B: 4, C: 1, D: -2, leg: ["C coupe AB au tiers : CA/CB = 1/3 en longueur", "D aussi, mais du dehors : DA/DB = 2/6 = 1/3"] }),
+    "U41-261": droite({ A: 0, B: 4, C: 1, D: -2, leg: ["C, dedans : CA/CB = 1/3 en longueur", "D, dehors : DA/DB = 2/6 = 1/3, le même"] }),
     "U41-262": droite({ A: 0, B: 4, C: 1, D: -2, cible: "D", leg: "1/3 = 2/6 : même rapport, un dedans, un dehors" }),
     "U41-263": droite({ A: 0, B: 10, C: 4, D: -20, cible: "D", leg: "4/6 = 20/30 : même rapport, D en −20" }),
     "U41-264": droite({ A: -3, B: 3, C: 1, D: 9, newton: 1, sansVal: 1, u: " cm", leg: "3² = 1 × 9" }),

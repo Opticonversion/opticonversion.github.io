@@ -357,15 +357,15 @@ QUESTIONS.push(
   "entrainement": true,
     "difficulte": "facile",
   "type": "calcul",
-  "question": "Une lunette afocale a un objectif de focale 800 mm et un oculaire de focale 25 mm. Quel est son grossissement, en valeur absolue ?",
+  "question": "Une lunette afocale a un objectif de focale 900 mm et un oculaire de focale 20 mm. Quel est son grossissement, en valeur absolue ?",
   "reponse": {
-    "valeur": 32,
+    "valeur": 45,
     "unite": "",
     "decimales": 0,
     "signe": false
   },
-  "explication": "G = [[f'objectif|f'oculaire]] = [[800|25]] = 32\nPour une lunette astronomique, G = −[[f'objectif|f'oculaire]] = −32 : l'image est renversée ; en valeur absolue, 32.",
-    surLaCopie: "Lunette afocale : ∣G∣ = [[f'obj|f'oc]] = [[800|25]] = 32",
+  "explication": "G = [[f'objectif|f'oculaire]] = [[900|20]] = 45\nPour une lunette astronomique, G = −[[f'objectif|f'oculaire]] = −45 : l'image est renversée ; en valeur absolue, 45.",
+    surLaCopie: "Lunette afocale : ∣G∣ = [[f'obj|f'oc]] = [[900|20]] = 45",
   "indice": "Pour une lunette afocale, G = [[f'objectif|f'oculaire]], les deux focales dans la même unité."
 },
 {
@@ -433,18 +433,18 @@ QUESTIONS.push(
   "entrainement": true,
     "difficulte": "moyen",
   "type": "calcul",
-  "question": "En skiascopie à 40 cm, le point neutre est obtenu avec un verre de +4,00 δ. Quelle est la réfraction de l'œil ?",
+  "question": "En skiascopie à 50 cm, le point neutre est obtenu avec un verre de +1,25 δ. Quelle est la réfraction de l'œil ?",
   "reponse": {
-    "valeur": 1.5,
+    "valeur": -0.75,
     "unite": "δ",
     "decimales": 2,
     "signe": true
   },
-  "explication": "R = verre de point neutre − [[1|d]] = +4 − [[1|0,4]] = +4 − 2,5 = +1,5 δ\nL'œil est hypermétrope de 1,5 δ.",
-    surLaCopie: "R = verre − [[1|d]] = 4,00 − [[1|0,40]] = 4,00 − 2,50 = +1,50 δ\nL'œil est hypermétrope de 1,50 δ.",
+  "explication": "R = verre de point neutre − [[1|d]] = +1,25 − [[1|0,5]] = +1,25 − 2,00 = −0,75 δ\nL'œil est myope de 0,75 δ.",
+    surLaCopie: "R = verre − [[1|d]] = 1,25 − [[1|0,50]] = 1,25 − 2,00 = −0,75 δ\nL'œil est myope de 0,75 δ.",
   "indice": "On retire la vergence liée à la distance de travail : [[1|d]], avec d en mètres.",
     "erreurs": [
-      { "valeur": 6.5, "type": "signe", "message": "Tu as ajouté 1/d. La distance de travail se retranche : R = verre de point neutre − 1/d." }
+      { "valeur": 3.25, "type": "signe", "message": "Tu as ajouté 1/d. La distance de travail se retranche : R = verre de point neutre − 1/d." }
     ]
 },
 {
@@ -1055,15 +1055,15 @@ QUESTIONS.push(
   "entrainement": true,
   "difficulte": "difficile",
   "type": "calcul",
-  "question": "Un appareil photo a un capteur de 36 mm de large et un objectif de 50 mm. Quel est l'angle de champ horizontal, en degrés, arrondi au dixième ?",
+  "question": "Un appareil photo a un capteur de 36 mm de large et un objectif de 85 mm. Quel est l'angle de champ horizontal, en degrés, arrondi au dixième ?",
   "reponse": {
-    "valeur": 39.6,
+    "valeur": 23.9,
     "unite": "°",
     "decimales": 1,
     "signe": false
   },
-  "explication": "Le demi-champ vérifie tan α = [[18|50]] = 0,36, donc α = 19,8°.\nL'angle de champ vaut 2α = 39,6°.\nDiviser 36 par 50 et convertir directement ne marche pas : la relation passe par la tangente.",
-    surLaCopie: "Demi-largeur du capteur : [[36|2]] = 18 mm\ntan α = [[18|50]] = 0,36, donc α ≈ 19,8°\nAngle de champ horizontal = 2 × 19,8 = 39,6°",
+  "explication": "Le demi-champ vérifie tan α = [[18|85]] = 0,212, donc α = 11,96°.\nL'angle de champ vaut 2α = 23,9°.\nDiviser 36 par 85 et convertir directement ne marche pas : la relation passe par la tangente.",
+    surLaCopie: "Demi-largeur du capteur : [[36|2]] = 18 mm\ntan α = [[18|85]] = 0,212, donc α ≈ 11,96°\nAngle de champ horizontal = 2 × 11,96 = 23,9°",
   "indice": "Dessine le triangle rectangle : [[demi-largeur du capteur|focale]] = tangente du demi-angle. Pense à doubler."
 },
 {
