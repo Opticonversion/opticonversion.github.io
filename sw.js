@@ -13,7 +13,7 @@
 // =====================================================================
 
 // <versionner> (partie écrite par versionner.py, ne pas modifier à la main)
-const VERSION = "88be262ece";
+const VERSION = "b4f44f371c";
 const FICHIERS = [
   "accueil.css?v=15c18c11",
   "accueil.js?v=626c42ff",
@@ -213,6 +213,8 @@ const FICHIERS = [
   "img/icone-512.png",
   "img/icone-apple-180.png",
   "img/icone-maskable-512.png",
+  "img/icone-onglet-32.png",
+  "img/icone-onglet.svg",
   "img/nounours-bouche-fermee.svg",
   "img/nounours-bouche-ouverte.svg",
   "img/nounours-choque.svg",
@@ -374,7 +376,7 @@ const FICHIERS = [
   "specificites-U42.js?v=33080df6",
   "specificites-U43.js?v=d64dab99",
   "specificites-U5.js?v=67020765",
-  "style.css?v=81b9c016",
+  "style.css?v=a3c8274b",
   "sujets-U3.js?v=f1429d02",
   "sujets-U41.js?v=85599410",
   "sujets-U42.js?v=c6f50368",
