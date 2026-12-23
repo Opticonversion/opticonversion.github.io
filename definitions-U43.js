@@ -208,7 +208,7 @@ DEFINITIONS.push(
     explication: "On déplace la mire jusqu'à voir son image nette dans la lunette de visée : ce déplacement donne la vergence.",
     sessions: [], utilise: ["2019"] },
   { id: "D-U43-055", epreuve: "U43", theme: "Frontofocomètre", terme: "Longueur d'onde de référence (raie e)",
-    definition: "Lumière verte de 546,07 nm (raie e du mercure), à laquelle on mesure les puissances des verres.",
+    definition: "Lumière verte de 546,07 nm (raie e du mercure), imposée pour mesurer les verres : une seule couleur, donc pas d'aberration chromatique, et proche du maximum de sensibilité de l'œil.",
     explication: "La vergence varie un peu avec la couleur : on mesure donc toujours à cette longueur d'onde.",
     sessions: ["2019"], indispensable: true },
   { id: "D-U43-056", epreuve: "U43", theme: "Frontofocomètre", terme: "Effet prismatique et règle de Prentice",

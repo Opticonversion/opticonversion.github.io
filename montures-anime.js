@@ -593,10 +593,12 @@
     } finally { enCours = false; }
   }
   // Compte ce qui a été gagné, puis montre l'écran après un petit délai (le temps que la page ou le bilan s'affiche)
-  function verifierEtMontrer(delai) {
+  // peut (facultatif) : au moment d'ouvrir, l'écran attend si ce n'est pas le moment (une carte ou une question est à l'écran) ;
+  // la monture reste gagnée, elle se montre à l'occasion suivante
+  function verifierEtMontrer(delai, peut) {
     try { Montures.verifier(); } catch (e) { console.error(e); }
     if (!Montures.aMontrer().length) return;
-    setTimeout(() => { if (!document.hidden) montrerNouvelles(); }, delai == null ? 900 : delai);
+    setTimeout(() => { if (!document.hidden && (!peut || peut())) montrerNouvelles(); }, delai == null ? 900 : delai);
   }
   // À l'ouverture de l'accueil, des Définitions, de l'Atelier (liste des niveaux) et du profil. Le QCM le fait au bilan
   // d'une série, l'Atelier à la fin d'un niveau (traces.js), le banc d'optique pour la secrète (banc.js).
@@ -605,7 +607,9 @@
     if (!["index.html", "definitions.html", "traces.html", "compte.html"].includes(page)) return;
     if (page === "index.html" && document.documentElement.dataset.accueil === "premier") return;   // tout premier écran
     if (page === "traces.html" && /^#U\d+-\d+/.test(location.hash)) return;                        // un niveau ouvert
-    verifierEtMontrer(page === "index.html" ? 1200 : 700);
+    // Définitions : pas par-dessus une carte si l'élève a déjà touché « Réviser »
+    const liste = page === "definitions.html" && document.getElementById("ecran-liste");
+    verifierEtMontrer(page === "index.html" ? 1200 : 700, liste ? () => !liste.hidden : null);
   });
   window.addEventListener("resize", () => { if (S) { k = echelle(); S.scene.style.transform = "translate(-50%, -50%) scale(" + k + ")"; } });
 

@@ -13,7 +13,7 @@
 // =====================================================================
 
 // <versionner> (partie écrite par versionner.py, ne pas modifier à la main)
-const VERSION = "8958860d78";
+const VERSION = "bf3e8fd3ea";
 const FICHIERS = [
   "accueil.css?v=15c18c11",
   "accueil.js?v=626c42ff",
@@ -40,12 +40,14 @@ const FICHIERS = [
   "creer-trace.js?v=fbb47353",
   "decors.js?v=f103e14a",
   "definitions-U3.js?v=1072ce69",
-  "definitions-U41.js?v=6d18ab79",
-  "definitions-U42.js?v=32483ce5",
-  "definitions-U43.js?v=135a6649",
-  "definitions-U5.js?v=128830a3",
+  "definitions-U41.js?v=c40ef5fa",
+  "definitions-U42.js?v=e3dcedd6",
+  "definitions-U43.js?v=ef61211a",
+  "definitions-U5.js?v=506e8c7d",
+  "definitions-mots.js?v=37705742",
+  "definitions-schemas.js?v=02b3720b",
   "definitions.html",
-  "definitions.js?v=3fd1356d",
+  "definitions.js?v=d1b58bcb",
   "demarrage.js?v=036acb1f",
   "dessins-chapitres.js?v=50facbd3",
   "diosl-anime.js?v=dffd9af8",
@@ -312,12 +314,12 @@ const FICHIERS = [
   "manifest.webmanifest",
   "mecanique.js?v=8254878a",
   "mentions-legales.html",
-  "montures-anime.js?v=bc126cc3",
+  "montures-anime.js?v=81632e9e",
   "montures-vitrine.js?v=f9ffc759",
   "montures.js?v=7da1b515",
   "notions.html",
   "optique.js?v=968042ca",
-  "pages.css?v=acada3e6",
+  "pages.css?v=dd3a1d19",
   "pdf-u3.html",
   "pdf-u41.html",
   "pdf-u42.html",
@@ -376,7 +378,7 @@ const FICHIERS = [
   "specificites-U42.js?v=33080df6",
   "specificites-U43.js?v=d64dab99",
   "specificites-U5.js?v=67020765",
-  "style.css?v=a3c8274b",
+  "style.css?v=0669dbce",
   "sujets-U3.js?v=f1429d02",
   "sujets-U41.js?v=85599410",
   "sujets-U42.js?v=c6f50368",

@@ -4211,3 +4211,20 @@ body:has(> .volet-pastille.posee) footer { padding-bottom: 74px; }
   .volet-feuille[open] { animation: volet-monte 240ms var(--sortie, ease-out); }
   @keyframes volet-monte { from { translate: 0 40px; opacity: 0; } }
 }
+
+/* Les traits des schémas dessinés par le code (definitions-schemas.js : dos des définitions, corrections du QCM) */
+.sd { overflow: visible; } .sd :is(line, path, ellipse, rect, circle) { fill: none; stroke: var(--texte); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.sd .sd-f { stroke: var(--doux); stroke-width: 1.2; } .sd .sd-g { stroke-width: 3.4; } .sd .sd-p { stroke: var(--doux); stroke-width: 1.5; stroke-dasharray: 4 5; }
+.sd .sd-r { stroke: var(--accent-texte); stroke-width: 2.2; } .sd .sd-bleu { stroke: #3b74d6; stroke-width: 2.2; } .sd .sd-rouge { stroke: #d2432f; stroke-width: 2.2; } .sd .sd-vert { stroke: #1f8f55; stroke-width: 6; }
+.sd .sd-a { fill: rgba(var(--accent-rgb), 0.28); stroke-width: 1.6; } .sd .sd-ag { fill: rgba(var(--accent-rgb), 0.75); stroke-width: 1.8; } .sd .sd-ag2 { stroke: var(--accent-texte); stroke-width: 6; } .sd .sd-v { fill: var(--fond-2); stroke-width: 1.6; }
+.sd .sd-gp { stroke: var(--accent-texte); stroke-width: 3.4; stroke-dasharray: 6 6; } .sd .sd-gc { stroke: var(--accent-texte); stroke-width: 4; } .sd .sd-lum { fill: rgb(var(--accent-rgb)); stroke: none; } .sd .sd-lumiere { fill: rgba(var(--accent-rgb), 0.35); stroke-width: 1.4; }
+.sd .sd-noir { fill: #4a5263; } .sd .sd-noirl { stroke-width: 5; stroke-linecap: butt; } .sd .sd-ombre { fill: #1b2233; fill-opacity: 0.4; stroke: none; } .sd .sd-reflet { fill: #f0a24a; stroke: none; } .sd .sd-larmes { fill: #7fd6a3; fill-opacity: 0.75; stroke: none; }
+.sd .sd-rejet { fill: #d2432f; fill-opacity: 0.7; stroke: none; } .sd .sd-oui { stroke: var(--vert); stroke-width: 3.4; } .sd .sd-non { stroke: var(--rouge); stroke-width: 3.4; }
+.sd .sd-point { fill: var(--texte); stroke: none; } .sd .sd-image { fill: var(--accent-texte); stroke: none; } .sd .sd-ptbleu { fill: #3b74d6; stroke: none; } .sd :is(.sd-ptrouge, .sd-ptrouge2) { fill: #d2432f; stroke: none; } .sd .sd-ptblanc { fill: #fff; stroke: var(--texte); stroke-width: 1.6; }
+.sd .sd-ptrouge2 { fill: var(--accent-texte); } .sd .sd-ptrouge3 { fill: #d2432f; fill-opacity: 0.6; } .sd .sd-ptvert3 { fill: #1f8f55; fill-opacity: 0.6; }
+.sd text { fill: var(--texte); stroke: none; font-family: inherit; font-size: 12.5px; } .sd text.sd-fort { font-weight: 750; }
+/* Le schéma dessiné d'une correction (schemas-questions.js) : une case claire, à la largeur de la correction */
+.schema-dessine { margin: 12px 0; padding: 10px 12px; border: 2px solid var(--bord); border-radius: 14px; background: var(--carte); }
+.schema-dessine[hidden] { display: none; }
+.schema-dessine svg { display: block; width: 100%; max-width: 460px; height: auto; margin: 0 auto; }
+@media (max-width: 520px) { .explication .schema-dessine { margin-left: -8px; margin-right: -8px; padding: 8px 6px; } }

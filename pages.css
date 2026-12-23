@@ -278,6 +278,18 @@ body:has(#ecran-liste[hidden]) > :is(.lien-prof, .lien-pack) { display: none; }
 .page-definitions #ecran-revision .def-actions:not([hidden]) { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; } .page-definitions #ecran-revision #def-actions-recto:not([hidden]) { grid-template-columns: 1fr; }
 .page-definitions #ecran-revision .def-actions .bouton { max-width: none; width: 100%; padding: 15px 10px; font-size: 1.3rem; }
 .page-definitions .raccourcis { margin-top: 18px; } .page-definitions #ecran-revision > .def-annuler { display: block; margin: 10px auto 0; } .page-definitions #ecran-revision > .def-annuler[hidden] { display: none; }
+/* Au dos de la carte : les mots attendus, le schéma ; la carte qui suit le doigt */
+.mot-attendu { font-weight: 800; color: var(--accent-texte); }
+.page-definitions .def-carte-attendus { margin: -4px 0 0; color: var(--doux); font-size: 0.95rem; }
+.def-carte-schema { width: 100%; } .def-carte-schema svg { display: block; width: 100%; max-width: 460px; height: auto; margin: 0 auto; }
+.page-definitions #def-carte-question { text-align: center; text-wrap: balance; }
+.def-carte.retournee { touch-action: pan-y; }
+.def-carte.se-repose { transition: transform 220ms var(--sortie); }
+.def-carte[data-glisse="oui"] .def-verso { border-color: var(--vert); background: var(--vert-fond); }
+.def-carte[data-glisse="non"] .def-verso { border-color: var(--rouge); background: var(--rouge-fond); }
+.page-definitions .def-glisser { display: none; margin-top: 4px; text-align: center; font-size: 0.92rem; }
+@media (pointer: coarse) { .page-definitions .def-glisser:not([hidden]) { display: block; } }
+.page-definitions .tableau .def-envers:not([hidden]) { display: block; width: 100%; margin-top: 6px; text-align: center; }
 /* L'exercice */
 .page-definitions #ecran-exercice > :not(.barre-doree) { max-width: 1000px; margin-left: auto; margin-right: auto; }
 .page-definitions .exo-consigne { margin-top: 32px; font-size: 1.08rem; } .page-definitions .exo-terme { font-weight: 1000; letter-spacing: -0.015em; color: var(--texte); }
