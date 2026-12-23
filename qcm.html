@@ -38,7 +38,7 @@
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js">
 <link rel="stylesheet" href="style.css?v=5452d78a">
-<link rel="stylesheet" href="qcm.css?v=2793681e">
+<link rel="stylesheet" href="qcm.css?v=3684aea6">
 <!-- Espace prof en clair (4 déc. 2026) : l'écran où un prof crée ou modifie une série de classe (#creer/classe/CODE, #mes-series/classe/CODE,
      #modifier/classe/CODE/id) passe dans le monde clair de prof.html. La feuille ne compte que sur ces adresses. -->
 <link rel="stylesheet" href="prof.css?v=dc91661a" media="not all" id="feuille-prof">
@@ -800,7 +800,6 @@
   let fautesDeSuite = 0;     // réponses fausses d'affilée (réaction du compagnon : il encourage à partir de 3)
   let meilleureSerie = 0;    // meilleure suite de bonnes réponses de la partie
   let gainDepart = null;     // les questions réussies du thème (ou de l'épreuve) au début de la série : voir gainSerie
-  let chaleur = 0;           // couleur de la barre, de 0 (gris) à 1 (or) : voir majBarre
   let recordAvantSuite = 0;  // meilleur « d'affilée » de l'élève quand la suite en cours a commencé (clé « record-affilee »)
   // Les questions ratées reviennent à la fin, sans compter dans la note (10 déc. 2026) : elles sont ajoutées au bout de
   // la série (q.retour). serieNotee = le nombre de questions de la série elle-même, les seules notées.
@@ -882,7 +881,6 @@
     detailReponses = [];
     serieEnCours = 0; fautesDeSuite = 0;
     meilleureSerie = 0;
-    chaleur = 0;
     serieArretee = false;
     dejaFaites = [];
     retoursFaits = false;
@@ -987,7 +985,7 @@
       const finie = prochaine >= serieNotee;
       const place = {
         adresse: location.hash, ids: serie.slice(0, serieNotee).map(q => q.id), ordres: serie.slice(0, serieNotee).map(q => (q.reponses ? q.reponses.map(r => r.i) : null)),
-        numero: Math.min(prochaine, serieNotee), score, erreurs: erreurs.map(q => q.id), serieEnCours, meilleureSerie, chaleur
+        numero: Math.min(prochaine, serieNotee), score, erreurs: erreurs.map(q => q.id), serieEnCours, meilleureSerie
       };
       sessionStorage.setItem(CLE_POSITION + ":" + location.hash, JSON.stringify(place));
       if (finie) { oublierReprise(); return; }        // plus rien à « Reprendre » depuis l'accueil : il ne reste que le bilan
@@ -1030,7 +1028,6 @@
       erreurs = (p.erreurs || []).map(id => QUESTIONS.find(q => q.id === id)).filter(Boolean);
       serieEnCours = +p.serieEnCours || 0;
       meilleureSerie = +p.meilleureSerie || 0;
-      chaleur = Math.min(1, Math.max(0, +p.chaleur || 0));
       recordAvantSuite = lireRecordAffilee();
     } catch (e) {}
   }
@@ -1580,7 +1577,6 @@
     annulerChoix();
     const valider = () => { annulerChoix(); repondre(r, b); };
     b.classList.add("choisi");
-    window.Sons?.appui?.();                  // un petit bruit d'objet posé, tout de suite sous le doigt (le verdict vient 450 ms après)
     choixEnAttente = { bouton: b, valider, minuteur: setTimeout(valider, DELAI_CHOIX) };
   }
 
@@ -1622,7 +1618,6 @@
       serieEnCours++;
       if (serieEnCours === 1) recordAvantSuite = lireRecordAffilee();
       noterRecordAffilee();
-      chaleur = 1 - (1 - chaleur) * PAS_CHALEUR;
       fautesDeSuite = 0;
       meilleureSerie = Math.max(meilleureSerie, serieEnCours);
       if (!q.retour && !q.eleve && typeof compterMission === "function") compterMission("affilee", serieEnCours);   // mission du jour (essentiel.js)
@@ -1630,7 +1625,6 @@
       if (boutonClique) boutonClique.classList.add("faux");
       if (!q.retour) erreurs.push({ ...q, maReponse: maReponseDe(reponse, q), nsp: !!reponse.nsp });
       serieEnCours = 0;
-      chaleur *= 0.4;
       fautesDeSuite++;
     }
     // jauge « Essentiel » + révision espacée ; le détail range l'erreur par type dans « À revoir »
@@ -3048,12 +3042,11 @@
 
   // ---------------- Pendant une série : la barre, DioSL entre deux questions, les erreurs qui reviennent ----------------
   // (mécaniques validées par David le 10 déc. 2026, maquette notes/maquettes/demarrage-duolingo.html)
-  // La barre chauffe (choix de David, 11 déc. 2026, maquette notes/maquettes/barre-chauffe/planche-barre-chauffe.png) :
-  // chaque bonne réponse d'affilée rapproche sa couleur du gris vers l'or, sans palier et au même pas en 10 ou en 40 questions
-  // (5 d'affilée : 80 % d'or) ; une faute en garde 40 %. Liseré or tant que la série est sans faute. Quand l'élève bat son
-  // meilleur « d'affilée » (à partir de 5, clé « record-affilee »), elle passe au cuivre jusqu'à la faute suivante.
-  // « N d'affilée » au-dessus dès 2.
-  const PAS_CHALEUR = Math.exp(-Math.log(5) / 5);
+  // La couleur de la barre suit le nombre de bonnes réponses d'affilée (demande de David, 23 déc. 2026 ; avant, elle passait
+  // du gris à l'or sans palier) : 0 bleu, 1 et 2 turquoise, 3 et 4 vert, 5 à 9 orange, 10 et plus or. Une faute : retour au
+  // bleu. Les couleurs, différentes en fond clair et en fond sombre, sont dans qcm.css (--serie). Liseré tant que la série est
+  // sans faute. « N d'affilée » au-dessus dès 2 (« Record : … » à partir de 5, clé « record-affilee »).
+  const palierBarre = n => (n >= 10 ? 4 : n >= 5 ? 3 : n >= 3 ? 2 : n >= 1 ? 1 : 0);
   function lireRecordAffilee() { return Number(Coffre.lireTexte("record-affilee")) || 0; }
   function noterRecordAffilee() { if (serieEnCours > lireRecordAffilee()) Coffre.ecrireTexte("record-affilee", String(serieEnCours)); }
   function etatBarre() {
@@ -3068,9 +3061,8 @@
     pas.hidden = !cas;
     if (cas) pas.innerHTML = Array.from({ length: serieNotee }, (x, i) => "<i" + (i < faites ? ' class="ok"' : i === faites ? ' class="ici"' : "") + "></i>").join("");
     else b.querySelector(".barre-remplie").style.width = Math.min(100, Math.round(faites / serieNotee * 100)) + "%";
-    b.style.setProperty("--chaleur", chaleur.toFixed(3));
+    b.dataset.palier = palierBarre(serieEnCours);
     b.toggleAttribute("data-sans-faute", e.sansFaute);
-    b.toggleAttribute("data-record", e.record);
   }
   // « N d'affilée », dans la ligne au-dessus de l'énoncé
   function majAffilee(monte) {
@@ -3113,7 +3105,7 @@
     if (serieEnCours === 5 || serieEnCours === 10) {
       avantInterlude = ECART_PIEGES;              // pas de piège dans les 5 questions qui suivent
       return serieEnCours === 5 ? { texte: "5 d'affilée. Ta barre chauffe.", geste: "sauteOr", pose: "bouche-ouverte" }
-        : { texte: "10 d'affilée. Ta barre est presque en or.", geste: "sauteOr", pose: "choque" };
+        : { texte: "10 d'affilée. Ta barre est en or.", geste: "sauteOr", pose: "choque" };
     }
     if (avantInterlude > 0) return null;
     avantInterlude = ECART_PIEGES;
@@ -4135,7 +4127,7 @@
 <script src="recherche.js?v=0af7b93d" defer></script>
 <script src="appli.js?v=d46115d9" defer></script>
 <script src="volet-amis.js?v=4551a542" defer></script>
-<script src="sons.js?v=9205f414" defer></script>
+<script src="sons.js?v=43a847c3" defer></script>
 <script type="module" src="compte.js?v=653eb6cd"></script>
 <!-- Mesure d'audience anonyme, sans cookies (GoatCounter) -->
 <script data-goatcounter="https://opticonversion.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>

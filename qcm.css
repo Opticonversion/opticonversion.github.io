@@ -159,10 +159,16 @@ main.qcm:not(.page-epreuve) .corps-epreuve, main.vue-specificites .corps-epreuve
 .barre-serie p { margin: 0; }
 .bs-lieu { flex: 0 1 auto; min-width: 3em; max-width: 21em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--titre); font-weight: 900; font-size: 1.25rem; }
 .barre-serie-q { flex: 1 1 120px; min-width: 60px; }
-.barre-serie-q .barre { height: 16px; margin: 0; background: #1b2233; border-radius: 9px; }
-/* Elle chauffe (choix de David, 11 déc. 2026) : du gris vers l'or selon --chaleur (0 à 1, posé par qcm.html), sur un fond
-   bleu nuit où l'or s'allume vraiment ; liseré tant que la série est sans faute ; cuivre quand l'élève bat son meilleur « d'affilée » */
-.barre-serie-q .barre-remplie { background: #ffcf5a; background: color-mix(in oklab, #ffcf5a calc(var(--chaleur, 0) * 100%), #aeb7c9); border-radius: 9px; transition: width 520ms var(--trajet, 0ms) var(--rebond), background-color 400ms var(--trajet, 0ms); }
+/* Sa couleur suit les bonnes réponses d'affilée (demande de David, 23 déc. 2026) : data-palier, posé par qcm.html (majBarre).
+   0 : bleu · 1 et 2 : turquoise · 3 et 4 : vert · 5 à 9 : orange · 10 et plus : or. Fond clair : couleurs franches sur une piste
+   blanche cernée de bleu nuit ; fond sombre (fin du fichier) : couleurs lumineuses sur une piste bleu nuit. Liseré : sans faute. */
+.barre-serie-q { --piste: #fffdf6; --cerne: #1b2233; --serie: #3f74c4; }
+.barre-serie-q[data-palier="1"] { --serie: #12a09b; }
+.barre-serie-q[data-palier="2"] { --serie: #4f9f2f; }
+.barre-serie-q[data-palier="3"] { --serie: #e8641b; }
+.barre-serie-q[data-palier="4"] { --serie: #ffbe1f; }
+.barre-serie-q .barre { height: 16px; margin: 0; background: var(--piste); border-radius: 9px; box-shadow: 0 0 0 2px var(--cerne); }
+.barre-serie-q .barre-remplie, main[data-epreuve] .barre-serie-q .barre-remplie { background: var(--serie); border-radius: 9px; box-shadow: 0 0 0 2px var(--cerne); transition: width 520ms var(--trajet, 0ms) var(--rebond), background-color 400ms var(--trajet, 0ms); }
 /* Bonne réponse : la barre et le score s'allument quand le grain de lumière arrive (--trajet, posé par repondre) */
 .barre-serie-q.s-allume { animation: barre-allume 420ms var(--trajet, 0ms) ease-out; }
 .bs-etat.s-allume .bs-score > * { transform-origin: 50% 60%; animation: score-saute 380ms var(--trajet, 0ms) var(--rebond); }
@@ -171,12 +177,11 @@ main.qcm:not(.page-epreuve) .corps-epreuve, main.vue-specificites .corps-epreuve
 /* La coche et la croix arrivent d'un coup sec */
 .q-carte .choix button:is(.juste, .faux)::before { animation: coche-arrive 320ms var(--rebond) both; }
 @keyframes coche-arrive { from { transform: scale(0.3) rotate(-25deg); } }
-.barre-serie-q[data-sans-faute] .barre { box-shadow: 0 0 0 2px #fff; }
-.barre-serie-q[data-record] .barre-remplie { background: #ff9d5c; }
+.barre-serie-q[data-sans-faute] .barre { box-shadow: 0 0 0 2px var(--cerne), 0 0 0 4px #fff; }
 .barre-serie-q .barre[hidden] { display: none; }
 .pas-cas { display: flex; gap: 7px; } .pas-cas[hidden] { display: none; }
-.pas-cas i { flex: 1; height: 16px; background: #1b2233; border-radius: 9px; }
-.pas-cas i.ici { background: #1b2233; box-shadow: 0 0 0 3px #fff; } .pas-cas i.ok { background: #ffcf5a; box-shadow: inset 0 0 0 2px #1b2233; }
+.pas-cas i { flex: 1; height: 16px; background: var(--piste); box-shadow: inset 0 0 0 2px var(--cerne); border-radius: 9px; }
+.pas-cas i.ici { box-shadow: inset 0 0 0 2px var(--cerne), 0 0 0 3px #fff; } .pas-cas i.ok { background: var(--serie); }
 .bs-etat { flex: none; font-family: var(--titre); font-weight: 900; font-size: 1.12rem; white-space: nowrap; font-variant-numeric: lining-nums tabular-nums; }
 .bs-num, .bs-score { color: inherit; } .bs-score::before { content: " · "; content: " · " / ""; } .bs-score .bs-long { display: inline-block; } .bs-score .bs-court { display: none; }
 .bs-changer { flex: none; min-height: 44px; padding: 7px 14px; cursor: pointer; font-family: inherit; }
@@ -398,7 +403,8 @@ main.qcm .explication .lien-arreter { margin: 8px auto -10px; font-size: 1rem; c
 .bilan-grille .bilan-amis { margin: 14px 0 0; } .bilan-grille .invitation-compte { max-width: none; margin: 6px 0 0; padding: 20px 22px; background: var(--carte); border: 2px solid var(--bord); border-radius: 18px; } .bilan-grille .bilan .invitation-compte { margin-top: 18px; }
 .bilan-grille.seule .bilan-plus { justify-content: center; }
 /* Entre deux questions, la flamme, le personnage : les couleurs du fond clair */
-main.qcm #zone :is(.interlude, .ecran-flamme, .fin-premiers) .bulle-diosl { --bulle-fond: var(--fond-2); }
+/* En clair seulement : sur le fond sombre, la bulle reste ivoire (son texte est toujours foncé) */
+html:not([data-fond="nuit"]) main.qcm #zone :is(.interlude, .ecran-flamme, .fin-premiers) .bulle-diosl { --bulle-fond: var(--fond-2); }
 main.qcm #zone h2[tabindex="-1"]:focus { outline: none; }
 .fin-premiers h2 { color: var(--texte); font-size: 2rem; } .flamme-semaine .rond { border-color: var(--bord-fort); }
 .ecran-flamme { --feu: #c98a2b; --feu-clair: #8a5f10; } .ecran-flamme.cuivre { --feu: #b5522a; --feu-clair: #9a3f1b; }
@@ -578,6 +584,11 @@ html[data-fond="nuit"] .erreurs-pliees li { border-color: #6b4640; }
 html[data-fond="nuit"] .bilan-apres .bilan-guide { background: var(--or-pale); }
 html[data-fond="nuit"] .ecran-flamme { --feu-clair: #f3c76f; }
 html[data-fond="nuit"] .ecran-flamme.cuivre { --feu-clair: #ffb08f; }
+html[data-fond="nuit"] .barre-serie-q { --piste: #0f1523; --cerne: #0f1523; --serie: #7ea8f0; }
+html[data-fond="nuit"] .barre-serie-q[data-palier="1"] { --serie: #45d0ca; }
+html[data-fond="nuit"] .barre-serie-q[data-palier="2"] { --serie: #8ade6c; }
+html[data-fond="nuit"] .barre-serie-q[data-palier="3"] { --serie: #ff9350; }
+html[data-fond="nuit"] .barre-serie-q[data-palier="4"] { --serie: #ffd35c; }
 html[data-fond="nuit"] .pas-cas i.ici { background: #0f1523; box-shadow: 0 0 0 3px var(--sol-clair); }
 html[data-fond="nuit"] .barre-serie-q[data-sans-faute] .barre { box-shadow: 0 0 0 2px var(--sol-clair); }
 @media (max-width: 720px) {

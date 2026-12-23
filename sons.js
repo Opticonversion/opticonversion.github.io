@@ -68,7 +68,7 @@
     saut:               { fichier: "saut.mp3",             debut: 0, fin: 0.4,  volume: 1 },
     // Les bruits du geste (22 déc. 2026) : de petits objets, pas des notes. Coupés dans les bruitages ElevenLabs des Shorts
     // (notes/shorts/sons/elevenlabs), mis au niveau tel qu'un haut-parleur de téléphone le rend : 8 à 10 dB sous « juste »
-    appui:  { fichier: "appui.mp3",  debut: 0, fin: 0.16, volume: 0.5 },    // un verre posé : la réponse touchée
+    appui:  { fichier: "appui.mp3",  debut: 0, fin: 0.16, volume: 0.5 },    // un verre posé : le point qu'on a glissé puis lâché (Atelier). Plus aucun bruit quand on touche un bouton ou une réponse (David, 23 déc. 2026)
     tic:    { fichier: "tic.mp3",    debut: 0, fin: 0.09, volume: 0.5 },    // un cran de molette : le score qui monte
     etoile: { fichier: "etoile.mp3", debut: 0, fin: 0.52, volume: 1 },    // deux verres qui tintent : une étoile gagnée
     trait:  { fichier: "trait.mp3",  debut: 0, fin: 0.3,  volume: 0.5 },    // un coup de crayon : un rayon tiré ou prolongé (Atelier)
@@ -284,7 +284,7 @@
     if (!actif) return;
     if (!calme()) { telecharger(sonDe(quiEstLa())); telecharger("saut"); }     // le toucher du personnage choisi et le saut (quelques Ko)
     if (toucherSeul) return;
-    telecharger("juste"); telecharger("faux"); telecharger("appui");
+    telecharger("juste"); telecharger("faux");
   }
   function premierGeste() {
     document.removeEventListener("pointerdown", premierGeste, true);
@@ -292,7 +292,7 @@
     if (!actif || !contexte()) return;
     if (!calme()) { tampon(sonDe(quiEstLa())); tampon("saut"); }    // prêts avant le premier toucher ou le premier saut
     if (toucherSeul) return;
-    tampon("juste"); tampon("faux"); tampon("appui");
+    tampon("juste"); tampon("faux");
   }
   if ("requestIdleCallback" in window) requestIdleCallback(preparer, { timeout: 3000 }); else setTimeout(preparer, 1200);
   document.addEventListener("pointerdown", premierGeste, true);

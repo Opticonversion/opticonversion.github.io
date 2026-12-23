@@ -13,7 +13,7 @@
 // =====================================================================
 
 // <versionner> (partie écrite par versionner.py, ne pas modifier à la main)
-const VERSION = "65a5f583d7";
+const VERSION = "50d17c4f47";
 const FICHIERS = [
   "accueil.css?v=5c01ed87",
   "accueil.js?v=626c42ff",
@@ -75,7 +75,7 @@ const FICHIERS = [
   "gestion.js?v=9ce8d8bf",
   "histoire.css?v=8d2d048c",
   "histoire.html",
-  "histoire.js?v=13791421",
+  "histoire.js?v=b9c9b7bb",
   "icones-matieres.js?v=22087986",
   "img/avatar-alpaga-bouche-ouverte.svg",
   "img/avatar-alpaga-choque.svg",
@@ -341,7 +341,7 @@ const FICHIERS = [
   "prof.css?v=dc91661a",
   "prof.html",
   "prof.js?v=b85bc9b4",
-  "qcm.css?v=2793681e",
+  "qcm.css?v=3684aea6",
   "qcm.html",
   "qr.js?v=bc3e300c",
   "questions-U3.js?v=9da95e67",
@@ -359,7 +359,7 @@ const FICHIERS = [
   "schemas-questions-U5.js?v=180b5b32",
   "schemas-questions.js?v=61cf5b2f",
   "series.js?v=68856196",
-  "sons.js?v=9205f414",
+  "sons.js?v=43a847c3",
   "sons/appui.mp3",
   "sons/carte.mp3",
   "sons/etoile.mp3",
@@ -402,7 +402,7 @@ const FICHIERS = [
   "traces-U5.js?v=6c873d8a",
   "traces-controle.js?v=1abad619",
   "traces.html",
-  "traces.js?v=5c69fb06",
+  "traces.js?v=a24e1288",
   "videos.js?v=3f2ec5a5",
   "vivant.js?v=a68ef2c9",
   "volet-amis.js?v=4551a542"

@@ -1803,7 +1803,7 @@
       choisis.push(p);
       g.classList.add("t-choisi");
       if (b) { b.classList.add("choisi"); b.setAttribute("aria-pressed", "true"); }
-      if (choisis.length < 2) { if (window.Sons && Sons.appui) Sons.appui(); return; }
+      if (choisis.length < 2) return;
       document.querySelectorAll("#jeu-actions button").forEach(x => { x.disabled = true; });
       const [a, b2] = choisis;
       if (Math.abs(a.x - b2.x) > 1e-6) {
@@ -2328,7 +2328,6 @@
         b.setAttribute("aria-pressed", choisie === t);
         b.onclick = () => {
           choisie = choisie === t ? null : t; puces(); rendre();
-          if (choisie && window.Sons && Sons.appui) Sons.appui();
           aideSchema(choisie ? "Touche sur le dessin l'endroit où va « " + t.etiquette + " »" + (typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches ? "." : " (au clavier : Maj+Tab pour remonter jusqu'aux emplacements du dessin, puis Entrée).") : "");
           const meme = [...zone.querySelectorAll(".etiquette-schema")].find(x => x.textContent === t.etiquette); if (meme) meme.focus({ preventScroll: true });
         };
@@ -3929,7 +3928,7 @@
     etat = { erreurs: 0, corrigees: 0, indice: false, ratees: [], resultats: [], notes: [] };
     majEnjeu();
     nettoyerGlisser();
-    if (window.Sons && Sons.prevoir) Sons.prevoir("trait", "tic", "etoile");      // prêts avant le premier geste
+    if (window.Sons && Sons.prevoir) Sons.prevoir("trait", "tic", "etoile", "appui");      // prêts avant le premier geste
     ouverture = true;                 // les rayons déjà donnés se tracent une fois, à l'ouverture du niveau
     if (N.defi) jouerDefi(N);
     else { nouvelleScene(N, N.systeme); etape(0); }

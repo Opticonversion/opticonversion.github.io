@@ -559,7 +559,6 @@
     const e = lire();
     if (!jouable(c, e)) {
       barre.classList.remove("refus"); void barre.offsetWidth; barre.classList.add("refus");
-      window.Sons?.appui?.();
       barre.querySelector(".info-case").innerHTML = '<span class="nom-case">Pas encore ouverte</span><span class="detail-case">Joue d\'abord la case où tu es.</span>';
       annoncer("Pas encore ouverte. Joue d'abord la case où tu es.");
       return;
@@ -801,7 +800,7 @@
     window.scrollTo({ top: Math.max(0, c.y + carte.getBoundingClientRect().top + scrollY - innerHeight * 0.45), behavior: "instant" });
   }
   function demarrer() {
-    addEventListener("load", () => window.Sons?.prevoir?.("pas", "porte", "etoile", "appui"), { once: true });     // sons.js arrive après ce fichier
+    addEventListener("load", () => window.Sons?.prevoir?.("pas", "porte", "etoile"), { once: true });     // sons.js arrive après ce fichier
     dessiner();
     cadrer();
     const retour = lireRetour();
