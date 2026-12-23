@@ -503,7 +503,7 @@ const Examen = (() => {
     const enonce = el("p", "enonce");
     ecrireTexteMath(enonce, q.question);
     boite.appendChild(enonce);
-    if (q.schemaQuestion && typeof creerSchema === "function") boite.appendChild(creerSchemaDocument(q.schemaQuestion, q.schemaTexte));
+    if (q.schemaQuestion && typeof creerSchema === "function") boite.appendChild(creerSchemaEnonce(q, () => creerSchemaDocument(q.schemaQuestion, q.schemaTexte)));
 
     if (q.type === "calcul") boite.appendChild(creerSaisieExamen(q));
     else if (q.type === "pose") boite.appendChild(creerPoseExamen(q));

@@ -13,7 +13,7 @@
 // =====================================================================
 
 // <versionner> (partie écrite par versionner.py, ne pas modifier à la main)
-const VERSION = "5518660271";
+const VERSION = "5fa8929c99";
 const FICHIERS = [
   "accueil.css?v=5c01ed87",
   "accueil.js?v=626c42ff",
@@ -65,7 +65,7 @@ const FICHIERS = [
   "epreuves.js?v=0ffb53e9",
   "essentiel.html",
   "essentiel.js?v=9e580c84",
-  "examen.js?v=97ba7dc0",
+  "examen.js?v=7e65841d",
   "fiche-lentilles.html",
   "fiche-prentice.html",
   "fiche-reglementation.html",
@@ -348,16 +348,16 @@ const FICHIERS = [
   "questions-U41.js?v=cbbc880b",
   "questions-U42.js?v=4fc15d60",
   "questions-U43.js?v=9eda0b75",
-  "questions-U5.js?v=ea112ff9",
+  "questions-U5.js?v=e2d9b2a9",
   "recherche.js?v=0af7b93d",
   "rythme.js?v=a9334961",
   "schemas-objets.js?v=7eddce58",
   "schemas-questions-U3.js?v=6f3cc630",
   "schemas-questions-U41.js?v=f4fab842",
   "schemas-questions-U42.js?v=dbd59803",
-  "schemas-questions-U43.js?v=badb1c89",
-  "schemas-questions-U5.js?v=267ed45b",
-  "schemas-questions.js?v=61cf5b2f",
+  "schemas-questions-U43.js?v=2695579e",
+  "schemas-questions-U5.js?v=e8f4d35d",
+  "schemas-questions.js?v=2d948073",
   "series.js?v=68856196",
   "sons.js?v=43a847c3",
   "sons/appui.mp3",

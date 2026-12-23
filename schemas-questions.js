@@ -245,4 +245,24 @@
     if (dessins(q.epreuve)) remplir(); else window.preparerSchemas(q.epreuve).then(remplir);
     return cadre;
   };
+
+  // L'image à lire AVANT de répondre (champ schemaQuestion). Un dessin peut avoir la sienne, sans la réponse :
+  // dessin.enonce = [texte lu, dessin(), hauteur]. Sinon, ou si le réseau coupe, l'image du fichier : secours().
+  window.creerSchemaEnonce = (q, secours) => {
+    const cadre = creer("figure", "schema-dessine schema-enonce");
+    const remplir = () => {
+      const e = ((dessins(q.epreuve) || {})[q.id] || {}).enonce;
+      try {
+        if (!e) throw 0;
+        cadre.innerHTML = `<svg class="so" role="img" viewBox="0 0 320 ${e[2]}">${e[1]()}</svg>`;
+        cadre.firstChild.setAttribute("aria-label", e[0]);
+        cadre.hidden = false;
+        return cadre;
+      } catch (x) { const f = secours(); cadre.replaceWith(f); return f; }
+    };
+    if (dessins(q.epreuve)) return remplir();
+    cadre.hidden = true;
+    window.preparerSchemas(q.epreuve).then(remplir);
+    return cadre;
+  };
 })();

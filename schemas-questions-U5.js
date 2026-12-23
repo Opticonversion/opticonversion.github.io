@@ -784,6 +784,8 @@
     "U5-040": adaptee("Image à la fluorescéine : sombre au centre, verte au bord. De profil, la lentille touche au centre et s'écarte en périphérie.", "plate", ["appui au centre,", "larmes au bord"], "adaptation plate : diminuer ro"),
     "U5-218": fig("Trois images à la fluorescéine. Image 1, verte au centre : serrée. Image 2, régulière : alignée. Image 3, sombre au centre et verte au bord : plate.", 122, () => [["serree", "serrée"], ["alignee", "alignée"], ["plate", "plate"]].map(([g, s], i) => { const x = 56 + i * 104; return t(x, 14, "image " + (i + 1), "middle", i === 2 ? "fort" : "faible") + fluo(x, 56, 31, g) + t(x + (i === 2 ? 11 : 0), 112, s, "middle", i === 2 ? "fort vert" : "") + (i === 2 ? coche(x - 22, 108) : ""); }).join(""), "sombre au centre, vert au bord : appui central")
   });
+  // L'image de l'énoncé, sans la réponse (creerSchemaEnonce, schemas-questions.js)
+  S["U5-218"].enonce = fig("Trois images à la fluorescéine. Image 1 : vert au centre, bord sombre. Image 2 : film vert régulier partout. Image 3 : centre sombre, vert épais au bord.", 98, () => ["serree", "alignee", "plate"].map((g, i) => t(56 + i * 104, 14, "image " + (i + 1), "middle", "fort") + fluo(56 + i * 104, 56, 31, g)).join(""));
 
   (window.SCHEMAS_QUESTIONS = window.SCHEMAS_QUESTIONS || {}).U5 = S;
 })();

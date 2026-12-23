@@ -1866,6 +1866,7 @@ QUESTIONS.push(
     bonne: 2,
     explication: "Appui central : peu de fluorescéine au centre (zone sombre), colorant abondant en périphérie, lentille mobile : adaptation PLATE, image 3. L'image 1 (réservoir vert au centre, bord sombre) est une adaptation serrée. L'image 2 (film régulier) est une adaptation alignée. Pour resserrer une lentille plate, on diminue ro.",
     indice: "Un appui central chasse la fluorescéine du centre. Cherche l'image où le centre est sombre et le bord brillant.",
+    schemaQuestion: "img/schemas/U5/fluo-lrpg-trois-images.svg",
     schema: "img/schemas/U5/fluo-lrpg-trois-images.svg",
     schemaTexte: "Trois images de fluorescéine sous une lentille rigide. Image 1 : réservoir vert au centre, bord sombre. Image 2 : film vert régulier partout. Image 3 : centre sombre, anneau vert épais en périphérie."
   },

@@ -136,7 +136,7 @@
     return [alt, () => s + (o.plus ? o.plus(y, C, xs - f, xs) : ""), o.H];
   }
   const miroirFC = (alt, p) => concave(alt, { R: 232, para: true, hs: [44], H: 194, plus: (y, C, F, xs) => point(C, y) + g(C, y - 10, "C") + g(F, y - 14, "F", "middle", "rouge") + trait(C, y + 6, C, 152) + trait(F, y + 6, F, 124) + trait(xs, y + 54, xs, 152) + ct(F, xs, 130, "300 mm", "", "rouge") + ct(C, xs, 158, "R = 600 mm") + past(168, p) });
-  const centreC = (alt, R = "R = 600 mm") => [alt, () => { const y = 58, xs = 286, C = 60, Fo = 173, h = 32; return axe(6, 314, y) + faisceau([[C, y - h], [xs - 2, y - h], [C, y + h]], [[C, y - h], [xs - 2, y + h], [C, y + h]]) + miroir([...Array(27)].map((_, i) => { const v = -52 + i * 4; return [xs - v * v / 460, y + v]; })) + objet(C, y, h, { c: "vert" }) + objet(C, y, -h) + point(Fo, y) + g(Fo, y - 12, "F") + g(C - 10, y + 18, "C", "end") + g(C + 10, y - h - 6, "objet", "start", "vert") + g(C + 10, y + h + 14, "image", "start", "rouge") + trait(C, y + h + 4, C, 122) + trait(xs, y + 54, xs, 122) + ct(C, xs, 128, R) + past(138, "objet en C : image en C, renversée"); }, 164];
+  const centreC = (alt, R = "R = 600 mm", nu) => [alt, () => { const y = 58, xs = 286, C = 60, Fo = 173, h = 32; return axe(6, 314, y) + faisceau([[C, y - h], [xs - 2, y - h], [C, y + h]], [[C, y - h], [xs - 2, y + h], [C, y + h]]) + miroir([...Array(27)].map((_, i) => { const v = -52 + i * 4; return [xs - v * v / 460, y + v]; })) + objet(C, y, h, { c: "vert" }) + objet(C, y, -h) + point(Fo, y) + g(Fo, y - 12, "F") + g(C - 10, y + 18, nu ? "C = A" : "C", "end") + (nu ? g(C - 13, y - h + 6, "B", "end") + g(C - 13, y + h + 4, "B'", "end") + g(xs + 9, y - 7, "S", "start") : g(C + 10, y - h - 6, "objet", "start", "vert") + g(C + 10, y + h + 14, "image", "start", "rouge") + trait(C, y + h + 4, C, 122) + trait(xs, y + 54, xs, 122) + ct(C, xs, 128, R) + past(138, "objet en C : image en C, renversée")); }, nu ? 116 : 164];
   // Télescope de Newton
   function newton(alt, o = {}) {
     const xs = 296, f = 226, y = 92, xF = xs - f, xm = xF + 52, h = 26, yo = y - 52, tb = 34;
@@ -1014,5 +1014,9 @@
     "U43-157": une(40, -60, [[[-60, 0, "60 mm"], [0, 120, "OA' = +120 mm", "", "rouge"]]], { plus: (X, y) => [-60, -40, -20, 20, 40, 60, 80, 100, 120].map(v => ligne(X(v), y - 4, X(v), y + 4, "faible", 1.6)).join(""), past: "un trait tous les 20 mm : A' est au 6e trait" }),
     "U43-160": centreC("L'objet est au centre de courbure C : les rayons réfléchis se recoupent sous l'axe, l'image est en C, renversée, de même taille.", "R")
   });
+  // Les images des énoncés, sans la réponse (creerSchemaEnonce, schemas-questions.js)
+  D["U43-157"].enonce = une(40, -60, [[[-60, 0, "60 mm"]]], { noms: [], plus: (X, y, amp, Y) => [-60, -40, -20, 20, 40, 60, 80, 100, 120].map(v => ligne(X(v), y - 4, X(v), y + 4, "faible", 1.6)).join("") + [40, 80, 120].map(v => g(X(v), y - 10, v)).join("") + g(X(0) - 9, y + 15, "O", "end") + g(X(-60) - 6, y + 15, "A", "end") + g(X(-60) - 6, Y(1) + 4, "B", "end") + g(X(120) + 8, y + 16, "A'", "start") + g(X(120), Y(-2) + 15, "B'") });
+  D["U43-157"].enonce[0] = "Lentille convergente de focale 40 mm, objet AB à 60 mm avant la lentille. Deux rayons issus de B se croisent en B', sous l'axe, après la lentille. Un trait tous les 20 mm à partir de O ; 40, 80 et 120 sont écrits.";
+  D["U43-160"].enonce = centreC("Miroir concave de sommet S, de foyer F et de centre de courbure C. L'objet AB est en C. Les rayons issus de B se réfléchissent et se recoupent en B', sous l'axe.", "", 1);
   (window.SCHEMAS_QUESTIONS = window.SCHEMAS_QUESTIONS || {}).U43 = D;
 })();
