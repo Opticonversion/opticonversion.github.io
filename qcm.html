@@ -38,7 +38,7 @@
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js">
 <link rel="stylesheet" href="style.css?v=81b9c016">
-<link rel="stylesheet" href="qcm.css?v=175f4b80">
+<link rel="stylesheet" href="qcm.css?v=2e5f15a8">
 <!-- Espace prof en clair (4 déc. 2026) : l'écran où un prof crée ou modifie une série de classe (#creer/classe/CODE, #mes-series/classe/CODE,
      #modifier/classe/CODE/id) passe dans le monde clair de prof.html. La feuille ne compte que sur ces adresses. -->
 <link rel="stylesheet" href="prof.css?v=dc91661a" media="not all" id="feuille-prof">
@@ -911,7 +911,7 @@
     if (serieAPart()) return document.getElementById("titre").textContent;
     const cas = serieSpeciale && serieSpeciale.cas;
     const lieu = cas ? cas.titre.split(" : ")[0].split(", ").slice(0, 2).join(", ") : onglet === "entrainement" ? "Entraînement" + (themeEntrainement ? " : " + themeEntrainement : "")
-      : onglet === "selection" ? (cheminActuel ? "Mode histoire" : "Questions choisies") : modeRevision ? "Mes erreurs" : themeChoisi === "Tous" ? "Tous les thèmes" : themeChoisi === PREMIERE ? "1re année" : themeChoisi === DEUXIEME ? "2e année" : themeChoisi;
+      : onglet === "selection" ? (cheminActuel ? "Mode histoire" : serieNotee === 1 ? "Une question" : "Questions choisies") : modeRevision ? "Mes erreurs" : themeChoisi === "Tous" ? "Tous les thèmes" : themeChoisi === PREMIERE ? "1re année" : themeChoisi === DEUXIEME ? "2e année" : themeChoisi;
     return cas ? lieu : (NOM_MATIERE[epreuveChoisie] || epreuveChoisie) + " · " + lieu;      // « Vision · Worth »
   }
   function majBarreSerie() {
@@ -1812,6 +1812,8 @@
       basCorrection.appendChild(b);
     }
     if (basCorrection.childElementCount) expl.appendChild(basCorrection);
+    const envoiAmi = creerEnvoiQuestion(q);
+    if (envoiAmi) basCorrection.append(...envoiAmi);
     basCorrection.appendChild(creerSignalement(q));
     if (!basCorrection.isConnected) expl.appendChild(basCorrection);
     // Le verdict en détail (la bonne réponse, la sienne, le piège, quand elle reviendra) : une seule feuille blanche sous le titre
@@ -2927,6 +2929,30 @@
     afficher();
   }
 
+  // ---------------- Envoyer une question à un ami ----------------
+  // Sous la correction et sous chaque erreur du bilan : l'adresse de la question seule (#U5/questions:U5-012), que
+  // l'ami ouvre et fait avant de voir la correction. Le message ne dit jamais ce que l'élève a répondu.
+  // Rien de tout ça pendant une série du prof ni aux premiers pas ; l'examen blanc a sa propre correction (examen.js).
+  function creerEnvoiQuestion(q) {
+    const id = idQuestion(q);
+    if (q.eleve || !/^U\d+-\d+$/.test(id) || typeof Series === "undefined") return null;
+    if ((serieSpeciale && serieSpeciale.ami && serieSpeciale.ami.devoir) || (seanceRevision && seanceMode === "premiers")) return null;
+    const b = document.createElement("button"), etat = document.createElement("span");
+    b.type = "button";
+    b.className = "lien-correction envoyer-question";
+    b.textContent = "Envoyer à un ami";
+    b.setAttribute("aria-label", "Envoyer à un ami cette question");
+    etat.className = "doux envoi-etat";
+    etat.setAttribute("role", "status");
+    b.onclick = async () => {
+      etat.textContent = "";
+      const lien = new URL("qcm.html", location.href).href + "#" + q.epreuve + "/questions:" + id;
+      const texte = "Une question pour toi (" + (NOM_MATIERE[q.epreuve] || q.epreuve) + (q.theme ? ", « " + q.theme + " »" : "") + "). Tu trouves ?";
+      if (await Series.partager(texte, lien, etat, "Message copié : colle-le dans votre conversation.")) window.compter?.("question-envoyee", "Question envoyée à un ami");
+    };
+    return [b, etat];
+  }
+
   // ---------------- Signaler une erreur ----------------
   // Petit formulaire sous la correction. Envoyé dans Firebase (collection « signalements »),
   // sans compte et sans donnée personnelle. Secours : un e-mail pré-rempli.
@@ -3888,6 +3914,13 @@
           ? ecrireNombre(q.reponse.valeur, q.reponse.decimales === undefined ? 2 : q.reponse.decimales, q.reponse.signe === true) + (q.reponse.unite ? " " + q.reponse.unite : "")
           : q.choix[q.bonne]));
         ecrireTexteMath(li.querySelector(".doux"), q.explication);
+        const envoi = creerEnvoiQuestion(q);
+        if (envoi) {
+          const p = document.createElement("p");
+          p.className = "erreur-envoi";
+          p.append(...envoi);
+          li.firstChild.appendChild(p);
+        }
         liste.appendChild(li);
       });
       apres.prepend(titre, liste);
