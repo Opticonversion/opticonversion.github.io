@@ -68,7 +68,7 @@
     saut:               { fichier: "saut.mp3",             debut: 0, fin: 0.4,  volume: 1 },
     // Les bruits du geste (22 déc. 2026) : de petits objets, pas des notes. Coupés dans les bruitages ElevenLabs des Shorts
     // (notes/shorts/sons/elevenlabs), mis au niveau tel qu'un haut-parleur de téléphone le rend : 8 à 10 dB sous « juste »
-    appui:  { fichier: "appui.mp3",  debut: 0, fin: 0.16, volume: 0.5 },    // un verre posé : le point qu'on a glissé puis lâché (Atelier). Plus aucun bruit quand on touche un bouton ou une réponse (David, 23 déc. 2026)
+    appui:  { fichier: "appui.mp3",  debut: 0, fin: 0.16, volume: 0.5 },    // un verre posé : le point qu'on a glissé puis lâché (Atelier). et le bord ou l'étiquette qu'on y choisit. Plus aucun bruit quand on touche une réponse du QCM (David, 23 déc. 2026)
     tic:    { fichier: "tic.mp3",    debut: 0, fin: 0.09, volume: 0.5 },    // un cran de molette : le score qui monte
     etoile: { fichier: "etoile.mp3", debut: 0, fin: 0.52, volume: 1 },    // deux verres qui tintent : une étoile gagnée
     trait:  { fichier: "trait.mp3",  debut: 0, fin: 0.3,  volume: 0.5 },    // un coup de crayon : un rayon tiré ou prolongé (Atelier)
@@ -103,11 +103,25 @@
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return null;
     try {
-      if (!ctx) ctx = new AC();
-      if (ctx.state === "suspended") { const p = ctx.resume(); if (p && p.catch) p.catch(() => {}); }
+      if (!ctx || ctx.state === "closed") ctx = new AC();
+      // « suspended », ou « interrupted » sur iPhone et Safari (appel, écran verrouillé, autre appli)
+      if (ctx.state !== "running") { const p = ctx.resume(); if (p && p.catch) p.catch(() => {}); }
     } catch (e) { return null; }
     return ctx;
   }
+  // Le son interrompu repart au toucher suivant. S'il refuse deux fois de suite (cela arrive sur iPhone), on en ouvre un neuf :
+  // sans cela, la page restait muette jusqu'à ce qu'on la recharge.
+  let refus = 0;
+  function reveiller() {
+    if (!actif || !ctx) return;
+    if (ctx.state === "running") { refus = 0; return; }
+    if (++refus > 2) {
+      try { const p = ctx.close(); if (p && p.catch) p.catch(() => {}); } catch (e) {}
+      ctx = null; enCours = []; bruitEnCours = null; finDuDernier = 0; refus = 0;
+    }
+    contexte();
+  }
+  ["pointerup", "keydown"].forEach(t => document.addEventListener(t, reveiller, true));
   function tampon(nom) {
     if (!tampons[nom]) {
       tampons[nom] = telecharger(nom).then(b => new Promise((ok, rate) => ctx.decodeAudioData(b, ok, rate)));
