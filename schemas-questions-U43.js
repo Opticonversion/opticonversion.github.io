@@ -66,7 +66,7 @@
     let s = axe(8, 312, y0), sus = "";
     if (o.corps) s += murs(X(x1) - 6, X(xl) + 6, y0, amp + 7);
     if (o.oeil !== undefined) s += oe(X(o.oeil), y0, ro);
-    const L = traces.map(([pts]) => { const q = px(coupe(pts)); if (o.oeil !== undefined) { const xc = X(o.oeil), xr = xc + 1.975 * ro, N = xc + 0.35 * ro; let yr = y0; if (isFinite(fin) && o.h) { const hi = im[im.length - 1]; yr = y0 + (y0 - Y(hi[1])) * (xr - N) / (N - X(hi[0])); } else if (o.h || o.dep) { const u = q[q.length - 1], w = q[q.length - 2]; yr = y0 + (u[1] - w[1]) / (u[0] - w[0]) * (xr - N); } q.push([xr, Math.max(y0 - ro * 0.75, Math.min(y0 + ro * 0.75, yr))]); } return q; });
+    const L = traces.map(([pts]) => { const q = px(coupe(pts)); if (o.oeil !== undefined) { const xc = X(o.oeil), xr = xc + 1.975 * ro, N = xc + 0.35 * ro; let yr = y0; if (isFinite(fin) && o.h) { const hi = im[im.length - 1]; yr = y0 + (y0 - Y(hi[1])) * (xr - N) / (N - X(hi[0])); } else if (o.h || o.dep) { const u = q[q.length - 1], w = q[q.length - 2]; yr = y0 + (u[1] - w[1]) / (u[0] - w[0]) * (xr - N); } yr = Math.max(y0 - ro * 0.7, Math.min(y0 + ro * 0.7, yr)); q.push([xc + 1.05 * ro + Math.sqrt((0.925 * ro) ** 2 - (yr - y0) ** 2), yr]); /* il s'arrête sur la rétine, qui est courbe */ } return q; });
     const lens = o.L.map(([x, f]) => o.loupe ? tube(X(x) - 4, y0 + amp + 12, 8, 26) + monte(X(x), y0, amp + 4) : o.corps ? monte(X(x), y0, amp + 4, f < 0 ? "div" : "conv") : verre(X(x), y0, amp + 6, f < 0 ? "div" : "conv", { bombe: 10 })).join("");
     s += lens + (L.length === 2 && !o.fils ? faisceau(L[0], L[1]) : L.map(q => rayon(q)).join(""));
     if (!o.plan) traces.forEach(([, tir]) => tir.forEach(q => { s += rayon(px(q), "", true); }));
@@ -75,7 +75,8 @@
     // rappels : du point vers son nom, puis vers ses cotes
     const rappel = {}; lignes.forEach((l, i) => l.forEach(c => [c[0], c[1]].forEach(x => { rappel[x] = Math.max(rappel[x] || 0, yc(i)); })));
     Object.keys(rappel).forEach(x => { const li = o.L.find(q => q[0] === +x), nom = (o.noms || []).some(q => Math.abs(q[0] - x) < 0.01 && Math.abs(q[2] || 0) < 20) || (li && li[2] && Math.abs(li[3] || 0) < 26), hb = li ? y0 + amp + (o.corps ? 16 : o.loupe ? 40 : 9) : y0 + 4; if (nom) { if (!li && !(o.corps && +x > x1 && +x < xl)) s += trait(X(+x), hb, X(+x), bas - 13); s += trait(X(+x), bas + 5, X(+x), rappel[x] - 5); } else s += trait(X(+x), hb, X(+x), rappel[x] - 5); });
-    const fl = (x, v, c, vi) => Math.abs(v * k) > 5 ? objet(X(x), y0, v * k, { c, virtuel: vi }) : objet(X(x), y0, 5 * Math.sign(v), { c });
+    const petite = (x, h, c) => { const e = Math.sign(h); return `<path d="M${n(x)} ${n(y0)}V${n(y0 - h + 2.6 * e)}" class="so-l so-l-${c}" stroke-width="2"/><path d="M${n(x - 3)} ${n(y0 - h + 3 * e)}h6L${n(x)} ${n(y0 - h - 0.8 * e)}Z" class="so-f-${c}"/>`; };      // une flèche de quelques pixels reste une flèche
+    const fl = (x, v, c, vi) => Math.abs(v * k) < 9 && !vi ? petite(X(x), Math.max(5.5, Math.abs(v * k)) * Math.sign(v), c) : Math.abs(v * k) > 5 ? objet(X(x), y0, v * k, { c, virtuel: vi }) : objet(X(x), y0, 5 * Math.sign(v), { c });
     if (o.h) { if (!inf) s += fl(o.A, o.h, "vert", o.A > x1); im.forEach(([x, v], i) => { if (isFinite(x) && x >= o.de && x <= o.a) { const suiv = o.L[i + 1]; s += fl(x, v, "rouge", x < o.L[i][0] || (suiv && x > suiv[0])); } }); }
     else if (!o.dep) { if (!inf && o.A > x1) s += point(X(o.A), y0, "vert"); else if (!inf) s += halo(X(o.A), y0, 4) + point(X(o.A), y0, "vert"); im.forEach(([x], i) => { if (isFinite(x) && x >= o.de && x <= o.a && !(o.plan && i < im.length - 1)) s += point(X(x), y0, "rouge"); }); }
     o.L.forEach(([x, , nom, dx]) => { if (nom) s += g(X(x) + (dx || 0), bas, nom); });
@@ -135,7 +136,7 @@
     return [alt, () => s + (o.plus ? o.plus(y, C, xs - f, xs) : ""), o.H];
   }
   const miroirFC = (alt, p) => concave(alt, { R: 232, para: true, hs: [44], H: 194, plus: (y, C, F, xs) => point(C, y) + g(C, y - 10, "C") + g(F, y - 14, "F", "middle", "rouge") + trait(C, y + 6, C, 152) + trait(F, y + 6, F, 124) + trait(xs, y + 54, xs, 152) + ct(F, xs, 130, "300 mm", "", "rouge") + ct(C, xs, 158, "R = 600 mm") + past(168, p) });
-  const centreC = (alt, R = "R = 600 mm") => [alt, () => { const y = 58, xs = 286, C = 60, Fo = 173, h = 32; return axe(6, 314, y) + faisceau([[C, y - h], [xs - 2, y - h], [C, y + h]], [[C, y - h], [xs - 2, y + h], [C, y + h]]) + miroir([...Array(27)].map((_, i) => { const v = -52 + i * 4; return [xs - v * v / 460, y + v]; })) + objet(C, y, h, { c: "vert" }) + objet(C, y, -h) + point(Fo, y) + g(Fo, y - 12, "F") + g(C - 10, y + 4, "C", "end") + g(C + 10, y - h - 6, "objet", "start", "vert") + g(C + 10, y + h + 14, "image", "start", "rouge") + trait(C, y + h + 4, C, 122) + trait(xs, y + 54, xs, 122) + ct(C, xs, 128, R) + past(138, "objet en C : image en C, renversée"); }, 164];
+  const centreC = (alt, R = "R = 600 mm") => [alt, () => { const y = 58, xs = 286, C = 60, Fo = 173, h = 32; return axe(6, 314, y) + faisceau([[C, y - h], [xs - 2, y - h], [C, y + h]], [[C, y - h], [xs - 2, y + h], [C, y + h]]) + miroir([...Array(27)].map((_, i) => { const v = -52 + i * 4; return [xs - v * v / 460, y + v]; })) + objet(C, y, h, { c: "vert" }) + objet(C, y, -h) + point(Fo, y) + g(Fo, y - 12, "F") + g(C - 10, y + 18, "C", "end") + g(C + 10, y - h - 6, "objet", "start", "vert") + g(C + 10, y + h + 14, "image", "start", "rouge") + trait(C, y + h + 4, C, 122) + trait(xs, y + 54, xs, 122) + ct(C, xs, 128, R) + past(138, "objet en C : image en C, renversée"); }, 164];
   // Télescope de Newton
   function newton(alt, o = {}) {
     const xs = 296, f = 226, y = 92, xF = xs - f, xm = xF + 52, h = 26, yo = y - 52, tb = 34;
@@ -220,10 +221,10 @@
   // =====================================================================
   // R : réfraction (δ) ; f : focale de l'oculaire (mm) ; l'œil reste au foyer image de l'oculaire
   function oculaire(R, f, o = {}) {
-    const fx = 84, xA = 52, l0 = xA + fx, vrai = -f * f * R / 1000, gros = Math.abs(vrai) / f * fx < 8, dx = gros ? 13 * Math.sign(vrai) : vrai / f * fx, l1 = l0 - dx, k = 17, y1 = 40, y2 = 128, p = k * (1 / (fx - dx) - 1 / fx), my = R < 0, r = 17;
+    const fx = 84, xA = 52, l0 = xA + fx, vrai = -f * f * R / 1000, gros = Math.abs(vrai) / f * fx < 8, dx = gros ? 13 * Math.sign(vrai) : vrai / f * fx, l1 = l0 - dx, k = 5.4, y1 = 40, y2 = 128, p = k * (1 / (fx - dx) - 1 / fx), my = R < 0, r = 21;      // k : demi-largeur du faisceau, celle de la pupille
     const scene = (y, l, pente) => axe(8, 308, y) + murs(l - 40, l + 14, y, 25, "metal", 5) + voit(l + fx, y, r, [[xA, 0], [l, k], [l + fx - 1, k + pente * (fx - 1)]]) + monte(l, y, 22) + `<path d="M${xA} ${y - 20}V${y + 20}" class="so-l so-l-rouge" stroke-width="2.4"/>` + halo(xA, y, 4) + point(xA, y, "rouge");
     let s = trait(xA, y1 + 20, xA, y2 - 20, "rouge") + trait(l0, y1 + 34, l0, y2 - 34) + scene(y1, l0, 0) + scene(y2, l1, p);
-    s += g(xA, y1 - 24, "A₁", "middle", "rouge") + g(312, y1 - 24, "emmétrope", "end") + g(312, y2 - 26, o.nom || (my ? "myope" : "hypermétrope"), "end") + t(l0 + 18, y2 + 39, my ? "rayons divergents" : "rayons convergents", "start") + t(l0 + 18, y1 + 39, "rayons parallèles", "start");
+    s += g(xA, y1 - 24, "A₁", "middle", "rouge") + g(312, y1 - 27, "emmétrope", "end") + g(312, y2 - 27, o.nom || (my ? "myope" : "hypermétrope"), "end") + t(l0 + 18, y2 + 39, my ? "rayons divergents" : "rayons convergents", "start") + t(l0 + 18, y1 + 39, "rayons parallèles", "start");
     s += fleche(l0, (y1 + y2) / 2 + 5, l1, (y1 + y2) / 2 + 5, "rouge", Math.abs(dx) > 16 ? 4 : 3) + trait(l1, (y1 + y2) / 2 + 10, l1, y2 - 34);
     if (gros && !o.sansValeur) s += d2(l0 + (my ? 12 : 24), (y1 + y2) / 2 + 9, "agrandi", "start");
     const val = nb(Math.abs(vrai)), q = o.past || (o.sansValeur ? (my ? "myope : rapprocher l'oculaire de A₁" : "hypermétrope : éloigner l'oculaire de A₁") : `${nb(f)}² × ${nb(Math.abs(R), 2).replace(/,?0+$/, "")} ÷ 1 000 = ${val} mm|` + (o.pas ? `${val} ÷ ${nb(o.pas, 2).replace(/0$/, "")} = ${nb(Math.abs(vrai) / o.pas)} tours de bague` : (my ? "rapprocher" : "éloigner") + " l'oculaire de A₁"));
@@ -488,7 +489,7 @@
   // =====================================================================
   // Ce qu'on voit dans l'oculaire : réticule gradué en Δ, mire verte. o.dx, o.dy en Δ ; o.fv, o.fh : flou des traits verticaux, horizontaux
   function champ(x, y, R, o = {}) {
-    const k = R * (o.pas || 0.24), X = x + (o.dx || 0) * k, Y = y - (o.dy || 0) * k, L = R * 0.36, tr = (v, f) => `<g${f ? ` filter="url(#so-flou${f})"` : ""}>${[-4, 0, 4].map(e => `<path d="${v ? `M${n(X + e)} ${n(Y - L)}V${n(Y + L)}` : `M${n(X - L)} ${n(Y + e)}H${n(X + L)}`}" stroke="#46e08f" stroke-width="1.8" stroke-linecap="round"/>`).join("")}</g>`;
+    const k = R * (o.pas || 0.24), X = x + (o.dx || 0) * k, Y = y - (o.dy || 0) * k, L = R * 0.36, tr = (v, f) => `<g${f ? ` filter="url(#so-flou${f})"` : ""}>${f ? `<path d="M${n(X - L)} ${n(Y - L)}h${n(2 * L)}v${n(2 * L)}h${n(-2 * L)}Z" fill="none"/>` : ""}${[-4, 0, 4].map(e => `<path d="${v ? `M${n(X + e)} ${n(Y - L)}V${n(Y + L)}` : `M${n(X - L)} ${n(Y + e)}H${n(X + L)}`}" stroke="#46e08f" stroke-width="1.8" stroke-linecap="round"/>`).join("")}</g>`;
     return rond(x, y, R, "#10141d", 'stroke="url(#so-laiton)" stroke-width="5"') + (o.nu ? "" : (o.pas ? [1, 2] : [1, 2, 3]).map(i => `<circle cx="${x}" cy="${y}" r="${n(i * k)}" fill="none" stroke="#8b95a8" stroke-width=".9"/>`).join("") + `<path d="M${x - R + 4} ${y}H${x + R - 4}M${x} ${y - R + 4}V${y + R - 4}" stroke="#8b95a8" stroke-width=".9"/>`) + (o.vide ? "" : tr(true, o.fv) + tr(false, o.fh));
   }
   // Le verre de face, son centre optique (point) et le point de mesure (croix), puis la mire, décalée du côté de la base :
@@ -773,7 +774,7 @@
     "U43-188": liaison("Deux pièces boulonnées : les six mouvements sont bloqués.", S.boulons, "", "", "aucun mouvement : un seul bloc"),
     "U43-189": liaison("Un appui plan de normale Z : deux translations dans le plan, X et Y, et une rotation autour de Z.", S.platine, "XY", "Z", "2 translations dans le plan, 1 rotation"),
     "U43-218": liaison("Le chariot coulisse le long de son rail : la glissière laisse une seule translation.", S.rail, "X", "", "1 seul degré de liberté"),
-    "U43-219": liaison("Le tube coulisse et tourne dans un autre tube : une rotation et une translation, indépendantes, sur le même axe.", S.tirage, "X", "X", "indépendantes : 2 degrés de liberté", { H: 118 }),
+    "U43-219": liaison("Le tube coulisse et tourne dans un autre tube : une rotation et une translation, indépendantes, sur le même axe.", S.tirage, "X", "X", "mouvements indépendants :|2 degrés de liberté", { H: 118 }),
     "U43-220": liaison("La vis tourne et avance, mais le pas lie les deux mouvements.", S.visEcrou, "Z", "Z", "un tour = un pas : 1 degré de liberté", { liees: "Z" }),
     "U43-221": liaison("La bille sur un plan de normale Z : deux translations et trois rotations, elle ne traverse pas le plan.", S.bille, "XY", "XYZ", "2 + 3 = 5 degrés de liberté"),
     "U43-222": liaison("La bague de zoom tourne seulement autour de Z : liaison pivot d'axe Z.", S.zoom, "", "Z", "elle tourne sans avancer : pivot d'axe Z"),
@@ -1001,13 +1002,13 @@
   const reglageMyope = f => oculaire(-4, 25, { nom: "myope −4,00 δ", faux: f });
 
   mettre({
-    "U43-006": micro("La préparation est un peu plus loin que le foyer objet F de l'objectif. L'image A₁ est réelle, agrandie, au foyer objet de l'oculaire : la lumière sort parallèle.", [[0, 40, "objectif", 8], [145, 25, "oculaire", 8]], -60, [[-60, "préparation", 20, 33], [120, "A₁", -8]], undefined, { oeil: 172, a: 214, plus: (X, y) => point(X(-40), y, "rouge") + g(X(-40), y + 18, "F", "middle", "rouge"), past: "un peu plus loin que F : image réelle, agrandie" }),
+    "U43-006": micro("La préparation est un peu plus loin que le foyer objet F de l'objectif. L'image A₁ est réelle, agrandie, au foyer objet de l'oculaire : la lumière sort parallèle.", [[0, 40, "objectif", 8], [145, 25, "oculaire", 8]], -60, [[-60, "préparation", 8, 38], [120, "A₁", -8]], undefined, { oeil: 172, a: 214, plus: (X, y) => point(X(-40), y, "rouge") + g(X(-40), y + 18, "F", "middle", "rouge"), past: "un peu plus loin que F : image réelle, agrandie" }),
     "U43-042": micro("L'image A₁B₁ se forme à 120 mm après l'objectif, réelle et renversée.", [[0, 20, "objectif", 12], [145, 25, "oculaire", 6]], -24, [[-24, "AB", -8], [120, "A₁", -8]], [[[0, 120, "OA₁ = +120 mm", "", "rouge"]]], { oeil: 172, a: 226, past: "1/20 − 1/24 = 1/120" }),
     "U43-015": Object.assign([reglageMyope()[0], (e = {}) => reglageMyope({ 0: 0.25, 2: 4, 3: 25 }[e.faux])[1](), reglageMyope()[2]], { erreurs: { 0: ["0,25 mm", "x' = −625 / 0,25 = −2 500 mm : réglage pour −0,40 δ. Vérifie l'unité : x = 625 / 250 = 2,5 mm."], 2: ["4 mm", "x' = −625 / 4 ≈ −156 mm : réglage pour −6,40 δ. 4 est la valeur de l'amétropie, pas un déplacement."], 3: ["25 mm", "A₁ serait sur l'oculaire : plus d'image du tout. Utilise x·x' = −f'², avec x' = −250 mm."] } }),
     "U43-016": angles("Trois diaphragmes vus du centre du plan des champs : celui du milieu est vu sous le plus petit angle, c'est la pupille.", [[60, 14, "D₁"], [140, 9, "D₂"], [200, 20, "D₃"]], "vu sous le plus petit angle : la pupille est D₂"),
     "U43-017": Object.assign(["Du bord de la pleine lumière, le faisceau remplit encore toute la pupille. Du bord du champ total, un seul rayon passe. À droite, ce que l'œil voit.", champsVivants, 226], { 3: gesteChamps }),
     "U43-018": ["Vu dans l'instrument : au centre la pleine lumière, autour le champ de contour qui s'assombrit, jusqu'au bord du champ total.", contour, 154],
-    "U43-024": liaison("Le tube tourne sur lui-même et coulisse sur le même axe, sans lien entre les deux : pivot glissant.", S.tirage, "X", "X", "indépendantes : pivot glissant d'axe X", { H: 118 }),
+    "U43-024": liaison("Le tube tourne sur lui-même et coulisse sur le même axe, sans lien entre les deux : pivot glissant.", S.tirage, "X", "X", "mouvements indépendants :|pivot glissant d'axe X", { H: 118 }),
     "U43-037": mouvement("Le remotum est entre l'examinateur et l'œil, à moins de 50 cm : le reflet va en sens inverse.", "50 cm", -1, "remotum à moins de 50 cm", "sens inverse : myopie de plus de 1 ÷ 0,5 = 2 δ"),
     "U43-044": ["Depuis A₁, la monture de l'objectif est vue sous un angle bien plus petit que celle de l'oculaire : c'est la pupille.", deuxMontures, 169],
     "U43-157": une(40, -60, [[[-60, 0, "60 mm"], [0, 120, "OA' = +120 mm", "", "rouge"]]], { plus: (X, y) => [-60, -40, -20, 20, 40, 60, 80, 100, 120].map(v => ligne(X(v), y - 4, X(v), y + 4, "faible", 1.6)).join(""), past: "un trait tous les 20 mm : A' est au 6e trait" }),

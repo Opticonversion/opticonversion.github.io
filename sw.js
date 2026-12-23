@@ -13,7 +13,7 @@
 // =====================================================================
 
 // <versionner> (partie écrite par versionner.py, ne pas modifier à la main)
-const VERSION = "50d17c4f47";
+const VERSION = "37f7435e47";
 const FICHIERS = [
   "accueil.css?v=5c01ed87",
   "accueil.js?v=626c42ff",
@@ -48,7 +48,7 @@ const FICHIERS = [
   "definitions-schemas-U3.js?v=6ab5981b",
   "definitions-schemas-U41.js?v=90c1c2d0",
   "definitions-schemas-U42.js?v=b9878f9b",
-  "definitions-schemas-U43.js?v=8fb8066f",
+  "definitions-schemas-U43.js?v=67b0d578",
   "definitions-schemas-U5.js?v=11597961",
   "definitions-schemas.js?v=4941e989",
   "definitions.html",
@@ -352,11 +352,11 @@ const FICHIERS = [
   "recherche.js?v=0af7b93d",
   "rythme.js?v=a9334961",
   "schemas-objets.js?v=7eddce58",
-  "schemas-questions-U3.js?v=759a3b7b",
-  "schemas-questions-U41.js?v=2001b571",
-  "schemas-questions-U42.js?v=e6ccdf17",
-  "schemas-questions-U43.js?v=8d5cfb4e",
-  "schemas-questions-U5.js?v=180b5b32",
+  "schemas-questions-U3.js?v=6f3cc630",
+  "schemas-questions-U41.js?v=614df6a7",
+  "schemas-questions-U42.js?v=dbd59803",
+  "schemas-questions-U43.js?v=badb1c89",
+  "schemas-questions-U5.js?v=267ed45b",
   "schemas-questions.js?v=61cf5b2f",
   "series.js?v=68856196",
   "sons.js?v=43a847c3",

@@ -177,7 +177,7 @@
   // ---------- Probabilités ----------
   // Arbre pondéré : b = [[nom, p, [[nom, p], …]], …] ; vise = [[i, j], …] chemins mis en avant ; fr : texte des branches si ce sont des fractions
   function arbre(aria, b, vise, leg, o = {}) {
-    const N = b.reduce((a, k) => a + k[2].length, 0), pas = N > 4 ? 26.4 : 31, H = 20 + pas * (N - 1) + 16 + hl(leg), bl = 88, lf = 200;
+    const N = b.reduce((a, k) => a + k[2].length, 0), pas = N > 4 ? 26.4 : 31, H = 20 + pas * (N - 1) + 16 + hl(leg), bl = o.serre ? 70 : 88, lf = o.serre ? 158 : 200, nbd = v => { const s = nb(v); return o.dec ? v.toFixed(o.dec).replace(".", ",") : s; };
     return [dire(aria || "Arbre pondéré", leg), () => {
       let br = "", s = "", y = 17; const racine = figure; figure = null;
       const branche = (xa, ya, xb, yb, txt, on) => { const m = (yb - ya) / (xb - xa), w = large(txt, 1) / 2, k = 0.54, haut = yb <= ya; br += (on ? "" : `<g opacity=".55">`) + L(xa, ya, xb, yb, on ? "bon" : "gris") + (on ? "" : "</g>"); s += T(xa + (xb - xa) * k, ya + (yb - ya) * k + (haut ? -6 - Math.abs(m) * w : 14 + Math.abs(m) * w), txt, "middle", on ? "fort bleu" : ""); };
@@ -186,7 +186,7 @@
       b.forEach(([nom, p, f, fr], i) => {
         const on = vise.some(v => v[0] === i), w = large(nom, 1) + 14;
         branche(dep, y0, bl, mi[i], fr || nb(p), on); s += noeud(bl, mi[i], nom, on);
-        f.forEach(([n2, p2, fr2], j) => { const o2 = vise.some(v => v[0] === i && v[1] === j), e = o.ico === 0 ? null : /^(D|défaut)$/.test(n2) ? "def" : /^(non D|bon|non teinté)$/.test(n2) ? "" : n2 === "teinté" ? "gris" : null, u = lf + (e === null ? 0 : 20), w2 = large(n2, 1) + 14; branche(bl + w, mi[i], lf, ys[i][j], fr2 || nb(p2), o2); if (e !== null) s += disque(lf + 9, ys[i][j], 8.5, e); s += noeud(u, ys[i][j], n2, o2); if (o2) s += T(u + w2 + 5, ys[i][j] + 4.6, o.prod ? o.prod[i + "" + j] : "= " + nb(p * p2), "start", "fort bleu"); });
+        f.forEach(([n2, p2, fr2], j) => { const o2 = vise.some(v => v[0] === i && v[1] === j), e = o.ico === 0 ? null : /^(D|défaut)$/.test(n2) ? "def" : /^(non D|bon|non teinté)$/.test(n2) ? "" : n2 === "teinté" ? "gris" : null, u = lf + (e === null ? 0 : 20), w2 = large(n2, 1) + 14; branche(bl + w, mi[i], lf, ys[i][j], fr2 || nb(p2), o2); if (e !== null) s += disque(lf + 9, ys[i][j], 8.5, e); s += noeud(u, ys[i][j], n2, o2); if (o2) { const r = o.prod ? o.prod[i + "" + j] : nbd(p * p2), long = `${fr || nb(p)} × ${fr2 || nb(p2)} = ${r}`; if (r) s += T(u + w2 + 5, ys[i][j] + 4.6, u + w2 + 5 + large(long, 1) < 318 ? long : "soit " + r, "start", "fort bleu"); } });
       });
       return br + (racine ? mini(racine, 18, y0, Math.min(1, 34 / racine[0])) : E(12, y0, 4, 4, "point")) + s + legende(leg, H);
     }, H];
@@ -250,7 +250,7 @@
     if (!o.sansBornes) { if (cote !== "d") tx.push([a, nb(a, o.d), o.obs === undefined ? "fort" : ""]); if (cote !== "g") tx.push([b, nb(b, o.d), o.obs === undefined ? "fort" : ""]); } tx.push([m, o.nm || nb(m, o.dm)]);
     return gr(aria, { x: [L0, L1], y: [0, f(m) * 1.08], ga: 14, sansY: 1, tx, leg: o.leg, h: 94, haut: 10 }, g => {
       g.aire(f, cote === "d" ? L0 : a, cote === "g" ? L1 : b, "v"); if (cote !== "d") g.aire(f, L0, a, "rejet"); if (cote !== "g") g.aire(f, b, L1, "rejet");
-      g.c(f, L0, L1); if (!o.muet) g.t(m, f(m) * 0.45, o.dedans || "on garde H0", "fort vert"); if (o.rejet !== 0) { const k = f(m) * 0.3; if (cote !== "d") g.t(a - 0.7 * s, k, o.rejet || "rejet", "fort rouge"); if (cote !== "g") g.t(b + 0.7 * s, k, o.rejet || "rejet", "fort rouge"); }
+      g.c(f, L0, L1); if (!o.muet) o.dedans ? g.t(m, f(m) * 0.45, o.dedans, "fort vert") : g.ici(m, f(m) * 0.36, "on ne rejette", "fort vert").ici(m, f(m) * 0.18, "pas H0", "fort vert"); if (o.rejet !== 0) { const k = f(m) * 0.3; if (cote !== "d") g.t(a - 0.7 * s, k, o.rejet || "rejet", "fort rouge"); if (cote !== "g") g.t(b + 0.7 * s, k, o.rejet || "rejet", "fort rouge"); }
       if (o.obs !== undefined) g.fleche(o.obs, f(m) * 0.72, o.obs, f(m) * 0.03, "g").t(o.obs, f(m) * 0.76, o.nobs || "observé " + nb(o.obs, o.dobs), "etiq"); return g;
     });
   }
@@ -303,6 +303,7 @@
       if (o.sens) { [[C, "rouge", 60, "C"], [D, "or", 82, "D"]].forEach(([p, c, y, n]) => { s += F(X(p), y, X(A), y, c) + F(X(p), y + (n === "D" ? 5 : 0), X(B), y + (n === "D" ? 5 : 0), c) + cer(X(p), y, 3.4, `class="so-f-${c}"`); }); }
       else if (o.sansMes) s += T(X(dedans[1]), 60, "dedans", "middle", "fort") + T(Math.max(26, X(dehors[1])), 60, "dehors", "middle", "fort");
       if (!o.sansMes) mes.forEach(([n, a, b], i) => { const y = h0 + 6 + rang[i] * 24, t = `${n} = ${nb(Math.abs(b - a))}${u}`, w = large(t, 1), lx = Math.abs(X(b) - X(a)), g = Math.min(X(a), X(b)), c = n.includes("C") ? "rouge" : n.includes("D") ? "or" : "faible"; s += O.cote(X(a), X(b), y, "", c) + T(lx > w - 4 ? (X(a) + X(b)) / 2 : b < a ? Math.max(g + lx - w / 2, w / 2 + 2) : Math.min(g + w / 2, 318 - w / 2), y - (lx > w - 4 ? 5.5 : 7.5), t, "middle", "fort" + (c === "faible" ? "" : " " + c)); });
+      if (!o.sansMes && !o.newton && !u) { const gauche = Math.max(C, D) > Math.max(A, B); s += T(gauche ? 6 : 314, h0 + 6 + rang[gauche ? 3 : 2] * 24, "(distances)", gauche ? "start" : "end", "faible"); }      // des longueurs, pas des mesures algébriques
       return s + legende(leg, H);
     }, H];
   }
@@ -691,7 +692,7 @@
     "U41-036": ["Vingt têtes pour 200 clients : seize sont satisfaits.", foule("", "200 clients interrogés (1 tête = 10)", 20, 16, { lun: 1, dessous: "en couleur : 160 satisfaits", leg: "f = 160 ÷ 200 = 0,8" })[1], foule("", "", 20, 16, { leg: "f" })[2]],
     "U41-037": ic("Intervalle de confiance", 0.8, 1.96 * Math.sqrt(0.8 * 0.2 / 100), 3, { gens: 8, leg: "1,96 × 0,04 = 0,0784 de chaque côté" }),
     "U41-038": vingt(0.8, 0.0784),
-    "U41-048": test("Zone d'acceptation de 13,90 à 14,10 et une zone de rejet de chaque côté", 14, 0.05, "bi", { d: 2, leg: "au milieu on garde H0, aux bouts on la rejette" }),
+    "U41-048": test("Zone d'acceptation de 13,90 à 14,10 et une zone de rejet de chaque côté", 14, 0.05, "bi", { d: 2, leg: "au milieu on ne rejette pas H0, aux bouts si" }),
     "U41-050": vingt(0.8, 0.0784),
     "U41-133": test("La valeur observée, 154,6, tombe dans la zone de rejet, au-delà de 153,92", 150, 2, "bi", { d: 2, obs: 154.6, rejet: 0, leg: "154,6 dépasse 153,92 : on rejette H0" }),
     "U41-134": ic("Intervalle de confiance", 0.35, 1.96 * Math.sqrt(0.35 * 0.65 / 400), 3, { leg: "p est sans doute dans cette zone, sans certitude" }),
@@ -804,7 +805,7 @@
     "U41-010": gr("La température part de 80 degrés et se rapproche de 30, la température de la pièce", { x: [0, 30], y: [0, 92], tx: [0, 10, 20], ty: [80, [30, "30", "fort"]], nx: "t (min)", ny: "°C", leg: "le verre finit à la température de la pièce" }, g => g.h(30, "pièce : 30 °C").c(refroid, 0, 30, "r", "f", 5)),
     "U41-012": gr("Près de 0, la courbe est au-dessus de sa tangente y = 80 − 10t", { x: [0, 5], y: [25, 88], tx: [0, 2, 4], ty: [80], nx: "t", leg: "écart ≈ + t² : courbe au-dessus de la tangente" }, g => g.aire(refroid, 0, 5, "ag", t => 80 - 10 * t).c(refroid, 0, 5, "r", "courbe", 3.6).c(t => 80 - 10 * t, 0, 5, "vert", "tangente", 2.6).p(0, 80)),
     "U41-022": avecR(-0.998, "|r| = 0,998, tout près de 1 : presque alignés"),
-    "U41-026": arbre("", [["P", 0.4, [["R", 0.75], ["non R", 0.25]]], ["non P", 0.6, [["R", 0.5], ["non R", 0.5]]]], [[0, 0], [1, 0]], "deux chemins mènent à R : 0,30 + 0,30 = 0,60"),
+    "U41-026": arbre("", [["P", 0.4, [["R", 0.75], ["non R", 0.25]]], ["non P", 0.6, [["R", 0.5], ["non R", 0.5]]]], [[0, 0], [1, 0]], "deux chemins mènent à R : 0,30 + 0,30 = 0,60", { serre: 1, dec: 2 }),
     "U41-035": Object.assign([zoneNormale()[0], (e = {}) => zoneNormale(e)[1](), zoneNormale()[2], {
       depart: 2, min: 0.1, max: 3.9, pas: 0.1, nom: "Largeur de la zone, en écarts types", aide: "Fais glisser le bord de la zone",
       lire: x => ((x - 14) / 286 * (NB - NA) + NA - NM) / NS, poignee: v => [NX(NM + v * NS), 104], valeur: v => "14 ± " + nb(+v.toFixed(2)) + " écarts types",
@@ -814,7 +815,7 @@
         { texte: "règle la zone pour une probabilité d'environ 0,997", cible: 3, ok: v => Math.abs(v - 3) < 0.08, bravo: "Trois écarts types de chaque côté : presque toutes les lentilles." }
       ] }], { erreurs: { 0: ["0,68 (de 13,9 à 14,1)", "0,68, c'est μ ± 1σ. Ici 0,2 mm = 2 écarts types."], 2: ["0,997 (de 13,7 à 14,3)", "0,997, c'est μ ± 3σ : intervalle trop large."], 3: ["0,5 (tout ce qui est sous 14)", "0,5, c'est P(X ≤ 14) : la moitié de la courbe."] } }),
     "U41-039": test("Test bilatéral : la moyenne observée, 14,12, tombe dans la zone de rejet de droite", 14, 0.05, "bi", { obs: 14.12, d: 2, dobs: 2, leg: "14,12 sort de [13,90 ; 14,10] : on rejette H0" }),
-    "U41-040": droite({ A: 0, B: 6, C: 2, D: -6, cible: "D", leg: "même rapport : 2 ÷ 4 = 6 ÷ 12 = 0,5" })
+    "U41-040": droite({ A: 0, B: 6, C: 2, D: -6, cible: "D", leg: ["distances : 2 ÷ 4 = 6 ÷ 12 = 0,5", "C dedans, D dehors : signes contraires", "CA/CB = −0,5 et DA/DB = +0,5"] })
   });
 
   // Un objet seulement s'il aide à lire : l'écran de la calculatrice, le lot compté, le verre à la racine d'un arbre
