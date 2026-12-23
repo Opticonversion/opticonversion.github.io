@@ -100,6 +100,9 @@ body:has(> main.page-b) > :is(.lien-prof, .lien-pack) { position: absolute; z-in
   .r1 .essai-nom { font-size: 4.4rem; } .r2 .essai-nom { font-size: 2rem; } .r2 small { font-size: 0.98rem; } .r2 .essai { padding: 14px 18px 34px; } .r2 .essai-trait { left: 18px; right: 18px; } .r2 .essai-dessin { display: none; }
   .r3 .essai-nom { padding-right: 0; font-size: 1.5rem; } .r3 .essai-dessin { display: none; } .r3 .essai-short { position: absolute; top: 10px; right: 10px; } .r4 { grid-column: span 6; } .r5 { grid-column: span 4; }
 }
+/* « Anisométropie » ne touche pas son dessin : fenêtre moyenne, ou page resserrée par le volet des amis */
+@media (min-width: 1021px) and (max-width: 1180px) { .r2 .essai-nom { font-size: 2.3rem; } }
+@media (max-width: 1460px) { html.volet-ouvert .r2 .essai-nom { font-size: 2.3rem; } html.volet-ouvert .r3 .essai-nom { font-size: 1.7rem; } }
 @media (max-width: 720px) {
   .legende-matieres { justify-content: space-between; gap: 6px 10px; margin-bottom: 12px; padding: 0; font-size: 0.95rem; } .legende-matieres li { gap: 5px; } .legende-matieres i { width: 15px; height: 15px; border-radius: 5px; }
   .echelle-coin { display: none; }

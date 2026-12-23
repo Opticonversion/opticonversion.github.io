@@ -76,6 +76,7 @@
       if (tour !== charge) return;
       monCode = resume ? resume.code : null;
       etat = liste;
+      AmisVue.garder(liste.amis, window.compteUid);       // le volet des pages de révision n'aura rien à relire
       maClasse = classe;
       afficherTout();
     } catch (e) {
@@ -93,6 +94,12 @@
     afficherDemandes();
     afficherAmis();
     $("bloc-arreter").hidden = !monCode;
+    $("case-discret").checked = Amis.estDiscret();
+    $("amis-cote").hidden = !etat.amis.length;
+    $("case-volet").checked = !!AmisVue.choix();
+    // Un lien du volet (amis.html#serie=…) : la fenêtre de la série s'ouvre tout de suite
+    const vise = /^#serie=/.test(location.hash) && etat.amis.find(a => a.uid === location.hash.slice(7));
+    if (vise) { history.replaceState(null, "", location.pathname); ouvrirSerie(vise); }
     // Au téléphone, l'invitation passe en premier tant qu'il n'y a ni ami, ni demande, ni invitation reçue (pages.css)
     $("amis-connecte").classList.toggle("sans-ami", !etat.amis.length && !etat.recues.length && !invitation);
   }
@@ -100,7 +107,8 @@
   // ---------- L'étagère : toi et tes amis, debout côte à côte ----------
   // Ceux qui ont révisé aujourd'hui d'abord, puis par ordre alphabétique : ni numéro, ni classement.
   const PLACES = 8;
-  const nomDe = ami => (ami.resume && ami.resume.pseudo) || ami.pseudo || "Sans pseudo";
+  // Ce que la page dit comme le volet « Mes amis à côté » (volet-amis.js) : la dernière activité, le bravo, les idées de séries
+  const { quand, bravo: motBravo, serieSure, semaineDe, nom: nomDe, themesDe, themesDuSite, mesThemes, idees } = AmisVue;
   const aujourdhui = r => !!(r && r.jour === rythmeCle(rythmeMidi(0)));
   const rangerAmis = liste => liste.slice().sort((a, b) => aujourdhui(b.resume) - aujourdhui(a.resume) || nomDe(a).localeCompare(nomDe(b), "fr"));
   // Le personnage en pied, avec la monture qu'il porte (montures.js) ; sinon son portrait habituel
@@ -225,15 +233,7 @@
     $("fenetre-qr").showModal();
   });
   // Un message pour un ami : la feuille de partage du téléphone, sinon le message est copié
-  async function envoyerMessage(texte, url, zone) {
-    if (navigator.share) {
-      try { await navigator.share(url ? { text: texte, url } : { text: texte }); return true; }
-      catch (e) { if (e.name === "AbortError") return false; }
-    }
-    const tout = texte + (url ? " " + url : "");
-    try { await navigator.clipboard.writeText(tout); dire(zone, "Message copié. Colle-le dans votre conversation."); return true; }
-    catch (e) { dire(zone, "Copie ce message : " + tout); return false; }
-  }
+  const envoyerMessage = (texte, url, zone) => AmisVue.envoyerMessage(texte, url, t => dire(zone, t));
   $("bouton-partager").addEventListener("click", partager);
   $("bouton-copier").addEventListener("click", copier);
 
@@ -411,40 +411,15 @@
   }
 
   // ---------- Tes amis ----------
-  const cleJour = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
   const lundiActuel = () => rythmeCle(rythmeLundi(rythmeMidi(0)));
-  const semaineDe = r => (r && r.semaine && r.semaine.lundi === lundiActuel() ? r.semaine : { questions: 0, jours: 0 });
-  const dateMaj = r => (r && r.maj && typeof r.maj.toDate === "function" ? r.maj.toDate() : null);
 
-  // Ce qui s'est passé, jamais ce qui manque : un ami qui n'a pas révisé cette semaine n'est pas montré du doigt
+  // Ce qui s'est passé, jamais ce qui manque : ni relance ni reproche pour un ami absent
   function phraseSemaine(r) {
     const s = semaineDe(r);
-    const morceaux = [];
-    if (aujourdhui(r)) morceaux.push("A révisé aujourd'hui");
-    if (s.questions) morceaux.push(pluriel(s.questions, "question") + " cette semaine");
+    const morceaux = [quand(r), s.questions ? pluriel(s.questions, "question") + " cette semaine" : ""].filter(Boolean);
     if (morceaux.length) return morceaux.join(" · ");
     return r.questions ? pluriel(r.questions, "question") + (r.questions > 1 ? " faites" : " faite") + " depuis le début" : "Vient d'arriver sur le site";
   }
-  // La série n'est sûre que si le résumé date d'aujourd'hui ou d'hier
-  function serieSure(r) {
-    const d = dateMaj(r);
-    return d && r.serie >= 2 && [0, -1].some(n => cleJour(d) === cleJour(rythmeMidi(n))) ? r.serie : 0;
-  }
-  const themesDe = r => (r && typeof r.themes === "string" && r.themes ? r.themes.split("|") : []);
-  const mesThemes = () => { try { return new Set(themesDe(calculerResumeAmi())); } catch (e) { return new Set(); } };
-  // Tous les thèmes du site : « U5/Worth » → { cle, epreuve, theme, n }
-  let catalogueThemes = null;
-  function themesDuSite() {
-    if (!catalogueThemes) {
-      catalogueThemes = new Map();
-      Catalogue.epreuves().forEach(e => Catalogue.ordinaires(e.code).forEach(q => {
-        const cle = q.epreuve + "/" + q.theme, t = catalogueThemes.get(cle);
-        if (t) t.n++; else catalogueThemes.set(cle, { cle, epreuve: q.epreuve, theme: q.theme, n: 1 });
-      }));
-    }
-    return catalogueThemes;
-  }
-
   function carteAmi(ami) {
     const r = ami.resume, nom = nomDe(ami);
     const carte = creer("li", "ami");
@@ -503,8 +478,7 @@
     envoyer.onclick = () => ouvrirSerie(ami);
     actions.appendChild(envoyer);
     // Un mot d'encouragement, seulement quand il y a vraiment de quoi (jamais une relance)
-    const s = semaineDe(r);
-    const bravo = serie >= 3 ? serie + " jours d'affilée sur Opticonversion, bravo !" : s.questions >= 10 ? s.questions + " questions cette semaine sur Opticonversion, bravo !" : "";
+    const bravo = motBravo(r);
     const dit = creer("p", "aide amis-message");
     dit.setAttribute("role", "status");
     dit.id = "dit-" + ami.id;
@@ -549,21 +523,9 @@
   }
 
   // ---------- Envoyer une série à un ami ----------
-  // Dix questions d'un thème, rangées dans le lien (series.js, version 1) : rien n'est enregistré en ligne. L'ami la fait
+  // Dix questions d'un thème, rangées dans le lien (volet-amis.js) : rien n'est enregistré en ligne. L'ami la fait
   // quand il veut et peut renvoyer son score ; celui qui l'envoie peut faire la même.
-  const TAILLE_SERIE = 10;
   let serieEnCours = null;
-  function idees(ami) {
-    const site = [...themesDuSite().values()].filter(t => t.n >= 5), miens = mesThemes(), siens = new Set(themesDe(ami.resume));
-    const travaille = e => { const p = ami.resume && ami.resume.reussite && ami.resume.reussite[e]; return p ? p[1] : 0; };
-    const nom = nomDe(ami), choix = [];
-    const prendre = (raison, garde, max) => site.filter(t => garde(t.cle) && !choix.some(c => c.t === t))
-      .sort((a, b) => travaille(b.epreuve) - travaille(a.epreuve)).slice(0, max).forEach(t => choix.push({ t, raison }));
-    prendre("Tu l'as réussi, pas encore " + nom, k => miens.has(k) && !siens.has(k), 1);
-    prendre("Réussi par " + nom + ", pas encore par toi", k => !miens.has(k) && siens.has(k), 1);
-    prendre("Nouveau pour vous deux", k => !miens.has(k) && !siens.has(k), 3 - choix.length);
-    return choix;
-  }
   function ouvrirSerie(ami) {
     serieEnCours = { ami };
     $("serie-titre").textContent = "Une série pour " + nomDe(ami);
@@ -599,12 +561,9 @@
     const t = themesDuSite().get($("serie-autre").value || (coche && coche.value));
     if (!t || !serieEnCours) return;
     // Le même thème touché deux fois (partage annulé puis repris) : la même série, pas une autre
-    if (!serieEnCours.serie || serieEnCours.serie.titre !== t.theme) {
-      const ids = Catalogue.ordinaires(t.epreuve, t.theme).map(q => ({ id: q.id, h: Math.random() })).sort((a, b) => a.h - b.h).slice(0, TAILLE_SERIE).map(x => x.id);
-      serieEnCours.serie = { titre: t.theme, ids };
-    }
-    const lien = Series.lien(serieEnCours.serie);
-    if (!(await envoyerMessage("Une série pour toi : " + serieEnCours.serie.ids.length + " questions, « " + t.theme + " ». On compare nos scores ?", lien, "serie-etat"))) return;
+    if (!serieEnCours.serie || serieEnCours.serie.titre !== t.theme) serieEnCours.serie = AmisVue.serieDuTheme(t);
+    const lien = AmisVue.lienSerie(serieEnCours.serie);
+    if (!(await envoyerMessage(AmisVue.texteSerie(serieEnCours.serie), lien, "serie-etat"))) return;
     window.compter?.("serie-creee", "Série envoyée à un ami");
     $("serie-meme").href = lien;
     $("serie-choix").hidden = true; $("serie-partie").hidden = false;
@@ -646,6 +605,20 @@
     if (!(await confirmer("Retirer " + nom + " ?", "Vous ne verrez plus le résumé l'un de l'autre. Pour redevenir amis, il faudra une nouvelle demande.", "Retirer"))) return;
     agir(carte, () => Amis.retirer(ami.id));
   }
+  $("case-volet").addEventListener("change", () => {
+    AmisVue.choisir($("case-volet").checked ? "ouvert" : "");
+    AmisVue.garder(etat.amis, window.compteUid);
+  });
+  $("case-discret").addEventListener("change", async () => {
+    const c = $("case-discret"), voulu = c.checked;
+    c.disabled = true;
+    dire("discret-etat", "");
+    try {
+      await Amis.reglerDiscret(voulu);
+      dire("discret-etat", voulu ? "C'est fait. Tes amis ne voient plus quand tu révises." : "Tes amis voient à nouveau quand tu révises.");
+    } catch (e) { console.error(e); c.checked = !voulu; dire("discret-etat", message(e), true); }
+    finally { c.disabled = false; }
+  });
   $("bouton-arreter").addEventListener("click", async () => {
     if (!(await confirmer("Arrêter Mes amis ?", "Tous tes amis sont retirés, ton résumé et ton code ami sont supprimés. Personne ne voit plus rien de ta progression.", "Tout arrêter"))) return;
     $("bouton-arreter").disabled = true;

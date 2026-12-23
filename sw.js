@@ -13,12 +13,12 @@
 // =====================================================================
 
 // <versionner> (partie écrite par versionner.py, ne pas modifier à la main)
-const VERSION = "ffdd301959";
+const VERSION = "bcc22658e4";
 const FICHIERS = [
   "accueil.css?v=15c18c11",
   "accueil.js?v=626c42ff",
   "amis.html",
-  "amis.js?v=71cf1fea",
+  "amis.js?v=51842d50",
   "appli.js?v=d46115d9",
   "atelier-calculatrice.js?v=e8bc793f",
   "banc.js?v=19fe7ae5",
@@ -29,11 +29,11 @@ const FICHIERS = [
   "catalogue.js?v=9842205d",
   "classe.html",
   "classe.js?v=7d2052bb",
-  "coffre.js?v=159f3452",
+  "coffre.js?v=a9ba1e39",
   "compagnon-vivant.js?v=453d08be",
   "compagnons-anime.js?v=3faac8ae",
   "compte.html",
-  "compte.js?v=9f995323",
+  "compte.js?v=653eb6cd",
   "compter.js?v=234d3f31",
   "conditions-de-vente.html",
   "confidentialite.html",
@@ -315,7 +315,7 @@ const FICHIERS = [
   "montures.js?v=7da1b515",
   "notions.html",
   "optique.js?v=968042ca",
-  "pages.css?v=5aa3bfc1",
+  "pages.css?v=acada3e6",
   "pdf-u3.html",
   "pdf-u41.html",
   "pdf-u42.html",
@@ -374,7 +374,7 @@ const FICHIERS = [
   "specificites-U42.js?v=33080df6",
   "specificites-U43.js?v=d64dab99",
   "specificites-U5.js?v=67020765",
-  "style.css?v=65c80535",
+  "style.css?v=81b9c016",
   "sujets-U3.js?v=f1429d02",
   "sujets-U41.js?v=85599410",
   "sujets-U42.js?v=c6f50368",
@@ -387,7 +387,8 @@ const FICHIERS = [
   "traces.html",
   "traces.js?v=5c69fb06",
   "videos.js?v=3f2ec5a5",
-  "vivant.js?v=a68ef2c9"
+  "vivant.js?v=a68ef2c9",
+  "volet-amis.js?v=4551a542"
 ];
 // </versionner>
 

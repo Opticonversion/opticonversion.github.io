@@ -586,7 +586,12 @@ async function demarrer() {
   const DUREE_APERCU = 5 * 60000;
   const lireApercu = () => { try { return JSON.parse(sessionStorage.getItem("amis-apercu") || "null"); } catch (e) { return null; } };
   const garderApercu = a => { try { sessionStorage.setItem("amis-apercu", JSON.stringify(a)); } catch (e) {} };
-  const oublierApercu = () => { try { sessionStorage.removeItem("amis-apercu"); } catch (e) {} };
+  const oublierApercu = () => { try { sessionStorage.removeItem("amis-apercu"); sessionStorage.removeItem("volet-amis-liste"); } catch (e) {} };
+  // « Ne pas montrer quand je révise » (23 déc. 2026) : les règles obligent à écrire l'heure de l'envoi (maj), et seul « jour »
+  // peut changer. Ce jour-là veut dire « ne rien montrer » : le site n'affiche alors ni jour, ni heure, ni série de jours.
+  // Le résumé en ligne fait foi : il est relu avant chaque envoi, un autre appareil a pu changer le réglage.
+  const JOUR_CACHE = "2000-01-01";
+  const masquer = d => { d.jour = JOUR_CACHE; d.serie = 0; d.semaine = Object.assign({}, d.semaine, { jours: 0 }); return d; };
   const jourLocalAmis = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
   function majPastille(demandes) {
     if (!icone) return;
@@ -605,7 +610,11 @@ async function demarrer() {
       const snap = await F.getDoc(F.doc(db, "resumes", utilisateur.uid));
       const d = snap.exists() ? snap.data() : null;
       const local = lire("amis");
-      if (d && local.code !== d.code) ecrire("amis", { code: d.code });
+      if (d) {
+        const cache = d.jour === JOUR_CACHE;
+        if (local.code !== d.code) ecrire("amis", cache ? { code: d.code, discret: true } : { code: d.code });
+        else if (!!local.discret !== cache) ecrire("amis", Object.assign({}, local, { discret: cache }));
+      }
       if (!d && local.code) ecrire("amis", {});
       return d;
     },
@@ -636,6 +645,7 @@ async function demarrer() {
       clearTimeout(minuterieResume);
       const local = lire("amis");
       if (!utilisateur || !local.code || typeof window.calculerResumeAmi !== "function") return false;
+      const discret = options && typeof options.discret === "boolean" ? options.discret : !!local.discret;
       const p = lire("profil");
       const donnees = Object.assign({ code: local.code, pseudo: String(p.pseudo || "").slice(0, 20), avatar: String(p.avatar || "").slice(0, 20),
         annee: String(p.annee || "").slice(0, 40) }, window.calculerResumeAmi());
@@ -647,13 +657,30 @@ async function demarrer() {
         if (!avant.questions && Object.keys(lire("progression")).length) return false;
         Object.assign(donnees, { questions: avant.questions || 0, reussite: avant.reussite || {}, themes: avant.themes || "" });
       }
+      if (discret) masquer(donnees);
       const empreinte = JSON.stringify(donnees);
       if (!force && empreinte === local.empreinte) return false;
       const attendre = (local.t || 0) + DELAI_RESUME - Date.now();
       if (!force && attendre > 0) { minuterieResume = setTimeout(() => Amis.envoyerResume().catch(e => console.error(e)), attendre); return false; }
+      if (!force) {
+        const enLigne = await Amis.monResume(), apres = lire("amis");
+        if (!enLigne) return false;                                   // « Mes amis » arrêté depuis un autre appareil
+        if (!!apres.discret !== discret) return Amis.envoyerResume(); // réglage changé depuis un autre appareil
+      }
       await F.setDoc(F.doc(db, "resumes", utilisateur.uid), Object.assign({}, donnees, { maj: F.serverTimestamp() }));
-      ecrire("amis", { code: local.code, empreinte, t: Date.now() });
+      ecrire("amis", Object.assign({ code: local.code, empreinte, t: Date.now() }, discret ? { discret: true } : {}));
       return true;
+    },
+    estDiscret: () => !!lire("amis").discret,
+    // Le réglage n'est gardé que si l'envoi a marché : la case ne ment jamais sur ce que les amis voient
+    reglerDiscret: oui => Amis.envoyerResume({ force: true, discret: !!oui }),
+    // Les résumés seuls, pour le volet (volet-amis.js) : une lecture par ami. Un ami qui t'a retiré disparaît de la liste.
+    async resumes(amis) {
+      const lus = await Promise.all(amis.map(async a => {
+        try { const r = await F.getDoc(F.doc(db, "resumes", a.uid)); return Object.assign({}, a, { resume: r.exists() ? r.data() : null }); }
+        catch (e) { if (e && e.code === "permission-denied") return null; throw e; }
+      }));
+      return lus.filter(Boolean);
     },
     // { demandes, amis, revises } : demandes reçues, nombre d'amis, et (avec { revises: true }) pseudos des amis
     // qui ont révisé aujourd'hui. Lit le cache s'il a moins de 5 minutes ; met la pastille du profil à jour.

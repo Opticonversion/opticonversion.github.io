@@ -57,6 +57,7 @@ const Coffre = (() => {
     "mes-series":           { efface: true,  quoi: "séries créées pour un pote : celle en cours et les 10 dernières envoyées (titre et numéros des questions)" },
     "specificites-ouvert:": { efface: true,  prefixe: true, quoi: "Spécificités laissées ouvertes (une clé par épreuve)" },
     "amis":                 { efface: true,  quoi: "Mes amis activé : code ami et dernier résumé envoyé (pour ne le renvoyer que s'il a changé)" },
+    "volet-amis":           { efface: true,  quoi: "mes amis à côté pendant qu'on révise : « ouvert » ou « replie » ; absent tant que ce n'est pas demandé" },
     "amis-invitation":      { efface: true,  quoi: "code ami reçu par un lien d'invitation, en attente d'un compte" },
     "classe":               { efface: true,  quoi: "classe rejointe (espace prof) : code de la classe et empreinte du dernier résumé envoyé" },
     "classe-invitation":    { efface: true,  quoi: "code de classe reçu par un QR code, en attente d'un compte" },
