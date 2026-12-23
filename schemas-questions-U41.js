@@ -186,7 +186,7 @@
       b.forEach(([nom, p, f, fr], i) => {
         const on = vise.some(v => v[0] === i), w = large(nom, 1) + 14;
         branche(dep, y0, bl, mi[i], fr || nb(p), on); s += noeud(bl, mi[i], nom, on);
-        f.forEach(([n2, p2, fr2], j) => { const o2 = vise.some(v => v[0] === i && v[1] === j), e = o.ico === 0 ? null : /^(D|défaut)$/.test(n2) ? "def" : /^(non D|bon|non teinté)$/.test(n2) ? "" : n2 === "teinté" ? "gris" : null, u = lf + (e === null ? 0 : 20), w2 = large(n2, 1) + 14; branche(bl + w, mi[i], lf, ys[i][j], fr2 || nb(p2), o2); if (e !== null) s += disque(lf + 9, ys[i][j], 8.5, e); s += noeud(u, ys[i][j], n2, o2); if (o2) { const r = o.prod ? o.prod[i + "" + j] : nbd(p * p2), long = `${fr || nb(p)} × ${fr2 || nb(p2)} = ${r}`; if (r) s += T(u + w2 + 5, ys[i][j] + 4.6, u + w2 + 5 + large(long, 1) < 318 ? long : "soit " + r, "start", "fort bleu"); } });
+        f.forEach(([n2, p2, fr2], j) => { const o2 = vise.some(v => v[0] === i && v[1] === j), e = o.ico === 0 ? null : /^(D|défaut)$/.test(n2) ? "def" : /^(non D|bon|non teinté)$/.test(n2) ? "" : n2 === "teinté" ? "gris" : null, u = lf + (e === null ? 0 : 20), w2 = large(n2, 1) + 14; branche(bl + w, mi[i], lf, ys[i][j], fr2 || nb(p2), o2); if (e !== null) s += disque(lf + 9, ys[i][j], 8.5, e); s += noeud(u, ys[i][j], n2, o2); if (o2) { const r = o.prod ? o.prod[i + "" + j] : nbd(p * p2), long = `${fr || nb(p)} × ${fr2 || nb(p2)} = ${r}`; if (r) s += T(u + w2 + 5, ys[i][j] + 4.6, u + w2 + 5 + large(long, 1) < 318 ? long : (u + w2 + 5 + large("soit " + r, 1) < 312 ? "soit " : "= ") + r, "start", "fort bleu"); } });
       });
       return br + (racine ? mini(racine, 18, y0, Math.min(1, 34 / racine[0])) : E(12, y0, 4, 4, "point")) + s + legende(leg, H);
     }, H];
