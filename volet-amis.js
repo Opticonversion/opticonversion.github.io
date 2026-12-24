@@ -253,7 +253,7 @@
   function remplir(boite) {
     if (!boite) return;
     const ul = boite.querySelector(".va-liste"), etat = boite.querySelector(".va-etat"), amis = liste ? ranger(liste.amis) : [];
-    const signature = amis.map(a => a.id + nom(a) + (a.resume ? a.resume.avatar + a.resume.portee + bravo(a.resume) : "")).join("|") + !!window.AVATARS;      // les personnages arrivent avec compte.js
+    const signature = amis.map(a => a.id + nom(a) + (a.resume ? a.resume.avatar + a.resume.portee + bravo(a.resume) : "")).join("|") + !!window.AVATARS + manque();      // les personnages arrivent avec compte.js
     if (ul.dataset.signature === signature) amis.forEach(a => { const q = ul.querySelector('[data-ami="' + a.id + '"]'); if (q) q.textContent = quand(a.resume); });
     else if (!ul.querySelector('[aria-expanded="true"]')) { ul.dataset.signature = signature; ul.replaceChildren(...amis.map(ligne)); }   // un choix ouvert : on ne bouge rien
     etat.textContent = amis.length ? "" : echec ? "Tes amis ne répondent pas pour l'instant. Vérifie ta connexion." : liste ? "Personne pour l'instant. Invite quelqu'un depuis ta page d'amis." : "Chargement…";
@@ -267,6 +267,9 @@
     pastille.dataset.visages = cle;
     pastille.replaceChildren(...src.map(s => { const i = creer("img"); i.src = s; i.alt = ""; i.width = 34; i.height = 34; return i; }), ...(src.length ? [] : [creer("span", "", "Amis")]));
   }
+
+  // Un ami porte une monture dont le dessin n'est pas encore là (montures-2.js) : il arrive, puis on redessine
+  const manque = () => !!window.Montures && Montures.manque((liste ? liste.amis.map(a => a.resume && a.resume.portee) : []).concat((lireChoix().visages || []).map(v => v[1])));
 
   // ---------- Les lectures ----------
   const ouvert = () => (colonne && colonne.isConnected) || (feuille && feuille.open);
@@ -289,6 +292,7 @@
     if (colonne) remplir(colonne.firstChild);
     if (feuille && feuille.open) remplir(feuille.firstChild);
     remplirPastille();
+    if (manque()) Montures.charger().then(la => { if (la) afficher(); });
   }
 
   // ---------- La feuille du téléphone ----------

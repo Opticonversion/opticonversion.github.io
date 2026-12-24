@@ -1,10 +1,9 @@
 // =====================================================================
-// Montures à collectionner (décision de David, 10 déc. 2026) : la récompense des missions du jour.
-// 42 montures au départ : 24 gagnées par les jours de missions finies (jours 1, 2, 4, 6, 8, puis tous les 3 jours : n°k au jour
-// 8 + 3(k-5) dès la n°6, n°24 au jour 65), 6 rares gagnées par la flamme
-// (7, 14, 30, 50, 100 jours, puis L'Or le jour de l'examen), 3 spéciales (Trois étoiles, Cinq épreuves, Miroir la secrète),
-// 9 paliers (thèmes réussis 5/15/30, niveaux de l'Atelier 5/20/40, définitions sues 20/80/160).
-// Depuis le 20 déc. 2026 : 62 montures, + 20 du mode histoire (n°43 à 62, une par palier, gagnée à la case « Fin du palier »).
+// Montures à collectionner (10 déc. 2026). Depuis le 24 déc. 2026, elles se gagnent en ouvrant des étuis
+// (etuis.js, etui-scene.js) : série finie, mission faite, 3 bonnes réponses d'affilée, 7 jours de suite, gros thème, palier,
+// ami invité. 177 montures : les 62 d'ici (n°1 à 62) et les 115 de montures-2.js (n°101 à 215), chargées quand il faut.
+// Deux ne se tirent pas : L'Or (n°30, les jours de l'épreuve) et Miroir (n°33, la secrète, banc d'optique de l'accueil).
+// Celles gagnées avant les étuis (missions, flamme, paliers, mode histoire) restent à l'élève.
 // Le compagnon choisi (DioSL, Linouche, les 26 personnages ronds) porte la monture choisie partout où il est dessiné.
 //
 // Chaque monture est dessinée UNE fois, dans le repère de DioSL (yeux en 113 et 187, à la hauteur 117) : moitié gauche
@@ -14,8 +13,8 @@
 // Chargé après diosl-anime.js, linouche-anime.js et compagnons-anime.js (et avant compagnon-vivant.js) :
 // il « habille » chaque personnage créé par DioSL.creer, Linouche.creer, Compagnons.creer.
 //   Montures.liste · Montures.parN(n) · Montures.gagnees() · Montures.portee() · Montures.porter(n)  (0 = lunettes d'origine)
-//   Montures.verifier()   compte le jour de missions, les rares et les spéciales ; rend les nouvelles à montrer
-//   Montures.aMontrer() · Montures.vues(liste) · Montures.prochaine()
+//   Montures.verifier()   compte les étuis gagnés (etuis.js) ; rend les montures pas encore montrées
+//   Montures.aMontrer() · Montures.vues(liste) · Montures.charger() (les 115 autres dessins) · Montures.pour(numéros)
 //   Montures.seule(n, gris) (dessin seul, pour la vitrine) · Montures.dessinFixe(qui, pose, n) (personnage fixe habillé)
 //   Montures.habiller(pantin, qui, n) · Montures.gagnerSecrete() · Montures.themesReussis() · Montures.pourResume()
 // Stockage : localStorage « montures » (coffre.js, champ Firestore « montures »), fusion entre appareils dans coffre.js.
@@ -405,7 +404,6 @@
   // Une monture par palier du mode histoire (histoire.js) : 5 épreuves × 4 paliers = n°43 à 62. Gagnée quand la case
   // « Fin du palier » est réussie (3 sur 5, SEUIL d'histoire.js), lue dans le coffre (« histoire », scores par id de case).
   // On ne peut jouer cette case qu'après toutes les autres du palier : la réussir, c'est finir le palier.
-  // Les ids des cases de fin (CLES_HISTOIRE) suivent CHEMINS d'histoire.js : node notes/tests/tester-montures-histoire.js
   // dit si l'un d'eux ne correspond plus. Dessins : notes/maquettes/montures/histoire.html.
   const HISTOIRE = (function () {
     const miroir = g => g + '<g transform="matrix(-1 0 0 1 300 0)">' + g + "</g>";
@@ -603,23 +601,15 @@
     ];
   })();
   const CLES_HISTOIRE = {"U5": ["P1-7", "P2-7", "P3-7", "P4-5"], "U3": ["U3-P1-6", "U3-P2-7", "U3-P3-7", "U3-P4-7"], "U42": ["U42-P1-8", "U42-P2-8", "U42-P3-7", "U42-P4-7"], "U43": ["U43-P1-8", "U43-P2-8", "U43-P3-8", "U43-P4-7"], "U41": ["U41-P1-7", "U41-P2-7", "U41-P3-7", "U41-P4-7"]};
-  HISTOIRE.forEach(m => { m.famille = "histoire"; m.cle = CLES_HISTOIRE[m.ep][m.palier - 1]; m.quand = "palier " + m.palier + " du mode histoire"; });
+  HISTOIRE.forEach(m => { m.famille = "histoire"; m.cle = CLES_HISTOIRE[m.ep][m.palier - 1]; });
   M.push(...HISTOIRE);
 
   M.sort((a, b) => a.n - b.n);
-  // Jours de missions finies pour la n°n (n ≤ 24) : serré au début (1, 2, 4, 6, 8), puis tous les 3 jours (11, 14… 65)
-  const jourDe = n => (n <= 5 ? [1, 2, 4, 6, 8][n - 1] : 8 + 3 * (n - 5));
-  for (const m of M) if (m.n <= 24) m.quand = m.n === 1 ? "dès ta 1re journée de missions" : "jour " + jourDe(m.n) + " de missions";
-
-  // ---------------------------------------------------------------- les règles
-  const TOTAL = M.length;                                  // 62 (42 + les 20 du mode histoire)
-  const ORDINAIRES = 24;
-  const PALIERS_RARES = { 25: 7, 26: 14, 27: 30, 28: 50, 29: 100 };
-  const OR = 30, TROIS_ETOILES = 31, CINQ_EPREUVES = 32, MIROIR = 33;
-  // Les paliers par activité, dans l'ordre (le plus facile d'abord) ; chaque monture a son « palier » (nombre à atteindre)
-  const ACTIVITES = { themes: [34, 35, 36], atelier: [37, 38, 39], definitions: [40, 41, 42] };
+  // ---------------------------------------------------------------- les numéros
+  const TOTAL = 177;                                       // 62 ici + 115 dans montures-2.js
+  const ICI = 62, OR = 30, MIROIR = 33;
   const parN = {}; M.forEach(m => { parN[m.n] = m; });
-  // L'animation de l'écran « Nouvelle monture » : la même pour les n°1 à 27, une à part pour les 3 dernières rares et les spéciales
+  // L'animation de l'écran « Nouvelle monture » : sert encore à la secrète, et aux montures gagnées avant les étuis
   const ANIMATION = { 28: "perles", 29: "prisme", 30: "or", 31: "etoiles", 32: "epreuves", 33: "miroir" };
   const animationDe = n => ANIMATION[n] || "normale";
   // Les rangs, par rareté (David, 11 déc. 2026) : une couleur chacun dans la vitrine (style.css, classes rang-…)
@@ -638,11 +628,12 @@
   const rangDe = n => rangParN[n] || RANGS[0];
 
   // ---------------------------------------------------------------- l'état (localStorage « montures »)
-  // { g: { "n": "AAAA-MM-JJ" } gagnées, j: [jours de missions finies], v: [n déjà montrées], p: portée (0 = d'origine),
-  //   pt: heure du choix (le plus récent gagne entre appareils), s: meilleure flamme connue, h: 1 = meilleure flamme passée déjà cherchée }
-  const NOMBRES = n => Number.isInteger(n) && n >= 1 && n <= TOTAL;
+  // { g: { "n": "AAAA-MM-JJ" } gagnées, v: [n déjà montrées], p: portée (0 = d'origine), pt: heure du choix (le plus récent
+  //   gagne entre appareils), e: { étui: 0 il attend | n la monture qu'il a donnée }, c: [étuis depuis la dernière épique, heure],
+  //   j, s, h : règles d'avant les étuis (jours de missions, meilleure flamme), gardés tels quels }
+  const NOMBRES = n => Number.isInteger(n) && n >= 1 && n <= 400 && !(n > 80 && n <= 100);      // 81 à 100 : jamais attribués
   function lire() {
-    const e = typeof Coffre !== "undefined" ? Coffre.lireJson("montures") : {};
+    const e = typeof Coffre !== "undefined" ? Coffre.lireMontures() : {};
     const g = {};
     for (const [k, v] of Object.entries(e.g && typeof e.g === "object" ? e.g : {})) if (NOMBRES(Number(k)) && typeof v === "string") g[k] = v;
     return {
@@ -652,12 +643,14 @@
       p: NOMBRES(e.p) ? e.p : 0,
       pt: Number(e.pt) || 0,
       s: Number(e.s) || 0,
-      h: e.h ? 1 : 0
+      h: e.h ? 1 : 0,
+      e: e.e && typeof e.e === "object" && !Array.isArray(e.e) ? Object.assign({}, e.e) : {},
+      c: Array.isArray(e.c) ? [Number(e.c[0]) || 0, Number(e.c[1]) || 0] : [0, 0]
     };
   }
   function ecrire(e) {
     if (typeof Coffre === "undefined") return;
-    Coffre.ecrireJson("montures", e);
+    Coffre.ecrireMontures(e);
     try { window.dispatchEvent(new Event("progression-modifiee")); } catch (x) {}   // compte.js : synchronisation au prochain envoi
   }
   const auj = () => (typeof jourLocal === "function" ? jourLocal() : new Date().toISOString().slice(0, 10));
@@ -668,26 +661,64 @@
     if (n && !e.g[n]) return;
     e.p = n || 0; e.pt = Date.now();
     ecrire(e);
+    garderDessin();
     document.dispatchEvent(new CustomEvent("monture-changee", { detail: { n: e.p } }));
   }
 
-  // La meilleure flamme de l'élève (même règle que calculerRythme : un jour de pause par semaine garde la série),
-  // pour donner d'un coup, à la sortie, les rares déjà méritées
-  function meilleureSerie() {
-    if (typeof reponsesParJour !== "function" || typeof lireObjectif !== "function") return 0;
-    const objectif = lireObjectif() || 10, jours = reponsesParJour();
-    const ok = k => { const e = jours[k]; return !!e && (e.ok || e.n >= objectif); };
-    const cles = Object.keys(jours).filter(ok).sort();
-    if (!cles.length) return 0;
-    let meilleure = 0, serie = 0, pauses = new Set();
-    const d = new Date(cles[0] + "T12:00:00"), fin = new Date(auj() + "T12:00:00");
-    for (; d <= fin; d.setDate(d.getDate() + 1)) {
-      const k = rythmeCle(d), semaine = rythmeCle(rythmeLundi(d));
-      if (ok(k)) { serie++; meilleure = Math.max(meilleure, serie); continue; }
-      if (serie && !pauses.has(semaine) && k !== auj()) { pauses.add(semaine); continue; }
-      if (k !== auj()) { serie = 0; pauses = new Set(); }
+  // ---------------------------------------------------------------- les 115 autres dessins (montures-2.js)
+  // Leur adresse (avec ?v=) est dans <template id="etuis-a-charger"> de la page. charger() rend une promesse : true s'ils sont là.
+  const adresse = nom => {
+    const t = document.getElementById("etuis-a-charger");
+    const l = t && [...t.content.querySelectorAll("script, link")].find(x => (x.getAttribute("src") || x.getAttribute("href") || "").startsWith(nom));
+    return l ? l.getAttribute("src") || l.getAttribute("href") : null;
+  };
+  const feuilles = {}, fichiers = {};
+  function chargerStyle(nom) {
+    const a = adresse(nom);
+    if (!a || feuilles[nom]) return feuilles[nom] || Promise.resolve(false);
+    return feuilles[nom] = new Promise(ok => {
+      const l = Object.assign(document.createElement("link"), { rel: "stylesheet", href: a });
+      l.onload = () => ok(true); l.onerror = () => { delete feuilles[nom]; l.remove(); ok(false); };
+      document.head.appendChild(l);
+    });
+  }
+  function chargerFichier(nom) {
+    const a = adresse(nom);
+    if (!a || fichiers[nom]) return fichiers[nom] || Promise.resolve(false);
+    return fichiers[nom] = new Promise(ok => {
+      const x = Object.assign(document.createElement("script"), { src: a });
+      x.onload = () => ok(true); x.onerror = () => { delete fichiers[nom]; x.remove(); ok(false); };      // réseau coupé : on réessaiera
+      document.head.appendChild(x);
+    });
+  }
+  const completes = () => M.length > ICI;
+  const charger = () => { chargerStyle("montures-2.css"); return completes() ? Promise.resolve(true) : chargerFichier("montures-2.js").then(() => completes()); };
+  // Avant de dessiner des montures choisies par d'autres (amis, classe) : ne charge que s'il en manque une
+  const manque = liste => (liste || []).some(n => Number(n) > ICI && !parN[n]);
+  const pour = liste => (manque(liste) ? charger() : Promise.resolve(true));
+  // montures-2.js donne ses dessins ici, une fois
+  function completer(liste) {
+    if (completes()) return;
+    for (const m of liste) {
+      const r = RANGS[m.r ?? 3];                          // sans rang : légendaire (les trois premières)
+      M.push(parN[m.n] = { n: m.n, nom: m.nom, svg: m.svg, famille: "etui", rang: r.id });
+      r.liste.push(m.n); rangParN[m.n] = r;
     }
-    return meilleure;
+    M.sort((a, b) => a.n - b.n);
+    garderDessin();
+  }
+  // Le dessin de la monture portée est gardé dans ce navigateur : le compagnon la porte dès l'ouverture d'une page,
+  // sans attendre montures-2.js
+  function garderDessin() {
+    const n = portee(), m = n > ICI ? parN[n] : null;
+    if (typeof Coffre === "undefined") return;
+    if (m && !m.gardee) Coffre.ecrireJson("monture-dessin", { n, nom: m.nom, svg: m.svg });
+    else if (n <= ICI && Coffre.lireTexte("monture-dessin") !== null) Coffre.ecrireTexte("monture-dessin", null);
+  }
+  function monture(n) {
+    if (parN[n] || !(n > ICI) || typeof Coffre === "undefined") return parN[n];
+    const d = Coffre.lireJson("monture-dessin");
+    return d.n === n && typeof d.svg === "string" ? { n, nom: String(d.nom || ""), svg: d.svg, famille: "etui", gardee: true } : undefined;
   }
 
   // Tous les thèmes du QCM (hors cas et entraînement) : « U5/Worth »…
@@ -702,77 +733,9 @@
     return liste.filter(k => Number(r[k]) >= 80).sort();
   }
 
-  // Niveaux de l'Atelier réussis (au moins une étoile), lus dans « traces » : marche aussi sur les pages sans les niveaux
-  function niveauxReussis() {
-    const t = typeof Coffre !== "undefined" ? Coffre.lireJson("traces") : {};
-    return Object.keys(t).filter(id => /^U\d+-\d+$/.test(id) && Number(t[id]) >= 1).length;
-  }
-  // Définitions sues : marquées « Je savais » et pas retombées dans « à revoir » (tiroir 2 ou plus, definitions.js)
-  function definitionsSues() {
-    const d = typeof Coffre !== "undefined" ? Coffre.lireJson("definitions") : {};
-    return Object.values(d).filter(x => x && typeof x === "object" && (x.b >= 2 || (!(x.b >= 1) && x.s))).length;
-  }
-  // Le mode histoire : les cases réussies (3 sur 5 ou plus, comme SEUIL dans histoire.js), lues dans « histoire »
-  const SEUIL_HISTOIRE = 3;
-  function casesHistoire() {
-    const h = typeof Coffre !== "undefined" ? Coffre.lireJson("histoire") : {}, sc = h && h.scores && typeof h.scores === "object" ? h.scores : {};
-    return Object.keys(sc).filter(k => Number(sc[k]) >= SEUIL_HISTOIRE);
-  }
-  // Les montures du mode histoire d'une épreuve (« U5 »), dans l'ordre des paliers
-  const histoireDe = ep => HISTOIRE.filter(m => m.ep === ep).sort((a, b) => a.palier - b.palier);
-  // Où en est l'élève pour chaque activité des paliers
-  function compterPaliers() {
-    let themes = 0, atelier = 0, definitions = 0;
-    try { themes = themesReussis().length; } catch (x) {}
-    try { atelier = niveauxReussis(); } catch (x) {}
-    try { definitions = definitionsSues(); } catch (x) {}
-    return { themes, atelier, definitions };
-  }
-
-  // Compte ce qui a été gagné depuis la dernière fois. Rend les montures gagnées pas encore montrées (les plus belles d'abord).
+  // Compte ce qui a été gagné depuis la dernière fois : des étuis (etuis.js). Rend les montures pas encore montrées.
   function verifier() {
-    const e = lire(), k = auj();
-    // 1. Le jour de missions : les 3 missions du jour faites
-    try {
-      if (typeof missionsDuJour === "function" && !e.j.includes(k) && missionsDuJour().every(m => m.faite)) e.j.push(k);
-    } catch (x) {}
-    e.j = [...new Set(e.j)].sort().slice(-400);
-    for (let n = 1; n <= ORDINAIRES; n++) if (e.j.length >= jourDe(n) && !e.g[n]) e.g[n] = k;
-    // 2. Les rares : la flamme
-    let serie = 0;
-    try { if (typeof calculerRythme === "function") serie = calculerRythme().serie; } catch (x) {}
-    if (!e.h) { try { serie = Math.max(serie, meilleureSerie()); } catch (x) {} e.h = 1; }   // une fois : les rares déjà méritées
-    e.s = Math.max(e.s || 0, serie);
-    for (const [n, j] of Object.entries(PALIERS_RARES)) if (e.s >= j && !e.g[n]) e.g[n] = k;
-    // L'Or : le jour de l'examen (période des écrits), avec une flamme allumée
-    try { if (!e.g[OR] && serie >= 1 && typeof calculerExamen === "function" && (calculerExamen() || {}).etat === "pendant") e.g[OR] = k; } catch (x) {}
-    // 3. Les spéciales (gagnées pour de bon, même si on ajoute des thèmes ou des niveaux ensuite)
-    try {
-      if (!e.g[TROIS_ETOILES] && typeof TRACES !== "undefined" && TRACES.length) {
-        const t = Coffre.lireJson("traces"), niveaux = TRACES.filter(N => N && N.id && N.epreuve);
-        if (niveaux.length && niveaux.every(N => t[N.id] === 3)) e.g[TROIS_ETOILES] = k;
-      }
-    } catch (x) {}
-    try {
-      const tous = tousLesThemes();
-      if (!e.g[CINQ_EPREUVES] && tous.length) { const r = Coffre.lireJson("records"); if (tous.every(t => Number(r[t]) >= 80)) e.g[CINQ_EPREUVES] = k; }
-    } catch (x) {}
-    // 4. Les paliers (gagnés pour de bon, même si une définition retombe ensuite dans « à revoir »)
-    try {
-      const c = compterPaliers();
-      for (const [a, liste] of Object.entries(ACTIVITES)) for (const n of liste) if (!e.g[n] && c[a] >= parN[n].palier) e.g[n] = k;
-    } catch (x) {}
-    // 5. Le mode histoire : la case « Fin du palier » réussie (gagnée pour de bon)
-    try {
-      const faites = new Set(casesHistoire());
-      for (const m of HISTOIRE) if (!e.g[m.n] && faites.has(m.cle)) e.g[m.n] = k;
-    } catch (x) {}
-    const avant = JSON.stringify(lire());
-    if (JSON.stringify(e) !== avant) {
-      ecrire(e);
-      // la vitrine du profil, si elle est affichée, se redessine (« Mes montures » ouvert pendant le gain)
-      try { document.dispatchEvent(new CustomEvent("montures-gagnees")); } catch (x) {}
-    }
+    try { if (window.Etuis) Etuis.verifier(); } catch (x) { console.error(x); }
     return aMontrer();
   }
   // La secrète : le compagnon placé pile à 2f sur le banc d'optique de l'accueil (banc.js)
@@ -793,18 +756,6 @@
     e.v = [...new Set([...e.v, ...liste.filter(NOMBRES)])].sort((a, b) => a - b);
     ecrire(e);
   }
-  // La prochaine monture des missions : { n, restants (jours de missions), ecart (jours entre la précédente et elle : 1, 2 ou 3),
-  //   faits (jours faits depuis la précédente), ajd (aujourd'hui compté) }
-  function prochaine() {
-    const e = lire(), n = e.j.length;
-    for (let k = 1; k <= ORDINAIRES; k++) if (!e.g[k]) {
-      const restants = Math.max(0, jourDe(k) - n);
-      const ecart = k === 1 ? 0 : jourDe(k) - jourDe(k - 1);
-      return { n: k, restants, ecart, faits: Math.max(0, ecart - restants), ajd: e.j.includes(auj()) };
-    }
-    return null;
-  }
-
   // ---------------------------------------------------------------- les dessins posés dans la page
   // Une monture peut avoir un clipPath (les verres de la Miroir) : chaque copie reçoit son propre id,
   // sinon toutes les copies visent la première, et si celle-ci est cachée les verres ne sont plus découpés.
@@ -818,7 +769,7 @@
   // Le contenu du groupe « lunettes » d'un personnage : deux verres invisibles (class « verre » : ils s'allument en or
   // pendant une série, sauteOr), puis la monture
   function svg(n, qui) {
-    const m = parN[n];
+    const m = monture(n);
     if (!m) return "";
     const dy = decalage(qui);
     return '<g class="monture-portee" data-n="' + n + '"' + (dy ? ' transform="translate(0 ' + dy + ')"' : "") + ">" +
@@ -829,7 +780,7 @@
   // La monture seule (vitrine, accueil) ; gris : la silhouette d'une monture pas encore gagnée
   let nSil = 0;
   function seule(n, gris, classe) {
-    const m = parN[n];
+    const m = monture(n);
     if (!m) return "";
     const id = "sil-m" + (++nSil);
     return '<svg class="monture-seule' + (gris ? " grise" : "") + (classe ? " " + classe : "") + '" viewBox="38 52 224 104" overflow="visible" aria-hidden="true" focusable="false">' +
@@ -844,7 +795,7 @@
     const g = p.svg.querySelector('[data-p="lunettes"]');
     if (!g) return p;
     if (!ORIGINES.has(g)) ORIGINES.set(g, g.innerHTML);
-    g.innerHTML = n ? svg(n, qui) : ORIGINES.get(g);
+    g.innerHTML = (n && svg(n, qui)) || ORIGINES.get(g);        // dessin pas encore chargé : ses lunettes d'origine en attendant
     p.mettreMonture = x => habiller(p, qui, x);
     return p;
   }
@@ -899,9 +850,10 @@
     else if (window.Compagnons && Compagnons.existe(qui)) { s = Compagnons.dessin(qui, e); cadre = Compagnons.cadre(qui) || "20 2 260 286"; }
     else return null;
     if (n === undefined) n = (estDioSL(qui) ? estDioSL(quiEstCe()) : qui === quiEstCe()) ? portee() : 0;
-    if (n) {
+    const lunettes = n ? svg(n, qui) : "";
+    if (lunettes) {
       const a = s.indexOf('data-p="lunettes"'), debut = s.indexOf(">", a) + 1, fin = s.indexOf("</g>", debut);
-      if (a > 0 && fin > debut) s = s.slice(0, debut) + svg(n, qui) + s.slice(fin);
+      if (a > 0 && fin > debut) s = s.slice(0, debut) + lunettes + s.slice(fin);
     }
     return unique(s.replace(/viewBox="[^"]*"/, 'viewBox="' + cadre + '"'));
   }
@@ -923,34 +875,26 @@
     img.replaceWith(span);
     return span;
   }
-  // Le bloc de l'accueil, sous les missions du jour : la prochaine monture en silhouette et ce qu'il reste à faire.
-  // Un lien vers la vitrine du profil. null quand les 24 montures des missions sont gagnées.
-  function blocProchaine() {
-    const p = prochaine();
-    if (!p) return null;
-    const a = document.createElement("a");
-    a.className = "prochaine-monture";
-    a.href = "compte.html#montures";
-    let phrase;
-    if (p.n === 1) phrase = p.ajd ? "<b>Ta première monture t'attend.</b> Ouvre ta vitrine." : "<b>Finis les 3 missions du jour</b> pour gagner ta première monture.";
-    else if (p.restants === 0) phrase = "<b>Ta nouvelle monture t'attend</b> dans ta vitrine.";
-    else phrase = "<b>Encore " + p.restants + (p.restants > 1 ? " jours" : " jour") + " de missions</b> avant ta prochaine monture." +
-      (p.ajd ? " Celui d'aujourd'hui est compté." : "");
-    const points = p.n === 1 ? "" : '<span class="points" aria-hidden="true">' + Array.from({ length: p.ecart }, (_, i) => "<i" + (i < p.faits ? ' class="ok"' : "") + "></i>").join("") + "</span>";
-    a.innerHTML = seule(p.n, true) + "<span><p>" + phrase + "</p>" + points + "</span>";
-    a.setAttribute("aria-label", a.textContent.trim() + " Voir ta vitrine de montures.");
-    return a;
-  }
   // Ce qui part dans le résumé des amis et la liste de la classe : les montures gagnées, la portée, les thèmes réussis
   function pourResume() { return { montures: gagnees(), portee: portee(), themes: themesReussis() }; }
 
   envelopper();
   const calme = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
-  // Animations coupées : compagnon-vivant.js laisse les images en haut des pages ; elles sont remplacées par le dessin fixe
   function apresChargement() {
     envelopper();
     const n = portee();
     if (!n) return;
+    if (n > ICI) {
+      chargerStyle("montures-2.css");
+      // choisie sur un autre appareil : son dessin n'est pas encore ici, il arrive et le personnage la met
+      if (!monture(n)) { charger().then(la => { if (!la) return; document.dispatchEvent(new CustomEvent("monture-changee", { detail: { n: portee() } })); habillerImages(); }); return; }
+    }
+    habillerImages();
+  }
+  function habillerImages() {
+    const n = portee();
+    if (!n || !monture(n)) return;
+    // Animations coupées : compagnon-vivant.js laisse les images en haut des pages ; elles sont remplacées par le dessin fixe
     if (calme()) document.querySelectorAll("img.tete-compagnon[data-pose]").forEach(img => remplacerImage(img, quiEstCe()));
     // Le banc d'optique de l'accueil (banc.js) : l'objet et son image portent la monture (même dessin pour les deux)
     const banc = document.querySelector(".hero-diosl img");
@@ -965,9 +909,9 @@
   else { document.addEventListener("DOMContentLoaded", une); window.addEventListener("load", une); }
 
   window.Montures = {
-    liste: M, TOTAL, ORDINAIRES, parN: n => parN[n], jourDe, animationDe, PALIERS_RARES,
-    lire, gagnees, portee, porter, verifier, gagnerSecrete, aMontrer, vues, prochaine, themesReussis, tousLesThemes, pourResume,
-    ACTIVITES, compterPaliers, RANGS, rangDe, HISTOIRE: HISTOIRE.map(m => m.n), histoireDe,
-    svg, seule, habiller, dessinFixe, srcFixe, remplacerImage, decalage, envelopper, estDioSL, blocProchaine
+    liste: M, TOTAL, OR, MIROIR, parN: monture, animationDe, RANGS, rangDe,
+    lire, ecrire, gagnees, portee, porter, verifier, gagnerSecrete, aMontrer, vues, themesReussis, tousLesThemes, pourResume,
+    charger, completer, pour, manque, chargerFichier, chargerStyle,
+    svg, seule, habiller, dessinFixe, srcFixe, remplacerImage, decalage, envelopper, estDioSL
   };
 })();

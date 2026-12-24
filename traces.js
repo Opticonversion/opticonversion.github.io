@@ -49,8 +49,8 @@
     // Le compte (compte.js) envoie les étoiles tout de suite, comme pour le QCM, sans attendre la page suivante
     try { window.dispatchEvent(new Event("progression-modifiee")); } catch (e) {}
     if (etoiles > 0 && typeof compterMission === "function") compterMission("atelier");     // mission du jour (essentiel.js)
-    // Montures à collectionner (montures-anime.js) : dernière mission du jour, ou tout l'Atelier en 3 étoiles. L'écran attend
-    // la fin du niveau : si l'élève a déjà ouvert le suivant, il vient à la fin de celui-ci, ou au retour à la liste.
+    // Le niveau du jour donne un étui (etuis.js : il attend sur l'accueil et sur le profil). Une monture pas encore montrée
+    // (montures-anime.js) attend la fin du niveau : si l'élève a déjà ouvert le suivant, elle vient à la fin de celui-ci, ou au retour à la liste.
     if ((etoiles > 0 || montureDifferee) && window.EcranMonture) setTimeout(montrerMontureSiLibre, 2200);
   }
   let montureDifferee = false;

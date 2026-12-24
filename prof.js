@@ -1900,6 +1900,7 @@
     const img = creer("img", "ami-avatar");
     const avatar = (window.AVATARS || []).some(a => a.id === el.avatar) ? el.avatar : "clin-doeil";
     img.src = srcAvecMonture(avatar, el.portee) || (window.cheminAvatar ? window.cheminAvatar(avatar) : "img/nounours-clin-doeil.svg");
+    if (window.Montures && Montures.manque([el.portee])) Montures.charger().then(la => { if (la && eleveOuvert === el) img.src = srcAvecMonture(avatar, el.portee) || img.src; });
     img.alt = ""; img.width = 64; img.height = 64;
     const qui = creer("div", "ami-qui");
     const h = creer("h2", "ami-pseudo", el.prenom || "Sans prénom");

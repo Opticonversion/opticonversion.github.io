@@ -452,26 +452,23 @@ main.page-b > .reglages-profil { padding: 0; border-radius: 20px; }
 .profil-epreuve .part-reussies { background: rgb(var(--accent-rgb)); } .profil-epreuve .part-ratees { background: rgba(var(--accent-rgb), 0.35); }
 #bloc-records h3 { margin: 20px 0 10px; }
 /* Les dernières gagnées : sur fond nuit, comme dans la vitrine (les montures claires s'y voient) */
-.mc-dernieres li:not(.mc-prochaine) { background: var(--nuit); border-color: var(--nuit); }
+.mc-dernieres li { background: var(--nuit); border-color: var(--nuit); }
 /* La vitrine : le meuble reste bleu nuit, ses textes sont clairs, les tablettes dorées */
 .vitrine-montures, .fond-vitrine { --texte: #f3eee4; --doux: #bcc3d1; --or-clair: #f0d49a; --or: #edc063; color: var(--texte); }
-.fond-vitrine .etagere::after { background: #a87a2b; border-top-color: #edc063; }
-.montures-essai .rang-commune { --rang: #596072; } .montures-essai .rang-rare { --rang: #1f5fae; } .montures-essai .rang-epique { --rang: #6b3fb0; } .montures-essai .rang-legendaire { --rang: #805400; } .montures-essai .rang-mythique { --rang: #b3262c; } .montures-essai .rang-secrete { --rang: #a03468; }
+:is(.montures-essai, .ge-chances) .rang-commune { --rang: #596072; } :is(.montures-essai, .ge-chances) .rang-rare { --rang: #1f5fae; } :is(.montures-essai, .ge-chances) .rang-epique { --rang: #6b3fb0; } :is(.montures-essai, .ge-chances) .rang-legendaire { --rang: #805400; } :is(.montures-essai, .ge-chances) .rang-mythique { --rang: #b3262c; } .montures-essai .rang-secrete { --rang: #a03468; }
 html:not(.vue-vitrine) :is(.tete-vitrine, .vitrine-complete), html.vue-vitrine main > :not(.tete-vitrine, .vitrine-complete), html.vue-vitrine footer { display: none !important; }
 .tete-vitrine .td-dedans.td-dedans { min-height: 0; padding-top: 26px; padding-bottom: 76px; } .tete-vitrine .modif { margin: 0 0 18px; padding-left: 12px; }
 .tete-vitrine.tete-vitrine.tete-vitrine :is(h1, .sous-titre) { max-width: 46em; outline: none; } .tete-vitrine .sous-titre { font-size: 1.05rem; }
-.montures-essai h3 { font: 900 1.6rem/1.15 var(--titre); color: var(--texte); }
-.montures-essai .rang { font-size: 1rem; } .montures-essai :is(.quand, .porte) { font-size: 0.95rem; }
-.vitrine-montures { margin-top: 0; } .vitrine-montures .enseigne b { font: 900 1.35rem var(--titre); }
+/* Téléphone : le personnage qui essaie reste en haut pendant qu'on parcourt la vitrine */
+.montures-essai { position: sticky; top: calc(var(--tete) + 8px); z-index: 4; margin: 0 0 16px; padding: 6px 14px 6px 6px; } .montures-essai .figure { height: 112px; overflow: hidden; }
+.vitrine-cote > .place-attente:not(:empty) { margin: 0 0 21px; } .place-attente .etuis-attente { margin: 0; }
+@media (max-height: 640px) and (max-width: 899px) { .montures-essai { grid-template-columns: 92px minmax(0, 1fr); } .montures-essai .figure { height: 86px; } .montures-essai .figure svg { width: 92px; } .montures-essai h3 { font-size: 1.15rem; } .montures-essai .actions { margin-top: 5px; } .montures-essai .actions .bouton { min-height: 44px; padding-block: 6px; } }
 @media (min-width: 900px) {
   .vitrine-complete { display: grid; grid-template-columns: 330px minmax(0, 1fr); gap: 28px; align-items: start; }
-  .montures-essai { position: sticky; top: calc(var(--tete) + 30px); grid-template-columns: minmax(0, 1fr); justify-items: center; padding: 22px 20px 24px; text-align: center; border: 2px solid var(--bord); border-bottom-width: 7px; border-radius: 24px; box-shadow: none; }
-  .montures-essai .figure svg { width: 230px; } .montures-essai .actions { justify-content: center; }
-  .fond-vitrine:has(.rayon) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 18px; } .fond-vitrine:has(.rayon)::before { grid-column: 1 / -1; }
-  .rayon.large { grid-column: 1 / -1; } .rayon.large .etageres { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 18px; row-gap: 16px; } .rayon.large .etagere { margin-top: 0; }
-  .rayon:last-child { grid-column: 1 / -1; } .rayon:last-child .monture-seule { width: 165px; margin: 0 auto; }
+  .montures-essai { top: calc(var(--tete) + 30px); grid-template-columns: minmax(0, 1fr); justify-items: center; margin: 0; padding: 22px 20px 24px; text-align: center; border-bottom-width: 7px; border-radius: 24px; }
+  .montures-essai .figure { height: auto; } .montures-essai .figure svg { width: 230px; } .montures-essai h3 { font-size: 1.6rem; } .montures-essai .actions { justify-content: center; }
+  .vitrine-montures .etagere { --h: 80px; grid-template-columns: repeat(8, minmax(0, 1fr)); } .vitrine-montures .etagere.deux { --h: 116px; grid-template-columns: repeat(2, minmax(0, 1fr)); } .vitrine-montures .place-monture button { min-height: 62px; } .vitrine-montures .place-plus button { min-height: 56px; } .vitrine-montures .place-monture.portee::after { top: calc(var(--h) - 78px); }
 }
-@media (max-width: 899px) { .montures-essai { margin-bottom: 16px; } }
 /* Mes amis : l'étagère. Le personnage de l'élève, ceux de ses amis et la place libre, debout sur le sol ; le nom est écrit dessus */
 .tete-bande.tete-bande .td-dedans { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 40px; align-items: end; min-height: 0; padding: 40px 0 9px; }
 .tete-bande.tete-bande .bande-texte { align-self: center; min-width: 15em; padding-bottom: 66px; } .tete-bande.tete-bande :is(h1, .sous-titre) { max-width: 23em; }
@@ -547,7 +544,7 @@ html[data-fond="nuit"] .essai-trait { background: rgba(27, 34, 51, 0.26); }
 html[data-fond="nuit"] .essai-trait i { background: #1b2233; }
 html[data-fond="nuit"] .essai.maitrisee .essai-trait i { background: #0f4a2c; }
 html[data-fond="nuit"] .echelle-coin path { fill: var(--nuit); }
-html[data-fond="nuit"] .mc-dernieres li:not(.mc-prochaine) { background: #111722; border-color: var(--bord); }
+html[data-fond="nuit"] .mc-dernieres li { background: #111722; border-color: var(--bord); }
 html[data-fond="nuit"] .atelier.actif { --encre: #1b2233; }
 html[data-fond="nuit"] .atelier:hover:not(:disabled):not(.actif), html[data-fond="nuit"] .modif:hover { background: #2a3650; }
 html[data-fond="nuit"] .chapitre-carte.fini { background: #322d24; }
@@ -561,7 +558,7 @@ html[data-fond="nuit"] .niveau.verrou-dit { color: var(--encre); background: var
 html[data-fond="nuit"] .page-definitions .def-epreuve.actif { --texte: #1b2233; --doux: #1b2233; }
 html[data-fond="nuit"] .page-calculs .calculateur .resultat:has(strong) { background: var(--or-pale); }
 html[data-fond="nuit"] .page-definitions .exo-carte:is(.juste, .faux) .exo-lettre { color: #111722; }
-html[data-fond="nuit"] .montures-essai .rang-commune { --rang: #b9c1d1; } html[data-fond="nuit"] .montures-essai .rang-rare { --rang: #8fc0ff; } html[data-fond="nuit"] .montures-essai .rang-epique { --rang: #cbaaff; } html[data-fond="nuit"] .montures-essai .rang-legendaire { --rang: #f2c96a; } html[data-fond="nuit"] .montures-essai .rang-mythique { --rang: #ff9a9d; }
+html[data-fond="nuit"] :is(.montures-essai, .ge-chances) .rang-commune { --rang: #b9c1d1; } html[data-fond="nuit"] :is(.montures-essai, .ge-chances) .rang-rare { --rang: #8fc0ff; } html[data-fond="nuit"] :is(.montures-essai, .ge-chances) .rang-epique { --rang: #cbaaff; } html[data-fond="nuit"] :is(.montures-essai, .ge-chances) .rang-legendaire { --rang: #f2c96a; } html[data-fond="nuit"] :is(.montures-essai, .ge-chances) .rang-mythique { --rang: #ff9a9d; }
 }
 
 /* Outils de calcul : un dessin devant chaque nom (24 déc. 2026) */

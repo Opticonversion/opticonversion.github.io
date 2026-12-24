@@ -763,6 +763,13 @@ const Examen = (() => {
     const note = pourcent / 5, tranche = note < 8 ? ["moins-de-8", "moins de 8"] : note <= 12 ? ["8-a-12", "de 8 à 12"] : ["plus-de-12", "plus de 12"];
     window.compter?.("examen-rendu-" + e.epreuve + "-" + tranche[0], "Examen blanc rendu (" + e.epreuve + ", note " + tranche[1] + ")");
     afficherResultat(copie, true, record);
+    etuiDeLExamen(lignes);
+  }
+  // Un examen rendu compte comme une série : son étui surprise tombe sur la note (etuis.js), s'il y a au moins 5 réponses
+  function etuiDeLExamen(lignes) {
+    if (!window.Etuis) return;
+    const bilan = document.querySelector("#zone .examen-bilan");
+    Etuis.tomber(Etuis.duBilan(lignes.filter(l => !l.vide).length >= 5, "Copie rendue"), 3000, () => !!bilan && bilan.isConnected);
   }
 
   // ---------- Écran 3 : la note, le bilan par thème, la correction ----------
@@ -1119,6 +1126,7 @@ const Examen = (() => {
     const tranche = n.note < 8 ? ["moins-de-8", "moins de 8"] : n.note <= 12 ? ["8-a-12", "de 8 à 12"] : ["plus-de-12", "plus de 12"];
     window.compter?.("sujet-rendu-" + e.epreuve + "-" + tranche[0], "Sujet blanc rendu (" + e.epreuve + ", note " + tranche[1] + ")");
     afficherResultat(copie, true, record);
+    etuiDeLExamen(n.lignes);
   }
 
   // ---------- Bilan partie par partie, avec un lien vers chaque thème raté ----------

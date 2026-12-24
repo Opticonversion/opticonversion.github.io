@@ -33,8 +33,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Opticonversion">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<link rel="stylesheet" href="style.css?v=3928926a">
-<link rel="stylesheet" href="pages.css?v=8fb7c0f0">
+<link rel="stylesheet" href="style.css?v=fe8ade13">
+<link rel="stylesheet" href="pages.css?v=7dcdb68a">
 </head>
 <body data-rafraichir="oui">
 <header class="entete">
@@ -98,8 +98,8 @@
 <script src="sujets-U42.js?v=c6f50368"></script>
 <script src="sujets-U43.js?v=dfefbcf9"></script>
 <script src="sujets-U41.js?v=85599410"></script>
-<script src="coffre.js?v=bddc5300"></script>
-<script src="essentiel.js?v=f934461f"></script>
+<script src="coffre.js?v=9c3cf44c"></script>
+<script src="essentiel.js?v=062e4b77"></script>
 <script>
   // Un petit dessin pour les notions du haut de l'échelle (une notion sans dessin s'affiche sans)
   const N = "#1b2233", V = "#dcefff", dessin = (l, h, d) => '<svg class="essai-dessin" viewBox="0 0 ' + l + " " + h + '" aria-hidden="true">' + d + "</svg>";
@@ -166,14 +166,16 @@
 <script src="diosl-anime.js?v=dffd9af8" defer></script>
 <script src="linouche-anime.js?v=fdc25189" defer></script>
 <script src="compagnons-anime.js?v=3faac8ae" defer></script>
-<script src="montures.js?v=7da1b515" defer></script>
+<!-- Les étuis surprise et les 115 autres montures (montures.js, etuis.js) : rien n'est téléchargé avant d'en avoir besoin -->
+<template id="etuis-a-charger"><link rel="stylesheet" href="montures-2.css?v=996dc84a"><script src="montures-2.js?v=d118fe7e"></script></template>
+<script src="montures.js?v=88be0f37" defer></script>
 <script src="compagnon-vivant.js?v=453d08be" defer></script>
-<script src="volet-amis.js?v=4551a542" defer></script>
-<script src="sons.js?v=7c1ac3db" data-toucher-seul defer></script>
+<script src="volet-amis.js?v=3ff99fe5" defer></script>
+<script src="sons.js?v=c400d05a" data-toucher-seul defer></script>
 <script src="vivant.js?v=a68ef2c9" defer></script>
 <script src="recherche.js?v=e286bd53" defer></script>
 <script src="appli.js?v=d46115d9" defer></script>
-<script type="module" src="compte.js?v=a08627a6"></script>
+<script type="module" src="compte.js?v=35159671"></script>
 <!-- Mesure d'audience anonyme, sans cookies (GoatCounter) -->
 <script data-goatcounter="https://opticonversion.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>

@@ -254,7 +254,10 @@ function afficherCarteAmis(a) {
 }
 window.addEventListener("compte-change", e => {
   if (!e.detail.uid || !window.Amis) { majAmisRevises([]); afficherCarteAmis({}); return; }
-  Amis.apercu({ revises: true }).then(a => { majAmisRevises(a.revises, a.demandes); afficherCarteAmis(a); }).catch(err => console.error(err));
+  Amis.apercu({ revises: true }).then(a => {
+    majAmisRevises(a.revises, a.demandes); afficherCarteAmis(a);
+    if (window.Montures && Montures.manque((a.visages || []).map(v => v.portee))) Montures.charger().then(la => { if (la) afficherCarteAmis(a); });
+  }).catch(err => console.error(err));
 });
 
 // En septembre-octobre, à un élève de 1re année : « Tu passes en 2e année ? » (essentiel.js), en haut de la page

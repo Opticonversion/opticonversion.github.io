@@ -484,23 +484,19 @@ function afficherBulleAccueil() {
 }
 
 // ---------------- Missions du jour ----------------
-// Trois petites missions, les mêmes chaque jour (la quatrième, « 3 questions d'affilée », retirée le 24 déc. 2026).
-// Comptées sur cet appareil : bonnes réponses du jour (« jours »), définitions récitées aujourd'hui (« definitions »),
-// niveaux de l'Atelier (« missions », essentiel.js).
-const ICONES_MISSION = { juste: "qcm", atelier: "traces", definitions: "definitions", fait: "valide" };   // dessins : .d-… (style.css)
+// Trois petites missions, les mêmes chaque jour, un étui surprise au bout de chacune (24 déc. 2026 ; « Récite
+// 2 définitions » retirée le même jour). Combien il en faut et où en est l'élève : etuis.js (CIBLES, comptesDuJour).
+const ICONES_MISSION = { juste: "qcm", atelier: "traces", affilee: "flamme", fait: "valide" };   // dessins : .d-… (style.css)
 function missionsDuJour() {
-  const k = jourLocal(), m = Coffre.lireJson("missions"), compte = m.le === k ? m : {};
-  const jour = Coffre.lireJson("jours")[k] || {};
-  const debut = new Date(); debut.setHours(0, 0, 0, 0);
-  const defs = Object.values(Coffre.lireJson("definitions")).filter(d => d && d.t >= debut.getTime()).length;
-  const juste = 5;                     // des missions faciles (David, 10 déc. 2026) : 5 justes, 2 définitions, 1 niveau
+  if (typeof Etuis === "undefined") return [];
+  const n = Etuis.comptesDuJour(), cible = Etuis.CIBLES;
   const toutes = [
     // lien : où mène la ligne (demandé par David le 11 déc. 2026) ; va : ce que le lecteur d'écran en dit
-    { id: "juste", texte: "Réponds juste à " + juste + " questions", n: Number(jour.j) || 0, cible: juste, lien: "qcm.html#seance", va: "lance une série de questions" },
-    { id: "atelier", texte: "Réussis 1 niveau de l'Atelier", n: Number(compte.atelier) || 0, cible: 1, lien: "traces.html#suivant", va: "ouvre ton prochain niveau de l'Atelier" },
-    { id: "definitions", texte: "Récite 2 définitions", n: defs, cible: 2, lien: "definitions.html#reviser", va: "ouvre la révision des définitions" }
+    { id: "juste", texte: "Réponds juste à " + cible.juste + " questions", lien: "qcm.html#seance", va: "lance une série de questions" },
+    { id: "atelier", texte: "Réussis 1 niveau de l'Atelier", lien: "traces.html#suivant", va: "ouvre ton prochain niveau de l'Atelier" },
+    { id: "affilee", texte: cible.affilee + " bonnes réponses d'affilée", lien: "qcm.html#seance", va: "lance une série de questions" }
   ];
-  return toutes.map(x => Object.assign(x, { faite: x.n >= x.cible }));
+  return toutes.map(x => Object.assign(x, { n: n[x.id], cible: cible[x.id], faite: n[x.id] >= cible[x.id] }));
 }
 // Le bloc « Missions du jour » (accueil et écran de la flamme). options.aide : la petite phrase sous le titre.
 // Où en était chaque mission la dernière fois qu'elle a été montrée dans cet onglet, aujourd'hui (sessionStorage)
@@ -512,6 +508,7 @@ function creerMissions(options) {
   const liste = missionsDuJour(), toutesFaites = liste.every(x => x.faite);
   const sec = document.createElement("section");
   sec.className = "missions";
+  if (!liste.length) { sec.hidden = true; return sec; }
   sec.setAttribute("aria-labelledby", "titre-missions");
   sec.innerHTML = '<h2 id="titre-missions"></h2><p class="missions-aide"></p><ol></ol>';
   sec.querySelector("h2").textContent = toutesFaites ? "Missions du jour : toutes faites" : "Missions du jour";
@@ -521,14 +518,13 @@ function creerMissions(options) {
   liste.forEach(x => {
     const li = document.createElement("li");
     if (x.faite) li.className = "faite";
-    // Toute la ligne est un lien, même la mission faite (discrète) : le chevron à droite dit qu'elle mène quelque part
+    // La ligne est un lien, même la mission faite (discrète) ; au bout, l'étui qu'elle donne (Etuis.bouton) : à gagner, à ouvrir, déjà ouvert
     const corps = document.createElement(x.lien ? "a" : "div");
     corps.className = "mission";
     if (x.lien) corps.href = x.lien;
     const n = Math.min(x.n, x.cible);
     corps.innerHTML = '<span class="m-ico dessin d-' + ICONES_MISSION[x.faite ? "fait" : x.id] + '" aria-hidden="true"></span>' +
       '<span class="m-texte"></span><span class="m-compte" aria-hidden="true"></span>' +
-      (x.lien ? '<span class="m-aller" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></span>' : "") +
       '<span class="m-barre" aria-hidden="true"><i></i></span>';
     corps.querySelector(".m-texte").textContent = x.texte;
     corps.querySelector(".m-texte").appendChild(Object.assign(document.createElement("span"), { className: "visuellement-cache",
@@ -544,22 +540,10 @@ function creerMissions(options) {
       if (x.faite) li.classList.add("vient-de-finir");
     }
     vues[x.id] = n;
-    li.appendChild(corps);
+    li.append(corps, Etuis.bouton(jourLocal() + "/" + x.id));
     sec.querySelector("ol").appendChild(li);
   });
   try { sessionStorage.setItem("missions-vues", JSON.stringify({ le: jourLocal(), n: vues })); } catch (e) {}
-  // La prochaine monture à collectionner, sous les missions (montures.js, s'il est chargé sur la page)
-  if (typeof Montures !== "undefined" && Montures.blocProchaine) {
-    let p = Montures.blocProchaine(); if (p) sec.appendChild(p);
-    // Le jour de missions est compté un peu après l'affichage (montures.js, verifier) : la phrase se refait aussitôt,
-    // sans attendre un rechargement (« Finis les 3 missions… » restait affiché alors qu'elles étaient faites)
-    document.addEventListener("montures-gagnees", () => {
-      if (!sec.isConnected) return;
-      const neuf = Montures.blocProchaine();
-      if (p && neuf) p.replaceWith(neuf); else if (p) p.remove(); else if (neuf) sec.appendChild(neuf);
-      p = neuf;
-    });
-  }
   return sec;
 }
 
@@ -1975,8 +1959,8 @@ function calculerResumeAmi() {
 // le compagnon porte, et les thèmes réussis (une série du thème finie à 80 % ou plus), sans aucun pourcentage
 // (décisions de David, 10 déc. 2026). Lu directement dans le coffre : montures.js n'a pas besoin d'être chargé.
 function vitrinePourAutres() {
-  const m = Coffre.lireJson("montures"), g = m.g && typeof m.g === "object" ? m.g : {};
-  const montures = Object.keys(g).map(Number).filter(n => Number.isInteger(n) && n >= 1 && n <= 80).sort((a, b) => a - b);
+  const m = Coffre.lireMontures(), g = m.g && typeof m.g === "object" ? m.g : {};
+  const montures = Object.keys(g).map(Number).filter(n => Number.isInteger(n) && n >= 1 && n <= 400).sort((a, b) => a - b);
   const portee = montures.includes(Number(m.p)) ? Number(m.p) : 0;
   const records = Coffre.lireJson("records");
   const themes = [...new Set(Catalogue.ordinaires().map(x => x.epreuve + "/" + x.theme))].filter(k => Number(records[k]) >= 80).sort();

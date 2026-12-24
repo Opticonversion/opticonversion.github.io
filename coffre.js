@@ -28,8 +28,10 @@ const Coffre = (() => {
     "objectif":             { efface: true,  quoi: "objectif du jour (5, 10 ou 20)" },
     "flamme":               { efface: true,  quoi: "série de jours connue pour la petite flamme du menu, et jour où l'écran de la série a été montré" },
     "record-affilee":       { efface: true,  quoi: "ta meilleure suite de bonnes réponses d'affilée dans le QCM (record de la barre)" },
-    "missions":             { efface: true,  quoi: "missions du jour : niveaux de l'Atelier réussis, pour aujourd'hui seulement" },
-    "montures":             { efface: true,  synchro: true, quoi: "montures à collectionner : montures gagnées, jours où les 3 missions ont été faites, monture portée, meilleure flamme (montures)" },
+    "missions":             { efface: true,  quoi: "missions du jour : niveaux de l'Atelier réussis et meilleure suite de bonnes réponses, pour aujourd'hui seulement" },
+    "montures":             { efface: true,  synchro: true, quoi: "montures à collectionner : montures gagnées, monture portée, étuis à ouvrir et étuis déjà ouverts (montures)" },
+    "montures-copie":       { efface: true,  quoi: "copie de « montures » : une page d'avant les étuis, restée dans le cache d'un téléphone, réécrit « montures » sans eux" },
+    "monture-dessin":       { efface: true,  quoi: "dessin de la monture portée, quand il n'est pas dans montures.js : le personnage la porte dès l'ouverture d'une page" },
     "objectif-serie":       { efface: true,  quoi: "objectif de série choisi (7, 14 ou 30 jours d'affilée)" },
     "bulles":               { efface: true,  quoi: "phrases de ton personnage déjà dites (pour ne pas redire la même), jour de la dernière phrase de l'accueil, et si ton prénom t'a déjà été demandé" },
     "reprise":              { efface: true,  quoi: "dernière série du QCM laissée en cours (adresse, questions, réponse en cours), pour la reprendre depuis l'accueil" },
@@ -61,6 +63,7 @@ const Coffre = (() => {
     "amis":                 { efface: true,  quoi: "Mes amis activé : code ami et dernier résumé envoyé (pour ne le renvoyer que s'il a changé)" },
     "volet-amis":           { efface: true,  quoi: "mes amis à côté pendant qu'on révise : « ouvert » ou « replie » ; absent tant que ce n'est pas demandé" },
     "amis-invitation":      { efface: true,  quoi: "code ami reçu par un lien d'invitation, en attente d'un compte" },
+    "amis-neuf":            { efface: true,  quoi: "compte créé avec le lien d'un ami : son code, jusqu'à la demande (étui légendaire pour chacun)" },
     "classe":               { efface: true,  quoi: "classe rejointe (espace prof) : code de la classe et empreinte du dernier résumé envoyé" },
     "classe-invitation":    { efface: true,  quoi: "code de classe reçu par un QR code, en attente d'un compte" },
     "prof-visites":         { efface: true,  quoi: "espace prof : chiffres de la classe à la visite précédente du prof, sans prénom (« Depuis votre dernière visite »)" },
@@ -237,22 +240,43 @@ const Coffre = (() => {
     cles.sort().forEach(k => { garde[k] = r[k]; });
     return garde;
   }
-  // { g: { "n": jour gagné }, j: [jours de missions finies], v: [montures déjà montrées], p: portée, pt: heure du choix,
-  //   s: meilleure flamme, h: 1 } (montures.js). Gagnées : le jour le plus ancien ; jours et vues : réunis ; portée : la plus récente.
+  // Montures (montures.js, etuis.js) : { g: { "n": jour gagné }, v: [montures déjà montrées], p: portée, pt: heure du choix,
+  //   e: { étui: 0 il attend | n la monture qu'il a donnée, debut: jour des premiers étuis }, c: [étuis depuis la dernière épique, heure],
+  //   j, s, h: règles d'avant les étuis }. Gagnées : le jour le plus ancien ; jours, vues et étuis : réunis ; portée : la plus récente.
+  // Un étui ouvert quelque part l'est partout. Un étui d'un jour, une fois ouvert, est oublié au bout de 40 jours (son nom ne
+  // peut plus revenir) ; 400 étuis au plus, ceux qui attendent d'abord.
+  const MONTURE_MAX = 400, ETUIS_GARDES = 400, ETUI = /^(\d{4}-\d{2}-\d{2}\/(s\d|[a-z]{4,10})|(theme|palier|ami|or)\/.{1,60})$/;
   function fusionnerMontures(a, b) {
     a = objet(a); b = objet(b);
-    const n = x => Number.isInteger(Number(x)) && Number(x) >= 1 && Number(x) <= 80;   // 62 montures depuis le 20 déc. 2026, place pour d'autres
+    const n = x => Number.isInteger(Number(x)) && Number(x) >= 1 && Number(x) <= MONTURE_MAX && !(Number(x) > 80 && Number(x) <= 100);   // 81 à 100 : jamais attribués
     const jour = x => typeof x === "string" && /^\d{4}-\d{2}-\d{2}$/.test(x);
     const g = {};
     for (const src of [objet(a.g), objet(b.g)]) for (const [k, v] of Object.entries(src)) if (n(k) && jour(v) && (!g[k] || v < g[k])) g[k] = v;
     const liste = (x, ok) => (Array.isArray(x) ? x.filter(ok) : []);
     const j = [...new Set([...liste(a.j, jour), ...liste(b.j, jour)])].sort().slice(-400);
     const v = [...new Set([...liste(a.v, n), ...liste(b.v, n)].map(Number))].sort((x, y) => x - y);
-    const pa = Number(a.pt) || 0, pb = Number(b.pt) || 0, choix = pb > pa ? b : a;
+    const pa = Number(a.pt) || 0, pb = Number(b.pt) || 0, choix = pb > pa || (pb === pa && !n(a.p)) ? b : a;
     const r = { g, j, v, p: n(choix.p) ? Number(choix.p) : 0, pt: Math.max(pa, pb), s: Math.max(Number(a.s) || 0, Number(b.s) || 0) };
     if (a.h || b.h) r.h = 1;
+    // Les étuis
+    const e = {}, limite = new Date(); limite.setDate(limite.getDate() - 40);
+    const vieux = limite.getFullYear() + "-" + String(limite.getMonth() + 1).padStart(2, "0") + "-" + String(limite.getDate()).padStart(2, "0");
+    for (const src of [objet(a.e), objet(b.e)]) for (const [k, x] of Object.entries(src)) if (ETUI.test(k) && (x === 0 || n(x))) e[k] = Math.max(e[k] || 0, x);
+    const debuts = [Number(objet(a.e).debut) || 0, Number(objet(b.e).debut) || 0].filter(Boolean);
+    const garder = Object.keys(e).filter(k => !(e[k] && /^\d/.test(k) && k.slice(0, 10) < vieux))
+      .sort((x, y) => (e[x] ? 1 : 0) - (e[y] ? 1 : 0) || (/^\d/.test(x) ? 1 : 0) - (/^\d/.test(y) ? 1 : 0) || (x < y ? 1 : -1)).slice(0, ETUIS_GARDES);
+    if (debuts.length || garder.length) {
+      r.e = {};
+      garder.sort().forEach(k => { r.e[k] = e[k]; });
+      if (debuts.length) r.e.debut = Math.min(...debuts);
+    }
+    const ca = Array.isArray(a.c) ? a.c.map(Number) : [0, 0], cb = Array.isArray(b.c) ? b.c.map(Number) : [0, 0], c = (cb[1] || 0) > (ca[1] || 0) ? cb : ca;
+    if (c[1]) r.c = [Math.min(99, Math.max(0, Math.floor(c[0]) || 0)), c[1]];
     return r;
   }
+  // Les montures de ce navigateur, leur copie comprise
+  const lireMontures = () => fusionnerMontures(lireJson("montures"), lireJson("montures-copie"));
+  function ecrireMontures(m) { const t = JSON.stringify(m); ecrireTexte("montures", t); ecrireTexte("montures-copie", t); }
   // Définitions (definitions.js) : { "D-U5-001": { s: 1 sue | 0 à revoir, t: heure de la réponse, b: tiroir 1 à 3, m?: heure d'une annulation } }.
   // Pour chaque carte, la plus récente gagne (m si la réponse a été annulée, sinon t). Une réponse annulée sur une carte
   // jamais vue laisse { m } sans s : la carte redevient « pas encore vue » partout, au lieu de revenir de l'autre appareil.
@@ -302,7 +326,7 @@ const Coffre = (() => {
   function extrasLocaux() {
     let appareil = lireTexte("appareil");
     if (!appareil) { appareil = "a" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36); ecrireTexte("appareil", appareil); }
-    return { appareil, jours: lireJson("jours"), objectif: lireTexte("objectif"), objectifT: lireTexte("objectif-t"), traces: lireJson("traces"), pasVu: lireJson("pas-vu"), montures: lireJson("montures"), definitions: lireJson("definitions"), histoire: lireJson("histoire") };
+    return { appareil, jours: lireJson("jours"), objectif: lireTexte("objectif"), objectifT: lireTexte("objectif-t"), traces: lireJson("traces"), pasVu: lireJson("pas-vu"), montures: lireMontures(), definitions: lireJson("definitions"), histoire: lireJson("histoire") };
   }
   // Réponses de chaque jour, tous appareils réunis : ce navigateur (« jours ») + les autres (« jours-autres »).
   // ok = objectif atteint sur un appareil, ou total du jour au moins égal à l'objectif actuel.
@@ -398,8 +422,8 @@ const Coffre = (() => {
     // Thèmes pas encore vus : une case cochée ici pendant l'envoi est plus récente, elle est gardée
     ecrireJson("pas-vu", fusionnerPasVu(x.pasVu, lireJson("pas-vu")));
     // Montures : une monture gagnée ou choisie ici pendant l'envoi est gardée
-    const montures = fusionnerMontures(x.montures, lireJson("montures"));
-    if (lireTexte("montures") !== null || Object.keys(montures.g).length || montures.j.length) ecrireJson("montures", montures);
+    const montures = fusionnerMontures(x.montures, lireMontures());
+    if (lireTexte("montures") !== null || Object.keys(montures.g).length || montures.j.length || montures.e) ecrireMontures(montures);
     // Définitions : une carte notée ici pendant l'envoi est plus récente, elle est gardée
     const definitions = fusionnerDefinitions(x.definitions, lireJson("definitions"));
     if (lireTexte("definitions") !== null || Object.keys(definitions).length) ecrireJson("definitions", definitions);
@@ -414,5 +438,5 @@ const Coffre = (() => {
   }
 
   return { CLES, SYNCHRO, lireTexte, ecrireTexte, lireJson, ecrireJson, marquerEnAttente, effacerTravail, preparerCompte, quitterCompte,
-    fusionner, fusionnerDonnees, versEnLigne, synchroniser, fusionnerExtras, fusionnerMontures, fusionnerDefinitions, fusionnerHistoire, additionnerJours, lireJoursTous };
+    fusionner, fusionnerDonnees, versEnLigne, synchroniser, fusionnerExtras, fusionnerMontures, lireMontures, ecrireMontures, fusionnerDefinitions, fusionnerHistoire, additionnerJours, lireJoursTous };
 })();

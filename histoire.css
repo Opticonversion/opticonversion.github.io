@@ -169,6 +169,9 @@ main.arrive .plateau { animation-duration: 640ms; }
 .case.fin .jeton::before { inset: 5px 7px; }
 .case.fin .jeton .ico-case { width: 44px; height: 44px; }
 .case.fin .coche-case { right: -2px; top: -6px; }
+/* L'étui épique du palier, posé sur la case de fin ; caché quand le personnage est dessus, comme l'icône des autres cases */
+.etui-palier { position: absolute; left: 50%; top: -20px; width: 72px; margin-left: -36px; --sous-icone: var(--plat); transition: opacity 260ms, transform 260ms var(--rebond); }
+.case.occupee .etui-palier { opacity: 0; transform: scale(0.6); }
 .case.vient-de-gagner .jeton { animation: gagne 700ms var(--rebond); }
 @keyframes gagne { 0% { transform: scale(0.6); filter: brightness(1.6); } 60% { transform: scale(1.18); } 100% { transform: none; filter: none; } }
 .case.vient-de-gagner .coche-case { animation: coche-arrive 500ms 380ms var(--rebond) backwards; }

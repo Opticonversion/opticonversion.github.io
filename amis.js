@@ -50,6 +50,13 @@
     el.classList.toggle("erreur", !!erreur);
   }
 
+  // L'étui légendaire d'une invitation (etuis.js), un pour chacun : dit à celui qui invite et à celui qui arrive
+  function direEtui(zone, id, texte, oui) {
+    const el = $(zone);
+    el.hidden = !oui || !window.Etuis || Etuis.etat(id) === "eu";
+    if (!el.hidden) el.replaceChildren(Etuis.bouton(id), creer("span", "", texte));
+  }
+
   // ---------- Les trois états de la page ----------
   function montrer(qui) {
     $("amis-chargement").hidden = qui !== "chargement";
@@ -63,6 +70,7 @@
     montrer("deconnecte");
     $("amis-invitation-recue").hidden = !invitation;
     $("amis-pourquoi-compte").hidden = !!invitation;
+    direEtui("etui-arrivee", "ami/bienvenue", "Avec un nouveau compte, vous gagnez chacun un étui légendaire.", !!invitation);
     $("titre-sans-compte").textContent = invitation ? "Un ami t'invite" : "Il te faut un compte gratuit";
     if (invitation) $("amis-invitation-code").textContent = invitation;
     $("exemple-deconnecte").replaceChildren(carteExemple());
@@ -79,6 +87,9 @@
       AmisVue.garder(liste.amis, window.compteUid);       // le volet des pages de révision n'aura rien à relire
       maClasse = classe;
       afficherTout();
+      // Un ami porte une monture dont le dessin n'est pas encore là (montures-2.js) : il arrive, puis on redessine les personnages
+      const portees = liste.amis.map(a => a.resume && a.resume.portee).concat(((classe && classe.camarades) || []).map(c => c.portee));
+      if (window.Montures && Montures.manque(portees)) Montures.charger().then(la => { if (la && tour === charge) { afficherBande(); afficherClasse(); afficherAmis(); } });
     } catch (e) {
       console.error(e);
       montrer("connecte");
@@ -172,6 +183,8 @@
 
   // ---------- Ton code ami ----------
   function afficherCode() {
+    const reste = window.Etuis ? Etuis.resteAmis() : 0;
+    direEtui("etui-inviter", "ami/suivant", "Ton ami crée son compte avec ton lien : un étui légendaire pour lui, un pour toi (encore " + reste + " fois).", reste > 0);
     $("code-actif").hidden = !monCode;
     $("code-inactif").hidden = !!monCode;
     if (monCode) $("mon-code").textContent = monCode;
@@ -256,6 +269,7 @@
     if (!invitation) return;
     $("invitation-code").textContent = invitation;
     $("invitation-visible").hidden = !!monCode;
+    direEtui("etui-bienvenue", "ami/bienvenue", "Envoie ta demande : vous gagnez chacun un étui légendaire.", Coffre.lireTexte("amis-neuf") === invitation);
   }
   $("bouton-invitation").addEventListener("click", () => { garderPseudo($("champ-pseudo-ami")); demander(invitation, $("bouton-invitation"), "invitation-etat"); });
   $("bouton-invitation-non").addEventListener("click", () => { oublierInvitation(); afficherTout(); });
@@ -279,6 +293,7 @@
       else dire("demandes-etat", "Demande envoyée. Préviens ton ami, pour qu'il pense à l'accepter.");
       const bloc = r === "accepte" ? $("bloc-amis") : $("bloc-demandes");
       bloc.scrollIntoView({ behavior: mouvementDoux(), block: "center" });
+      if (window.Etuis && Etuis.etat("ami/bienvenue") === "pret") Etuis.tomber(["ami/bienvenue"], 900);      // l'étui de celui qui arrive
     } catch (err) {
       if (!MESSAGES[err.code]) console.error(err);
       dire(zone, message(err), true);
@@ -370,14 +385,15 @@
       const img = creer("img", "demande-avatar");
       img.src = image(d.avatar); img.alt = ""; img.width = 48; img.height = 48;
       const texte = creer("p", "demande-texte");
-      texte.append(creer("b", "", d.pseudo || "Un élève sans pseudo"), " veut t'ajouter en ami.");
+      texte.append(creer("b", "", d.pseudo || "Un élève sans pseudo"), d.neuf ? " a créé son compte avec ton lien et veut t'ajouter en ami." : " veut t'ajouter en ami.");
       const actions = creer("div", "demande-actions");
+      const etui = d.neuf && window.Etuis && Etuis.etat(Etuis.idAmi(d.uid)) !== "a-gagner" ? Etuis.bouton(Etuis.idAmi(d.uid)) : null;
       const oui = creer("button", "bouton", "Accepter"), non = creer("button", "bouton secondaire", "Refuser");
       oui.type = non.type = "button";
       oui.onclick = () => agir(li, () => Amis.accepter(d.id));
       non.onclick = () => agir(li, () => Amis.retirer(d.id));
       actions.append(oui, non);
-      li.append(img, texte, actions);
+      li.append(img, texte, ...(etui ? [etui] : []), actions);
       zone.appendChild(li);
     });
     etat.envoyees.forEach(d => {
@@ -516,6 +532,7 @@
       vitrine.querySelector("summary").remove();
       div.append(...vitrine.childNodes);
       detail.appendChild(div);
+      detail.addEventListener("toggle", () => { if (detail.open) vitrine.dessiner(); });      // ses montures se dessinent à l'ouverture
     }
     detail.appendChild(retirer);
     carte.appendChild(detail);

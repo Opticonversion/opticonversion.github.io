@@ -2203,9 +2203,15 @@ main.page-atelier.en-jeu { max-width: min(1240px, max(900px, calc((100vh - 404px
 .mc-sous { margin: 18px 0 8px; font-family: var(--titre); font-weight: 800; font-size: 0.92rem; color: var(--doux); }
 .mc-dernieres { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; max-width: 420px; }
 .mc-dernieres li { display: grid; justify-items: center; gap: 2px; padding: 10px 4px 8px; border-radius: 14px; background: var(--fond-2); border: 1px solid var(--bord-fort); }
-.mc-dernieres li.mc-prochaine { border-style: dashed; }
 .mc-dernieres svg.monture-seule { width: min(86px, 100%); }
 .mc-dernieres small { font-size: 0.78rem; line-height: 1.25; color: var(--doux); text-align: center; }
+.mc-premier { display: flex; align-items: center; gap: 12px; margin: 0; padding: 10px 14px; border-radius: 14px; background: var(--fond-2); border: 1px solid var(--bord-fort); font-size: 0.95rem; line-height: 1.35; } .mc-premier .icone-etui { flex: none; width: 56px; } .mc-premier[hidden] { display: none; } .etui-invite { margin: 12px 0; font-weight: 600; }
+/* Les étuis pas encore ouverts (profil et vitrine) */
+.etuis-attente { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 84px; margin: 16px 0 5px; padding: 6px 16px 6px 8px; border: 0; border-radius: 16px; background: #ffeebb; box-shadow: inset 0 0 0 2px #edc063, 0 5px 0 #d9a53c; color: #1a1f2e; font: inherit; line-height: 1.25; text-align: left; cursor: pointer; touch-action: manipulation; }
+.etuis-attente b { display: block; font: 900 1.15rem/1.2 var(--titre); } .etuis-attente:active { transform: translateY(3px); box-shadow: inset 0 0 0 2px #edc063, 0 2px 0 #d9a53c; }
+.etuis-attente:focus-visible { outline: 3px solid var(--or-clair); outline-offset: 3px; }
+.etuis-attente > span:last-child { white-space: nowrap; } @media (max-width: 360px) { .ea-icones .icone-etui:nth-last-child(3) { display: none; } .ea-icones .icone-etui:nth-last-child(2) { margin-left: 0 !important; } }
+.ea-icones { flex: none; display: flex; } .ea-icones .icone-etui { width: 70px; } .ea-icones .icone-etui + .icone-etui { margin-left: -22px; }
 .montures-court-vitrine { display: flex; justify-content: center; width: 100%; max-width: 420px; margin-top: 14px; }
 
 /* Réglages : tout en bas, un volet fermé */
@@ -2961,7 +2967,7 @@ button.atc-onglet { min-height: 32px; cursor: pointer; }
 .demande { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 12px 0; border-top: 1px solid var(--bord); }
 .demande:first-child { border-top: 0; }
 .demande-avatar { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; object-position: center 20%; background: var(--or-fond); flex: none; }
-.demande-texte { flex: 1 1 12em; margin: 0; }
+.demande-texte { flex: 1 1 12em; margin: 0; } .demande:has(> .etui-bouton) .demande-texte { flex-basis: 7em; } .demande > .etui-bouton { flex: none; width: 64px; height: 64px; margin: -6px -4px -6px 0; } .demande > .etui-bouton + .demande-actions { flex-basis: 100%; }
 .demande-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .demande-actions .bouton { margin-top: 0; }
 .ami { padding: 16px 0 6px; border-top: 1px solid var(--bord); }
@@ -3858,8 +3864,10 @@ html.demarrage-ouvert body > :not(.demarrage) { visibility: hidden; }
 .flamme-sous { color: var(--texte); font-family: var(--corps); font-size: 1.08rem; font-weight: 500; }
 .flamme-semaine { width: 100%; max-width: 22rem; padding: 14px 12px 12px; border: 1px solid var(--ligne, rgba(var(--voile), .08)); border-radius: 18px; background: var(--fond-2); }
 .flamme-semaine ol { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin: 0; padding: 0; list-style: none; }
+.flamme-semaine ol.avec-etui { grid-template-columns: repeat(7, minmax(0, 1fr)) 58px; gap: 3px; align-items: end; }
+.flamme-semaine li.au-bout { align-self: center; margin: -10px -4px; } .flamme-semaine .au-bout .etui-bouton { width: 62px; height: 62px; } .flamme-semaine .au-bout .icone-etui { width: 48px; } .flamme-semaine .au-bout .etui-bouton[data-etat="pret"] .icone-etui { width: 62px; }
 .flamme-semaine li { display: flex; flex-direction: column; align-items: center; gap: 6px; color: var(--doux); font-size: .78rem; font-weight: 600; }
-.flamme-semaine .rond { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; border: 2px solid #343c4c; }
+.flamme-semaine .rond { display: grid; place-items: center; width: min(30px, 100%); aspect-ratio: 1; border-radius: 50%; border: 2px solid #343c4c; }
 .flamme-semaine .fait .rond { border-color: var(--feu); background: var(--feu); }
 .flamme-semaine .rond svg { width: 18px; height: 18px; fill: none; stroke: var(--encre); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
 .flamme-semaine .pause .rond { border: 2px dashed var(--doux); }
@@ -3880,6 +3888,13 @@ nav a.lien-compte .flamme-compte svg { width: 11px; height: 15px; flex: none; }
 nav a.lien-compte .flamme-compte.cuivre { color: #a3440f; }
 html[data-fond="nuit"] nav a.lien-compte .flamme-compte.cuivre { color: #e3a06d; }
 nav a.lien-compte:not(.avec-avatar) .flamme-compte { left: 14px; }
+/* Un étui surprise à ouvrir (compte.js, etuiMenu) : en haut à gauche du personnage, il sautille à l'arrivée puis se tient tranquille */
+nav a.lien-compte .etui-compte { position: absolute; top: -8px; left: -14px; width: 30px; height: 30px; pointer-events: none; }
+nav a.lien-compte .etui-compte svg { width: 30px; height: 30px; overflow: visible; }
+nav a.lien-compte .etui-compte .ie-soleil { stroke: var(--fond); stroke-width: 20; paint-order: stroke; }
+nav a.lien-compte:not(.avec-avatar) .etui-compte { left: -9px; } @media (max-width: 720px) { nav a.lien-compte .etui-compte { top: -6px; } }
+@media (prefers-reduced-motion: no-preference) { .etui-compte svg { animation: etui-menu 700ms 500ms ease-in-out 2; transform-origin: 50% 80%; } }
+@keyframes etui-menu { 0%, 100% { transform: none; } 30% { transform: translateY(-5px) rotate(-9deg); } 55% { transform: rotate(7deg); } 78% { transform: translateY(-2px) rotate(-3deg); } }
 
 /* ---------- Reprendre, missions du jour, objectif de série, étape après un calcul raté (10 déc. 2026) ---------- */
 /* Reprendre : la dernière série laissée en cours, en haut de l'accueil (rythme.js, creerCarteReprise) */
@@ -3901,13 +3916,13 @@ nav a.lien-compte:not(.avec-avatar) .flamme-compte { left: 14px; }
 .missions h2 { margin: 0 0 4px; font-family: var(--titre); font-size: 1.1rem; color: var(--or-clair); }
 .missions .missions-aide { margin: 0 0 10px; color: var(--doux); font-size: .88rem; }
 .missions ol { margin: 0; padding: 0; list-style: none; }
-.missions li { border-top: 1px solid var(--bord); }
+.missions li { display: grid; grid-template-columns: minmax(0, 1fr) 66px; align-items: center; column-gap: 10px; min-height: 76px; border-top: 1px solid var(--bord); }
 .missions li:first-child { border-top: 0; }
 .missions .mission { display: grid; grid-template-columns: 34px 1fr auto; align-items: center; gap: 4px 12px; padding: 10px 0; color: var(--texte); text-decoration: none; }
 .missions a.mission:hover .m-texte { color: var(--or-clair); }
 .missions a.mission:focus-visible { outline: 3px solid var(--or-clair); outline-offset: 2px; border-radius: 10px; }
 .missions .m-ico { grid-row: span 2; display: block; width: 34px; height: 34px; }
-.missions .m-texte { font-weight: 600; font-size: .96rem; }
+.missions .m-texte { font-weight: 600; font-size: .96rem; line-height: 1.35; }
 .missions .m-compte { color: var(--doux); font-size: .88rem; font-variant-numeric: tabular-nums; }
 .missions .m-barre { grid-column: 2 / -1; height: 7px; border-radius: 7px; background: var(--creux); overflow: hidden; }
 .missions .m-barre i { display: block; height: 100%; border-radius: 7px; background: var(--or-vif); }
@@ -4014,44 +4029,93 @@ html.ecran-monture-ouvert { overflow: hidden; }
 /* La monture seule (vitrine, accueil) */
 svg.monture-seule { display: block; width: 100%; height: auto; overflow: visible; }
 
-/* Accueil : la prochaine monture, sous les missions du jour */
-.prochaine-monture { display: grid; grid-template-columns: 92px 1fr; gap: 12px; align-items: center; margin: 10px 0 4px; padding: 10px 12px;
-  border-radius: 14px; background: var(--fond); box-shadow: inset 0 0 0 1px var(--bord); color: var(--texte); text-decoration: none; }
-a.prochaine-monture:hover { box-shadow: inset 0 0 0 1px var(--or); }
-.prochaine-monture p { margin: 0; font-size: 0.95rem; line-height: 1.35; }
-.prochaine-monture p b { color: var(--or-clair); }
-.prochaine-monture .points { display: flex; gap: 6px; margin-top: 7px; }
-.prochaine-monture .points i { width: 22px; height: 7px; border-radius: 7px; background: var(--creux); }
-.prochaine-monture .points i.ok { background: var(--or-vif); }
+/* ---------------- Les étuis surprise (etuis.js) ---------------- */
+/* L'icône en trois états : à gagner (fermé), prêt (entrouvert, il brille), déjà eu (éteint, avec une coche).
+   --sous-icone : la couleur de ce qu'il y a dessous, pour le contour de la coche. */
+.icone-etui { display: block; width: 100%; height: auto; overflow: visible; --i1: #97a3ba; --i2: #6b778f; --i3: #d6ddeb; --i4: #f1f4fa; }
+.icone-etui.rang-1 { --i1: #3f86e8; --i2: #2560b4; --i3: #a9ceff; --i4: #eaf2fd; }
+.icone-etui.rang-2 { --i1: #9a5fe6; --i2: #6d38b5; --i3: #d8baff; --i4: #f7d982; }
+.icone-etui.rang-3 { --i1: #f7c53a; --i2: #c9811a; --i3: #fff1bd; --i4: #fff6d8; }
+.icone-etui.rang-4 { --i1: #c4162a; --i2: #7d0f20; --i3: #ff9aa1; --i4: #ffc94d; }
+.icone-etui .ie-1 { fill: var(--i1); } .icone-etui .ie-2 { fill: var(--i2); } .icone-etui .ie-4 { fill: var(--i4); }
+.icone-etui .ie-reflet { fill: none; stroke: var(--i3); stroke-width: 4.5; stroke-linecap: round; }
+.icone-etui .ie-trait { fill: none; stroke: var(--i4); stroke-width: 4; stroke-linecap: round; }
+.icone-etui .ie-ombre { fill: #000; opacity: .16; }
+.icone-etui .ie-soleil { fill: #ffc93c; stroke: #ffc93c; stroke-width: 5; stroke-linejoin: round; } .icone-etui .ie-rond { fill: #ffe48f; }
+.icone-etui.rang-3 .ie-soleil { fill: #ff9f2e; stroke: #ff9f2e; } .icone-etui.rang-3 .ie-rond { fill: #ffd680; }
+.icone-etui .ie-lumiere { fill: #fff7d1; } .icone-etui .ie-eclat { fill: #f2a516; }
+.icone-etui.pret .ie-couvercle { transform: translate(-2px, -11px) rotate(-6deg); transform-origin: 14px 58px; }
+.icone-etui.eu { --i1: #39425a; --i2: #272e42; --i3: #4c5772; --i4: #5a6684; }
+html[data-fond="nuit"] .icone-etui.eu { --i1: #4a5573; --i2: #343d55; --i3: #616d8e; --i4: #7280a3; }
+.icone-etui .ie-coche circle { fill: #1f7a4d; stroke: var(--sous-icone, var(--carte)); stroke-width: 4; } .icone-etui .ie-coche path { fill: none; stroke: #fff; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+/* prêt : un petit saut de temps en temps, les rayons tournent lentement */
+@media (prefers-reduced-motion: no-preference) {
+  .icone-etui.pret .ie-rayons { transform-origin: 60px 55px; animation: ie-tourne 16s linear infinite; }
+  .icone-etui.pret .ie-boite { transform-origin: 60px 92px; animation: ie-saute 2.4s ease-in-out infinite; }
+  .icone-etui.pret .ie-eclat { animation: ie-scintille 2.4s ease-in-out infinite; } .icone-etui.pret .ie-eclat + .ie-eclat { animation-delay: .7s; } .icone-etui.pret .ie-eclat:last-child { animation-delay: 1.4s; }
+  .etui-bouton.vient-de-briller .icone-etui { animation: ie-allume 460ms var(--rebond); }
+  /* au toucher : prêt, il s'écrase, bondit et s'entrouvre en grand, la scène arrive juste après ; pas encore gagné, il se secoue et sa serrure tressaute */
+  .etui-saute .icone-etui.pret .ie-boite { animation: ie-bondit 320ms ease-out forwards; } .etui-saute .icone-etui.pret .ie-couvercle { animation: ie-s-ouvre 320ms ease-out forwards; }
+  .etui-saute .icone-etui.pret .ie-rayons { animation: ie-eclate 320ms ease-out forwards; }
+  .etui-saute .icone-etui.pret .ie-eclat.ie-eclat { transform-box: fill-box; transform-origin: 50% 50%; animation: ie-jaillit 320ms ease-out forwards; }
+  .etui-attend .icone-etui.pret .ie-boite { animation: ie-saute 700ms ease-in-out infinite; }
+  .etui-secoue .icone-etui .ie-boite { transform-origin: 60px 92px; animation: ie-secoue 440ms ease-in-out; }
+  .etui-secoue .icone-etui .ie-serrure { transform-origin: 60px 58px; animation: ie-serrure 440ms ease-out; }
+}
+@keyframes ie-bondit { 0% { transform: none; } 24% { transform: scale(1.2, .74); } 62% { transform: translateY(-22px) scale(.92, 1.14) rotate(-4deg); } 100% { transform: translateY(-9px) scale(1.08); } }
+@keyframes ie-s-ouvre { 0%, 24% { transform: translate(-2px, -11px) rotate(-6deg); } 100% { transform: translate(-3px, -12px) rotate(-21deg); } }
+@keyframes ie-eclate { to { transform: scale(1.34) rotate(30deg); } }
+@keyframes ie-jaillit { 30% { scale: 1.7; opacity: 1; } 100% { scale: 2.1; translate: 0 -12px; opacity: 0; } }
+@keyframes ie-secoue { 0%, 100% { transform: none; } 14% { transform: translateX(-7px) rotate(-8deg); } 32% { transform: translateX(6px) rotate(7deg); } 50% { transform: translateX(-5px) rotate(-5deg); } 68% { transform: translateX(3px) rotate(3deg); } 84% { transform: translateX(-1px) rotate(-1deg); } }
+@keyframes ie-serrure { 0%, 100% { transform: none; } 22% { transform: scale(1.7); } 45% { transform: scale(1.25) translateY(2px); } 62% { transform: scale(1.5); } }
+@keyframes ie-tourne { to { transform: rotate(360deg); } }
+@keyframes ie-saute { 0%, 62%, 100% { transform: none; } 68% { transform: scale(1.07, .9); } 78% { transform: translateY(-11px) scale(.97, 1.05) rotate(-3deg); } 88% { transform: scale(1.05, .94); } 94% { transform: scale(.99, 1.02); } }
+@keyframes ie-scintille { 0%, 100% { opacity: 1; } 50% { opacity: .15; } }
+@keyframes ie-allume { from { transform: scale(.6); } }
+/* Le bouton d'un étui (Etuis.bouton) : prêt, il s'ouvre ; pas encore gagné, il se secoue */
+.etui-bouton { display: grid; place-items: center; min-width: 44px; min-height: 44px; margin: 0; padding: 0; border: 0; border-radius: 12px; background: none; color: inherit; cursor: pointer; touch-action: manipulation; }
+.etui-bouton:disabled { cursor: default; opacity: 1; }
+.etui-bouton .icone-etui { width: 52px; } .etui-bouton[data-etat="pret"] .icone-etui { width: 66px; }
+.etui-bouton:not(:disabled):active .icone-etui { transform: scale(.92); }
+.etui-bouton:focus-visible { outline: 3px solid var(--or-clair); outline-offset: -1px; }
 
 /* Profil : « Mes montures » (l'essayage et la vitrine d'opticien) */
-.montures-essai { display: grid; grid-template-columns: 140px 1fr; gap: 6px 14px; align-items: center; background: var(--carte); border-radius: 18px;
-  padding: 10px 14px 14px 6px; box-shadow: inset 0 0 0 1px var(--bord); }
-.montures-essai .figure svg { width: 140px; height: auto; display: block; }
-.montures-essai h3 { font: 600 1.35rem/1.2 var(--marque); color: var(--or-clair); margin: 0; }
-.montures-essai .quand { font-size: 0.85rem; color: var(--doux); margin: 2px 0 10px; }
-.montures-essai .porte { font-size: 0.85rem; color: var(--doux); margin: 10px 0 0; }
-.montures-essai .actions { display: flex; flex-wrap: wrap; gap: 8px; }
-.vitrine-montures { margin-top: 16px; border-radius: 20px; background: #2a3040; padding: 7px; }
+.montures-essai { display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 4px 14px; align-items: center; background: var(--carte); border: 2px solid var(--bord); border-bottom-width: 6px; border-radius: 20px; }
+.montures-essai .figure svg { width: 116px; height: auto; display: block; }
+.montures-essai h3 { margin: 0; font: 900 1.35rem/1.15 var(--titre); color: var(--texte); }
+.montures-essai .quand { margin: 2px 0 0; font-size: 0.92rem; line-height: 1.35; color: var(--doux); }
+.montures-essai .actions { margin-top: 9px; } .montures-essai .actions .bouton { min-width: 132px; justify-content: center; }
+.vitrine-montures { border-radius: 20px; background: #2a3040; padding: 7px; }
 .vitrine-montures .enseigne { margin: 0; display: flex; justify-content: space-between; align-items: baseline; padding: 6px 10px 9px; }
-.vitrine-montures .enseigne b { font: 600 1.1rem var(--marque); color: var(--or-clair); }
-.vitrine-montures .enseigne span { font-size: 0.9rem; }
-.fond-vitrine { background: #1a2030; border-radius: 14px; padding: 6px 8px 18px; }
-.fond-vitrine::before { content: ""; display: block; height: 4px; border-radius: 4px; background: var(--sol-clair); opacity: 0.55; margin: 0 30px 4px; }
-.etagere { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; align-items: end; padding: 6px 2px 0; position: relative; margin: 0; list-style: none; }
-.etagere::after { content: ""; position: absolute; left: -8px; right: -8px; bottom: -9px; height: 9px; background: #4a5468; border-top: 2px solid #7d88a0; }
-.etagere + .etagere { margin-top: 16px; }
-.etagere.quatre { grid-template-columns: repeat(4, 1fr); }   /* mode histoire : 4 paliers par épreuve */
-.place-monture { position: relative; text-align: center; border-radius: 12px; padding: 6px 2px 4px; }
-.place-monture button { all: unset; display: block; width: 100%; cursor: pointer; border-radius: 12px; padding: 2px 0; }
-.place-monture button:focus-visible { outline: 3px solid var(--or-clair); outline-offset: 1px; }
-.place-monture .ombre { height: 5px; width: 62%; margin: 0 auto; border-radius: 50%; background: #000; opacity: 0.45; }
-.place-monture small { display: block; font-size: 0.75rem; line-height: 1.2; color: var(--doux); margin-top: 3px; min-height: 1.2em; }
-.place-monture.touchee { background: rgba(var(--or-rgb), 0.16); box-shadow: inset 0 0 0 2px var(--or); }
-.place-monture.portee small { color: var(--or-clair); font-weight: 700; }
-.place-monture.prochaine small { color: var(--texte); }
-/* les montures sombres ressortent mieux sur un petit halo clair */
-.place-monture.gagnee svg.monture-seule { filter: drop-shadow(0 0 3px rgba(243, 238, 228, 0.35)); }
+.vitrine-montures .enseigne b { font: 900 1.3rem/1.2 var(--titre); color: var(--or-clair); }
+.vitrine-montures .enseigne span { font-size: 0.95rem; }
+.fond-vitrine { background: #1a2030; border-radius: 14px; padding: 6px 10px 12px; }
+.rayon h3 { display: flex; justify-content: space-between; align-items: baseline; margin: 14px 2px 4px; font: 900 1.05rem/1.2 var(--titre); color: var(--rang); }
+.rayon h3 span { font: 400 0.92rem/1.2 var(--corps, inherit); color: var(--doux); }
+/* Les tablettes : une par rangée, dessinées par le fond (--h : la hauteur d'une rangée) */
+.etagere { --h: 68px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: var(--h); min-height: var(--h); margin: 0 -10px; padding: 0 10px; list-style: none;
+  background: linear-gradient(transparent calc(var(--h) - 12px), #edc063 calc(var(--h) - 12px) calc(var(--h) - 10px), #a87a2b calc(var(--h) - 10px) calc(var(--h) - 3px), transparent calc(var(--h) - 3px)) 0 0 / 100% var(--h); }
+.etagere.deux { --h: 104px; grid-template-columns: repeat(2, minmax(0, 1fr)); } .etagere.petite { --h: 54px; grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); } .petite .place-plus button { min-height: 40px; margin: 0; }
+.place-monture, .place-plus { display: flex; flex-direction: column; justify-content: flex-end; min-width: 0; padding: 0 3px 12px; text-align: center; }
+.place-monture > svg { padding: 0 3px; } .etagere.deux svg { width: min(130px, 100%); margin: 0 auto; }
+.place-monture button { all: unset; box-sizing: border-box; display: flex; flex-direction: column; justify-content: flex-end; width: 100%; min-height: 51px; padding: 3px; border-radius: 12px 12px 0 0; cursor: pointer; }
+.place-monture button:focus-visible, .place-plus button:focus-visible { outline: 3px solid var(--or-clair); outline-offset: -2px; }
+.place-monture small { display: block; height: 1.4em; font-size: 0.82rem; line-height: 1.4; color: var(--doux); white-space: nowrap; }
+.place-monture.gagnee button { background: var(--rang-fond, rgba(201, 206, 216, 0.13)); } .place-monture.gagnee small { color: var(--rang); font-weight: 700; }
+.place-monture.touchee button { background: rgba(237, 192, 99, 0.22); box-shadow: inset 0 0 0 2px var(--or); }
+/* celle qu'il porte : une coche */
+.place-monture.portee { position: relative; } .place-monture.portee::after { content: ""; position: absolute; top: calc(var(--h) - 68px); right: 1px; width: 20px; height: 20px; border-radius: 50%; border: 2px solid #1a2030; background: #1f7a4d url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5.5 10.5l3 3 6-6.5' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 100%; }
+.place-plus button { min-height: 47px; margin: 0 2px; border: 2px dashed rgba(240, 212, 154, 0.5); border-bottom: 0; border-radius: 12px 12px 0 0; background: none; color: var(--or-clair); font: 900 1.05rem/1 var(--titre); cursor: pointer; }
+/* les montures sombres ressortent mieux sur un petit halo clair (pas les légendaires ni les mythiques : elles bougent) */
+.place-monture:is(.rang-commune, .rang-rare, .rang-epique) svg.monture-seule { filter: drop-shadow(0 0 3px rgba(243, 238, 228, 0.35)); }
+/* Comment gagner des étuis */
+.gagner-etuis { margin: 0 0 18px; border: 2px solid var(--bord); border-bottom-width: 6px; border-radius: 18px; background: var(--carte); }
+.gagner-etuis summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 54px; padding: 8px 18px; font: 900 1.1rem/1.2 var(--titre); cursor: pointer; list-style: none; } .gagner-etuis summary::-webkit-details-marker { display: none; }
+.gagner-etuis summary::after { content: "+"; flex: none; color: var(--or); font-size: 1.4rem; line-height: 1; } .gagner-etuis[open] summary::after { content: "−"; }
+.gagner-etuis summary:focus-visible { outline: 3px solid var(--or-clair); outline-offset: 2px; border-radius: 16px; }
+.gagner-etuis ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 4px 20px; margin: 0; padding: 0 16px; list-style: none; }
+.gagner-etuis li { display: flex; align-items: center; gap: 12px; min-height: 54px; line-height: 1.3; } .gagner-etuis li .icone-etui { flex: none; width: 50px; } .gagner-etuis li b { display: block; } .gagner-etuis li small { display: block; font-size: 0.9rem; color: var(--doux); }
+.gagner-etuis > p { margin: 10px 18px 0; font-size: 0.95rem; line-height: 1.5; } .gagner-etuis > p:last-child { margin-bottom: 16px; } .ge-chances span { font-weight: 700; color: var(--rang); }
 /* Les rangs (par rareté, 11 déc. 2026) : fond de la case, socle et nom à la couleur du rang ; Commune (argent) sans fond.
    --rang : sur la vitrine sombre ; --rang-ecran : plus clair, pour les fonds de couleur de l'écran « Nouvelle monture ». */
 .rang-commune { --rang: #c9ced8; }
@@ -4060,17 +4124,10 @@ a.prochaine-monture:hover { box-shadow: inset 0 0 0 1px var(--or); }
 .rang-legendaire { --rang: #f2c14e; --rang-fond: rgba(242, 193, 78, 0.16); --rang-bord: rgba(242, 193, 78, 0.33); --rang-ecran: #f7d57a; }
 .rang-mythique { --rang: #ff6b70; --rang-fond: rgba(255, 107, 112, 0.16); --rang-bord: rgba(255, 107, 112, 0.33); --rang-ecran: #ffa3a6; }
 .rang-secrete { --rang: #f6bfd6; --rang-fond: rgba(246, 191, 214, 0.16); --rang-bord: rgba(246, 191, 214, 0.33); }
-.place-monture.gagnee:not(.rang-commune) { background: var(--rang-fond); box-shadow: inset 0 0 0 1px var(--rang-bord); }
-.place-monture.gagnee.touchee { box-shadow: inset 0 0 0 2px var(--or); }
-.place-monture.gagnee .ombre { height: 6px; width: 64%; border-radius: 3px; background: var(--rang); opacity: 1; margin-top: 1px; }
-.place-monture.gagnee small, .mc-dernieres li[class^="rang-"] small { color: var(--rang); font-weight: 700; }
-.place-monture.gagnee.portee small { color: var(--or-clair); }
-.montures-essai .rang { margin: 2px 0 0; font: 800 0.85rem/1.2 var(--titre); color: var(--rang); }
-.montures-essai .rang + .quand { margin-top: 2px; }
+.mc-dernieres li[class^="rang-"] small { color: var(--rang); font-weight: 700; }
+.montures-essai .rang { font-family: var(--titre); font-weight: 900; color: var(--rang); }
 .em-titre[class*="rang-"] { color: var(--rang-ecran, #f0d49a); }
 .ecran-monture.feuille .em-titre.rang-mythique { color: #b3262c; }
-.titre-rares { display: flex; justify-content: space-between; font-size: 0.82rem; color: var(--or-clair); margin: 30px 4px 0; font-weight: 700; }
-.titre-rares span { color: var(--doux); font-weight: 400; }
 
 /* Amis et classe : la monture portée sur la petite image, la vitrine et les thèmes réussis d'un ami */
 .dessin-monture { display: inline-block; line-height: 0; }
@@ -4079,9 +4136,6 @@ a.prochaine-monture:hover { box-shadow: inset 0 0 0 1px var(--or); }
 .demande > .vitrine-ami { flex: 1 1 100%; margin-top: 0; }
 .vitrine-ami summary { cursor: pointer; color: var(--or-clair); font-weight: 600; min-height: 44px; display: flex; align-items: center; }
 .vitrine-ami .aide { margin: 6px 0; }
-.vitrine-ami .fond-vitrine { padding: 4px 8px 16px; }
-.vitrine-ami .fond-vitrine::before { display: none; }
-.vitrine-ami .etagere { grid-template-columns: repeat(6, 1fr); }
 .themes-reussis { margin: 6px 0 0; padding: 0; list-style: none; font-size: 0.9rem; color: var(--doux); }
 .themes-reussis li { margin: 3px 0; }
 .themes-reussis b { color: var(--texte); font-weight: 600; }
@@ -4095,15 +4149,12 @@ a.prochaine-monture:hover { box-shadow: inset 0 0 0 1px var(--or); }
 .pseudo-form .pseudo-aide { margin: 0 0 6px; color: var(--tres-doux); font-size: .84rem; }
 .pseudo-form .bouton { justify-content: center; }
 .pseudo-form .pseudo-passer { justify-self: center; }
-/* Missions du jour : chaque ligne est un lien (David, 11 déc. 2026), chevron à droite ; zone de 44 px au moins.
-   Mission faite : toujours cliquable, plus discrète. */
-.missions a.mission { grid-template-columns: 34px 1fr auto 18px; min-height: 44px; border-radius: 10px; }
-.missions a.mission .m-barre { grid-column: 2 / -2; }
-.missions .m-aller { grid-row: span 2; display: grid; place-items: center; color: var(--doux); }
-.missions .m-aller svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
-.missions a.mission:hover .m-aller { color: var(--or-clair); }
-.missions .faite a.mission .m-aller { opacity: .55; }
+/* Missions du jour : chaque ligne est un lien (11 déc. 2026), l'étui qu'elle donne au bout ; zone de 44 px au moins.
+   Mission faite : toujours cliquable, plus discrète. De retour sur la page, l'étui s'allume juste après la coche. */
+.missions a.mission { min-height: 44px; border-radius: 10px; }
 .missions .faite a.mission .m-barre { opacity: .6; }
+.missions .etui-bouton { width: 66px; height: 66px; }
+@media (prefers-reduced-motion: no-preference) { .missions .vient-de-finir .etui-bouton[data-etat="pret"] .icone-etui { animation: ie-allume 520ms 1250ms var(--rebond) backwards; } }
 
 /* Définitions : corrections des testeurs (11 déc. 2026, definitions.js).
    Téléphone : « Retourner la carte », puis « Je savais / À revoir », restent collés en bas, au-dessus de la barre

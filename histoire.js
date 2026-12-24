@@ -300,9 +300,17 @@
         b.setAttribute("aria-label", titreCase(c) + ", " + detailCase(c) + (fait ? ", faite" + bilan : actuel ? ", à jouer" : ", pas encore ouverte"));
         if (!fait && !actuel && !jouable(c, e)) b.setAttribute("aria-disabled", "true");
         // la plateforme (son dessus porte l'icône), la coche d'une case faite, les étoiles d'un niveau de l'Atelier
-        b.innerHTML = '<span class="jeton">' + icone(c) + "</span>" + (fait ? '<span class="coche-case">' + (ICONES.coche || "") + "</span>" : "") +
+        // la case de fin : l'étui épique du palier (etuis.js), à gagner, à ouvrir ou déjà ouvert (il a sa propre coche)
+        const etui = c.b && window.Etuis ? etuiDuPalier(ip) : "";
+        b.innerHTML = '<span class="jeton">' + (etui ? "" : icone(c)) + "</span>" + (etui ? '<span class="etui-palier"></span>' : fait ? '<span class="coche-case">' + (ICONES.coche || "") + "</span>" : "") +
           (c.a ? etoilesHTML(etoiles(c.a)) : "");
-        b.addEventListener("click", () => choisir(c));
+        if (etui) { b.dataset.etuiPalier = etui; b.dataset.nom = b.getAttribute("aria-label"); peindreEtui(b); }
+        b.addEventListener("click", () => {
+          const quel = etui && Etuis.etat(etui);
+          if (quel === "pret") { Etuis.ouvrir([etui], { depuis: b }); return; }
+          if (quel === "a-gagner") Etuis.bouger(b, "secoue");
+          choisir(c);
+        });
         zone.appendChild(b);
       });
       if (ip < PALIERS.length - 1) pts.push([W / 2, 0]);   // sortie par le haut
@@ -328,6 +336,15 @@
     if (!selection || !jouable(selection, e)) selection = premiereAFaire(e) || CASES[CASES.length - 1];
     majBarre();
   }
+
+  // L'étui épique au bout d'un palier (etuis.js), posé sur la case de fin
+  const etuiDuPalier = ip => "palier/" + EP + "-" + (ip + 1);
+  function peindreEtui(b) {
+    const id = b.dataset.etuiPalier, quel = Etuis.etat(id);
+    b.querySelector(".etui-palier").innerHTML = Etuis.icone(Etuis.infos(id).rang, quel);
+    b.setAttribute("aria-label", b.dataset.nom + ". " + Etuis.nomDe(id, quel));
+  }
+  document.addEventListener("etuis-changes", () => carte.querySelectorAll("[data-etui-palier]").forEach(peindreEtui));
 
   // ---------- Le personnage (le compagnon choisi dans le profil, DioSL sinon) ----------
   function idCompagnon() {
@@ -672,8 +689,9 @@
     if (finDePalier) {
       if (persoCase !== finDePalier) await avancer(persoCase, finDePalier);
       window.compter?.("histoire-palier-fini-" + EP, "Mode histoire : palier terminé (" + EP + ")");
+      window.Etuis?.verifier(); window.Etuis?.preparer();                // l'étui se charge pendant « Palier terminé »
       await ecranPalier(finDePalier.palier);
-      await montrerMonture();
+      await tomberEtui(finDePalier.palier);
     }
     // le palier suivant passe du flou au net
     PALIERS.forEach((p, ip) => {
@@ -691,11 +709,15 @@
     selection = cible; majBarre(); bulle(persoCase);
   }
 
-  // La monture du palier (montures.js, n°43 à 62, une par palier, 20 déc. 2026) : gagnée avec la case de fin, montrée
-  // juste après « Palier terminé » par l'écran « Nouvelle monture » (montures-anime.js), avec celles gagnées entre-temps
-  async function montrerMonture() {
-    if (!window.Montures || !window.EcranMonture) return;
-    try { Montures.verifier(); if (Montures.aMontrer().length) await EcranMonture.montrer(); } catch (x) {}
+  // L'étui épique du palier (etuis.js) : gagné avec la case de fin, il tombe juste après « Palier terminé ». Avant lui,
+  // l'écran « Nouvelle monture » si une monture trouvée autrement attend d'être montrée
+  async function tomberEtui(ip) {
+    if (!window.Etuis) return;
+    try {
+      Etuis.verifier();
+      if (window.EcranMonture) await EcranMonture.montrer();
+      if (Etuis.etat(etuiDuPalier(ip)) === "pret") await Etuis.ouvrir([etuiDuPalier(ip)], { patience: 6000 });
+    } catch (x) { console.error(x); }
   }
 
   function ecranPalier(ip) {

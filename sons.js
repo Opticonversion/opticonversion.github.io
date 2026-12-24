@@ -346,5 +346,5 @@
     mettreAJour();
   });
 
-  window.Sons = { juste, faux, fin, monture, yay, prechargerMonture, rompre, appui, tic, etoile, carte, trait, pas, porte, gagnee, prevoir, couper: arreter, actif: () => actif, basculer, vibrer };
+  window.Sons = { juste, faux, fin, monture, yay, prechargerMonture, rompre, appui, tic, etoile, carte, trait, pas, porte, gagnee, prevoir, couper: arreter, actif: () => actif, basculer, vibrer, contexte };   // contexte : la sortie du son, partagée avec la scène des étuis
 })();

@@ -40,6 +40,7 @@ function ajouterIcone() {
   nav.appendChild(a);
   majIcone(a);
   document.addEventListener("serie-jours-modifiee", () => majIcone(a));
+  document.addEventListener("etuis-changes", () => { if (a.dataset.etuis !== etuisAOuvrir().join("")) majIcone(a); });
   return a;
 }
 
@@ -97,6 +98,16 @@ function serieDuMenu() {
   const hier = new Date(); hier.setHours(12, 0, 0, 0); hier.setDate(hier.getDate() - 1);
   return f.le >= cle(hier) ? n : 0;
 }
+// Les étuis surprise à ouvrir (etuis.js, rangés avec les montures) : la couleur de chacun, du plus simple au plus rare.
+// Sur toutes les pages, même celles qui n'ont pas etuis.js.
+const etuisAOuvrir = () => {
+  const e = Coffre.lireMontures().e || {};
+  return Object.keys(e).filter(id => e[id] === 0)
+    .map(id => (/^or\//.test(id) ? 4 : /^(theme|ami)\/|\/flamme$/.test(id) ? 3 : /^palier\//.test(id) ? 2 : /\/affilee$/.test(id) ? 1 : 0)).sort();
+};
+const SOLEIL_MENU = Array.from({ length: 24 }, (_, i) => { const a = Math.PI * i / 12, q = i % 2 ? 54 : 68; return Math.round(60 + q * Math.sin(a)) + " " + Math.round(58 - q * Math.cos(a)); }).join("L");
+const etuiMenu = rang => '<svg class="icone-etui rang-' + rang + '" viewBox="-14 -16 148 148"><path class="ie-soleil" d="M' + SOLEIL_MENU + 'Z"/><path class="ie-1" d="M12 60H108V74Q108 98 84 98H36Q12 98 12 74Z"/>' +
+  '<path class="ie-2" d="M12 78Q20 88 38 88H82Q100 88 108 78Q106 98 84 98H36Q14 98 12 78Z"/><path class="ie-1" d="M10 54Q10 20 38 20H82Q110 20 110 54V60H10Z"/><rect class="ie-2" x="10" y="53" width="100" height="10" rx="5"/><rect class="ie-4" x="46" y="46" width="28" height="25" rx="7"/></svg>';
 // L'icône montre l'avatar choisi dans le profil, sinon un petit bonhomme
 function majIcone(a) {
   const p = lire("profil");
@@ -123,6 +134,16 @@ function majIcone(a) {
     f.appendChild(document.createTextNode(String(serie)));
     a.appendChild(f);
   }
+  // Un étui surprise à ouvrir : il brille en haut du personnage, à la couleur du plus rare
+  const etuis = etuisAOuvrir();
+  a.dataset.etuis = etuis.join("");
+  if (etuis.length) {
+    const e = document.createElement("span");
+    e.className = "etui-compte";
+    e.setAttribute("aria-hidden", "true");
+    e.innerHTML = etuiMenu(etuis[etuis.length - 1]);
+    a.appendChild(e);
+  }
   // Mes amis : une pastille quand une demande d'ami attend (nombre gardé dans data-demandes par Amis.apercu)
   const demandes = Number(a.dataset.demandes) || 0;
   if (demandes) {
@@ -142,6 +163,7 @@ function majIcone(a) {
   a.classList.toggle("connecte", connecte);   // style.css : connecté, le personnage seul sur ordinateur
   a.setAttribute("aria-label", (connecte ? "Mon profil, " + texte.textContent : "Mon profil : créer ton compte") +
     (serie ? ", série de " + serie + (serie > 1 ? " jours" : " jour") : "") +
+    (etuis.length ? ", " + etuis.length + (etuis.length > 1 ? " étuis à ouvrir" : " étui à ouvrir") : "") +
     (demandes ? (demandes > 1 ? ", " + demandes + " demandes d'ami" : ", une demande d'ami") : ""));
 }
 // ---------- Ce que la page compte.html affiche ----------
@@ -717,7 +739,9 @@ async function demarrer() {
       const amis = [], recues = [], envoyees = [];
       snap.forEach(d => {
         const a = d.data(), autre = a.membres.find(u => u !== moi);
-        const item = { id: d.id, uid: autre, code: a.code, pseudo: a.pseudo, avatar: a.avatar };
+        const item = { id: d.id, uid: autre, code: a.code, pseudo: a.pseudo, avatar: a.avatar, neuf: a.neuf === true && a.de !== moi };
+        // Il a créé son compte avec mon lien : un étui légendaire, une seule fois par ami (etuis.js)
+        if (item.neuf && window.Etuis) Etuis.ami(autre);
         if (a.accepte) amis.push(item);
         else (a.de === moi ? envoyees : recues).push(item);
       });
@@ -752,9 +776,10 @@ async function demarrer() {
       envois = (Array.isArray(envois) ? envois : []).filter(t => maintenant - t < 864e5);
       if (envois.length >= DEMANDES_PAR_JOUR) throw erreurAmis("limite");
       await Amis.activer();             // demander un ami, c'est aussi accepter qu'il voie ton résumé une fois la demande acceptée
-      const p = lire("profil");
-      await F.setDoc(F.doc(db, "amities", id), { membres: [moi, autre], de: moi, code, pseudo: String(p.pseudo || "").slice(0, 20),
-        avatar: String(p.avatar || "").slice(0, 20), accepte: false, date: F.serverTimestamp() });
+      const p = lire("profil"), neuf = lireTexte("amis-neuf") === code;     // compte créé avec ce lien (synchroniser)
+      await F.setDoc(F.doc(db, "amities", id), Object.assign({ membres: [moi, autre], de: moi, code, pseudo: String(p.pseudo || "").slice(0, 20),
+        avatar: String(p.avatar || "").slice(0, 20), accepte: false, date: F.serverTimestamp() }, neuf ? { neuf: true } : {}));
+      if (neuf) { ecrireTexte("amis-neuf", null); if (window.Etuis) Etuis.gagner("ami/bienvenue"); }
       envois.push(maintenant);
       ecrire("amis-demandes", envois);
       oublierApercu();
@@ -855,12 +880,12 @@ async function demarrer() {
       cree: millis(d.cree), limite: d.limite ? millis(d.limite) : null, modifie: d.modifie ? millis(d.modifie) : null,
       profNom: fiche.nom || "", matiere: fiche.matiere || "" };
   }
-  // Les montures que voient les profs de la classe dans la fiche de l'élève : numéros gagnés (1 à 80) et celle qu'il porte
+  // Les montures que voient les profs de la classe dans la fiche de l'élève : numéros gagnés (400 au plus) et celle qu'il porte
   // (0 = lunettes d'origine). Rien d'autre de la vitrine (pas les thèmes réussis). Règles : membreValide.
   function monturesPourProfs(v) {
     if (v === undefined) v = typeof window.vitrinePourAutres === "function" ? window.vitrinePourAutres() : null;
     if (!v) return {};
-    const montures = (Array.isArray(v.montures) ? v.montures : []).filter(n => Number.isInteger(n) && n >= 1 && n <= 80).slice(0, 80);
+    const montures = (Array.isArray(v.montures) ? v.montures : []).filter(n => Number.isInteger(n) && n >= 1 && n <= 400).slice(0, 400);
     const portee = montures.includes(v.portee) ? v.portee : 0;
     return { montures, portee };
   }
@@ -1466,6 +1491,8 @@ async function demarrer() {
     Amis.envoyerResume().catch(e => console.error(e));
     Classe.envoyer().catch(e => console.error(e));      // espace prof : résumé envoyé à la classe de l'élève, s'il en a une
     if (r.nouveau) window.compter?.("compte-cree", "Compte créé");     // statistiques anonymes (compter.js)
+    // Compte créé en venant du lien d'un ami : un étui légendaire chacun quand la demande part (Amis.demander)
+    if (r.nouveau && lireTexte("amis-invitation")) ecrireTexte("amis-neuf", lireTexte("amis-invitation"));
     majCompteurRevision();
     if (icone) majIcone(icone);
     // Si un autre appareil a apporté du nouveau, on rafraîchit les pages qui l'affichent

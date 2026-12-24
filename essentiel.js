@@ -152,15 +152,16 @@ function compterJour(juste) {
 }
 
 // Missions du jour (rythme.js, missionsDuJour) : ce que les autres données ne disent pas, compté pour aujourd'hui
-// seulement (localStorage « missions » = { le: "AAAA-MM-JJ", atelier: niveaux réussis }).
-// Les bonnes réponses viennent de « jours », les définitions de « definitions ».
-function compterMission(type) {
+// seulement (localStorage « missions » = { le: "AAAA-MM-JJ", atelier: niveaux réussis, affilee: la plus longue suite
+// de bonnes réponses }). Les bonnes réponses viennent de « jours ». Chaque mission faite donne un étui (etuis.js).
+function compterMission(type, suite) {
   try {
     const k = jourLocal();
     let m = Coffre.lireJson("missions");
     if (m.le !== k) m = { le: k };
-    m[type] = (Number(m[type]) || 0) + 1;
+    m[type] = suite === undefined ? (Number(m[type]) || 0) + 1 : Math.max(Number(m[type]) || 0, suite);
     Coffre.ecrireJson("missions", m);
+    if (typeof Etuis !== "undefined") Etuis.verifierBientot();
   } catch (e) {}
 }
 

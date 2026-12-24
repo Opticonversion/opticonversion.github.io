@@ -1,0 +1,64 @@
+/* Les mouvements des montures des étuis (montures-2.js). Fabriqué avec lui : notes/maquettes/etui-surprise/vers-le-site/. */
+/* Les 3 légendaires bougent */
+.mv-l-halo { animation: mv-halo 1.8s ease-in-out infinite; } @keyframes mv-halo { 50% { opacity: .45; } }
+.mv-l-neon { animation: mv-neon 4.2s linear infinite; } .mv-l-neon2 { animation: mv-neon 3.1s linear infinite .8s; }
+@keyframes mv-neon { 0%, 41%, 44%, 47%, 100% { opacity: 1; } 42.500%, 45.500% { opacity: .25; } }
+.mv-l-flamme { transform-box: fill-box; transform-origin: 50% 100%; animation: mv-flamme .7s ease-in-out infinite alternate; } .mv-l-f2 { animation-duration: .54s; animation-delay: -.3s; } .mv-l-f3 { animation-duration: .62s; animation-delay: -.45s; }
+@keyframes mv-flamme { from { transform: scale(1.06, .78) skewX(-5deg); } to { transform: scale(.94, 1.14) skewX(5deg); } }
+.mv-l-braise { animation: mv-braise 2.4s linear infinite; } @keyframes mv-braise { to { stroke-dashoffset: -100; } }
+.mv-l-holo { animation: mv-holo 3.2s linear infinite; } .mv-l-h1 { animation-delay: -.8s; } .mv-l-h2 { animation-delay: -1.6s; } .mv-l-h3 { animation-delay: -2.4s; } @keyframes mv-holo { to { stroke-dashoffset: -200; } }
+.mv-l-verre { fill: #ff8fc6; opacity: .3; animation: mv-verre 4s linear infinite; } @keyframes mv-verre { 25% { fill: #ffd166; } 50% { fill: #6ff0c0; } 75% { fill: #74c0ff; } }
+.mv-l-et1, .mv-l-et2, .mv-l-et3 { animation: mv-etinc 1.5s ease-in-out infinite; } .mv-l-et2 { animation-delay: -.5s; } .mv-l-et3 { animation-delay: -1s; } @keyframes mv-etinc { 50% { transform: scale(.25) rotate(45deg); } }
+
+/* Les nouvelles montures (nouvelles.js) */
+.mv-lune { animation: mv-lune 5s linear infinite; } @keyframes mv-lune { to { stroke-dashoffset: -100; } }
+.mv-lueur, .mv-eclat { animation: mv-lune 3.4s linear infinite; } .mv-neb { animation: mv-lune 9s linear infinite; } .mv-eau { animation: mv-lune 11s linear infinite; }
+.mv-couronne { animation: mv-couronne 1.6s linear infinite; } @keyframes mv-couronne { to { stroke-dashoffset: -25; } }
+.mv-pix { animation: mv-pix 1.2s steps(2, jump-none) infinite; } .mv-p1 { animation-delay: -.6s; } @keyframes mv-pix { from { opacity: 1; } to { opacity: .15; } }
+.mv-poisson { animation: mv-poisson 2.6s ease-in-out infinite; } @keyframes mv-poisson { 50% { transform: translate(7px, -4px); } }
+.mv-bulle { animation: mv-bulle 1.9s ease-in infinite; } .mv-b2 { animation-delay: -.7s; } .mv-b3 { animation-delay: -1.3s; } @keyframes mv-bulle { from { transform: translateY(5px); opacity: 0; } 30% { opacity: 1; } to { transform: translateY(-13px); opacity: 0; } }
+.mv-pluie { animation: mv-pluie .7s linear infinite; } .mv-g2 { animation-delay: -.25s; } .mv-g3 { animation-delay: -.48s; } @keyframes mv-pluie { from { transform: translate(2px, -6px); opacity: 0; } 35% { opacity: 1; } to { transform: translate(-3px, 9px); opacity: 0; } }
+.mv-eclair { animation: mv-eclair 2.2s linear infinite; } @keyframes mv-eclair { 0%, 52%, 100% { opacity: 1; } 56%, 62% { opacity: .15; } 59%, 66% { opacity: 1; } }
+.mv-et { animation: mv-scintille 1.8s ease-in-out infinite; } .mv-t1 { animation-delay: -.6s; } .mv-t2 { animation-delay: -1.2s; } @keyframes mv-scintille { 50% { opacity: .2; } }
+.mv-aile { transform-box: fill-box; transform-origin: 100% 60%; animation: mv-aile 1.1s ease-in-out infinite alternate; } @keyframes mv-aile { from { transform: rotate(-7deg) scaleX(1); } to { transform: rotate(9deg) scaleX(.86); } }
+.mv-soleil { transform-box: view-box; transform-origin: 113px 117px; animation: mv-soleil 1.5s ease-in-out infinite alternate; } .mv-s1 { animation-delay: -.5s; } .mv-s2 { animation-delay: -1s; } @keyframes mv-soleil { from { transform: scale(.93); } to { transform: scale(1.06); } }
+/* Les 100 montures (cent-2.js et cent-3.js). Ce qui tourne contient un cercle invisible centré : fill-box suffit à trouver le milieu. */
+@keyframes mv-defile { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -100; } }
+.mv-tourne { transform-box: fill-box; transform-origin: 50% 50%; animation: mv-tourne 12s linear infinite; } @keyframes mv-tourne { to { transform: rotate(360deg); } }
+.mv-lent { animation-duration: 26s; } .mv-roue { animation-duration: 20s; } .mv-train { animation-duration: 8s; } .mv-disque { animation-duration: 3.2s; } .mv-envers { animation-direction: reverse; }
+.mv-tic { transform-box: fill-box; transform-origin: 50% 50%; animation: mv-tourne 60s steps(60) infinite; }
+.mv-allume { opacity: 0; animation: mv-allume 1.8s ease-in-out infinite; } .mv-a1 { animation-delay: -.6s; } .mv-a2 { animation-delay: -1.2s; } @keyframes mv-allume { 0%, 60%, 100% { opacity: 0; } 30% { opacity: .85; } }
+.mv-allume2 { animation: mv-allume2 1.4s ease-in-out infinite; } @keyframes mv-allume2 { 50% { opacity: .15; } }
+.mv-led { animation: mv-led 2.2s ease-in-out infinite; } @keyframes mv-led { 50% { opacity: .4; } }
+.mv-bougie { animation: mv-bougie 1.7s linear infinite; } @keyframes mv-bougie { 20% { opacity: .7; } 35% { opacity: 1; } 52% { opacity: .55; } 70% { opacity: .95; } 84% { opacity: .75; } }
+.mv-drapeau { transform-box: fill-box; transform-origin: 100% 50%; animation: mv-drapeau .8s ease-in-out infinite alternate; } @keyframes mv-drapeau { from { transform: skewY(-9deg); } to { transform: skewY(9deg) scaleX(.88); } }
+.mv-clap { transform-box: fill-box; transform-origin: 0 100%; transform: rotate(-9deg); animation: mv-clap 2.6s ease-in infinite; } @keyframes mv-clap { 0%, 58% { transform: rotate(-13deg); } 66%, 72% { transform: rotate(0); } 100% { transform: rotate(-13deg); } }
+.mv-pop { transform-box: fill-box; transform-origin: 50% 50%; animation: mv-pop 1.5s ease-out infinite; } .mv-pop2 { animation-delay: -.8s; } @keyframes mv-pop { from { transform: translateY(13px) scale(.5); opacity: 0; } 25% { opacity: 1; } 50% { transform: translateY(-5px) rotate(70deg); } 80% { opacity: 1; } to { transform: translateY(9px) rotate(130deg); opacity: 0; } }
+.mv-fumee { transform-box: fill-box; transform-origin: 50% 50%; animation: mv-fumee 1.3s ease-out infinite; } .mv-u1 { animation-delay: -.45s; } .mv-u2 { animation-delay: -.9s; } @keyframes mv-fumee { from { transform: scale(.4); opacity: .9; } to { transform: scale(1.35); opacity: 0; } }
+.mv-flocon { animation: mv-flocon 3.4s linear infinite; } @keyframes mv-flocon { from { transform: translate(0, -2px); opacity: 0; } 12% { opacity: 1; } 50% { transform: translate(3px, 18px); } 88% { opacity: 1; } to { transform: translate(-1px, 39px); opacity: 0; } }
+.mv-voile { transform-box: fill-box; transform-origin: 50% 100%; animation: mv-voile 2.4s ease-in-out infinite alternate; } .mv-v1 { animation-delay: -.8s; } .mv-v2 { animation-delay: -1.6s; } @keyframes mv-voile { from { transform: scaleY(.72) skewX(-7deg); opacity: .6; } to { transform: scaleY(1.12) skewX(7deg); opacity: 1; } }
+.mv-flux { animation: mv-defile 9s linear infinite; } .mv-flux2 { animation-duration: 7s; animation-direction: reverse; } .mv-lave, .mv-crin { animation: mv-defile 6s linear infinite; }
+.mv-facette { animation: mv-facette 1.6s steps(1) infinite; } .mv-c1 { animation-delay: -.4s; } .mv-c2 { animation-delay: -.8s; } .mv-c3 { animation-delay: -1.2s; } @keyframes mv-facette { 50% { opacity: .35; } }
+.mv-jet { animation: mv-jet 1.5s ease-out infinite; } @keyframes mv-jet { from { transform: translate(0, 0); opacity: 1; } 60% { transform: translate(var(--x), var(--y)); opacity: 1; } to { transform: translate(calc(var(--x) * 1.5), calc(var(--y) * .4)); opacity: 0; } }
+.mv-goutte { animation: mv-goutte 1.5s ease-in infinite; } @keyframes mv-goutte { from { transform: translateY(-4px); opacity: 0; } 30% { opacity: 1; } to { transform: translateY(11px); opacity: 0; } }
+.mv-escarbille { animation: mv-escarbille 1.5s ease-out infinite; } @keyframes mv-escarbille { from { transform: translate(0, 6px); opacity: 0; } 30% { opacity: 1; } to { transform: translate(5px, -20px); opacity: 0; } }
+.mv-j1 { animation-delay: -.5s; } .mv-j2 { animation-delay: -1s; }
+.mv-tentacule { transform-box: fill-box; transform-origin: 50% 0; animation: mv-tentacule 1.6s ease-in-out infinite alternate; } .mv-q1 { animation-delay: -.55s; } .mv-q2 { animation-delay: -1.1s; } @keyframes mv-tentacule { from { transform: skewX(-13deg) scaleY(.92); } to { transform: skewX(13deg) scaleY(1.06); } }
+.mv-bras { transform-box: fill-box; transform-origin: 50% 50%; animation: mv-bras 3.4s ease-in-out infinite alternate; } @keyframes mv-bras { from { transform: rotate(-3deg); } to { transform: rotate(4deg); } }
+.mv-note { animation: mv-note 2.4s ease-out infinite; } .mv-n1 { animation-delay: -.8s; } .mv-n2 { animation-delay: -1.6s; } @keyframes mv-note { from { transform: translate(5px, 12px); opacity: 0; } 25% { opacity: 1; } to { transform: translate(-4px, -14px) rotate(-14deg); opacity: 0; } }
+.mv-egal { transform-box: fill-box; transform-origin: 50% 100%; animation: mv-egal .5s ease-in-out infinite alternate; } .mv-e1 { animation-duration: .38s; } .mv-e2 { animation-duration: .61s; } .mv-e3 { animation-duration: .44s; } @keyframes mv-egal { from { transform: scaleY(.3); } to { transform: scaleY(1); } }
+.mv-gerbe { transform-box: fill-box; transform-origin: 50% 50%; animation: mv-gerbe 2.1s cubic-bezier(.1, .7, .3, 1) infinite; } .mv-k1 { animation-delay: -.7s; } .mv-k2 { animation-delay: -1.4s; } @keyframes mv-gerbe { from { transform: scale(.08); opacity: 1; } 55% { opacity: 1; } to { transform: scale(1.08) translateY(4px); opacity: 0; } }
+.mv-petale { animation: mv-petale 5s linear infinite; } @keyframes mv-petale { from { transform: translate(0, 0); opacity: 0; } 10%, 82% { opacity: 1; } to { transform: translate(-20px, 58px) rotate(300deg); opacity: 0; } }
+.mv-tentacule2 { transform-box: fill-box; transform-origin: 100% 100%; animation: mv-tentacule2 1.9s ease-in-out infinite alternate; } @keyframes mv-tentacule2 { from { transform: rotate(-6deg); } to { transform: rotate(7deg) scale(1.03); } }
+.mv-w1 { animation-delay: -.7s; } .mv-w2 { animation-delay: -1.3s; } .mv-tentacule2.mv-w2 { transform-origin: 100% 20%; }
+.mv-serpent { transform-box: fill-box; transform-origin: 50% 100%; animation: mv-serpent 1.3s ease-in-out infinite alternate; } .mv-s-1 { animation-delay: -.45s; animation-duration: 1.5s; } .mv-s-2 { animation-delay: -.9s; } @keyframes mv-serpent { from { transform: rotate(-9deg) skewX(-6deg); } to { transform: rotate(10deg) skewX(7deg); } }
+.mv-langue { animation: mv-langue 1.7s steps(1) infinite; } @keyframes mv-langue { 0%, 100% { opacity: 0; } 55%, 80% { opacity: 1; } 68% { opacity: 0; } }
+.mv-regard { animation: mv-led 1.6s ease-in-out infinite; }
+.mv-halo { animation: mv-halo2 1.7s ease-in-out infinite alternate; } @keyframes mv-halo2 { from { transform: translateY(-2.5px); } to { transform: translateY(2.5px); } }
+.mv-queue { transform-box: fill-box; transform-origin: 100% 0; animation: mv-queue 1.2s ease-in-out infinite alternate; } @keyframes mv-queue { from { transform: rotate(-7deg); } to { transform: rotate(9deg); } }
+.mv-meche { transform-box: fill-box; transform-origin: 100% 60%; animation: mv-meche 1.8s ease-in-out infinite alternate; } @keyframes mv-meche { from { transform: rotate(-5deg) scaleY(.94); } to { transform: rotate(5deg) scaleY(1.07); } }
+/* Loin de l'écran (vitrine), une monture ne bouge pas ; animations coupées, rien ne bouge */
+.mv-pause :is(rect, path, circle, ellipse, g, line, polygon, polyline) { animation-play-state: paused; }
+/* Pas encore gagnée : une silhouette ne bouge pas */
+.monture-seule.grise :is(rect, path, circle, ellipse, g, line, polygon, polyline) { animation: none; }
+@media (prefers-reduced-motion: reduce) { [class^="mv-"], [class*=" mv-"] { animation: none !important; } }

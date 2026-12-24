@@ -735,8 +735,7 @@
     const total = toutes.length, parfait = sues1 === total, n = ratees.length;
     montrerGains();
     poserCartes(toutes.map(d => !ratees.includes(d)), () => window.Sons?.fin(Math.round((sues1 / total) * 100)));
-    // Montures « paliers » : 20, 80, 160 définitions sues (montures.js) ; l'écran vient après le bilan
-    // (pas si l'élève est déjà passé à l'exercice ou au tour suivant : elle attend alors le prochain bilan ou la liste)
+    // Une monture gagnée ailleurs et pas encore montrée (montures-anime.js) : son écran vient après le bilan
     if (window.EcranMonture) EcranMonture.verifierEtMontrer(2600, () => !$("ecran-fin").hidden);
     $("def-fin-titre").textContent = parfait ? (total > 1 ? "Toutes sues du premier coup" : "Sue du premier coup") : sues1 + " / " + total + " sues du premier coup";
     // Deux phrases : ce qui s'est passé, puis quand les cartes reviennent (une carte sue revient demain, ou dans 3 jours
@@ -788,7 +787,7 @@
   // Nombre de questions selon la matière : 15 pour celles qui ont le plus de définitions à savoir, 10 pour les autres.
   // Jamais plus que le nombre de cartes du tour : un tour de 6 cartes donne 6 questions. Pour changer : ces nombres.
   const NB_EXERCICE = { U3: 15, U5: 15, U43: 15, U42: 10, U41: 10 }, NB_EXERCICE_AUTRE = 10;
-  // Un tour lancé par la mission « Récite 2 définitions » (definitions.html#reviser) : exercice de 3 questions au plus
+  // Un tour lancé par definitions.html#reviser (la mission « Récite 2 définitions », retirée le 24 déc. 2026) : exercice de 3 questions au plus
   const EXO_MISSION = 3;
   let exoMax = Infinity;
   const nbExercice = () => Math.min(NB_EXERCICE[toutes[0].epreuve] || NB_EXERCICE_AUTRE, toutes.length, exoMax);
@@ -996,7 +995,7 @@
     $("ecran-revision").hidden = true; $("ecran-exercice").hidden = true; $("ecran-fin").hidden = true; $("ecran-liste").hidden = false;
     toutAfficher();
   });
-  // definitions.html#reviser (mission « Récite 2 définitions » de l'accueil) : la révision laissée en pause, sinon un tour
+  // definitions.html#reviser (l'ancienne mission « Récite 2 définitions ») : la révision laissée en pause, sinon un tour
   // court de cartes à voir aujourd'hui dans l'épreuve de l'élève (pas 15 cartes d'un coup pour une mission de 2)
   const TOUR_MISSION = 5;
   function reviserDepuisMission() {
@@ -1012,7 +1011,7 @@
     toutAfficher();
     const d = defDeLAdresse();
     if (d) montrerDefinition(d);
-    // definitions.html#reviser (mission « Récite 2 définitions » de l'accueil) : droit en révision, sur les cartes à voir
+    // definitions.html#reviser (l'ancienne mission « Récite 2 définitions ») : droit en révision, sur les cartes à voir
     // aujourd'hui (comme le bouton doré), ou la révision laissée en pause
     else if (veutReviser) reviserDepuisMission();
   }

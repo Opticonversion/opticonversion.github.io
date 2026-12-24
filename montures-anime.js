@@ -238,24 +238,18 @@
   const voir = (e, t) => { e.style.opacity = t * parseFloat(e.getAttribute("opacity") || 1); };
   const dansLaMonture = filtre => [...S.svgM.querySelectorAll("*")].filter(filtre);
   const TITRES = { or: "La monture en or" };
-  // Les paliers (n°34 à 42) : gagnés par le travail, pas par la flamme ; ni « rare » ni flamme dans le texte
-  const estPalier = m => m.famille === "palier";
-  const PHRASE_PALIER = { themes: p => p + " thèmes réussis à 80 % ou plus.", atelier: p => p + " niveaux de l'Atelier réussis.", definitions: p => p + " définitions sues." };
+  // La petite phrase : d'où elle vient. Une monture tirée d'un étui quitté avant la fin (etuis.js) ; rien pour celles d'avant les étuis
+  const petit = m => (m.n === 30 ? "Le jour de l'épreuve." : m.n !== 33 && Object.values(Montures.lire().e).includes(m.n) ? "Elle était dans ton étui." : "");
   // Le titre dit le rang (« Une monture épique »), écrit à sa couleur ; L'Or et Miroir gardent le leur
   const titreDe = m => {
     if (m.n === 30) return TITRES.or;
     const r = Montures.rangDe ? Montures.rangDe(m.n) : null;
     return !r || r.id === "commune" ? "Nouvelle monture" : "Une monture " + r.nom.toLowerCase();
   };
-  const PETITS = {
-    normale: m => estPalier(m) ? (PHRASE_PALIER[m.activite] || (() => ""))(m.palier) : (m.n >= 25 ? (m.quand || "").replace(/^flamme de (\d+) jours$/, "$1 jours de flamme.") : "Les 3 missions du jour sont faites."),
-    perles: () => "50 jours de flamme.", prisme: () => "100 jours de flamme.", or: () => "Le jour de l'examen.",
-    etoiles: () => "Tous les tracés de l'Atelier, en 3 étoiles.", epreuves: () => "Tous les thèmes du QCM réussis.", miroir: () => ""
-  };
 
   // ================================================================= 1. la normale
   async function normale(m) {
-    S.petit.textContent = PETITS.normale(m);
+    S.petit.textContent = petit(m);
     await montrer(S.petit, 500);
     await pause(300);
     const mp = miseAuPoint(S.flotte, 900);                 // le son est court : tout va un peu plus vite
@@ -274,7 +268,7 @@
     const perlesM = dansLaMonture(e => /fffaf5|#ffffff/.test(e.getAttribute("stroke") + e.getAttribute("fill")) && e.tagName !== "path");
     perlesM.forEach(e => { e.style.opacity = 0; });
     const autres = dansLaMonture(e => e.tagName === "path" && /fffaf5|f6c9d4/.test(e.getAttribute("fill"))); autres.forEach(e => { e.style.opacity = 0; });
-    S.petit.textContent = PETITS.perles();
+    S.petit.textContent = petit(m);
     await montrer(S.petit, 500);
     await miseAuPoint(S.flotte, 900);
     const places = [];
@@ -305,7 +299,7 @@
     const reste = dansLaMonture(e => !COUL.includes(e.getAttribute("stroke")) && e.tagName !== "g" && e.tagName !== "svg");
     cercles.flat().forEach(e => { e.style.opacity = 0; }); reste.forEach(e => { e.style.opacity = 0; });
     S.flotte.style.opacity = 1;
-    S.petit.textContent = PETITS.prisme();
+    S.petit.textContent = petit(m);
     await montrer(S.petit, 500);
     const g = el("g", {}, S.fx);
     const prismeF = el("path", { d: "M70 150 L104 210 L36 210 Z", fill: "#cfe6ff", opacity: 0 }, g);
@@ -331,7 +325,7 @@
 
   // ================================================================= 4. L'Or (jour de l'examen)
   async function or(m) {
-    S.petit.textContent = PETITS.or();
+    S.petit.textContent = petit(m);
     await Promise.all([tween(800, t => { S.ecran.style.background = "rgb(" + [[90, 72], [26, 18], [46, 36]].map(([a, b]) => Math.round(entre(a, b, t))).join(",") + ")"; }), montrer(S.petit, 600)]);
     const traits = dansLaMonture(e => /b08130|e6bf5c/.test(e.getAttribute("stroke") || ""));
     const pleins = dansLaMonture(e => /b08130|e6bf5c/.test(e.getAttribute("fill") || ""));
@@ -368,7 +362,7 @@
     el("rect", { x: -400, y: -400, width: 1175, height: 1440, fill: "#f6f1e6" }, grille);
     for (let x = 7.5 - 400; x < 775; x += 25) el("path", { d: "M" + x + " -400 V1040", stroke: "#d8d0bf", "stroke-width": 1 }, grille);
     for (let y = -400; y < 1040; y += 25) el("path", { d: "M-400 " + y + " H775", stroke: "#d8d0bf", "stroke-width": 1 }, grille);
-    S.petit.textContent = PETITS.etoiles();
+    S.petit.textContent = petit(m);
     await Promise.all([tween(700, t => { grille.setAttribute("opacity", t); if (t > 0.5) S.ecran.style.background = "#f6f1e6"; }), montrer(S.petit, 600)]);
     S.ecran.classList.add("feuille"); S.flotte.style.filter = "drop-shadow(0 2px 0 #b9ad94) drop-shadow(0 0 1px #8d8370)";
     const bleus = dansLaMonture(e => e.getAttribute("stroke") === "#5b8fd0");
@@ -414,7 +408,7 @@
     const reste = dansLaMonture(e => !segs.flat().includes(e) && !medaille.includes(e) && e.tagName !== "g");
     [...segs.flat(), ...medaille, ...reste].forEach(e => { e.style.opacity = 0; });
     S.flotte.style.opacity = 1;
-    S.petit.textContent = PETITS.epreuves();
+    S.petit.textContent = petit(m);
     await montrer(S.petit, 500);
     const [cx, cy] = surScene(S.svgM, 150, 117);
     const g = el("g", {}, S.fx2);
@@ -500,18 +494,9 @@
   // ---------------- L'écran, du début à la fin ----------------
   const ANIMS = { normale, perles, prisme, or, etoiles, epreuves, miroir };
   // apres = écrans qui suivent celui-ci : ces montures ne sont pas encore comptées dans la vitrine.
-  // « La prochaine dans N jours » est dite une fois, sur le dernier écran (dire : une des missions était dans la série).
-  function phrase(m, apres, dire) {
-    const n = Montures.gagnees().length - (apres || 0), p = Montures.prochaine();
-    let t = m.n === 33 ? "Tu as trouvé la monture secrète. Garde le secret." :
-      m.n === 30 ? "La dernière monture de la flamme. Tu l'as tenue jusqu'à l'examen." :
-      "Elle rejoint ta vitrine : " + n + (n > 1 ? " montures" : " monture") + " sur " + Montures.TOTAL + ".";
-    if (!apres && (m.n <= 24 || dire) && p) t += " La prochaine dans " + p.restants + (p.restants > 1 ? " jours" : " jour") + " de missions.";
-    if (estPalier(m) && Montures.ACTIVITES) {
-      const suivante = (Montures.ACTIVITES[m.activite] || []).map(Montures.parN).find(x => x && x.palier > m.palier && !Montures.lire().g[x.n]);
-      const mots = { themes: "thèmes réussis", atelier: "niveaux de l'Atelier", definitions: "définitions sues" }[m.activite];
-      if (suivante && mots) t += " La prochaine à " + suivante.palier + " " + mots + ".";
-    }
+  function phrase(m, apres) {
+    const n = Montures.gagnees().length - (apres || 0);
+    let t = m.n === 33 ? "Tu as trouvé la monture secrète. Garde le secret." : "Elle rejoint ta vitrine : " + n + (n > 1 ? " montures" : " monture") + " sur " + Montures.TOTAL + ".";
     if (apres) t += " " + (apres === 1 ? "Une autre t'attend." : apres + " autres t'attendent.");
     return t;
   }
@@ -549,12 +534,12 @@
     porterMaintenant();
     if (S.d) { try { S.d.expression("fier", 0); } catch (e) {} }   // animations coupées : pas de saut, l'air fier tout de suite
   }
-  function montrer1(m, apres, dire) {
+  function montrer1(m, apres) {
     return new Promise(ok => {
       fin = ok;
       const anim = Montures.animationDe(m.n);
       preparer(m, anim);
-      S.phrase.textContent = phrase(m, apres, dire);
+      S.phrase.textContent = phrase(m, apres);
       S.ecran.querySelector(".em-porter").addEventListener("click", () => { Montures.porter(m.n); fermer(); });
       // Sur le profil, le lien change seulement l'adresse (compte.html#montures ouvre la vitrine) : l'écran se ferme
       S.ecran.querySelector(".em-vitrine").addEventListener("click", () => { jeton++; couperSon(); if (document.getElementById("mes-montures")) setTimeout(fermer, 0); });
@@ -573,9 +558,8 @@
         .catch(e => { if (e !== "stop") { console.error(e); if (S) etatFinal(m, anim); } });
     });
   }
-  // De la moins belle à la plus belle : les 24 des missions dans l'ordre, puis les 9 paliers (du plus facile au plus dur),
-  // puis les 6 rares de la flamme, puis les 3 spéciales (la secrète en tout dernier)
-  const beaute = n => (n > 33 ? 24 + (Montures.parN(n) && Montures.parN(n).palier ? (n - 33) / 10 : 0.5) : n);
+  // De la moins rare à la plus rare ; L'Or puis la secrète en tout dernier
+  const beaute = n => (n === 33 ? 1e5 : n === 30 ? 9e4 : Montures.RANGS.indexOf(Montures.rangDe(n)) * 1000 + n);
   // Montre les nouvelles montures, un écran chacune, la plus belle en dernier. Chacune est notée « vue » quand son écran
   // s'ouvre : si l'élève part vers sa vitrine au milieu, les suivantes l'attendent à la page d'après.
   let enCours = false;
@@ -588,7 +572,7 @@
       for (let i = 0; i < liste.length; i++) {
         if (i && document.hidden) break;                 // page quittée (« Voir ma vitrine ») : la suite attend
         Montures.vues([liste[i]]);
-        await montrer1(Montures.parN(liste[i]), liste.length - 1 - i, liste.some(n => n <= 24));
+        await montrer1(Montures.parN(liste[i]), liste.length - 1 - i);
       }
     } finally { enCours = false; }
   }
