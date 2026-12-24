@@ -484,25 +484,23 @@ function afficherBulleAccueil() {
 }
 
 // ---------------- Missions du jour ----------------
-// Trois petites missions par jour, tirées de quatre (une revient chaque jour à tour de rôle en repos) : il y a toujours
-// au moins une mission de QCM. Comptées sur cet appareil : bonnes réponses du jour (« jours »), définitions récitées
-// aujourd'hui (« definitions »), niveaux de l'Atelier et meilleure suite de justes (« missions », essentiel.js).
-const ICONES_MISSION = { juste: "qcm", affilee: "flamme", atelier: "traces", definitions: "definitions", fait: "valide" };   // dessins : .d-… (style.css)
+// Trois petites missions, les mêmes chaque jour (la quatrième, « 3 questions d'affilée », retirée le 24 déc. 2026).
+// Comptées sur cet appareil : bonnes réponses du jour (« jours »), définitions récitées aujourd'hui (« definitions »),
+// niveaux de l'Atelier (« missions », essentiel.js).
+const ICONES_MISSION = { juste: "qcm", atelier: "traces", definitions: "definitions", fait: "valide" };   // dessins : .d-… (style.css)
 function missionsDuJour() {
   const k = jourLocal(), m = Coffre.lireJson("missions"), compte = m.le === k ? m : {};
   const jour = Coffre.lireJson("jours")[k] || {};
   const debut = new Date(); debut.setHours(0, 0, 0, 0);
   const defs = Object.values(Coffre.lireJson("definitions")).filter(d => d && d.t >= debut.getTime()).length;
-  const juste = 5;                     // des missions faciles (David, 10 déc. 2026) : 5 justes, 3 d'affilée, 2 définitions, 1 niveau
+  const juste = 5;                     // des missions faciles (David, 10 déc. 2026) : 5 justes, 2 définitions, 1 niveau
   const toutes = [
     // lien : où mène la ligne (demandé par David le 11 déc. 2026) ; va : ce que le lecteur d'écran en dit
     { id: "juste", texte: "Réponds juste à " + juste + " questions", n: Number(jour.j) || 0, cible: juste, lien: "qcm.html#seance", va: "lance une série de questions" },
-    { id: "affilee", texte: "Réussis 3 questions d'affilée", n: Number(compte.affilee) || 0, cible: 3, lien: "qcm.html#seance", va: "lance une série de questions" },
     { id: "atelier", texte: "Réussis 1 niveau de l'Atelier", n: Number(compte.atelier) || 0, cible: 1, lien: "traces.html#suivant", va: "ouvre ton prochain niveau de l'Atelier" },
     { id: "definitions", texte: "Récite 2 définitions", n: defs, cible: 2, lien: "definitions.html#reviser", va: "ouvre la révision des définitions" }
   ];
-  const repos = Math.floor(rythmeMidi(0).getTime() / 86400000) % toutes.length;
-  return toutes.filter((x, i) => i !== repos).map(x => Object.assign(x, { faite: x.n >= x.cible }));
+  return toutes.map(x => Object.assign(x, { faite: x.n >= x.cible }));
 }
 // Le bloc « Missions du jour » (accueil et écran de la flamme). options.aide : la petite phrase sous le titre.
 // Où en était chaque mission la dernière fois qu'elle a été montrée dans cet onglet, aujourd'hui (sessionStorage)
