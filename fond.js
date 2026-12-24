@@ -50,10 +50,23 @@ const Fond = (() => {
     poser();
   }
 
+  // data-attente (pages remplies par JavaScript) : ce qui n'est pas encore rempli reste caché le temps que le script de la
+  // page passe (style.css), au lieu de s'afficher vide puis de sauter vers le bas. La page appelle Fond.pret() juste après
+  // son script ; au pire, c'est fait à la fin du chargement.
+  function pret() {
+    if (!("attente" in racine.dataset)) return;
+    if (document.body) void document.body.offsetHeight;      // l'état de départ se pose sans transition (style.css)
+    delete racine.dataset.attente;
+  }
+  if (document.currentScript && "attente" in document.currentScript.dataset) {
+    racine.dataset.attente = "";
+    document.addEventListener("DOMContentLoaded", pret);
+  }
+
   sombre = lire();
   poser();
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", ajouterBouton); else ajouterBouton();
   addEventListener("storage", e => { if (e.key === "fond" || e.key === null) relire(); });   // changé dans un autre onglet
   addEventListener("pageshow", e => { if (e.persisted) relire(); });                          // page rendue par « Retour »
-  return { sombre: () => sombre, changer };
+  return { sombre: () => sombre, changer, pret };
 })();

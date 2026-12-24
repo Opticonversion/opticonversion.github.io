@@ -106,6 +106,49 @@
   try { projection = sessionStorage.getItem("prof-projection") === "1"; } catch (e) {}
   let exemple = false;           // classe d'exemple affichée (élèves fictifs, tant que la vraie classe est vide)
   let refVisite = null;          // photo de la classe à la dernière visite du prof (« Depuis votre dernière visite »)
+  // ---------- Les classes déjà vues, gardées pour cet onglet (24 déc. 2026, choix de David) ----------
+  // La page montre tout de suite ce qu'elle a lu la dernière fois, puis se met à jour toute seule : avant, elle attendait à
+  // chaque visite la connexion, puis les classes, puis les élèves. sessionStorage « prof-garde » : effacé quand le prof ferme
+  // l'onglet ou se déconnecte (compte.js), et montré seulement si ce navigateur est encore connecté au même compte
+  // (« compte-uid »). Prénoms et chiffres du tableau, titres et notes des séries ; jamais les réponses.
+  // Écrit dans confidentialite.html : le compléter si on garde autre chose.
+  const PROFS_MAX = 8;      // comme Prof.PROFS_MAX (compte.js), avant qu'il soit là
+  const lireNavigateur = () => { try { return localStorage.getItem("compte-uid"); } catch (e) { return null; } };
+  const moiUid = () => (window.compteUid === undefined ? lireNavigateur() : window.compteUid);
+  const responsableDe = c => !!(c && moiUid() && (c.profs || [])[0] === moiUid());
+  const connecte = () => !!(window.Prof && window.compteUid);
+  // Les dates de Firestore deviennent { _t: ms }, et redeviennent des dates à la lecture
+  const enTexte = v => JSON.stringify(v, function (k, x) { const d = this[k]; return d && typeof d === "object" && typeof d.toMillis === "function" ? { _t: d.toMillis() } : x; });
+  const enObjet = t => JSON.parse(t, (k, x) => (x && typeof x === "object" && Number.isFinite(x._t) ? { toMillis: () => x._t, toDate: () => new Date(x._t) } : x));
+  let garde = null;
+  function lireGarde() {
+    try { const g = enObjet(sessionStorage.getItem("prof-garde") || "null"); if (g && g.uid && g.uid === moiUid() && Array.isArray(g.classes) && g.par) return g; } catch (e) {}
+    return null;
+  }
+  function ecrireGarde() {
+    try { if (garde && garde.uid === window.compteUid) sessionStorage.setItem("prof-garde", enTexte(garde)); }
+    catch (e) { try { sessionStorage.removeItem("prof-garde"); } catch (e2) {} }      // plus de place : la page attendra le serveur, comme avant
+  }
+  function garderClasses() {
+    if (!garde || garde.uid !== window.compteUid) garde = { uid: window.compteUid, classes: [], par: {} };
+    garde.classes = classes;
+    Object.keys(garde.par).forEach(c => { if (!classes.some(x => x.code === c)) delete garde.par[c]; });
+    ecrireGarde();
+  }
+  function garderClasse(code, champs) {
+    if (!garde || garde.uid !== window.compteUid) return;
+    garde.par[code] = Object.assign(garde.par[code] || {}, champs);
+    ecrireGarde();
+  }
+  // Une série gardée : de quoi écrire sa ligne et sa moyenne, sans les questions ni les réponses des élèves
+  function garderSeries(code, liste) {
+    garderClasse(code, { series: liste.map(x => {
+      const r = x.res || x.resGardee, notes = {};
+      if (r) Object.keys(r.notes).forEach(u => { notes[u] = { score: r.notes[u].score, total: r.notes[u].total }; });
+      const { code: c, id, titre, auteur, nb, traces, cree, limite, modifie, profNom, matiere } = x;
+      return { code: c, id, titre, auteur, nb, traces, cree, limite, modifie, profNom, matiere, resGardee: r ? { notes } : null };
+    }) });
+  }
   // Ce que montre la page : "chargement", "deconnecte" (le compte), "nouvelle" (créer, rejoindre) ou "classe".
   // Sans classe, l'aperçu d'une classe d'exemple est à côté du formulaire.
   function montrer(qui) {
@@ -195,14 +238,28 @@
   remplirMatieres($("champ-matiere"));
   remplirMatieres($("champ-modif-matiere"));
 
+  let avance = null;             // { code, p } : élèves et totaux demandés d'avance par charger
+  function lireEleves(code) {
+    if (avance && avance.code === code) { const p = avance.p; avance = null; return p; }
+    avance = null;
+    const p = Promise.all([Prof.eleves(code), Prof.totaux(code)]);
+    p.catch(() => {});           // l'erreur est traitée par qui l'attend
+    return p;
+  }
   async function charger() {
     const tour = ++charge;
     if (!window.Prof) return;
-    if (!window.compteUid) { classes = []; courante = null; montrer("deconnecte"); return; }
+    if (!window.compteUid) { classes = []; courante = null; garde = null; montrer("deconnecte"); return; }
+    // La classe à ouvrir est déjà connue (l'adresse) : ses élèves sont demandés en même temps que la liste des classes
+    const prevue = lireAdresse().code;
+    if (/^[A-Z0-9]{6}$/.test(prevue)) { const p = lireEleves(prevue); avance = { code: prevue, p }; }
     try {
       const cl = await Prof.classes();
-      if (tour !== charge) return;
+      if (tour !== charge && !(garde && garde.uid === window.compteUid)) return;
       classes = cl;
+      garderClasses();
+      // Le prof a ouvert « Ajouter une classe » pendant ce temps : on ne lui retire pas le formulaire
+      if (!$("prof-nouvelle").hidden && classes.length && !/^#rejoindre-/i.test(location.hash)) { afficherOnglets(); afficherMesDemandes(); return; }
       // Le lien envoyé par un collègue (prof.html#rejoindre-K7MPQ3) : le formulaire s'ouvre avec le code de sa classe
       const invite = (location.hash.match(/^#rejoindre-([a-z0-9]{6})$/i) || [])[1];
       if (invite && !classes.some(c => c.code === invite.toUpperCase())) {
@@ -216,7 +273,7 @@
       // Les demandes en attente des classes dont il est responsable : leur nombre arrive sur l'onglet après coup,
       // sans retarder l'ouverture de la classe
       demandesEnAttente = {};
-      Promise.all(classes.filter(c => Prof.estResponsable(c)).map(async c => {
+      Promise.all(classes.filter(c => responsableDe(c)).map(async c => {
         try { demandesEnAttente[c.code] = (await Prof.demandes(c.code)).length; } catch (e) { console.error(e); }
       })).then(() => { if (classes === cl) afficherOnglets(); });
       if (choix) await ouvrirClasse(choix.code);
@@ -226,6 +283,7 @@
       }
     } catch (e) {
       console.error(e);
+      if (garde && courante) { dire("eleves-etat", "Impossible de mettre à jour la classe pour le moment. Voici les chiffres de votre dernière visite.", true); return; }
       montrer("chargement");
       dire("prof-chargement-texte", "Impossible de charger l'espace prof pour le moment. Vérifiez votre connexion et rechargez la page.", true);
     }
@@ -256,7 +314,7 @@
     montrer("nouvelle");
     $("bouton-annuler-classe").hidden = !annulable || !classes.length;
     // Le nom, l'école et la matière de la classe précédente, pour aller plus vite
-    const derniere = classes[classes.length - 1], fiche = derniere && derniere.equipe && derniere.equipe[window.compteUid];
+    const derniere = classes[classes.length - 1], fiche = derniere && derniere.equipe && derniere.equipe[moiUid()];
     if (fiche && !$("champ-nom-prof").value) { $("champ-nom-prof").value = fiche.nom; $("champ-matiere").value = fiche.matiere; }
     if (derniere && !$("champ-ecole").value) $("champ-ecole").value = derniere.ecole;
     choisirMode(!!rejoindre, annulable);
@@ -366,37 +424,51 @@
     courante = classes.find(c => c.code === code) || null;
     if (!courante) return;
     exemple = false;          // la vraie classe revient (Actualiser, autre onglet, « Revenir à ma classe »)
+    const affichee = lue === code && ouverture === code;
+    const dejaVue = !affichee && garde && garde.par[code] && garde.par[code].eleves ? garde.par[code] : null;
     if (ouverture !== code) { eleves = []; totaux = {}; }
     afficherModes();          // projection : la page reste sans prénom dès le chargement
     montrer("classe");
     montrerPartie(partie);    // en changeant de classe, on reste sur la même partie
-    const fiche = (courante.equipe && courante.equipe[window.compteUid]) || {};
+    const fiche = (courante.equipe && courante.equipe[moiUid()]) || {};
     if (ouverture !== code) { epreuveVue = fiche.matiere || "U5"; ouverture = code; }
     afficherOnglets();
     afficherQR();
     remplirReglages(fiche);
-    afficherDemandes();
-    dire("eleves-etat", "Chargement des élèves…");
+    if (dejaVue) {               // la dernière lecture tout de suite, avec son heure
+      eleves = dejaVue.eleves; totaux = dejaVue.totaux; lue = code;
+      refVisite = noterVisite(true);
+      dire("eleves-etat", "");
+      direHeure(new Date(dejaVue.t));
+      dessinerClasse();
+      if (dejaVue.series) dessinerSeries(dejaVue.series, true);
+      copie = { code, texte: enTexte([eleves, totaux, refVisite, courante.equipe]) };
+    }
+    bloquerActions(!connecte());
     const actualiser = $("bouton-actualiser");
+    if (!connecte()) { actualiser.disabled = true; texteOutil(actualiser, "Actualisation…"); return; }      // la suite vient de charger, à la connexion
+    afficherDemandes();
+    if (!dejaVue && !affichee) dire("eleves-etat", "Chargement des élèves…");
     actualiser.disabled = true;
     texteOutil(actualiser, "Actualisation…");
     // Les séries de la classe partent en même temps que les élèves et les totaux (affichées ensuite, sous le tableau)
     const devoirsP = Prof.devoirs(code, courante);
     devoirsP.catch(() => {});
+    let pareil = false;          // rien de neuf depuis la copie affichée : on ne refait pas le tableau sous les yeux du prof
     try {
-      const [e, t] = await Promise.all([Prof.eleves(code), Prof.totaux(code)]);
+      const [e, t] = await lireEleves(code);
       if (tour !== charge) return;
       eleves = e.sort((a, b) => String(a.prenom || "").localeCompare(String(b.prenom || ""), "fr"));
       totaux = t;
       lue = code;
       refVisite = noterVisite();
+      pareil = !!copie && copie.code === code && copie.texte === enTexte([eleves, totaux, refVisite, courante.equipe]);
+      garderClasse(code, { t: Date.now(), eleves, totaux });
       dire("eleves-etat", "");
-      // L'heure des chiffres affichés : le prof sait s'ils sont frais
-      const h = new Date();
-      $("eleves-maj").textContent = "À jour à " + h.getHours() + " h " + pad(h.getMinutes());
+      direHeure(new Date());
     } catch (err) {
       // Retiré de la classe par son responsable, ou classe supprimée entre-temps : on recharge la liste des classes
-      if (err && err.code === "permission-denied" && tour === charge) { courante = null; history.replaceState(null, "", location.pathname); charger(); return; }
+      if (err && err.code === "permission-denied" && tour === charge) { courante = null; if (garde) { delete garde.par[code]; ecrireGarde(); } history.replaceState(null, "", location.pathname); charger(); return; }
       console.error(err);
       eleves = []; totaux = {}; refVisite = null; lue = null;          // pas lue : ne pas la dire vide
       $("eleves-maj").textContent = "";
@@ -404,12 +476,25 @@
     } finally {
       if (tour === charge) { actualiser.disabled = false; texteOutil(actualiser, "Actualiser"); }
     }
+    if (!pareil) {
+      const rendre = copie ? retenirMain() : null;
+      dessinerClasse();
+      if (rendre) rendre();
+    }
+    copie = null;
+    seriesEnCours = afficherSeries(devoirsP);
+  }
+  let copie = null;              // { code, texte } : la classe gardée qui est à l'écran, pas encore relue en ligne
+  function dessinerClasse() {
     majFiche(true);
     afficherEpreuves();
     afficherRatees();
     afficherTableau();
-    seriesEnCours = afficherSeries(devoirsP);
   }
+  // L'heure des chiffres affichés : le prof sait s'ils sont frais
+  function direHeure(h) { $("eleves-maj").textContent = "À jour à " + h.getHours() + " h " + pad(h.getMinutes()); }
+  // Avant la réponse de la connexion, on lit et on change d'onglet ; ce qui écrit en ligne attend (quelques dixièmes de seconde)
+  function bloquerActions(oui) { ["partie-reglages", "prof-demandes"].forEach(x => { $(x).inert = oui; }); }
   // Classe vide : « Vérifier maintenant » relit les élèves, et dit s'il n'y a toujours personne
   $("bouton-verifier").addEventListener("click", async () => {
     if (!courante) return;
@@ -472,7 +557,7 @@
   function afficherEpreuves() {
     const zone = $("prof-epreuves");
     zone.innerHTML = "";
-    const fiche = (courante.equipe && courante.equipe[window.compteUid]) || {};
+    const fiche = (courante.equipe && courante.equipe[moiUid()]) || {};
     const ordre = fiche.matiere ? [fiche.matiere].concat(ORDRE.filter(c => c !== fiche.matiere)) : ORDRE;
     ordre.forEach(code => {
       // Épreuve que personne n'a encore travaillée (ni question ni examen blanc) : pastille plus discrète, dite au lecteur d'écran
@@ -1106,29 +1191,41 @@
     $("bouton-creer-serie").href = "qcm.html#creer/classe/" + code;
     $("bouton-mes-series").href = "qcm.html#mes-series/classe/" + code;
     zone.hidden = false;
-    etapeSerie([]);
-    nombreOnglet("series", 0);
+    const gardees = garde && garde.par[code] && garde.par[code].series || null;      // déjà à l'écran (ouvrirClasse) : rien à vider
+    if (!gardees) { etapeSerie([]); nombreOnglet("series", 0); }
     let liste;
     try { liste = await (pret || Prof.devoirs(code, courante)); }
     catch (e) { console.error(e); dire("series-etat", "Impossible de charger les séries. Vérifiez votre connexion et rechargez la page.", true); return; }
     if (tour !== charge || !courante || courante.code !== code) return;
+    // Les notes d'avant restent affichées le temps que les nouvelles arrivent
+    if (gardees) liste.forEach(x => { const g = gardees.find(y => y.id === x.id); if (g && g.modifie === x.modifie) x.resGardee = g.resGardee; });
+    garderSeries(code, liste);
+    dessinerSeries(liste);
+  }
+  let listeSeries = [];          // les séries à l'écran : leurs notes sont gardées à mesure qu'elles arrivent (ligneSerie)
+  function dessinerSeries(liste, copie) {
+    const ul = $("liste-series");
+    $("prof-series").hidden = false;
+    listeSeries = liste;
     dire("series-etat", "");
     ul.innerHTML = "";
     $("series-intro").hidden = liste.length > 0;
     nombreOnglet("series", liste.length);
     etapeSerie(liste);
     // Les séries récentes (7 jours, les 5 dernières) sont suivies en direct dès l'affichage, sans rien ouvrir
-    liste.forEach((x, i) => ul.appendChild(ligneSerie(x, i < DIRECT_MAX && Date.now() - x.cree < DIRECT_JOURS * 864e5)));
+    liste.forEach((x, i) => ul.appendChild(ligneSerie(x, i < DIRECT_MAX && Date.now() - x.cree < DIRECT_JOURS * 864e5, copie)));
   }
   // Une ligne par série, comme les questions ratées : à gauche le titre et ses outils, à droite où en est la classe
   // (la moyenne en grand, et une jauge de même longueur à chaque ligne : la moyenne de la classe, en couleur ; règle de
   // David du 4 déc. 2026 : jusqu'au tiers des points rouge, jusqu'aux deux tiers orange, au-delà vert. 3/10 rouge,
   // 4 à 6/10 orange, 7/10 et plus vert ; elle suit le nombre de questions de la série).
-  function ligneSerie(x, enDirect) {
+  // copie : une série gardée, montrée en attendant la vraie liste (rien n'y est branché)
+  function ligneSerie(x, enDirect, copie) {
     const li = creer("li", "serie-classe");
+    li.inert = !!copie;
     const titre = creer("p", "serie-classe-titre");
     titre.appendChild(creer("b", "", x.titre || "Série de " + pluriel(x.nb, "question")));
-    const infos = [x.auteur !== window.compteUid && x.profNom ? x.profNom : "", pluriel(x.nb, "question") + (x.traces ? " et " + pluriel(x.traces, "tracé") : ""), "envoyée le " + dateCourte(x.cree),
+    const infos = [x.auteur !== moiUid() && x.profNom ? x.profNom : "", pluriel(x.nb, "question") + (x.traces ? " et " + pluriel(x.traces, "tracé") : ""), "envoyée le " + dateCourte(x.cree),
       x.modifie ? "modifiée le " + dateCourte(x.modifie) : "",
       x.limite ? "à faire avant le " + dateCourte(x.limite) : ""].filter(Boolean);
     titre.appendChild(creer("small", "aide", infos.join(" · ")));
@@ -1149,13 +1246,13 @@
     essayer.target = "_blank"; essayer.rel = "noopener";
     outils.append(voir, essayer);
     // Modifier (4 déc. 2026, choix de David) : son auteur seul (les règles le vérifient aussi), même après des notes
-    if (x.auteur === window.compteUid) {
+    if (x.auteur === moiUid()) {
       const modifier = outil("a", "Modifier", "crayon");
       modifier.href = "qcm.html#modifier/classe/" + x.code + "/" + x.id;
       outils.appendChild(modifier);
     }
     // Supprimer : son auteur, ou le responsable de la classe (les règles le vérifient aussi)
-    if (x.auteur === window.compteUid || Prof.estResponsable(courante)) {
+    if (x.auteur === moiUid() || responsableDe(courante)) {
       let confirmer = false;
       const sup = outil("button", "Supprimer", "corbeille");
       sup.classList.add("outil-supprimer");
@@ -1192,8 +1289,9 @@
     coinsDirect();
     // La ligne du résumé : moyenne et combien l'ont faite
     function majResume() {
-      const r = x.res;
+      const r = x.res || x.resGardee;
       if (!r) return;
+      if (x.res && listeSeries.includes(x)) garderSeries(code, listeSeries);
       // Seuls les élèves encore dans la classe (un élève retiré ou parti n'a plus de note)
       const faites = eleves.filter(e => r.notes[e.uid]);
       part.textContent = "";
@@ -1282,6 +1380,8 @@
       arret = () => { fin(); clearInterval(minuterie); suivis.delete(arret); arret = null; };
       suivis.add(arret);
     }
+    majResume();
+    if (copie) return li;
     if (enDirect) suivre(); else chargerUneFois();
     voir.addEventListener("click", () => {
       const ouvrir = detail.hidden;
@@ -1612,13 +1712,14 @@
     return photo;
   }
   // Enregistre la photo d'aujourd'hui et rend celle de la visite précédente (null à la première visite)
-  function noterVisite() {
+  function noterVisite(lireSeulement) {
     if (typeof Coffre === "undefined" || !courante) return null;
     const toutes = Coffre.lireJson(CLE_VISITES), v = toutes[courante.code] && typeof toutes[courante.code] === "object" ? toutes[courante.code] : {};
     const valide = p => (p && typeof p === "object" && Number.isFinite(p.t) && typeof p.jour === "string" ? p : null);
     const maintenant = photoClasse(), der = valide(v.der);
     let ref = valide(v.ref);
     if (der && maintenant.t - der.t > NOUVELLE_VISITE) ref = der;
+    if (lireSeulement) return ref;
     toutes[courante.code] = ref ? { ref, der: maintenant } : { der: maintenant };
     // Seulement les classes qu'il suit encore
     Object.keys(toutes).forEach(c => { if (!classes.some(x => x.code === c)) delete toutes[c]; });
@@ -1763,7 +1864,7 @@
   }
   $("bouton-exemple").addEventListener("click", () => {
     if (!courante) return;
-    const fiche = (courante.equipe && courante.equipe[window.compteUid]) || {};
+    const fiche = (courante.equipe && courante.equipe[moiUid()]) || {};
     const ex = classeExemple(fiche.matiere || epreuveVue || "U5");
     exemple = true; eleves = ex.eleves; totaux = ex.totaux;
     majFiche(true);
@@ -1909,7 +2010,7 @@
   // ---------- Demandes de collègues (responsable seul) : accepter ou refuser ----------
   async function afficherDemandes() {
     const zone = $("prof-demandes"), c = courante;
-    if (!Prof.estResponsable(c)) { zone.hidden = true; return; }
+    if (!responsableDe(c)) { zone.hidden = true; return; }
     let liste = [];
     try { liste = await Prof.demandes(c.code); } catch (e) { console.error(e); }
     if (courante !== c) return;
@@ -1962,7 +2063,7 @@
   }
   // La liste des profs : le responsable en premier (celui qui a créé la classe, ou le plus ancien s'il est parti)
   function afficherProfs() {
-    const c = courante, profs = c.profs || [], moiUid = window.compteUid, responsable = Prof.estResponsable(c);
+    const c = courante, profs = c.profs || [], moi = moiUid(), responsable = responsableDe(c);
     const liste = $("liste-profs");
     liste.innerHTML = "";
     profs.forEach((uid, i) => {
@@ -1970,10 +2071,10 @@
       const li = creer("li", "prof-equipier");
       const texte = creer("p", "prof-equipier-texte");
       texte.append(creer("b", "", e.nom || "Prof"), " · " + (e.matiere ? nomCourt(e.matiere) : "autre matière"));
-      const precisions = [uid === moiUid ? "vous" : "", i === 0 && profs.length > 1 ? "responsable de la classe" : ""].filter(Boolean);
+      const precisions = [uid === moi ? "vous" : "", i === 0 && profs.length > 1 ? "responsable de la classe" : ""].filter(Boolean);
       if (precisions.length) texte.append(creer("span", "prof-equipier-moi", " (" + precisions.join(", ") + ")"));
       li.appendChild(texte);
-      if (responsable && uid !== moiUid) {
+      if (responsable && uid !== moi) {
         const actions = creer("div", "demande-actions");
         const nommer = creer("button", "prof-outil", "Nommer responsable");
         nommer.type = "button";
@@ -1990,9 +2091,9 @@
     });
     $("profs-regle").hidden = profs.length < 2;
     $("profs-regle").textContent = "Tous les profs de la classe voient les mêmes élèves. Le responsable accepte les demandes, peut retirer un collègue, nommer un autre responsable et supprimer la classe ; s'il la quitte, le plus ancien de ses collègues prend sa place.";
-    const pleine = profs.length >= Prof.PROFS_MAX;
+    const pleine = profs.length >= PROFS_MAX;
     $("inviter-texte").textContent = pleine
-      ? "La classe a " + Prof.PROFS_MAX + " profs, le maximum."
+      ? "La classe a " + PROFS_MAX + " profs, le maximum."
       : "Un collègue peut suivre cette classe avec vous. Envoyez-lui le message à copier : le lien ouvre son espace prof avec le code de la classe, et il envoie sa demande. " +
         (responsable ? "Vous l'acceptez ici, en haut de la classe." : nomEquipier(c, profs[0]) + ", responsable de la classe, l'accepte.");
     $("bouton-inviter").hidden = pleine;
@@ -2111,8 +2212,12 @@
   });
 
   // ---------- Connexion ----------
-  window.addEventListener("compte-change", () => { montrer("chargement"); charger(); });
+  window.addEventListener("compte-change", () => {
+    if (!garde || garde.uid !== window.compteUid) { garde = null; montrer("chargement"); }
+    charger();
+  });
   setTimeout(() => {
+    if (garde && window.compteUid === undefined) dire("eleves-etat", "Connexion impossible pour le moment. Voici les chiffres de votre dernière visite.", true);
     if (!$("prof-chargement").hidden && window.compteUid === undefined) {
       dire("prof-chargement-texte", "La connexion est indisponible pour le moment. L'espace prof a besoin d'internet.");
     }
@@ -2120,7 +2225,7 @@
   // Retour sur la page après un moment (autre onglet, ordinateur réveillé) : les élèves ont pu avancer
   let dernierRetour = Date.now();
   document.addEventListener("visibilitychange", async () => {
-    if (document.hidden || !courante || exemple || Date.now() - dernierRetour < 60000) return;      // l'exemple reste affiché
+    if (document.hidden || !courante || exemple || !connecte() || Date.now() - dernierRetour < 60000) return;      // l'exemple reste affiché
     dernierRetour = Date.now();
     const rendre = retenirMain();
     await ouvrirClasse(courante.code);
@@ -2140,5 +2245,12 @@
       const z = $(zone.id), b = a.id ? $(a.id) : z && pareils(z)[rang];
       if (b && !b.disabled && b.offsetParent) b.focus({ preventScroll: true });
     };
+  }
+
+  // ---------- Au démarrage : la dernière classe vue, sans attendre la connexion ----------
+  garde = lireGarde();
+  if (garde && garde.classes.length && !/^#rejoindre-/i.test(location.hash)) {
+    const a = lireAdresse(), c = garde.classes.find(x => x.code === a.code) || (a.code ? null : garde.classes[0]);
+    if (c && garde.par[c.code] && garde.par[c.code].eleves) { classes = garde.classes; partie = a.partie || "eleves"; ouvrirClasse(c.code); }
   }
 })();

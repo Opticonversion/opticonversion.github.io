@@ -400,7 +400,7 @@ select option { background: var(--carte); }
 /* ---------- 7. Barres de progression (essentiel.js : creerBarreProgression) ---------- */
 /* Partie pleine = réussies ; partie claire = faites mais ratées ; vide = à découvrir */
 .barre { height: 6px; border-radius: 6px; background: var(--creux); overflow: hidden; margin-bottom: 14px; }
-.barre-remplie { height: 100%; border-radius: 6px; background: var(--or-vif); transition: width 700ms var(--sortie); }
+.barre-remplie { height: 100%; border-radius: 6px; background: var(--or-vif); transition: width 200ms var(--sortie); }
 .barre.grosse { height: 10px; border-radius: 10px; margin-bottom: 12px; }
 .progression-bloc { margin: 0 0 16px; }
 .progression-bloc:last-child { margin-bottom: 0; }
@@ -408,7 +408,7 @@ select option { background: var(--carte); }
 .progression-titre { font-weight: 700; }
 .progression-pct { font-family: var(--titre); font-size: 1.4rem; font-weight: 600; color: var(--or-clair); font-variant-numeric: lining-nums tabular-nums; }
 .progression-barre { display: flex; height: 10px; border-radius: 10px; overflow: hidden; background: var(--creux); }
-.progression-barre span { display: block; width: 0; height: 100%; transition: width 900ms var(--sortie); }
+.progression-barre span { display: block; width: 0; height: 100%; transition: width 200ms var(--sortie); }
 .progression-barre .part-reussies { background: var(--or-vif); }
 .progression-barre .part-ratees { background: rgba(var(--or-rgb), 0.32); }
 .progression-detail { display: block; margin-top: 7px; color: var(--doux); font-size: 0.84rem; text-wrap: pretty; }
@@ -2238,7 +2238,7 @@ footer .pied-liens { margin-left: auto; }
 /* Une seule idée : la MISE AU POINT. Ce qui arrive est flou, puis devient net, comme derrière une lentille. */
 @keyframes net { from { opacity: 0; filter: blur(10px); transform: translateY(10px) scale(0.985); } to { opacity: 1; filter: none; transform: none; } }
 /* monte part de 0.35 (pas de 0) : si l'animation ne se lance pas (onglet figé, robot de Google), le titre et l'intro restent lisibles. */
-@keyframes monte { from { opacity: 0.35; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes monte { from { opacity: 0.6; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(var(--vert-rgb), 0.5); } 100% { box-shadow: 0 0 0 14px rgba(var(--vert-rgb), 0); } }
 @keyframes secoue { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-7px); } 40% { transform: translateX(7px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(4px); } }
 @keyframes saute { from { opacity: 0; transform: translateY(34px) scale(0.6) rotate(-10deg); } to { opacity: 1; transform: none; } }
@@ -2257,8 +2257,16 @@ footer .pied-liens { margin-left: auto; }
 @keyframes net-arrive { from { opacity: 0; filter: blur(16px); transform: scale(0.985); } }
 ::view-transition-group(onglet) { animation-duration: 420ms; animation-timing-function: var(--sortie); }
 
-/* À l'arrivée, les blocs du haut de page se posent l'un après l'autre (--d = rang dans la cascade) */
-.apparait { animation: monte 620ms var(--sortie) both; animation-delay: calc(min(var(--d, 0), 8) * 55ms); }
+/* À l'arrivée, les blocs se posent tous ensemble et vite (24 déc. 2026, David : une page doit être là tout de suite).
+   L'ancienne cascade (--d = rang) retenait le bas de la page jusqu'à 1 s ; --d, encore écrit dans les pages, ne sert plus. */
+.apparait { animation: monte 180ms var(--sortie) both; }
+/* Page remplie par JavaScript, pas encore prête (fond.js, data-attente) : ce qui va changer de taille reste caché, à sa
+   place, au lieu de sauter sous les yeux ; et l'état de départ se pose sans transition. */
+html[data-attente] :is(main > :not(.tete-doree, h1, .sous-titre), main .tete-doree .tableau, body > footer) { visibility: hidden; }
+html[data-attente] body * { transition: none !important; }
+/* L'en-tête doré a déjà la hauteur de sa carte remplie (Définitions, et l'Atelier sur téléphone) */
+html[data-attente] .page-definitions .tete-doree { min-height: 419px; box-sizing: border-box; }
+@media (max-width: 720px) { html[data-attente] :is(.page-definitions, .page-atelier) .tete-doree { min-height: 466px; box-sizing: border-box; } }
 /* Dans une page déjà ouverte (question suivante, carte suivante) : mise au point */
 #zone.apparait, .indice.apparait { animation: net 480ms var(--sortie) both; animation-delay: 0ms; }
 /* Les personnages respirent */

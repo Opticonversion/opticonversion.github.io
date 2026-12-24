@@ -22,7 +22,7 @@ main.page-b > .tete-doree { position: relative; overflow: hidden; max-width: non
 .tableau-rang strong { font: 900 1.9rem/1.1 var(--titre); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .tableau .bouton { display: flex; justify-content: center; width: 100%; margin: 16px 0 0; padding: 13px 16px; font-size: 1.2rem; line-height: 1.2; text-align: center; }
 .trait-plein { display: block; height: 12px; margin: 10px 0 0; overflow: hidden; background: var(--creux); border-radius: 7px; }
-.trait-plein > i { display: block; height: 100%; background: rgb(var(--accent-rgb)); border-radius: 7px; transition: width 900ms var(--sortie); }
+.trait-plein > i { display: block; height: 100%; background: rgb(var(--accent-rgb)); border-radius: 7px; transition: width 200ms var(--sortie); }
 /* Sans tableau : le compagnon passe à droite, le titre prend la place */
 .tete-doree:not(:has(.tableau)) .td-dedans { min-height: 250px; }
 .tete-doree:not(:has(.tableau)) .tete-compagnon { right: 130px; }
@@ -95,7 +95,7 @@ body:has(> main.page-b) > :is(.lien-prof, .lien-pack) { position: absolute; z-in
 .apres-echelle details { max-width: 62ch; } .apres-echelle details[open] { flex-basis: 100%; max-width: 72ch; }
 .apres-echelle summary { display: flex; align-items: center; min-height: 44px; color: var(--texte); font-weight: 700; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; list-style: none; }
 .apres-echelle summary::-webkit-details-marker { display: none; }
-@media (prefers-reduced-motion: no-preference) { .essai-dessin { transition: rotate 260ms var(--sortie), scale 260ms var(--sortie); } .essai:hover .essai-dessin { rotate: -7deg; scale: 1.1; } .essai-trait i { transition: width 900ms var(--sortie); } }
+@media (prefers-reduced-motion: no-preference) { .essai-dessin { transition: rotate 260ms var(--sortie), scale 260ms var(--sortie); } .essai:hover .essai-dessin { rotate: -7deg; scale: 1.1; } .essai-trait i { transition: width 200ms var(--sortie); } }
 @media (min-width: 721px) and (max-width: 1020px) {
   .r1 .essai-nom { font-size: 4.4rem; } .r2 .essai-nom { font-size: 2rem; } .r2 small { font-size: 0.98rem; } .r2 .essai { padding: 14px 18px 34px; } .r2 .essai-trait { left: 18px; right: 18px; } .r2 .essai-dessin { display: none; }
   .r3 .essai-nom { padding-right: 0; font-size: 1.5rem; } .r3 .essai-dessin { display: none; } .r3 .essai-short { position: absolute; top: 10px; right: 10px; } .r4 { grid-column: span 6; } .r5 { grid-column: span 4; }
@@ -397,7 +397,7 @@ html[data-fond="nuit"] .def-gain u:not(.neuf) { background: #8fa0c2; }
 .page-calculs .tous-les-outils { display: none; }
 @media (prefers-reduced-motion: no-preference) {
   .page-calculs .sommaire-calculs a { transition: transform 140ms var(--sortie), border-color var(--vite); } .page-calculs .sommaire-calculs a:hover { transform: translateX(4px); } .page-calculs .sommaire-calculs a:active { transform: translateY(2px); }
-  .page-calculs .calculateur.ouvert { animation: outil-arrive 260ms var(--sortie); } @keyframes outil-arrive { from { opacity: 0; transform: translateY(8px); } }
+  .page-calculs .calculateur.ouvert { animation: outil-arrive 180ms var(--sortie); } @keyframes outil-arrive { from { opacity: 0; transform: translateY(8px); } }
 }
 @media (max-width: 1020px) { .page-calculs .deux-colonnes { grid-template-columns: 220px minmax(0, 1fr); gap: 20px; } .page-calculs .calculateur { padding: 20px 20px 14px; } .page-calculs .calculateur .champs { grid-template-columns: repeat(3, minmax(0, 1fr)); } #prismes-composer .champs { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } .page-calculs .sommaire-calculs a { font-size: 1rem; } }
 @media (max-width: 720px) {

@@ -2,7 +2,7 @@
 // Service worker : le site marche aussi sans internet (appli installée)
 // ---------------------------------------------------------------------
 // - Les pages : on demande toujours d'abord au réseau (le site en ligne est la vérité) ;
-//   sans réseau, ou s'il ne répond pas en 4 s, on sert la copie gardée.
+//   sans réseau, ou s'il ne répond pas en 1 s, on sert la copie gardée.
 // - Les .js et .css portent leur empreinte (?v=…) : une adresse = un contenu. On garde
 //   chaque version telle quelle ; une nouvelle publication appelle de nouvelles adresses.
 // - Images, polices, sons : la copie gardée d'abord, le réseau sinon.
@@ -13,9 +13,9 @@
 // =====================================================================
 
 // <versionner> (partie écrite par versionner.py, ne pas modifier à la main)
-const VERSION = "5f69e4d271";
+const VERSION = "8f781a1a38";
 const FICHIERS = [
-  "accueil.css?v=5c01ed87",
+  "accueil.css?v=d7b74489",
   "accueil.js?v=626c42ff",
   "amis.html",
   "amis.js?v=51842d50",
@@ -33,7 +33,7 @@ const FICHIERS = [
   "compagnon-vivant.js?v=453d08be",
   "compagnons-anime.js?v=3faac8ae",
   "compte.html",
-  "compte.js?v=b331c3a7",
+  "compte.js?v=9372e2b7",
   "compter.js?v=234d3f31",
   "conditions-de-vente.html",
   "confidentialite.html",
@@ -70,7 +70,7 @@ const FICHIERS = [
   "fiche-prentice.html",
   "fiche-reglementation.html",
   "fiches.css?v=2a483049",
-  "fond.js?v=a49cb490",
+  "fond.js?v=0e22dfe2",
   "gestion.html",
   "gestion.js?v=bc28ec8d",
   "histoire.css?v=8d2d048c",
@@ -326,7 +326,7 @@ const FICHIERS = [
   "montures.js?v=7da1b515",
   "notions.html",
   "optique.js?v=968042ca",
-  "pages.css?v=64b29751",
+  "pages.css?v=ac4bb3c2",
   "pdf-u3.html",
   "pdf-u41.html",
   "pdf-u42.html",
@@ -339,10 +339,10 @@ const FICHIERS = [
   "polices/nunito.woff2",
   "polices/public-sans.woff2",
   "pour-les-profs.html",
-  "prof.css?v=4504c5b2",
+  "prof.css?v=a8735e41",
   "prof.html",
-  "prof.js?v=5cd8c980",
-  "qcm.css?v=3684aea6",
+  "prof.js?v=3fe4fbaf",
+  "qcm.css?v=5c31a8cb",
   "qcm.html",
   "qr.js?v=bc3e300c",
   "questions-U3.js?v=9da95e67",
@@ -392,7 +392,7 @@ const FICHIERS = [
   "specificites-U42.js?v=33080df6",
   "specificites-U43.js?v=d64dab99",
   "specificites-U5.js?v=67020765",
-  "style.css?v=1edfacd2",
+  "style.css?v=cb49f98a",
   "sujets-U3.js?v=57dee90f",
   "sujets-U41.js?v=85599410",
   "sujets-U42.js?v=c6f50368",
@@ -412,13 +412,40 @@ const FICHIERS = [
 // </versionner>
 
 const CACHE = "opticonversion-" + VERSION;
-const DELAI_PAGE = 4000;
+const DELAI_PAGE = 1000;
+
+// Remplit le nouveau cache. Un .js ou .css dont l'adresse (?v=empreinte) n'a pas changé est repris de l'ancien cache,
+// sans rien télécharger, après avoir vérifié que son contenu a bien cette empreinte. Les autres fichiers sont
+// redemandés au serveur, qui répond « pas changé » quand c'est le cas (no-cache). Quatre à la fois seulement : avant le
+// 24 déc. 2026, chaque mise à jour retéléchargeait les 394 fichiers d'un coup, pendant que l'élève naviguait.
+const A_LA_FOIS = 4;
+async function empreinteJuste(rep, v) {
+  const h = new Uint8Array(await crypto.subtle.digest("SHA-256", await rep.clone().arrayBuffer()));
+  return [...h.slice(0, 4)].map(o => o.toString(16).padStart(2, "0")).join("") === v;      // comme versionner.py
+}
+async function garnir(cache) {
+  const noms = (await caches.keys()).filter(n => n.startsWith("opticonversion-") && n !== CACHE);
+  const anciens = await Promise.all(noms.map(n => caches.open(n)));
+  const reste = FICHIERS.slice();
+  const suivant = async () => {
+    for (let f; (f = reste.shift());) {
+      const v = (f.match(/\?v=(\w+)$/) || [])[1];
+      let rep = null;
+      if (v) for (const a of [cache, ...anciens]) {
+        const garde = await a.match(f);
+        if (garde && await empreinteJuste(garde, v).catch(() => false)) { rep = garde; break; }
+      }
+      if (!rep) rep = await fetch(new Request(f, { cache: "no-cache" }));
+      if (!rep.ok) throw new Error(f + " : " + rep.status);
+      await cache.put(f, rep);
+    }
+  };
+  await Promise.all(Array.from({ length: A_LA_FOIS }, suivant));
+}
 
 self.addEventListener("install", event => {
   event.waitUntil((async () => {
-    const cache = await caches.open(CACHE);
-    // cache: "reload" : on prend les fichiers sur le serveur, pas dans le cache du navigateur
-    await cache.addAll(FICHIERS.map(f => new Request(f, { cache: "reload" })));
+    await garnir(await caches.open(CACHE));
     // La nouvelle version prend la main tout de suite : les pages déjà ouvertes affichent
     // un bandeau « Nouvelle version » (appli.js) et l'élève recharge quand il veut.
     await self.skipWaiting();
@@ -453,7 +480,7 @@ async function page(event) {
     try { return await reseau; }
     catch (e) { return horsLigne(); }
   }
-  // Une copie existe : le réseau a 4 s pour répondre, sinon on sert la copie
+  // Une copie existe : le réseau a 1 s pour répondre, sinon on sert la copie
   // (le réseau continue en arrière-plan et met la copie à jour pour la prochaine fois).
   reseau.catch(() => {});
   event.waitUntil(reseau.catch(() => {}));

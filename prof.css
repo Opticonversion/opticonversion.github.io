@@ -173,7 +173,7 @@ main.page-prof > .aide:last-of-type { max-width: none; margin-top: 30px; }
 .serie-classe-part b { display: block; margin-bottom: 1px; font: 900 1.4rem/1.2 var(--titre); letter-spacing: -0.01em; color: var(--texte); font-variant-numeric: tabular-nums lining-nums; }
 .serie-jauge { height: 8px; border-radius: 999px; background: var(--creux); overflow: hidden; }
 /* La moyenne de la classe : rouge jusqu'au tiers des points, orange jusqu'aux deux tiers, vert au-delà (prof.js, majResume) */
-.serie-jauge-part { display: block; width: 0; height: 100%; border-radius: 999px; background: var(--bord-fort); transition: width 0.5s ease; }
+.serie-jauge-part { display: block; width: 0; height: 100%; border-radius: 999px; background: var(--bord-fort); transition: width 0.2s ease; }
 .serie-jauge-part.faible { background: var(--rouge-trait); }
 .serie-jauge-part.moyen { background: #e08a1e; }
 .serie-jauge-part.bon { background: var(--vert-trait); }

@@ -20,7 +20,7 @@
 <!-- fin du partage -->
 <meta name="theme-color" content="#edc063">
 <meta name="color-scheme" content="light"><style>html { background: #fff8ea; } html[data-fond="nuit"] { background: #111722; }</style><!-- fond crème dès la première image : pas de flash entre deux pages -->
-<script src="fond.js?v=a49cb490"></script>
+<script src="fond.js?v=0e22dfe2" data-attente></script>
 <link rel="icon" href="img/icone-onglet-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="img/icone-onglet.svg" type="image/svg+xml">
 <link rel="preload" href="polices/atkinson-hyperlegible-next.woff2" as="font" type="font/woff2" crossorigin>
@@ -37,11 +37,11 @@
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js">
-<link rel="stylesheet" href="style.css?v=1edfacd2">
-<link rel="stylesheet" href="qcm.css?v=3684aea6">
+<link rel="stylesheet" href="style.css?v=cb49f98a">
+<link rel="stylesheet" href="qcm.css?v=5c31a8cb">
 <!-- Espace prof en clair (4 déc. 2026) : l'écran où un prof crée ou modifie une série de classe (#creer/classe/CODE, #mes-series/classe/CODE,
      #modifier/classe/CODE/id) passe dans le monde clair de prof.html. La feuille ne compte que sur ces adresses. -->
-<link rel="stylesheet" href="prof.css?v=4504c5b2" media="not all" id="feuille-prof">
+<link rel="stylesheet" href="prof.css?v=a8735e41" media="not all" id="feuille-prof">
 <script>(function () { function monde() { var c = /^#(creer|modifier|mes-series)\/classe\//.test(location.hash), h = document.documentElement, l = document.getElementById("feuille-prof"); if (c) h.setAttribute("data-monde", "classe"); else h.removeAttribute("data-monde"); if (l) l.media = c ? "all" : "not all"; } monde(); addEventListener("hashchange", monde); })();</script>
 </head>
 <body>
@@ -4121,6 +4121,7 @@
   repriseAuChargement = false;
   pageChargee = true;
 </script>
+<script>Fond.pret();</script>
 <script src="lettre.js?v=94b55957" defer></script>
 <script src="compter.js?v=234d3f31" defer></script>
 <script src="vivant.js?v=a68ef2c9" defer></script>
@@ -4128,7 +4129,7 @@
 <script src="appli.js?v=d46115d9" defer></script>
 <script src="volet-amis.js?v=4551a542" defer></script>
 <script src="sons.js?v=7c1ac3db" defer></script>
-<script type="module" src="compte.js?v=b331c3a7"></script>
+<script type="module" src="compte.js?v=9372e2b7"></script>
 <!-- Mesure d'audience anonyme, sans cookies (GoatCounter) -->
 <script data-goatcounter="https://opticonversion.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>

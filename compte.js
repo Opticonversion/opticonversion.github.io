@@ -1458,7 +1458,10 @@ async function demarrer() {
       t.set(ref, Object.assign(miseAJour(snap.exists() ? snap.data() : null), { maj: F.serverTimestamp() }));
       return { nouveau: !snap.exists() };
     });
-    const r = await Coffre.synchroniser(utilisateur.uid, transaction, window.migrerAnciennesCles);
+    const uid = utilisateur.uid;
+    const r = await Coffre.synchroniser(uid, transaction, window.migrerAnciennesCles);
+    // Déconnecté pendant l'envoi : la synchronisation vient de noter ce navigateur comme connecté, on le défait
+    if (!utilisateur) { Coffre.quitterCompte(uid); return; }
     Amis.envoyerResume().catch(e => console.error(e));
     Classe.envoyer().catch(e => console.error(e));      // espace prof : résumé envoyé à la classe de l'élève, s'il en a une
     if (r.nouveau) window.compter?.("compte-cree", "Compte créé");     // statistiques anonymes (compter.js)
@@ -1514,6 +1517,8 @@ async function demarrer() {
     const autreCompteEfface = u ? Coffre.preparerCompte(u.uid) : false;
     utilisateur = u;
     window.compteUid = u ? u.uid : null;
+    // Les classes gardées par l'espace prof dans cet onglet (prof.js, sessionStorage « prof-garde ») sont à ce compte seulement
+    try { const g = sessionStorage.getItem("prof-garde"); if (g && (!u || JSON.parse(g).uid !== u.uid)) sessionStorage.removeItem("prof-garde"); } catch (e) {}
     window.dispatchEvent(new CustomEvent("compte-change", { detail: { uid: window.compteUid } }));
     // Mes amis : la pastille du profil (demande d'ami en attente), d'après l'aperçu gardé 5 minutes
     if (u) Amis.apercu().catch(e => console.error(e));
@@ -1579,6 +1584,7 @@ async function demarrer() {
   const bDeconnexion = document.getElementById("bouton-deconnexion");
   if (bDeconnexion) bDeconnexion.addEventListener("click", async () => {
     const uid = utilisateur ? utilisateur.uid : null;
+    try { sessionStorage.removeItem("prof-garde"); } catch (e) {}
     await A.signOut(auth);
     Coffre.quitterCompte(uid);           // le travail resté ici reste à ce compte : il n'ira jamais dans un autre (coffre.js)
     ui.sauvegarde(false);

@@ -109,7 +109,7 @@ main.qcm:not(.page-epreuve) .corps-epreuve, main.vue-specificites .corps-epreuve
 #themes .theme .etoile { color: var(--or); font-size: 0.8em; }
 #themes .th-barre { display: block; height: 12px; margin: auto 0 7px; overflow: hidden; background: var(--creux); border-radius: 7px; }
 #themes b + .th-barre { margin-top: auto; }
-#themes .th-barre i { display: block; height: 100%; background: rgb(var(--accent-rgb)); border-radius: 7px; transition: width 700ms var(--sortie); }
+#themes .th-barre i { display: block; height: 100%; background: rgb(var(--accent-rgb)); border-radius: 7px; transition: width 200ms var(--sortie); }
 #themes .compte-theme { margin: 0; color: var(--doux); font-size: 1rem; font-weight: 400; opacity: 1; }
 #themes .compte-theme .court { display: none; }
 #themes .theme.fini, #themes .theme.fini:not(.actif) { background: #e2f5e9; border-color: #2c9a63; }
