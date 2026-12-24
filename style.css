@@ -360,6 +360,21 @@ html[data-fond="nuit"] .entete > .lien-prof.espace-prof:hover { background: rgba
   .entete nav a { padding-left: 0; padding-right: 0; font-size: 0.68rem; letter-spacing: -0.03em; }
 }
 
+/* DESSINS : début (écrit par notes/maquettes/dessins/poser.py, ne pas retoucher à la main) */
+/* Un petit objet dessiné, comme au menu : <span class="dessin d-qcm" aria-hidden="true"></span> */
+.dessin { display: inline-block; flex: none; width: 30px; height: 30px; background: var(--i) center / contain no-repeat; }
+.d-essentiel { --i: var(--m-essentiel); }
+.d-histoire { --i: var(--m-histoire); }
+.d-qcm { --i: var(--m-qcm); }
+.d-definitions { --i: var(--m-definitions); }
+.d-traces { --i: var(--m-traces); }
+.d-outils { --i: var(--m-outils); }
+.d-prof { --i: var(--m-prof); }
+.d-sujet { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='4' y='2.5' width='20' height='27' rx='2.5' fill='%23fff' stroke='%23d8bd85' stroke-width='1.2'/%3E%3Cpath d='M20 2.5h1.500a2.5 2.5 0 0 1 2.5 2.500v22a2.5 2.5 0 0 1-2.5 2.500H20z' fill='%23e8cf9c'/%3E%3Cpath d='M8 13h9M8 17.500h9M8 22h6' stroke='%23b9ad93' stroke-width='1.9' stroke-linecap='round'/%3E%3Ccircle cx='9.7' cy='7.3' r='2.7' fill='none' stroke='%23e4574a' stroke-width='1.8'/%3E%3Cpath d='M14.5 7.300h3.5' stroke='%23e4574a' stroke-width='1.8' stroke-linecap='round'/%3E%3Cpath d='M27.5 9.500l3 1.7-7 12.6-3.7 2.4.7-4.100z' fill='%235aa9dc'/%3E%3Cpath d='M27.5 9.500l3 1.7-1.4 2.5-3-1.700z' fill='%23e98263'/%3E%3Cpath d='M20.5 22.100l3 1.7-3.7 2.400z' fill='%23f6d9a8'/%3E%3C/svg%3E"); }
+.d-flamme { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16.5 2c1 5 8.5 8.5 8.5 17a9 9 0 0 1-18 .500c0-4 2-6 3.5-8.5.7 1.5 1.5 2.3 2.5 2.800C12.5 9.5 13.5 5 16.5 2z' fill='%23f0672f'/%3E%3Cpath d='M16.3 13c.8 3 4.7 4.5 4.7 9a5 5 0 0 1-10 0c0-2.2 1-3.3 2-4.5.5.9 1 1.3 1.7 1.5-.1-2 .3-4 1.6-6z' fill='%23ffc53d'/%3E%3Cpath d='M16 21c.5 1.3 2 2 2 3.800a2 2 0 0 1-4 0c0-1.5 1.3-2.3 2-3.800z' fill='%23fff3cf'/%3E%3C/svg%3E"); }
+.d-valide { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13.5' fill='%233fae74'/%3E%3Cpath d='M16 2.500a13.5 13.5 0 0 1 0 27z' fill='%232f9660'/%3E%3Cpath d='M9.5 16.500l4.7 4.7 8.6-9.6' fill='none' stroke='%23fff' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+/* DESSINS : fin */
+
 /* ---------- 4. Cartes et sections ---------- */
 section, .carte {
   position: relative;
@@ -2151,7 +2166,7 @@ main.page-atelier.en-jeu { max-width: min(1240px, max(900px, calc((100vh - 404px
 /* Ma classe et Mes amis : une ligne chacun (icône, titre et phrase, bouton) */
 .ligne-profil { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 14px; padding: 16px 18px; }
 .ligne-ico { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: var(--fond-2); border: 1px solid var(--bord-fort); color: var(--or-clair); }
-.ligne-ico .ico { width: 22px; height: 22px; }
+.ligne-ico .dessin { width: 32px; height: 32px; }
 .ligne-texte { flex: 1 1 0; min-width: 6em; }
 .ligne-texte h2 { margin: 0; font-size: 1.1rem; }
 .ligne-texte p { margin: 2px 0 0; color: var(--doux); font-size: 0.9rem; line-height: 1.35; }
@@ -2194,7 +2209,7 @@ main.page-atelier.en-jeu { max-width: min(1240px, max(900px, calc((100vh - 404px
 .reglages-profil > details > summary::-webkit-details-marker { display: none; }
 .reglages-profil > details > summary::after { content: "+"; margin-left: auto; color: var(--or); font-size: 1.4rem; line-height: 1; }
 .reglages-profil > details[open] > summary::after { content: "−"; }
-.reglages-profil > details > summary > .ico { width: 22px; height: 22px; color: var(--or-clair); }
+.reglages-profil > details > summary > .dessin { width: 28px; height: 28px; }
 .reglages-titre { font-family: var(--titre); font-weight: 900; font-size: 1.2rem; }
 .reglages-quoi { color: var(--doux); font-size: 0.85rem; }
 .reglages-dedans { padding: 0 20px 20px; }
@@ -3886,8 +3901,7 @@ nav a.lien-compte:not(.avec-avatar) .flamme-compte { left: 14px; }
 .missions .mission { display: grid; grid-template-columns: 34px 1fr auto; align-items: center; gap: 4px 12px; padding: 10px 0; color: var(--texte); text-decoration: none; }
 .missions a.mission:hover .m-texte { color: var(--or-clair); }
 .missions a.mission:focus-visible { outline: 3px solid var(--or-clair); outline-offset: 2px; border-radius: 10px; }
-.missions .m-ico { grid-row: span 2; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: rgba(var(--voile), .06); color: var(--or-clair); }
-.missions .m-ico svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.missions .m-ico { grid-row: span 2; display: block; width: 34px; height: 34px; }
 .missions .m-texte { font-weight: 600; font-size: .96rem; }
 .missions .m-compte { color: var(--doux); font-size: .88rem; font-variant-numeric: tabular-nums; }
 .missions .m-barre { grid-column: 2 / -1; height: 7px; border-radius: 7px; background: var(--creux); overflow: hidden; }
@@ -3896,7 +3910,6 @@ nav a.lien-compte:not(.avec-avatar) .flamme-compte { left: 14px; }
 @keyframes mission-avance { from { width: var(--avant, 0%); } }
 .missions .vient-de-finir .m-ico { animation: mission-finie 520ms 1150ms var(--rebond) backwards; }
 @keyframes mission-finie { from { transform: scale(0.4) rotate(-30deg); background: var(--creux); } }
-.missions .faite .m-ico { background: var(--or-vif); color: var(--encre); }
 .missions .faite .m-texte { color: var(--doux); }
 .missions .faite .m-compte { color: var(--or-clair); font-weight: 700; }
 .ecran-flamme .missions { width: 100%; max-width: 22rem; margin: 0; }

@@ -487,13 +487,7 @@ function afficherBulleAccueil() {
 // Trois petites missions par jour, tirées de quatre (une revient chaque jour à tour de rôle en repos) : il y a toujours
 // au moins une mission de QCM. Comptées sur cet appareil : bonnes réponses du jour (« jours »), définitions récitées
 // aujourd'hui (« definitions »), niveaux de l'Atelier et meilleure suite de justes (« missions », essentiel.js).
-const ICONES_MISSION = {
-  juste: '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/>',
-  affilee: '<path d="M5 17l4-5 3 3 6-8"/><path d="M14 7h4v4"/>',
-  atelier: '<path d="M3 12h18M12 4c2.5 2.5 2.5 13.5 0 16M12 4c-2.5 2.5-2.5 13.5 0 16"/>',
-  definitions: '<rect x="7" y="3" width="12" height="15" rx="2.5"/><path d="M5 7v11.5A2.5 2.5 0 0 0 7.5 21H15"/>',
-  fait: '<path d="M6 12.5l4 4 8-9"/>'
-};
+const ICONES_MISSION = { juste: "qcm", affilee: "flamme", atelier: "traces", definitions: "definitions", fait: "valide" };   // dessins : .d-… (style.css)
 function missionsDuJour() {
   const k = jourLocal(), m = Coffre.lireJson("missions"), compte = m.le === k ? m : {};
   const jour = Coffre.lireJson("jours")[k] || {};
@@ -534,7 +528,7 @@ function creerMissions(options) {
     corps.className = "mission";
     if (x.lien) corps.href = x.lien;
     const n = Math.min(x.n, x.cible);
-    corps.innerHTML = '<span class="m-ico" aria-hidden="true"><svg viewBox="0 0 24 24">' + ICONES_MISSION[x.faite ? "fait" : x.id] + '</svg></span>' +
+    corps.innerHTML = '<span class="m-ico dessin d-' + ICONES_MISSION[x.faite ? "fait" : x.id] + '" aria-hidden="true"></span>' +
       '<span class="m-texte"></span><span class="m-compte" aria-hidden="true"></span>' +
       (x.lien ? '<span class="m-aller" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></span>' : "") +
       '<span class="m-barre" aria-hidden="true"><i></i></span>';

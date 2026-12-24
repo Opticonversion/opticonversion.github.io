@@ -33,8 +33,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Opticonversion">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<link rel="stylesheet" href="style.css?v=f26d7b04">
-<link rel="stylesheet" href="pages.css?v=846679fb">
+<link rel="stylesheet" href="style.css?v=5318c953">
+<link rel="stylesheet" href="pages.css?v=d0baf922">
 </head>
 <body data-rafraichir="oui">
 <header class="entete">
@@ -140,7 +140,7 @@
     <!-- Espace prof : la classe de l'élève (classe.html), ou l'espace du prof (prof.html) ; compte.js : window.Classe, window.Prof.
          Une ligne : un élève qui n'est dans aucune classe touche « J'ai un code » pour taper le code donné par son prof (script plus bas) -->
     <section class="ligne-profil apparait" style="--d:3" id="bloc-ma-classe" hidden aria-labelledby="titre-ma-classe">
-      <span class="ligne-ico" aria-hidden="true"><span class="ico i-drapeau"></span></span>
+      <span class="ligne-ico" aria-hidden="true"><span class="dessin d-prof"></span></span>
       <div class="ligne-texte">
         <h2 id="titre-ma-classe">Ma classe</h2>
         <p id="ma-classe-texte" role="status"></p>
@@ -180,7 +180,7 @@
 
     <!-- Mes amis : la page amis.html ; ici seulement le nombre d'amis et de demandes (compte.js : window.Amis) -->
     <section class="ligne-profil apparait" style="--d:3" aria-labelledby="titre-profil-amis">
-      <span class="ligne-ico" aria-hidden="true"><span class="ico i-main"></span></span>
+      <span class="ligne-ico" aria-hidden="true"><span class="dessin d-amis"></span></span>
       <div class="ligne-texte">
         <h2 id="titre-profil-amis">Mes amis</h2>
         <p id="profil-amis-texte">Leur progression en résumé, avec un code ami.</p>
@@ -201,7 +201,7 @@
   <!-- Réglages, tout en bas et fermés : mon compte (connecté), affichage, nouveautés par e-mail, espace prof, confidentialité -->
   <section class="reglages-profil apparait" style="--d:4">
     <details id="reglages">
-      <summary><span class="ico i-boussole" aria-hidden="true"></span><span class="reglages-titre">Réglages</span><span class="reglages-quoi">Compte, affichage, nouveautés</span></summary>
+      <summary><span class="dessin d-reglages" aria-hidden="true"></span><span class="reglages-titre">Réglages</span><span class="reglages-quoi">Compte, affichage, nouveautés</span></summary>
       <div class="reglages-dedans">
         <div class="reglage" id="compte-connecte" hidden>
           <h3>Mon compte</h3>
@@ -289,7 +289,7 @@
 <script src="coffre.js?v=8931d9a5"></script>
 <script src="icones-matieres.js?v=22087986"></script>
 <script src="essentiel.js?v=9e580c84"></script>
-<script src="rythme.js?v=a9334961"></script>
+<script src="rythme.js?v=4b560096"></script>
 <script>
   // ---------- Profil : gardé dans le navigateur, et en ligne si l'élève est connecté ----------
   const $ = id => document.getElementById(id);

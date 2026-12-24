@@ -37,8 +37,8 @@
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js">
-<link rel="stylesheet" href="style.css?v=f26d7b04">
-<link rel="stylesheet" href="qcm.css?v=9d1435af">
+<link rel="stylesheet" href="style.css?v=5318c953">
+<link rel="stylesheet" href="qcm.css?v=28b50c22">
 <!-- Espace prof en clair (4 déc. 2026) : l'écran où un prof crée ou modifie une série de classe (#creer/classe/CODE, #mes-series/classe/CODE,
      #modifier/classe/CODE/id) passe dans le monde clair de prof.html. La feuille ne compte que sur ces adresses. -->
 <link rel="stylesheet" href="prof.css?v=a8735e41" media="not all" id="feuille-prof">
@@ -164,7 +164,7 @@
 <script src="coffre.js?v=8931d9a5"></script>
 <script src="icones-matieres.js?v=22087986"></script>
 <script src="essentiel.js?v=9e580c84"></script>
-<script src="rythme.js?v=a9334961"></script>
+<script src="rythme.js?v=4b560096"></script>
 <script src="diosl-anime.js?v=dffd9af8"></script>
 <script src="linouche-anime.js?v=fdc25189"></script>
 <script src="compagnons-anime.js?v=3faac8ae"></script>
@@ -2470,7 +2470,7 @@
     const ligne = (rayon, icone, texte, detail, chiffre, cible) => {
       const a = document.createElement(typeof cible === "string" ? "a" : "button");
       a.className = "lien-avant";
-      a.innerHTML = '<span class="rond"><span class="ico ' + icone + '" aria-hidden="true"></span></span><span class="lien-avant-mot"><b></b><small></small></span><em></em>';
+      a.innerHTML = '<span class="rond"><span class="dessin ' + icone + '" aria-hidden="true"></span></span><span class="lien-avant-mot"><b></b><small></small></span><em></em>';
       a.querySelector("b").textContent = texte;
       a.querySelector("small").textContent = detail;
       a.querySelector("em").textContent = chiffre || "";
@@ -2479,9 +2479,9 @@
       return a;
     };
     const dues = questionsARevoir().filter(q => q.epreuve === code).length;
-    if (dues) ligne(entrainer, "i-calendrier", "À revoir", "Tes questions ratées, au bon moment.", dues + (dues > 1 ? " questions" : " question"), "#a-revoir/" + code).classList.add("lien-revoir");
-    if (casDe(code).length) ligne(entrainer, "i-cartes", "Cas pratiques", "Un client, plusieurs questions à la suite.", "", "#" + code + "/cas").dataset.compte = "cas";
-    if (entrainementDe(code).length) ligne(entrainer, "i-valide", "Entraînement", "Des questions en plus, pour refaire un thème.", "", "#" + code + "/entrainement").dataset.compte = "entrainement";
+    if (dues) ligne(entrainer, "d-revoir", "À revoir", "Tes questions ratées, au bon moment.", dues + (dues > 1 ? " questions" : " question"), "#a-revoir/" + code).classList.add("lien-revoir");
+    if (casDe(code).length) ligne(entrainer, "d-cas", "Cas pratiques", "Un client, plusieurs questions à la suite.", "", "#" + code + "/cas").dataset.compte = "cas";
+    if (entrainementDe(code).length) ligne(entrainer, "d-cible", "Entraînement", "Des questions en plus, pour refaire un thème.", "", "#" + code + "/entrainement").dataset.compte = "entrainement";
     // L'examen blanc (examen.js), sur toutes les épreuves ; le sujet blanc, seulement si l'épreuve en a un (sujets-XX.js).
     // Leur résumé (« 25 questions · 50 min · meilleure note 13,5 / 20 ») : le nombre dans la phrase, la durée ou la note à droite
     const examen = (icone, nom, phrase, resume, adresse) => {
@@ -2491,13 +2491,13 @@
     };
     if (typeof Examen !== "undefined" && Examen.existe(code)) {
       const r = Examen.resume(code);
-      examen("i-chrono", "Examen blanc", r.split(" · ")[0] + " mélangées.", r, "#" + code + "/examen");
+      examen("d-chrono", "Examen blanc", r.split(" · ")[0] + " mélangées.", r, "#" + code + "/examen");
     }
-    if (typeof Examen !== "undefined" && Examen.existeSujet(code)) examen("i-dossier", "Sujet blanc", "Un sujet construit comme celui du BTS, noté sur 20.", Examen.resumeSujet(code), "#" + code + "/sujet");
+    if (typeof Examen !== "undefined" && Examen.existeSujet(code)) examen("d-sujet", "Sujet blanc", "Un sujet construit comme celui du BTS, noté sur 20.", Examen.resumeSujet(code), "#" + code + "/sujet");
     // Les Spécificités : cette ligne est leur seul accès (le bloc replié n'est plus affiché sans elle)
     if (spec.dataset.existe === "1") {
       const calc = (SPECIFICITES.find(s => s.epreuve === code) || { blocs: [] }).blocs.some(b => b.type === "calculatrice");
-      const b = ligne(comprendre, calc ? "i-calcul" : "i-boussole", calc ? "Guide calculatrice" : "Spécificités",
+      const b = ligne(comprendre, calc ? "d-outils" : "d-boussole", calc ? "Guide calculatrice" : "Spécificités",
         calc ? "Les touches à utiliser, selon ton modèle." : "Normes, pièges et étapes à connaître dans cette épreuve.", "", () => {
           const ouvrir = spec.hidden || !spec.open;
           ouvrirSpecificites(ouvrir);
@@ -2509,13 +2509,13 @@
     }
     const nbShorts = shortsDeLEpreuve().length;
     if (nbShorts) {
-      const b = ligne(comprendre, "i-lecture", "Shorts", "Une notion expliquée en vidéo par DioSL.", nbShorts + (nbShorts > 1 ? " vidéos" : " vidéo"), () => ouvrirShorts(null, b));
+      const b = ligne(comprendre, "d-short", "Shorts", "Une notion expliquée en vidéo par DioSL.", nbShorts + (nbShorts > 1 ? " vidéos" : " vidéo"), () => ouvrirShorts(null, b));
       b.setAttribute("aria-haspopup", "dialog");
     }
     const etoilesDe = liste => liste.reduce((t, N) => t + (etoiles[N.id] || 0), 0);
     if (niveaux.length) {
       const g = etoilesDe(niveaux), nom = code === "U5" ? "L'œil à l'Atelier" : "Atelier des tracés";
-      ligne(comprendre, "i-crayon", nom, "Construis l'image, le site vérifie chaque rayon.", "★ " + g + " sur " + niveaux.length * 3, "traces.html#" + code)
+      ligne(comprendre, "d-traces", nom, "Construis l'image, le site vérifie chaque rayon.", "★ " + g + " sur " + niveaux.length * 3, "traces.html#" + code)
         .setAttribute("aria-label", nom + " : " + g + " étoiles sur " + niveaux.length * 3);
     }
     // Un thème qui a son chapitre à l'Atelier (Conjugaison, Chaîne des conjugués → « Chaîne des images ») :
@@ -2524,12 +2524,12 @@
     const duChapitre = chapitre ? niveaux.filter(N => N.chapitre === chapitre) : [];
     if (duChapitre.length) {
       const g = etoilesDe(duChapitre), suivant = duChapitre.find(N => !etoiles[N.id]) || duChapitre[0];
-      ligne(comprendre, "i-crayon", chapitre, "Les tracés de ton thème, à l'Atelier.", "★ " + g + " sur " + duChapitre.length * 3, "traces.html#" + suivant.id)
+      ligne(comprendre, "d-traces", chapitre, "Les tracés de ton thème, à l'Atelier.", "★ " + g + " sur " + duChapitre.length * 3, "traces.html#" + suivant.id)
         .setAttribute("aria-label", chapitre + ", chapitre de l'Atelier des tracés : " + g + " étoiles sur " + duChapitre.length * 3);
     }
     // Le mode histoire (histoire.html) : le chemin de cette épreuve, turquoise comme son onglet du menu
     const court = (EPREUVES.find(e => e.code === code) || {}).court;
-    ligne(comprendre, "i-chemin", "Mode histoire", "Avance de case en case" + (court ? " en " + court : "") + ".", "", "histoire.html#" + code).classList.add("lien-histoire");
+    ligne(comprendre, "d-histoire", "Mode histoire", "Avance de case en case" + (court ? " en " + court : "") + ".", "", "histoire.html#" + code).classList.add("lien-histoire");
     // « Vu en cours » : la phrase sous les outils ouvre la liste des thèmes, une case devant chacun
     document.getElementById("ligne-vu-en-cours").hidden = !ordinairesDe(code).length;
     afficherVuEnCours(false);
