@@ -29,7 +29,7 @@ main.page-b > .tete-doree { position: relative; overflow: hidden; max-width: non
 .tete-doree:not(:has(.tableau)) :is(h1, .sous-titre) { max-width: calc(100% - 330px); }
 /* « Vous êtes prof ? » et « Pack » : posés sur l'or, en haut à droite */
 body:has(> main.page-b) { position: relative; }
-body:has(> main.page-b) > :is(.lien-prof, .lien-pack) { position: absolute; z-index: 6; top: 68px; right: max(24px, 50% - var(--large) / 2); margin: 0; }
+body:has(> main.page-b) > :is(.lien-prof, .lien-pack) { position: absolute; z-index: 6; top: calc(var(--tete) + 6px); right: max(24px, 50% - var(--large) / 2); margin: 0; }
 @media (min-width: 721px) and (max-width: 1020px) {
   .tete-doree:has(.tableau) .tete-compagnon { display: none; }
   .tete-doree:has(.tableau) :is(h1, .sous-titre) { max-width: calc(100% - 390px); }
@@ -426,7 +426,7 @@ html[data-fond="nuit"] .def-gain u:not(.neuf) { background: #8fa0c2; }
 .tuile { padding: 14px 4px 11px; background: var(--fond-2); border-radius: 14px; text-align: center; }
 .tuile strong { display: block; font: 1000 1.75rem/1 var(--titre); color: var(--texte); white-space: nowrap; font-variant-numeric: lining-nums tabular-nums; }
 .tuile span { display: block; margin-top: 6px; font-size: 0.93rem; line-height: 1.2; color: var(--doux); }
-main.page-b > .profil { padding: 22px 26px 26px; margin-bottom: 24px; scroll-margin: 84px; }
+main.page-b > .profil { padding: 22px 26px 26px; margin-bottom: 24px; scroll-margin: calc(var(--tete) + 22px); }
 /* Deux colonnes : .cg-travail à gauche, .cg-compte puis .cg-perso à droite, l'un sous l'autre */
 .compte-grille { display: grid; grid-template-columns: minmax(0, 1fr) 376px; grid-template-rows: auto 1fr; column-gap: 24px; align-items: start; }
 .compte-grille[hidden] { display: none; }
@@ -463,7 +463,7 @@ html:not(.vue-vitrine) :is(.tete-vitrine, .vitrine-complete), html.vue-vitrine m
 .vitrine-montures { margin-top: 0; } .vitrine-montures .enseigne b { font: 900 1.35rem var(--titre); }
 @media (min-width: 900px) {
   .vitrine-complete { display: grid; grid-template-columns: 330px minmax(0, 1fr); gap: 28px; align-items: start; }
-  .montures-essai { position: sticky; top: 92px; grid-template-columns: minmax(0, 1fr); justify-items: center; padding: 22px 20px 24px; text-align: center; border: 2px solid var(--bord); border-bottom-width: 7px; border-radius: 24px; box-shadow: none; }
+  .montures-essai { position: sticky; top: calc(var(--tete) + 30px); grid-template-columns: minmax(0, 1fr); justify-items: center; padding: 22px 20px 24px; text-align: center; border: 2px solid var(--bord); border-bottom-width: 7px; border-radius: 24px; box-shadow: none; }
   .montures-essai .figure svg { width: 230px; } .montures-essai .actions { justify-content: center; }
   .fond-vitrine:has(.rayon) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 18px; } .fond-vitrine:has(.rayon)::before { grid-column: 1 / -1; }
   .rayon.large { grid-column: 1 / -1; } .rayon.large .etageres { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 18px; row-gap: 16px; } .rayon.large .etagere { margin-top: 0; }
@@ -507,7 +507,7 @@ html[data-fond="nuit"] .bande-libre img { filter: brightness(0) invert(1); opaci
 .serie-idee { position: relative; display: flex; flex-direction: row; color: var(--texte); font-size: 1rem; align-items: center; gap: 13px; min-height: 58px; padding: 9px 15px; background: var(--carte); border: 2px solid var(--bord); border-bottom-width: 4px; border-radius: 15px; cursor: pointer; } .serie-idee:has(:checked) { background: rgba(var(--accent-rgb), 0.18); border-color: rgb(var(--accent-rgb)); } .serie-idee:has(:focus-visible) { outline: 3px solid var(--or); outline-offset: 2px; }
 .fenetre-serie .serie-idee input { flex: none; width: 22px; min-width: 0; min-height: 0; padding: 0; height: 22px; margin: 0; accent-color: var(--nuit); } html[data-fond="nuit"] .serie-idee input { accent-color: var(--or); } .serie-idee b { display: block; font: 800 1.1rem/1.2 var(--titre); } .serie-idee small { display: block; margin-top: 2px; font-size: 0.94rem; line-height: 1.3; color: var(--doux); }
 #serie-autre { width: 100%; min-height: 48px; margin: 10px 0 0; } .fenetre-serie .bouton-large { margin: 14px 0 6px; }
-.page-amis .ami { scroll-margin-top: 84px; } .page-amis .ami:focus { outline: none; }
+.page-amis .ami { scroll-margin-top: calc(var(--tete) + 22px); } .page-amis .ami:focus { outline: none; }
 .page-amis .ami-pseudo { font-weight: 900; } .page-amis .ami-epreuve .petite .progression-barre { height: 11px; }
 @media (min-width: 900px) { main.page-classe > section, main.page-classe > div:not(.tete-doree), main.page-classe > p, main.page-amis > :not(.tete-doree, .compte-grille, dialog) { max-width: 760px; margin-right: auto; } }
 @media (min-width: 721px) and (max-width: 1020px) {

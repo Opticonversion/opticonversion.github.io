@@ -139,6 +139,7 @@ function majIcone(a) {
   texte.textContent = connecte ? (p.pseudo ? "Connecté : " + p.pseudo : "Connecté") : "Créer ton compte";
   a.appendChild(texte);
   a.classList.add("avec-texte");
+  a.classList.toggle("connecte", connecte);   // style.css : connecté, le personnage seul sur ordinateur
   a.setAttribute("aria-label", (connecte ? "Mon profil, " + texte.textContent : "Mon profil : créer ton compte") +
     (serie ? ", série de " + serie + (serie > 1 ? " jours" : " jour") : "") +
     (demandes ? (demandes > 1 ? ", " + demandes + " demandes d'ami" : ", une demande d'ami") : ""));

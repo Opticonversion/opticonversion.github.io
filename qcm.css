@@ -86,7 +86,7 @@ main.serie-lancee .tete-qcm { position: absolute; width: 1px; height: 1px; overf
 main.serie-lancee .tete-dedans > :not(h1) { display: none; }
 /* « Vous êtes prof ? » et « Packs », posés par compte.js sous l'en-tête : sur l'or, sans décaler la page */
 body:has(> main.qcm) { position: relative; }
-html:not([data-monde="classe"]) body:has(> main.qcm) > :is(.lien-prof, .lien-pack) { position: absolute; z-index: 6; top: 72px; right: max(24px, 50% - var(--large) / 2); margin: 0; }
+html:not([data-monde="classe"]) body:has(> main.qcm) > :is(.lien-prof, .lien-pack) { position: absolute; z-index: 6; top: calc(var(--tete) + 10px); right: max(24px, 50% - var(--large) / 2); margin: 0; }
 body:has(> main.qcm.serie-lancee) > :is(.lien-prof, .lien-pack), body:has(> main.qcm.en-seance) > :is(.lien-prof, .lien-pack) { display: none; }
 body:has(> .lien-prof) .tete-rang { padding-right: 170px; }
 body:has(> .lien-prof.espace-prof) .tete-rang { padding-right: 190px; }
@@ -153,7 +153,7 @@ main.qcm:not(.page-epreuve) .corps-epreuve, main.vue-specificites .corps-epreuve
 .fenetre-shorts .fenetre-actions { position: sticky; bottom: -20px; margin: 16px -22px -20px; padding: 12px 22px 18px; background: var(--fond); }
 
 /* ---------- 3. La barre de la série : dorée, collée sous le menu ---------- */
-.barre-serie { position: sticky; top: var(--haut-entete, 64px); z-index: 15; background: var(--or-vif); border-top: 2px solid var(--sol); color: var(--encre); }
+.barre-serie { position: sticky; top: var(--haut-entete, var(--tete)); z-index: 15; background: var(--or-vif); border-top: 2px solid var(--sol); color: var(--encre); }
 .barre-serie[hidden] { display: none; }
 .bs-dedans { display: flex; flex-wrap: nowrap; align-items: center; gap: 18px; min-height: 62px; margin-top: 0; margin-bottom: 0; }
 .barre-serie p { margin: 0; }
@@ -197,7 +197,7 @@ main.qcm:not(.serie-lancee) .bs-lieu, main.qcm:not(.serie-lancee) #quitter-serie
 
 /* ---------- 4. La question ---------- */
 /* #zone n'a plus de cadre à elle : chaque morceau est une carte. Les écrans entiers (flamme, personnage…) en ont une, centrée */
-main.qcm #zone { max-width: 780px; margin: 26px auto 0; padding: 26px 28px; scroll-margin-top: calc(var(--haut-entete, 64px) + 78px); }
+main.qcm #zone { max-width: 780px; margin: 26px auto 0; padding: 26px 28px; scroll-margin-top: calc(var(--haut-entete, var(--tete)) + 78px); }
 main.qcm #zone:empty { display: none; }
 main.qcm #zone:is(.zone-liste, :has(> .q-grille), :has(> .bilan-grille)) { max-width: calc(var(--large) + 48px); margin-top: 0; padding: 26px 24px 0; background: none; border: 0; border-radius: 0; box-shadow: none; }
 main.qcm #zone.zone-liste { max-width: 948px; }
@@ -260,7 +260,7 @@ main.qcm .revue-tete { margin: 0 0 14px; color: var(--texte); font-size: 1.1rem;
 .suite-retour { margin-top: 20px; }
 
 /* ---------- 5. La correction ---------- */
-main.qcm #zone .explication { margin: 0; padding: 0 22px 22px; border: 2px solid var(--vert-trait); border-bottom-width: 8px; border-radius: 26px; background: var(--vert-fond); font-size: 1.05rem; line-height: 1.5; scroll-margin-top: calc(var(--haut-entete, 64px) + 78px); }
+main.qcm #zone .explication { margin: 0; padding: 0 22px 22px; border: 2px solid var(--vert-trait); border-bottom-width: 8px; border-radius: 26px; background: var(--vert-fond); font-size: 1.05rem; line-height: 1.5; scroll-margin-top: calc(var(--haut-entete, var(--tete)) + 78px); }
 main.qcm #zone .explication.mal { border-color: var(--rouge-trait); background: var(--rouge-fond); } main.qcm #zone .explication.pas-encore { border-color: #c98a2b; background: var(--or-pale); }
 main.qcm .explication .expl-tete { display: flex; align-items: center; gap: 12px; min-height: 98px; margin: 0; }
 main.qcm .explication .expl-tete strong { font-size: 1.85rem; font-weight: 900; line-height: 1.12; color: var(--texte); } main.qcm .expl-tete strong:focus { outline: none; }
@@ -347,7 +347,7 @@ main.qcm .explication .lien-arreter { margin: 8px auto -10px; font-size: 1rem; c
 .q-dossier .contexte-avant > summary { color: var(--texte); font-size: 1rem; }
 .avec-dossier .q-cote { grid-column: 2; }
 /* La situation reste sous les yeux pendant qu'on lit la correction ; très longue, elle défile dans son cadre */
-@media (min-width: 960px) and (min-height: 620px) { .avec-dossier .q-dossier { position: sticky; top: calc(var(--haut-entete, 64px) + 84px); max-height: calc(100vh - var(--haut-entete, 64px) - 104px); overflow-y: auto; scrollbar-width: thin; } }
+@media (min-width: 960px) and (min-height: 620px) { .avec-dossier .q-dossier { position: sticky; top: calc(var(--haut-entete, var(--tete)) + 84px); max-height: calc(100vh - var(--haut-entete, var(--tete)) - 104px); overflow-y: auto; scrollbar-width: thin; } }
 /* La liste des cas */
 #zone.zone-liste .liste-cas { gap: 14px; } #zone.zone-liste .titre-cas { font-size: 2.1rem; } .intro-cas { font-size: 1.08rem; }
 #zone.zone-liste .carte-cas { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 24px; align-items: center; padding: 18px 22px; border: 2px solid var(--bord); border-bottom-width: 7px; border-radius: 20px; }
@@ -413,7 +413,7 @@ main.qcm #zone > :is(.interlude, .ecran-flamme, .fin-premiers) .bouton-suivant {
 
 /* ---------- 9. Examen blanc et sujet blanc ---------- */
 main.qcm:has(> #ecran-qcm:not([hidden])) #zone:has(> :is(.examen-accueil, .examen-barre, .examen-bilan)) { max-width: 900px; }
-.examen-barre { top: var(--haut-entete, 64px); margin: -26px -28px 20px; padding: 10px 28px; background: var(--fond-2); border-bottom: 2px solid var(--trait-or); border-radius: 18px 18px 0 0; }
+.examen-barre { top: var(--haut-entete, var(--tete)); margin: -26px -28px 20px; padding: 10px 28px; background: var(--fond-2); border-bottom: 2px solid var(--trait-or); border-radius: 18px 18px 0 0; }
 .examen-temps { font-family: var(--titre); font-size: 1.6rem; font-weight: 900; } .examen-compte { color: var(--texte); font-size: 1.03rem; } .examen-rendre { min-height: 46px; }
 .examen-numero { color: var(--texte); font-size: 1.5rem; }
 .examen-question .enonce { font-family: var(--titre); font-weight: 800; font-size: 1.6rem; line-height: 1.26; }

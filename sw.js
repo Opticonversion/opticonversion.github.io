@@ -13,9 +13,9 @@
 // =====================================================================
 
 // <versionner> (partie écrite par versionner.py, ne pas modifier à la main)
-const VERSION = "8f781a1a38";
+const VERSION = "ef43e6f746";
 const FICHIERS = [
-  "accueil.css?v=d7b74489",
+  "accueil.css?v=dab5eec9",
   "accueil.js?v=626c42ff",
   "amis.html",
   "amis.js?v=51842d50",
@@ -33,7 +33,7 @@ const FICHIERS = [
   "compagnon-vivant.js?v=453d08be",
   "compagnons-anime.js?v=3faac8ae",
   "compte.html",
-  "compte.js?v=9372e2b7",
+  "compte.js?v=a08627a6",
   "compter.js?v=234d3f31",
   "conditions-de-vente.html",
   "confidentialite.html",
@@ -69,11 +69,11 @@ const FICHIERS = [
   "fiche-lentilles.html",
   "fiche-prentice.html",
   "fiche-reglementation.html",
-  "fiches.css?v=2a483049",
+  "fiches.css?v=ef44f588",
   "fond.js?v=0e22dfe2",
   "gestion.html",
   "gestion.js?v=bc28ec8d",
-  "histoire.css?v=8d2d048c",
+  "histoire.css?v=7da0961c",
   "histoire.html",
   "histoire.js?v=b9c9b7bb",
   "icones-matieres.js?v=22087986",
@@ -326,7 +326,7 @@ const FICHIERS = [
   "montures.js?v=7da1b515",
   "notions.html",
   "optique.js?v=968042ca",
-  "pages.css?v=ac4bb3c2",
+  "pages.css?v=846679fb",
   "pdf-u3.html",
   "pdf-u41.html",
   "pdf-u42.html",
@@ -342,7 +342,7 @@ const FICHIERS = [
   "prof.css?v=a8735e41",
   "prof.html",
   "prof.js?v=3fe4fbaf",
-  "qcm.css?v=5c31a8cb",
+  "qcm.css?v=9d1435af",
   "qcm.html",
   "qr.js?v=bc3e300c",
   "questions-U3.js?v=9da95e67",
@@ -392,7 +392,7 @@ const FICHIERS = [
   "specificites-U42.js?v=33080df6",
   "specificites-U43.js?v=d64dab99",
   "specificites-U5.js?v=67020765",
-  "style.css?v=cb49f98a",
+  "style.css?v=f26d7b04",
   "sujets-U3.js?v=57dee90f",
   "sujets-U41.js?v=85599410",
   "sujets-U42.js?v=c6f50368",

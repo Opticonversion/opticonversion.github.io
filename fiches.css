@@ -4,14 +4,14 @@
 .fiche-sommaire { display: flex; flex-wrap: wrap; gap: 0 22px; margin: 0 0 8px; padding: 0; list-style: none; font-size: 0.95rem; }
 .fiche-sommaire a { display: inline-block; padding: 13px 0; }
 
-.fiche-page h2 { margin-top: 52px; scroll-margin-top: 90px; }
-.fiche-page h3 { scroll-margin-top: 90px; margin-top: 26px; }
+.fiche-page h2 { margin-top: 52px; scroll-margin-top: calc(var(--tete) + 28px); }
+.fiche-page h3 { scroll-margin-top: calc(var(--tete) + 28px); margin-top: 26px; }
 .fiche-page p, .fiche-page li { max-width: 70ch; line-height: 1.55; text-wrap: pretty; }
 .fiche-page ul.fiche-points { padding-left: 1.2em; }
 .fiche-page ul.fiche-points li { margin-bottom: 6px; }
 
 /* Une lentille */
-.lentille-carte { margin: 34px 0 0; padding: 22px 0 0; border-top: 1px solid var(--bord-fort); scroll-margin-top: 90px; }
+.lentille-carte { margin: 34px 0 0; padding: 22px 0 0; border-top: 1px solid var(--bord-fort); scroll-margin-top: calc(var(--tete) + 28px); }
 .lentille-carte h2 { margin: 0 0 2px; font-family: var(--titre); font-weight: 700; font-size: 1.5rem; color: var(--or-clair); }
 .lentille-carte .lentille-mesures { margin: 0 0 12px; color: var(--doux); font-size: 0.93rem; font-variant-numeric: tabular-nums; }
 .lentille-carte .lentille-mesures b { color: var(--texte); font-weight: 600; }

@@ -88,7 +88,7 @@
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 
-html { -webkit-text-size-adjust: 100%; scrollbar-color: var(--bord-champ) transparent; scroll-padding-top: 82px; -webkit-tap-highlight-color: transparent; background: var(--fond); }   /* pas de flash clair au toucher sur téléphone : les boutons ont leur propre effet (:active) */
+html { -webkit-text-size-adjust: 100%; scrollbar-color: var(--bord-champ) transparent; scroll-padding-top: calc(var(--tete) + 20px); -webkit-tap-highlight-color: transparent; background: var(--fond); }   /* pas de flash clair au toucher sur téléphone : les boutons ont leur propre effet (:active) */
 body {
   margin: 0;
   min-height: 100vh;
@@ -187,10 +187,29 @@ main:has(#ecran-jeu:not([hidden])) .tete-compagnon, main:has(#ecran-fin:not([hid
 .i-chrono { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='13.5' r='7.5'/%3E%3Cpath d='M9.5 2.5h5M12 2.5v3.5M12 13.5V10M18 7l1.5-1.5'/%3E%3C/svg%3E"); }
 .i-valide { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E"); }
 /* ---------- 3. En-tête et menu ---------- */
+/* Les dessins du menu (24 déc. 2026, menu « A » choisi par David : le dessin au-dessus du mot, sur ordinateur comme au téléphone).
+   Un nouveau lien du menu demande son dessin ici. Étoile et rayons : plus foncés sur le fond clair, dorés sur le fond sombre. */
+:root {
+  --tete: 62px;   /* hauteur de l'en-tête : 62 px au téléphone, 80 px au-dessus de 720 px */
+  --m-accueil: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M5 13h22v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z' fill='%23f6e3bd'/%3E%3Crect x='8' y='17' width='7' height='12' rx='1' fill='%238a5a2e'/%3E%3Crect x='18' y='17' width='6.5' height='6.5' rx='1' fill='%238fcdf0'/%3E%3Cpath d='M4 4h24l2 8a3.5 3.5 0 0 1-7 0 3.5 3.5 0 0 1-7 0 3.5 3.5 0 0 1-7 0 3.5 3.5 0 0 1-7 0z' fill='%23e4574a'/%3E%3Cpath d='M10.5 4h5.500v8a3.5 3.5 0 0 1-7 0zM22 4h6l2 8a3.5 3.5 0 0 1-7 0z' fill='%23fff3e2'/%3E%3C/svg%3E");
+  --m-essentiel: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2.500l4.2 8.5 9.3 1.3-6.8 6.6 1.7 9.300L16 23.800l-8.4 4.4 1.7-9.300L2.5 12.3 11.8 11z' fill='%23f58a2c' stroke='%23f58a2c' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M16 2.500l4.2 8.5 9.3 1.3-6.8 6.6 1.7 9.300L16 23.800z' fill='%23d9601a' stroke='%23d9601a' stroke-width='1.2' stroke-linejoin='round'/%3E%3Cpath d='M10.5 14.200l3-.5 1.3-2.6' fill='none' stroke='%23fff1c4' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --m-histoire: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M2.5 8l9-3v21l-9 3z' fill='%237fd6c6'/%3E%3Cpath d='M11.5 5l9 3v21l-9-3z' fill='%234db8a6'/%3E%3Cpath d='M20.5 8l9-3v21l-9 3z' fill='%237fd6c6'/%3E%3Cpath d='M6 23c3-1 3-6 6.5-6s3 4 6.5 3' fill='none' stroke='%23fff6dd' stroke-width='2.2' stroke-linecap='round' stroke-dasharray='.1 3.8'/%3E%3Cpath d='M23 7.500a4.5 4.5 0 0 1 4.5 4.500c0 3-4.5 7.5-4.5 7.500S18.5 15 18.5 12A4.5 4.5 0 0 1 23 7.500z' fill='%23e4574a'/%3E%3Ccircle cx='23' cy='12' r='1.8' fill='%23fff'/%3E%3C/svg%3E");
+  --m-qcm: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='5' y='4.5' width='22' height='25' rx='3' fill='%23c98b45'/%3E%3Crect x='7.5' y='8' width='17' height='19' rx='1.5' fill='%23fff9ec'/%3E%3Crect x='11' y='2' width='10' height='6' rx='2' fill='%235b6785'/%3E%3Cpath d='M10 13.500l1.6 1.6 2.8-3.2' fill='none' stroke='%232f9e62' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M10.3 19.500l3.4 3.400m0-3.400l-3.4 3.4' stroke='%23e4574a' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M17 13.800h5M17 21.200h5' stroke='%23b9b2a2' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+  --m-definitions: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='10' y='3' width='18' height='22' rx='3' transform='rotate(9 19 14)' fill='%23e98263'/%3E%3Crect x='7' y='4' width='18' height='22' rx='3' transform='rotate(2 16 15)' fill='%23f6c25b'/%3E%3Crect x='4' y='6' width='18' height='22' rx='3' transform='rotate(-6 13 17)' fill='%23fff9ec'/%3E%3Cg transform='rotate(-6 13 17)'%3E%3Cpath d='M10 20.500l3-8.5 3 8.500M11 18h4' fill='none' stroke='%232c3a5c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M8.5 24.200h9' stroke='%23c9c0ac' stroke-width='1.7' stroke-linecap='round'/%3E%3C/g%3E%3C/svg%3E");
+  --m-traces: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M1.5 9H15M1.5 23H15' stroke='%23cf4a1c' stroke-width='2.2' stroke-linecap='round'/%3E%3Cpath d='M16 9l13.5 9.500M16 23l13.5-9.5' stroke='%23cf4a1c' stroke-width='2.2' stroke-linecap='round'/%3E%3Cpath d='M16 2c5.5 5 5.5 23 0 28-5.5-5-5.5-23 0-28z' fill='%237cc0ec'/%3E%3Cpath d='M16 2c5.5 5 5.5 23 0 28z' fill='%232f86c4'/%3E%3Cpath d='M13.8 9.500c-1 3.5-1 6-.6 9' fill='none' stroke='%23eaf7ff' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E");
+  --m-outils: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='6' y='2' width='20' height='28' rx='4' fill='%235b6785'/%3E%3Crect x='9' y='5.5' width='14' height='7' rx='1.5' fill='%23c4e6b4'/%3E%3Cpath d='M17 9h3.5' stroke='%2334553a' stroke-width='2' stroke-linecap='round'/%3E%3Cg fill='%23f4efe2'%3E%3Crect x='9' y='15.5' width='3.6' height='3.4' rx='1'/%3E%3Crect x='14.2' y='15.5' width='3.6' height='3.4' rx='1'/%3E%3Crect x='9' y='20.2' width='3.6' height='3.4' rx='1'/%3E%3Crect x='14.2' y='20.2' width='3.6' height='3.4' rx='1'/%3E%3Crect x='9' y='24.9' width='8.8' height='2.8' rx='1'/%3E%3C/g%3E%3Crect x='19.4' y='15.5' width='3.6' height='3.4' rx='1' fill='%23e98263'/%3E%3Crect x='19.4' y='20.2' width='3.6' height='7.5' rx='1' fill='%23ffc53d'/%3E%3C/svg%3E");
+  --m-pack: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M7 4h17a3 3 0 0 1 3 3v22H8a3 3 0 0 1-3-3V6a2 2 0 0 1 2-2z' fill='%238d6fd1'/%3E%3Cpath d='M8 24h19v5H8a2.5 2.5 0 0 1 0-5z' fill='%23fff9ec'/%3E%3Cpath d='M5 26V6a2 2 0 0 1 2-2h2v20H8a3 3 0 0 0-3 2z' fill='%236f52b3'/%3E%3Cpath d='M19 4h5v11l-2.5-2.200L19 15z' fill='%23ffc53d'/%3E%3Cpath d='M12.5 18h8' stroke='%23d9cbf5' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+  --m-prof: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='4' width='28' height='20' rx='3' fill='%23a8703a'/%3E%3Crect x='4.5' y='6.5' width='23' height='15' rx='1.5' fill='%232f6b57'/%3E%3Cpath d='M8 17l4-6 4 6M18.5 11.500h5.500M18.5 16h4' fill='none' stroke='%23f4f1e6' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M9 24l-3 6M23 24l3 6' stroke='%237d5027' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+html[data-fond="nuit"] {
+  --m-essentiel: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2.500l4.2 8.5 9.3 1.3-6.8 6.6 1.7 9.300L16 23.800l-8.4 4.4 1.7-9.300L2.5 12.3 11.8 11z' fill='%23ffc53d' stroke='%23ffc53d' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M16 2.500l4.2 8.5 9.3 1.3-6.8 6.6 1.7 9.300L16 23.800z' fill='%23ee9d1c' stroke='%23ee9d1c' stroke-width='1.2' stroke-linejoin='round'/%3E%3Cpath d='M10.5 14.200l3-.5 1.3-2.6' fill='none' stroke='%23fff1c4' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --m-traces: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M1.5 9H15M1.5 23H15' stroke='%23ffc53d' stroke-width='2.2' stroke-linecap='round'/%3E%3Cpath d='M16 9l13.5 9.500M16 23l13.5-9.5' stroke='%23ffc53d' stroke-width='2.2' stroke-linecap='round'/%3E%3Cpath d='M16 2c5.5 5 5.5 23 0 28-5.5-5-5.5-23 0-28z' fill='%238fcdf0'/%3E%3Cpath d='M16 2c5.5 5 5.5 23 0 28z' fill='%235aa9dc'/%3E%3Cpath d='M13.8 9.500c-1 3.5-1 6-.6 9' fill='none' stroke='%23eaf7ff' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+@media (min-width: 721px) { :root { --tete: 80px; } }
 .entete {
   position: sticky; top: 0; z-index: 20;
   display: flex; align-items: center; justify-content: space-between; gap: 16px;
-  padding: 9px max(18px, calc((100vw - var(--large)) / 2 + 18px));
+  height: var(--tete); box-sizing: border-box; padding: 0 max(18px, calc((100vw - var(--large)) / 2 + 18px));
   background: var(--or-vif);
   color: var(--encre);
 }
@@ -207,28 +226,45 @@ html[data-fond="nuit"] .logo, .pied-marque { --logo-encre: #f2eadb; }
 /* LOGO : fin */
 .entete nav { display: flex; align-items: center; gap: 2px; view-transition-name: menu; }
 .entete nav a {
-  position: relative; display: inline-flex; align-items: center; min-height: 44px; padding: 6px 14px;
-  color: var(--encre); text-decoration: none; font-size: 0.97rem; font-weight: 600; white-space: nowrap; border-radius: 12px;
+  position: relative; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-width: 62px; min-height: 66px; padding: 5px 8px 4px; box-sizing: border-box;
+  color: var(--encre); text-decoration: none; font-family: var(--titre); font-size: 0.82rem; line-height: 1.25; font-weight: 800; white-space: nowrap; border-radius: 14px;
   transition: color var(--vite), background var(--vite);
 }
+.entete nav a:not(.lien-compte)::before, .lien-prof.espace-prof::before { content: ""; flex: none; width: 33px; height: 33px; background: var(--i) center / contain no-repeat; transition: transform var(--vite); }
+.entete nav a:not(.lien-compte):hover::before, .lien-prof.espace-prof:hover::before { transform: translateY(-2px) rotate(-4deg); }
+.entete nav a[href="index.html"] { --i: var(--m-accueil); }
+.entete nav a[href="essentiel.html"] { --i: var(--m-essentiel); }
+.entete nav a[href="histoire.html"] { --i: var(--m-histoire); }
+.entete nav a[href="qcm.html"] { --i: var(--m-qcm); }
+.entete nav a[href="definitions.html"] { --i: var(--m-definitions); }
+.entete nav a[href="traces.html"] { --i: var(--m-traces); }
+.entete nav a[href="calculateurs.html"] { --i: var(--m-outils); }
+.entete nav a[href="pdf-u5.html"] { --i: var(--m-pack); }
 .entete nav a:hover { color: var(--encre); background: rgba(255, 255, 255, 0.42); }
-.entete nav a.actif { color: var(--sur-nuit); background: var(--nuit); font-weight: 700; view-transition-name: onglet; }
-/* Mode histoire (19 déc. 2026, demande de David) : son onglet est turquoise, au menu et dans la barre du bas du téléphone */
-.entete nav a[href="histoire.html"] { color: #07494a; }
+.entete nav a.actif { color: var(--sur-nuit); background: var(--nuit); view-transition-name: onglet; }
+/* Mode histoire (19 déc. 2026, demande de David) : son onglet est turquoise (sa carte l'est, et le fond quand on y est) */
 .entete nav a[href="histoire.html"].actif { color: #fff; background: #0c5b57; }
 /* L'icône du profil (ajoutée par compte.js) */
-nav a.lien-compte { justify-content: center; min-width: 44px; padding: 6px 9px; }
+.entete nav a.lien-compte { flex-direction: row; justify-content: center; min-width: 44px; min-height: 44px; padding: 6px 9px; margin-left: 6px; font-family: inherit; font-weight: 600; }
 nav a.lien-compte svg { width: 20px; height: 20px; }
 nav a.lien-compte img { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; object-position: center 20%; display: block; }
-nav a.lien-compte.avec-avatar { width: 44px; height: 44px; min-height: 0; padding: 4px; border-radius: 50%; }
+.entete nav a.lien-compte.avec-avatar { width: 50px; height: 50px; min-height: 0; padding: 3px; border-radius: 50%; }
+.entete nav a.lien-compte.avec-avatar img { width: 44px; height: 44px; }
 nav a.lien-compte.connecte::after { content: ""; position: absolute; top: 3px; right: 3px; width: 8px; height: 8px; border-radius: 50%; background: #1f7a4d; box-shadow: 0 0 0 2px var(--or-vif); }
 .entete nav a.lien-compte.actif { color: var(--encre); background: rgba(255, 255, 255, 0.42); outline: 2px solid var(--encre); outline-offset: 0; }
 /* À côté de l'image : « Créer ton compte » ou « Connecté : pseudo » (compte.js, majIcone) */
-nav a.lien-compte.avec-texte, nav a.lien-compte.avec-texte.avec-avatar { width: auto; gap: 8px; padding: 4px 14px 4px 4px; border-radius: 999px; }
-nav a.lien-compte.avec-texte:not(.avec-avatar) { padding-left: 10px; }
+.entete nav a.lien-compte.avec-texte, .entete nav a.lien-compte.avec-texte.avec-avatar { width: auto; gap: 8px; padding: 4px 14px 4px 4px; border-radius: 999px; }
+.entete nav a.lien-compte.avec-texte:not(.avec-avatar) { padding-left: 10px; }
 .lien-compte-texte { max-width: 11em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.88rem; }
 nav a.lien-compte.avec-texte:not(.connecte) .lien-compte-texte { color: var(--encre); font-weight: 700; }
 nav a.lien-compte.avec-texte.connecte::after { content: none; }
+/* Connecté, sur ordinateur et tablette : le personnage seul. « Connecté : pseudo » sortait de l'écran ; il reste lu par les lecteurs
+   d'écran et s'affiche au survol. Sans compte, « Créer ton compte » reste écrit. */
+@media (min-width: 721px) {
+  .entete nav a.lien-compte.connecte .lien-compte-texte { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .entete nav a.lien-compte.avec-texte.connecte.avec-avatar { width: 50px; padding: 3px; }
+  .entete nav a.lien-compte.avec-texte.connecte:not(.avec-avatar) { padding: 6px 9px; }
+}
 /* « Vous êtes prof ? » (compte.js) : dans la barre à gauche du menu au-dessus de 1300 px, sur une ligne sous la barre en dessous */
 .lien-prof { color: var(--texte); font-size: 0.9rem; font-weight: 500; white-space: nowrap; text-decoration: underline; text-decoration-color: var(--bord-fort); text-underline-offset: 4px; }
 .lien-prof:hover { color: var(--or-clair); text-decoration-color: currentColor; }
@@ -238,65 +274,56 @@ body.en-niveau .lien-prof { display: none; }
 /* Compte prof (compte.js) : le même lien devient « Espace prof », en bouton à contour or (demande de David, 4 déc. 2026) */
 .lien-prof.espace-prof { padding: 0 16px; border-radius: 12px; color: var(--texte); font-weight: 700; text-decoration: none; background: var(--carte); box-shadow: inset 0 0 0 2px var(--nuit); transition: color var(--vite), background var(--vite); }
 .lien-prof.espace-prof:hover { color: var(--sur-nuit); background: var(--nuit); }
+.lien-prof.espace-prof { --i: var(--m-prof); gap: 8px; }
+.lien-prof.espace-prof::before { width: 26px; height: 26px; }
+/* Dans la barre : comme les autres liens du menu */
+.entete > .lien-prof.espace-prof { flex-direction: column; justify-content: center; gap: 3px; min-height: 66px; padding: 5px 8px 4px; box-sizing: border-box; font-family: var(--titre); font-size: 0.82rem; line-height: 1.25; font-weight: 800; color: var(--encre); background: none; box-shadow: none; border-radius: 14px; }
+.entete > .lien-prof.espace-prof::before { width: 33px; height: 33px; }
+.entete > .lien-prof.espace-prof:hover { color: var(--encre); background: rgba(255, 255, 255, 0.42); }
+html[data-fond="nuit"] .entete > .lien-prof.espace-prof:hover { background: rgba(255, 255, 255, 0.1); }
 .lien-prof.espace-prof:focus-visible { outline: 2px solid var(--or); outline-offset: 2px; }
-@media (min-width: 721px) and (max-width: 960px) {
-  .entete nav a:not(.lien-compte) { padding: 6px 9px; }
-  .lien-compte-texte { max-width: 6.6em; font-size: 0.75rem; line-height: 1.15; white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; }
-  nav a.lien-compte.avec-texte, nav a.lien-compte.avec-texte.avec-avatar { gap: 6px; padding-right: 10px; }
-}
 .compte-revoir { display: inline-grid; place-items: center; min-width: 19px; height: 19px; padding: 0 5px; margin-left: 6px; border-radius: 999px; font-size: 0.72rem; font-weight: 800; color: var(--sur-nuit); background: var(--nuit); font-variant-numeric: tabular-nums; }
-nav a.actif .compte-revoir { background: var(--or-vif); color: var(--encre); }
+.entete nav a .compte-revoir { background: #cf3f30; color: #fff; }
 
-/* Un lien de plus depuis le mode histoire (19 déc. 2026) : les liens se resserrent encore sur les tablettes et petits ordinateurs */
-@media (min-width: 961px) and (max-width: 1100px) {
-  .entete nav a:not(.lien-compte) { padding: 6px 10px; }
+@media (min-width: 721px) { .entete nav a .compte-revoir { position: absolute; top: 3px; left: calc(50% + 7px); margin: 0; } }
+/* Petits ordinateurs et tablettes : le menu se resserre */
+@media (min-width: 721px) and (max-width: 1100px) {
+  .entete nav a:not(.lien-compte) { min-width: 56px; padding: 5px 4px 4px; font-size: 0.78rem; }
+  .entete nav a .compte-revoir { left: calc(50% + 3px); }
 }
-@media (min-width: 721px) and (max-width: 840px) {
-  .entete { gap: 8px; }
-  .entete nav a:not(.lien-compte) { padding: 6px 5px; font-size: 0.86rem; }
-}
+@media (min-width: 721px) and (max-width: 880px) { .entete nav a:not(.lien-compte) { min-width: 46px; padding: 5px 3px 4px; } }
 /* « Créer ton compte » ne tient plus sous 1101 px : l'icône seule, le texte reste lu par les lecteurs d'écran */
 @media (min-width: 721px) and (max-width: 1100px) {
   .lien-compte-texte { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  nav a.lien-compte.avec-texte, nav a.lien-compte.avec-texte.avec-avatar { padding: 4px; }
-  nav a.lien-compte.avec-texte:not(.avec-avatar) { padding: 6px 9px; }
+  .entete nav a.lien-compte.avec-texte.avec-avatar { width: 50px; padding: 3px; }
+  .entete nav a.lien-compte.avec-texte:not(.avec-avatar) { padding: 6px 9px; }
 }
 /* Tablette : le logo ramène déjà à l'accueil, les liens se resserrent un peu */
 @media (max-width: 900px) {
   .entete nav a[href="index.html"] { display: none; }
-  .entete nav a { padding: 6px 11px; }
 }
 /* Téléphone : le menu devient une barre d'onglets en bas de l'écran, sous le pouce */
 @media (max-width: 720px) {
   html { scroll-padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
   body { padding-bottom: calc(68px + env(safe-area-inset-bottom)); }
   /* Pas de flou d'arrière-plan ici : il empêcherait la barre d'onglets de se fixer en bas de l'écran */
-  .entete { padding: 9px 16px; }
+  .entete { padding: 0 16px; }
   .entete nav {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
     display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0; padding: 5px 5px calc(5px + env(safe-area-inset-bottom));
     background: var(--carte); border-top: 2px solid var(--bord);
   }
-  .entete nav a { flex-direction: column; justify-content: center; gap: 3px; min-height: 56px; padding: 6px 2px 5px; font-size: 0.75rem; letter-spacing: -0.01em; border-radius: 14px; color: var(--doux); }
-  .entete nav a[href="histoire.html"] { color: var(--menthe-texte); }
-  .entete nav a::before { content: ""; width: 22px; height: 22px; background: currentColor; -webkit-mask: var(--i) center / contain no-repeat; mask: var(--i) center / contain no-repeat; }
+  .entete nav a { min-width: 0; gap: 2px; min-height: 56px; padding: 4px 1px 3px; font-size: 0.75rem; letter-spacing: -0.01em; color: var(--texte); }
+  .entete nav a:not(.lien-compte)::before { width: 29px; height: 29px; }
   .entete nav a[href="index.html"] { display: none; }            /* le logo ramène déjà à l'accueil */
   .entete nav a[href="pdf-u5.html"] { display: none; }           /* pas de 7e onglet : « Packs » passe en haut (.lien-pack) */
-  .entete nav a[href="essentiel.html"] { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linejoin='round'%3E%3Cpath d='M12 3.200l2.700 5.700 6.100.8-4.500 4.200 1.100 6.100-5.400-3-5.400 3 1.100-6.100L3.200 9.700l6.100-.8z'/%3E%3C/svg%3E"); }
-  .entete nav a[href="qcm.html"] { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3.5' y='3.5' width='17' height='17' rx='4.5'/%3E%3Cpath d='M8.3 12.4l2.5 2.5 4.9-5.3'/%3E%3C/svg%3E"); }
-  .entete nav a[href="definitions.html"] { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='7.5' y='3' width='12.5' height='15.5' rx='2.5'/%3E%3Cpath d='M4.5 7.5v11a2.5 2.5 0 0 0 2.5 2.5h8.5'/%3E%3C/svg%3E"); }
-  .entete nav a[href="traces.html"] { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3v18M9.6 5.4L12 3l2.4 2.4M9.6 18.6L12 21l2.4-2.4M2.5 8.5H12l9.5 8'/%3E%3C/svg%3E"); }
-  /* Mode histoire : un chemin qui monte de plateforme en plateforme, jusqu'au drapeau */
-  .entete nav a[href="histoire.html"] { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cellipse cx='6.5' cy='19' rx='3' ry='1.8'/%3E%3Cellipse cx='16.5' cy='13.5' rx='3' ry='1.8'/%3E%3Cpath d='M9.2 18 C12 17 14 16.5 14.6 15.1'/%3E%3Cpath d='M16.5 11.7 C15 9.5 12 9.5 10 8.5'/%3E%3Cpath d='M8.5 9V2.8l5 1.9-5 1.9'/%3E%3C/svg%3E"); }
-  .entete nav a[href="calculateurs.html"] { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='3' width='14' height='18' rx='3'/%3E%3Cpath d='M8.5 7.5h7M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01'/%3E%3C/svg%3E"); }
-  .entete nav a .compte-revoir { position: absolute; top: 3px; left: calc(50% + 6px); margin: 0; min-width: 18px; height: 18px; font-size: 0.72rem; }
+  .entete nav a .compte-revoir { position: absolute; top: 3px; left: calc(50% + 8px); margin: 0; min-width: 18px; height: 18px; font-size: 0.72rem; }
   /* Le profil sort de la barre : il monte en haut à droite de l'écran, à côté du logo.
      La barre garde ainsi six onglets (Essentiel, Histoire, QCM, Définitions, Tracés, Outils).
      Pas de flou d'arrière-plan sur la barre : il empêcherait ce lien de se fixer en haut. */
-  .entete nav a.lien-compte, .entete nav a.lien-compte.avec-avatar { position: fixed; top: 9px; right: 14px; z-index: 31; flex-direction: row; width: 44px; height: 44px; min-height: 0; padding: 4px; border-radius: 50%; color: var(--encre); }
-  .entete nav a.lien-compte::before { content: none; }
+  .entete nav a.lien-compte, .entete nav a.lien-compte.avec-avatar { position: fixed; top: 9px; right: 14px; z-index: 31; margin: 0; width: 44px; height: 44px; min-height: 0; padding: 4px; border-radius: 50%; color: var(--encre); }
   .entete nav a.lien-compte svg { width: 22px; height: 22px; }
-  .entete nav a.lien-compte img { width: 36px; height: 36px; }
+  .entete nav a.lien-compte.avec-avatar img { width: 36px; height: 36px; }
   .entete nav a.lien-compte.avec-texte, .entete nav a.lien-compte.avec-texte.avec-avatar { width: auto; max-width: calc(100vw - 230px); padding: 4px 14px 4px 4px; border-radius: 999px; }
   .entete nav a.lien-compte.avec-texte:not(.avec-avatar) { padding-left: 11px; }
   .entete nav a.lien-compte .lien-compte-texte { font-size: 0.82rem; }
@@ -787,7 +814,7 @@ main .tete-page + .premiers-reglages { margin-top: 6px; }
 .theme.fini:not(.actif) .compte-theme { color: var(--vert); opacity: 1; }
 
 main[data-epreuve] #sous-titre { color: var(--accent-texte); }
-#zone { scroll-margin-top: 84px; padding: 26px; }
+#zone { scroll-margin-top: calc(var(--tete) + 22px); padding: 26px; }
 .progression { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; color: var(--doux); font-size: 0.84rem; margin-bottom: 16px; font-variant-numeric: tabular-nums; }
 .enonce { font-family: var(--corps); letter-spacing: 0; font-size: clamp(1.2rem, 1.4vw + 0.95rem, 1.5rem); font-weight: 650; line-height: 1.36; margin: 0 0 22px; text-wrap: pretty; }
 .enonce:focus, .bilan-titre:focus, .hero h1:focus { outline: none; }   /* focus posé par le script (lecteurs d'écran) */   /* focus posé par le script pour les lecteurs d'écran : pas de cadre */
@@ -846,7 +873,7 @@ main[data-epreuve] #sous-titre { color: var(--accent-texte); }
 .contexte-avant { margin: 10px 0 0; }
 .contexte-avant > summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; color: var(--accent-texte); font-weight: 700; font-size: 0.92rem; }
 .contexte-avant[open] > summary { margin-bottom: 4px; }
-.pose-etape { scroll-margin-top: calc(var(--haut-entete, 64px) + 70px); scroll-margin-bottom: calc(var(--bas-onglets, 0px) + 16px); }
+.pose-etape { scroll-margin-top: calc(var(--haut-entete, var(--tete)) + 70px); scroll-margin-bottom: calc(var(--bas-onglets, 0px) + 16px); }
 .lien-arreter { display: block; min-height: 44px; margin: 6px 0 0; padding: 8px 0; font: inherit; font-size: 0.88rem; color: var(--doux); background: none; border: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 .lien-arreter:hover { color: var(--texte); }
 /* « Je ne sais pas » : discret, sous les choix ou la case (et dans chaque étape d'un calcul posé) */
@@ -999,7 +1026,7 @@ figure.schema object, figure.schema img { display: block; width: 100%; height: a
 .spec-retour { grid-column: 1 / -1; margin: 0; }
 .spec-retour button { min-height: 44px; padding: 8px 0; font: inherit; font-size: 0.92rem; font-weight: 700; color: var(--accent-texte); background: none; border: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 /* Un piège ouvert par son lien arrive sous le menu et la ligne de la série collante */
-#specificites .piege, main.serie-lancee .explication { scroll-margin-top: calc(var(--haut-entete, 64px) + 70px); }
+#specificites .piege, main.serie-lancee .explication { scroll-margin-top: calc(var(--haut-entete, var(--tete)) + 70px); }
 .bilan-actions-fin { margin: 18px 0 0; }
 .continuer-haut { margin: 0 auto 18px; }
 .message-vide { grid-column: 1 / -1; margin: 0 0 4px; padding: 14px 18px; border-radius: var(--rayon); background: var(--carte); border: 1px solid var(--bord-fort); color: var(--texte); }
@@ -1034,7 +1061,7 @@ details.pourquoi[open] > summary { margin-bottom: 4px; }
 .case-classe input { margin: 0; }
 .zone-pseudo-rejoindre { display: grid; gap: 6px; margin: 4px 0 8px; }
 /* Spécificités de l'épreuve (fichier specificites-XX.js), repliable */
-.specificites { margin: 0 0 22px; scroll-margin-top: 84px; border: 1px solid rgba(var(--accent-rgb), 0.35); border-radius: var(--rayon); background: var(--carte); }
+.specificites { margin: 0 0 22px; scroll-margin-top: calc(var(--tete) + 22px); border: 1px solid rgba(var(--accent-rgb), 0.35); border-radius: var(--rayon); background: var(--carte); }
 .specificites > summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; padding: 14px 52px 14px 20px; min-height: 52px; cursor: pointer; list-style: none; position: relative; border-radius: var(--rayon); }
 .specificites > summary::-webkit-details-marker { display: none; }
 .specificites > summary::after { content: ""; position: absolute; right: 20px; top: 50%; width: 10px; height: 10px; margin-top: -7px; border: solid rgb(var(--accent-rgb)); border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform 320ms var(--sortie); }
@@ -1132,7 +1159,7 @@ kbd.touche { display: inline-block; min-width: 1.9em; margin: 0 1px; padding: 0 
 .contexte-situation > summary { min-height: 44px; display: flex; flex-wrap: wrap; align-items: center; cursor: pointer; font-weight: 700; }
 .contexte-situation > summary span { margin-left: 4px; color: var(--accent-texte); text-decoration: underline; text-underline-offset: 3px; font-weight: 600; }
 .contexte-situation > p { margin: 4px 0 8px; }
-.contexte-etape.nouveau, .contexte .difficulte, #zone .difficulte { scroll-margin-top: calc(var(--haut-entete, 64px) + 70px); }
+.contexte-etape.nouveau, .contexte .difficulte, #zone .difficulte { scroll-margin-top: calc(var(--haut-entete, var(--tete)) + 70px); }
 .contexte-etape { margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--bord-fort); }
 .contexte-etape p { margin: 0; }
 .contexte-etape b { color: var(--doux); }
@@ -2311,7 +2338,6 @@ html[data-fond="nuit"] [data-epreuve] { --accent-texte: rgb(var(--accent-rgb)); 
 html[data-fond="nuit"] :is(.entete, .tete-doree, .tete-qcm, .salle, .barre-doree, .barre-serie, .page-b #ecran-jeu .jeu-tete, .bilan-grille .bilan, .page-definitions > #ecran-fin, .a-faire-accueil, .fenetre) { --or-vif: #202a40; --encre: #f2eadb; }
 html[data-fond="nuit"] .entete nav a:hover, html[data-fond="nuit"] .entete nav a.lien-compte.actif { background: rgba(255, 255, 255, 0.1); }
 html[data-fond="nuit"] .entete nav a.actif:not(.lien-compte):hover { color: var(--sur-nuit); background: var(--nuit); }
-html[data-fond="nuit"] .entete nav a[href="histoire.html"] { color: var(--menthe-texte); }
 html[data-fond="nuit"] .entete nav a[href="histoire.html"].actif { color: #0b2f2d; background: #86ddd0; }
 html[data-fond="nuit"] :is(.barre-serie .barre, .barre-serie .pas-cas i:not(.ici, .ok)) { background-color: #0f1523; }
 html[data-fond="nuit"] .bd-trait { background-color: #0f1523; }
@@ -2395,7 +2421,7 @@ span.ligne-calcul.avec-fraction { margin-top: 0.45em; margin-bottom: 0.15em; pad
 .fiche-actions { display: flex; flex-wrap: wrap; gap: 0 12px; margin: -14px 0 6px; }
 .fiche-actions .bouton { margin-top: 12px; }
 .fiche-notion .def-liste { margin-top: 14px; }
-.fiche-notion .def { scroll-margin-top: 90px; }
+.fiche-notion .def { scroll-margin-top: calc(var(--tete) + 28px); }
 .fiche-notion .def-terme { font-size: 1.3rem; }
 .fiche-question { padding: 20px 6px 14px; border-top: 1px solid var(--bord); }
 .fiche-info { margin: 0 0 6px; font-size: 0.88rem; font-weight: 600; color: var(--accent-texte); }
@@ -2457,7 +2483,7 @@ span.ligne-calcul.avec-fraction { margin-top: 0.45em; margin-bottom: 0.15em; pad
 html:has(body.en-examen) { scroll-padding-top: 150px; }
 .examen-aide-choix { margin: 10px 0 0; color: var(--doux); font-size: 0.86rem; }
 .examen-barre {
-  position: sticky; top: 63px; z-index: 5;
+  position: sticky; top: var(--tete); z-index: 5;
   display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px;
   margin: -8px -10px 18px; padding: 8px 10px;
   background: var(--carte); border-bottom: 1px solid var(--bord);
@@ -2823,7 +2849,7 @@ button.atc-onglet { min-height: 32px; cursor: pointer; }
 .sur-la-copie-ligne { color: var(--texte); line-height: 1.55; }
 .sur-la-copie-ligne + .sur-la-copie-ligne { margin-top: 2px; }
 
-#creer-compte { scroll-margin-top: 84px; }
+#creer-compte { scroll-margin-top: calc(var(--tete) + 22px); }
 /* « Vous êtes prof ? » à la fin de « Crée ton compte » (compte.html) */
 .compte-prof { margin-top: 26px; border-top: 1px solid var(--bord); }
 .compte-prof h3 { margin-top: 20px; }
@@ -2835,7 +2861,7 @@ button.atc-onglet { min-height: 32px; cursor: pointer; }
    cases côte à côte comme sur une ordonnance, résultat à côté des cases sur grand écran. */
 .partie-calculs { margin: 40px 0 14px; color: var(--or-clair); font-size: clamp(1.55rem, 2.2vw + 1rem, 2.1rem); }
 .calculs-contenu > .partie-calculs:first-child { margin-top: 8px; }
-.calculateur, .sous-calcul, .partie-calculs { scroll-margin-top: calc(var(--haut-entete, 64px) + 72px); }
+.calculateur, .sous-calcul, .partie-calculs { scroll-margin-top: calc(var(--haut-entete, var(--tete)) + 72px); }
 .calculateur { padding: 22px 22px 14px; }
 .calculateur > h3 { margin: 0 0 6px; font-size: 1.38rem; line-height: 1.2; text-wrap: balance; }
 .calculateur > .aide, .sous-calcul > .aide { margin: 0 0 14px; max-width: 68ch; }
@@ -3128,7 +3154,7 @@ main:has(> #ecran-serie.creer-serie:not([hidden])) > .sous-titre { margin-bottom
 .creer-aide { max-width: 38em; margin: 0 0 24px; color: var(--doux); }
 .creer-sous-titre { margin: 0 0 8px; font-size: 1.45rem; }
 .creer-panneau { display: contents; }
-.creer-panneau-tete { order: -2; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 14px; padding: 14px 0 12px; border-top: 1px solid var(--bord); scroll-margin-top: calc(var(--haut-entete, 64px) + 12px); }
+.creer-panneau-tete { order: -2; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 14px; padding: 14px 0 12px; border-top: 1px solid var(--bord); scroll-margin-top: calc(var(--haut-entete, var(--tete)) + 12px); }
 .creer-panneau-tete .creer-sous-titre { margin: 0; }
 .creer-nb { grid-column: 1; margin: 2px 0 0; color: var(--doux); font-size: 0.92rem; font-variant-numeric: tabular-nums lining-nums; }
 .creer-bascule { grid-column: 2; grid-row: 1 / span 2; display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 2px; font: inherit; font-size: 0.92rem; color: var(--texte); background: none; border: 0; cursor: pointer; text-decoration: underline; text-decoration-color: rgba(var(--or-rgb), 0.6); text-underline-offset: 3px; }
@@ -3234,7 +3260,7 @@ main:has(> #ecran-serie.mes-series:not([hidden])) { max-width: var(--large); }
 @media (min-width: 960px) {
   .creer-colonnes { display: grid; grid-template-columns: minmax(0, 1fr) minmax(19rem, 23rem); column-gap: 56px; align-items: start; }
   .creer-pioche { grid-column: 1; grid-row: 1; padding-top: 0; border-top: 0; }
-  .creer-panneau { grid-column: 2; grid-row: 1; position: sticky; top: calc(var(--haut-entete, 64px) + 20px); display: flex; flex-direction: column; min-width: 0; max-height: calc(100vh - var(--haut-entete, 64px) - 40px); padding: 0 6px 6px 32px; overflow-y: auto; border-left: 1px solid var(--bord); }
+  .creer-panneau { grid-column: 2; grid-row: 1; position: sticky; top: calc(var(--haut-entete, var(--tete)) + 20px); display: flex; flex-direction: column; min-width: 0; max-height: calc(100vh - var(--haut-entete, var(--tete)) - 40px); padding: 0 6px 6px 32px; overflow-y: auto; border-left: 1px solid var(--bord); }
   .creer-panneau-tete { display: block; flex: none; padding: 0 0 14px; border-top: 0; }
   .creer-bascule { display: none; }
   .creer-panneau-corps, .creer-panneau.replie .creer-panneau-corps { display: flex; flex: 1 1 auto; flex-direction: column; min-height: 0; padding: 0; }
@@ -3392,7 +3418,7 @@ html[data-monde="classe"] .ct { --ct-bord-champ: rgba(19, 23, 31, 0.55); }
 .ct-col-feuille, .ct-col-droite { min-width: 0; }
 @media (min-width: 900px) {
   .ct-corps { grid-template-columns: minmax(0, 1.35fr) minmax(17rem, 1fr); align-items: start; }
-  .ct-col-feuille { position: sticky; top: 84px; }
+  .ct-col-feuille { position: sticky; top: calc(var(--tete) + 22px); }
 }
 .ct-feuille { overflow: hidden; background: var(--f-papier); border: 1px solid var(--bord); border-radius: 10px; }
 .ct-svg { display: block; width: 100%; height: auto; touch-action: none; -webkit-user-select: none; user-select: none; }
@@ -3519,8 +3545,7 @@ html.trace-plein-ouvert, html.trace-plein-ouvert body { overflow: hidden; }
 html[data-fond="nuit"] .fond-bouton:hover { background: rgba(255, 255, 255, 0.1); }
 .fond-bouton svg { width: 22px; height: 22px; }
 /* Une place de plus dans l'en-tête : le menu se resserre là où il touchait déjà le bord */
-@media (min-width: 961px) and (max-width: 1010px) { .entete:has(.fond-bouton) nav a:not(.lien-compte) { padding: 6px 8px; } }
-@media (min-width: 721px) and (max-width: 840px) { .entete:has(.fond-bouton) .logo { --logo-h: 22px; } .entete:has(.fond-bouton) nav a:not(.lien-compte) { padding: 6px 4px; } }
+@media (min-width: 721px) and (max-width: 840px) { .entete:has(.fond-bouton) .logo { --logo-h: 22px; } }
 @media (min-width: 721px) and (max-width: 767px) { .entete:has(.fond-bouton) .logo { --logo-h: 34px; } .entete:has(.fond-bouton) .logo span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
 .fond-bouton:active svg { transform: rotate(-20deg) scale(0.9); }
 /* Quand le menu (et « Vous êtes prof ? ») prend toute la largeur, la loupe seule (recherche.js pose .compacte) */
@@ -3832,7 +3857,8 @@ html.demarrage-ouvert body > :not(.demarrage) { visibility: hidden; }
    de la série. Dans le lien du profil, pour ne rien ajouter au menu (déjà plein à 320 px). */
 nav a.lien-compte .flamme-compte { position: absolute; left: 18px; bottom: -3px; display: inline-flex; align-items: center; gap: 1px; padding: 1px 5px 1px 2px; border-radius: 999px; background: var(--fond); color: var(--or-clair); font-size: .7rem; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; pointer-events: none; }
 nav a.lien-compte .flamme-compte svg { width: 11px; height: 15px; flex: none; }
-nav a.lien-compte .flamme-compte.cuivre { color: #e3a06d; }
+nav a.lien-compte .flamme-compte.cuivre { color: #a3440f; }
+html[data-fond="nuit"] nav a.lien-compte .flamme-compte.cuivre { color: #e3a06d; }
 nav a.lien-compte:not(.avec-avatar) .flamme-compte { left: 14px; }
 
 /* ---------- Reprendre, missions du jour, objectif de série, étape après un calcul raté (10 déc. 2026) ---------- */
@@ -4241,7 +4267,7 @@ html.volet-ouvert .entete { margin-right: calc(-1 * var(--volet)); }
 html.volet-ouvert main.page-atelier.en-jeu { padding-inline: 20px; }
 html.volet-ouvert .calculette { right: calc(20px + var(--volet)); }
 html.volet-ouvert .fenetre { right: var(--volet); }
-.volet-amis { position: fixed; top: var(--haut-volet, 62px); right: 0; bottom: 0; z-index: 13; width: var(--volet, 272px); overflow-y: auto; overscroll-behavior: contain; background: var(--carte); border-left: 2px solid var(--bord-froid); }
+.volet-amis { position: fixed; top: var(--haut-volet, var(--tete)); right: 0; bottom: 0; z-index: 13; width: var(--volet, 272px); overflow-y: auto; overscroll-behavior: contain; background: var(--carte); border-left: 2px solid var(--bord-froid); }
 .va-dedans { display: flex; flex-direction: column; min-height: 100%; padding: 14px 16px 12px; color: var(--texte); }
 .va-tete { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
 .va-tete h2 { margin: 0; font-size: 1.25rem; }

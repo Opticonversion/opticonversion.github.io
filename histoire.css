@@ -10,7 +10,7 @@
    onglets à mots en haut de la page, hors de l'écran dès qu'on suit le chemin). L'anneau autour = les cases faites.
    La colonne part du coin haut du décor et reste collée sous l'en-tête quand on descend le chemin (sticky, sans hauteur :
    elle ne pousse rien). Sur ordinateur (22 déc. 2026) : une liste dans le panneau de gauche, avec les cases faites (fin du fichier). */
-.matieres-histoire { position: sticky; z-index: 6; top: 68px; height: 0; display: flex; flex-direction: column; align-items: flex-end; gap: 2px;
+.matieres-histoire { position: sticky; z-index: 6; top: calc(var(--tete) + 6px); height: 0; display: flex; flex-direction: column; align-items: flex-end; gap: 2px;
   margin-right: calc(-1 * clamp(14px, (100vw - 640px) / 2 + 6px, 76px)); pointer-events: none; }
 .matieres-histoire a { flex: none; pointer-events: auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; width: 46px; min-height: 46px; margin-top: 2px; border-radius: 14px; color: var(--doux); text-decoration: none; }
 .rond-matiere { display: grid; width: 44px; height: 44px; padding: 3px; border-radius: 50%;
@@ -271,13 +271,13 @@ body.fenetre-ouverte { overflow: hidden; }
 }
 
 /* Accessibilité (relecture du 19 déc.) : une case atteinte au clavier ne reste pas sous la barre du bas */
-.plateau .case { scroll-margin: 90px 0 150px; }
+.plateau .case { scroll-margin: calc(var(--tete) + 28px) 0 150px; }
 
 /* Téléphone : la barre d'onglets du site est fixée en bas ; la barre de la case se pose juste au-dessus */
 @media (max-width: 720px) {
   .page-histoire { padding-bottom: calc(260px + env(safe-area-inset-bottom)); }
   .barre-case { bottom: calc(76px + env(safe-area-inset-bottom)); left: 10px; right: 10px; padding: 10px 12px 12px; border: 2px solid var(--menthe-texte); border-bottom-width: 6px; border-radius: 18px; }
-  .plateau .case { scroll-margin: 90px 0 240px; }
+  .plateau .case { scroll-margin: calc(var(--tete) + 28px) 0 240px; }
 }
 
 /* Ordinateur : un panneau fixe à gauche (la case à jouer, puis les cinq matières), le chemin à droite */
@@ -286,7 +286,7 @@ body.fenetre-ouverte { overflow: hidden; }
   .page-histoire > :is(.lien-prof, .lien-pack) { display: none; }
   .page-histoire main { display: grid; grid-template-columns: 370px minmax(0, 1fr); gap: 48px; align-items: start; max-width: calc(var(--large) + 48px); padding: 0 24px; }
   .page-histoire .plateau { margin: 0; }
-  .panneau-histoire { display: block; position: sticky; top: var(--haut-entete, 64px); max-height: calc(100vh - var(--haut-entete, 64px)); overflow-y: auto; margin: 0 -4px; padding: 26px 4px 20px; scrollbar-width: none; }
+  .panneau-histoire { display: block; position: sticky; top: var(--haut-entete, var(--tete)); max-height: calc(100vh - var(--haut-entete, var(--tete))); overflow-y: auto; margin: 0 -4px; padding: 26px 4px 20px; scrollbar-width: none; }
   .titre-page { margin: 0 0 16px; font: 1000 2.6rem/1 var(--titre); letter-spacing: -0.015em; color: var(--texte); } .mode-histoire { display: inline; }
   .titre-histoire { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } .sous-titre-histoire { display: none; }
   .barre-case { position: static; padding: 19px 22px 22px; border: 2px solid var(--menthe-texte); border-bottom-width: 8px; border-radius: 22px; }

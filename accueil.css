@@ -10,7 +10,7 @@ main.accueil section.bloc { margin: 0 auto; padding-left: 24px; padding-right: 2
 main.accueil .bande-chemin { background: var(--menthe); } main.accueil .bande-banc { background: var(--bleu-pale); }
 /* « Vous êtes prof ? » (ordinateur) et « Packs » (téléphone), posés par compte.js sous l'en-tête : sur l'or, sans décaler la page */
 body:has(> main.accueil) { position: relative; }
-body:has(> main.accueil) > :is(.lien-prof, .lien-pack) { position: absolute; z-index: 6; top: 68px; right: max(24px, 50% - var(--large) / 2); margin: 0; }
+body:has(> main.accueil) > :is(.lien-prof, .lien-pack) { position: absolute; z-index: 6; top: calc(var(--tete) + 6px); right: max(24px, 50% - var(--large) / 2); margin: 0; }
 main.accueil > .bandeau-passage { max-width: var(--large); margin: 0 auto; }
 .bloc { max-width: calc(var(--large) + 48px); margin: 0 auto; padding-left: 24px; padding-right: 24px; }
 .titre-bloc { margin: 0 0 22px; font-size: 2.75rem; }
@@ -301,7 +301,7 @@ main.accueil .reviser { padding-top: 66px; padding-bottom: 60px; }
 /* ---------- Téléphone : version courte ---------- */
 @media (max-width: 720px) {
   .bloc, main.accueil section.bloc { padding-left: 16px; padding-right: 16px; }
-  body:has(> main.accueil) > .lien-pack { top: 70px; right: 16px; }
+  body:has(> main.accueil) > .lien-pack { top: calc(var(--tete) + 8px); right: 16px; }
   .titre-bloc { margin-bottom: 11px; font-size: 1.75rem; }
   .a-faire-accueil:has(> :not([hidden])) { padding: 58px 16px 4px; }
   .a-faire-accueil:has(> :not([hidden])) + .salle > .salle-dedans { padding-top: 10px; } .a-faire-accueil:has(> :not([hidden])) + .salle .salle-tel { display: none; }
