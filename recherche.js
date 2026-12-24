@@ -206,7 +206,7 @@
           "Définitions et questions de la notion, sur une page"));
       }
       // … l'examen de vue, avec les mots qu'on taperait pour le trouver
-      if (code === "U5") index.fiches.push(element("fiches", code, "Examen de vue", "réfracteur tête de réfraction simulateur client patient sphère brouillard cylindre croisé Jackson équilibre Worth phories addition épreuve pratique U6 U61 jury",
+      if (code === "U5") index.fiches.push(element("fiches", code, "Examen de vue", "réfracteur tête de réfraction simulateur client patient sphère brouillard cylindre croisé Jackson équilibre phories addition épreuve pratique U6 U61 jury",
         "examen-de-vue.html", "Ouvrir", "Un client, un réfracteur : trouve sa correction"));
       // … et niveaux de l'Atelier des tracés
       for (const n of listeTraces.filter(x => x.epreuve === code)) {
