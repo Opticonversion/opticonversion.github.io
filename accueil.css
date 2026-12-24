@@ -30,7 +30,9 @@ main.accueil > .bandeau-passage { max-width: var(--large); margin: 0 auto; }
 .salle-deco.diplome { right: 76px; top: 46px; height: 112px; }
 .salle-deco.plante { left: -30px; bottom: 52px; height: 150px; }
 @media (max-width: 1320px) { .salle-deco.plante { display: none; } }
-.salle-perso { position: absolute; z-index: 4; bottom: 22px; width: 324px; pointer-events: none; }
+/* Sur un écran un peu étroit, les personnages rapetissent : ils ne passent jamais devant le texte de la planche */
+.salle { --perso: min(324px, 50vw - 290px); }
+.salle-perso { position: absolute; z-index: 4; bottom: 22px; width: var(--perso); pointer-events: none; }
 .salle-perso svg, .salle-perso img { display: block; width: 100%; height: auto; pointer-events: auto; }
 .salle-perso.gauche { left: 18px; }
 .salle-perso.droite { right: 10px; }
@@ -114,7 +116,7 @@ html:not([data-accueil="jour"]) :is(.ecran-jour-outil, .ecran-jour-compte) { dis
 .planche .jour-mot:has(+ .plan-semaine) { margin-bottom: 0; border-bottom: 0; }
 
 /* La bulle du compagnon : au-dessus de sa tête, pointe vers lui */
-.salle-bulle.bulle-diosl { --bulle-fond: #fff; position: absolute; z-index: 5; left: 34px; bottom: 412px; width: max-content; max-width: 248px; transform-origin: 50% 100%; }
+.salle-bulle.bulle-diosl { --bulle-fond: #fff; position: absolute; z-index: 5; left: 34px; bottom: calc(22px + var(--perso) * 1.2037); width: max-content; max-width: min(248px, 50vw - 370px); transform-origin: 50% 100%; }
 .salle.avec-bulle .cadran { display: none; }
 
 /* L'arrivée du titre : flou, une lentille cerclée de nuit passe dessus, puis net. Une seule fois, au chargement, pour le
