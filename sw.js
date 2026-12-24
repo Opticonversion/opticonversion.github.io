@@ -13,7 +13,7 @@
 // =====================================================================
 
 // <versionner> (partie écrite par versionner.py, ne pas modifier à la main)
-const VERSION = "4878f5624e";
+const VERSION = "bbaa3c58d1";
 const FICHIERS = [
   "accueil.css?v=ddb2fa3f",
   "accueil.js?v=5d9441ec",
@@ -66,9 +66,9 @@ const FICHIERS = [
   "epreuves.js?v=0ffb53e9",
   "essentiel.html",
   "essentiel.js?v=062e4b77",
-  "etui-scene.css?v=6b62076e",
-  "etui-scene.js?v=4d305bb7",
-  "etuis.js?v=8fcec1fb",
+  "etui-scene.css?v=08a25ab7",
+  "etui-scene.js?v=4ed7f1ba",
+  "etuis.js?v=6bfd6060",
   "examen-de-vue.css?v=aad5830b",
   "examen-de-vue.html",
   "examen.js?v=67905654",
@@ -330,11 +330,11 @@ const FICHIERS = [
   "montures-2.css?v=996dc84a",
   "montures-2.js?v=d118fe7e",
   "montures-anime.js?v=d3cbac5f",
-  "montures-vitrine.js?v=ddee8b58",
+  "montures-vitrine.js?v=e4f6083e",
   "montures.js?v=88be0f37",
   "notions.html",
   "optique.js?v=968042ca",
-  "pages.css?v=7dcdb68a",
+  "pages.css?v=e5d2e725",
   "pdf-u3.html",
   "pdf-u41.html",
   "pdf-u42.html",
@@ -350,7 +350,7 @@ const FICHIERS = [
   "prof.css?v=a8735e41",
   "prof.html",
   "prof.js?v=8d19b6a7",
-  "qcm.css?v=724f5144",
+  "qcm.css?v=3fef8386",
   "qcm.html",
   "qr.js?v=bc3e300c",
   "questions-U3.js?v=9da95e67",
@@ -418,7 +418,7 @@ const FICHIERS = [
   "specificites-U42.js?v=33080df6",
   "specificites-U43.js?v=d64dab99",
   "specificites-U5.js?v=67020765",
-  "style.css?v=fe8ade13",
+  "style.css?v=bcbf94a8",
   "sujets-U3.js?v=57dee90f",
   "sujets-U41.js?v=85599410",
   "sujets-U42.js?v=c6f50368",

@@ -119,7 +119,7 @@ main.qcm:not(.page-epreuve) .corps-epreuve, main.vue-specificites .corps-epreuve
 #themes .theme.a-dessin .th-barre { margin: 3px 0 5px; } #themes .theme.a-dessin .compte-theme { align-self: start; }
 /* Un gros thème : l'étui légendaire dans le coin (etuis.js). Le titre passe autour ; tant qu'il n'est pas à ouvrir, on touche la tuile à travers. */
 .theme-etui { position: relative; display: grid; --sous-icone: var(--carte); } .theme-etui:has(.fini) { --sous-icone: #e2f5e9; }
-.theme-etui .etui-bouton { position: absolute; z-index: 1; right: 8px; top: 8px; width: 52px; height: 46px; } .theme-etui .etui-bouton:disabled { pointer-events: none; }
+.theme-etui .etui-bouton { position: absolute; z-index: 1; right: 8px; top: 8px; width: 52px; height: 46px; } .theme-etui .etui-bouton[data-etat="eu"] { pointer-events: none; }
 .theme-etui .etui-bouton .icone-etui { width: 44px; } .theme-etui .etui-bouton[data-etat="pret"] .icone-etui { width: 58px; }
 #themes .place-etui { float: right; width: 46px; height: 44px; }
 #themes .theme.fini, #themes .theme.fini:not(.actif) { background: #e2f5e9; border-color: #2c9a63; }

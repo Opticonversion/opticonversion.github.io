@@ -455,13 +455,14 @@ main.page-b > .reglages-profil { padding: 0; border-radius: 20px; }
 .mc-dernieres li { background: var(--nuit); border-color: var(--nuit); }
 /* La vitrine : le meuble reste bleu nuit, ses textes sont clairs, les tablettes dorées */
 .vitrine-montures, .fond-vitrine { --texte: #f3eee4; --doux: #bcc3d1; --or-clair: #f0d49a; --or: #edc063; color: var(--texte); }
-:is(.montures-essai, .ge-chances) .rang-commune { --rang: #596072; } :is(.montures-essai, .ge-chances) .rang-rare { --rang: #1f5fae; } :is(.montures-essai, .ge-chances) .rang-epique { --rang: #6b3fb0; } :is(.montures-essai, .ge-chances) .rang-legendaire { --rang: #805400; } :is(.montures-essai, .ge-chances) .rang-mythique { --rang: #b3262c; } .montures-essai .rang-secrete { --rang: #a03468; }
+:is(.montures-essai, .gagner-etuis) .rang-commune { --rang: #596072; } :is(.montures-essai, .gagner-etuis) .rang-rare { --rang: #1f5fae; } :is(.montures-essai, .gagner-etuis) .rang-epique { --rang: #6b3fb0; } :is(.montures-essai, .gagner-etuis) .rang-legendaire { --rang: #805400; } :is(.montures-essai, .gagner-etuis) .rang-mythique { --rang: #b3262c; } .montures-essai .rang-secrete { --rang: #a03468; }
 html:not(.vue-vitrine) :is(.tete-vitrine, .vitrine-complete), html.vue-vitrine main > :not(.tete-vitrine, .vitrine-complete), html.vue-vitrine footer { display: none !important; }
 .tete-vitrine .td-dedans.td-dedans { min-height: 0; padding-top: 26px; padding-bottom: 76px; } .tete-vitrine .modif { margin: 0 0 18px; padding-left: 12px; }
 .tete-vitrine.tete-vitrine.tete-vitrine :is(h1, .sous-titre) { max-width: 46em; outline: none; } .tete-vitrine .sous-titre { font-size: 1.05rem; }
 /* Téléphone : le personnage qui essaie reste en haut pendant qu'on parcourt la vitrine */
 .montures-essai { position: sticky; top: calc(var(--tete) + 8px); z-index: 4; margin: 0 0 16px; padding: 6px 14px 6px 6px; } .montures-essai .figure { height: 112px; overflow: hidden; }
 .vitrine-cote > .place-attente:not(:empty) { margin: 0 0 21px; } .place-attente .etuis-attente { margin: 0; }
+@media (max-width: 899px) { .fond-vitrine button { scroll-margin: calc(var(--tete) + 150px) 0 90px; } }      /* au clavier, jamais caché sous le personnage collé en haut */
 @media (max-height: 640px) and (max-width: 899px) { .montures-essai { grid-template-columns: 92px minmax(0, 1fr); } .montures-essai .figure { height: 86px; } .montures-essai .figure svg { width: 92px; } .montures-essai h3 { font-size: 1.15rem; } .montures-essai .actions { margin-top: 5px; } .montures-essai .actions .bouton { min-height: 44px; padding-block: 6px; } }
 @media (min-width: 900px) {
   .vitrine-complete { display: grid; grid-template-columns: 330px minmax(0, 1fr); gap: 28px; align-items: start; }
@@ -558,7 +559,7 @@ html[data-fond="nuit"] .niveau.verrou-dit { color: var(--encre); background: var
 html[data-fond="nuit"] .page-definitions .def-epreuve.actif { --texte: #1b2233; --doux: #1b2233; }
 html[data-fond="nuit"] .page-calculs .calculateur .resultat:has(strong) { background: var(--or-pale); }
 html[data-fond="nuit"] .page-definitions .exo-carte:is(.juste, .faux) .exo-lettre { color: #111722; }
-html[data-fond="nuit"] :is(.montures-essai, .ge-chances) .rang-commune { --rang: #b9c1d1; } html[data-fond="nuit"] :is(.montures-essai, .ge-chances) .rang-rare { --rang: #8fc0ff; } html[data-fond="nuit"] :is(.montures-essai, .ge-chances) .rang-epique { --rang: #cbaaff; } html[data-fond="nuit"] :is(.montures-essai, .ge-chances) .rang-legendaire { --rang: #f2c96a; } html[data-fond="nuit"] :is(.montures-essai, .ge-chances) .rang-mythique { --rang: #ff9a9d; }
+html[data-fond="nuit"] :is(.montures-essai, .gagner-etuis) .rang-commune { --rang: #b9c1d1; } html[data-fond="nuit"] :is(.montures-essai, .gagner-etuis) .rang-rare { --rang: #8fc0ff; } html[data-fond="nuit"] :is(.montures-essai, .gagner-etuis) .rang-epique { --rang: #cbaaff; } html[data-fond="nuit"] :is(.montures-essai, .gagner-etuis) .rang-legendaire { --rang: #f2c96a; } html[data-fond="nuit"] :is(.montures-essai, .gagner-etuis) .rang-mythique { --rang: #ff9a9d; }
 }
 
 /* Outils de calcul : un dessin devant chaque nom (24 déc. 2026) */

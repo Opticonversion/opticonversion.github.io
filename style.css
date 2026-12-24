@@ -4074,9 +4074,9 @@ html[data-fond="nuit"] .icone-etui.eu { --i1: #4a5573; --i2: #343d55; --i3: #616
 @keyframes ie-allume { from { transform: scale(.6); } }
 /* Le bouton d'un étui (Etuis.bouton) : prêt, il s'ouvre ; pas encore gagné, il se secoue */
 .etui-bouton { display: grid; place-items: center; min-width: 44px; min-height: 44px; margin: 0; padding: 0; border: 0; border-radius: 12px; background: none; color: inherit; cursor: pointer; touch-action: manipulation; }
-.etui-bouton:disabled { cursor: default; opacity: 1; }
+.etui-bouton[data-etat="eu"] { cursor: default; }
 .etui-bouton .icone-etui { width: 52px; } .etui-bouton[data-etat="pret"] .icone-etui { width: 66px; }
-.etui-bouton:not(:disabled):active .icone-etui { transform: scale(.92); }
+.etui-bouton:not([data-etat="eu"]):active .icone-etui { transform: scale(.92); }
 .etui-bouton:focus-visible { outline: 3px solid var(--or-clair); outline-offset: -1px; }
 
 /* Profil : « Mes montures » (l'essayage et la vitrine d'opticien) */
@@ -4095,7 +4095,7 @@ html[data-fond="nuit"] .icone-etui.eu { --i1: #4a5573; --i2: #343d55; --i3: #616
 /* Les tablettes : une par rangée, dessinées par le fond (--h : la hauteur d'une rangée) */
 .etagere { --h: 68px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: var(--h); min-height: var(--h); margin: 0 -10px; padding: 0 10px; list-style: none;
   background: linear-gradient(transparent calc(var(--h) - 12px), #edc063 calc(var(--h) - 12px) calc(var(--h) - 10px), #a87a2b calc(var(--h) - 10px) calc(var(--h) - 3px), transparent calc(var(--h) - 3px)) 0 0 / 100% var(--h); }
-.etagere.deux { --h: 104px; grid-template-columns: repeat(2, minmax(0, 1fr)); } .etagere.petite { --h: 54px; grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); } .petite .place-plus button { min-height: 40px; margin: 0; }
+.etagere.deux { --h: 104px; grid-template-columns: repeat(2, minmax(0, 1fr)); } .etagere.petite { --h: 58px; grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); } .petite .place-plus button { min-height: 45px; margin: 0; }
 .place-monture, .place-plus { display: flex; flex-direction: column; justify-content: flex-end; min-width: 0; padding: 0 3px 12px; text-align: center; }
 .place-monture > svg { padding: 0 3px; } .etagere.deux svg { width: min(130px, 100%); margin: 0 auto; }
 .place-monture button { all: unset; box-sizing: border-box; display: flex; flex-direction: column; justify-content: flex-end; width: 100%; min-height: 51px; padding: 3px; border-radius: 12px 12px 0 0; cursor: pointer; }
@@ -4114,7 +4114,7 @@ html[data-fond="nuit"] .icone-etui.eu { --i1: #4a5573; --i2: #343d55; --i3: #616
 .gagner-etuis summary::after { content: "+"; flex: none; color: var(--or); font-size: 1.4rem; line-height: 1; } .gagner-etuis[open] summary::after { content: "−"; }
 .gagner-etuis summary:focus-visible { outline: 3px solid var(--or-clair); outline-offset: 2px; border-radius: 16px; }
 .gagner-etuis ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 4px 20px; margin: 0; padding: 0 16px; list-style: none; }
-.gagner-etuis li { display: flex; align-items: center; gap: 12px; min-height: 54px; line-height: 1.3; } .gagner-etuis li .icone-etui { flex: none; width: 50px; } .gagner-etuis li b { display: block; } .gagner-etuis li small { display: block; font-size: 0.9rem; color: var(--doux); }
+.gagner-etuis li { display: flex; align-items: center; gap: 12px; min-height: 54px; line-height: 1.3; } .gagner-etuis li .icone-etui { flex: none; width: 50px; } .gagner-etuis li b { display: block; } .gagner-etuis li small { display: block; font-size: 0.9rem; color: var(--doux); } .gagner-etuis li small b { display: inline; color: var(--rang); }
 .gagner-etuis > p { margin: 10px 18px 0; font-size: 0.95rem; line-height: 1.5; } .gagner-etuis > p:last-child { margin-bottom: 16px; } .ge-chances span { font-weight: 700; color: var(--rang); }
 /* Les rangs (par rareté, 11 déc. 2026) : fond de la case, socle et nom à la couleur du rang ; Commune (argent) sans fond.
    --rang : sur la vitrine sombre ; --rang-ecran : plus clair, pour les fonds de couleur de l'écran « Nouvelle monture ». */

@@ -27,7 +27,7 @@
 .es-son .ico { width: 26px; height: 26px; margin: 0; }
 /* le cadre du choix : au clavier seulement (un étui qui tombe tout seul prend le focus sans qu'on ait rien touché) */
 .etui-ecran :focus-visible { outline: none; } .etui-ecran.au-clavier :focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
-.etui-ecran.au-clavier .es-haut button:focus-visible { outline-offset: -3px; outline-color: currentColor; }
+.etui-ecran.au-clavier .es-haut button:focus-visible { outline-offset: -3px; outline-color: currentColor; } .etui-ecran.au-clavier[data-rang="3"] .es-etui:focus-visible { outline-color: #3a2200; }
 .es-rang { position: relative; z-index: 6; margin: 0; padding: 0 10px; text-align: center; font: 1000 calc(37 * var(--u))/1.05 var(--titre); color: var(--mot); transition: opacity 150ms; }
 .es-rang.monte { animation: es-monte 520ms var(--ressort, ease-out); }
 @keyframes es-monte { from { transform: translateY(26px) scale(.7); opacity: 0; } }
@@ -44,7 +44,7 @@
 .es-perso svg { display: block; width: 100%; height: auto; overflow: visible; }
 
 .es-etui { position: absolute; z-index: 4; left: 50%; bottom: var(--pose); width: var(--boite); margin: 0 0 0 calc(var(--boite) / -2); padding: 0; border: 0; background: none; border-radius: 40px; cursor: pointer; touch-action: pan-y; transform: scale(var(--taille)); transition: transform 520ms var(--ressort, ease-out); transform-origin: 50% 92%; }
-.es-etui:disabled { pointer-events: none; opacity: 1; }
+.es-etui[aria-disabled], .es-etui:disabled { pointer-events: none; opacity: 1; }
 .retient .es-etui { transform: scale(calc(var(--taille) * 1.07)); }
 .es-etui svg { transform-origin: 50% 92%; display: block; width: 100%; height: auto; overflow: visible; pointer-events: none; }
 .es-etui svg * { transition: fill 350ms, stroke 350ms; }
@@ -76,7 +76,7 @@
 
 .es-bas { position: absolute; z-index: 6; left: 0; right: 0; bottom: 0; height: max(var(--pose), 66px); display: flex; flex-direction: column; align-items: center; justify-content: center; max-width: 460px; margin: 0 auto; padding: 4px 16px 10px; }
 .es-coups { display: flex; gap: 12px; margin: 0; padding: 0; list-style: none; }
-.es-coups li { width: 28px; height: 28px; margin: 0; padding: 0; border-radius: 50%; border: 4px solid var(--bois-bas); }
+.es-coups li { width: 28px; height: 28px; margin: 0; padding: 0; border-radius: 50%; border: 4px solid #4a2a10; }
 .es-coups li.reste { background: var(--ivoire); border-color: var(--encre); }
 .es-coups li.plus { background: var(--or-e); animation: es-plus 520ms cubic-bezier(.2, 1.8, .4, 1); }
 @keyframes es-plus { from { transform: scale(0) rotate(-90deg); } }

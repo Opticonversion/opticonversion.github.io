@@ -65,7 +65,7 @@
   // ------------------------------------------------ la page
   // Tout vit dans R, l'écran ouvert ; `tour` change à chaque ouverture ou fermeture : ce qui était en route s'arrête là
   let R = null, tour = 0, fin = null, retourFocus = null;
-  let jeu, etui, svgEtui, perso, flotte, rangEl, titreEl, basEl, voile, rayons, toile, comptoir, vole, ombre, couv, dedans, creux, lueur, P, ourson, nez;
+  let jeu, etui, svgEtui, perso, flotte, rangEl, titreEl, basEl, direEl, voile, rayons, toile, comptoir, vole, ombre, couv, dedans, creux, lueur, P, ourson, nez;
   const suivi = f => { const t = tour; return x => { if (t === tour && R) f(x); }; };
   const attendre = ms => new Promise(ok => setTimeout(suivi(ok), ms));
   const pause = ms => attendre(calme() ? Math.min(ms, 60) : ms);
@@ -93,11 +93,11 @@
       '<div class="es-haut"><button type="button" class="es-fermer" aria-label="Fermer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5L19 19M19 5L5 19"/></svg></button><h2 class="es-titre"></h2>' +
       '<button type="button" class="es-son" aria-label="Son"><span class="ico" aria-hidden="true"></span></button></div>' +
       '<p class="es-rang" aria-live="polite"></p><div class="es-perso" aria-hidden="true"></div><div class="es-comptoir" aria-hidden="true"></div>' +
-      '<button type="button" class="es-etui"></button><div class="es-flotte" aria-hidden="true"></div><canvas class="es-fete" aria-hidden="true"></canvas><div class="es-bas"></div></section>';
+      '<button type="button" class="es-etui"></button><div class="es-flotte" aria-hidden="true"></div><canvas class="es-fete" aria-hidden="true"></canvas><div class="es-bas"></div><p class="es-dire visuellement-cache" aria-live="polite"></p></section>';
     document.body.appendChild(R);
     document.documentElement.classList.add("ecran-monture-ouvert");
     const q = s => R.querySelector(s);
-    jeu = q(".es-jeu"); etui = q(".es-etui"); perso = q(".es-perso"); flotte = q(".es-flotte"); rangEl = q(".es-rang"); titreEl = q(".es-titre"); basEl = q(".es-bas");
+    jeu = q(".es-jeu"); etui = q(".es-etui"); perso = q(".es-perso"); flotte = q(".es-flotte"); rangEl = q(".es-rang"); titreEl = q(".es-titre"); basEl = q(".es-bas"); direEl = q(".es-dire");
     voile = q(".es-voile"); rayons = q(".es-rayons"); toile = q(".es-fete"); comptoir = q(".es-comptoir");
     etui.innerHTML = ETUI; svgEtui = etui.firstElementChild;
     rayons.innerHTML = Array.from({ length: 12 }, (_, i) => `<path d="M0 0 L-38 -420 H38Z" transform="rotate(${i * 30})"/>`).join("");
@@ -301,16 +301,23 @@
   const ronds = plus => { const n = vies + appuis; return `<ul class="es-coups" aria-label="Lancers restants : ${n}">${Array.from({ length: places() }, (_, i) => `<li class="${i < n ? "reste" : ""}${plus && i === n - 1 ? " plus" : ""}"></li>`).join("")}</ul>`; };
   // Aucun texte sous l'étui : les ronds disent combien de lancers il reste, un rond doré revient à chaque couleur gagnée.
   // Le lecteur d'écran l'entend dans le nom du bouton.
-  function invite(plus) { bas(ronds(plus)); etui.setAttribute("aria-label", `Lancer l'étui, ${vies} ${vies > 1 ? "lancers restants" : "lancer restant"}`); }
+  function invite(plus) {
+    const reste = `${vies} ${vies > 1 ? "lancers restants" : "lancer restant"}`;
+    bas(ronds(plus)); etui.setAttribute("aria-label", "Lancer l'étui, " + reste);
+    direEl.textContent = coups ? `Étui ${Etuis.NOMS[rang]}, ${reste}` : "";
+  }
+  // Pas encore « disabled » : le clavier et le lecteur d'écran restent sur l'étui pendant qu'il tombe ou s'ouvre
+  const inerte = dit => { etui.setAttribute("aria-disabled", "true"); etui.setAttribute("aria-label", dit); };
   function nouveau() {
     T = Etuis.tirer(file.shift()); engage = false;
     phase = T.direct ? "arrive" : "coups"; garde = 0; rang = T.depart; coups = 0; vies = places(); occupe = enTrain = false; appuis = 0; peindre();
-    titreEl.textContent = T.titre; etui.disabled = false; etui.classList.add("attend"); etui.style.opacity = "";
+    titreEl.textContent = T.titre; etui.disabled = false; etui.removeAttribute("aria-disabled"); etui.classList.add("attend"); etui.style.opacity = "";
     poser(0); perso.style.translate = ""; lueur.style.transform = ""; couv.style.transform = ""; dedans.style.transform = ""; creux.style.opacity = "";
     flotte.style.opacity = 0; rayons.classList.remove("la"); voile.classList.remove("la");
     if (ourson) Montures.habiller(ourson, personnage(), Montures.portee());      // après un premier étui : il remet ses lunettes du moment
     tete("neutre");
-    if (T.direct) { bas(""); etui.disabled = true; etui.setAttribute("aria-label", "L'étui s'ouvre tout seul"); } else { invite(); etui.focus({ preventScroll: true }); }
+    if (T.direct) { bas(""); inerte("L'étui s'ouvre tout seul"); } else invite();
+    etui.focus({ preventScroll: true });
     arriver().then(() => { if (T.direct && phase === "arrive") return pause(180).then(ouvrirEtui); });
   }
   // Rare : la couleur, un anneau, et on continue. L'explosion est gardée pour l'épique et le légendaire.
@@ -367,7 +374,7 @@
   }
 
   async function ouvrirEtui() {
-    phase = "ouvre"; bas(""); etui.disabled = true; etui.classList.remove("attend");
+    phase = "ouvre"; bas(""); inerte("L'étui s'ouvre"); direEl.textContent = ""; etui.classList.remove("attend");
     const n = T.n, qui = personnage(), dy = Montures.decalage(qui);
     if (!engage) { engage = true; Etuis.engager(T); }
     // Commune et rare : une seconde, sans détour. Épique et légendaire : il se débat, puis explose.
@@ -418,15 +425,15 @@
     jouer("etui-eclat", [1.1, 1.05, 1, 0.95, 0.9][rang], 1); if (beau && ourson) { try { ourson.sauteOr().then(suivi(() => tete("fier"))); } catch (err) { tete("fier"); } } else tete("fier");
     phase = "fin";
     // Équiper : le compagnon la garde. Retour : il remet celle d'avant, et l'élève revient où il était (ou l'étui suivant tombe).
-    bas(`<div class="es-duo"><button class="es-bouton es-equiper" type="button">Équiper</button><button class="es-bouton es-nuit" type="button">${file.length ? "Étui suivant" : "Retour"}</button></div>`);
+    bas(`<div class="es-duo"><button class="es-bouton es-equiper" type="button" aria-label="Équiper ${Montures.parN(n).nom}">Équiper</button><button class="es-bouton es-nuit" type="button">${file.length ? "Étui suivant" : "Retour"}</button></div>`);
     const [equiper, retour] = basEl.querySelectorAll("button"), suite = () => (file.length ? nouveau() : fermer());
     retour.onclick = suite;
     equiper.onclick = async () => {
-      equiper.onclick = retour.onclick = null; Montures.porter(n); equiper.textContent = "Équipée"; equiper.classList.add("fait");
+      equiper.onclick = retour.onclick = null; Montures.porter(n); equiper.textContent = "Équipée"; equiper.setAttribute("aria-label", "Équipée"); equiper.classList.add("fait");
       jouer("pose", 1.15, 0.9); tete("ravi"); anim(perso, [{ translate: "0 0" }, { translate: "0 -22px" }, { translate: "0 0" }], 300);
       await Promise.race([pause(650), new Promise(ok => jeu.addEventListener("pointerdown", suivi(ok), { once: true }))]); suite();
     };
-    equiper.focus({ preventScroll: true });
+    equiper.focus({ preventScroll: true }); etui.disabled = true; etui.setAttribute("aria-label", "Étui ouvert");      // plus rien à y faire
   }
 
   // ------------------------------------------------ ouvrir, fermer

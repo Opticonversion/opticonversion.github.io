@@ -67,13 +67,13 @@
   const listeDuRayon = x => (x.r === 5 ? SPECIALES : Mo.RANGS[x.r].liste.filter(n => !SPECIALES.includes(n)));
   // Ce qui fait gagner un étui : la couleur, le titre, le détail
   const GAGNER = [
-    [0, "Une série finie", "3 étuis par jour au plus"], [0, "Une mission du jour", "5 réponses justes, ou 1 niveau de l'Atelier"],
+    [0, "Une série finie", "3 par jour au plus"], [0, "Une mission du jour", "5 réponses justes, ou 1 niveau de l'Atelier"],
     [1, "3 bonnes réponses d'affilée", "une fois par jour"], [2, "Un palier du mode histoire", ""],
     [3, "7 jours de suite", "puis tous les 7 jours"], [3, "Un gros thème du QCM", "ceux qui ont un étui dessiné dessus"], [3, "Un ami que tu invites", "quand il crée son compte ; lui aussi en reçoit un"],
     [4, "Le jour de l'épreuve", "ou l'un des deux jours d'avant : L'Or tombe tout seul"]
   ];
   const commentGagner = () => '<details class="gagner-etuis"><summary>Comment gagner des étuis</summary><ul>' +
-    GAGNER.map(([r, t, d]) => "<li>" + Etuis.icone(r) + "<span><b>" + t + "</b>" + (d ? "<small>" + d + "</small>" : "") + "</span></li>").join("") + "</ul>" +
+    GAGNER.map(([r, t, d]) => "<li>" + Etuis.icone(r) + "<span><b>" + t + '</b><small><b class="rang-' + Mo.RANGS[r].id + '">Étui ' + Etuis.NOMS[r] + "</b>" + (d ? " · " + d : "") + "</small></span></li>").join("") + "</ul>" +
     '<p class="ge-chances">Dans un étui gris : ' + Mo.RANGS.slice(0, 5).map((r, i) => '<span class="rang-' + r.id + '">' + r.nom.toLowerCase() + " " + Etuis.CHANCES[i] + "&nbsp;%</span>").join(", ") + ".</p>" +
     '<p class="aide">Un étui de couleur donne au moins sa couleur. Après ' + (Etuis.GARANTIE - 1) + " étuis sans épique, le suivant en donne une. Tu ne reçois jamais deux fois la même monture.</p></details>";
 
@@ -81,7 +81,7 @@
     if (!zone) return;
     let touchee = Mo.portee() || Mo.gagnees().sort((a, b) => valeur(a) - valeur(b)).pop() || 0;
     const tout = {};                                       // les rayons dépliés (« +35 »)
-    zone.innerHTML = '<div class="montures-essai"><div class="figure" aria-hidden="true"></div><div class="essai-texte"></div></div>' +
+    zone.innerHTML = '<div class="montures-essai"><div class="figure" aria-hidden="true"></div><div class="essai-texte" aria-live="polite"></div></div>' +
       '<div class="vitrine-cote"><div class="place-attente"></div>' + (window.Etuis ? commentGagner() : "") +
       '<div class="vitrine-montures"><p class="enseigne"><b>Ma vitrine</b><span></span></p><div class="fond-vitrine"></div></div></div>';
     const $ = s => zone.querySelector(s), hote = $(".figure"), texte = $(".essai-texte"), fond = $(".fond-vitrine");
@@ -114,7 +114,7 @@
     }
     function peindreEssai() {
       const e = Mo.lire(), portee = Mo.portee(), n = touchee && e.g[touchee] && Mo.parN(touchee) ? touchee : 0;
-      texte.innerHTML = '<h3 role="status">' + echapper(n ? nom(n) : "Lunettes d'origine") + "</h3>" +
+      texte.innerHTML = "<h3>" + echapper(n ? nom(n) : "Lunettes d'origine") + "</h3>" +
         '<p class="quand">' + (n ? '<b class="rang rang-' + Mo.rangDe(n).id + '">' + Mo.rangDe(n).nom + "</b> · gagnée le " + date(e.g[n]) : "Celles de ton personnage.") + "</p>" +
         (n ? '<div class="actions">' + (n === portee ? '<button type="button" class="bouton secondaire" data-action="origine">Enlever</button>'
           : '<button type="button" class="bouton" data-action="porter">Équiper</button>') + "</div>" : "");

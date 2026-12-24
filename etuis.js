@@ -229,7 +229,7 @@
       (eu ? '<g class="ie-coche"><circle cx="100" cy="86" r="17"/><path d="M92 86.5 L98 92.5 L108.5 80.5"/></g>' : "") + "</svg>";
   }
   const DIT = { "a-gagner": "à gagner", pret: "à ouvrir", eu: "déjà ouvert" };
-  const nomDe = (id, quel) => (infos(id).direct ? "L'étui de l'épreuve" : "Étui " + NOMS[infos(id).rang]) + ", " + DIT[quel || etat(id)];
+  const nomDe = (id, quel) => (infos(id).direct ? "L'étui de l'épreuve" : "Étui " + NOMS[infos(id).rang]) + (/^theme\//.test(id) ? ", thème " + id.split("/").slice(2).join("/") : "") + ", " + DIT[quel || etat(id)];
   // Au toucher (24 déc. 2026) : « saute », il est prêt, il bondit et s'entrouvre avant la scène ; « secoue », il n'est pas
   // encore gagné, il se secoue et sa serrure reste fermée. ou = ce qui contient l'icône (style.css, « etui-saute »)
   const calme = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -247,8 +247,7 @@
     const avant = b.dataset.etat;
     b.dataset.etat = quel;
     b.innerHTML = icone(infos(b.dataset.etui).rang, quel);
-    b.disabled = quel === "eu";
-    if (quel === "a-gagner") b.setAttribute("aria-disabled", "true"); else b.removeAttribute("aria-disabled");
+    if (quel === "pret") b.removeAttribute("aria-disabled"); else b.setAttribute("aria-disabled", "true");      // pas « disabled » : le clavier perdrait sa place au retour de la scène
     b.setAttribute("aria-label", nomDe(b.dataset.etui, quel));
     b.classList.toggle("vient-de-briller", quel === "pret" && avant === "a-gagner");
   }
@@ -257,7 +256,7 @@
     b.type = "button";
     b.className = "etui-bouton" + (classe ? " " + classe : "");
     b.dataset.etui = id;
-    b.addEventListener("click", ev => { ev.preventDefault(); ev.stopPropagation(); if (etat(id) === "pret") ouvrir([id], { depuis: b }); else bouger(b, "secoue"); });
+    b.addEventListener("click", ev => { ev.preventDefault(); ev.stopPropagation(); const quel = etat(id); if (quel === "pret") ouvrir([id], { depuis: b }); else if (quel === "a-gagner") bouger(b, "secoue"); });
     peindreBouton(b);
     return b;
   }
