@@ -205,6 +205,9 @@
         index.fiches.push(element("fiches", code, "Fiche : " + t, termes(t), "notion-" + code.toLowerCase() + "-" + slug(t) + ".html", "Ouvrir",
           "Définitions et questions de la notion, sur une page"));
       }
+      // … l'examen de vue, avec les mots qu'on taperait pour le trouver
+      if (code === "U5") index.fiches.push(element("fiches", code, "Examen de vue", "réfracteur tête de réfraction simulateur client patient sphère brouillard cylindre croisé Jackson équilibre Worth phories addition épreuve pratique U6 U61 jury",
+        "examen-de-vue.html", "Ouvrir", "Un client, un réfracteur : trouve sa correction"));
       // … et niveaux de l'Atelier des tracés
       for (const n of listeTraces.filter(x => x.epreuve === code)) {
         index.fiches.push(element("fiches", code, aPlat(n.titre), aPlat(n.chapitre) + " " + aPlat(n.consigne), "traces.html#" + encodeURIComponent(n.id), "Ouvrir",

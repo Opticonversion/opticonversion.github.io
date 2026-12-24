@@ -37,7 +37,7 @@
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js">
-<link rel="stylesheet" href="style.css?v=61ef791e">
+<link rel="stylesheet" href="style.css?v=3928926a">
 <link rel="stylesheet" href="qcm.css?v=9319995d">
 <!-- Espace prof en clair (4 déc. 2026) : l'écran où un prof crée ou modifie une série de classe (#creer/classe/CODE, #mes-series/classe/CODE,
      #modifier/classe/CODE/id) passe dans le monde clair de prof.html. La feuille ne compte que sur ces adresses. -->
@@ -162,7 +162,7 @@
 <script src="specificites-U43.js?v=d64dab99"></script>
 <script src="specificites-U5.js?v=67020765"></script>
 <script src="specificites-U3.js?v=df9dbcdc"></script>
-<script src="coffre.js?v=8931d9a5"></script>
+<script src="coffre.js?v=57435be2"></script>
 <script src="icones-matieres.js?v=22087986"></script>
 <script src="essentiel.js?v=9e580c84"></script>
 <script src="rythme.js?v=9ab64b51"></script>
@@ -2485,6 +2485,7 @@
     if (dues) ligne(entrainer, "d-revoir", "À revoir", "Tes questions ratées, au bon moment.", dues + (dues > 1 ? " questions" : " question"), "#a-revoir/" + code).classList.add("lien-revoir");
     if (casDe(code).length) ligne(entrainer, "d-cas", "Cas pratiques", "Un client, plusieurs questions à la suite.", "", "#" + code + "/cas").dataset.compte = "cas";
     if (entrainementDe(code).length) ligne(entrainer, "d-cible", "Entraînement", "Des questions en plus, pour refaire un thème.", "", "#" + code + "/entrainement").dataset.compte = "entrainement";
+    if (code === "U5") ligne(entrainer, "d-refracteur", "Examen de vue", "Un client, un réfracteur : trouve sa correction.", "", "examen-de-vue.html");
     // L'examen blanc (examen.js), sur toutes les épreuves ; le sujet blanc, seulement si l'épreuve en a un (sujets-XX.js).
     // Leur résumé (« 25 questions · 50 min · meilleure note 13,5 / 20 ») : le nombre dans la phrase, la durée ou la note à droite
     const examen = (icone, nom, phrase, resume, adresse) => {
@@ -4128,7 +4129,7 @@
 <script src="lettre.js?v=94b55957" defer></script>
 <script src="compter.js?v=234d3f31" defer></script>
 <script src="vivant.js?v=a68ef2c9" defer></script>
-<script src="recherche.js?v=0af7b93d" defer></script>
+<script src="recherche.js?v=474c1117" defer></script>
 <script src="appli.js?v=d46115d9" defer></script>
 <script src="volet-amis.js?v=4551a542" defer></script>
 <script src="sons.js?v=7c1ac3db" defer></script>

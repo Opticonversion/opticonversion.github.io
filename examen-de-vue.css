@@ -1,0 +1,73 @@
+/* Examen de vue (examen-de-vue.html). L'examen lui-même est dans refracteur.js, dans une boîte à part (shadow root) :
+   les règles d'ici n'y entrent pas, sauf les variables. Donc ici : ses couleurs (en clair et en sombre), le plein écran,
+   et ce qu'on voit avant que refracteur.js soit arrivé. */
+
+/* Deux polices sous les noms que l'examen utilise pour dessiner (molette, cadrans gravés) */
+@font-face { font-family: "Atkinson"; src: url("polices/atkinson-hyperlegible-next.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
+@font-face { font-family: "Grave"; src: url("polices/public-sans.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+
+/* ---------- 1. Les couleurs de l'examen (les autres viennent de style.css) ---------- */
+#refracteur {
+  --creme: #f7ecd2;                                   /* une case pas encore remplie, le bloc des réglages */
+  --plein: #1b2233; --sur-plein: #fff8ea;             /* un bouton plein, et ce qui est écrit dessus */
+  --contour: #1b2233;                                 /* les gros traits : écran, bulle, tête */
+  --neuf: #fdf0cd;                                    /* ce qu'on vient d'apprendre */
+  --ecoute: #39435a; --sur-ecoute: #fff8ea;           /* le bouton pendant que le client réfléchit */
+  --main: #2f62b8; --main-clair: #e4edfc;             /* « Je fais seul » : la pièce en main */
+  --alerte: #a5361f; --focus: #2f6fd0; --graduation: #b9ae90;
+  --coche: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='m3 10.5 4.5 4.5L17 5.5' fill='none' stroke='%231b6b43' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --croix: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='m4.5 4.5 11 11m0-11-11 11' fill='none' stroke='%23a5361f' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+/* En sombre, les boutons pleins sont ivoire et pas dorés : ici, l'or veut dire « c'est cette pièce qu'on règle » */
+@media screen {
+  html[data-fond="nuit"] #refracteur {
+    --creme: #182033;
+    --plein: #f2eadb; --sur-plein: #1b2233;
+    --contour: #7483a8;
+    --neuf: #3a3325;
+    --ecoute: #34405a; --sur-ecoute: #f2eadb;
+    --main: #8db4f5; --main-clair: #22304a;
+    --alerte: #ff9a84; --focus: #8db4f5; --graduation: #56648a;
+    --coche: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='m3 10.5 4.5 4.5L17 5.5' fill='none' stroke='%236fd39d' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    --croix: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='m4.5 4.5 11 11m0-11-11 11' fill='none' stroke='%23ff9a84' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  }
+}
+
+/* ---------- 2. Un client est ouvert : l'examen prend tout l'écran (classe posée par refracteur.js) ---------- */
+html.en-vue { scroll-padding: 0; }
+html.en-vue body { min-height: 0; margin: 0; padding: 0; }
+html.en-vue body > :not(main), html.en-vue .page-vue > :not(#refracteur) { display: none !important; }
+html.en-vue main.page-vue, html.en-vue .page-vue > #refracteur { max-width: none; margin: 0; padding: 0; transform: none; filter: none; animation: none; }
+
+/* ---------- 3. Avant que refracteur.js soit arrivé : le même accueil, aux mêmes places (src/page-site.css du simulateur) ---------- */
+.page-vue { min-height: 60vh; }
+#refracteur { line-height: 1.32; font-size: 17px; font-weight: 500; }
+#refracteur > * { margin: 0; }
+#refracteur > a, #refracteur li > a { color: var(--texte); text-decoration: none; line-height: 1.2; }
+#refracteur > ul { display: grid; gap: 7px; padding: 0; list-style: none; }
+#refracteur li { margin: 0; }
+#refracteur li > a { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 4px 12px; line-height: 1.32; background: var(--carte); border: 2px solid var(--bord); border-radius: 16px; }
+#refracteur img { flex: none; width: 50px; height: 50px; object-fit: contain; }
+#refracteur b { display: block; font-family: var(--titre); font-weight: 900; font-size: 18px; line-height: 1.15; }
+#refracteur li span span { display: inline; color: var(--doux); font-size: 16px; }
+#refracteur > h2 { margin: 18px 0 8px; font-size: 21px; line-height: 1.32; letter-spacing: normal; }
+#refracteur > p { max-width: 62ch; margin-bottom: 12px; }
+#refracteur > .vue-examen { display: block; padding: 11px 16px 13px; color: var(--encre); background: var(--or-vif); border: 2px solid var(--contour); border-radius: 16px; }
+#refracteur > .vue-examen span { font-size: 16px; }
+#refracteur > .vue-examen b { font-size: 20px; line-height: 1.2; }
+@media (min-width: 700px) {
+  #refracteur > ul { grid-template-columns: 1fr 1fr; gap: 10px; }
+  #refracteur > h2 { margin-bottom: 10px; font-size: 25px; }
+}
+@media (min-width: 1000px) {
+  #refracteur:has(> .vue-examen) { display: grid; grid-template-columns: minmax(0, 1fr) 350px; column-gap: 36px; align-items: start; }
+  #refracteur > * { grid-column: 1; }
+  #refracteur > h2 { margin-top: 0; }
+  #refracteur > ul { gap: 12px; }
+  #refracteur li > a { min-height: 78px; padding: 6px 16px; }
+  #refracteur img { width: 60px; height: 60px; }
+  #refracteur > .vue-examen { grid-column: 2; grid-row: 1 / span 9; padding: 0 22px 20px; border-radius: 20px; overflow: hidden; }
+  #refracteur > .vue-examen span { font-size: 17px; line-height: 1.35; }
+  #refracteur > .vue-examen::before { content: ""; display: block; margin: 0 -22px 15px; aspect-ratio: 1027 / 700; border-bottom: 2px solid var(--contour); background: url("img/refracteur.webp") center / cover; }
+  #refracteur > .vue-examen b { margin-bottom: 6px; font-size: 25px; }
+}

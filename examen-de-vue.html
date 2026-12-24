@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Entraîne-toi gratuitement à l'examen de vue du BTS Opticien-Lunetier sur une vraie tête de réfracteur : sept clients, un test à la fois, puis l'épreuve en 35 minutes avec les questions du jury.">
+<title>Examen de vue : le réfracteur en ligne du BTS Opticien-Lunetier · Opticonversion</title>
+<!-- Partage d'un lien (ajouter-balises-partage.py) -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Opticonversion">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Examen de vue : le réfracteur en ligne du BTS Opticien-Lunetier · Opticonversion">
+<meta property="og:description" content="Entraîne-toi gratuitement à l'examen de vue du BTS Opticien-Lunetier sur une vraie tête de réfracteur : sept clients, un test à la fois, puis l'épreuve en 35 minutes avec les questions du jury.">
+<meta property="og:url" content="https://opticonversion.fr/examen-de-vue.html">
+<meta property="og:image" content="https://opticonversion.fr/img/partage.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="DioSL, l'ourson à lunettes d'Opticonversion : Révise ton BTS Opticien-Lunetier">
+<meta name="twitter:card" content="summary_large_image">
+<!-- fin du partage -->
+
+<meta name="theme-color" content="#edc063">
+<meta name="color-scheme" content="light"><style>html { background: #fff8ea; } html[data-fond="nuit"] { background: #111722; }</style><!-- fond crème dès la première image : pas de flash entre deux pages -->
+<script src="fond.js?v=0e22dfe2"></script>
+<link rel="icon" href="img/icone-onglet-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="img/icone-onglet.svg" type="image/svg+xml">
+<link rel="preload" href="polices/atkinson-hyperlegible-next.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="polices/nunito.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="manifest" href="manifest.webmanifest">
+<!-- Pages du menu chargées d'avance quand le doigt ou la souris s'en approche (Chrome, Edge ; les autres l'ignorent). Seulement le HTML : aucun script n'y tourne, rien n'est compté. -->
+<script type="speculationrules">{"prefetch": [{"where": {"and": [{"href_matches": "/*"}, {"selector_matches": "nav a, .pied-liens a[href$='.html']"}]}, "eagerness": "moderate"}]}</script>
+<link rel="apple-touch-icon" href="img/icone-apple-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Opticonversion">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="stylesheet" href="style.css?v=3928926a">
+<link rel="stylesheet" href="pages.css?v=8fb7c0f0">
+<link rel="stylesheet" href="examen-de-vue.css?v=aad5830b">
+</head>
+
+<!-- ============================================================
+     L'examen de vue. Cette page donne le haut, le menu et le pied ; tout le reste est dans refracteur.js
+     (fichier fabriqué), qui remplace le contenu de #refracteur. Dès qu'un client est ouvert, l'examen prend
+     tout l'écran (html.en-vue, voir examen-de-vue.css) ; « retour » revient ici.
+     Adresses : examen-de-vue.html#leon-1 (un client), examen-de-vue.html#examen (l'épreuve chronométrée).
+     ============================================================ -->
+<body>
+<header class="entete">
+  <a class="logo" href="index.html" aria-label="Opticonversion, accueil"><span>Opticonversion</span></a>
+  <nav>
+    <a href="index.html">Accueil</a>
+    <a href="essentiel.html">Essentiel</a>
+    <a href="histoire.html">Histoire</a>
+    <a href="qcm.html">QCM</a>
+    <a href="definitions.html">Définitions</a>
+    <a href="traces.html">Tracés</a>
+    <a href="calculateurs.html" class="actif">Outils</a>
+    <a href="pdf-u5.html">Pack</a>
+  </nav>
+</header>
+<main class="page-b page-vue">
+  <div class="tete-doree">
+    <div class="td-dedans">
+      <h1>Examen de vue</h1>
+      <p class="sous-titre">Un client, un réfracteur, un test à la fois.</p>
+      <img class="tete-compagnon" data-debout data-pose="bouche-fermee" src="img/nounours-bouche-fermee.svg" alt="" width="172" height="190">
+    </div>
+  </div>
+  <!-- Ce qu'on voit avant que refracteur.js soit arrivé : le même accueil. Ses liens marchent déjà, le client touché s'ouvre dès que le script est là. -->
+  <div id="refracteur">
+    <a class="vue-examen" href="#examen"><b>Passer l'examen</b><span>Un client tiré au sort, 35 minutes sans aide, puis le jury.</span></a>
+    <h2>Choisis ton patient</h2>
+    <p>Commence par Léon, 19&nbsp;ans : c'est le plus simple. La pièce à régler devient dorée : tourne-la directement, ou avec la molette du bas.</p>
+    <ul>
+      <li><a href="#leon-1"><img src="img/avatar-lion.svg" alt="" width="50" height="50"><span><b>Léon, 19&nbsp;ans</b><span>Le tableau est flou</span></span></a></li>
+      <li><a href="#bambou-1"><img src="img/avatar-panda.svg" alt="" width="50" height="50"><span><b>Bambou, 21&nbsp;ans</b><span>Mal à la tête, mais 10/10</span></span></a></li>
+      <li><a href="#archibald-1"><img src="img/avatar-hibou.svg" alt="" width="50" height="50"><span><b>Archibald, 34&nbsp;ans</b><span>Les 3, les 8 et les phares</span></span></a></li>
+      <li><a href="#leon-2"><img src="img/avatar-lion.svg" alt="" width="50" height="50"><span><b>Léon, 28&nbsp;ans</b><span>Les numéros des maisons</span></span></a></li>
+      <li><a href="#rosette-1"><img src="img/avatar-chat.svg" alt="" width="50" height="50"><span><b>Mamie Rosette, 66&nbsp;ans</b><span>Les mots croisés sont trop petits</span></span></a></li>
+      <li><a href="#bambou-2"><img src="img/avatar-panda.svg" alt="" width="50" height="50"><span><b>Bambou, 24&nbsp;ans</b><span>Les lignes qui se dédoublent</span></span></a></li>
+      <li><a href="#archibald-2"><img src="img/avatar-hibou.svg" alt="" width="50" height="50"><span><b>Archibald, 37&nbsp;ans</b><span>Les lignes qui sautent</span></span></a></li>
+    </ul>
+  </div>
+</main>
+<footer><span class="pied-marque"><span>Opticonversion</span></span><span>© 2026</span><span class="pied-liens"><a href="notions.html">Notions</a> <span aria-hidden="true">·</span> <a href="confidentialite.html">Confidentialité</a> <span aria-hidden="true">·</span> <a href="mentions-legales.html">Mentions légales</a> <span aria-hidden="true">·</span> <a href="mailto:opticonversion.bts@gmail.com">Contact</a></span></footer>
+<script src="coffre.js?v=57435be2"></script>
+<script src="essentiel.js?v=9e580c84"></script>
+<script src="compter.js?v=234d3f31" defer></script>
+<script src="diosl-anime.js?v=dffd9af8" defer></script>
+<script src="linouche-anime.js?v=fdc25189" defer></script>
+<script src="compagnons-anime.js?v=3faac8ae" defer></script>
+<script src="montures.js?v=7da1b515" defer></script>
+<script src="compagnon-vivant.js?v=453d08be" defer></script>
+<script src="sons.js?v=7c1ac3db" data-toucher-seul defer></script>
+<script src="vivant.js?v=a68ef2c9" defer></script>
+<script src="recherche.js?v=474c1117" defer></script>
+<script src="appli.js?v=d46115d9" defer></script>
+<script src="refracteur.js?v=53a9e45c" defer></script>
+<script type="module" src="compte.js?v=a08627a6"></script>
+<!-- Mesure d'audience anonyme, sans cookies (GoatCounter) -->
+<script data-goatcounter="https://opticonversion.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

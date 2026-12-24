@@ -57,6 +57,7 @@
   --menthe: #bdeee6;          /* mode histoire */
   --menthe-texte: #0c5b57;
   --bleu-pale: #dcebfb;       /* banc d'optique */
+  --miel: #f9dc96;            /* examen de vue */
 
   --vert: #1b6b43;
   --vert-rgb: 35, 128, 79;
@@ -377,6 +378,7 @@ html[data-fond="nuit"] .entete > .lien-prof.espace-prof:hover { background: rgba
 .d-sujet { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='4' y='2.5' width='20' height='27' rx='2.5' fill='%23fff' stroke='%23d8bd85' stroke-width='1.2'/%3E%3Cpath d='M20 2.5h1.500a2.5 2.5 0 0 1 2.5 2.500v22a2.5 2.5 0 0 1-2.5 2.500H20z' fill='%23e8cf9c'/%3E%3Cpath d='M8 13h9M8 17.500h9M8 22h6' stroke='%23b9ad93' stroke-width='1.9' stroke-linecap='round'/%3E%3Ccircle cx='9.7' cy='7.3' r='2.7' fill='none' stroke='%23e4574a' stroke-width='1.8'/%3E%3Cpath d='M14.5 7.300h3.5' stroke='%23e4574a' stroke-width='1.8' stroke-linecap='round'/%3E%3Cpath d='M27.5 9.500l3 1.7-7 12.6-3.7 2.4.7-4.100z' fill='%235aa9dc'/%3E%3Cpath d='M27.5 9.500l3 1.7-1.4 2.5-3-1.700z' fill='%23e98263'/%3E%3Cpath d='M20.5 22.100l3 1.7-3.7 2.400z' fill='%23f6d9a8'/%3E%3C/svg%3E"); }
 .d-flamme { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16.5 2c1 5 8.5 8.5 8.5 17a9 9 0 0 1-18 .500c0-4 2-6 3.5-8.5.7 1.5 1.5 2.3 2.5 2.800C12.5 9.5 13.5 5 16.5 2z' fill='%23f0672f'/%3E%3Cpath d='M16.3 13c.8 3 4.7 4.5 4.7 9a5 5 0 0 1-10 0c0-2.2 1-3.3 2-4.5.5.9 1 1.3 1.7 1.5-.1-2 .3-4 1.6-6z' fill='%23ffc53d'/%3E%3Cpath d='M16 21c.5 1.3 2 2 2 3.800a2 2 0 0 1-4 0c0-1.5 1.3-2.3 2-3.800z' fill='%23fff3cf'/%3E%3C/svg%3E"); }
 .d-valide { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13.5' fill='%233fae74'/%3E%3Cpath d='M16 2.500a13.5 13.5 0 0 1 0 27z' fill='%232f9660'/%3E%3Cpath d='M9.5 16.500l4.7 4.7 8.6-9.6' fill='none' stroke='%23fff' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+.d-refracteur { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 6l3.5-2.3 2.8 2.7 4-.6 1.2 3.8 3.3 2-1.3 3.7 1.9 3.4-2.9 2.7.4 4-3.9.9-1.8 3.5-3.9-.9h-6.600l-3.9.9-1.8-3.5-3.9-.9.4-4-2.9-2.7 1.9-3.4-1.3-3.7 3.3-2 1.2-3.8 4 .6 2.8-2.700z' fill='%23d0803a'/%3E%3Cpath d='M12 17h8v9.500a4 4 0 0 1-8 0z' fill='%23f6e3bd'/%3E%3Cpath d='M13.9 22.600h4.200l-2.1 2.400z' fill='%236b3d26'/%3E%3Cpath d='M13.9 27q2.1 1.6 4.2 0' fill='none' stroke='%236b3d26' stroke-width='1.1' stroke-linecap='round'/%3E%3Ccircle cx='7.4' cy='17.5' r='5.5' fill='%23ffc53d' stroke='%23ffc53d' stroke-width='1.8' stroke-dasharray='1.3 1'/%3E%3Ccircle cx='24.6' cy='17.5' r='5.5' fill='%23ffc53d' stroke='%23ffc53d' stroke-width='1.8' stroke-dasharray='1.3 1'/%3E%3Crect x='14.5' y='.3' width='3' height='9' rx='1.2' fill='%23465170'/%3E%3Crect x='3.5' y='3.4' width='25' height='4' rx='1.7' fill='%235b6785'/%3E%3Cpath d='M7.5 6h5.700q2.2 5.8 1.6 13-.7 8.6-5.6 10-4.6-.9-4.6-8V9.300Q4.6 6 7.5 6z' fill='%23bcc5d4' stroke='%237d89a3' stroke-width='.9'/%3E%3Cpath d='M24.5 6h-5.700q-2.2 5.8-1.6 13 .7 8.6 5.6 10 4.6-.9 4.6-8V9.300q0-3.3-2.9-3.300z' fill='%23bcc5d4' stroke='%237d89a3' stroke-width='.9'/%3E%3Ccircle cx='9.9' cy='14.3' r='4' fill='%23fff' stroke='%231b2233' stroke-width='1.7'/%3E%3Ccircle cx='22.1' cy='14.3' r='4' fill='%23fff' stroke='%231b2233' stroke-width='1.7'/%3E%3Ccircle cx='10.3' cy='14.5' r='2.2' fill='%234a2510'/%3E%3Ccircle cx='21.7' cy='14.5' r='2.2' fill='%234a2510'/%3E%3Ccircle cx='11' cy='13.7' r='.7' fill='%23fff'/%3E%3Ccircle cx='22.4' cy='13.7' r='.7' fill='%23fff'/%3E%3Ccircle cx='9.3' cy='23.5' r='2.7' fill='%23fff9ec' stroke='%235b6785' stroke-width='1.3'/%3E%3Ccircle cx='22.7' cy='23.5' r='2.7' fill='%23fff9ec' stroke='%235b6785' stroke-width='1.3'/%3E%3C/svg%3E"); }
 /* DESSINS : fin */
 
 /* ---------- 4. Cartes et sections ---------- */
@@ -2344,7 +2346,7 @@ html[data-fond="nuit"] {
   --texte: #f2eadb; --doux: #b9c1d1; --tres-doux: #a0aabd;
   --nuit: #e3b659; --nuit-2: #f0cb7e; --nuit-bord: #9c7429; --sur-nuit: #1b2233;
   --or-vif: #e3b659; --sol: #182033; --sol-clair: #b98d3c; --or: #e3b659; --or-clair: #f3d79c; --or-rgb: 227, 182, 89; --or-fond: rgba(227, 182, 89, 0.14); --encre: #1b2233;
-  --menthe: #163b3b; --menthe-texte: #86ddd0; --bleu-pale: #22304a;
+  --menthe: #163b3b; --menthe-texte: #86ddd0; --bleu-pale: #22304a; --miel: #3a3222;
   --vert: #6fd39d; --vert-rgb: 111, 211, 157; --vert-fond: #1c3a31;
   --rouge: #ff9a84; --rouge-rgb: 255, 140, 116; --rouge-fond: #45282a;
   --trait-or: #6d5c39; --or-pale: #3a3325; --vert-mot: #9fe3bf; --vert-trait: #3f9b6c; --rouge-mot: #ffc0b1; --rouge-trait: #c9634b; --ligne-copie: #2f3d5a;

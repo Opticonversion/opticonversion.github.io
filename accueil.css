@@ -7,7 +7,7 @@
 main.accueil { max-width: none; padding: 0; }
 main.accueil section { margin: 0; padding: 0; background: none; border: 0; border-radius: 0; box-shadow: none; }
 main.accueil section.bloc { margin: 0 auto; padding-left: 24px; padding-right: 24px; }
-main.accueil .bande-chemin { background: var(--menthe); } main.accueil .bande-banc { background: var(--bleu-pale); }
+main.accueil .bande-chemin { background: var(--menthe); } main.accueil .bande-banc { background: var(--bleu-pale); } main.accueil .bande-vue { background: var(--miel); }
 /* « Vous êtes prof ? » (ordinateur) et « Packs » (téléphone), posés par compte.js sous l'en-tête : sur l'or, sans décaler la page */
 body:has(> main.accueil) { position: relative; }
 body:has(> main.accueil) > :is(.lien-prof, .lien-pack) { position: absolute; z-index: 6; top: calc(var(--tete) + 6px); right: max(24px, 50% - var(--large) / 2); margin: 0; }
@@ -220,6 +220,16 @@ main.accueil .reviser { padding-top: 66px; padding-bottom: 60px; }
 .outil-examen .examen-matieres { display: grid; gap: 8px; grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: none; margin: 0 0 16px; padding: 0; }
 
 /* ---------- Mode histoire : un chemin, cinq épreuves ---------- */
+/* L'examen de vue : la tête de réfracteur en grand, un client derrière */
+.bande-vue { position: relative; overflow: hidden; background: var(--miel); }
+.bande-vue > .bloc { position: relative; height: 400px; }
+.bande-vue-texte { width: 380px; padding-top: 72px; }
+.bande-vue h2 { margin: 0; font-size: 3.1rem; }
+.bande-vue p { margin: 12px 0 22px; font-size: 1.06rem; }
+.bande-vue .bouton { position: static; margin: 0; }
+.bande-vue .bouton::after { content: ""; position: absolute; inset: 0; z-index: 4; }        /* toute la bande est le lien */
+.bande-vue img { position: absolute; right: 0; bottom: 0; width: auto; height: 100%; }
+
 .bande-chemin { position: relative; overflow: hidden; background: var(--menthe); }
 .bande-chemin > .bloc { position: relative; height: 436px; }
 .chemin { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
@@ -289,6 +299,7 @@ main.accueil .reviser { padding-top: 66px; padding-bottom: 60px; }
   .vue-outil .notion { padding: 6px 9px; font-size: 0.92rem; } .vue-outil .notion small { font-size: 0.8rem; }
   .mini-calcul { grid-template-columns: 1fr; gap: 3px; } .mini-calcul b { font-size: 1rem; padding: 5px 9px; }
   .banc-colonne { grid-template-columns: 250px minmax(0, 1fr); gap: 24px; } .bande-banc h2 { font-size: 1.7rem; }
+  .bande-vue > .bloc { height: 300px; } .bande-vue-texte { width: 280px; padding-top: 40px; } .bande-vue h2 { font-size: 2.4rem; }
   .bande-chemin-texte { width: 260px; } .bande-chemin h2 { font-size: 2.4rem; } .case { width: 112px; } .case > :is(img, svg) { width: 112px; } .case > i { width: 92px; }
   .bas-accueil { gap: 34px; }
 }
@@ -367,6 +378,12 @@ main.accueil .reviser { padding-top: 66px; padding-bottom: 60px; }
   .outil-examen { display: contents; }
   .outil-examen .carte-outil[aria-expanded="true"] { margin: 0; }
   .outil-examen .examen-matieres { grid-column: 1 / -1; margin: 0; }
+
+  /* au téléphone, on ne montre que la moitié de l'appareil : un œil, sa roue, son axe */
+  .bande-vue > .bloc { height: auto; min-height: 216px; padding-top: 19px; padding-bottom: 22px; }
+  .bande-vue-texte { width: auto; padding: 0 47% 0 0; }
+  .bande-vue h2 { font-size: 1.62rem; line-height: 1.08; } .bande-vue p { margin: 6px 0 12px; font-size: 0.97rem; line-height: 1.35; }
+  .bande-vue img { right: auto; left: 55%; max-width: none; }
 
   .bande-chemin > .bloc { height: auto; min-height: 190px; padding-top: 19px; padding-bottom: 22px; }
   .chemin, .c2, .c3, .c4, .c5 { display: none; }

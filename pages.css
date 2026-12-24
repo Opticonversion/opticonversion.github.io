@@ -379,6 +379,8 @@ html[data-fond="nuit"] .def-gain u:not(.neuf) { background: #8fa0c2; }
 .page-calculs .sommaire-calculs ul { display: grid; gap: 7px; margin: 0 0 22px; }
 .page-calculs .sommaire-calculs a { display: flex; align-items: center; min-height: 46px; padding: 7px 15px 6px; font: 800 1.08rem/1.15 var(--titre); color: var(--texte); background: var(--carte); border: 2px solid var(--bord); border-bottom-width: 5px; border-radius: 13px; white-space: normal; }
 .page-calculs .sommaire-calculs a:hover { border-color: var(--nuit); }
+.page-calculs .sommaire-calculs .vers-examen { min-height: 68px; margin-bottom: 20px; background: var(--miel); border-color: var(--or-vif); }
+.page-calculs .sommaire-calculs .vers-examen small { display: block; margin-top: 2px; font: 500 0.95rem/1.2 var(--corps); color: var(--texte); }
 .page-calculs .sommaire-calculs a[aria-current] { color: var(--sur-nuit); background: var(--nuit); border-color: var(--nuit); border-bottom-color: var(--nuit-bord); }
 .page-calculs .partie-calculs { display: none; }
 .page-calculs .calculateur { display: none; margin: 0; padding: 26px 30px 20px; background: var(--carte); border: 2px solid var(--bord); border-bottom-width: 8px; border-radius: 22px; box-shadow: none; }
@@ -565,6 +567,7 @@ html[data-fond="nuit"] .montures-essai .rang-commune { --rang: #b9c1d1; } html[d
 /* Outils de calcul : un dessin devant chaque nom (24 déc. 2026) */
 .page-calculs .sommaire-calculs a { gap: 11px; padding-left: 10px; }
 .page-calculs .sommaire-calculs .dessin { width: 32px; height: 32px; }
+.page-calculs .sommaire-calculs .vers-examen .dessin { width: 44px; height: 44px; }
 @media (max-width: 720px) { .page-calculs .sommaire-calculs a { gap: 7px; padding: 7px 3px 6px 7px; font-size: 0.97rem; } .page-calculs .sommaire-calculs .dessin { width: 27px; height: 27px; } }
 @media (max-width: 380px) { .page-calculs .sommaire-calculs a { gap: 6px; padding-left: 5px; font-size: 0.89rem; } .page-calculs .sommaire-calculs .dessin { width: 25px; height: 25px; } }
 @media (max-width: 340px) { .page-calculs .sommaire-calculs a { gap: 5px; font-size: 0.8rem; } .page-calculs .sommaire-calculs .dessin { width: 22px; height: 22px; } }
