@@ -302,6 +302,8 @@ main.accueil .reviser { padding-top: 66px; padding-bottom: 60px; }
 @media (max-width: 720px) {
   .bloc, main.accueil section.bloc { padding-left: 16px; padding-right: 16px; }
   body:has(> main.accueil) > .lien-pack { top: calc(var(--tete) + 8px); right: 16px; }
+  body:has(> main.accueil) > .lien-prof.espace-prof { top: calc(var(--tete) + 8px); left: 16px; right: auto; margin: 0; }
+  body:has(> .lien-prof.espace-prof) .salle-tel { visibility: hidden; }      /* « Espace prof » prend sa place */
   .titre-bloc { margin-bottom: 11px; font-size: 1.75rem; }
   .a-faire-accueil:has(> :not([hidden])) { padding: 58px 16px 4px; }
   .a-faire-accueil:has(> :not([hidden])) + .salle > .salle-dedans { padding-top: 10px; } .a-faire-accueil:has(> :not([hidden])) + .salle .salle-tel { display: none; }

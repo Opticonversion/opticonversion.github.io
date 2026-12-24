@@ -335,6 +335,10 @@ html[data-fond="nuit"] .entete > .lien-prof.espace-prof:hover { background: rgba
   .lien-pack { display: flex; align-items: center; width: max-content; min-height: 40px; margin: 8px 16px -10px auto; padding: 0 14px; border-radius: 12px; color: var(--texte); font-weight: 700; font-size: 0.9rem; text-decoration: none; box-shadow: inset 0 0 0 2px var(--nuit); }
   .lien-pack:active { background: var(--or-fond); }
   .lien-prof:not(.espace-prof) { display: none; }
+  /* Compte prof : « Espace prof » à gauche et « Packs » à droite, sur la même ligne (ils se posaient l'un sur l'autre).
+     -48 px = la hauteur du bouton (40) et la marge du haut de « Packs » (8). */
+  .entete + .lien-prof.espace-prof { margin: 8px auto -10px 16px; }
+  .entete + .lien-prof.espace-prof:has(+ .lien-pack) { margin-bottom: -48px; }
   body.en-niveau .lien-pack, html[data-integre] .lien-pack { display: none; }
 }
 /* Petit téléphone : le texte du profil passe sur deux lignes pour tenir à côté du logo */
