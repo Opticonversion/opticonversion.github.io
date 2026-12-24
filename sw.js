@@ -13,7 +13,7 @@
 // =====================================================================
 
 // <versionner> (partie écrite par versionner.py, ne pas modifier à la main)
-const VERSION = "425e1fab85";
+const VERSION = "7e5abcf256";
 const FICHIERS = [
   "accueil.css?v=48ef70ad",
   "accueil.js?v=5d9441ec",
@@ -33,7 +33,7 @@ const FICHIERS = [
   "compagnon-vivant.js?v=453d08be",
   "compagnons-anime.js?v=3faac8ae",
   "compte.html",
-  "compte.js?v=35159671",
+  "compte.js?v=2dc71af8",
   "compter.js?v=234d3f31",
   "conditions-de-vente.html",
   "confidentialite.html",
@@ -66,9 +66,9 @@ const FICHIERS = [
   "epreuves.js?v=0ffb53e9",
   "essentiel.html",
   "essentiel.js?v=062e4b77",
-  "etui-scene.css?v=08a25ab7",
-  "etui-scene.js?v=4ed7f1ba",
-  "etuis.js?v=6bfd6060",
+  "etui-scene.css?v=68e0ff2d",
+  "etui-scene.js?v=d675cf43",
+  "etuis.js?v=ac17c63c",
   "examen-de-vue.css?v=aad5830b",
   "examen-de-vue.html",
   "examen.js?v=67905654",
@@ -418,7 +418,7 @@ const FICHIERS = [
   "specificites-U42.js?v=33080df6",
   "specificites-U43.js?v=d64dab99",
   "specificites-U5.js?v=67020765",
-  "style.css?v=bcbf94a8",
+  "style.css?v=23c38a95",
   "sujets-U3.js?v=57dee90f",
   "sujets-U41.js?v=85599410",
   "sujets-U42.js?v=c6f50368",

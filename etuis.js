@@ -230,10 +230,9 @@
   }
   const DIT = { "a-gagner": "à gagner", pret: "à ouvrir", eu: "déjà ouvert" };
   const nomDe = (id, quel) => (infos(id).direct ? "L'étui de l'épreuve" : "Étui " + NOMS[infos(id).rang]) + (/^theme\//.test(id) ? ", thème " + id.split("/").slice(2).join("/") : "") + ", " + DIT[quel || etat(id)];
-  // Au toucher (24 déc. 2026) : « saute », il est prêt, il bondit et s'entrouvre avant la scène ; « secoue », il n'est pas
-  // encore gagné, il se secoue et sa serrure reste fermée. ou = ce qui contient l'icône (style.css, « etui-saute »)
+  // Au toucher (24 déc. 2026) : « saute », il est prêt, il bondit et s'entrouvre (la scène en sort aussitôt) ; « secoue », il
+  // n'est pas encore gagné, il se secoue et sa serrure reste fermée. ou = ce qui contient l'icône (style.css, « etui-saute »)
   const calme = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const SAUT = 300;
   function bouger(ou, geste) {
     if (!ou || calme()) return;
     ou.classList.remove("etui-saute", "etui-secoue", "etui-attend");
@@ -283,26 +282,23 @@
     if ("requestIdleCallback" in window) requestIdleCallback(f, { timeout: 4000 }); else setTimeout(f, 1500);
   }
   // Ouvre ces étuis, l'un après l'autre. Rend une promesse tenue quand la scène est refermée (true si elle s'est ouverte).
-  // options : depuis (l'icône touchée, qui saute d'abord), patience (ms, puis tant pis), peut (toujours le bon moment ?)
+  // options : depuis (l'icône touchée : la scène en sort, sans attendre), patience (ms, puis tant pis), peut (toujours le bon moment ?)
   let enRoute = false;
   async function ouvrir(ids, options) {
     if (enRoute || (window.EtuiScene && EtuiScene.ouverte())) return false;
     enRoute = true;
-    const o = options || {}, depuis = o.depuis, attendre = ms => new Promise(ok => setTimeout(() => ok(false), ms));
+    const o = options || {}, depuis = o.depuis, prete = preparer();
+    let sautille = 0;
     try {
-      const prete = o.patience ? Promise.race([preparer(), attendre(o.patience)]) : preparer();
-      if (depuis && !calme()) {
-        bouger(depuis, "saute");
-        await attendre(SAUT);
-        depuis.classList.add("etui-attend");              // réseau lent : il sautille jusqu'à ce que la scène soit là
-      }
-      const la = await prete;
+      if (depuis && !calme()) { bouger(depuis, "saute"); sautille = setTimeout(() => depuis.classList.add("etui-attend"), 320); }      // réseau lent : il sautille jusqu'à ce que la scène soit là
+      const la = await (o.patience ? Promise.race([prete, new Promise(ok => setTimeout(() => ok(false), o.patience))]) : prete);
+      clearTimeout(sautille);
       const liste = ids.filter(id => etat(id) === "pret");
       if (!la || !liste.length || (o.peut && !o.peut())) return false;
-      await EtuiScene.ouvrir(liste);
+      await EtuiScene.ouvrir(liste, { depuis });
       return true;
     } finally {
-      enRoute = false;
+      enRoute = false; clearTimeout(sautille);
       if (depuis) depuis.classList.remove("etui-saute", "etui-attend");
       if (window.EtuiScene) annoncer();
     }

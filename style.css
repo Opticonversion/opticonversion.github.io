@@ -3584,8 +3584,8 @@ html[data-fond="nuit"] .fond-bouton:hover { background: rgba(255, 255, 255, 0.1)
 .entete:has(.recherche-bouton) { gap: 12px; }
 /* Téléphone : loupe ronde fixée en haut à droite, juste à gauche du profil (recherche.js calcule --recherche-droite) */
 @media (max-width: 720px) {
-  .fond-bouton { position: fixed; top: 9px; right: calc(var(--recherche-droite, 64px) + 38px); z-index: 31; width: 40px; margin: 0; }
-  .recherche-bouton { position: fixed; top: 9px; right: var(--recherche-droite, 64px); z-index: 31; margin: 0; background: transparent; color: var(--encre); }
+  .fond-bouton { position: fixed; top: 9px; right: calc(var(--recherche-droite, 64px) + 38px); z-index: 29; width: 40px; margin: 0; }
+  .recherche-bouton { position: fixed; top: 9px; right: var(--recherche-droite, 64px); z-index: 29; margin: 0; background: transparent; color: var(--encre); }
   .entete:has(.recherche-bouton) nav a.lien-compte.avec-texte,
   .entete:has(.recherche-bouton) nav a.lien-compte.avec-texte.avec-avatar { max-width: calc(100vw - 282px); }
 }
@@ -3889,7 +3889,8 @@ nav a.lien-compte .flamme-compte.cuivre { color: #a3440f; }
 html[data-fond="nuit"] nav a.lien-compte .flamme-compte.cuivre { color: #e3a06d; }
 nav a.lien-compte:not(.avec-avatar) .flamme-compte { left: 14px; }
 /* Un étui surprise à ouvrir (compte.js, etuiMenu) : en haut à gauche du personnage, il sautille à l'arrivée puis se tient tranquille */
-nav a.lien-compte .etui-compte { position: absolute; top: -8px; left: -14px; width: 30px; height: 30px; pointer-events: none; }
+nav a.lien-compte .etui-compte { position: absolute; top: -8px; left: -14px; width: 30px; height: 30px; cursor: pointer; touch-action: manipulation; }
+nav a.lien-compte .etui-compte::before { content: ""; position: absolute; inset: -6px 0 -2px -4px; }      /* plus large au doigt, sans aller jusqu'au milieu du personnage ; la loupe passe dessous */
 nav a.lien-compte .etui-compte svg { width: 30px; height: 30px; overflow: visible; }
 nav a.lien-compte .etui-compte .ie-soleil { stroke: var(--fond); stroke-width: 20; paint-order: stroke; }
 nav a.lien-compte:not(.avec-avatar) .etui-compte { left: -9px; } @media (max-width: 720px) { nav a.lien-compte .etui-compte { top: -6px; } }

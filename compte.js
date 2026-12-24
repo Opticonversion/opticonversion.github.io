@@ -41,6 +41,15 @@ function ajouterIcone() {
   majIcone(a);
   document.addEventListener("serie-jours-modifiee", () => majIcone(a));
   document.addEventListener("etuis-changes", () => { if (a.dataset.etuis !== etuisAOuvrir().join("")) majIcone(a); });
+  // Le petit étui qui brille sur le personnage : le toucher ouvre les étuis tout de suite, là où on est. Une page sans
+  // etuis.js (Calculs, notions…) passe par le profil, qui les ouvre en arrivant (compte.html#etuis).
+  a.addEventListener("click", ev => {
+    const e = ev.target.closest && ev.target.closest(".etui-compte");
+    if (!e || ev.metaKey || ev.ctrlKey || ev.shiftKey) return;
+    ev.preventDefault();
+    if (!window.Etuis) location.href = "compte.html#etuis";
+    else Etuis.toutOuvrir(e).then(ouvert => { if (!ouvert) location.href = a.href; });      // la scène n'a pas pu se charger : le profil, comme avant
+  });
   return a;
 }
 

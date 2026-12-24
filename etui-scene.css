@@ -1,9 +1,11 @@
 /* =====================================================================
-   La scène d'un étui surprise (etui-scene.js), chargée avec elle. Une carte au milieu de l'écran, le site assombri derrière :
-   le fond reste petit, on regarde l'étui (24 déc. 2026). Mêmes couleurs sur fond clair et sur fond sombre.
-   --u : l'unité de la scène (546 de haut, 400 de large au moins) ; tout suit la taille de l'écran.
+   La scène d'un étui surprise (etui-scene.js), chargée avec elle. Elle prend tout l'écran, sur téléphone comme sur ordinateur
+   (24 déc. 2026) : la couleur et le comptoir vont jusqu'aux bords, l'étui et le compagnon restent gros, au milieu. Mêmes couleurs
+   sur fond clair et sur fond sombre.
+   --u : l'unité de la scène (546 de haut, 400 de large au moins). --plus : la hauteur qui reste sur un écran tout en longueur ;
+   elle se partage entre le haut, le compagnon (plus grand) et le dessous de l'étui.
    ===================================================================== */
-.etui-ecran { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; overflow: hidden; background: rgba(9, 13, 22, .8); color: #fff8ea; font-size: 17px; line-height: 1.5; -webkit-tap-highlight-color: transparent;
+.etui-ecran { position: fixed; inset: 0; z-index: 1000; overflow: hidden; background: var(--fond-e); color: #fff8ea; font-size: 17px; line-height: 1.5; -webkit-tap-highlight-color: transparent;
   --encre: #1b2233; --ivoire: #fff8ea; --or-e: #edc063; --or-bas: #b5832c; --bois: #b77b42; --bois-clair: #d79b5c; --bois-bas: #8a5628; }
 .etui-ecran * { box-sizing: border-box; min-width: 0; }
 .etui-ecran, .es-etui[data-c="0"] { --fond-e: #35415f; --rayon: #46547a; --mot: #dfe5f2; --e1: #8f9ab0; --e2: #6a7489; --e3: #c3cad8; --e4: #dfe4ee; --v: #3b4257; }
@@ -16,34 +18,38 @@
 /* Plus la couleur est rare, plus l'étui est gros */
 .etui-ecran { --taille: .84; } .etui-ecran[data-rang="1"] { --taille: .91; } .etui-ecran[data-rang="2"] { --taille: .98; } .etui-ecran[data-rang="3"] { --taille: 1.06; } .etui-ecran[data-rang="4"] { --taille: 1.15; }
 
-.es-jeu { --u: clamp(.55px, min(calc((100vh - 28px) / 546), calc((100vw - 16px) / 400)), 1.35px); --ours: calc(210 * var(--u)); --boite: min(calc(90vw - 14px), calc(360 * var(--u))); --pose: calc(92 * var(--u));
-  position: relative; width: min(calc(100vw - 16px), max(300px, calc(440 * var(--u)))); height: calc(546 * var(--u)); margin: 0; padding: 0; border-radius: 26px; background: var(--fond-e); transition: background 450ms; overflow: hidden; overflow: clip; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
-@supports (height: 100dvh) { .es-jeu { --u: clamp(.55px, min(calc((100dvh - 28px) / 546), calc((100vw - 16px) / 400)), 1.35px); } }
-.es-haut { position: relative; z-index: 7; display: grid; align-items: end; height: calc(44 * var(--u)); padding: 0 54px; color: #fff8ea; }
-.es-titre { margin: 0; padding: 0; color: inherit; font: 900 clamp(15px, calc(21 * var(--u)), 25px)/1.15 var(--titre); text-align: center; }
-.es-haut button { position: absolute; top: max(3px, calc(8 * var(--u))); display: grid; place-items: center; width: 44px; height: 44px; margin: 0; padding: 0; border: 0; border-radius: 50%; background: none; color: inherit; cursor: pointer; }
-.es-fermer { left: 8px; } .es-son { right: 8px; }
+.es-jeu { --H: 100vh; --u: clamp(.55px, min(calc(var(--H) / 546), calc(100vw / 400)), 2.2px); --plus: max(0px, calc(var(--H) - 546 * var(--u)));
+  --ours: calc(210 * var(--u) + .3 * var(--plus)); --boite: min(calc(93vw - 4px), calc(360 * var(--u) + .16 * var(--plus))); --pose: calc(86 * var(--u) + .32 * var(--plus));
+  position: absolute; inset: 0; max-width: none; margin: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none; background: var(--fond-e); transition: background 450ms; overflow: hidden; overflow: clip; touch-action: pinch-zoom; user-select: none; -webkit-user-select: none; }
+@supports (height: 100dvh) { .es-jeu { --H: 100dvh; } }
+.es-haut { position: relative; z-index: 7; display: grid; align-items: end; height: calc(44 * var(--u) + .13 * var(--plus)); padding: 0 58px; color: #fff8ea; }
+.es-titre { margin: 0; padding: 0; color: inherit; font: 900 clamp(15px, calc(21 * var(--u)), 38px)/1.15 var(--titre); text-align: center; }
+.es-haut button { position: absolute; top: max(clamp(4px, calc(7 * var(--u)), 16px), env(safe-area-inset-top)); display: grid; place-items: center; width: 44px; height: 44px; margin: 0; padding: 0; border: 0; border-radius: 50%; background: none; color: inherit; cursor: pointer; }
+.es-fermer { left: clamp(6px, 1.3vw, 20px); } .es-son { right: clamp(6px, 1.3vw, 20px); }
 .es-fermer svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 3.6; stroke-linecap: round; }
 .es-son .ico { width: 26px; height: 26px; margin: 0; }
 /* le cadre du choix : au clavier seulement (un étui qui tombe tout seul prend le focus sans qu'on ait rien touché) */
 .etui-ecran :focus-visible { outline: none; } .etui-ecran.au-clavier :focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 .etui-ecran.au-clavier .es-haut button:focus-visible { outline-offset: -3px; outline-color: currentColor; } .etui-ecran.au-clavier[data-rang="3"] .es-etui:focus-visible { outline-color: #3a2200; }
 .es-rang { position: relative; z-index: 6; margin: 0; padding: 0 10px; text-align: center; font: 1000 calc(37 * var(--u))/1.05 var(--titre); color: var(--mot); transition: opacity 150ms; }
+.tombe :is(.es-titre, .es-rang) { opacity: 0; transition: none; }      /* pendant la chute */
+.neuf .es-haut button { pointer-events: none; }      /* elle vient de s'ouvrir : un toucher de trop ne tombe pas sur la croix ou le son */
 .es-rang.monte { animation: es-monte 520ms var(--ressort, ease-out); }
 @keyframes es-monte { from { transform: translateY(26px) scale(.7); opacity: 0; } }
 
-.es-rayons { position: absolute; left: 50%; bottom: calc(200 * var(--u)); width: 1200px; height: 1200px; margin: 0 0 -600px -600px; opacity: 0; transition: opacity 400ms; animation: es-tourne 40s linear infinite; }
+/* dessinés à moitié taille puis doublés : ils couvrent tout l'écran sans peser sur un téléphone */
+.es-rayons { --r: calc(max(50vw, 68vh) + min(50vw, 68vh) / 2); position: absolute; left: 50%; bottom: calc(var(--pose) + 108 * var(--u)); width: var(--r); height: var(--r); margin: 0 0 calc(var(--r) / -2) calc(var(--r) / -2); transform: scale(2); opacity: 0; transition: opacity 400ms; animation: es-tourne 40s linear infinite; }
 .es-rayons path { fill: var(--rayon); transition: fill 450ms; }
 .es-rayons.la { opacity: 1; }
-@keyframes es-tourne { to { transform: rotate(360deg); } }
+@keyframes es-tourne { from { transform: scale(2) rotate(0deg); } to { transform: scale(2) rotate(360deg); } }
 .es-voile { position: absolute; inset: 0; z-index: 3; background: #14060c; opacity: 0; transition: opacity 350ms; pointer-events: none; }
 .es-voile.la { opacity: .78; }
-.es-comptoir { position: absolute; z-index: 2; left: 0; right: 0; bottom: -12px; height: calc(206 * var(--u) + 12px); background: var(--bois); border-top: 16px solid var(--bois-clair); }
+.es-comptoir { position: absolute; z-index: 2; left: 0; right: 0; bottom: -12px; height: calc(var(--pose) + 114 * var(--u) + 12px); background: var(--bois); border-top: 16px solid var(--bois-clair); }
 .es-comptoir::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 10px; background: var(--bois-bas); }
-.es-perso { position: absolute; z-index: 1; left: 50%; bottom: calc(180 * var(--u)); width: var(--ours); margin-left: calc(var(--ours) / -2); transform-origin: 50% 100%; }
+.es-perso { position: absolute; z-index: 1; left: 50%; bottom: calc(var(--pose) + 88 * var(--u)); width: var(--ours); margin-left: calc(var(--ours) / -2); transform-origin: 50% 100%; }
 .es-perso svg { display: block; width: 100%; height: auto; overflow: visible; }
 
-.es-etui { position: absolute; z-index: 4; left: 50%; bottom: var(--pose); width: var(--boite); margin: 0 0 0 calc(var(--boite) / -2); padding: 0; border: 0; background: none; border-radius: 40px; cursor: pointer; touch-action: pan-y; transform: scale(var(--taille)); transition: transform 520ms var(--ressort, ease-out); transform-origin: 50% 92%; }
+.es-etui { position: absolute; z-index: 4; left: 50%; bottom: var(--pose); width: var(--boite); margin: 0 0 0 calc(var(--boite) / -2); padding: 0; border: 0; background: none; border-radius: 40px; cursor: pointer; touch-action: pinch-zoom; transform: scale(var(--taille)); transition: transform 520ms var(--ressort, ease-out); transform-origin: 50% 92%; }
 .es-etui[aria-disabled], .es-etui:disabled { pointer-events: none; opacity: 1; }
 .retient .es-etui { transform: scale(calc(var(--taille) * 1.07)); }
 .es-etui svg { transform-origin: 50% 92%; display: block; width: 100%; height: auto; overflow: visible; pointer-events: none; }
@@ -74,15 +80,17 @@
 .es-relief.sombre svg * { animation-play-state: paused !important; }
 .es-flotte .cote { position: absolute; top: 0; width: 150px; height: 104px; transform-origin: 0 50%; transform: rotateY(90deg); }
 
-.es-bas { position: absolute; z-index: 6; left: 0; right: 0; bottom: 0; height: max(var(--pose), 66px); display: flex; flex-direction: column; align-items: center; justify-content: center; max-width: 460px; margin: 0 auto; padding: 4px 16px 10px; }
+.es-bas { position: absolute; z-index: 6; left: 0; right: 0; bottom: 0; height: max(var(--pose), 66px); display: flex; flex-direction: column; align-items: center; justify-content: center; max-width: max(460px, calc(330 * var(--u))); margin: 0 auto; padding: 4px 16px max(10px, env(safe-area-inset-bottom)); }
 .es-coups { display: flex; gap: 12px; margin: 0; padding: 0; list-style: none; }
-.es-coups li { width: 28px; height: 28px; margin: 0; padding: 0; border-radius: 50%; border: 4px solid #4a2a10; }
+.es-coups li { width: max(28px, calc(21 * var(--u))); height: max(28px, calc(21 * var(--u))); margin: 0; padding: 0; border-radius: 50%; border: 4px solid #4a2a10; }
 .es-coups li.reste { background: var(--ivoire); border-color: var(--encre); }
 .es-coups li.plus { background: var(--or-e); animation: es-plus 520ms cubic-bezier(.2, 1.8, .4, 1); }
 @keyframes es-plus { from { transform: scale(0) rotate(-90deg); } }
 .es-duo { display: flex; gap: 10px; width: 100%; animation: es-entre 460ms var(--ressort, ease-out); }
 @keyframes es-entre { from { transform: translateY(46px) scale(.9); opacity: 0; } }
-.es-bouton { flex: 1; min-height: 52px; margin: 0; padding: 8px 10px 11px; border: 0; border-radius: 16px; background: var(--or-e); color: var(--encre); font: 900 1.12rem/1.2 var(--titre); box-shadow: inset 0 -5px 0 var(--or-bas); cursor: pointer; touch-action: manipulation; }
+.es-bouton { flex: 1; min-height: max(52px, calc(38 * var(--u))); margin: 0; padding: 8px 10px 11px; border: 0; border-radius: 16px; background: var(--or-e); color: var(--encre); font: 900 max(1.12rem, calc(14 * var(--u)))/1.2 var(--titre); box-shadow: inset 0 -5px 0 var(--or-bas); cursor: pointer; touch-action: manipulation; }
 .es-bouton.es-nuit { background: var(--encre); color: #fff; box-shadow: inset 0 -5px 0 #05080f; } .es-bouton.fait { background: #6ff0a8; box-shadow: inset 0 -5px 0 #35b673; }
 .es-bouton:active { transform: translateY(2px); box-shadow: inset 0 -2px 0 var(--or-bas); }
+/* un petit téléphone couché : les boutons laissent sa place à l'étui */
+@media (max-height: 360px) { .es-bas { height: 56px; padding-top: 2px; padding-bottom: 6px; } .es-bouton { min-height: 44px; padding-top: 6px; padding-bottom: 9px; } }
 @media (prefers-reduced-motion: reduce) { .etui-ecran, .etui-ecran *, .etui-ecran *::after { animation: none !important; transition: none !important; } }

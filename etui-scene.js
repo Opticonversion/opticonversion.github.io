@@ -4,9 +4,10 @@
 //   - toucher l'étui suffit, aucun bouton ni texte dessous : les ronds disent combien de lancers il reste ;
 //   - 3 lancers, un de plus à chaque couleur gagnée ; on peut toucher aussi vite qu'on veut, aucun lancer ne se perd ;
 //   - plus la couleur est rare, plus l'étui est gros ; légendaire sur fond jaune, mythique sur fond rouge ;
-//   - à la fin : Équiper ou Retour (« Étui suivant » s'il y en a d'autres). L'ouverture ne se retouche pas (« laisse le comme il est »).
+//   - à la fin : Équiper ou Retour (« Étui suivant » s'il y en a d'autres). L'ouverture ne se retouche pas (« laisse le comme il est ») ;
+//   - elle prend tout l'écran, téléphone et ordinateur : elle s'ouvre en rond depuis l'étui touché, et s'y referme.
 // Chargé à la demande (Etuis.preparer), avec etui-scene.css. Le résultat est tiré avant (Etuis.tirer) et gardé au premier lancer.
-//   EtuiScene.ouvrir(ids) : promesse tenue à la fermeture · EtuiScene.fermer() · EtuiScene.ouverte() · EtuiScene.preparer()
+//   EtuiScene.ouvrir(ids, { depuis: l'étui touché }) : promesse tenue à la fermeture · EtuiScene.fermer() · EtuiScene.ouverte() · EtuiScene.preparer()
 // =====================================================================
 (function () {
   if (typeof Montures === "undefined" || typeof Etuis === "undefined") return;
@@ -72,7 +73,7 @@
 
   const ETUI = '<svg viewBox="0 0 300 184" aria-hidden="true">' +
     '<ellipse class="ombre" cx="150" cy="173" rx="122" ry="10" fill="#6b3f1a" opacity=".55"/><g class="vole">' +
-    '<g class="dedans"><path class="e2" d="M28 100 Q24 6 88 2 H212 Q276 6 272 100Z"/><path class="v" d="M43 98 Q40 20 94 16 H206 Q260 20 257 98Z"/><path class="e3" d="M56 84 Q56 32 98 28 H202 Q244 32 244 84" stroke-width="2.5" stroke-dasharray="6 7" opacity=".5"/></g>' +
+    '<g class="dedans"><path class="e2" d="M28 100 Q24 6 88 2 H212 Q276 6 272 100 V105 H28Z"/><path class="v" d="M43 98 Q40 20 94 16 H206 Q260 20 257 98Z"/><path class="e3" d="M56 84 Q56 32 98 28 H202 Q244 32 244 84" stroke-width="2.5" stroke-dasharray="6 7" opacity=".5"/></g>' +
     '<g class="base"><path class="e1" data-t="base"/><path class="e2" data-t="fonce"/>' +
     '<g class="coins"><path class="e4" data-t="g" d="M28 132 Q30 172 74 172 H84 Q52 158 46 128 H28Z"/><path class="e4" data-t="d" d="M272 132 Q270 172 226 172 H216 Q248 158 254 128 H272Z"/></g>' +
     '<g class="clous" data-t="devant"><circle class="e4" cx="98" cy="144" r="5"/><circle class="e4" cx="124" cy="146" r="5"/><circle class="e4" cx="176" cy="146" r="5"/><circle class="e4" cx="202" cy="144" r="5"/></g></g>' +
@@ -104,6 +105,8 @@
     vole = q(".vole"); ombre = q(".ombre"); couv = q(".couv"); dedans = q(".dedans"); creux = q(".creux"); lueur = q(".lueur");
     P = Object.fromEntries(["base", "fonce", "g", "d", "devant", "couv", "bande", "dos"].map(n => [n, [...etui.querySelectorAll(`[data-t="${n}"]`)]]));
     poser(0);
+    // un vieux navigateur (sans « dvh ») compterait la hauteur sous ses barres : on la mesure
+    if (!(window.CSS && CSS.supports && CSS.supports("height", "100dvh"))) jeu.style.setProperty("--H", R.clientHeight + "px");
     // Le compagnon de l'élève, avec ses lunettes du moment
     const qui = personnage(), o = {};
     ourson = qui === "renarde" && window.Linouche ? Linouche.creer(perso, o) : qui && window.Compagnons && Compagnons.existe(qui) ? Compagnons.creer(qui, perso, o) : window.DioSL ? DioSL.creer(perso, o) : null;
@@ -141,6 +144,8 @@
     if (!b.length) return;
     if (e.shiftKey ? i <= 0 : i < 0 || i === b.length - 1) { e.preventDefault(); b[e.shiftKey ? b.length - 1 : 0].focus(); }
   }
+  // L'unité de la scène (--u, etui-scene.css), lue sur l'écriture du haut : sur un écran tout en longueur, la hauteur ne la donne plus
+  const unite = () => parseFloat(getComputedStyle(rangEl).fontSize) / 37 || 1;
   const tete = nom => { try { if (ourson) ourson.expression(nom, 200); } catch (e) {} };
 
   // L'étui vu sous un angle a : une boîte arrondie, deux fois plus large que profonde. Sa silhouette rétrécit de profil ;
@@ -182,12 +187,23 @@
   let ondeFin = null;
   function onde(changer) {
     if (calme()) return changer();
-    if (ondeFin) ondeFin();
+    finEntree(); if (ondeFin) ondeFin();
     jeu.style.transition = "none"; jeu.style.background = getComputedStyle(jeu).backgroundColor; changer();
     const scene = jeu, d = document.createElement("div"), J = jeu.getBoundingClientRect(), E = etui.getBoundingClientRect(), y = E.top - J.top + E.height * 0.6, r = Math.hypot(J.width / 2, Math.max(y, J.height - y)) + 10;
     d.className = "es-onde"; jeu.prepend(d);
     const finie = ondeFin = () => { if (ondeFin === finie) ondeFin = null; if (!d.isConnected) return; scene.style.background = ""; d.remove(); void scene.offsetWidth; scene.style.transition = ""; };
     anim(d, [{ clipPath: `circle(0px at 50% ${y}px)` }, { clipPath: `circle(${r}px at 50% ${y}px)` }], 440, "cubic-bezier(.3,.05,.2,1)", true).then(finie);
+  }
+
+  // L'ouverture : la scène s'ouvre en rond depuis l'étui touché et recouvre la page, le compagnon surgit de derrière le comptoir, l'étui tombe
+  let entree = null, dou = null;
+  const finEntree = () => { if (entree) entree(); };
+  const rond = d => { const r = Math.hypot(Math.max(d.x, d.l - d.x), Math.max(d.y, d.h - d.y)) + 10; return [0, r].map(q => ({ clipPath: `circle(${q}px at ${d.x}px ${d.y}px)` })); };
+  function entrer(d) {
+    const venir = (el, images, delay, duration, easing) => el.animate(images, { duration, delay, easing, fill: "backwards" });
+    const a = [venir(R, rond(d), 0, 320, "cubic-bezier(.35,.05,.25,1)"), venir(perso, [{ translate: "0 88%" }, { translate: "0 0" }], 90, 380, DOUX)];
+    const finie = entree = () => { if (entree === finie) entree = null; a.forEach(x => { try { x.finish(); } catch (e) {} }); };
+    setTimeout(() => { if (entree === finie) entree = null; }, 480);
   }
 
   // Un lancer : un tour, vif. L'étui devient blanc au premier profil et ressort dans sa couleur au second.
@@ -255,12 +271,14 @@
     occupe = true; etui.classList.remove("attend"); etui.classList.add("tourne"); tete("choque");
     const e = etui.getBoundingClientRect(), j = jeu.getBoundingClientRect(), haut = (e.bottom - j.top + 40) * 300 / e.width;
     const place = (y, a, k = 0) => { poser(a); vole.setAttribute("transform", etirer(-y, k)); ombre.setAttribute("rx", nb(Math.hypot(122 * Math.cos(a), 70 * Math.sin(a)) * Math.max(0.2, 1 - y / 420))); ombre.setAttribute("opacity", nb(0.55 * Math.max(0.15, 1 - y / 500))); };
-    hate = 1; place(haut, 0); const son = rang > 2 ? jouer("etui-tour", 1, 0.9) : null;
+    jeu.classList.add("tombe");      // son nom paraît quand il se pose
+    hate = 1; place(haut, 0); if (entree) await derouler(110, () => {}, () => hate);
+    const son = rang > 2 ? jouer("etui-tour", 1, 0.9) : null;
     await derouler(400, t => place(haut * (1 - t * t), (1 - t) * -2 * Math.PI, 0.16 * t), () => hate);      // un appui n'importe où dans la scène : il tombe d'un coup
     if (hate > 1) couper(son);
+    jeu.classList.remove("tombe"); rejouer(rangEl, "monte");
     jouer("poids", 0.95, 0.9); impact(); if (rang) souffle(rang); tete(rang > 2 ? "emerveille" : "ravi"); vibrer(30);
-    anim(perso, [{ translate: "0 0" }, { translate: "0 -22px", easing: "ease-in", offset: 0.35 }, { translate: "0 0" }], 380);
-    anim(comptoir, [{ translate: "0 10px" }, { translate: "0 0" }], 420, RESSORT);
+    if (!entree) { anim(perso, [{ translate: "0 0" }, { translate: "0 -22px", easing: "ease-in", offset: 0.35 }, { translate: "0 0" }], 380); anim(comptoir, [{ translate: "0 10px" }, { translate: "0 0" }], 420, RESSORT); }
     place(0, 0); anim(svgEtui, [{ transform: "scale(1.15, .7)" }, { transform: "none" }], 520, RESSORT);
     if (garde) await pause(70);      // le temps de le voir se poser
     occupe = false; if (garde) return toucher(garde);
@@ -271,11 +289,11 @@
   let grains = [], boucle = 0;
   function fete(rang) {
     if (calme() || rang < 2) return;
-    const cv = toile, r = cv.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2), c = cv.getContext("2d");
+    const cv = toile, r = cv.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2, Math.sqrt(4e6 / (r.width * r.height))), c = cv.getContext("2d");      // sur un très grand écran, moins fin mais fluide
     if (!c) return;
     cv.width = r.width * d; cv.height = r.height * d;
-    const n = [0, 40, 90, 150, 200][rang], coul = [[], ["#9cc6ff", "#fff", "#edc063"], ["#d3b1ff", "#fff", "#edc063", "#ff8fc6"], ["#fff", "#ff7a2f", "#e2472b", "#fffbe0"], ["#ffc94d", "#fff", "#ffd9a8", "#3b0f1c"]][rang];
-    for (let i = 0; i < n; i++) { const a = -Math.PI / 2 + (Math.random() - 0.5) * 2.1, v = 5 + Math.random() * 9; grains.push({ x: r.width / 2, y: r.height * 0.52, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 1.15, t: 5 + Math.random() * 7, a: Math.random() * 6, va: (Math.random() - 0.5) * 0.3, c: auHasard(coul), e: rang > 2 && i % 2, v: 1 }); }
+    const e = etui.getBoundingClientRect(), y0 = e.top - r.top + e.height * 0.28, f = Math.sqrt(Math.max(1, unite())), n = [0, 40, 90, 150, 200][rang], coul = [[], ["#9cc6ff", "#fff", "#edc063"], ["#d3b1ff", "#fff", "#edc063", "#ff8fc6"], ["#fff", "#ff7a2f", "#e2472b", "#fffbe0"], ["#ffc94d", "#fff", "#ffd9a8", "#3b0f1c"]][rang];
+    for (let i = 0; i < n; i++) { const a = -Math.PI / 2 + (Math.random() - 0.5) * 2.1, v = (5 + Math.random() * 9) * f; grains.push({ x: r.width / 2, y: y0, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 1.15, t: (5 + Math.random() * 7) * f, a: Math.random() * 6, va: (Math.random() - 0.5) * 0.3, c: auHasard(coul), e: rang > 2 && i % 2, v: 1 }); }
     let avant = performance.now(); cancelAnimationFrame(boucle);
     const pas = suivi(t => {
       const k = Math.min(3, (t - avant) / 16.7); avant = t; c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, r.width, r.height);
@@ -291,9 +309,17 @@
   let file = [], T = null, engage = false, phase = "coups", rang = 0, coups = 0, vies = VIES, occupe = false, enTrain = false, venue = 0, hate = 1, gagne = 0;
   let garde = 0;      // un appui donné pendant la chute : il part à l'atterrissage
   const bas = html => { basEl.innerHTML = html; };
+  // Le haut du navigateur prend la couleur de la scène (téléphones), et retrouve la sienne à la fermeture
+  let barreAvant = null;
+  function peindreBarre() {
+    const m = document.querySelector('meta[name="theme-color"]');
+    if (!m) return;
+    if (barreAvant === null) barreAvant = m.content;
+    m.content = getComputedStyle(R).getPropertyValue("--fond-e").trim() || m.content;
+  }
   function peindre(monte) {
     const changer = () => { R.dataset.rang = rang; }; if (monte) onde(changer); else changer();
-    etui.dataset.c = rang; rangEl.style.opacity = ""; rangEl.textContent = NOMS[rang];
+    peindreBarre(); etui.dataset.c = rang; rangEl.style.opacity = ""; rangEl.textContent = NOMS[rang];
     if (monte) rejouer(rangEl, "monte");
   }
   const rejouer = (el, classe) => { el.classList.remove(classe); void el.offsetWidth; el.classList.add(classe); };
@@ -379,7 +405,7 @@
     if (!engage) { engage = true; Etuis.engager(T); }
     // Commune et rare : une seconde, sans détour. Épique et légendaire : il se débat, puis explose.
     const beau = rang > 1, D = [{ sort: 500, montre: 0, tours: 0.5 }, { sort: 520, montre: 40, tours: 0.5 }, { secoue: 240, sort: 640, montre: 340, tours: 1 }, { secoue: 380, sort: 760, montre: 800, tours: 6, danse: 1200 }, { secoue: 450, sort: 820, montre: 950, tours: 9, danse: 1700 }][rang], noir = D.danse && !calme();
-    const fl = flotte, j = jeu.getBoundingClientRect(), e = etui.getBoundingClientRect(), u = j.height / 546;
+    const fl = flotte, j = jeu.getBoundingClientRect(), e = etui.getBoundingClientRect(), u = unite(), plonge = Math.round(Math.max(290 * u, comptoir.offsetTop - perso.offsetTop + 40 * u));
     tete(beau ? "alerte" : "ravi"); if (rang > 2) voile.classList.add("la");
     if (noir) { fl.innerHTML = enRelief(n); fl.style.transform = `translate(${j.width / 2 - 112}px, ${e.top - j.top + e.height * 0.62 - 52}px)`; fl.style.opacity = 0.01; }
     if (beau) { jouer("etui-secoue", rang > 2 ? 0.95 : 1.1, 0.9); await secouer([0, 0, 9, 13, 16][rang], D.secoue); }
@@ -388,7 +414,7 @@
     const plat = [1, 1, 1, 0.93, 0.8][rang];      // plus l'étui est gros, moins le couvercle se dresse : on voit toujours le visage
     derouler(520, t => { const c = Math.cos(Math.PI * ressort(t, 0.5)); couv.style.transform = `scaleY(${Math.max(0, c).toFixed(3)})`; dedans.style.transform = `scaleY(${(Math.max(0, -c) * plat).toFixed(3)})`; if (c < 0.7) creux.style.opacity = 1; });
     // le compagnon plonge derrière le comptoir, la lumière sort de l'étui
-    anim(perso, [{ translate: "0 0" }, { translate: `0 ${Math.round(290 * u)}px` }], 170, "cubic-bezier(.5,-.3,.8,.6)", true).then(() => { if (phase === "ouvre") { if (nez) nez.innerHTML = ""; tete(beau ? "emerveille" : "ravi"); } });
+    anim(perso, [{ translate: "0 0" }, { translate: `0 ${plonge}px` }], 170, "cubic-bezier(.5,-.3,.8,.6)", true).then(() => { if (phase === "ouvre") { if (nez) nez.innerHTML = ""; tete(beau ? "emerveille" : "ravi"); } });
     await pause(70);      // la monture sort
     const montrer = () => {
       Montures.vues([n]);
@@ -413,7 +439,7 @@
     }
     if (D.montre) await anim(verre, [{ translate: "0 0" }, { translate: "0 -7px" }, { translate: "0 0" }], D.montre, "ease-in-out");
     // le compagnon remonte d'un bond et la monture plonge en courbe sur son nez, où qu'il soit
-    anim(perso, [{ translate: `0 ${Math.round(290 * u)}px` }, { translate: "0 0" }], 460, DOUX, true); anim(lueur, [{ transform: "scale(1, 1)" }, { transform: "scale(0, 1)" }], 260, "ease-in", true);
+    anim(perso, [{ translate: `0 ${plonge}px` }, { translate: "0 0" }], 460, DOUX, true); anim(lueur, [{ transform: "scale(1, 1)" }, { transform: "scale(0, 1)" }], 260, "ease-in", true);
     await pause(130); const X = x - w * s1 / 2, Y = y1 - 52 * s1; let px = X, py = Y, s2 = s1;
     if (nez) await derouler(270, t => { const m = nez.getScreenCTM(); if (!m) return; const k = t * t * (3 - 2 * t); px = m.a * 38 + m.c * (52 + dy) + m.e - j.left; py = m.b * 38 + m.d * (52 + dy) + m.f - j.top; s2 = Math.hypot(m.a, m.b); fl.style.transform = `translate(${X + (px - X) * k}px, ${Y + (py - Y) * k - 34 * u * Math.sin(Math.PI * k)}px) scale(${s1 + (s2 - s1) * k})`; });
     if (nez) nez.innerHTML = Montures.svg(n, qui);
@@ -437,7 +463,7 @@
   }
 
   // ------------------------------------------------ ouvrir, fermer
-  function ouvrirScene(ids) {
+  function ouvrirScene(ids, o) {
     if (R || !ids.length) return Promise.resolve();
     retourFocus = document.activeElement;
     let auClavier = false;
@@ -445,18 +471,30 @@
     chargerSons();
     tour++; file = ids.slice(); monterScene();
     R.classList.toggle("au-clavier", auClavier);
-    if (!calme() && R.animate) { R.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150 }); jeu.animate([{ transform: "translateY(34px) scale(.95)" }, { transform: "none" }], { duration: 300, easing: DOUX }); }
+    R.classList.add("neuf"); setTimeout(suivi(() => R.classList.remove("neuf")), 600);
+    if (!calme() && R.animate) {
+      // l'étui touché ; s'il tombe tout seul (fin de série, jour de l'épreuve), le haut du milieu, d'où il arrive
+      const de = o && o.depuis && o.depuis.isConnected ? (o.depuis.querySelector(".icone-etui") || o.depuis).getBoundingClientRect() : null, l = innerWidth, h = innerHeight;
+      dou = de ? { x: de.left + de.width / 2, y: de.top + de.height / 2, l, h } : null;
+      entrer(dou || { x: l / 2, y: h * 0.3, l, h });
+    }
     nouveau();
     return new Promise(ok => { fin = ok; });
   }
   function fermer() {
     if (!R) return;
-    silence(); cancelAnimationFrame(boucle); grains = []; ondeFin = null;
+    silence(); cancelAnimationFrame(boucle); grains = []; ondeFin = entree = null;
+    const barre = document.querySelector('meta[name="theme-color"]'); if (barre && barreAvant !== null) barre.content = barreAvant; barreAvant = null;
     try { if (ourson && ourson.arreter) ourson.arreter(); } catch (e) {}
     const r = R, f = fin; tour++; R = null; fin = null; file = [];
     document.removeEventListener("keydown", clavier, true);
     document.documentElement.classList.remove("ecran-monture-ouvert");
-    if (!calme() && r.animate) { r.style.pointerEvents = "none"; r.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 140, fill: "forwards" }); setTimeout(() => r.remove(), 140); } else r.remove();
+    // elle se referme sur l'étui d'où elle est sortie : on voit sa coche (téléphone tourné entre-temps, ou étui tombé tout seul : elle s'efface)
+    if (!calme() && r.animate) {
+      const retour = dou && dou.l === innerWidth && dou.h === innerHeight; r.style.pointerEvents = "none";
+      r.animate(retour ? rond(dou).reverse() : [{ opacity: 1 }, { opacity: 0 }], { duration: retour ? 260 : 180, easing: retour ? "cubic-bezier(.5,0,.75,.4)" : "ease-out", fill: "forwards" }); setTimeout(() => r.remove(), retour ? 260 : 180);
+    } else r.remove();
+    dou = null;
     if (retourFocus && retourFocus.isConnected && retourFocus.focus) retourFocus.focus({ preventScroll: true });
     if (f) f();
   }

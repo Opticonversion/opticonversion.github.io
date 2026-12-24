@@ -33,7 +33,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Opticonversion">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<link rel="stylesheet" href="style.css?v=bcbf94a8">
+<link rel="stylesheet" href="style.css?v=23c38a95">
 <link rel="stylesheet" href="pages.css?v=e5d2e725">
 </head>
 <body data-rafraichir="oui">
@@ -493,6 +493,8 @@
     else $("montures").hidden = true;
     vueVitrine();
     if (location.hash === "#rappel") { ouvrirRythme(true); $("rappel").scrollIntoView(); }
+    // Venu du petit étui qui brille sur le personnage, depuis une page qui ne sait pas les ouvrir (compte.js) : ils s'ouvrent en arrivant
+    if (location.hash === "#etuis") { history.replaceState(null, "", location.pathname + location.search); if (window.Etuis) Etuis.toutOuvrir($("montures-court").querySelector(".etuis-attente")); }
     // Le formulaire e-mail ouvert d'emblée : venu de « Créer mon compte », ou Google bloqué (navigateur d'une appli)
     if (location.hash === "#creer-compte" || !$("navigateur-app").hidden) ouvrirEmail(true);
     // « Supprimer mon compte » avec « effacer aussi ce navigateur » (compte.js) : la page se redessine, vide
@@ -608,9 +610,9 @@
 <script src="linouche-anime.js?v=fdc25189" defer></script>
 <script src="compagnons-anime.js?v=3faac8ae" defer></script>
 <!-- Les étuis surprise et les 115 autres montures (montures.js, etuis.js) : rien n'est téléchargé avant d'en avoir besoin -->
-<template id="etuis-a-charger"><link rel="stylesheet" href="etui-scene.css?v=08a25ab7"><script src="etui-scene.js?v=4ed7f1ba"></script><link rel="stylesheet" href="montures-2.css?v=996dc84a"><script src="montures-2.js?v=d118fe7e"></script></template>
+<template id="etuis-a-charger"><link rel="stylesheet" href="etui-scene.css?v=68e0ff2d"><script src="etui-scene.js?v=d675cf43"></script><link rel="stylesheet" href="montures-2.css?v=996dc84a"><script src="montures-2.js?v=d118fe7e"></script></template>
 <script src="montures.js?v=88be0f37" defer></script>
-<script src="etuis.js?v=6bfd6060" defer></script>
+<script src="etuis.js?v=ac17c63c" defer></script>
 <script src="montures-anime.js?v=d3cbac5f" defer></script>
 <script src="montures-vitrine.js?v=e4f6083e" defer></script>
 <script src="compagnon-vivant.js?v=453d08be" defer></script>
@@ -619,7 +621,7 @@
 <script src="recherche.js?v=e286bd53" defer></script>
 <script src="appli.js?v=d46115d9" defer></script>
 <script src="lettre.js?v=94b55957" defer></script>
-<script type="module" src="compte.js?v=35159671"></script>
+<script type="module" src="compte.js?v=2dc71af8"></script>
 <!-- Mesure d'audience anonyme, sans cookies (GoatCounter) -->
 <script data-goatcounter="https://opticonversion.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
