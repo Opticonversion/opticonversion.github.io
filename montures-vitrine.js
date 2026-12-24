@@ -37,7 +37,7 @@
       const src = Mo.srcFixe(id, id ? "bouche-fermee" : "clin-doeil");
       let h = '<div class="montures-court"><div class="mc-figure">' + (src ? '<img alt="" src="' + src + '">' : "") + "</div>" +
         '<div class="mc-infos"><p class="mc-compte"><b>' + gagnees.length + "</b> sur " + Mo.TOTAL + "</p>" +
-        '<p class="mc-portee">' + (portee ? "Tu portes <b>" + echapper(Mo.parN(portee).nom) + "</b>." : "Ton personnage porte ses lunettes d'origine.") +
+        '<p class="mc-portee">' + (portee ? "Tu portes <b>" + echapper(Mo.parN(portee).nom) + "</b>." : "") +
         (p && p.restants > 0 && gagnees.length ? " La prochaine dans " + p.restants + (p.restants > 1 ? " jours" : " jour") + " de missions." : "") + "</p></div></div>";
       if (gagnees.length) {
         h += '<p class="mc-sous">' + (gagnees.length > 1 ? "Tes dernières" : "Ta première") + '</p><ul class="mc-dernieres">' +

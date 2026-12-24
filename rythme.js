@@ -1341,7 +1341,7 @@ function afficherCarteJour(el, options) {
     el.classList.add("jour-premiere");
     el.append(
       creer("h2", "jour-titre", "Ton objectif du jour"),
-      creer("p", "jour-aide", "Combien de questions par jour\u00a0? Compte environ une minute par question. Tu pourras changer dans ton profil."),
+      creer("p", "jour-aide", "Combien de questions par jour\u00a0? Compte environ une minute par question."),
       choix()
     );
     return;
@@ -1350,7 +1350,7 @@ function afficherCarteJour(el, options) {
 
   if (options.profil) {
     el.append(
-      creer("p", "aide", "Ton objectif du jour, gardé sur cet appareil, et sur tes autres appareils si tu as un compte. Chaque jour où tu l'atteins compte dans ta série ; un jour sans révision par semaine ne la casse pas."),
+      creer("p", "aide", "Combien de questions par jour. Chaque jour où tu l'atteins compte dans ta série ; un jour sans révision par semaine ne la casse pas."),
       choix()
     );
     if (!objectif) return;

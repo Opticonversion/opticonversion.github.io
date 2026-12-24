@@ -112,6 +112,11 @@ main.qcm:not(.page-epreuve) .corps-epreuve, main.vue-specificites .corps-epreuve
 #themes .th-barre i { display: block; height: 100%; background: rgb(var(--accent-rgb)); border-radius: 7px; transition: width 200ms var(--sortie); }
 #themes .compte-theme { margin: 0; color: var(--doux); font-size: 1rem; font-weight: 400; opacity: 1; }
 #themes .compte-theme .court { display: none; }
+/* Un thème qui a son dessin : le titre en haut, le dessin à gauche de la barre et du compte */
+#themes .theme.a-dessin { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: 1fr auto auto; column-gap: 13px; align-content: stretch; }
+#themes .theme.a-dessin b { grid-column: 1 / -1; align-self: start; margin-bottom: 14px; }
+#themes .th-dessin { grid-row: 2 / 4; align-self: center; width: 50px; height: 50px; }
+#themes .theme.a-dessin .th-barre { margin: 3px 0 5px; } #themes .theme.a-dessin .compte-theme { align-self: start; }
 #themes .theme.fini, #themes .theme.fini:not(.actif) { background: #e2f5e9; border-color: #2c9a63; }
 #themes .theme.fini .th-barre i { background: #2c9a63; }
 #themes .theme.fini .compte-theme, #themes .theme.fini:not(.actif) .compte-theme { color: var(--vert-mot); font-weight: 600; }
@@ -349,7 +354,7 @@ main.qcm .explication .lien-arreter { margin: 8px auto -10px; font-size: 1rem; c
 /* La situation reste sous les yeux pendant qu'on lit la correction ; très longue, elle défile dans son cadre */
 @media (min-width: 960px) and (min-height: 620px) { .avec-dossier .q-dossier { position: sticky; top: calc(var(--haut-entete, var(--tete)) + 84px); max-height: calc(100vh - var(--haut-entete, var(--tete)) - 104px); overflow-y: auto; scrollbar-width: thin; } }
 /* La liste des cas */
-#zone.zone-liste .liste-cas { gap: 14px; } #zone.zone-liste .titre-cas { font-size: 2.1rem; } .intro-cas { font-size: 1.08rem; }
+#zone.zone-liste .liste-cas { gap: 14px; } #zone.zone-liste .titre-cas { margin-bottom: 18px; font-size: 2.1rem; }
 #zone.zone-liste .carte-cas { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 24px; align-items: center; padding: 18px 22px; border: 2px solid var(--bord); border-bottom-width: 7px; border-radius: 20px; }
 .carte-cas > :not(.bouton) { grid-column: 1; } .carte-cas .bouton { grid-column: 2; grid-row: 1 / span 3; } .carte-cas .carte-cas-info { margin: 4px 0 0; font-size: 0.98rem; } .carte-cas .carte-cas-texte { max-width: 44em; font-size: 1.03rem; }
 .carte-cas h3 { font-weight: 900; font-size: 1.35rem; }
@@ -481,6 +486,7 @@ main.qcm .examen-bilan { --c-palier: #c98a2b; --c-palier-clair: var(--texte); } 
   .corps-epreuve { padding-top: 20px; } .corps-epreuve > h2 { margin-bottom: 2px; font-size: 1.62rem; } .corps-epreuve .legende-etoile { margin-bottom: 11px; font-size: 0.98rem; }
   #themes { grid-template-columns: 1fr 1fr; gap: 9px; margin: 10px 0 22px; }
   #themes .theme { min-height: 88px; padding: 10px 12px 7px; font-size: 1rem; border-radius: 14px; border-bottom-width: 5px; } #themes .theme b { margin-bottom: 9px; font-size: 1.06rem; line-height: 1.1; }
+  #themes .theme.a-dessin { column-gap: 9px; } #themes .theme.a-dessin b { margin-bottom: 8px; } #themes .th-dessin { width: 36px; height: 36px; }
   #themes .th-barre { height: 9px; margin-bottom: 3px; } #themes .compte-theme { font-size: 0.92rem; } #themes .compte-theme .long { display: none; } #themes .compte-theme .court { display: inline; }
   .outils-epreuve { display: block; } .rayon { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; margin-bottom: 17px; }
   .rayon h2 { grid-column: 1 / -1; margin: 0; padding: 0; font-size: 1.15rem; border: 0; }

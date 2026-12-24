@@ -37,8 +37,8 @@
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js">
-<link rel="stylesheet" href="style.css?v=5318c953">
-<link rel="stylesheet" href="qcm.css?v=28b50c22">
+<link rel="stylesheet" href="style.css?v=01d7fb09">
+<link rel="stylesheet" href="qcm.css?v=9319995d">
 <!-- Espace prof en clair (4 déc. 2026) : l'écran où un prof crée ou modifie une série de classe (#creer/classe/CODE, #mes-series/classe/CODE,
      #modifier/classe/CODE/id) passe dans le monde clair de prof.html. La feuille ne compte que sur ces adresses. -->
 <link rel="stylesheet" href="prof.css?v=a8735e41" media="not all" id="feuille-prof">
@@ -70,7 +70,7 @@
         <button class="retour" id="passer-seance" type="button" hidden>Passer la séance du jour</button>
       </div>
       <h1 id="titre">QCM du BTS OL</h1>
-      <p class="sous-titre" id="sous-titre">Choisis une épreuve. Les questions reprennent ce qui tombe le plus souvent à l'examen.</p>
+      <p class="sous-titre" id="sous-titre">Choisis une épreuve.</p>
       <div class="tete-perso" id="tete-perso" aria-hidden="true"></div>
       <!-- « Toute l'épreuve » : la barre et le gros bouton (majToutEpreuve) -->
       <div class="tout-epreuve" id="tout-epreuve" hidden></div>
@@ -134,6 +134,7 @@
 <script src="videos.js?v=3f2ec5a5"></script>
 <script src="epreuves.js?v=0ffb53e9"></script>
 <script src="catalogue.js?v=9842205d"></script>
+<script src="dessins-themes.js?v=f1d1ca70"></script>
 <script src="questions-U41.js?v=cbbc880b"></script>
 <script src="questions-U42.js?v=4fc15d60"></script>
 <script src="questions-U43.js?v=9eda0b75"></script>
@@ -164,7 +165,7 @@
 <script src="coffre.js?v=8931d9a5"></script>
 <script src="icones-matieres.js?v=22087986"></script>
 <script src="essentiel.js?v=9e580c84"></script>
-<script src="rythme.js?v=4b560096"></script>
+<script src="rythme.js?v=9ab64b51"></script>
 <script src="diosl-anime.js?v=dffd9af8"></script>
 <script src="linouche-anime.js?v=fdc25189"></script>
 <script src="compagnons-anime.js?v=3faac8ae"></script>
@@ -249,7 +250,7 @@
     document.getElementById("tout-epreuve").hidden = true;
     document.getElementById("titre").textContent = "QCM du BTS OL";
     document.getElementById("sous-titre").textContent =
-      "Choisis une épreuve. Les questions reprennent ce qui tombe le plus souvent à l'examen.";
+      "Choisis une épreuve.";
 
     const conteneur = document.getElementById("ecran-epreuves");
     conteneur.hidden = false;
@@ -553,7 +554,9 @@
       b.type = "button";
       b.className = "theme" + (onglet === "theme" && t === themeChoisi ? " actif" : "") + (!estGlobal(t) && rang(t) ? " theme-plus-tard" : "") + (estGlobal(t) ? " theme-annee" : "");
       b.dataset.theme = t;
-      b.innerHTML = '<b></b><span class="th-barre" aria-hidden="true"><i></i></span><span class="compte-theme"></span>';
+      const dessin = dessinTheme(epreuveChoisie + "/" + t);
+      if (dessin) b.classList.add("a-dessin");
+      b.innerHTML = '<b></b>' + dessin + '<span class="th-barre" aria-hidden="true"><i></i></span><span class="compte-theme"></span>';
       b.querySelector("b").textContent = t;
       // Dans les groupes du bas, la phrase sous le titre (« Les sept premiers… ») ne dit rien : une étoile le dit
       if (!estGlobal(t) && rang(t) && distingue && estEssentiel(epreuveChoisie, t)) {
@@ -1215,7 +1218,8 @@
     place.setAttribute("aria-hidden", "true");
     place.innerHTML = '<p class="q-bulle"></p><div class="q-perso"></div>';
     place.querySelector(".q-bulle").textContent = q.type === "calcul" || q.type === "pose" ? "Fais ton calcul sur une feuille, comme le jour J."
-      : q.type === "redaction" ? "Écris comme sur ta copie, avec tes mots." : q.indice ? "Prends ton temps. L'indice ne change pas ta note." : "Prends ton temps. Lis bien les quatre réponses.";
+      : q.type === "redaction" ? "Écris comme sur ta copie, avec tes mots." : q.indice ? "L'indice ne change pas ta note." : "";
+    if (!place.firstChild.textContent) place.firstChild.remove();   // rien d'utile à dire : pas de bulle
     zone.querySelector(".q-cote").appendChild(place);
     const perso = place.lastChild;
     persoQuestion = pantinCompagnon(perso, {});
@@ -2405,7 +2409,6 @@
     zone.classList.add("zone-liste");          // la liste des cas n'est pas dans une carte : chaque cas est sa carte
     document.getElementById("rappel-calculatrice").hidden = true;
     zone.innerHTML = '<h2 class="titre-cas">Cas pratiques</h2>' +
-      '<p class="doux intro-cas">Un client, une situation, plusieurs questions à la suite comme dans le sujet. Le contexte reste affiché jusqu\'à la fin.</p>' +
       '<div class="liste-cas"></div>';
     const conteneur = zone.querySelector(".liste-cas");
     // Élève de 1re année : d'abord les cas écrits pour la 1re année (annee: 1), puis ceux dont aucune question n'est

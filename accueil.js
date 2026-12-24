@@ -192,7 +192,7 @@ if (typeof QUESTIONS !== "undefined") {
   // Rien pour un nouveau venu.
   if (ecranDuJourMontre || !document.getElementById("jour").hidden) {
     const reprise = creerCarteReprise();
-    document.getElementById("suite-jour").prepend(...(reprise ? [reprise] : []), creerMissions({ aide: "Elles changent chaque jour." }));
+    document.getElementById("suite-jour").prepend(...(reprise ? [reprise] : []), creerMissions({}));
   }
 
   // Une carte par épreuve, qui ouvre directement son QCM. Même ordre que la page QCM et l'examen blanc :
