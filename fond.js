@@ -57,8 +57,10 @@ const Fond = (() => {
     if (document.body) void document.body.offsetHeight;      // l'état de départ se pose sans transition (style.css)
     delete racine.dataset.attente;
   }
+  // data-attente="liste" (QCM) : sans rien après l'adresse, c'est la liste des épreuves, dont le haut ne changera pas : il
+  // se montre tout de suite (qcm.css). Avec une épreuve ou une série dans l'adresse, le titre reste à écrire : caché.
   if (document.currentScript && "attente" in document.currentScript.dataset) {
-    racine.dataset.attente = "";
+    racine.dataset.attente = location.hash.length > 1 ? "" : document.currentScript.dataset.attente;
     document.addEventListener("DOMContentLoaded", pret);
   }
 

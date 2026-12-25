@@ -320,9 +320,13 @@
   if ("requestIdleCallback" in window) requestIdleCallback(preparer, { timeout: 3000 }); else setTimeout(preparer, 1200);
   document.addEventListener("pointerup", premierGeste, true);     // le doigt levé, pas posé : faire défiler la page n'ouvre rien
   document.addEventListener("keydown", premierGeste, true);
-  // Un étui qu'on touche : son ouverture est animée et sonne dès la première image. Là, le moteur s'ouvre dès que le doigt se
-  // pose, avant l'animation, pour qu'elle ne s'arrête pas en route.
-  document.addEventListener("pointerdown", e => { if (actif && !ctx && e.target.closest && e.target.closest("[data-etui], [data-etui-palier]")) contexte(); }, true);
+  // Un étui prêt qu'on touche : son ouverture est animée et sonne dès la première image. Là, le moteur s'ouvre dès que le doigt
+  // se pose, avant l'animation, pour qu'elle ne s'arrête pas en route.
+  document.addEventListener("pointerdown", e => {
+    if (!actif || ctx || !window.Etuis || !e.target.closest) return;
+    const b = e.target.closest("[data-etui], [data-etui-palier]");
+    if (b && Etuis.etat(b.dataset.etui || b.dataset.etuiPalier) === "pret") contexte();
+  }, true);
 
   // ---------------- Le bouton « Son » ----------------
   function mettreAJour() {

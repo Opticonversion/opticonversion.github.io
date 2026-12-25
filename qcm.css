@@ -47,6 +47,10 @@ main.qcm[data-epreuve] #titre { color: var(--encre); }
 main.qcm[data-epreuve] #sous-titre { color: var(--encre); }
 .tete-perso { position: absolute; z-index: 2; right: 190px; bottom: 14px; width: 176px; pointer-events: none; }
 .tete-perso svg, .tete-perso img { display: block; width: 100%; height: auto; }
+/* La liste des épreuves, le temps que les questions arrivent (fond.js, data-attente="liste") : le titre et l'ourson sont déjà
+   là. .perso-fixe est la première image du personnage animé, qui prend sa place ; cachée si l'élève en a choisi un autre. */
+html[data-attente="liste"] body main.qcm > .tete-qcm { visibility: visible; }
+html[data-perso] .perso-fixe { visibility: hidden; }
 /* La page d'une épreuve : titre à gauche, compagnon, carte « Toute l'épreuve » à droite */
 main.page-epreuve .tete-dedans { min-height: 340px; }
 main.page-epreuve .tete-qcm h1, main.page-epreuve .tete-qcm .sous-titre { max-width: min(560px, 100% - 410px); }
@@ -479,6 +483,8 @@ main.qcm .examen-bilan { --c-palier: #c98a2b; --c-palier-clair: var(--texte); } 
   .tete-qcm h1 { max-width: 7.5em; margin: 4px 0 5px; font-size: 2rem; } main.page-epreuve .tete-qcm h1 { max-width: calc(100% - 96px); }
   .tete-qcm .sous-titre, main.qcm:not(.page-epreuve):not(:has(#ecran-qcm:not([hidden]))) .tete-qcm .sous-titre { max-width: calc(100% - 104px); font-size: 1rem; line-height: 1.35; }
   .tete-perso, main.page-epreuve .tete-perso { display: block; right: 14px; bottom: 8px; width: 98px; } main.page-epreuve .tete-perso { top: 55px; bottom: auto; width: 80px; }
+  /* La liste des épreuves : l'ourson se tient à gauche du bouton du son, qui lui cachait l'oreille */
+  main.qcm:not(.page-epreuve) .tete-perso { right: 66px; } main.qcm:not(.page-epreuve):not(:has(#ecran-qcm:not([hidden]))) .tete-qcm .sous-titre { max-width: calc(100% - 150px); }
   main.page-epreuve .tete-dedans { padding-bottom: 16px; }
   .tout-epreuve, body:has(> .lien-prof) .tout-epreuve { position: relative; right: 0; top: 0; margin-top: 12px; padding: 13px 15px 16px; border-radius: 17px; }
   .tout-epreuve .progression-titre { font-size: 1.25rem; } .tout-epreuve .progression-pct { font-size: 1.4rem; } .tout-epreuve .progression-barre { height: 12px; margin: 6px 0 0; } .tout-epreuve .progression-detail { display: none; }

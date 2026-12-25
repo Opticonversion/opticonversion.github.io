@@ -13,7 +13,7 @@
 // =====================================================================
 
 // <versionner> (partie écrite par versionner.py, ne pas modifier à la main)
-const VERSION = "daf7276a28";
+const VERSION = "9a6542bf59";
 const FICHIERS = [
   "accueil.css?v=48ef70ad",
   "accueil.js?v=2f9b7071",
@@ -76,7 +76,7 @@ const FICHIERS = [
   "fiche-prentice.html",
   "fiche-reglementation.html",
   "fiches.css?v=ef44f588",
-  "fond.js?v=635cc520",
+  "fond.js?v=652c3a7c",
   "gestion.html",
   "gestion.js?v=bc28ec8d",
   "histoire.css?v=d60cfe1d",
@@ -354,7 +354,7 @@ const FICHIERS = [
   "prof.css?v=38cb19f5",
   "prof.html",
   "prof.js?v=50ae9ad3",
-  "qcm.css?v=3fef8386",
+  "qcm.css?v=a1e9dc76",
   "qcm.html",
   "qr.js?v=bc3e300c",
   "questions-U3.js?v=9da95e67",
@@ -373,7 +373,7 @@ const FICHIERS = [
   "schemas-questions-U5.js?v=e8f4d35d",
   "schemas-questions.js?v=2d948073",
   "series.js?v=805da65c",
-  "sons.js?v=2f241ec8",
+  "sons.js?v=7a0d711f",
   "sons/appui.mp3",
   "sons/carte.mp3",
   "sons/etoile.mp3",
@@ -449,6 +449,9 @@ const DELAI_PAGE = 1000;
 // redemandés au serveur, qui répond « pas changé » quand c'est le cas (no-cache). Quatre à la fois seulement : avant le
 // 24 déc. 2026, chaque mise à jour retéléchargeait les 394 fichiers d'un coup, pendant que l'élève naviguait.
 const A_LA_FOIS = 4;
+// Dans quel ordre : les scripts (questions, définitions…) et les pages d'abord, les sons en dernier. L'élève qui arrive sur
+// l'accueil et touche un onglet quelques secondes plus tard le trouve déjà sur son téléphone.
+const rang = f => /\.(js|css)\?/.test(f) ? 0 : /^img\//.test(f) ? 2 : /^sons\//.test(f) ? 3 : 1;
 async function empreinteJuste(rep, v) {
   const h = new Uint8Array(await crypto.subtle.digest("SHA-256", await rep.clone().arrayBuffer()));
   return [...h.slice(0, 4)].map(o => o.toString(16).padStart(2, "0")).join("") === v;      // comme versionner.py
@@ -456,7 +459,7 @@ async function empreinteJuste(rep, v) {
 async function garnir(cache) {
   const noms = (await caches.keys()).filter(n => n.startsWith("opticonversion-") && n !== CACHE);
   const anciens = await Promise.all(noms.map(n => caches.open(n)));
-  const reste = FICHIERS.slice();
+  const reste = FICHIERS.slice().sort((a, b) => rang(a) - rang(b));
   const suivant = async () => {
     for (let f; (f = reste.shift());) {
       const v = (f.match(/\?v=(\w+)$/) || [])[1];
