@@ -32,7 +32,8 @@
 
   // Code reçu par un lien d'invitation : gardé le temps de créer son compte
   function codeDuLien() {
-    const brut = decodeURIComponent(location.hash.slice(1) || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+    let brut = "";
+    try { brut = decodeURIComponent(location.hash.slice(1)).toUpperCase().replace(/[^A-Z0-9]/g, ""); } catch (e) {}      // lien abîmé
     if (/^[A-HJ-NP-Z2-9]{6}$/.test(brut)) { Coffre.ecrireTexte("amis-invitation", brut); return brut; }
     return Coffre.lireTexte("amis-invitation") || "";
   }
@@ -144,7 +145,7 @@
       b.setAttribute("aria-label", "Voir " + nomDe(ami));
       const img = creer("img");
       img.src = enPied(r ? r.avatar : ami.avatar, r && r.portee, aujourdhui(r) ? "bouche-ouverte" : "neutre");
-      img.alt = ""; img.width = 172; img.height = 190;
+      img.alt = ""; img.width = 260; img.height = 348;
       b.append(img, creer("span", "bande-nom", nomDe(ami)));
       b.onclick = () => montrerCarte(ami.id);
       if (dejaVus && !dejaVus.has(ami.id)) li.classList.add("bande-arrive");
@@ -154,6 +155,7 @@
     if (window.compteUid) dejaVus = new Set(etat.amis.map(a => a.id));
     // La semaine, tous ensemble : un seul total, jamais qui a fait combien
     const phrase = $("bande-phrase"), n = etat.amis.length;
+    delete document.documentElement.dataset.connu;               // la bonne phrase est là (amis.html)
     let total = 0;
     if (n) {
       total = etat.amis.reduce((t, a) => t + semaineDe(a.resume).questions, 0);
@@ -659,7 +661,14 @@
   });
   // Personne n'est connecté dans ce navigateur : la page s'affiche tout de suite, sans attendre la réponse de la connexion
   // (une fois tous les scripts de la page passés : la carte d'exemple et le mot de l'étui en ont besoin)
-  if (!Coffre.lireTexte("compte-uid")) document.addEventListener("DOMContentLoaded", () => { if (!window.compteUid) afficherDeconnecte(); });
+  // Élève déjà connecté ici : l'étagère d'emblée, avec les amis gardés dans l'onglet (volet-amis.js) ; leurs cartes viennent du serveur
+  document.addEventListener("DOMContentLoaded", () => {
+    const uid = Coffre.lireTexte("compte-uid");
+    if (window.compteUid) return;
+    if (!uid) { afficherDeconnecte(); return; }
+    const gardee = window.compteUid === undefined && AmisVue.gardee(uid);
+    if (gardee && gardee.amis.length) { etat.amis = gardee.amis; afficherBande(); }
+  });
   // Un lien d'invitation ouvert alors que la page est déjà affichée
   window.addEventListener("hashchange", () => {
     invitation = codeDuLien();
@@ -669,6 +678,7 @@
   setTimeout(() => {
     if (!$("amis-chargement").hidden && window.compteUid === undefined) {
       dire("amis-chargement-texte", "La connexion est indisponible pour le moment. Mes amis a besoin d'internet.");
+      delete document.documentElement.dataset.connu;
     }
   }, 10000);
   // Retour sur la page (autre onglet, appli rouverte) : on recharge pour voir les nouvelles demandes

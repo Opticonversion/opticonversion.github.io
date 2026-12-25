@@ -578,6 +578,7 @@ document.querySelectorAll("img[data-pose]").forEach(img => {
   if ("debout" in img.dataset) {
     const qui = compagnon();
     if (!qui || qui === "clin-doeil") return;                               // DioSL : déjà dans la page
+    if (img.getAttribute("src").includes("tete-diosl")) return;             // page qui l'anime : l'image garde sa place, cachée, jusqu'au dessin vivant
     if (["renarde", "chat", "panda"].includes(qui)) img.src = "img/debout-" + qui + ".svg";
     else montrerCompagnon(img, img.dataset.pose);
     return;

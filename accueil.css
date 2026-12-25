@@ -18,7 +18,7 @@ main.accueil > .bandeau-passage { max-width: var(--large); margin: 0 auto; }
 
 /* ---------- Les séries du prof : avant tout, sur l'or de la salle ---------- */
 .a-faire-accueil:has(> :not([hidden])) { padding: 18px 24px 8px; background: var(--or-vif); }
-.a-faire-accueil > .carte { max-width: var(--large); margin: 0 auto; }
+main.accueil .a-faire-accueil > .carte { max-width: 640px; margin: 0 auto; padding: 18px 24px 10px; background: var(--carte); border-radius: 26px; }
 
 /* ---------- La salle ---------- */
 .salle { position: relative; overflow: hidden; background: var(--or-vif); }
@@ -34,6 +34,8 @@ main.accueil > .bandeau-passage { max-width: var(--large); margin: 0 auto; }
 .salle { --perso: min(324px, 50vw - 290px); }
 .salle-perso { position: absolute; z-index: 4; bottom: 22px; width: var(--perso); pointer-events: none; }
 .salle-perso svg, .salle-perso img { display: block; width: 100%; height: auto; pointer-events: auto; }
+/* L'image fixe (cadre -8 -30 316 380) à la taille du dessin vivant qui la remplace (cadre 20 20 260 330) : le personnage ne grandit pas d'un coup */
+.salle-perso > img { width: calc(100% * 316 / 260); max-width: none; margin: calc(-100% * 50 / 260) 0 0 calc(-100% * 28 / 260); }
 .salle-perso.gauche { left: 18px; }
 .salle-perso.droite { right: 10px; }
 html[data-perso] .salle-perso.gauche > img, html[data-perso="renarde"] .salle-perso.droite > img { visibility: hidden; }
@@ -65,6 +67,15 @@ html[data-accueil="premier"] .planche > :not(.premiers-pas), html[data-accueil="
 /* Première ouverture : la salle seule (comme avant), le reste de l'accueil vient après « Commencer » ou « Passer » */
 html[data-accueil="premier"] main > :not(.salle, .a-faire-accueil) { display: none; }
 html:not([data-accueil="jour"]) :is(.ecran-jour-outil, .ecran-jour-compte) { display: none; }
+/* L'élève qui revient : sa planche dès la première image, prénom compris (index.html, saluer). La semaine, la phrase sous
+   « Continuer » et la carte du jour arrivent avec rythme.js : leur place est gardée, rien ne descend sous le doigt. Le reste de
+   la page est caché tant que data-attente est là (style.css). */
+.hero-retour h1 > :is(.l1, .l2, .l3) { display: none; }
+.ecran-jour .sous-titre:empty::before { content: "\00a0"; }
+html[data-attente="accueil"] :is(#salle, #a-faire-accueil) { visibility: visible; }
+html[data-attente="accueil"] :is(.planche-semaine > *, .salle-deco.cadran) { visibility: hidden; }
+html[data-attente="accueil"][data-accueil="retour"] .planche { justify-content: flex-start; min-height: 760px; }
+html[data-attente="accueil"][data-accueil="retour"] .salle-perso { visibility: hidden; }
 
 /* Première ouverture */
 .premiers-pas .l2 { font-size: 4.6rem; } .premiers-pas .l3 { font-size: 3.4rem; }
@@ -294,7 +305,8 @@ main.accueil .reviser { padding-top: 66px; padding-bottom: 60px; }
   /* La bulle prend la place du pied et de Linouche, à droite de celui qui parle */
   .salle-bulle.bulle-diosl { left: max(170px, 50% - 146px); right: 16px; bottom: 62px; width: auto; max-width: 330px; text-align: left; transform-origin: 0 50%; }
   .salle-bulle.bulle-diosl::after { left: -12px; top: calc(50% - 9px); width: 13px; height: 18px; clip-path: path("M13 0 L2.6 7.2 Q0 9 2.6 10.8 L13 18 Z"); }
-  .salle.avec-bulle .salle-perso.droite, .salle.avec-bulle .planche::before, .salle.avec-bulle .planche::after { display: none; }
+  .salle.avec-bulle .salle-perso.droite, .salle.avec-bulle .planche::before, .salle.avec-bulle .planche::after,
+  html[data-attente="accueil"][data-accueil="jour"] .salle-perso.droite, html[data-attente="accueil"][data-accueil="jour"] .planche::before, html[data-attente="accueil"][data-accueil="jour"] .planche::after { display: none; }
   #liste-epreuves > .epreuve { padding: 0 12px 14px; } #liste-epreuves > .epreuve > .ico-matiere { height: 96px; margin: 0 -12px 12px; }
   #liste-epreuves > .epreuve .nom { font-size: 1.5rem; } #liste-epreuves { gap: 10px; }
   .outils { gap: 14px; } .carte-outil { padding: 10px 10px 14px; } .vue-outil { padding: 10px; } .carte-outil > b { font-size: 1.3rem; } .rayon-outils > h3 { font-size: 1.36rem; }

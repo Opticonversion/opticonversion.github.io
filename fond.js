@@ -87,6 +87,16 @@ const Entete = (() => {
   const BONHOMME = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 20.5c1.4-4 4.4-6 8-6s6.6 2 8 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
   let entete = null, nav = null, loupe = null, prevu = 0;
 
+  // La série de jours, notée par rythme.js (calculerRythme) dans « flamme » { n, le }. Elle tient jusqu'à la fin du jour suivant ;
+  // plus vieille, on ne sait plus : 0
+  function serie() {
+    const f = objet("flamme"), n = Number(f.n) || 0, hier = new Date();
+    hier.setHours(12, 0, 0, 0);
+    hier.setDate(hier.getDate() - 1);
+    const cle = hier.getFullYear() + "-" + String(hier.getMonth() + 1).padStart(2, "0") + "-" + String(hier.getDate()).padStart(2, "0");
+    return n > 0 && typeof f.le === "string" && f.le >= cle ? n : 0;
+  }
+
   function lien(href, classe, mot) {
     const a = document.createElement("a");
     a.href = href;
@@ -119,13 +129,8 @@ const Entete = (() => {
     a.title = garde ? g.t : "Mon profil";
     if (garde) {
       for (const [k, v] of Object.entries(g.d || {})) a.dataset[k] = v;
-      // La flamme de la série de jours tient jusqu'au lendemain soir ; plus vieille, on ne sait plus
-      const hier = new Date();
-      hier.setHours(12, 0, 0, 0);
-      hier.setDate(hier.getDate() - 1);
-      const cle = hier.getFullYear() + "-" + String(hier.getMonth() + 1).padStart(2, "0") + "-" + String(hier.getDate()).padStart(2, "0");
       const flamme = a.querySelector(".flamme-compte");
-      if (flamme && !(objet("flamme").le >= cle)) flamme.remove();
+      if (flamme && !serie()) flamme.remove();
     }
     if (/(compte|amis)\.html$/.test(location.pathname)) a.classList.add("actif");
     return a;
@@ -133,12 +138,12 @@ const Entete = (() => {
 
   // « Vous êtes prof ? » : mène à pour-les-profs.html. Sur grand écran, dans la barre du haut, à gauche du menu ; jusqu'à
   // 1300 px, sur une ligne juste sous la barre (le menu prend déjà toute la largeur ; sous 961 px, c'est le profil à côté du logo).
-  // Absent des pages des profs et chez un élève qui a rejoint une classe. Un compte prof, reconnu dans cet onglet
-  // (Prof.estProf, compte.js) : « Espace prof » d'emblée. compte.js le suit ensuite (compte-change).
+  // Absent des pages des profs et chez un élève qui a rejoint une classe. Un compte prof, reconnu dans cet onglet (Prof.estProf,
+  // compte.js) ou déjà passé par sa classe sur cet appareil (« prof-visites ») : « Espace prof » d'emblée. compte.js le suit ensuite.
   function creerLienProf() {
     if (/(pour-les-profs|prof|gestion)\.html$/.test(location.pathname) || objet("classe").code) return null;
-    let prof = false;
-    try { prof = /:1$/.test(sessionStorage.getItem("compte-prof") || ""); } catch (e) {}
+    let prof = !!(texte("compte-uid") && texte("prof-visites"));
+    try { prof = prof || /:1$/.test(sessionStorage.getItem("compte-prof") || ""); } catch (e) {}
     return prof ? lien("prof.html", "lien-prof espace-prof", "Espace prof") : lien("pour-les-profs.html", "lien-prof", "Vous êtes prof ?");
   }
 
@@ -204,6 +209,54 @@ const Entete = (() => {
     guet.observe(document.documentElement, { childList: true, subtree: true });
     document.addEventListener("DOMContentLoaded", essayer);
   } else essayer();
+  return { serie };
+})();
+
+/* ==============================================================
+   OUVERT DEPUIS INSTAGRAM, TIKTOK OU FACEBOOK
+   Le navigateur intégré de ces applis est pénible (la page entraîne la fenêtre quand on glisse, pas de connexion Google). On
+   bloque le rebond de la page (html.dans-appli, style.css) et on propose, en haut de chaque page, d'ouvrir le site dans Safari
+   (lien « x-safari- », iOS 17 et plus) ou dans Chrome sur Android (lien « intent: »). Si l'appli refuse le lien, le bandeau dit
+   comment faire à la main. Fermé, il ne revient pas avant la fermeture de l'onglet (sessionStorage).
+   Posé ici, avec le début de la page : venu après coup (appli.js), il poussait tout de 90 px sous les yeux.
+   ============================================================== */
+(() => {
+  "use strict";
+  const ua = navigator.userAgent;
+  if (!/Instagram|FBAN|FBAV|FB_IAB|TikTok|musical_ly|BytedanceWebview/i.test(ua)) return;
+  document.documentElement.classList.add("dans-appli");
+  try { if (sessionStorage.getItem("bandeau-safari") === "ferme") return; } catch (e) {}
+  const page = location.href.split("#")[0], adresse = page + location.hash;
+  let lien = null, nom = "ton navigateur";
+  if (/iPhone|iPad|iPod/.test(ua)) { lien = "x-safari-" + adresse; nom = "Safari"; }
+  else if (/Android/i.test(ua)) {
+    // (le « # » d'une adresse comme qcm.html#U5/Worth couperait le lien « intent: » : Chrome reçoit la page sans lui)
+    lien = "intent://" + page.replace(/^https?:\/\//, "") + "#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=" + encodeURIComponent(adresse) + ";end";
+    nom = "Chrome";
+  }
+  const b = document.createElement("div");
+  b.className = "bandeau-safari";
+  b.setAttribute("role", "region");
+  b.setAttribute("aria-label", "Ouvrir le site dans " + nom);
+  b.innerHTML =
+    '<p class="bandeau-safari-texte">Le site est plus agréable dans ' + nom + '.</p>' +
+    (lien ? '<a class="bouton" href="' + lien.replace(/"/g, "&quot;") + '">Ouvrir dans ' + nom + '</a>' : "") +
+    '<button type="button" class="bandeau-fermer" aria-label="Fermer">×</button>' +
+    '<p class="bandeau-safari-aide">Si rien ne se passe, touche <b>⋯</b> en haut à droite, puis <b>Ouvrir dans le navigateur</b>.</p>';
+  b.querySelector(".bandeau-fermer").onclick = () => {
+    b.remove();
+    try { sessionStorage.setItem("bandeau-safari", "ferme"); } catch (e) {}
+  };
+  // Tout en haut de la page, dès que sa première balise est lue
+  const guet = new MutationObserver(poser);
+  function poser() {
+    const page = document.querySelector("main") || (document.readyState !== "loading" && document.body);
+    if (!page) return;
+    guet.disconnect();
+    page.prepend(b);
+  }
+  guet.observe(document.documentElement, { childList: true, subtree: true });
+  document.addEventListener("DOMContentLoaded", poser, { once: true });
 })();
 
 /* ==============================================================

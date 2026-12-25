@@ -252,7 +252,7 @@
     S.petit.textContent = petit(m);
     await montrer(S.petit, 500);
     await pause(300);
-    const mp = miseAuPoint(S.flotte, 900);                 // le son est court : tout va un peu plus vite
+    const mp = ensemble([miseAuPoint(S.flotte, 900)]);     // le son est court : tout va un peu plus vite
     jouer("normale");
     await pause(550);
     const c = [187, 300];
@@ -464,7 +464,7 @@
     S.h1.textContent = "???"; await montrer(S.h1, 400);
     await pause(350);
     const P0 = { x: 325 - 42, y: 300, w: 84, rot: 180 }, P1 = { x: 72, y: 150, w: 231, rot: 0 };
-    const objetDisparait = cacher(objet, 600);
+    const objetDisparait = ensemble([cacher(objet, 600)]);
     await tween(1400, t => {
       image.style.left = entre(P0.x, P1.x, t) + "px"; image.style.top = entre(P0.y, P1.y, t) - Math.sin(t * Math.PI) * 60 + "px";
       image.style.width = entre(P0.w, P1.w, t) + "px"; image.style.transform = "rotate(" + entre(P0.rot, P1.rot, t) + "deg)"; image.style.opacity = entre(0.85, 1, t);

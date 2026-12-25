@@ -6,7 +6,7 @@
 <meta name="description" content="Crée ton compte Opticonversion (Google ou e-mail) pour retrouver ta progression au BTS OL sur tous tes appareils.">
 <meta name="theme-color" content="#edc063">
 <meta name="color-scheme" content="light"><style>html { background: #fff8ea; } html[data-fond="nuit"] { background: #111722; }</style><!-- fond crème dès la première image : pas de flash entre deux pages -->
-<script src="fond.js?v=a352cab4" data-attente></script>
+<script src="fond.js?v=e39732bb" data-attente></script>
 <title>Mon profil · Opticonversion</title>
 <!-- Partage d'un lien (ajouter-balises-partage.py) -->
 <meta property="og:type" content="website">
@@ -38,10 +38,10 @@
 <script src="sujets-U42.js?v=c6f50368" fetchpriority="low"></script>
 <script src="sujets-U43.js?v=dfefbcf9" fetchpriority="low"></script>
 <script src="sujets-U41.js?v=85599410" fetchpriority="low"></script>
-<script src="coffre.js?v=7d99ff61" fetchpriority="low"></script>
+<script src="coffre.js?v=1dd7f8e4" fetchpriority="low"></script>
 <script src="icones-matieres.js?v=22574918" fetchpriority="low"></script>
-<script src="essentiel.js?v=062e4b77" fetchpriority="low"></script>
-<script src="rythme.js?v=a208cae7" fetchpriority="low"></script>
+<script src="essentiel.js?v=4ebc7578" fetchpriority="low"></script>
+<script src="rythme.js?v=c50b6bb7" fetchpriority="low"></script>
 <script src="compter.js?v=234d3f31" defer></script>
 <script src="diosl-anime.js?v=dffd9af8" defer></script>
 <script src="linouche-anime.js?v=fdc25189" defer></script>
@@ -50,15 +50,15 @@
 <template id="etuis-a-charger"><link rel="stylesheet" href="etui-scene.css?v=68e0ff2d"><script src="etui-scene.js?v=d675cf43"></script><link rel="stylesheet" href="montures-2.css?v=996dc84a"><script src="montures-2.js?v=d118fe7e"></script></template>
 <script src="montures.js?v=88be0f37" defer></script>
 <script src="etuis.js?v=ac17c63c" defer></script>
-<script src="montures-anime.js?v=d3cbac5f" defer></script>
-<script src="montures-vitrine.js?v=e4f6083e" defer></script>
+<script src="montures-anime.js?v=b751ab1e" defer></script>
+<script src="montures-vitrine.js?v=d91dda7e" defer></script>
 <script src="compagnon-vivant.js?v=453d08be" defer></script>
 <script src="sons.js?v=7a0d711f" data-toucher-seul defer></script>
 <script src="vivant.js?v=a68ef2c9" defer></script>
 <script src="recherche.js?v=87f2b8ea" defer></script>
-<script src="appli.js?v=d46115d9" defer></script>
+<script src="appli.js?v=d368e728" defer></script>
 <script src="lettre.js?v=0e47ca55" defer></script>
-<script type="module" src="compte.js?v=aa04769f"></script>
+<script type="module" src="compte.js?v=6391cf01"></script>
 </template>
 <script>Suite.demander();</script>
 <link rel="preload" href="polices/atkinson-hyperlegible-next.woff2" as="font" type="font/woff2" crossorigin>
@@ -71,8 +71,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Opticonversion">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<link rel="stylesheet" href="style.css?v=c4390b33">
-<link rel="stylesheet" href="pages.css?v=b1e6c33e">
+<link rel="stylesheet" href="style.css?v=2cf86bf9">
+<link rel="stylesheet" href="pages.css?v=069ac8cc">
 </head>
 <body data-rafraichir="oui">
 <header class="entete">
@@ -94,25 +94,31 @@
        « Modifier mon profil » ouvre le formulaire juste dessous. -->
   <div class="tete-doree">
     <div class="td-dedans">
-      <h1 id="profil-titre">Ton profil</h1>
-      <p class="sous-titre" id="profil-sous-titre">Choisis ton pseudo et ton personnage.</p>
+      <h1 id="profil-titre"></h1>
+      <p class="sous-titre" id="profil-sous-titre"></p>
       <script>
         // Dès la première image : le pseudo, l'année et le personnage, dont le nom est gardé avec le dessin du menu (« entete », compte.js).
-        // Sans ce nom (première visite), la ligne reste cachée à sa place jusqu'à compte.js.
+        // Sans ce nom (première visite), la ligne reste cachée à sa place jusqu'à compte.js. Rien n'est écrit d'avance dans la page :
+        // un téléphone lent aurait le temps de montrer « Ton profil » avant « Salut Léa ! ».
         function ecrireTitre(p, nom) {
           const sous = document.getElementById("profil-sous-titre"), vide = !p.pseudo && !p.annee;
           document.getElementById("profil-titre").textContent = p.pseudo ? "Salut " + p.pseudo + " !" : "Ton profil";
           sous.textContent = vide ? "Choisis ton pseudo et ton personnage." : (p.annee ? p.annee + ", avec " : "Avec ") + (nom || "DioSL") + ".";
           sous.style.visibility = vide || nom ? "" : "hidden";
         }
-        try { ecrireTitre(JSON.parse(localStorage.getItem("profil")) || {}, (JSON.parse(localStorage.getItem("entete")) || {}).n); } catch (e) {}
+        {
+          let profil = {}, nom = "";
+          try { profil = JSON.parse(localStorage.getItem("profil")) || {}; nom = (JSON.parse(localStorage.getItem("entete")) || {}).n; } catch (e) {}
+          ecrireTitre(profil, nom);
+        }
       </script>
       <button type="button" class="modif touche" id="ouvrir-profil" aria-expanded="false" aria-controls="profil-modifier">Modifier mon profil</button>
       <!-- Connecté : où est gardée la progression, et les messages du compte (compte.js, ui.etat). Sans compte : la carte « Garde ta progression » -->
-      <p class="profil-sauvegarde" id="profil-sauvegarde" role="status" hidden><span class="ico i-valide" aria-hidden="true"></span><span id="profil-sauvegarde-texte">Sauvegardé en ligne : tu retrouves tout sur tes autres appareils.</span></p>
+      <p class="profil-sauvegarde" id="profil-sauvegarde" role="status" hidden><span class="ico i-valide" aria-hidden="true"></span><span class="ps-place"><span id="profil-sauvegarde-texte">Connexion à ton compte…</span></span></p>
+      <script>try { document.getElementById("profil-sauvegarde").hidden = !localStorage.getItem("compte-uid"); } catch (e) {}</script>
       <img class="tete-compagnon" data-debout data-pose="bouche-fermee" src="img/tete-diosl-bouche-fermee.svg" alt="" width="260" height="350" fetchpriority="high">
       <section class="tableau" aria-label="Tes chiffres">
-        <p class="flamme-profil" id="flamme-profil" hidden><span class="ico i-flamme" aria-hidden="true"></span><span id="flamme-profil-nombre"></span></p>
+        <p class="flamme-profil" id="flamme-profil" hidden><script>document.currentScript.parentNode.hidden = !Entete.serie();      // sa place, gardée d'emblée</script><span class="ico i-flamme" aria-hidden="true"></span><span id="flamme-profil-nombre"></span></p>
         <div class="profil-stats" id="profil-stats"></div>
       </section>
     </div>
@@ -147,11 +153,12 @@
          pour compte.html#creer-compte et dans le navigateur d'une appli). Connecté : la carte disparaît, « Mon compte » est dans Réglages. -->
     <section class="carte-compte apparait" style="--d:3" id="creer-compte" aria-labelledby="titre-creer-compte">
       <div id="compte-deconnecte">
+        <script>try { document.getElementById("compte-deconnecte").hidden = !!localStorage.getItem("compte-uid"); } catch (e) {}      // déjà connecté ici : jamais cette carte, même un instant</script>
         <h2 id="titre-creer-compte">Garde ta progression</h2>
         <p class="carte-compte-texte">Tes réponses restent sur cet appareil. Un compte gratuit les garde sur tous tes appareils.</p>
         <!-- Navigateur intégré d'Instagram, Facebook ou TikTok : Google y refuse sa connexion (« disallowed_useragent »).
-             compte.js montre ce bloc et cache le bouton Google ; l'e-mail reste possible. -->
-        <div class="navigateur-app" id="navigateur-app" hidden>
+             Ce bloc y remplace le bouton Google (html.dans-appli, style.css) ; l'e-mail reste possible. -->
+        <div class="navigateur-app" id="navigateur-app">
           <p>Ouvre le site dans Safari (ou Chrome) pour créer ton compte avec Google&nbsp;: touche <b>⋯</b> en haut à droite, puis <b>Ouvrir dans le navigateur</b>. Ici, tu peux aussi utiliser ton e-mail, plus bas.</p>
           <button class="bouton secondaire" id="copier-lien-compte" type="button">Copier le lien</button>
           <p class="aide" id="copier-lien-etat" role="status"></p>
@@ -182,6 +189,13 @@
             <button class="lien-signaler" type="button" id="mdp-oublie" hidden>Mot de passe oublié ?</button>
           </div>
         </form>
+        <script>
+          // Le formulaire e-mail ouvert d'emblée : venu de « Créer mon compte », ou Google bloqué (navigateur d'une appli)
+          if (location.hash === "#creer-compte" || document.documentElement.classList.contains("dans-appli")) {
+            document.getElementById("form-email").hidden = false;
+            document.getElementById("ouvrir-email").setAttribute("aria-expanded", "true");
+          }
+        </script>
       </div>
       <p class="aide compte-etat" id="compte-etat" role="status"></p>
     </section>
@@ -527,8 +541,6 @@
     if (location.hash === "#rappel") { ouvrirRythme(true); $("rappel").scrollIntoView(); }
     // Venu du petit étui qui brille sur le personnage, depuis une page qui ne sait pas les ouvrir (compte.js) : ils s'ouvrent en arrivant
     if (location.hash === "#etuis") { history.replaceState(null, "", location.pathname + location.search); if (window.Etuis) Etuis.toutOuvrir($("montures-court").querySelector(".etuis-attente")); }
-    // Le formulaire e-mail ouvert d'emblée : venu de « Créer mon compte », ou Google bloqué (navigateur d'une appli)
-    if (location.hash === "#creer-compte" || !$("navigateur-app").hidden) ouvrirEmail(true);
     // « Supprimer mon compte » avec « effacer aussi ce navigateur » (compte.js) : la page se redessine, vide
     window.addEventListener("travail-efface", () => {
       afficherProfil();
@@ -546,6 +558,20 @@
   // Compte tout juste créé avec le lien d'un ami (compte.js le sait après la première sauvegarde) : l'étui légendaire l'attend
   const INVITE = () => (Coffre.lireTexte("amis-neuf") ? "Un ami t'a invité : envoie-lui ta demande, vous gagnez chacun un étui légendaire." : "Tu as reçu un code ami.");
   window.addEventListener("progression-synchronisee", () => { const t = $("profil-amis-texte"); if (Coffre.lireTexte("amis-neuf")) t.textContent = t.textContent.replace("Tu as reçu un code ami.", INVITE()); });
+  // Une demande qui attend passe avant le nombre d'amis
+  const phraseAmis = (demandes, amis) => demandes ? (demandes > 1 ? demandes + " demandes d'ami à voir." : "Une demande d'ami à voir.")
+    : amis ? (amis > 1 ? "Tu as " + amis + " amis." : "Tu as un ami.") : "";
+  // Quelqu'un attend une réponse : la ligne passe tout en haut, au lieu d'attendre sous les épreuves. Seulement avant que la page se
+  // montre, avec ce qu'on sait déjà (rythme.js) : ensuite, rien ne bouge sous le doigt.
+  {
+    const { demandes, amis } = amisConnus(), lien = $("profil-amis-lien"), ligne = lien.closest("section");
+    if (demandes || amis) $("profil-amis-texte").textContent = phraseAmis(demandes, amis);
+    if (demandes || Coffre.lireTexte("amis-invitation")) {
+      lien.className = "bouton";
+      ligne.classList.add("ligne-attente");
+      $("bloc-ma-classe").before(ligne);
+    }
+  }
   window.addEventListener("compte-change", async e => {
     const texte = $("profil-amis-texte"), lien = $("profil-amis-lien");
     const invitation = Coffre.lireTexte("amis-invitation");
@@ -557,16 +583,10 @@
     }
     try {
       const l = await Amis.liste();
-      const n = l.amis.length, d = l.recues.length;
-      const morceaux = [];
-      if (d) morceaux.push(d > 1 ? d + " demandes d'ami à voir." : "Une demande d'ami à voir.");
-      if (n) morceaux.push(n > 1 ? "Tu as " + n + " amis." : "Tu as un ami.");
-      if (invitation) morceaux.push(INVITE());
-      texte.textContent = morceaux.length ? morceaux.join(" ")
-        : "Leur progression en résumé, avec un code ami.";
+      const d = l.recues.length;
+      texte.textContent = [phraseAmis(d, l.amis.length), invitation ? INVITE() : ""].filter(Boolean).join(" ") || "Leur progression en résumé, avec un code ami.";
       lien.className = d || invitation ? "bouton" : "bouton secondaire";
-      // Quelqu'un attend une réponse : la ligne passe tout en haut, au lieu d'attendre sous les épreuves
-      if (d || invitation) { const ligne = lien.closest("section"); $("bloc-ma-classe").before(ligne); ligne.classList.add("ligne-attente"); }
+      lien.closest("section").classList.toggle("ligne-attente", !!(d || invitation));
       if (invitation) lien.href = "amis.html#" + invitation;
     } catch (err) { console.error(err); }
   });
@@ -585,10 +605,18 @@
       titre.textContent = "Ma classe"; texte.textContent = phrase || "Ton prof t'a donné un code\u00a0?"; lien.hidden = true;
       boutonCode.hidden = false; boutonCode.setAttribute("aria-expanded", !formCode.hidden); bloc.hidden = false;
     };
-    // Sans attendre le compte : la ligne « J'ai un code », celle de presque tout le monde (pas un prof, ni un élève déjà dans une
-    // classe). Rien ne descend quand le compte arrive.
-    const connue = Coffre.lireJson("classe") || {};
-    if (!Coffre.lireTexte("classe-invitation") && !Coffre.lireTexte("prof-visites") && !connue.code && typeof connue.retire !== "string") montrerCode();
+    const montrerProf = () => montrer("Espace prof", "Vos classes, leur QR code et la progression de vos élèves.", "prof.html", "Ouvrir l'espace prof", true);
+    // Dans une classe : la même ligne avant et après la réponse du serveur, qui n'ajoute que le nom de la classe (le reste est sur sa page)
+    const montrerClasse = (code, nom) => montrer("Ma classe" + (nom ? "\u00a0: " + nom : ""), "Ton prof voit le résumé de ta progression.", "classe.html#" + code, "Ouvrir ma classe");
+    // Sans attendre le compte, d'après ce que ce navigateur sait déjà : rien ne descend quand le compte arrive
+    {
+      const connue = Coffre.lireJson("classe") || {}, connecte = Coffre.lireTexte("compte-uid"), invitation = Coffre.lireTexte("classe-invitation");
+      let prof = !!Coffre.lireTexte("prof-visites");
+      try { prof = prof || /:1$/.test(sessionStorage.getItem("compte-prof") || ""); } catch (e) {}
+      if (connecte && prof) montrerProf();
+      else if (connecte && connue.code) montrerClasse(connue.code);
+      else if (!invitation && typeof connue.retire !== "string") montrerCode();
+    }
     window.addEventListener("compte-change", async e => {
       const invitation = Coffre.lireTexte("classe-invitation");
       if (!e.detail.uid || !window.Classe) {
@@ -600,12 +628,8 @@
       if (window.Gestion && Gestion.estAdmin()) { montrer("Gestion", "Les codes prof, les classes et les demandes des collègues.", "gestion.html", "Ouvrir la gestion", true); return; }
       try {
         const [etat, prof] = await Promise.all([Classe.maClasse(), Prof.moi()]);
-        if (prof) { montrer("Espace prof", "Vos classes, leur QR code et la progression de vos élèves.", "prof.html", "Ouvrir l'espace prof", true); return; }
-        if (etat && etat.classe) {
-          montrer("Ma classe", "Tu es dans la classe « " + etat.classe.nom + " » (" + etat.classe.ecole + "). Ton prof voit le résumé de ta progression sous le prénom « " + etat.prenom + " ».",
-            "classe.html#" + etat.classe.code, "Ouvrir ma classe");
-          return;
-        }
+        if (prof) { montrerProf(); return; }
+        if (etat && etat.classe) { montrerClasse(etat.classe.code, etat.classe.nom); return; }
         // Retiré par son prof (ou classe supprimée) : on le lui dit une fois
         const local = Coffre.lireJson("classe");
         if (typeof local.retire === "string") {

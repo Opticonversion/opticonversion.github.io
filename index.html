@@ -6,7 +6,7 @@
 <meta name="description" content="Révise le BTS Opticien-Lunetier en t'entraînant : plus de 1 000 questions corrigées et expliquées sur les 5 épreuves, à partir des sujets officiels, des tracés et des calculateurs d'optique. Gratuit.">
 <meta name="theme-color" content="#edc063">
 <meta name="color-scheme" content="light"><style>html { background: #fff8ea; } html[data-fond="nuit"] { background: #111722; }</style><!-- fond crème dès la première image : pas de flash entre deux pages -->
-<script src="fond.js?v=a352cab4"></script>
+<script src="fond.js?v=e39732bb"></script>
 <!-- Ces balises "og" règlent l'aperçu quand on partage le lien (WhatsApp, Discord, Messenger…) -->
 <title>Opticonversion · Révise le BTS OL en t'entraînant</title>
 <!-- Partage d'un lien (ajouter-balises-partage.py) -->
@@ -22,9 +22,66 @@
 <meta property="og:image:alt" content="DioSL, l'ourson à lunettes d'Opticonversion : Révise ton BTS Opticien-Lunetier">
 <meta name="twitter:card" content="summary_large_image">
 <!-- fin du partage -->
+<link rel="expect" href="#suite-jour" blocking="render"><!-- la première image attend que le premier écran soit lu en entier : jamais une planche à moitié -->
 <link rel="icon" href="img/icone-onglet-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="img/icone-onglet.svg" type="image/svg+xml">
-<script>/* Première ouverture : aucune réponse, pas de compte, écran pas encore passé (rythme.js, preparerPremiersPas). Les robots d'indexation voient la page normale. */ try { var pr = localStorage.getItem("progression"), robot = /bot|crawl|spider|lighthouse/i.test(navigator.userAgent); if ((!pr || pr === "{}") && !localStorage.getItem("compte-uid") && localStorage.getItem("accueil") !== "passe" && !robot) { /* Le premier écran du démarrage est dans la page : il s'affiche tout de suite, demarrage.js lui donne vie ; un bouton touché avant est retenu (data-attend) */ (function (racine) { racine.dataset.accueil = "premier"; racine.classList.add("demarrage-ouvert"); document.addEventListener("click", function (ev) { var b = ev.target.closest && ev.target.closest(".dm-continuer, .dm-connais"); if (b) b.dataset.attend = ""; }); addEventListener("load", function () { var dm = document.querySelector(".demarrage"); if (dm && !("vivant" in dm.dataset)) { dm.remove(); racine.classList.remove("demarrage-ouvert"); } }); })(document.documentElement); } else if (pr && pr !== "{}" && !robot) { /* Les jours suivants : l'écran de la séance du jour, tant qu'elle n'est ni faite ni passée (rythme.js, preparerEcranDuJour, qui confirme ou corrige) */ var d = new Date(), k = d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2), j = JSON.parse(localStorage.getItem("jours") || "{}") || {}, o = Number(localStorage.getItem("objectif")) || 10, e = j[k] || {}; if (Object.keys(j).some(function (x) { return x < k && j[x] && j[x].n > 0; }) && localStorage.getItem("seance-passee") !== k && !e.ok && !(e.n >= o)) document.documentElement.dataset.accueil = "jour"; } } catch (e) {}</script>
+<script>
+// Avant la première image : quelle planche montrer ? data-accueil (accueil.css) vaut
+//  « premier » : première ouverture (aucune réponse, pas de compte, écran pas encore passé ; rythme.js, preparerPremiersPas) ;
+//  « jour » : la séance du jour, ni faite ni passée ; « retour » : l'élève qui a déjà répondu, le reste du temps ;
+//  rien : l'accueil des nouveaux, et des robots d'indexation. rythme.js (ecranDuJourVoulu, reponsesParJour) et accueil.js
+//  (majHautAccueil) décident pour de bon, avec la même règle.
+(function (racine) {
+  var mot = null, fin = ".", pseudo = "";
+  // Appelée d'une balise posée dans le titre lui-même : le prénom et le mot du jour, jamais une autre phrase, même un instant
+  window.saluer = function () {
+    var h1 = document.currentScript.parentNode, hero = h1.closest(".hero");
+    document.currentScript.remove();
+    if (!mot || (hero ? "retour" : "jour") !== racine.dataset.accueil) return;
+    if (hero) hero.classList.add("hero-retour");
+    (pseudo ? [["r1", mot + ","], ["r2" + (pseudo.length > 11 ? " tres-long" : ""), pseudo + fin]] : [["r1", mot + fin]]).forEach(function (x) {
+      var ligne = document.createElement("span");
+      ligne.className = x[0];
+      ligne.textContent = x[1];
+      h1.append(ligne, " ");
+    });
+  };
+  try {
+    var lire = function (cle) { return JSON.parse(localStorage.getItem(cle) || "{}") || {}; }, reponses = localStorage.getItem("progression");
+    if (/bot|crawl|spider|lighthouse/i.test(navigator.userAgent)) return;
+    if (!reponses || reponses === "{}") {
+      if (localStorage.getItem("compte-uid") || localStorage.getItem("accueil") === "passe") return;
+      // Le premier écran du démarrage est dans la page : il s'affiche tout de suite, demarrage.js lui donne vie ; un bouton touché avant est retenu (data-attend)
+      racine.dataset.accueil = "premier";
+      racine.classList.add("demarrage-ouvert");
+      document.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest(".dm-continuer, .dm-connais"); if (b) b.dataset.attend = ""; });
+      addEventListener("load", function () { var dm = document.querySelector(".demarrage"); if (dm && !("vivant" in dm.dataset)) { dm.remove(); racine.classList.remove("demarrage-ouvert"); } });
+      return;
+    }
+    var minuit = new Date(), objectif = { 5: 5, 20: 20 }[localStorage.getItem("objectif")] || 10, faites = 0, notees = 0, atteint = false, avant = false, heures = lire("progression-t");
+    minuit.setHours(0, 0, 0, 0);
+    var jour = minuit.getFullYear() + "-" + ("0" + (minuit.getMonth() + 1)).slice(-2) + "-" + ("0" + minuit.getDate()).slice(-2);
+    for (var id in heures) if (heures[id] >= +minuit) faites++; else if (heures[id] > 0) avant = true;
+    ["jours", "jours-autres"].forEach(function (cle) {          // cet appareil, puis les autres appareils du compte
+      var j = lire(cle);
+      for (var k in j) if (j[k]) { if (k < jour) avant = avant || j[k].n > 0; else if (k === jour) { notees += Number(j[k].n) || 0; atteint = atteint || !!j[k].ok; } }
+    });
+    atteint = atteint || Math.max(faites, notees) >= objectif;
+    var passee = localStorage.getItem("seance-passee") === jour;
+    mot = atteint ? "Séance faite" : passee ? "À demain" : "On continue";
+    if (!atteint && !passee) fin = "\u00a0?";
+    pseudo = String(lire("profil").pseudo || "").trim();
+    pseudo = pseudo.charAt(0).toLocaleUpperCase("fr") + pseudo.slice(1);
+    racine.dataset.accueil = avant && !atteint && !passee ? "jour" : "retour";
+    // Le reste de la page attend, caché à sa place, qu'accueil.js l'ait rempli (Fond.pret). Un doigt plus rapide que rythme.js :
+    // « Continuer » part tout de suite vers la séance, « Passer pour aujourd'hui » est retenu
+    document.addEventListener("DOMContentLoaded", Fond.pret);
+    racine.dataset.attente = "accueil";
+    document.addEventListener("submit", function (e) { if (e.target.id === "ecran-jour-reglages" && !e.defaultPrevented) { e.preventDefault(); location.href = "qcm.html#seance"; } });
+    document.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("#ecran-jour-passer"); if (b) b.dataset.attend = ""; });
+  } catch (e) {}
+})(document.documentElement);
+</script>
 <!-- Les scripts de la page, écrits tout en bas (voir Suite, fond.js). Un script de plus se range ici, à sa place dans la liste. -->
 <template id="suite">
 <!-- Les épreuves et les questions, pour les cartes et les chiffres exacts. Tout est en defer : la page s'affiche d'abord,
@@ -42,11 +99,11 @@
 <script src="sujets-U42.js?v=c6f50368" defer></script>
 <script src="sujets-U43.js?v=dfefbcf9" defer></script>
 <script src="sujets-U41.js?v=85599410" defer></script>
-<script src="coffre.js?v=7d99ff61" defer></script>
+<script src="coffre.js?v=1dd7f8e4" defer></script>
 <script src="icones-matieres.js?v=22574918" fetchpriority="low"></script>
-<script src="essentiel.js?v=062e4b77" defer></script>
-<script src="rythme.js?v=a208cae7" defer></script>
-<script src="series.js?v=805da65c" defer></script>
+<script src="essentiel.js?v=4ebc7578" defer></script>
+<script src="rythme.js?v=c50b6bb7" defer></script>
+<script src="series.js?v=73a494cb" defer></script>
 <script src="diosl-anime.js?v=dffd9af8" defer></script>
 <script src="linouche-anime.js?v=fdc25189" defer></script>
 <script src="compagnons-anime.js?v=3faac8ae" defer></script>
@@ -55,16 +112,16 @@
 <script src="montures.js?v=88be0f37" defer></script>
 <script src="etuis.js?v=ac17c63c" defer></script>
 <script src="demarrage.js?v=86edfe7c" defer></script>
-<script src="accueil.js?v=2f9b7071" defer></script>
+<script src="accueil.js?v=ce2028d6" defer></script>
 <script src="banc.js?v=19fe7ae5" defer></script>
-<script src="montures-anime.js?v=d3cbac5f" defer></script>
+<script src="montures-anime.js?v=b751ab1e" defer></script>
 <script src="sons.js?v=7a0d711f" defer></script>
 <script src="compter.js?v=234d3f31" defer></script>
 <script src="vivant.js?v=a68ef2c9" defer></script>
 <script src="recherche.js?v=87f2b8ea" defer></script>
-<script src="appli.js?v=d46115d9" defer></script>
+<script src="appli.js?v=d368e728" defer></script>
 <script src="lettre.js?v=0e47ca55" defer></script>
-<script type="module" src="compte.js?v=aa04769f"></script>
+<script type="module" src="compte.js?v=6391cf01"></script>
 </template>
 <script>Suite.demander();</script>
 <link rel="preload" href="polices/atkinson-hyperlegible-next.woff2" as="font" type="font/woff2" crossorigin>
@@ -77,8 +134,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Opticonversion">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<link rel="stylesheet" href="style.css?v=c4390b33">
-<link rel="stylesheet" href="accueil.css?v=48ef70ad">
+<link rel="stylesheet" href="style.css?v=2cf86bf9">
+<link rel="stylesheet" href="accueil.css?v=a0d221e0">
 </head>
 <body data-rafraichir="oui">
 
@@ -108,7 +165,14 @@
   <!-- Séries envoyées par le prof de sa classe, pas encore faites (4 déc. 2026, choix de David : « tout de suite, avant
        tout ») : en haut de l'accueil quel que soit l'écran (premiers pas, écran du jour, accueil habituel), seulement pour
        un élève connecté qui a rejoint une classe (series.js, afficherAFaire). Vide et caché pour tous les autres. -->
-  <div class="a-faire-accueil" id="a-faire-accueil"></div>
+  <div class="a-faire-accueil" id="a-faire-accueil"><script>
+    // Élève connecté, une série que ce navigateur connaît déjà : sa carte est là dès la première image (series.js, noterAFaire)
+    {
+      const ici = document.currentScript.parentNode;
+      ici.replaceChildren();
+      try { const c = JSON.parse(localStorage.getItem("classe") || "{}"), g = JSON.parse(sessionStorage.getItem("a-faire") || "{}"); if (c.code && c.aFaire && localStorage.getItem("compte-uid")) ici.innerHTML = g.code === c.code ? g.html : c.aFaire; } catch (e) {}
+    }
+  </script></div>
 
   <!-- LA SALLE (refonte style B, 22 déc. 2026) : la planche d'acuité au milieu dit quoi faire maintenant, un seul bouton
        principal ; le compagnon de l'élève à gauche, Linouche à droite (accueil.js, poserSalle). Trois contenus possibles
@@ -139,8 +203,9 @@
   <!-- Les jours suivants, tant que la séance du jour n'est ni faite ni passée (rythme.js, preparerEcranDuJour).
        Le reste de l'accueil est en dessous ; « Passer pour aujourd'hui » rend la planche habituelle. -->
   <section class="ecran-jour" id="ecran-jour" aria-labelledby="titre-ecran-jour">
-    <h1 id="titre-ecran-jour">On continue&nbsp;?</h1>
-    <div class="planche-semaine" id="ecran-jour-semaine"></div>
+    <h1 id="titre-ecran-jour"><script>saluer();</script></h1>
+    <!-- La flamme et les sept jours : rythme.js. En attendant, un rond et une flamme sans dessin leur gardent la place -->
+    <div class="planche-semaine" id="ecran-jour-semaine"><div class="planche-flamme"><svg viewBox="15 12 70 110" aria-hidden="true"></svg></div><ol class="planche-jours" aria-hidden="true"><li>L</li></ol></div>
     <!-- Un seul bouton, comme Duolingo (David, 13 déc. 2026, maquette notes/maquettes/accueil-un-bouton/) : « Continuer »
          lance la séance du jour (objectif choisi, toutes les matières, les questions à revoir d'abord). Dessous, deux liens
          discrets : « Changer la séance » (l'onglet QCM, où tout se règle) et « Passer pour aujourd'hui ». -->
@@ -153,8 +218,8 @@
 
   <div class="hero">
     <div class="hero-texte">
-      <h1><span class="l1">Révise</span> <span class="l2">ton BTS</span> <span class="l3">en t'entraînant.</span></h1>
-      <p class="accroche" id="accroche"><span id="nb-questions">Plus de 1 000 questions et des cas pratiques</span> corrigés<span class="grand-ecran"> sur les <span id="nb-epreuves">5</span> épreuves, les définitions à réciter et des tracés à construire</span>, à partir des sujets officiels<span class="grand-ecran"> depuis 2016</span>.</p>
+      <h1><script>saluer();</script><span class="l1">Révise</span> <span class="l2">ton BTS</span> <span class="l3">en t'entraînant.</span></h1>
+      <p class="accroche" id="accroche"><span id="nb-questions">1067 questions et 47 cas pratiques</span> corrigés<span class="grand-ecran"> sur les <span id="nb-epreuves">5</span> épreuves, les définitions à réciter et des tracés à construire</span>, à partir des sujets officiels<span class="grand-ecran"> depuis 2016</span>.</p>
       <p class="promesse"><span class="marque" id="salut">BTS Opticien-Lunetier.</span> Le site est gratuit, sans abonnement ni inscription.</p>
       <div class="actions">
         <a class="bouton" href="essentiel.html" id="action-principale">Commencer par l'essentiel</a>

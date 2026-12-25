@@ -65,7 +65,7 @@ const Coffre = (() => {
     "volet-amis":           { efface: true,  quoi: "mes amis à côté pendant qu'on révise : « ouvert » ou « replie » ; absent tant que ce n'est pas demandé" },
     "amis-invitation":      { efface: true,  quoi: "code ami reçu par un lien d'invitation, en attente d'un compte" },
     "amis-neuf":            { efface: true,  quoi: "compte créé avec le lien d'un ami : son code, jusqu'à la demande (étui légendaire pour chacun)" },
-    "classe":               { efface: true,  quoi: "classe rejointe (espace prof) : code de la classe et empreinte du dernier résumé envoyé" },
+    "classe":               { efface: true,  quoi: "classe rejointe (espace prof) : code de la classe, empreinte du dernier résumé envoyé, place des séries à faire (series.js, noterAFaire)" },
     "classe-invitation":    { efface: true,  quoi: "code de classe reçu par un QR code, en attente d'un compte" },
     "prof-visites":         { efface: true,  quoi: "espace prof : chiffres de la classe à la visite précédente du prof, sans prénom (« Depuis votre dernière visite »)" },
     "pas-vu":               { efface: true,  quoi: "thèmes cochés « Pas encore vu en cours » : le choix le plus récent gagne entre appareils (pasVu)" },

@@ -1713,6 +1713,8 @@ const Series = (() => {
     const positions = (ratees || []).map(i => (serie.rangs ? serie.rangs[i] : i)).filter(k => Number.isInteger(k));
     window.Classe.envoyerNote(x.code, x.id, { score, total, ratees: positions, reponses: texteReponses(serie, detail) }).then(r => {
       x.note = { score, total };
+      if (aFaireCache && aFaireCache.code === x.code) noterAFaire(x.code, aFaireCache.liste.filter(s => s.id !== x.id));      // faite : sa carte ne revient pas
+      else oublierAFaire();
       aFaireCache = null;
       p.textContent = r === "deja" ? "Ton prof avait déjà ta note du premier essai : celle-ci n'est pas envoyée."
         : "Ta note (" + score + "/" + total + ") est envoyée à " + prof + ".";
@@ -1725,43 +1727,73 @@ const Series = (() => {
 
   // ---------- « À faire pour ta classe » en haut du QCM (qcm.html, afficherEpreuves) ----------
   // Seulement pour un élève dans une classe ; les séries pas encore faites, la date limite la plus proche d'abord.
-  let aFaireCache = null;          // { t, liste } : pas de nouvelle lecture à chaque retour sur la liste des épreuves
-  // options.page : la page des séries quand le bloc est ailleurs que sur qcm.html (accueil : "qcm.html")
-  function afficherAFaire(conteneur, options) {
-    const page = (options && options.page) || "";
-    let code = "";
-    try { code = (Coffre.lireJson("classe") || {}).code || ""; } catch (e) {}
-    if (!code) return;
+  // Ce navigateur retient la carte, pour qu'elle soit là dès l'ouverture suivante au lieu de tout pousser vers le bas quand la
+  // liste arrive : telle quelle dans l'onglet (sessionStorage « a-faire ») ; après sa fermeture, seulement son titre et sa place
+  // (« classe », aFaire : des lettres au hasard à la place des textes, jamais un titre de série ni un nom de prof).
+  let aFaireCache = null;          // { code, t, liste } : pas de nouvelle lecture à chaque retour sur la liste des épreuves
+  function noterAFaire(code, liste) {
+    const classe = Coffre.lireJson("classe") || {}, bloc = carteAFaire(liste, "qcm.html");
+    if (classe.code !== code) return;
+    try { if (bloc) sessionStorage.setItem("a-faire", JSON.stringify({ code, html: bloc.outerHTML })); else sessionStorage.removeItem("a-faire"); } catch (e) {}
+    if (bloc) bloc.querySelectorAll(".a-faire-lien").forEach(a => {
+      const place = el("span", "a-faire-lien");
+      a.querySelectorAll("b, small").forEach(x => place.append(el(x.localName, null, x.textContent.replace(/\p{L}/gu, "c"))));
+      a.replaceWith(place);
+    });
+    bloc?.querySelector("ul").setAttribute("aria-hidden", "true");
+    const place = bloc ? bloc.outerHTML : undefined;
+    if (classe.aFaire !== place) Coffre.ecrireJson("classe", Object.assign(classe, { aFaire: place }));
+  }
+  function oublierAFaire() { const code = (Coffre.lireJson("classe") || {}).code; if (code) noterAFaire(code, []); }
+  const aFaireConnue = classe => {
+    if (!ceNavigateurEtaitConnecte()) return "";       // déconnecté depuis : la carte n'est plus pour cette personne
+    let g = null;
+    try { g = JSON.parse(sessionStorage.getItem("a-faire") || "null"); } catch (e) {}
+    return g && g.code === classe.code ? g.html : classe.aFaire;
+  };
+  // La carte des séries à faire (null s'il n'y en a pas) ; page : « qcm.html » ailleurs que sur le QCM
+  function carteAFaire(liste, page) {
+    const aFaire = liste.filter(x => !x.note && x.nb > 0)
+      .sort((a, b) => (a.limite || Infinity) - (b.limite || Infinity) || b.cree - a.cree);
+    if (!aFaire.length) return null;
     const bloc = el("section", "carte a-faire-classe");
     bloc.style.gridColumn = "1 / -1";
-    bloc.hidden = true;
     bloc.setAttribute("aria-labelledby", "titre-a-faire");
-    conteneur.appendChild(bloc);
+    const h = el("h2", null, aFaire.length > 1 ? aFaire.length + " séries à faire pour ta classe" : "Une série à faire pour ta classe");
+    h.id = "titre-a-faire";
+    const ul = el("ul");
+    aFaire.slice(0, 5).forEach(x => {
+      const li = el("li");
+      const a = el("a", "a-faire-lien");
+      a.href = page + "#devoir/" + x.code + "/" + x.id;
+      a.appendChild(el("b", null, x.titre || "Série de " + pluriel(x.nb, "question")));
+      const retard = x.limite && x.limite < Date.now();
+      const info = el("small", retard ? "en-retard" : "doux", (x.profNom || "Ton prof") + (x.matiere ? " · " + nomMatiere(x.matiere) : "") + " · " + pluriel(x.nb, "question") + texteLimite(x.limite, true));
+      a.appendChild(info);
+      const fl = el("span", "fleche", "→");
+      fl.setAttribute("aria-hidden", "true");
+      a.appendChild(fl);
+      li.appendChild(a);
+      ul.appendChild(li);
+    });
+    bloc.append(h, ul);
+    return bloc;
+  }
+  // options.page : la page des séries quand le bloc est ailleurs que sur qcm.html (accueil : "qcm.html")
+  function afficherAFaire(conteneur, options) {
+    const page = (options && options.page) || "", classe = Coffre.lireJson("classe") || {}, code = classe.code || "";
+    if (!code) return;
+    let bloc = conteneur.querySelector(".a-faire-classe");               // déjà posée par index.html
+    if (!bloc) {
+      conteneur.insertAdjacentHTML("beforeend", aFaireConnue(classe) || '<section class="carte a-faire-classe" hidden></section>');
+      bloc = conteneur.lastElementChild;
+    }
+    const dire = texte => { bloc.style.minHeight = bloc.offsetHeight + "px"; bloc.replaceChildren(el("h2", null, texte)); };      // à la même place : rien ne saute
     const dessiner = liste => {
-      const aFaire = liste.filter(x => !x.note && x.nb > 0)
-        .sort((a, b) => (a.limite || Infinity) - (b.limite || Infinity) || b.cree - a.cree);
       if (!bloc.isConnected) return;
-      if (!aFaire.length) { bloc.hidden = true; return; }
-      bloc.innerHTML = "";
-      const h = el("h2", null, aFaire.length > 1 ? aFaire.length + " séries à faire pour ta classe" : "Une série à faire pour ta classe");
-      h.id = "titre-a-faire";
-      const ul = el("ul");
-      aFaire.slice(0, 5).forEach(x => {
-        const li = el("li");
-        const a = el("a", "a-faire-lien");
-        a.href = page + "#devoir/" + x.code + "/" + x.id;
-        a.appendChild(el("b", null, x.titre || "Série de " + pluriel(x.nb, "question")));
-        const retard = x.limite && x.limite < Date.now();
-        const info = el("small", retard ? "en-retard" : "doux", (x.profNom || "Ton prof") + (x.matiere ? " · " + nomMatiere(x.matiere) : "") + " · " + pluriel(x.nb, "question") + texteLimite(x.limite, true));
-        a.appendChild(info);
-        const fl = el("span", "fleche", "→");
-        fl.setAttribute("aria-hidden", "true");
-        a.appendChild(fl);
-        li.appendChild(a);
-        ul.appendChild(li);
-      });
-      bloc.append(h, ul);
-      bloc.hidden = false;
+      const carte = carteAFaire(liste, page);
+      if (carte) { bloc.replaceWith(carte); bloc = carte; }
+      else if (!bloc.hidden) dire("Plus de série à faire pour ta classe");      // elle était là de mémoire : série faite sur un autre appareil, ou retirée par le prof
     };
     // La liste gardée s'affiche tout de suite, puis on la relit (une série que le prof vient d'envoyer doit
     // apparaître : avant le 4 déc. 2026, elle restait cachée 2 minutes). Pas de relecture à moins de 15 s d'intervalle.
@@ -1769,16 +1801,19 @@ const Series = (() => {
     if (garde) dessiner(garde.liste);
     if (garde && Date.now() - garde.t < 15000) return;
     (async () => {
-      const uid = await attendreCompte(ceNavigateurEtaitConnecte() ? 25000 : 10000);
+      const uid = await attendreCompte(navigator.onLine === false ? 500 : ceNavigateurEtaitConnecte() ? 25000 : 10000);
       if (uid === undefined) {           // la connexion n'a pas encore répondu : on relit dès qu'elle répond
+        if (bloc.isConnected && bloc.querySelector("span.a-faire-lien")) dire("Ta classe : pas de connexion pour le moment");      // seulement sa place, sans ses mots
         window.addEventListener("compte-change", () => { if (bloc.isConnected && window.compteUid) charger().catch(e => console.error(e)); }, { once: true });
         return;
       }
       if (uid) await charger();
+      else { oublierAFaire(); bloc.remove(); }      // connexion terminée depuis la dernière visite
     })().catch(e => console.error(e));
     async function charger() {
       const liste = await window.Classe.devoirs();
       aFaireCache = { code, t: Date.now(), liste };
+      noterAFaire(code, liste);
       dessiner(liste);
     }
   }

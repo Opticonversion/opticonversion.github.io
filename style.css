@@ -2058,7 +2058,7 @@ main.page-atelier.en-jeu { max-width: min(1240px, max(900px, calc((100vh - 404px
   main.page-atelier.en-jeu { padding: 0 16px 24px; }
   #ecran-jeu .jeu-tete { position: sticky; top: 0; z-index: 15; display: grid; grid-template-columns: 44px minmax(0, 1fr) auto auto; grid-template-areas: "retour titre titre titre" "retour niveau enjeu son"; align-items: center; gap: 0 10px; margin: 0 -16px 10px; padding: 7px 12px 7px 10px; background: var(--fond); border-bottom: 1px solid var(--bord); }
   .jeu-titres { display: contents; }
-  #ecran-jeu .jeu-tete .retour { grid-area: retour; justify-content: center; width: 44px; height: 44px; padding: 0; }
+  #ecran-jeu .jeu-tete .retour { grid-area: retour; align-self: start; justify-content: center; width: 44px; height: 44px; margin-top: 3px; padding: 0; }      /* en haut : il ne descend pas quand un titre sur deux lignes arrive */
   #ecran-jeu .jeu-tete .retour-mot { display: none; }
   #ecran-jeu h2 { grid-area: titre; align-self: end; font-size: 1.06rem; line-height: 1.2; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   #ecran-jeu .jeu-tete .jeu-niveau { grid-area: niveau; align-self: center; margin: 0; font-size: 0.84rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -2261,6 +2261,9 @@ main.page-atelier.en-jeu { max-width: min(1240px, max(900px, calc((100vh - 404px
 .navigateur-app { margin: 0 0 8px; padding: 16px 18px; border: 1px solid rgba(var(--or-rgb), 0.45); border-radius: var(--rayon); background: var(--carte); }
 .navigateur-app p:first-child { margin: 0 0 12px; line-height: 1.5; }
 .navigateur-app .aide { margin: 8px 0 0; }
+/* Dans le navigateur d'Instagram, Facebook ou TikTok (html.dans-appli, fond.js), Google refuse de connecter : l'explication
+   remplace « Continuer avec Google » dès la première image. L'e-mail reste possible. */
+html:not(.dans-appli) .navigateur-app, html.dans-appli #bouton-connexion { display: none; }
 .form-compte { display: grid; gap: 6px; max-width: 400px; }
 .form-compte label { color: var(--doux); font-size: 0.9rem; margin-top: 6px; }
 .form-compte input { width: 100%; margin-top: 0; }
@@ -2327,8 +2330,10 @@ footer .pied-liens { margin-left: auto; }
 .apparait { animation: monte 180ms var(--sortie) both; }
 /* Page remplie par JavaScript, pas encore prête (fond.js, data-attente) : ce qui va changer de taille reste caché, à sa
    place, au lieu de sauter sous les yeux ; et l'état de départ se pose sans transition. */
-html[data-attente] :is(main > :not(.tete-doree, h1, .sous-titre), main .tete-doree .tableau, body > footer) { visibility: hidden; }
+html[data-attente] :is(main > :not(.tete-doree, h1, .sous-titre, .bandeau-safari), main .tete-doree .tableau, body > footer) { visibility: hidden; }
 html[data-attente] body * { transition: none !important; }
+/* Mon profil : la carte « Garde ta progression » est écrite dans la page, tout en haut : elle n'attend rien */
+html[data-attente] #creer-compte { visibility: visible; }
 /* L'Atelier ouvert sur un niveau (#U43-6) : sa barre dorée est déjà là (traces.html), le reste arrive avec traces.js */
 html[data-attente="niveau"] .page-atelier > #ecran-jeu > .jeu-tete { visibility: visible; }
 html[data-attente="niveau"] .page-atelier > .tete-doree { visibility: hidden; }
@@ -3171,7 +3176,7 @@ nav a.lien-compte:not(.avec-avatar) .pastille-amis { left: 22px; }
 @media (max-width: 360px) { .m-cases { gap: 4px; } .m-case-nom { font-size: 0.8rem; } }
 @media (prefers-reduced-motion: reduce) { .m-case { transition: none; } }
 
-/* ---------- Ouvert depuis Instagram, TikTok ou Facebook (appli.js) : bandeau « Ouvrir dans Safari » ---------- */
+/* ---------- Ouvert depuis Instagram, TikTok ou Facebook (fond.js) : bandeau « Ouvrir dans Safari » ---------- */
 html.dans-appli, html.dans-appli body { overscroll-behavior-y: none; }   /* la page ne fait plus glisser la fenêtre de l'appli */
 .bandeau-safari { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin: 0 0 18px; padding: 12px 8px 12px 18px; border: 1px solid rgba(var(--or-rgb), 0.55); border-radius: var(--rayon); background: var(--carte); color: var(--texte); font-size: 0.94rem; }
 .bandeau-safari-texte { flex: 1 1 12em; margin: 0; font-weight: 700; }
@@ -3426,14 +3431,10 @@ main:has(> #ecran-serie.mes-series:not([hidden])) { max-width: var(--large); }
 .a-faire-lien b { flex: 1 1 9em; min-width: 0; overflow-wrap: anywhere; }   /* 9em : la flèche reste à côté du titre à 320 px */
 .a-faire-lien small { flex: 1 1 100%; order: 3; }
 .a-faire-lien .fleche { margin-left: auto; color: var(--or); }
-.a-faire-lien:hover b { color: var(--or-clair); }
-/* Sur l'accueil (index.html, #a-faire-accueil) : tout en haut, au-dessus de l'écran du jour ou du titre */
+a.a-faire-lien:hover b { color: var(--or-clair); }
+span.a-faire-lien { visibility: hidden; }      /* sa place seulement, en attendant la liste (series.js, noterAFaire) */
 /* Modifier une série déjà faite par des élèves (series.js) : ce qui arrive à leurs notes, avant la pioche */
 .creer-avertissement { color: var(--texte); font-weight: 400; border-left: 3px solid var(--or); padding-left: 12px; margin-bottom: 16px; }
-.a-faire-accueil:has(> .a-faire-classe:not([hidden])) { margin: 8px 0 28px; }
-/* Écran du jour et premiers pas : seuls sur l'accueil, à la largeur de lecture ; la série du prof reste au-dessus, à la même largeur */
-html[data-accueil="jour"] .a-faire-accueil, html[data-accueil="premier"] .a-faire-accueil { max-width: var(--lecture); margin-inline: auto; }
-html[data-accueil="jour"] .a-faire-accueil:has(> .a-faire-classe:not([hidden])), html[data-accueil="premier"] .a-faire-accueil:has(> .a-faire-classe:not([hidden])) { margin-top: 18px; margin-bottom: 0; }
 .en-retard { color: var(--rouge); }
 .envoi-note { color: var(--texte); font-weight: 700; }
 .creer-limite input[type=date] { max-width: 14em; }
@@ -4138,6 +4139,8 @@ html[data-fond="nuit"] .icone-etui.eu { --i1: #4a5573; --i2: #343d55; --i3: #616
 /* Les tablettes : une par rangée, dessinées par le fond (--h : la hauteur d'une rangée) */
 .etagere { --h: 68px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: var(--h); min-height: var(--h); margin: 0 -10px; padding: 0 10px; list-style: none;
   background: linear-gradient(transparent calc(var(--h) - 12px), #edc063 calc(var(--h) - 12px) calc(var(--h) - 10px), #a87a2b calc(var(--h) - 10px) calc(var(--h) - 3px), transparent calc(var(--h) - 3px)) 0 0 / 100% var(--h); }
+/* La vitrine entière (177 dessins, 11 000 éléments) : une étagère loin de l'écran ne se recalcule plus quand on change le fond, cherche ou ouvre une fenêtre */
+.vitrine-montures .etagere { content-visibility: auto; contain-intrinsic-block-size: auto var(--h); } .vitrine-montures .place-monture:focus-visible { outline-offset: -3px; }
 .etagere.deux { --h: 104px; grid-template-columns: repeat(2, minmax(0, 1fr)); } .etagere.petite { --h: 58px; grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); } .petite .place-plus button { min-height: 45px; margin: 0; }
 .place-monture, .place-plus { display: flex; flex-direction: column; justify-content: flex-end; min-width: 0; padding: 0 3px 12px; text-align: center; }
 .place-monture > svg { padding: 0 3px; } .etagere.deux svg { width: min(130px, 100%); margin: 0 auto; }

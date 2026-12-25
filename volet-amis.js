@@ -138,7 +138,7 @@
   }
 
   window.AmisVue = { quand, bravo, serieSure, semaineDe, nom, visage, discret, themesDe, themesDuSite, mesThemes, idees, serieDuTheme, lienSerie, texteSerie,
-    envoyerMessage, garder, choix, choisir };
+    envoyerMessage, garder, gardee: lireListe, choix, choisir };
 
   // ================================================================ le volet
   const main = document.querySelector("main");

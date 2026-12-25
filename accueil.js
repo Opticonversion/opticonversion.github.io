@@ -27,6 +27,9 @@ if (typeof Series !== "undefined") Series.afficherAFaire(document.getElementById
     if (ouvert) choix.querySelector("a").focus({ preventScroll: true });
   });
 }
+// Les amis (une demande qui attend, ceux qui ont révisé aujourd'hui) : ce qu'on sait déjà (rythme.js), corrigé à la connexion (tout en bas)
+const amisDuDebut = amisConnus();
+majAmisRevises(amisDuDebut.revises, amisDuDebut.demandes);
 // Première ouverture : l'écran « Cinq questions pour commencer » (rythme.js)
 if (document.documentElement.dataset.accueil === "premier") {
   preparerPremiersPas(document.getElementById("premiers-pas"));
@@ -166,6 +169,11 @@ if (typeof QUESTIONS !== "undefined") {
         principale.href = "qcm.html";
         secondaire.hidden = true;
       }
+    } else if (document.documentElement.dataset.accueil === "retour") {
+      // Aucune question comptée ici (seulement de l'entraînement, par exemple) : l'accueil des nouveaux, pas celui qu'index.html prévoyait
+      delete document.documentElement.dataset.accueil;
+      document.querySelector(".hero").classList.remove("hero-retour");
+      document.querySelectorAll(".hero h1 > :is(.r1, .r2)").forEach(x => x.remove());
     }
   }
   const prochaine = prochaineRevision();
@@ -231,10 +239,11 @@ if (typeof QUESTIONS !== "undefined") {
 // Mes amis : sous la salle, une ligne quand il s'est passé quelque chose (« Lina a révisé aujourd'hui », une demande
 // reçue), d'après l'aperçu de compte.js (gardé 5 minutes). Rien à dire : pas de ligne. Jamais de chiffre ni de rang.
 // compte.js est chargé après ce fichier : son événement arrive ensuite.
-function afficherCarteAmis(a) {
-  document.querySelectorAll(".suite-jour .carte-amis").forEach(x => x.remove());
+// Connue à l'ouverture, elle est au-dessus des missions ; apprise ensuite, elle va dessous : rien n'est poussé sous le doigt.
+function afficherCarteAmis(a, apres) {
+  const suite = document.getElementById("suite-jour"), missions = suite.querySelector(".missions"), ancienne = suite.querySelector(".carte-amis");
   const phrase = a.demandes ? (a.demandes > 1 ? a.demandes + " demandes d'ami t'attendent" : "Une demande d'ami t'attend") : phraseAmisRevises(a.revises);
-  if (!phrase || document.querySelector(".hero:not([hidden]) .jour-amis:not([hidden])")?.offsetParent) return;
+  if (!phrase || document.querySelector(".hero:not([hidden]) .jour-amis:not([hidden])")?.offsetParent) { ancienne?.remove(); return; }
   const carte = document.createElement("a");
   carte.className = "carte-amis" + (a.demandes ? " attente" : "");
   carte.href = "amis.html";
@@ -242,23 +251,32 @@ function afficherCarteAmis(a) {
   const visages = carte.querySelector(".carte-amis-visages");
   if (a.demandes || !(a.visages || []).length) visages.innerHTML = '<span class="ico i-main"></span>';
   else a.visages.forEach(v => {
-    const img = document.createElement("img"), connu = (window.AVATARS || []).some(x => x.id === v.avatar) ? v.avatar : "clin-doeil";
+    const img = document.createElement("img"), connu = v.avatar || "clin-doeil";
     let src = null;
     try { if (v.portee && window.Montures) src = Montures.srcFixe(connu === "clin-doeil" ? null : connu, connu === "clin-doeil" ? connu : "bouche-fermee", v.portee); } catch (e) {}
-    img.src = src || cheminAvatar(connu); img.alt = ""; img.width = 44; img.height = 44;
+    img.src = src || (connu === "clin-doeil" ? "img/nounours-clin-doeil.svg" : "img/avatar-" + connu + ".svg"); img.alt = ""; img.width = 44; img.height = 44;
     visages.appendChild(img);
   });
   carte.querySelector("b").textContent = phrase.replace(/\.$/, "");
-  const suite = document.getElementById("suite-jour"), missions = suite.querySelector(".missions");
-  if (missions) missions.before(carte); else suite.prepend(carte);
+  if (ancienne) ancienne.replaceWith(carte);
+  else if (!missions) suite.prepend(carte);
+  else if (apres) missions.after(carte);
+  else missions.before(carte);
 }
+afficherCarteAmis(amisDuDebut);
 window.addEventListener("compte-change", e => {
   if (!e.detail.uid || !window.Amis) { majAmisRevises([]); afficherCarteAmis({}); return; }
   Amis.apercu({ revises: true }).then(a => {
-    majAmisRevises(a.revises, a.demandes); afficherCarteAmis(a);
-    if (window.Montures && Montures.manque((a.visages || []).map(v => v.portee))) Montures.charger().then(la => { if (la) afficherCarteAmis(a); });
+    // Rien de connu à l'ouverture : pas de ligne ajoutée après coup dans la planche (elle grandirait), seulement la carte, plus bas
+    if (amisDuDebut.demandes || (amisDuDebut.revises || []).length) majAmisRevises(a.revises, a.demandes);
+    afficherCarteAmis(a, true);
+    if (window.Montures && Montures.manque((a.visages || []).map(v => v.portee))) Montures.charger().then(la => { if (la) afficherCarteAmis(a, true); });
   }).catch(err => console.error(err));
 });
 
 // En septembre-octobre, à un élève de 1re année : « Tu passes en 2e année ? » (essentiel.js), en haut de la page
 proposerPassage(document.querySelector("main"));
+
+// La page est remplie : elle se montre (data-attente, index.html). « Passer pour aujourd'hui » touché avant est joué maintenant.
+{ const passer = document.getElementById("ecran-jour-passer"); if (passer && "attend" in passer.dataset) passer.click(); }
+Fond.pret();

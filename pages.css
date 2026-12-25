@@ -428,6 +428,8 @@ html[data-fond="nuit"] .def-gain u:not(.neuf) { background: #8fa0c2; }
 .page-compte .tete-doree h1 { overflow-wrap: anywhere; }
 .profil-sauvegarde { display: flex; align-items: flex-start; gap: 8px; max-width: min(23em, 100% - 610px); margin: 16px 0 0; font-size: 0.96rem; font-weight: 600; line-height: 1.4; color: var(--encre); } .profil-sauvegarde[hidden] { display: none; }
 .profil-sauvegarde .ico { flex: none; width: 19px; height: 19px; margin-top: 1px; }
+/* « Connexion… », « Synchronisation… » tiennent déjà la place de la phrase qui suit (la même que dans compte.js) */
+.ps-place { display: grid; } .ps-place > *, .ps-place::after { grid-area: 1 / 1; } .ps-place::after { content: "Ta progression est sauvegardée en ligne."; visibility: hidden; }
 .tableau .flamme-profil { display: flex; align-items: center; gap: 11px; margin: 0 0 15px; font: 900 1.38rem/1.15 var(--titre); color: var(--texte); } .tableau .flamme-profil[hidden] { display: none; }
 .flamme-profil .ico { width: 33px; height: 33px; color: #c96a1d; }
 .page-compte .tableau { padding: 22px 26px 26px; }
@@ -445,7 +447,7 @@ main.page-b > .profil { padding: 22px 26px 26px; margin-bottom: 24px; scroll-mar
 .compte-grille h2 { margin: 0 0 12px; font: 900 1.55rem/1.15 var(--titre); }
 .page-compte .carte-compte { border-color: #c98a2b; } .carte-compte-texte { margin: 0 0 14px; }
 .cg-compte .carte-compte-boutons { grid-template-columns: minmax(0, 1fr); max-width: none; }
-.compte-grille .ligne-texte h2 { margin: 0; font-size: 1.3rem; } .compte-grille .ligne-profil { padding: 18px 22px 20px; } .cg-perso .montures-court-vitrine { max-width: none; }
+.compte-grille .ligne-texte h2 { margin: 0; font-size: 1.3rem; } #titre-ma-classe { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .compte-grille .ligne-profil { padding: 18px 22px 20px; } .cg-perso .montures-court-vitrine { max-width: none; }
 /* La carte « Mes montures » garde sa place le temps que montures-vitrine.js la remplisse */
 #montures-court:empty { min-height: 316px; }
 .cg-compte .ligne-profil > .bouton { flex: 1 1 100%; justify-content: center; } .bouton-google svg { flex: none; }
@@ -482,11 +484,17 @@ html:not(.vue-vitrine) :is(.tete-vitrine, .vitrine-complete), html.vue-vitrine m
 /* Mes amis : l'étagère. Le personnage de l'élève, ceux de ses amis et la place libre, debout sur le sol ; le nom est écrit dessus */
 .tete-bande.tete-bande .td-dedans { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 40px; align-items: end; min-height: 0; padding: 40px 0 9px; }
 .tete-bande.tete-bande .bande-texte { align-self: center; min-width: 15em; padding-bottom: 66px; } .tete-bande.tete-bande :is(h1, .sous-titre) { max-width: 23em; }
-.tete-bande.tete-bande .sous-titre b { font: 900 1.5em/1.1 var(--titre); white-space: nowrap; }
+.tete-bande.tete-bande .sous-titre b { font: 900 1.5em/0 var(--titre); white-space: nowrap; }      /* interligne nul : la ligne ne grandit pas quand le total arrive (amis.js) */
+/* Déjà connecté (amis, classe, espace prof) : la phrase des nouveaux n'est pas la sienne ; sa place, cachée, le temps d'écrire la bonne */
+html[data-connu] :is(#bande-phrase, #classe-sous-titre) { height: 1lh; overflow: hidden; visibility: hidden; } html[data-connu] #bande-phrase { height: 2lh; } html[data-connu] .bande-libre { visibility: hidden; }      /* « Inviter » se met après les amis */
+html[data-connu] #prof-sous-titre { display: none; } html[data-connu] .page-prof .tete-doree .tete-compagnon { visibility: hidden; }      /* sa place dépend de la carte de la classe */
+html[data-connu] .page-prof > .aide.apparait { visibility: hidden; }      /* la dernière ligne de la page : sa classe la pousserait en arrivant */
+.tete-bande:not(:has(.bande-vide)) .td-dedans { visibility: hidden; }      /* l'étagère pas encore lue en entier : rien, plutôt qu'un bout qui bouge */
 .bande { position: relative; z-index: 2; display: flex; align-items: end; gap: 10px; max-width: 700px; margin: 0; padding: 14px 4px 0; list-style: none; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; } .bande::-webkit-scrollbar { display: none; }
-.bande-place { flex: 0 1 132px; min-width: 88px; text-align: center; } .bande-place[hidden] { display: none; }
+.bande-place { flex: 0 1 auto; width: 132px; min-width: 88px; text-align: center; } .bande-place[hidden] { display: none; }
 .bande-place img, .tete-bande.tete-bande .bande .tete-compagnon { position: static; display: block; width: 100%; height: auto; margin: 0; }
 .tete-bande.tete-bande .bande img.tete-compagnon[src*="tete-diosl"] { margin-top: calc(-100% * 20 / 260); }
+.bande-voir img { margin-top: calc(-100% * 18 / 260); }      /* l'air ajouté au-dessus des oreilles (amis.js, enPied) ne rehausse pas l'étagère */
 .bande-place button { display: block; position: relative; width: 100%; margin: 0; padding: 0; font: inherit; color: inherit; background: none; border: 0; border-radius: 16px; cursor: pointer; }
 .bande-place button:focus-visible { outline: 3px solid var(--encre); outline-offset: -3px; }
 .bande-nom { display: block; height: 34px; margin-top: 3px; padding: 0 2px; overflow: hidden; font: 800 1rem/34px var(--titre); color: var(--encre); white-space: nowrap; text-overflow: ellipsis; }

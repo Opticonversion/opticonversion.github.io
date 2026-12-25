@@ -2044,6 +2044,15 @@ function ligneAmisRevises() {
   }
   return p;
 }
+// Ce qu'on sait déjà des amis sans attendre la connexion (accueil, profil) : { demandes, amis, revises, visages }, l'aperçu gardé
+// dans l'onglet (compte.js, « amis-apercu »), sinon le nombre de demandes gardé avec le dessin du menu. {} sans compte.
+function amisConnus() {
+  const uid = Coffre.lireTexte("compte-uid");
+  if (!uid) return {};
+  let a = null;
+  try { a = JSON.parse(sessionStorage.getItem("amis-apercu") || "null"); } catch (e) {}
+  return a && a.uid === uid && a.jour === jourLocal() ? a : { demandes: Number((Coffre.lireJson("entete").d || {}).demandes) || 0 };
+}
 // Appelée quand compte.js connaît la réponse : met la ligne à jour dans la carte déjà affichée
 function majAmisRevises(noms, demandes) {
   window.amisRevises = noms || [];

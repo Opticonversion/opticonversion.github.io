@@ -158,6 +158,7 @@
     $("prof-onglets").hidden = !classes.length || (qui !== "nouvelle" && qui !== "classe");
     majFiche(qui === "classe");
     $("prof-sous-titre").hidden = (qui === "nouvelle" || qui === "classe") && classes.length > 0;
+    if (qui !== "chargement") delete document.documentElement.dataset.connu;      // la phrase est réglée (prof.html)
   }
   // La carte de l'en-tête : la classe ouverte, ses élèves, ceux qui ont révisé en 7 jours, son QR code. La classe
   // « tableau » lui donne sa place à droite (pages.css) ; sans elle, le personnage prend toute la place.
@@ -2256,4 +2257,5 @@
   }
   // Personne n'est connecté dans ce navigateur : le compte à créer et l'exemple tout de suite, sans attendre la connexion
   if (!garde && !lireNavigateur()) montrer("deconnecte");
+  Fond.pret();
 })();

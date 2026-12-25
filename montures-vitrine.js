@@ -182,9 +182,16 @@
       if (!b || !zone.contains(b)) return;
       if (b.classList.contains("etuis-attente")) { ouvrirAttente(zone, ".gagner-etuis summary"); return; }
       if (b.dataset.tout) {
-        const ul = b.closest("ul"), i = ul.children.length - 1;
+        // Celles qui manquaient s'ajoutent rangée par rangée : 50 dessins d'un coup faisaient attendre un téléphone moyen
+        const ul = b.closest("ul"), e = Mo.lire(), liste = listeDuRayon(RAYONS[b.dataset.tout]), i = ul.children.length - 1;
+        const reste = liste.filter(n => e.g[n]).concat(liste.filter(n => !e.g[n])).slice(i);
         tout[b.dataset.tout] = true;
-        ul.innerHTML = contenu(RAYONS[b.dataset.tout], Mo.lire());
+        b.parentNode.remove();
+        (function ajouter() {
+          if (!ul.isConnected) return;
+          ul.insertAdjacentHTML("beforeend", reste.splice(0, 8).map(n => place(n, e)).join(""));
+          if (reste.length) requestAnimationFrame(ajouter);
+        })();
         const suite = ul.children[i]; if (suite) { suite.tabIndex = -1; suite.focus({ preventScroll: true }); }
         return;
       }

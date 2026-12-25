@@ -31,6 +31,7 @@
     // « Ce que ton prof verra » : avant de rejoindre (avec ou sans compte), et une fois dedans
     $("classe-vu").hidden = !["deconnecte", "rejoindre", "membre"].includes(qui);
     $("titre-vu").textContent = qui === "membre" ? "Ce que ton prof voit" : "Ce que ton prof verra";
+    if (qui !== "chargement") delete document.documentElement.dataset.connu;       // la ligne sous le titre est la bonne (classe.html)
   }
 
   // Le code de la classe : dans l'adresse (QR code), sinon celui gardé en attendant un compte
@@ -50,6 +51,7 @@
     const profs = (classe.profs || []).map(uid => classe.equipe && classe.equipe[uid]).filter(Boolean)
       .map(p => p.nom + (p.matiere ? " (" + nomEpreuve(p.matiere) + ")" : ""));
     $("classe-sous-titre").textContent = classe.ecole + (profs.length ? " · avec " + profs.join(", ") : "");
+    delete document.documentElement.dataset.connu;
     document.title = classe.nom + " · Opticonversion";
   }
   function oublierInvitation() { Coffre.ecrireTexte("classe-invitation", null); }
@@ -264,11 +266,12 @@
   // ---------- Connexion ----------
   window.addEventListener("compte-change", () => {
     pret = true;
-    if (code || window.compteUid) montrer("chargement");
+    if ($("classe-sans-code").hidden) montrer("chargement");
     charger();
   });
-  // Pas de code, et personne de connecté dans ce navigateur : « Le code de ta classe » tout de suite, sans attendre la connexion
-  if (!code && !Coffre.lireTexte("compte-uid") && !(Coffre.lireJson("classe") || {}).code) montrer("sans-code");
+  // Pas de code, pas de classe connue ici : « Le code de ta classe » tout de suite, sans attendre la connexion. Si le compte est dans
+  // une classe rejointe sur un autre appareil, elle prend la place (charger)
+  if (!code && !(Coffre.lireJson("classe") || {}).code) montrer("sans-code");
   // Sans connexion possible (hors ligne, Firebase bloqué) : on le dit au bout de 10 s
   setTimeout(() => {
     if (!pret) dire("classe-chargement-texte", "La connexion est indisponible pour le moment. Ta classe a besoin d'internet.");

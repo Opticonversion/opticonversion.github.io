@@ -98,19 +98,11 @@ function cheminAvatar(id) {
 window.AVATARS = AVATARS;
 window.cheminAvatar = cheminAvatar;
 
-// La série de jours pour le menu : notée par rythme.js (calculerRythme) dans « flamme » { n, le }. Elle reste valable
-// aujourd'hui et demain (une série tient jusqu'à la fin du jour suivant) ; plus vieille, on ne sait pas : rien.
+// La série de jours pour le menu : Entete.serie (fond.js).
 // FLAMME_MENU : les trois langues de la flamme de l'écran de série (rythme.js, CHEMIN_FLAMME…), sur toutes les pages.
 const FLAMME_MENU = ["M50 120C27 120 15 104 17 86C19 68 33 59 37 42C39 32 37 23 33 14C50 21 61 35 63 51C67 45 69 38 69 31C80 44 84 61 82 81C80 104 68 120 50 120Z",
   "M50 120C35 120 27 109 29 96C31 83 41 77 44 64C46 56 45 49 43 42C55 50 61 62 60 74C64 70 66 65 66 60C73 70 75 82 73 95C71 110 62 120 50 120Z",
   "M50 120C42 120 37 114 38 106C39 98 45 93 47 84C53 90 59 97 60 106C60 114 57 120 50 120Z"];
-function serieDuMenu() {
-  const f = lire("flamme"), n = Number(f.n) || 0;
-  if (n < 1 || typeof f.le !== "string") return 0;
-  const cle = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
-  const hier = new Date(); hier.setHours(12, 0, 0, 0); hier.setDate(hier.getDate() - 1);
-  return f.le >= cle(hier) ? n : 0;
-}
 // Les étuis surprise à ouvrir (etuis.js, rangés avec les montures) : la couleur de chacun, du plus simple au plus rare.
 // Sur toutes les pages, même celles qui n'ont pas etuis.js.
 const etuisAOuvrir = () => {
@@ -141,7 +133,7 @@ function majIcone(a) {
     neuf.innerHTML = '<img src="' + src + '" alt="">';
   } else neuf.innerHTML = ICONE;
   // La série de jours (rythme.js, localStorage « flamme ») : une petite flamme et le nombre de jours, sur le personnage
-  const serie = serieDuMenu();
+  const serie = Entete.serie();
   if (serie) {
     const f = document.createElement("span");
     f.className = "flamme-compte" + (serie >= 7 ? " cuivre" : "");
@@ -311,15 +303,10 @@ if (formEmail) {
     document.getElementById("voir-mdp").setAttribute("aria-label", visible ? "Afficher le mot de passe" : "Masquer le mot de passe");
   };
 }
-// Navigateur intégré d'une appli (Instagram, Facebook, TikTok) : Google y bloque sa connexion.
-// On cache « Continuer avec Google », on explique comment ouvrir le site dans Safari ou Chrome, et on propose
-// de copier le lien. L'e-mail reste possible ici ; le reste du site marche sans compte.
-const bGoogle = document.getElementById("bouton-connexion");
-const navigateurApp = /Instagram|FBAN|FBAV|FB_IAB|TikTok|musical_ly|BytedanceWebview/i.test(navigator.userAgent);
-const blocApp = document.getElementById("navigateur-app");
-if (navigateurApp && blocApp && bGoogle) {
-  blocApp.hidden = false;
-  bGoogle.hidden = true;
+// Navigateur intégré d'une appli (Instagram, Facebook, TikTok ; html.dans-appli, fond.js) : Google y bloque sa connexion.
+// À la place de « Continuer avec Google » (style.css), la page explique comment ouvrir le site dans Safari ou Chrome, et
+// propose de copier le lien. L'e-mail reste possible ici ; le reste du site marche sans compte.
+if (document.documentElement.classList.contains("dans-appli") && document.getElementById("navigateur-app")) {
   const bCopier = document.getElementById("copier-lien-compte"), etatCopie = document.getElementById("copier-lien-etat");
   // Sur la page d'une classe ou l'espace prof, on copie la page elle-même (avec le code de la classe)
   const lien = /\/(classe|prof)\.html$/.test(location.pathname) ? location.href : "https://opticonversion.fr/compte.html";
@@ -329,13 +316,22 @@ if (navigateurApp && blocApp && bGoogle) {
   });
 }
 // Un doigt plus rapide que Firebase : le bouton touché avant qu'il soit là est retenu, et repart tout seul quand il arrive.
+// Sauf « Continuer avec Google » : Safari refuse sa fenêtre si elle ne suit pas un vrai toucher (essayé le 25 déc. 2026). Le bouton
+// dit donc « Un instant… », puis « C'est prêt, continuer » (sur le bouton : la ligne d'état peut être plus bas que l'écran).
 const enAvance = {
+  google(texte = "Continuer avec Google") {
+    const b = document.getElementById("bouton-connexion"), t = b && [...b.childNodes].filter(n => n.nodeType === 3 && n.textContent.trim()).pop();
+    if (!t) return;
+    b.style.minWidth = b.offsetWidth + "px";       // sa largeur ne change pas avec son texte
+    t.textContent = texte;
+  },
   gestes: [["bouton-connexion", "click"], ["form-email", "submit"], ["mdp-oublie", "click"]].map(([id, geste]) => {
     const el = document.getElementById(id), g = { el, geste, touche: false };
     g.retenir = e => {
       e.preventDefault();
       enAvance.gestes.forEach(x => { x.touche = x === g; });
       ui.etat("Un instant, la connexion arrive…");
+      enAvance.google(id === "bouton-connexion" ? "Un instant…" : undefined);
       lancerCompte();
     };
     if (el && FIREBASE_CONFIG) el.addEventListener(geste, g.retenir);
@@ -348,9 +344,10 @@ const enAvance = {
     enAvance.oublier();
     if (!g) return;
     ui.etat("");
+    if (g.el.id === "bouton-connexion") { enAvance.google("C'est prêt, continuer"); return; }
     (g.geste === "submit" ? document.getElementById("valider-email") : g.el).click();
   },
-  oublier() { enAvance.gestes.forEach(g => { g.touche = false; }); }
+  oublier() { enAvance.gestes.forEach(g => { g.touche = false; }); enAvance.google(); }
 };
 
 let lancerCompte = () => {};       // démarre Firebase s'il ne l'est pas encore (plus bas)
@@ -813,7 +810,7 @@ async function demarrer() {
         .slice();
       if (avecRevises) {
         a.revises = actifs.map(x => x.resume.pseudo || x.pseudo || "Un ami");
-        a.visages = actifs.slice(0, 3).map(x => ({ avatar: x.resume.avatar || "", portee: x.resume.portee || 0 }));   // accueil.js, carteAmis
+        a.visages = actifs.slice(0, 3).map(x => ({ avatar: AVATARS.some(y => y.id === x.resume.avatar) ? x.resume.avatar : "", portee: x.resume.portee || 0 }));   // accueil.js, carteAmis
       }
       garderApercu(a);
       majPastille(a.demandes);
@@ -1191,7 +1188,7 @@ async function demarrer() {
         }
         return "ok";
       });
-      if (r === "ok") { ecrire("classe", { code, empreinte, t: Date.now() }); return true; }
+      if (r === "ok") { ecrire("classe", Object.assign(lire("classe"), { code, empreinte, t: Date.now() })); return true; }
       await Classe.maClasse();      // retiré par le prof, classe supprimée ou changée sur un autre appareil : on range
       return false;
     },
@@ -1635,6 +1632,7 @@ async function demarrer() {
     window.compteUid = u ? u.uid : null;
     // Les classes gardées par l'espace prof dans cet onglet (prof.js, sessionStorage « prof-garde ») sont à ce compte seulement
     try { const g = sessionStorage.getItem("prof-garde"); if (g && (!u || JSON.parse(g).uid !== u.uid)) sessionStorage.removeItem("prof-garde"); } catch (e) {}
+    if (!u) try { sessionStorage.removeItem("a-faire"); } catch (e) {}      // les séries de sa classe (series.js)
     window.dispatchEvent(new CustomEvent("compte-change", { detail: { uid: window.compteUid } }));
     // Mes amis : la pastille du profil (demande d'ami en attente), d'après l'aperçu gardé 5 minutes
     if (u) Amis.apercu().catch(e => console.error(e));
@@ -1672,6 +1670,7 @@ async function demarrer() {
   // ---------- Boutons de la page compte.html ----------
   const bConnexion = document.getElementById("bouton-connexion");
   if (bConnexion) bConnexion.addEventListener("click", async () => {
+    enAvance.google();
     try { await A.signInWithPopup(auth, fournisseur); }
     catch (e) {
       if (e.code === "auth/popup-blocked") await A.signInWithRedirect(auth, fournisseur);
