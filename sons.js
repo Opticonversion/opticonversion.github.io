@@ -99,6 +99,10 @@
     }
     return octets[nom];
   }
+  // Ouvrir le moteur du son bloque la page un moment (0,2 s sur un téléphone moyen, au premier toucher de chaque page) :
+  // on l'ouvre donc juste après l'image qui répond au toucher. Attente courte, et comptée depuis le toucher : au-delà
+  // d'une seconde, ou depuis une autre attente, l'iPhone ne le reconnaît plus comme un geste et refuse le son.
+  const APRES_IMAGE = 50;
   function contexte() {
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return null;
@@ -139,7 +143,10 @@
   }
   // ton : la note, en demi-tons au-dessus du son d'origine ; apres : dans combien de secondes
   function jouer(nom, attendre, pardessus, ton = 0, apres = 0) {
-    if (!actif || !contexte()) return;
+    if (!actif) return;
+    // Tout premier son de la page : le moteur s'ouvre après l'image qui répond au toucher (voir premierGeste), puis le son part
+    if (!ctx) { setTimeout(() => { if (contexte()) jouer(nom, attendre, pardessus, ton, apres); }, APRES_IMAGE); return; }
+    if (!contexte()) return;
     const demande = ctx.currentTime;
     tampon(nom).then(son => {
       if (!actif) return;
@@ -301,16 +308,21 @@
     telecharger("juste"); telecharger("faux");
   }
   function premierGeste() {
-    document.removeEventListener("pointerdown", premierGeste, true);
+    document.removeEventListener("pointerup", premierGeste, true);
     document.removeEventListener("keydown", premierGeste, true);
-    if (!actif || !contexte()) return;
-    if (!calme()) { tampon(sonDe(quiEstLa())); tampon("saut"); }    // prêts avant le premier toucher ou le premier saut
-    if (toucherSeul) return;
-    tampon("juste"); tampon("faux");
+    setTimeout(() => {
+      if (!actif || !contexte()) return;
+      if (!calme()) { tampon(sonDe(quiEstLa())); tampon("saut"); }    // prêts avant le premier toucher ou le premier saut
+      if (toucherSeul) return;
+      tampon("juste"); tampon("faux");
+    }, APRES_IMAGE);
   }
   if ("requestIdleCallback" in window) requestIdleCallback(preparer, { timeout: 3000 }); else setTimeout(preparer, 1200);
-  document.addEventListener("pointerdown", premierGeste, true);
+  document.addEventListener("pointerup", premierGeste, true);     // le doigt levé, pas posé : faire défiler la page n'ouvre rien
   document.addEventListener("keydown", premierGeste, true);
+  // Un étui qu'on touche : son ouverture est animée et sonne dès la première image. Là, le moteur s'ouvre dès que le doigt se
+  // pose, avant l'animation, pour qu'elle ne s'arrête pas en route.
+  document.addEventListener("pointerdown", e => { if (actif && !ctx && e.target.closest && e.target.closest("[data-etui], [data-etui-palier]")) contexte(); }, true);
 
   // ---------------- Le bouton « Son » ----------------
   function mettreAJour() {

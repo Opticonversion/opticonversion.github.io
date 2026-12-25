@@ -6,6 +6,7 @@
    Le choix est gardé dans la clé « fond » : "nuit" ou "jour". Les
    anciennes valeurs ("sombre", "clair") d'avant décembre 2026 valent "jour".
    Les couleurs sombres sont dans style.css (partie 17) et à la fin des autres .css.
+   Plus bas, Entete : le menu du haut complet dès la première image.
    ============================================================== */
 const Fond = (() => {
   "use strict";
@@ -36,18 +37,16 @@ const Fond = (() => {
   }
   const relire = () => { if (lire() !== sombre) { sombre = !sombre; poser(); } };
 
-  // Le bouton, juste après la loupe
-  function ajouterBouton() {
-    const entete = document.querySelector(".entete"), nav = entete && entete.querySelector("nav");
-    if (!nav || bouton) return;
+  // Le bouton, posé dans l'en-tête par Entete (plus bas)
+  function creerBouton() {
+    if (bouton) return bouton;
     bouton = document.createElement("button");
     bouton.type = "button";
     bouton.className = "fond-bouton";
     bouton.setAttribute("aria-label", "Fond sombre");
     bouton.addEventListener("click", () => changer());
-    const loupe = entete.querySelector(".recherche-bouton");
-    if (loupe) loupe.after(bouton); else entete.insertBefore(bouton, nav);
     poser();
+    return bouton;
   }
 
   // data-attente (pages remplies par JavaScript) : ce qui n'est pas encore rempli reste caché le temps que le script de la
@@ -65,8 +64,141 @@ const Fond = (() => {
 
   sombre = lire();
   poser();
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", ajouterBouton); else ajouterBouton();
   addEventListener("storage", e => { if (e.key === "fond" || e.key === null) relire(); });   // changé dans un autre onglet
   addEventListener("pageshow", e => { if (e.persisted) relire(); });                          // page rendue par « Retour »
-  return { sombre: () => sombre, changer, pret };
+  return { sombre: () => sombre, changer, pret, creerBouton };
+})();
+
+/* ==============================================================
+   L'EN-TÊTE, COMPLET DÈS LA PREMIÈRE IMAGE
+   La loupe (recherche.js), la lune, le profil (compte.js), « Vous êtes prof ? » et « Packs » arrivaient un par un, chacun avec
+   son script : le menu s'élargissait et la page descendait d'un cran sous les yeux. Ils sont tous posés ici, avant
+   l'affichage ; recherche.js et compte.js les retrouvent et leur donnent vie.
+   Le profil est celui de la dernière visite, gardé par compte.js dans la clé « entete » (majIcone).
+   ============================================================== */
+const Entete = (() => {
+  "use strict";
+  const texte = cle => { try { return localStorage.getItem(cle); } catch (e) { return null; } };
+  const objet = cle => { try { return JSON.parse(texte(cle) || "{}") || {}; } catch (e) { return {}; } };
+  const petit = matchMedia("(max-width: 720px)"), moyen = matchMedia("(max-width: 1300px)");
+  const LOUPE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>';
+  const BONHOMME = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 20.5c1.4-4 4.4-6 8-6s6.6 2 8 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+  let entete = null, nav = null, loupe = null, prevu = 0;
+
+  function lien(href, classe, mot) {
+    const a = document.createElement("a");
+    a.href = href;
+    a.className = classe;
+    a.textContent = mot;
+    return a;
+  }
+
+  // La loupe : touchée avant que recherche.js soit là, elle s'en souvient (data-attend) et le panneau s'ouvre dès qu'il peut
+  function creerLoupe() {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "recherche-bouton";
+    b.setAttribute("aria-label", "Rechercher sur le site");
+    b.setAttribute("aria-haspopup", "dialog");
+    b.setAttribute("aria-keyshortcuts", "/");
+    b.innerHTML = LOUPE + '<span class="recherche-bouton-texte">Rechercher</span><kbd aria-hidden="true">/</kbd>';
+    b.addEventListener("click", () => { b.dataset.attend = ""; }, { once: true });
+    return b;
+  }
+
+  // Le profil : la copie gardée à la dernière visite, sinon « Créer ton compte ». Un élève déjà venu, mais sans copie : compte.js
+  // le dessinera (sinon il lirait un instant « Créer ton compte » alors qu'il en a un).
+  function creerProfil() {
+    const g = objet("entete"), garde = typeof g.h === "string";
+    if (!garde && (texte("compte-uid") || texte("profil"))) return null;
+    const a = lien("compte.html", garde ? g.c : "lien-compte avec-texte", "");
+    a.innerHTML = garde ? g.h : BONHOMME + '<span class="lien-compte-texte">Créer ton compte</span>';
+    a.setAttribute("aria-label", garde ? g.l : "Mon profil : créer ton compte");
+    a.title = garde ? g.t : "Mon profil";
+    if (garde) {
+      for (const [k, v] of Object.entries(g.d || {})) a.dataset[k] = v;
+      // La flamme de la série de jours tient jusqu'au lendemain soir ; plus vieille, on ne sait plus
+      const hier = new Date();
+      hier.setHours(12, 0, 0, 0);
+      hier.setDate(hier.getDate() - 1);
+      const cle = hier.getFullYear() + "-" + String(hier.getMonth() + 1).padStart(2, "0") + "-" + String(hier.getDate()).padStart(2, "0");
+      const flamme = a.querySelector(".flamme-compte");
+      if (flamme && !(objet("flamme").le >= cle)) flamme.remove();
+    }
+    if (/(compte|amis)\.html$/.test(location.pathname)) a.classList.add("actif");
+    return a;
+  }
+
+  // « Vous êtes prof ? » : mène à pour-les-profs.html. Sur grand écran, dans la barre du haut, à gauche du menu ; jusqu'à
+  // 1300 px, sur une ligne juste sous la barre (le menu prend déjà toute la largeur ; sous 961 px, c'est le profil à côté du logo).
+  // Absent des pages des profs et chez un élève qui a rejoint une classe. Un compte prof, reconnu dans cet onglet
+  // (Prof.estProf, compte.js) : « Espace prof » d'emblée. compte.js le suit ensuite (compte-change).
+  function creerLienProf() {
+    if (/(pour-les-profs|prof|gestion)\.html$/.test(location.pathname) || objet("classe").code) return null;
+    let prof = false;
+    try { prof = /:1$/.test(sessionStorage.getItem("compte-prof") || ""); } catch (e) {}
+    return prof ? lien("prof.html", "lien-prof espace-prof", "Espace prof") : lien("pour-les-profs.html", "lien-prof", "Vous êtes prof ?");
+  }
+
+  function remplir() {
+    loupe = creerLoupe();
+    nav.before(loupe, Fond.creerBouton());
+    const profil = creerProfil();
+    if (profil) nav.append(profil);
+    // « Packs » (page de vente des PDF) : au téléphone seulement (style.css), sous l'en-tête ; sur ordinateur, il est dans le menu.
+    if (!/pdf-u5\.html$/.test(location.pathname)) entete.after(lien("pdf-u5.html", "lien-pack", "Packs"));
+    // Le lien prof reste collé à l'en-tête (.entete + .lien-prof), avant « Packs »
+    const prof = creerLienProf();
+    if (prof) {
+      const placer = () => { if (moyen.matches) entete.after(prof); else nav.before(prof); };
+      placer();
+      moyen.addEventListener("change", placer);
+    }
+    // La place des boutons : mesurée juste avant la première image, puis à chaque changement de l'en-tête
+    new MutationObserver(bientot).observe(entete, { childList: true, subtree: true, characterData: true });
+    petit.addEventListener("change", placerBoutons);
+    addEventListener("resize", placerBoutons);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(placerBoutons);
+    addEventListener("load", placerBoutons);
+    bientot();
+  }
+
+  // Sur ordinateur, le texte « Rechercher / » s'efface si l'en-tête déborde (menu, profil et « Vous êtes prof ? » déjà larges).
+  // Au téléphone, la loupe se range juste à gauche du profil (fixé en haut à droite, largeur variable).
+  function placerBoutons() {
+    loupe.classList.remove("compacte");
+    const profil = nav.querySelector("a.lien-compte");
+    if (!petit.matches) {
+      const bord = entete.getBoundingClientRect().right - parseFloat(getComputedStyle(entete).paddingRight);
+      if (nav.getBoundingClientRect().right > bord + 1) loupe.classList.add("compacte");
+    }
+    if (!petit.matches || !profil) { entete.style.removeProperty("--recherche-droite"); return; }
+    const r = profil.getBoundingClientRect();
+    if (r.width) entete.style.setProperty("--recherche-droite", Math.round(innerWidth - r.left + 6) + "px");
+  }
+  const bientot = () => { if (!prevu) prevu = requestAnimationFrame(() => { prevu = 0; placerBoutons(); }); };
+
+  // Un autre personnage que DioSL, ou une monture portée : html[data-perso] cache l'image fixe de DioSL (pages.css, accueil.css)
+  // le temps que le bon personnage soit dessiné. Enlevé après les scripts de la page.
+  {
+    const perso = objet("profil").avatar, m = objet("montures"), autre = perso && !/^(clin-doeil|choque|pensif|bouche-ouverte|bouche-fermee|renard)$/.test(perso);
+    if (autre || (m.p && m.g && m.g[m.p])) document.documentElement.dataset.perso = autre ? perso : "monture";
+    document.addEventListener("DOMContentLoaded", () => { delete document.documentElement.dataset.perso; });
+  }
+
+  // Dès que la page a fini de lire son en-tête (quelque chose le suit), et de toute façon à la fin
+  const guet = new MutationObserver(essayer);
+  function essayer() {
+    entete = document.querySelector(".entete");
+    nav = entete && entete.querySelector("nav");
+    const fini = document.readyState !== "loading";
+    if (!(nav && (entete.nextSibling || fini))) { if (fini) guet.disconnect(); return; }
+    guet.disconnect();
+    document.removeEventListener("DOMContentLoaded", essayer);
+    remplir();
+  }
+  if (document.readyState === "loading") {
+    guet.observe(document.documentElement, { childList: true, subtree: true });
+    document.addEventListener("DOMContentLoaded", essayer);
+  } else essayer();
 })();

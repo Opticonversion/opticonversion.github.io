@@ -2214,7 +2214,7 @@
 
   // ---------- Connexion ----------
   window.addEventListener("compte-change", () => {
-    if (!garde || garde.uid !== window.compteUid) { garde = null; montrer("chargement"); }
+    if (!garde || garde.uid !== window.compteUid) { garde = null; if (window.compteUid) montrer("chargement"); }
     charger();
   });
   setTimeout(() => {
@@ -2254,4 +2254,6 @@
     const a = lireAdresse(), c = garde.classes.find(x => x.code === a.code) || (a.code ? null : garde.classes[0]);
     if (c && garde.par[c.code] && garde.par[c.code].eleves) { classes = garde.classes; partie = a.partie || "eleves"; ouvrirClasse(c.code); }
   }
+  // Personne n'est connecté dans ce navigateur : le compte à créer et l'exemple tout de suite, sans attendre la connexion
+  if (!garde && !lireNavigateur()) montrer("deconnecte");
 })();

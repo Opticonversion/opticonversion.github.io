@@ -32,7 +32,7 @@ if (document.documentElement.dataset.accueil === "premier") {
   preparerPremiersPas(document.getElementById("premiers-pas"));
   // Le démarrage plein écran (demarrage.js) : DioSL se présente, puis 4 questions. L'écran ci-dessus reste dessous, en secours.
   if (typeof Demarrage !== "undefined") Demarrage.ouvrir();
-}
+} else document.querySelector(".demarrage")?.remove();
 // Les jours suivants : l'écran de la séance du jour, tant qu'elle n'est ni faite ni passée (rythme.js)
 const ecranDuJourMontre = preparerEcranDuJour(document.getElementById("ecran-jour"));
 // La phrase du jour du compagnon, dans sa bulle : une seule fois par jour (rythme.js)

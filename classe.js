@@ -167,7 +167,8 @@
   });
   window.addEventListener("hashchange", () => {
     code = codeDeLAdresse();
-    if (pret) { montrer("chargement"); charger(); }
+    montrer("chargement");
+    if (pret) charger();
   });
 
   // ---------- Rejoindre ----------
@@ -263,9 +264,11 @@
   // ---------- Connexion ----------
   window.addEventListener("compte-change", () => {
     pret = true;
-    montrer("chargement");
+    if (code || window.compteUid) montrer("chargement");
     charger();
   });
+  // Pas de code, et personne de connecté dans ce navigateur : « Le code de ta classe » tout de suite, sans attendre la connexion
+  if (!code && !Coffre.lireTexte("compte-uid") && !(Coffre.lireJson("classe") || {}).code) montrer("sans-code");
   // Sans connexion possible (hors ligne, Firebase bloqué) : on le dit au bout de 10 s
   setTimeout(() => {
     if (!pret) dire("classe-chargement-texte", "La connexion est indisponible pour le moment. Ta classe a besoin d'internet.");

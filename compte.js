@@ -29,15 +29,19 @@ const lire = Coffre.lireJson, ecrire = Coffre.ecrireJson, lireTexte = Coffre.lir
 // ---------- Icône du compte dans le menu ----------
 const ICONE = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 20.5c1.4-4 4.4-6 8-6s6.6 2 8 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 
+// Le lien du profil est déjà dans le menu : fond.js y a posé, avant l'affichage, la copie gardée à la dernière visite
+// (clé « entete »). Ici, il prend vie. Pas de copie, chez un élève déjà venu : il est créé.
 function ajouterIcone() {
   const nav = document.querySelector(".entete nav");
-  if (!nav || nav.querySelector(".lien-compte")) return null;
-  const a = document.createElement("a");
-  a.href = "compte.html";
-  a.className = "lien-compte";
-  a.setAttribute("aria-label", "Mon profil");
-  if (/(compte|amis)\.html$/.test(location.pathname)) a.classList.add("actif");
-  nav.appendChild(a);
+  if (!nav) return null;
+  let a = nav.querySelector(".lien-compte");
+  if (!a) {
+    a = document.createElement("a");
+    a.href = "compte.html";
+    a.className = "lien-compte";
+    if (/(compte|amis)\.html$/.test(location.pathname)) a.classList.add("actif");
+    nav.appendChild(a);
+  }
   majIcone(a);
   document.addEventListener("serie-jours-modifiee", () => majIcone(a));
   document.addEventListener("etuis-changes", () => { if (a.dataset.etuis !== etuisAOuvrir().join("")) majIcone(a); });
@@ -117,21 +121,25 @@ const etuisAOuvrir = () => {
 const SOLEIL_MENU = Array.from({ length: 24 }, (_, i) => { const a = Math.PI * i / 12, q = i % 2 ? 54 : 68; return Math.round(60 + q * Math.sin(a)) + " " + Math.round(58 - q * Math.cos(a)); }).join("L");
 const etuiMenu = rang => '<svg class="icone-etui rang-' + rang + '" viewBox="-14 -16 148 148"><path class="ie-soleil" d="M' + SOLEIL_MENU + 'Z"/><path class="ie-1" d="M12 60H108V74Q108 98 84 98H36Q12 98 12 74Z"/>' +
   '<path class="ie-2" d="M12 78Q20 88 38 88H82Q100 88 108 78Q106 98 84 98H36Q14 98 12 78Z"/><path class="ie-1" d="M10 54Q10 20 38 20H82Q110 20 110 54V60H10Z"/><rect class="ie-2" x="10" y="53" width="100" height="10" rx="5"/><rect class="ie-4" x="46" y="46" width="28" height="25" rx="7"/></svg>';
-// L'icône montre l'avatar choisi dans le profil, sinon un petit bonhomme
+// L'icône montre l'avatar choisi dans le profil, sinon un petit bonhomme. Elle est dessinée à part, et ne remplace celle du
+// menu que si quelque chose a changé : rien ne clignote à l'ouverture d'une page.
 function majIcone(a) {
-  const p = lire("profil");
+  const p = lire("profil"), neuf = document.createElement("a");
   const id = p.avatar && (POSES_DIOSL.includes(p.avatar) || !AVATARS.some(x => x.id === p.avatar)) ? "clin-doeil" : p.avatar;
-  if (AVATARS.some(x => x.id === id)) {
-    // la monture portée (montures.js), sur les pages qui chargent le dessin du personnage
-    let src = cheminAvatar(id);
-    try { if (window.Montures && Montures.portee()) src = Montures.srcFixe(id, Montures.estDioSL(id) ? id : "bouche-fermee") || src; } catch (e) {}
-    a.innerHTML = '<img src="' + src + '" alt="">';
-    a.classList.add("avec-avatar");
-  } else {
-    a.innerHTML = ICONE;
-    a.classList.remove("avec-avatar");
-  }
-  a.title = p.pseudo ? "Profil de " + p.pseudo : "Mon profil";
+  const avatar = AVATARS.some(x => x.id === id);
+  let vetu = "";
+  if (avatar) {
+    // La monture portée (montures.js). L'image déjà dans le menu reste si c'est le même personnage avec la même monture
+    // (data-vetu) : son dessin peut arriver plus tard, ou jamais (Outils, notions… ne chargent pas montures.js)
+    const m = Coffre.lireMontures(), n = m.g && m.p && m.g[m.p] ? m.p : 0, image = a.querySelector("img");
+    vetu = id + "/" + n;
+    const garde = image && a.dataset.vetu === vetu ? image.getAttribute("src") : "", sansNumero = s => s.replace(/-m\d+/g, "");
+    let src = n ? "" : cheminAvatar(id);
+    try { if (n && window.Montures) src = Montures.srcFixe(id, Montures.estDioSL(id) ? id : "bouche-fermee") || ""; } catch (e) {}
+    if (garde && (!src || sansNumero(src) === sansNumero(garde))) src = garde;
+    if (!src) { src = cheminAvatar(id); vetu = ""; }
+    neuf.innerHTML = '<img src="' + src + '" alt="">';
+  } else neuf.innerHTML = ICONE;
   // La série de jours (rythme.js, localStorage « flamme ») : une petite flamme et le nombre de jours, sur le personnage
   const serie = serieDuMenu();
   if (serie) {
@@ -141,17 +149,16 @@ function majIcone(a) {
     const teintes = serie >= 7 ? ["#d14f1c", "#ff8a3d", "#ffe08a"] : ["#ee8a1d", "#ffbd3a", "#fff0b3"];
     f.innerHTML = '<svg viewBox="15 12 70 110">' + FLAMME_MENU.map((d, i) => '<path d="' + d + '" fill="' + teintes[i] + '"/>').join("") + '</svg>';
     f.appendChild(document.createTextNode(String(serie)));
-    a.appendChild(f);
+    neuf.appendChild(f);
   }
   // Un étui surprise à ouvrir : il brille en haut du personnage, à la couleur du plus rare
   const etuis = etuisAOuvrir();
-  a.dataset.etuis = etuis.join("");
   if (etuis.length) {
     const e = document.createElement("span");
     e.className = "etui-compte";
     e.setAttribute("aria-hidden", "true");
     e.innerHTML = etuiMenu(etuis[etuis.length - 1]);
-    a.appendChild(e);
+    neuf.appendChild(e);
   }
   // Mes amis : une pastille quand une demande d'ami attend (nombre gardé dans data-demandes par Amis.apercu)
   const demandes = Number(a.dataset.demandes) || 0;
@@ -159,21 +166,40 @@ function majIcone(a) {
     const pastille = document.createElement("span");
     pastille.className = "pastille-amis";
     pastille.setAttribute("aria-hidden", "true");
-    a.appendChild(pastille);
+    neuf.appendChild(pastille);
   }
   // À côté de l'image, dans la barre du haut : « Créer ton compte », ou « Connecté : pseudo ».
   // Avant la réponse de la connexion, compte-uid dit si ce navigateur était connecté.
   const connecte = a.dataset.connecte ? a.dataset.connecte === "oui" : !!lireTexte("compte-uid");
   const texte = document.createElement("span");
   texte.className = "lien-compte-texte";
-  texte.textContent = connecte ? (p.pseudo ? "Connecté : " + p.pseudo : "Connecté") : "Créer ton compte";
-  a.appendChild(texte);
+  texte.textContent = connecte ? (p.pseudo ? "Connecté\u00a0: " + p.pseudo : "Connecté") : "Créer ton compte";
+  neuf.appendChild(texte);
+  // L'image déjà affichée reste en place si c'est la même
+  if (a.innerHTML !== neuf.innerHTML) {
+    const image = a.querySelector("img"), autre = neuf.querySelector("img");
+    if (image && autre && image.getAttribute("src") === autre.getAttribute("src")) autre.replaceWith(image);
+    a.replaceChildren(...neuf.childNodes);
+  }
+  a.classList.toggle("avec-avatar", avatar);
   a.classList.add("avec-texte");
   a.classList.toggle("connecte", connecte);   // style.css : connecté, le personnage seul sur ordinateur
+  a.title = p.pseudo ? "Profil de " + p.pseudo : "Mon profil";
+  a.dataset.etuis = etuis.join("");
+  if (vetu) a.dataset.vetu = vetu; else delete a.dataset.vetu;
   a.setAttribute("aria-label", (connecte ? "Mon profil, " + texte.textContent : "Mon profil : créer ton compte") +
     (serie ? ", série de " + serie + (serie > 1 ? " jours" : " jour") : "") +
     (etuis.length ? ", " + etuis.length + (etuis.length > 1 ? " étuis à ouvrir" : " étui à ouvrir") : "") +
     (demandes ? (demandes > 1 ? ", " + demandes + " demandes d'ami" : ", une demande d'ami") : ""));
+  garderIcone(a);
+}
+// La copie que fond.js pose dans le menu à la page suivante, avant l'affichage : h le dessin, c les classes, l le texte lu,
+// t celui du survol, d les données
+function garderIcone(a) {
+  const classes = [...a.classList].filter(c => c !== "actif").join(" "), d = {};
+  for (const k of ["etuis", "vetu", "demandes"]) if (a.dataset[k]) d[k] = a.dataset[k];
+  const copie = JSON.stringify({ h: a.innerHTML, c: classes, l: a.getAttribute("aria-label"), t: a.title, d });
+  if (lireTexte("entete") !== copie) ecrireTexte("entete", copie);
 }
 // ---------- Ce que la page compte.html affiche ----------
 // Les messages du compte (ui.etat) vont là où l'élève regarde : sans compte, sous la carte « Garde ta progression » ;
@@ -217,41 +243,7 @@ ui.sauvegarde(!!lireTexte("compte-uid"));
 
 const icone = ajouterIcone();
 
-// « Vous êtes prof ? » : mène à pour-les-profs.html. Sur grand écran, dans la barre du haut, à gauche du menu ;
-// jusqu’à 1300 px, sur une ligne juste sous la barre (le menu prend déjà toute la largeur ; sous 961 px, c'est le profil à côté du logo).
-// Absent des pages des profs et chez un élève qui a rejoint une classe.
-// Connecté avec un compte prof (4 déc. 2026, demande de David) : le même lien devient « Espace prof », vers prof.html.
-function ajouterLienProf() {
-  const entete = document.querySelector(".entete"), nav = entete && entete.querySelector("nav");
-  if (!nav || document.querySelector(".lien-prof")) return;
-  if (/(pour-les-profs|prof|gestion)\.html$/.test(location.pathname) || lire("classe").code) return;
-  // Déjà reconnu prof dans cet onglet (Prof.estProf, plus bas) : « Espace prof » d'emblée, sans passer par « Vous êtes prof ? »
-  let dejaProf = false;
-  try { dejaProf = /:1$/.test(sessionStorage.getItem("compte-prof") || ""); } catch (e) {}
-  const a = document.createElement("a");
-  a.href = dejaProf ? "prof.html" : "pour-les-profs.html";
-  a.className = dejaProf ? "lien-prof espace-prof" : "lien-prof";     // espace-prof : en bouton (style.css)
-  a.textContent = dejaProf ? "Espace prof" : "Vous êtes prof ?";
-  const petit = matchMedia("(max-width: 1300px)");   // 1120 px avant l'onglet « Histoire » (19 déc. 2026)
-  const placer = () => { if (petit.matches) entete.after(a); else entete.insertBefore(a, nav); };
-  placer();
-  petit.addEventListener("change", placer);
-}
-// « Packs » : lien vers la page de vente des PDF (pdf-u5.html, qui mène aux autres épreuves). Visible au téléphone seulement (style.css), sous l'en-tête,
-// où il remplace « Vous êtes prof ? » ; sur ordinateur, « Pack » est dans le menu. Ajouté AVANT le lien prof, pour que celui-ci
-// reste collé à l'en-tête (.entete + .lien-prof). Absent de la page de vente elle-même.
-function ajouterLienPack() {
-  const entete = document.querySelector(".entete");
-  if (!entete || !entete.querySelector("nav") || document.querySelector(".lien-pack") || /pdf-u5\.html$/.test(location.pathname)) return;
-  const a = document.createElement("a");
-  a.href = "pdf-u5.html";
-  a.className = "lien-pack";
-  a.textContent = "Packs";
-  entete.after(a);
-}
-ajouterLienPack();
-ajouterLienProf();
-
+// « Vous êtes prof ? » (ou « Espace prof ») et « Packs » sont posés par fond.js, avant l'affichage.
 // Le lien suit le compte : Prof.estProf (une lecture par onglet, gardée dans sessionStorage « compte-prof »).
 // Déconnecté : on oublie la réponse, pour que la page suivante ne parte pas sur « Espace prof ».
 window.addEventListener("compte-change", async e => {
@@ -293,6 +285,74 @@ majCompteurRevision();
 window.addEventListener("progression-modifiee", majCompteurRevision);
 window.addEventListener("progression-modifiee", () => icone && majIcone(icone));
 
+// ---------- Le formulaire par e-mail : ce qui marche sans attendre Firebase (compte.html, classe.html, prof.html) ----------
+const formEmail = document.getElementById("form-email");
+let inscription = false;           // « Créer un compte » ou « J'ai un compte »
+if (formEmail) {
+  const champMdp = document.getElementById("champ-mdp");
+  const choisirOnglet = nouvelleInscription => {
+    inscription = nouvelleInscription;
+    document.getElementById("onglet-connexion").setAttribute("aria-selected", !inscription);
+    document.getElementById("onglet-inscription").setAttribute("aria-selected", inscription);
+    document.getElementById("valider-email").textContent = inscription ? "Créer mon compte" : "Se connecter";
+    champMdp.autocomplete = inscription ? "new-password" : "current-password";
+    document.getElementById("regle-mdp").hidden = !inscription;
+    document.getElementById("mdp-oublie").hidden = inscription;
+  };
+  document.getElementById("onglet-connexion").onclick = () => { choisirOnglet(false); ui.etat(""); };
+  document.getElementById("onglet-inscription").onclick = () => { choisirOnglet(true); ui.etat(""); };
+  // « Créer un compte » d'abord : venu de « Créer mon compte » (accueil, bilan, carte du profil),
+  // ou navigateur qui ne s'est jamais connecté. Sinon « J'ai un compte ».
+  choisirOnglet(location.hash === "#creer-compte" || lireTexte("compte-connu") !== "1");
+  document.getElementById("voir-mdp").onclick = () => {
+    const visible = champMdp.type === "text";
+    champMdp.type = visible ? "password" : "text";
+    document.getElementById("voir-mdp").setAttribute("aria-label", visible ? "Afficher le mot de passe" : "Masquer le mot de passe");
+  };
+}
+// Navigateur intégré d'une appli (Instagram, Facebook, TikTok) : Google y bloque sa connexion.
+// On cache « Continuer avec Google », on explique comment ouvrir le site dans Safari ou Chrome, et on propose
+// de copier le lien. L'e-mail reste possible ici ; le reste du site marche sans compte.
+const bGoogle = document.getElementById("bouton-connexion");
+const navigateurApp = /Instagram|FBAN|FBAV|FB_IAB|TikTok|musical_ly|BytedanceWebview/i.test(navigator.userAgent);
+const blocApp = document.getElementById("navigateur-app");
+if (navigateurApp && blocApp && bGoogle) {
+  blocApp.hidden = false;
+  bGoogle.hidden = true;
+  const bCopier = document.getElementById("copier-lien-compte"), etatCopie = document.getElementById("copier-lien-etat");
+  // Sur la page d'une classe ou l'espace prof, on copie la page elle-même (avec le code de la classe)
+  const lien = /\/(classe|prof)\.html$/.test(location.pathname) ? location.href : "https://opticonversion.fr/compte.html";
+  bCopier.addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(lien); etatCopie.textContent = "Lien copié. Colle-le dans Safari ou Chrome."; }
+    catch (e) { etatCopie.textContent = "Copie impossible ici. Le lien : " + lien; }
+  });
+}
+// Un doigt plus rapide que Firebase : le bouton touché avant qu'il soit là est retenu, et repart tout seul quand il arrive.
+const enAvance = {
+  gestes: [["bouton-connexion", "click"], ["form-email", "submit"], ["mdp-oublie", "click"]].map(([id, geste]) => {
+    const el = document.getElementById(id), g = { el, geste, touche: false };
+    g.retenir = e => {
+      e.preventDefault();
+      enAvance.gestes.forEach(x => { x.touche = x === g; });
+      ui.etat("Un instant, la connexion arrive…");
+      lancerCompte();
+    };
+    if (el && FIREBASE_CONFIG) el.addEventListener(geste, g.retenir);
+    return g;
+  }),
+  // Firebase est là, ses boutons sont branchés : on rejoue le dernier geste (à faire juste après les avoir branchés)
+  rejouer() {
+    enAvance.gestes.forEach(g => { if (g.el) g.el.removeEventListener(g.geste, g.retenir); });
+    const g = enAvance.gestes.find(x => x.touche);
+    enAvance.oublier();
+    if (!g) return;
+    ui.etat("");
+    (g.geste === "submit" ? document.getElementById("valider-email") : g.el).click();
+  },
+  oublier() { enAvance.gestes.forEach(g => { g.touche = false; }); }
+};
+
+let lancerCompte = () => {};       // démarre Firebase s'il ne l'est pas encore (plus bas)
 if (!FIREBASE_CONFIG) {
   // Pas encore branché : la page compte l'explique, le reste du site ne change pas.
   const dehors = document.getElementById("compte-deconnecte");
@@ -314,12 +374,29 @@ if (!FIREBASE_CONFIG) {
       ui.etat("Ton compte ne répond pas pour le moment (réseau ?). Recharge la page ; si ça continue, reconnecte-toi.");
     }, 15000);
   }
-  const lancer = () => demarrer().catch(err => {
-    console.error(err);
-    ui.etat("La connexion est indisponible pour le moment. Ta progression reste gardée dans ce navigateur.");
-    window.addEventListener("online", lancer, { once: true });
-  });
-  lancer();
+  let lancee = false;
+  lancerCompte = () => {
+    if (lancee) return;
+    lancee = true;
+    demarrer().catch(err => {
+      console.error(err);
+      lancee = false;                  // on réessaie au retour du réseau, ou quand l'élève touche un bouton du compte
+      enAvance.oublier();
+      ui.etat("La connexion est indisponible pour le moment. Ta progression reste gardée dans ce navigateur.");
+      window.addEventListener("online", lancerCompte, { once: true });
+    });
+  };
+  // Tout de suite : un élève connecté, les pages du compte, des amis et des classes, une série envoyée par un lien
+  // (qcm.html#serie/…, #devoir/…, #creer…). Pour les autres (sans compte), Firebase pèse autant que la page et ne leur
+  // sert pas encore : il attend que tout soit affiché et le téléphone tranquille (3 secondes au plus).
+  const presse = () => !!lireTexte("compte-uid") || /(compte|amis|classe|prof|gestion)\.html$/.test(location.pathname) ||
+    /^#(serie|devoir|creer|modifier)\b/.test(location.hash);
+  if (presse()) lancerCompte();
+  else {
+    const tranquille = () => (window.requestIdleCallback || (f => setTimeout(f, 700)))(lancerCompte, { timeout: 3000 });
+    if (document.readyState === "complete") tranquille(); else window.addEventListener("load", tranquille, { once: true });
+    window.addEventListener("hashchange", () => { if (presse()) lancerCompte(); });
+  }
 }
 
 // Lettre des nouveautés (lettre.js) : inscription d'une adresse e-mail, sans compte.
@@ -335,6 +412,7 @@ window.inscrireLettre = async (email, source) => {
   try { envois = JSON.parse(localStorage.getItem("lettre-envois") || "[]").filter(t => maintenant - t < 864e5); } catch (e) {}
   if (envois.length >= 3) throw Object.assign(new Error("limite"), { code: "limite-jour" });
   const attente = new Promise((_, non) => setTimeout(() => non(Object.assign(new Error("reseau"), { code: "reseau" })), 12000));
+  lancerCompte();
   const { F, db } = await Promise.race([firebase, attente]);
   await Promise.race([F.addDoc(F.collection(db, "lettre"), { email: adresse, source: String(source || "").slice(0, 40), date: F.serverTimestamp() }), attente]);
   envois.push(maintenant);
@@ -352,7 +430,7 @@ window.SeriesEnLigne = (() => {
   const LETTRES = "abcdefghijkmnpqrstuvwxyz23456789";
   const erreur = code => Object.assign(new Error(code), { code });
   const tirer = n => Array.from(crypto.getRandomValues(new Uint32Array(n)), x => LETTRES[x % LETTRES.length]).join("");
-  const pret = () => Promise.race([firebase, new Promise((_, non) => setTimeout(() => non(erreur("reseau")), 12000))]);
+  const pret = () => { lancerCompte(); return Promise.race([firebase, new Promise((_, non) => setTimeout(() => non(erreur("reseau")), 12000))]); };
   const moi = () => { if (!window.compteUid) throw erreur("compte"); return window.compteUid; };
   // Les identifiants de photo cités par les questions (contenu = { v: 2, elements: [{ site } | { eleve: { …, photo } }] })
   const photosDe = contenu => (contenu && Array.isArray(contenu.elements) ? contenu.elements : [])
@@ -445,7 +523,7 @@ window.MesSeries = (() => {
   const LETTRES = "abcdefghijkmnpqrstuvwxyz23456789";
   const erreur = code => Object.assign(new Error(code), { code });
   const tirer = n => Array.from(crypto.getRandomValues(new Uint32Array(n)), x => LETTRES[x % LETTRES.length]).join("");
-  const pret = () => Promise.race([firebase, new Promise((_, non) => setTimeout(() => non(erreur("reseau")), 12000))]);
+  const pret = () => { lancerCompte(); return Promise.race([firebase, new Promise((_, non) => setTimeout(() => non(erreur("reseau")), 12000))]); };
   const moi = () => { if (!window.compteUid) throw erreur("compte"); return window.compteUid; };
   const lireJSON = t => { try { return JSON.parse(t); } catch (e) { return null; } };
   const millis = t => (t && typeof t.toMillis === "function" ? t.toMillis() : 0);
@@ -573,7 +651,7 @@ window.MesSeries = (() => {
 
 async function demarrer() {
   // Les trois morceaux du SDK en même temps (avant le 4 déc. : l'un après l'autre, sensible sur un téléphone).
-  // prof.html, classe.html et qcm.html les annoncent aussi dans leur <head> (modulepreload, même VERSION_SDK).
+  // prof.html et classe.html les annoncent aussi dans leur <head> (modulepreload, même VERSION_SDK).
   const [{ initializeApp }, A, F] = await Promise.all([
     import(SDK + "firebase-app.js"), import(SDK + "firebase-auth.js"), import(SDK + "firebase-firestore.js")]);
 
@@ -1592,22 +1670,6 @@ async function demarrer() {
 
   // ---------- Boutons de la page compte.html ----------
   const bConnexion = document.getElementById("bouton-connexion");
-  // Navigateur intégré d'une appli (Instagram, Facebook, TikTok) : Google y bloque sa connexion.
-  // On cache « Continuer avec Google », on explique comment ouvrir le site dans Safari ou Chrome, et on propose
-  // de copier le lien. L'e-mail reste possible ici ; le reste du site marche sans compte.
-  const navigateurApp = /Instagram|FBAN|FBAV|FB_IAB|TikTok|musical_ly|BytedanceWebview/i.test(navigator.userAgent);
-  const blocApp = document.getElementById("navigateur-app");
-  if (navigateurApp && blocApp && bConnexion) {
-    blocApp.hidden = false;
-    bConnexion.hidden = true;
-    const bCopier = document.getElementById("copier-lien-compte"), etatCopie = document.getElementById("copier-lien-etat");
-    // Sur la page d'une classe ou l'espace prof, on copie la page elle-même (avec le code de la classe)
-    const lien = /\/(classe|prof)\.html$/.test(location.pathname) ? location.href : "https://opticonversion.fr/compte.html";
-    bCopier.addEventListener("click", async () => {
-      try { await navigator.clipboard.writeText(lien); etatCopie.textContent = "Lien copié. Colle-le dans Safari ou Chrome."; }
-      catch (e) { etatCopie.textContent = "Copie impossible ici. Le lien : " + lien; }
-    });
-  }
   if (bConnexion) bConnexion.addEventListener("click", async () => {
     try { await A.signInWithPopup(auth, fournisseur); }
     catch (e) {
@@ -1644,33 +1706,10 @@ async function demarrer() {
   };
   const message = e => MESSAGES[e && e.code] || "Ça n'a pas marché. Réessaie dans un instant.";
 
-  const formEmail = document.getElementById("form-email");
   if (formEmail) {
-    let inscription = false;
     const champEmail = document.getElementById("champ-email");
     const champMdp = document.getElementById("champ-mdp");
     const valider = document.getElementById("valider-email");
-    const choisirOnglet = nouvelleInscription => {
-      inscription = nouvelleInscription;
-      document.getElementById("onglet-connexion").setAttribute("aria-selected", !inscription);
-      document.getElementById("onglet-inscription").setAttribute("aria-selected", inscription);
-      valider.textContent = inscription ? "Créer mon compte" : "Se connecter";
-      champMdp.autocomplete = inscription ? "new-password" : "current-password";
-      document.getElementById("regle-mdp").hidden = !inscription;
-      document.getElementById("mdp-oublie").hidden = inscription;
-      ui.etat("");
-    };
-    document.getElementById("onglet-connexion").onclick = () => choisirOnglet(false);
-    document.getElementById("onglet-inscription").onclick = () => choisirOnglet(true);
-    // « Créer un compte » d'abord : venu de « Créer mon compte » (accueil, bilan, carte du profil),
-    // ou navigateur qui ne s'est jamais connecté. Sinon « J'ai un compte ».
-    if (location.hash === "#creer-compte" || lireTexte("compte-connu") !== "1") choisirOnglet(true);
-    document.getElementById("voir-mdp").onclick = () => {
-      const visible = champMdp.type === "text";
-      champMdp.type = visible ? "password" : "text";
-      document.getElementById("voir-mdp").setAttribute("aria-label", visible ? "Afficher le mot de passe" : "Masquer le mot de passe");
-    };
-
     formEmail.addEventListener("submit", async e => {
       e.preventDefault();
       const email = champEmail.value.trim(), mdp = champMdp.value;
@@ -1797,4 +1836,5 @@ async function demarrer() {
       }
     });
   }
+  enAvance.rejouer();
 }

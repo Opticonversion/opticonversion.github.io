@@ -43,6 +43,7 @@ const Coffre = (() => {
     "erreurs-types":        { efface: true,  quoi: "type de la dernière erreur de chaque question ratée" },
     "seance-passee":        { efface: true,  quoi: "séance du jour déjà faite" },
     "rappel":               { efface: true,  quoi: "rappel d'agenda choisi" },
+    "entete":               { efface: true,  quoi: "dessin de ton profil dans le menu du haut (personnage, flamme, étui à ouvrir), pour l'afficher dès l'ouverture de la page suivante" },
     "invitation-compte":    { efface: true,  quoi: "invitation à créer un compte déjà montrée" },
     "invitation-jour":      { efface: true,  quoi: "invitation déjà montrée aujourd'hui" },
     "accueil":              { efface: true,  quoi: "première ouverture de l'accueil déjà faite" },

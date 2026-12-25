@@ -3728,10 +3728,12 @@ html.recherche-ouverte { overflow: hidden; }
 .bilan-dit.bilan-dit .bulle-diosl::after { left: auto; right: -12px; transform: scaleX(-1); }
 
 /* Démarrage (index.html, demarrage.js) : plein écran, sans menu, une colonne de téléphone même sur ordinateur.
-   Tant qu'il n'est pas ouvert (scripts en defer), la page reste cachée un instant : pas d'accueil qui clignote avant lui.
-   S'il ne s'ouvre pas, l'écran « Cinq questions pour commencer » apparaît (secours). */
-html[data-accueil="premier"]:not(.demarrage-ouvert) body > * { animation: dm-attente 0s 1.2s backwards; }
-@keyframes dm-attente { from, to { visibility: hidden; } }
+   Son premier écran est écrit dans index.html : il s'affiche avec la page (html.demarrage-ouvert, posé dans le <head>), et DioSL
+   y arrive du bas, en image fixe, avant que demarrage.js lui donne vie. Si le script ne vient pas, il est enlevé et l'écran
+   « Cinq questions pour commencer » apparaît (secours). */
+html:not([data-accueil="premier"]) .demarrage { display: none; }
+.dm-ourson > img { display: block; width: 100%; height: auto; margin-top: calc(-100% * 20 / 260); transform-origin: 50% 94.3%; }
+@media (prefers-reduced-motion: no-preference) { .dm-ourson > img { animation: diosl-arrive .7s cubic-bezier(.2,.9,.25,1.3) both; } }
 html.demarrage-ouvert { overflow: hidden; }
 html.demarrage-ouvert body > :not(.demarrage) { visibility: hidden; }
 .demarrage { position: fixed; inset: 0; z-index: 1000; overflow-y: auto; background: var(--fond); overscroll-behavior: contain; }

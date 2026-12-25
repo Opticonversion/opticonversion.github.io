@@ -15,6 +15,12 @@ main.page-b > .tete-doree { position: relative; overflow: hidden; max-width: non
 .tete-doree .sous-titre { max-width: min(25em, 100% - 610px); margin: 0; font-size: 1.16rem; font-weight: 600; line-height: 1.4; color: var(--encre); }
 .tete-doree .tete-compagnon { position: absolute; z-index: 2; right: 420px; bottom: 14px; width: 172px; height: auto; }
 .tete-doree .tete-compagnon svg.diosl, .tete-doree .tete-compagnon svg { display: block; width: 100%; height: auto; overflow: visible; }
+/* Avant que le personnage bouge (compagnon-vivant.js), son image fixe, à la même place : img/tete-diosl-<pose>.svg a 20 unités de
+   plus en haut que le dessin animé (260 × 350 au lieu de 260 × 330), elle est donc remontée d'autant quand elle tient par le haut.
+   L'élève a un autre personnage, ou porte une monture (html[data-perso], fond.js) : sa place reste vide le temps qu'il arrive. */
+html[data-perso] img.tete-compagnon[data-debout] { visibility: hidden; }
+/* Mes amis sans compte : la carte d'exemple arrive avec les scripts, le pied de page l'attend au lieu de sauter vers le bas */
+.page-amis:has(#bloc-exemple:not([hidden]) > #exemple-deconnecte:empty) ~ footer { visibility: hidden; }
 .tableau { position: absolute; z-index: 3; right: 0; top: 52px; width: 376px; padding: 20px 26px 26px; background: var(--carte); color: var(--texte); border-radius: 24px; }
 .tableau h2 { margin: 0; font-size: 1.5rem; line-height: 1.15; }
 .tableau p { margin: 6px 0 0; color: var(--doux); font-size: 1rem; line-height: 1.4; }
@@ -45,6 +51,7 @@ body:has(> main.page-b) > :is(.lien-prof, .lien-pack) { position: absolute; z-in
   .tete-doree h1, .tete-doree:not(:has(.tableau)) :is(h1, .sous-titre) { max-width: calc(100% - 104px); } .tete-doree h1 { margin-bottom: 8px; font-size: 2.25rem; }
   .tete-doree .sous-titre, .tete-doree:not(:has(.tableau)) .sous-titre { max-width: calc(100% - 104px); font-size: 1rem; }
   .tete-doree .tete-compagnon, .tete-doree:not(:has(.tableau)) .tete-compagnon { right: 0; top: 14px; bottom: auto; width: 92px; }
+  .tete-doree:not(.tete-bande) img.tete-compagnon[src*="tete-diosl"] { transform: translateY(calc(-100% * 20 / 350)); }
   .tableau { position: relative; right: auto; top: auto; width: auto; margin-top: 18px; padding: 15px 16px 18px; border-radius: 20px; }
   .tableau h2 { font-size: 1.25rem; } .tableau-rang strong { font-size: 1.5rem; }
   .tableau .bouton { margin-top: 12px; padding: 12px; font-size: 1.12rem; }
@@ -477,6 +484,7 @@ html:not(.vue-vitrine) :is(.tete-vitrine, .vitrine-complete), html.vue-vitrine m
 .bande { position: relative; z-index: 2; display: flex; align-items: end; gap: 10px; max-width: 700px; margin: 0; padding: 14px 4px 0; list-style: none; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; } .bande::-webkit-scrollbar { display: none; }
 .bande-place { flex: 0 1 132px; min-width: 88px; text-align: center; } .bande-place[hidden] { display: none; }
 .bande-place img, .tete-bande.tete-bande .bande .tete-compagnon { position: static; display: block; width: 100%; height: auto; margin: 0; }
+.tete-bande.tete-bande .bande img.tete-compagnon[src*="tete-diosl"] { margin-top: calc(-100% * 20 / 260); }
 .bande-place button { display: block; position: relative; width: 100%; margin: 0; padding: 0; font: inherit; color: inherit; background: none; border: 0; border-radius: 16px; cursor: pointer; }
 .bande-place button:focus-visible { outline: 3px solid var(--encre); outline-offset: -3px; }
 .bande-nom { display: block; height: 34px; margin-top: 3px; padding: 0 2px; overflow: hidden; font: 800 1rem/34px var(--titre); color: var(--encre); white-space: nowrap; text-overflow: ellipsis; }

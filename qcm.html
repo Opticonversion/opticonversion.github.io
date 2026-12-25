@@ -20,7 +20,7 @@
 <!-- fin du partage -->
 <meta name="theme-color" content="#edc063">
 <meta name="color-scheme" content="light"><style>html { background: #fff8ea; } html[data-fond="nuit"] { background: #111722; }</style><!-- fond crème dès la première image : pas de flash entre deux pages -->
-<script src="fond.js?v=0e22dfe2" data-attente></script>
+<script src="fond.js?v=635cc520" data-attente></script>
 <link rel="icon" href="img/icone-onglet-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="img/icone-onglet.svg" type="image/svg+xml">
 <link rel="preload" href="polices/atkinson-hyperlegible-next.woff2" as="font" type="font/woff2" crossorigin>
@@ -33,15 +33,13 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Opticonversion">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<!-- Firebase (compte.js, VERSION_SDK) : téléchargé dès l'ouverture, en même temps que le reste de la page -->
-<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js">
-<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
-<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js">
-<link rel="stylesheet" href="style.css?v=23c38a95">
+<!-- Firebase (compte.js, VERSION_SDK) : téléchargé dès l'ouverture seulement quand la page en a besoin tout de suite, une série ou un devoir ouverts par leur lien -->
+<script>if (/^#(serie|devoir|creer|modifier)\b/.test(location.hash)) for (const f of ["app", "auth", "firestore"]) { const l = document.createElement("link"); l.rel = "modulepreload"; l.href = "https://www.gstatic.com/firebasejs/10.12.2/firebase-" + f + ".js"; document.head.append(l); }</script>
+<link rel="stylesheet" href="style.css?v=eeeea914">
 <link rel="stylesheet" href="qcm.css?v=3fef8386">
 <!-- Espace prof en clair (4 déc. 2026) : l'écran où un prof crée ou modifie une série de classe (#creer/classe/CODE, #mes-series/classe/CODE,
      #modifier/classe/CODE/id) passe dans le monde clair de prof.html. La feuille ne compte que sur ces adresses. -->
-<link rel="stylesheet" href="prof.css?v=a8735e41" media="not all" id="feuille-prof">
+<link rel="stylesheet" href="prof.css?v=38cb19f5" media="not all" id="feuille-prof">
 <script>(function () { function monde() { var c = /^#(creer|modifier|mes-series)\/classe\//.test(location.hash), h = document.documentElement, l = document.getElementById("feuille-prof"); if (c) h.setAttribute("data-monde", "classe"); else h.removeAttribute("data-monde"); if (l) l.media = c ? "all" : "not all"; } monde(); addEventListener("hashchange", monde); })();</script>
 </head>
 <body>
@@ -131,51 +129,51 @@
 
 <!-- On charge d'abord les questions et les vidéos, puis le moteur qui les affiche -->
 
-<script src="videos.js?v=3f2ec5a5"></script>
-<script src="epreuves.js?v=0ffb53e9"></script>
-<script src="catalogue.js?v=9842205d"></script>
-<script src="dessins-themes.js?v=bbf19907"></script>
-<script src="questions-U41.js?v=cbbc880b"></script>
-<script src="questions-U42.js?v=4fc15d60"></script>
-<script src="questions-U43.js?v=9eda0b75"></script>
-<script src="questions-U5.js?v=e2d9b2a9"></script>
-<script src="questions-U3.js?v=9da95e67"></script>
+<script src="videos.js?v=3f2ec5a5" fetchpriority="low"></script>
+<script src="epreuves.js?v=0ffb53e9" fetchpriority="low"></script>
+<script src="catalogue.js?v=9842205d" fetchpriority="low"></script>
+<script src="dessins-themes.js?v=bbf19907" fetchpriority="low"></script>
+<script src="questions-U41.js?v=cbbc880b" fetchpriority="low"></script>
+<script src="questions-U42.js?v=4fc15d60" fetchpriority="low"></script>
+<script src="questions-U43.js?v=9eda0b75" fetchpriority="low"></script>
+<script src="questions-U5.js?v=e2d9b2a9" fetchpriority="low"></script>
+<script src="questions-U3.js?v=9da95e67" fetchpriority="low"></script>
 <!-- Sujets blancs (#U5/sujet) : un fichier par épreuve, après les questions ; un fichier absent ne casse rien -->
-<script src="sujets-U5.js?v=cdb57d8d"></script>
-<script src="sujets-U3.js?v=57dee90f"></script>
-<script src="sujets-U42.js?v=c6f50368"></script>
-<script src="sujets-U43.js?v=dfefbcf9"></script>
-<script src="sujets-U41.js?v=85599410"></script>
+<script src="sujets-U5.js?v=cdb57d8d" fetchpriority="low"></script>
+<script src="sujets-U3.js?v=57dee90f" fetchpriority="low"></script>
+<script src="sujets-U42.js?v=c6f50368" fetchpriority="low"></script>
+<script src="sujets-U43.js?v=dfefbcf9" fetchpriority="low"></script>
+<script src="sujets-U41.js?v=85599410" fetchpriority="low"></script>
 <!-- Questions d'entraînement (mêmes notions, autres chiffres) : chargées ici seulement, hors Essentiel -->
-<script src="entrainement-U41.js?v=d9f68db4"></script>
-<script src="entrainement-U42.js?v=29ad520f"></script>
-<script src="entrainement-U43.js?v=cd6c8407"></script>
-<script src="entrainement-U5.js?v=744cb31e"></script>
-<script src="entrainement-U3.js?v=009e8e26"></script>
+<script src="entrainement-U41.js?v=d9f68db4" fetchpriority="low"></script>
+<script src="entrainement-U42.js?v=29ad520f" fetchpriority="low"></script>
+<script src="entrainement-U43.js?v=cd6c8407" fetchpriority="low"></script>
+<script src="entrainement-U5.js?v=744cb31e" fetchpriority="low"></script>
+<script src="entrainement-U3.js?v=009e8e26" fetchpriority="low"></script>
 <!-- Fiches « Spécificités » (facultatives : la page marche sans elles) -->
 <!-- Niveaux de l'Atelier (pour compter niveaux et étoiles sur la page de l'épreuve) -->
-<script src="traces-U42.js?v=6b6df119"></script>
-<script src="traces-U43.js?v=5a77250b"></script>
-<script src="traces-U5.js?v=6c873d8a"></script>
-<script src="specificites-U41.js?v=bd5cd703"></script>
-<script src="specificites-U42.js?v=33080df6"></script>
-<script src="specificites-U43.js?v=d64dab99"></script>
-<script src="specificites-U5.js?v=67020765"></script>
-<script src="specificites-U3.js?v=df9dbcdc"></script>
-<script src="coffre.js?v=9c3cf44c"></script>
-<script src="icones-matieres.js?v=22087986"></script>
-<script src="essentiel.js?v=062e4b77"></script>
-<script src="rythme.js?v=a208cae7"></script>
-<script src="diosl-anime.js?v=dffd9af8"></script>
-<script src="linouche-anime.js?v=fdc25189"></script>
-<script src="compagnons-anime.js?v=3faac8ae"></script>
+<script src="traces-U42.js?v=6b6df119" fetchpriority="low"></script>
+<script src="traces-U43.js?v=5a77250b" fetchpriority="low"></script>
+<script src="traces-U5.js?v=6c873d8a" fetchpriority="low"></script>
+<script src="specificites-U41.js?v=bd5cd703" fetchpriority="low"></script>
+<script src="specificites-U42.js?v=33080df6" fetchpriority="low"></script>
+<script src="specificites-U43.js?v=d64dab99" fetchpriority="low"></script>
+<script src="specificites-U5.js?v=67020765" fetchpriority="low"></script>
+<script src="specificites-U3.js?v=df9dbcdc" fetchpriority="low"></script>
+<script src="coffre.js?v=7d99ff61" fetchpriority="low"></script>
+<script src="icones-matieres.js?v=22087986" fetchpriority="low"></script>
+<script src="essentiel.js?v=062e4b77" fetchpriority="low"></script>
+<script src="rythme.js?v=a208cae7" fetchpriority="low"></script>
+<script src="diosl-anime.js?v=dffd9af8" fetchpriority="low"></script>
+<script src="linouche-anime.js?v=fdc25189" fetchpriority="low"></script>
+<script src="compagnons-anime.js?v=3faac8ae" fetchpriority="low"></script>
 <!-- Les étuis surprise et les 115 autres montures (montures.js, etuis.js) : rien n'est téléchargé avant d'en avoir besoin -->
 <template id="etuis-a-charger"><link rel="stylesheet" href="etui-scene.css?v=68e0ff2d"><script src="etui-scene.js?v=d675cf43"></script><link rel="stylesheet" href="montures-2.css?v=996dc84a"><script src="montures-2.js?v=d118fe7e"></script></template>
-<script src="montures.js?v=88be0f37"></script>
-<script src="etuis.js?v=ac17c63c"></script>
-<script src="montures-anime.js?v=d3cbac5f"></script>
-<script src="schemas-questions.js?v=2d948073"></script>
-<script src="dessin-vivant.js?v=2730b3fa"></script>
+<script src="montures.js?v=88be0f37" fetchpriority="low"></script>
+<script src="etuis.js?v=ac17c63c" fetchpriority="low"></script>
+<script src="montures-anime.js?v=d3cbac5f" fetchpriority="low"></script>
+<script src="schemas-questions.js?v=2d948073" fetchpriority="low"></script>
+<script src="dessin-vivant.js?v=2730b3fa" fetchpriority="low"></script>
 <!-- Dessins des corrections : chargés par schemas-questions.js, seulement pour l'épreuve ouverte -->
 <template id="schemas-a-charger">
 <script src="schemas-objets.js?v=4fdd89bd"></script>
@@ -186,13 +184,13 @@
 <script src="schemas-questions-U3.js?v=6f3cc630"></script>
 </template>
 <!-- Examen blanc chronométré (#U5/examen) : avant le script de la page, qui l'ouvre dès le chargement -->
-<script src="examen.js?v=67905654"></script>
-<script src="calculette.js?v=481476d2"></script>
-<script src="atelier-calculatrice.js?v=e8bc793f"></script>
-<script src="optique.js?v=968042ca"></script>
-<script src="traces-controle.js?v=1abad619"></script>
-<script src="creer-trace.js?v=fbb47353"></script>
-<script src="series.js?v=805da65c"></script>
+<script src="examen.js?v=67905654" fetchpriority="low"></script>
+<script src="calculette.js?v=481476d2" fetchpriority="low"></script>
+<script src="atelier-calculatrice.js?v=e8bc793f" fetchpriority="low"></script>
+<script src="optique.js?v=968042ca" fetchpriority="low"></script>
+<script src="traces-controle.js?v=1abad619" fetchpriority="low"></script>
+<script src="creer-trace.js?v=fbb47353" fetchpriority="low"></script>
+<script src="series.js?v=805da65c" fetchpriority="low"></script>
 <script>
   // ---------------- L'état du QCM ----------------
   let epreuveChoisie = null;   // ex. "U5"
@@ -4153,11 +4151,11 @@
 <script src="lettre.js?v=94b55957" defer></script>
 <script src="compter.js?v=234d3f31" defer></script>
 <script src="vivant.js?v=a68ef2c9" defer></script>
-<script src="recherche.js?v=e286bd53" defer></script>
+<script src="recherche.js?v=87f2b8ea" defer></script>
 <script src="appli.js?v=d46115d9" defer></script>
 <script src="volet-amis.js?v=3ff99fe5" defer></script>
-<script src="sons.js?v=c400d05a" defer></script>
-<script type="module" src="compte.js?v=2dc71af8"></script>
+<script src="sons.js?v=2f241ec8" defer></script>
+<script type="module" src="compte.js?v=dfac42e8"></script>
 <!-- Mesure d'audience anonyme, sans cookies (GoatCounter) -->
 <script data-goatcounter="https://opticonversion.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>

@@ -1,8 +1,8 @@
 // =====================================================================
 // Recherche sur tout le site (validée par David d'après notes/maquettes/recherche/maquette.html)
 // ---------------------------------------------------------------------
-// - Ajoute le bouton « Rechercher » dans l'en-tête (.entete), entre le logo et le menu ;
-//   au téléphone (720 px et moins), une loupe ronde fixée en haut à droite, à gauche du profil.
+// - Le bouton « Rechercher » est dans l'en-tête (.entete), entre le logo et le menu ; au téléphone (720 px et moins),
+//   une loupe ronde fixée en haut à droite, à gauche du profil. fond.js le pose avant l'affichage (Entete).
 // - Un clic, ou la touche / sur ordinateur, ouvre le panneau : thèmes du QCM, définitions,
 //   questions (ordinaires et cas pratiques, jamais l'entraînement), fiches des notions et niveaux de l'Atelier.
 // - Les données : celles déjà chargées par la page ; sinon epreuves.js, catalogue.js, questions-*.js,
@@ -13,10 +13,11 @@
 // Styles : classes recherche-… à la fin de style.css.
 // =====================================================================
 (function () {
-  const entete = document.querySelector(".entete");
-  if (!entete || entete.querySelector(".recherche-bouton")) return;
+  // Le bouton est déjà dans l'en-tête : fond.js l'y pose avant l'affichage, et le range à sa place
+  const entete = document.querySelector(".entete"), bouton = entete && entete.querySelector(".recherche-bouton");
+  if (!bouton || bouton.hasAttribute("aria-expanded")) return;
 
-  const LOUPE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>';
+  const LOUPE = bouton.querySelector("svg").outerHTML;
   const ORDRE = ["U5", "U3", "U42", "U43", "U41"];                 // même ordre que les épreuves du QCM
   const COURT = { U5: "Vision", U3: "Éco", U42: "OGP", U43: "ETSO", U41: "Maths" };
   const PAR_GROUPE = 5;                                              // résultats montrés par groupe avant « Voir les N autres »
@@ -26,47 +27,6 @@
     { cle: "questions", titre: "Questions" },
     { cle: "fiches", titre: "Fiches et Atelier" }
   ];
-
-  // ---------- Le bouton ----------
-  const bouton = document.createElement("button");
-  bouton.type = "button";
-  bouton.className = "recherche-bouton";
-  bouton.setAttribute("aria-label", "Rechercher sur le site");
-  bouton.setAttribute("aria-haspopup", "dialog");
-  bouton.setAttribute("aria-keyshortcuts", "/");
-  bouton.innerHTML = LOUPE + '<span class="recherche-bouton-texte">Rechercher</span><kbd aria-hidden="true">/</kbd>';
-  const nav = entete.querySelector("nav");
-  entete.insertBefore(bouton, entete.querySelector(".lien-prof") && entete.querySelector(".lien-prof").parentNode === entete ? entete.querySelector(".lien-prof") : nav);
-  bouton.addEventListener("click", () => ouvrir());
-
-  // Au téléphone, la loupe se range juste à gauche du profil (fixé en haut à droite, largeur variable)
-  const petit = matchMedia("(max-width: 720px)");
-  let observe = null;
-  // Sur ordinateur, le texte « Rechercher / » s'efface si l'en-tête déborde (menu, profil et « Vous êtes prof ? » déjà larges)
-  function ajusterLargeur() {
-    bouton.classList.remove("compacte");
-    if (petit.matches) return;
-    const bord = entete.getBoundingClientRect().right - parseFloat(getComputedStyle(entete).paddingRight);
-    const nav = entete.querySelector("nav");
-    if (nav && nav.getBoundingClientRect().right > bord + 1) bouton.classList.add("compacte");
-  }
-  function placerLoupe() {
-    ajusterLargeur();
-    const profil = document.querySelector(".entete nav a.lien-compte");
-    if (profil && !observe && "ResizeObserver" in window) { observe = new ResizeObserver(placerLoupe); observe.observe(profil); }
-    if (!petit.matches || !profil) { entete.style.removeProperty("--recherche-droite"); return; }
-    const r = profil.getBoundingClientRect();
-    if (r.width) entete.style.setProperty("--recherche-droite", Math.round(innerWidth - r.left + 6) + "px");
-  }
-  petit.addEventListener("change", placerLoupe);
-  addEventListener("resize", placerLoupe);
-  // compte.js (module) ajoute le profil après ce script : on attend qu'il soit là
-  // compte.js (module) ajoute le profil et « Vous êtes prof ? » après ce script : on suit ce qui change dans l'en-tête
-  placerLoupe();
-  let attente = 0;
-  new MutationObserver(() => { clearTimeout(attente); attente = setTimeout(placerLoupe, 30); })
-    .observe(entete, { childList: true, subtree: true, characterData: true });
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(placerLoupe);
 
   // ---------- Texte simplifié : sans accents, sans majuscules ----------
   const simplifier = t => String(t || "").toLowerCase().replace(/œ/g, "oe").replace(/æ/g, "ae").normalize("NFD")
@@ -439,6 +399,8 @@
     if (!(reglage && reglage.sansFocus)) bouton.focus();
   }
   bouton.setAttribute("aria-expanded", "false");
+  bouton.addEventListener("click", () => ouvrir());
+  if ("attend" in bouton.dataset) ouvrir();              // touchée avant l'arrivée de ce script (fond.js l'a noté)
 
   // La touche / ouvre la recherche (sauf pendant qu'on écrit ailleurs)
   document.addEventListener("keydown", e => {

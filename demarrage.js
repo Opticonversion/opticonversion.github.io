@@ -3,6 +3,7 @@
 // aucune réponse, pas de compte, rien de passé). Plan validé par David le 10 déc. 2026, maquette
 // notes/maquettes/demarrage-duolingo.html. L'élève qui revient et les robots d'indexation voient l'accueil habituel.
 //
+// Le premier écran est écrit dans index.html : il s'affiche avec la page, sans attendre ce fichier.
 // Deux écrans où DioSL se présente, puis 4 questions, une par écran : l'année, la date des écrits (sautée pour
 // « Déjà opticien »), combien de questions par jour, la matière. Puis la première série de 5 questions, sans compte
 // (qcm.html#premiers-pas/U5). Chaque réponse est enregistrée tout de suite, comme dans le profil (où elle se change).
@@ -29,36 +30,27 @@ const Demarrage = (function () {
   }
 
   function ouvrir() {
-    if (typeof DioSL === "undefined" || document.querySelector(".demarrage")) return false;
+    const fond = document.querySelector(".demarrage");
+    if (typeof DioSL === "undefined" || !fond || "vivant" in fond.dataset) return false;
     let demandee = "";
     try { demandee = (new URLSearchParams(location.search).get("matiere") || "").toUpperCase(); } catch (e) {}
     const choix = { annee: lireProfil().annee || "", session: null, objectif: 0, matiere: matiereSeance(demandee) || "" };
 
-    const fond = document.createElement("div");
-    fond.className = "demarrage";
-    fond.setAttribute("role", "dialog");
-    fond.setAttribute("aria-modal", "true");
-    fond.setAttribute("aria-label", "Bienvenue sur Opticonversion");
-    fond.innerHTML =
-      '<div class="dm-colonne">' +
-        '<div class="dm-haut" hidden><button type="button" class="dm-retour" aria-label="Écran précédent">' +
-          '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4 6.5 10l6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' +
-          '<div class="dm-barre" role="progressbar" aria-label="Questions" aria-valuemin="0"><i></i></div></div>' +
-        '<div class="dm-scene"><p class="bulle-diosl" aria-live="polite"></p><div class="dm-ourson"></div></div>' +
-        '<fieldset class="dm-options" tabindex="-1" hidden><legend class="visuellement-cache"></legend></fieldset>' +
-        '<div class="dm-pied"><button type="button" class="bouton bouton-grand dm-continuer">Continuer</button><p class="dm-liens" hidden>' +
-          '<a href="compte.html">J\'ai déjà un compte</a><span aria-hidden="true">·</span><button type="button" class="dm-connais">Je connais le site</button></p></div>' +
-      "</div>";
-    document.body.appendChild(fond);
-    document.documentElement.classList.add("demarrage-ouvert");
+    // Le premier écran est déjà affiché : il est écrit dans index.html, DioSL compris (une image fixe qui arrive du bas).
+    // Le DioSL animé prend sa place dès qu'il a fini d'arriver.
     const $ = s => fond.querySelector(s);
-    const scene = $(".dm-scene"), options = $(".dm-options"), continuer = $(".dm-continuer"), barre = $(".dm-barre");
+    const scene = $(".dm-scene"), options = $(".dm-options"), continuer = $(".dm-continuer"), barre = $(".dm-barre"), image = $(".dm-ourson img");
+    fond.dataset.vivant = "";
     const ourson = DioSL.creer($(".dm-ourson"), { bulle: $(".bulle-diosl") });
+    ourson.svg.style.display = "none";
+    const mouvement = image.getAnimations ? image.getAnimations()[0] : null;
+    let arrivee = Promise.resolve(mouvement ? mouvement.finished.catch(() => {}) : null).then(() => { image.remove(); ourson.svg.style.display = ""; });
     ourson.tic(true);
 
     // Les écrans, dans l'ordre. question : la liste des choix [valeur, texte, petit mot] et la clé du choix
     const ECRANS = [
-      { id: "bonjour", texte: "Moi, c'est DioSL. On révise ton BTS OL ensemble.", geste: () => ourson.arrive().then(ourson.coucou), liens: true },
+      { id: "bonjour", texte: "Moi, c'est DioSL. On révise ton BTS OL ensemble.", liens: true,
+        geste: () => { const la = arrivee || ourson.arrive(); arrivee = null; la.then(ourson.coucou); } },
       { id: "intro", texte: "Quatre questions, puis ta première série.", geste: () => ourson.remonterLunettes() },
       { id: "annee", cle: "annee", texte: "Tu es en quelle année ?", liste: () => ANNEES.map(([v, t]) => [v, t]) },
       { id: "date", cle: "session", saute: () => choix.annee.startsWith("Déjà opticien"), texte: () => phraseDate(choix.session === "?" ? sessionDe(choix.annee) : choix.session),
@@ -163,6 +155,8 @@ const Demarrage = (function () {
     // Entrée sur un choix : on continue (comme le bouton)
     options.addEventListener("keydown", ev => { if (ev.key === "Enter" && !continuer.disabled) { ev.preventDefault(); suivant(1); } });
     montrer(1);
+    // Touché avant l'arrivée de ce script (index.html l'a retenu)
+    if ("attend" in $(".dm-connais").dataset) $(".dm-connais").click(); else if ("attend" in continuer.dataset) suivant(1);
     return true;
   }
   return { ouvrir };

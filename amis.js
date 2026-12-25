@@ -655,8 +655,11 @@
   // ---------- Connexion ----------
   window.addEventListener("compte-change", e => {
     if (e.detail.uid) { montrer("chargement"); charger(); }
-    else afficherDeconnecte();
+    else if ($("amis-deconnecte").hidden) afficherDeconnecte();
   });
+  // Personne n'est connecté dans ce navigateur : la page s'affiche tout de suite, sans attendre la réponse de la connexion
+  // (une fois tous les scripts de la page passés : la carte d'exemple et le mot de l'étui en ont besoin)
+  if (!Coffre.lireTexte("compte-uid")) document.addEventListener("DOMContentLoaded", () => { if (!window.compteUid) afficherDeconnecte(); });
   // Un lien d'invitation ouvert alors que la page est déjà affichée
   window.addEventListener("hashchange", () => {
     invitation = codeDuLien();

@@ -646,7 +646,7 @@ html[data-monde="classe"] .creer-liste li:last-child { border-bottom: 0; }
   .prof-onglets::-webkit-scrollbar, .prof-epreuves::-webkit-scrollbar { display: none; }
   .prof-onglet { flex: none; overflow-wrap: normal; white-space: nowrap; }
   .tete-doree:has(.prof-onglets:not([hidden])) .td-dedans { min-height: 0; padding-bottom: 26px; }
-  .page-prof .tete-doree h1 { min-height: 92px; }
+  .page-prof .tete-doree:has(.prof-onglets:not([hidden])) h1 { min-height: 92px; }
   .prof-entree, .prof-entree:has(> .prof-apercu[hidden]) { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .prof-entree > section, .prof-apercu { padding: 18px 17px 20px; }
   .page-prof h2, .page-gestion h2 { font-size: 1.4rem; }

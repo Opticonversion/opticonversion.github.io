@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#edc063">
 <meta name="color-scheme" content="light"><style>html { background: #fff8ea; } html[data-fond="nuit"] { background: #111722; }</style><!-- fond crème dès la première image : pas de flash entre deux pages -->
-<script src="fond.js?v=0e22dfe2"></script>
+<script src="fond.js?v=635cc520"></script>
 <title>Ta classe · Opticonversion</title>
 <!-- Partage d'un lien (ajouter-balises-partage.py) -->
 <meta property="og:type" content="website">
@@ -35,11 +35,11 @@
 <meta name="apple-mobile-web-app-title" content="Opticonversion">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <!-- Firebase (compte.js, VERSION_SDK) : téléchargé dès l'ouverture, en même temps que le reste de la page -->
-<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js">
-<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
-<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js">
-<link rel="stylesheet" href="style.css?v=23c38a95">
-<link rel="stylesheet" href="pages.css?v=e5d2e725">
+<link rel="modulepreload" fetchpriority="low" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js">
+<link rel="modulepreload" fetchpriority="low" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
+<link rel="modulepreload" fetchpriority="low" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js">
+<link rel="stylesheet" href="style.css?v=eeeea914">
+<link rel="stylesheet" href="pages.css?v=bca8bd61">
 </head>
 <body>
 <header class="entete">
@@ -81,6 +81,8 @@
     </form>
     <p class="aide amis-message" id="code-etat" role="status"></p>
   </section>
+  <!-- Pas de code et personne de connecté dans ce navigateur : cet écran dès la première image (classe.js prend la suite) -->
+  <script>try { if (!location.hash && !["compte-uid", "classe-invitation", "classe"].some(function (c) { return localStorage.getItem(c); })) { document.getElementById("classe-chargement").hidden = true; document.getElementById("classe-sans-code").hidden = false; } } catch (e) {}</script>
 
   <!-- Ce que les profs de la classe verront (avant de rejoindre), ou voient (une fois dedans) -->
   <section id="classe-vu" class="apparait" hidden aria-labelledby="titre-vu">
@@ -118,20 +120,20 @@
 
       <form id="form-email" class="form-compte" novalidate>
         <div class="onglets-compte" role="tablist">
-          <button type="button" role="tab" id="onglet-connexion" aria-selected="true">J'ai un compte</button>
-          <button type="button" role="tab" id="onglet-inscription" aria-selected="false">Créer un compte</button>
+          <button type="button" role="tab" id="onglet-connexion" aria-selected="false">J'ai un compte</button>
+          <button type="button" role="tab" id="onglet-inscription" aria-selected="true">Créer un compte</button>
         </div>
         <label for="champ-email">Adresse e-mail</label>
         <input id="champ-email" type="email" autocomplete="email" inputmode="email" required>
         <label for="champ-mdp">Mot de passe</label>
         <div class="mdp">
-          <input id="champ-mdp" type="password" autocomplete="current-password" minlength="8" required>
+          <input id="champ-mdp" type="password" autocomplete="new-password" minlength="8" required>
           <button type="button" id="voir-mdp" aria-label="Afficher le mot de passe"><span class="ico i-oeil" aria-hidden="true"></span></button>
         </div>
-        <p class="aide" id="regle-mdp" hidden style="margin:4px 0 0">8 caractères minimum.</p>
+        <p class="aide" id="regle-mdp" style="margin:4px 0 0">8 caractères minimum.</p>
         <div class="actions-compte">
-          <button class="bouton" type="submit" id="valider-email">Se connecter</button>
-          <button class="lien-signaler" type="button" id="mdp-oublie">Mot de passe oublié ?</button>
+          <button class="bouton" type="submit" id="valider-email">Créer mon compte</button>
+          <button class="lien-signaler" type="button" id="mdp-oublie" hidden>Mot de passe oublié ?</button>
         </div>
       </form>
     </div>
@@ -211,22 +213,22 @@
 
 <footer><span class="pied-marque"><span>Opticonversion</span></span><span>© 2026</span><span class="pied-liens"><a href="notions.html">Notions</a> <span aria-hidden="true">·</span> <a href="confidentialite.html">Confidentialité</a> <span aria-hidden="true">·</span> <a href="mentions-legales.html">Mentions légales</a> <span aria-hidden="true">·</span> <a href="mailto:opticonversion.bts@gmail.com">Contact</a></span></footer>
 
-<script src="epreuves.js?v=0ffb53e9"></script>
-<script src="catalogue.js?v=9842205d"></script>
-<script src="questions-U41.js?v=cbbc880b"></script>
-<script src="questions-U42.js?v=4fc15d60"></script>
-<script src="questions-U43.js?v=9eda0b75"></script>
-<script src="questions-U5.js?v=e2d9b2a9"></script>
-<script src="questions-U3.js?v=9da95e67"></script>
-<script src="coffre.js?v=9c3cf44c"></script>
-<script src="essentiel.js?v=062e4b77"></script>
-<script src="rythme.js?v=a208cae7"></script>
-<script src="classe.js?v=7d2052bb"></script>
+<script src="epreuves.js?v=0ffb53e9" fetchpriority="low"></script>
+<script src="catalogue.js?v=9842205d" fetchpriority="low"></script>
+<script src="questions-U41.js?v=cbbc880b" fetchpriority="low"></script>
+<script src="questions-U42.js?v=4fc15d60" fetchpriority="low"></script>
+<script src="questions-U43.js?v=9eda0b75" fetchpriority="low"></script>
+<script src="questions-U5.js?v=e2d9b2a9" fetchpriority="low"></script>
+<script src="questions-U3.js?v=9da95e67" fetchpriority="low"></script>
+<script src="coffre.js?v=7d99ff61" fetchpriority="low"></script>
+<script src="essentiel.js?v=062e4b77" fetchpriority="low"></script>
+<script src="rythme.js?v=a208cae7" fetchpriority="low"></script>
+<script src="classe.js?v=e948711c" fetchpriority="low"></script>
 <script src="compter.js?v=234d3f31" defer></script>
 <script src="vivant.js?v=a68ef2c9" defer></script>
-<script src="recherche.js?v=e286bd53" defer></script>
+<script src="recherche.js?v=87f2b8ea" defer></script>
 <script src="appli.js?v=d46115d9" defer></script>
-<script type="module" src="compte.js?v=2dc71af8"></script>
+<script type="module" src="compte.js?v=dfac42e8"></script>
 <!-- Mesure d'audience anonyme, sans cookies (GoatCounter) -->
 <script data-goatcounter="https://opticonversion.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>

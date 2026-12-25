@@ -21,7 +21,7 @@
 
 <meta name="theme-color" content="#edc063">
 <meta name="color-scheme" content="light"><style>html { background: #fff8ea; } html[data-fond="nuit"] { background: #111722; }</style><!-- fond crème dès la première image : pas de flash entre deux pages -->
-<script src="fond.js?v=0e22dfe2"></script>
+<script src="fond.js?v=635cc520"></script>
 <link rel="icon" href="img/icone-onglet-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="img/icone-onglet.svg" type="image/svg+xml">
 <link rel="preload" href="polices/atkinson-hyperlegible-next.woff2" as="font" type="font/woff2" crossorigin>
@@ -34,8 +34,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Opticonversion">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<link rel="stylesheet" href="style.css?v=23c38a95">
-<link rel="stylesheet" href="pages.css?v=e5d2e725">
+<link rel="stylesheet" href="style.css?v=eeeea914">
+<link rel="stylesheet" href="pages.css?v=bca8bd61">
 </head>
 
 <!-- ============================================================
@@ -62,7 +62,7 @@
     <div class="td-dedans">
       <h1>Outils de calcul</h1>
       <p class="sous-titre">Le résultat, avec le calcul écrit ligne par ligne.</p>
-      <img class="tete-compagnon" data-debout data-pose="bouche-fermee" src="img/nounours-bouche-fermee.svg" alt="" width="172" height="190">
+      <img class="tete-compagnon" data-debout data-pose="bouche-fermee" src="img/tete-diosl-bouche-fermee.svg" alt="" width="260" height="350" fetchpriority="high">
     </div>
   </div>
 
@@ -524,9 +524,9 @@
   brancher(["v-sph", "v-cyl", "v-axe", "v-dvo", "v-sens"], calculVerreOeil);
   brancher(["p-puis", "p-dec", "p-dir"], calculPrentice);
 </script>
-<script src="calculateurs.js?v=bf2e2c5b"></script>
-<script src="optique.js?v=968042ca"></script>
-<script src="calculateurs-2.js?v=7d95813a"></script>
+<script src="calculateurs.js?v=bf2e2c5b" fetchpriority="low"></script>
+<script src="optique.js?v=968042ca" fetchpriority="low"></script>
+<script src="calculateurs-2.js?v=7d95813a" fetchpriority="low"></script>
 <script>
   // Un seul outil ouvert à la fois : celui de l'adresse (#prentice, ou une partie d'un outil : #decentrement), sinon le premier.
   // Téléphone : sans outil dans l'adresse, seule la liste est là ; le bouton Retour du téléphone y ramène aussi.
@@ -561,8 +561,8 @@
   }
 </script>
 <!-- Pour afficher le compagnon choisi par l'élève en haut de la page -->
-<script src="coffre.js?v=9c3cf44c"></script>
-<script src="essentiel.js?v=062e4b77"></script>
+<script src="coffre.js?v=7d99ff61" fetchpriority="low"></script>
+<script src="essentiel.js?v=062e4b77" fetchpriority="low"></script>
 <script src="lettre.js?v=94b55957" defer></script>
 <script src="compter.js?v=234d3f31" defer></script>
 <script src="diosl-anime.js?v=dffd9af8" defer></script>
@@ -572,11 +572,11 @@
 <template id="etuis-a-charger"><link rel="stylesheet" href="montures-2.css?v=996dc84a"><script src="montures-2.js?v=d118fe7e"></script></template>
 <script src="montures.js?v=88be0f37" defer></script>
 <script src="compagnon-vivant.js?v=453d08be" defer></script>
-<script src="sons.js?v=c400d05a" data-toucher-seul defer></script>
+<script src="sons.js?v=2f241ec8" data-toucher-seul defer></script>
 <script src="vivant.js?v=a68ef2c9" defer></script>
-<script src="recherche.js?v=e286bd53" defer></script>
+<script src="recherche.js?v=87f2b8ea" defer></script>
 <script src="appli.js?v=d46115d9" defer></script>
-<script type="module" src="compte.js?v=2dc71af8"></script>
+<script type="module" src="compte.js?v=dfac42e8"></script>
 <!-- Mesure d'audience anonyme, sans cookies (GoatCounter) -->
 <script data-goatcounter="https://opticonversion.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
