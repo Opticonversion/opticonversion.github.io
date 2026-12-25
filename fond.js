@@ -6,7 +6,8 @@
    Le choix est gardé dans la clé « fond » : "nuit" ou "jour". Les
    anciennes valeurs ("sombre", "clair") d'avant décembre 2026 valent "jour".
    Les couleurs sombres sont dans style.css (partie 17) et à la fin des autres .css.
-   Plus bas, Entete : le menu du haut complet dès la première image ; Suite : les scripts d'une page, après sa mise en page.
+   Plus bas, Entete : le menu du haut complet dès la première image ; les espaces insécables ; Suite : les scripts d'une page,
+   après sa mise en page.
    ============================================================== */
 const Fond = (() => {
   "use strict";
@@ -260,20 +261,67 @@ const Entete = (() => {
 })();
 
 /* ==============================================================
+   LA PONCTUATION FRANÇAISE NE PASSE PAS SEULE À LA LIGNE
+   Les textes (questions, définitions, pages) sont écrits avec des espaces ordinaires : à l'affichage, celle qui précède un signe
+   double, un point médian ou une unité devient insécable. Seulement ce qui est affiché : ni les données, ni les champs.
+   Ici, et plus dans vivant.js, qui arrive en dernier : la ligne est coupée au bon endroit dès la première image.
+   ============================================================== */
+(() => {
+  "use strict";
+  if (!("MutationObserver" in window)) return;
+  const AVANT = / (?=[:;?!»·%€])/g, APRES = /« /g, UNITE = /(\d) (?=(?:mm|cm|dm|nm|µm|m|δ|Δ|h)(?![A-Za-zÀ-ÿœ\d]))/g;
+  const coller = n => {
+    const t = n.nodeValue;
+    if (t.indexOf(" ") < 0 || !n.parentElement || n.parentElement.closest("script, style, title, textarea, [contenteditable]")) return;
+    const u = t.replace(AVANT, "\u00a0").replace(APRES, "«\u00a0").replace(UNITE, "$1\u00a0");
+    if (u !== t) n.nodeValue = u;
+  };
+  // Avant l'affichage de l'image suivante : on ne voit jamais le texte bouger
+  new MutationObserver(l => {
+    let vu = null;      // un élément est lu avec tout son contenu : ses enfants, annoncés ensuite un par un, ne le sont pas deux fois
+    l.forEach(m => {
+      if (m.type === "characterData") { coller(m.target); return; }
+      m.addedNodes.forEach(e => {
+        if (vu && vu.contains(e)) return;
+        vu = e;
+        if (e.nodeType === 3) { coller(e); return; }
+        if (e.nodeType !== 1) return;
+        const w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT);
+        while (w.nextNode()) coller(w.currentNode);
+      });
+    });
+  }).observe(document.documentElement, { childList: true, characterData: true, subtree: true });
+})();
+
+/* ==============================================================
    SUITE : LES SCRIPTS D'UNE PAGE, APRÈS SA MISE EN PAGE
    Dans une page lourde, ils sont rangés dans <template id="suite">, dans l'en-tête, puis écrits en bas de page (document.write) :
    même ordre et même moment que des balises posées là-bas. Posées là-bas pour de bon, un iPhone les demandait en même temps que
    la mise en page, qui arrivait derrière 1 Mo de scripts : première image à 0,9 s en 4G, au lieu de 0,45 s (25 déc. 2026).
    demander() les fait venir dès que ce fichier-ci est arrivé : la mise en page, demandée avant, garde son avance.
+   Deux vagues à la toute première visite : d'abord les scripts dont la page a besoin pour s'écrire, puis (il n'en reste que quatre
+   en route) ceux marqués « defer » : personnages animés, montures, sons, compte. Tous ensemble, ils se partageaient le débit, et la
+   liste des définitions attendait 0,2 s de plus. Copie du site déjà sur l'appareil (service worker) : tout d'un coup.
+   ecrire(), en bas de page, avant les scripts de la page elle-même (avec les gabarits rangés là) ; ecrire(true), tout à la fin :
+   les balises « defer ».
    ============================================================== */
 const Suite = {
+  apres: e => e.localName === "script" && (e.defer || e.type === "module"),
   demander() {
-    document.getElementById("suite").content.querySelectorAll("script").forEach(s => {
+    const tous = [...document.getElementById("suite").content.querySelectorAll("script")], dabord = tous.filter(s => !Suite.apres(s));
+    const demande = s => {
       const l = document.createElement("link");
       if (s.type) l.rel = "modulepreload"; else { l.rel = "preload"; l.as = "script"; }
       l.setAttribute("fetchpriority", "low");
       l.href = s.getAttribute("src");
       document.head.append(l);
-    });
+      return l;
+    };
+    if (!dabord.length || (navigator.serviceWorker && navigator.serviceWorker.controller)) return tous.forEach(demande);
+    let reste = dabord.length, derniers = tous.filter(Suite.apres);
+    dabord.forEach(s => { demande(s).onload = () => { if (--reste < 5) { derniers.forEach(demande); derniers = []; } }; });
+  },
+  ecrire(fin) {
+    document.write([...document.getElementById("suite").content.children].filter(e => Suite.apres(e) === !!fin).map(e => e.outerHTML).join("\n"));
   }
 };

@@ -20,7 +20,7 @@
 <!-- fin du partage -->
 <meta name="theme-color" content="#edc063">
 <meta name="color-scheme" content="light"><style>html { background: #fff8ea; } html[data-fond="nuit"] { background: #111722; }</style><!-- fond crème dès la première image : pas de flash entre deux pages -->
-<script src="fond.js?v=e39732bb" data-attente></script>
+<script src="fond.js?v=bd864c37" data-attente></script>
 <!-- Un niveau ouvert par son adresse (#U43-6, #suivant) : sa barre dorée tout de suite, au lieu de l'accueil de l'Atelier puis d'une page vide -->
 <script>if (typeof Fond === "object" && /^#(suivant|\d+|U\d+-\d+)$/.test(location.hash)) document.documentElement.dataset.attente = "niveau";</script>
 <link rel="icon" href="img/icone-onglet-32.png" sizes="32x32" type="image/png">
@@ -54,7 +54,7 @@
 <script src="etuis.js?v=ac17c63c" defer></script>
 <script src="montures-anime.js?v=b751ab1e" defer></script>
 <script src="compagnon-vivant.js?v=453d08be" defer></script>
-<script src="vivant.js?v=a68ef2c9" defer></script>
+<script src="vivant.js?v=f72c6e25" defer></script>
 <script src="recherche.js?v=87f2b8ea" defer></script>
 <script src="appli.js?v=d368e728" defer></script>
 <script src="volet-amis.js?v=af683100" defer></script>
@@ -181,8 +181,9 @@
     document.getElementById("ecran-jeu").hidden = false;
   }
 </script>
-<script>document.write(document.getElementById("suite").innerHTML);</script>
+<script>Suite.ecrire();</script>
 <script>Fond.pret();</script>
+<script>Suite.ecrire(true);</script>
 <!-- Mesure d'audience anonyme, sans cookies (GoatCounter) -->
 <script data-goatcounter="https://opticonversion.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>

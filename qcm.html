@@ -20,7 +20,7 @@
 <!-- fin du partage -->
 <meta name="theme-color" content="#edc063">
 <meta name="color-scheme" content="light"><style>html { background: #fff8ea; } html[data-fond="nuit"] { background: #111722; }</style><!-- fond crème dès la première image : pas de flash entre deux pages -->
-<script src="fond.js?v=e39732bb" data-attente="liste"></script>
+<script src="fond.js?v=bd864c37" data-attente="liste"></script>
 <link rel="icon" href="img/icone-onglet-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="img/icone-onglet.svg" type="image/svg+xml">
 <!-- Les scripts de la page, écrits tout en bas (voir Suite, fond.js). Un script de plus se range ici, à sa place dans la liste. -->
@@ -89,7 +89,7 @@
 <script src="series.js?v=73a494cb" fetchpriority="low"></script>
 <script src="lettre.js?v=0e47ca55" defer></script>
 <script src="compter.js?v=234d3f31" defer></script>
-<script src="vivant.js?v=a68ef2c9" defer></script>
+<script src="vivant.js?v=f72c6e25" defer></script>
 <script src="recherche.js?v=87f2b8ea" defer></script>
 <script src="appli.js?v=d368e728" defer></script>
 <script src="volet-amis.js?v=af683100" defer></script>
@@ -141,8 +141,6 @@ const Apercu = (() => {
     addEventListener("click", noter);
     return { ...RIEN, suite() { removeEventListener("click", noter); if (touche >= 0) boutons()[touche]?.click(); } };
   }
-  // comme ecrireTexteMath (essentiel.js), puis vivant.js (un nombre et son unité restent ensemble) : les lignes se coupent au même endroit
-  const lettres = t => t.replace(/ (?=[:;?!»·%€])/g, "\u00a0").replace(/« /g, "«\u00a0").replace(/(\d) (?=(?:mm|cm|dm|nm|µm|m|δ|Δ|h)(?![\p{L}\d]))/gu, "$1\u00a0");
 
   // 1. La ligne dorée, juste avant la première image
   function poser() {
@@ -178,14 +176,14 @@ const Apercu = (() => {
       '</div><h2 class="enonce"></h2><div class="choix"></div><div class="q-aides"></div></div><div class="q-cote"></div></div>';
     zone.querySelector(".pastille-theme").textContent = q.theme;
     zone.querySelector(".pastille-theme").hidden = !ids;                    // le thème est déjà dans la ligne dorée
-    zone.querySelector(".enonce").textContent = lettres(q.question);
+    zone.querySelector(".enonce").textContent = q.question;
     zone.querySelector(".enonce").classList.toggle("long", q.question.length > 95);
     const choix = zone.querySelector(".choix");
     choix.classList.toggle("choix-courts", q.choix.every(t => t.length <= 14));
     ordre.forEach((i, k) => {
       const b = document.createElement("button"), mot = document.createElement("span");
       mot.className = "choix-texte";
-      mot.textContent = lettres(q.choix[i]);
+      mot.textContent = q.choix[i];
       b.append(mot);
       b.dataset.lettre = "ABCD"[k];
       b.onclick = () => { touche = k; choix.querySelectorAll(".choisi").forEach(x => x.classList.remove("choisi")); b.classList.add("choisi"); };
@@ -361,7 +359,7 @@ if (!Apercu.enAvance) Suite.demander();
 
 <!-- On charge d'abord les questions et les vidéos, puis le moteur qui les affiche -->
 
-<script>document.write(document.getElementById("suite").innerHTML);</script>
+<script>Suite.ecrire();</script>
 <script>
   Apercu.debut();
   // ---------------- L'état du QCM ----------------
@@ -4324,6 +4322,7 @@ if (!Apercu.enAvance) Suite.demander();
   Apercu.suite();
 </script>
 <script>Fond.pret();</script>
+<script>Suite.ecrire(true);</script>
 <!-- Mesure d'audience anonyme, sans cookies (GoatCounter) -->
 <script data-goatcounter="https://opticonversion.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
