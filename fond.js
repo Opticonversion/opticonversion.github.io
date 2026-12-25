@@ -156,12 +156,13 @@ const Entete = (() => {
       placer();
       moyen.addEventListener("change", placer);
     }
-    // La place des boutons : mesurée juste avant la première image, puis à chaque changement de l'en-tête
+    // La place des boutons : mesurée juste avant la première image, puis à chaque changement de l'en-tête. Toujours par bientot(),
+    // jamais tout de suite : mesurer pendant la lecture de la page fait calculer deux fois toute la mise en page (0,1 s au téléphone)
     new MutationObserver(bientot).observe(entete, { childList: true, subtree: true, characterData: true });
-    petit.addEventListener("change", placerBoutons);
-    addEventListener("resize", placerBoutons);
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(placerBoutons);
-    addEventListener("load", placerBoutons);
+    petit.addEventListener("change", bientot);
+    addEventListener("resize", bientot);
+    addEventListener("load", bientot);
+    if (document.fonts) document.fonts.addEventListener("loadingdone", bientot);   // pas fonts.ready : le lire suffit à tout mesurer
     bientot();
   }
 

@@ -2334,15 +2334,16 @@ html[data-attente="niveau"] .page-atelier > #ecran-jeu > .jeu-tete { visibility:
 html[data-attente="niveau"] .page-atelier > .tete-doree { visibility: hidden; }
 @media (max-width: 720px) { html[data-attente="niveau"] .page-atelier > #ecran-jeu > .jeu-tete { min-height: 64px; box-sizing: border-box; } }
 /* L'en-tête doré a déjà la hauteur de sa carte remplie, et le personnage sa place : hauteurs mesurées chez un nouvel élève
-   (à refaire si la carte change ; contrôle : notes/tests/vitesse/en-tete.mjs) */
-html[data-attente] .td-dedans { box-sizing: border-box; }
+   (à refaire si la carte change ; contrôle : notes/tests/vitesse/en-tete.mjs). Mon profil : seulement la carte des chiffres, car la
+   phrase sous « Salut … » fait une ou deux lignes selon l'élève. */
+html[data-attente] :is(.td-dedans, .page-compte .tableau) { box-sizing: border-box; }
 @media (min-width: 721px) { html[data-attente] .page-definitions .tableau { min-height: 295px; } }     /* le personnage y est accroché par le bas */
 @media (min-width: 1021px) and (max-width: 1044px) { html[data-attente] .page-atelier .td-dedans { min-height: 392px; } }
 @media (max-width: 720px) {
   html[data-attente] .page-definitions .td-dedans { min-height: 422px; }
   html[data-attente] .page-atelier .td-dedans { min-height: 399px; }
   html[data-attente] .page-essentiel .td-dedans { min-height: 328px; }
-  html[data-attente] .page-compte .td-dedans { min-height: 308px; }
+  html[data-attente] .page-compte .tableau { min-height: 103.9px; }
 }
 @media (max-width: 449px) {
   html[data-attente] .page-definitions .td-dedans { min-height: 445px; }
@@ -2351,13 +2352,13 @@ html[data-attente] .td-dedans { box-sizing: border-box; }
 @media (max-width: 424px) {
   html[data-attente] .page-definitions .td-dedans { min-height: 466px; }
   html[data-attente] .page-atelier .td-dedans { min-height: 457px; }
-  html[data-attente] .page-compte .td-dedans { min-height: 347px; }
+  html[data-attente] .page-compte .tableau { min-height: 120.4px; }
 }
 @media (max-width: 360px) {
   html[data-attente] .page-definitions .td-dedans { min-height: 489px; }
   html[data-attente] .page-atelier .td-dedans { min-height: 448px; }
   html[data-attente] .page-essentiel .td-dedans { min-height: 399px; }
-  html[data-attente] .page-compte .td-dedans { min-height: 339px; }
+  html[data-attente] .page-compte .tableau { min-height: 117.2px; }
 }
 /* Dans une page déjà ouverte (question suivante, carte suivante) : mise au point */
 #zone.apparait, .indice.apparait { animation: net 480ms var(--sortie) both; animation-delay: 0ms; }
