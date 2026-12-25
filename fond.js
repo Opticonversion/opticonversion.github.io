@@ -137,10 +137,19 @@ const Entete = (() => {
     return a;
   }
 
-  // « Vous êtes prof ? » : mène à pour-les-profs.html. Sur grand écran, dans la barre du haut, à gauche du menu ; jusqu'à
-  // 1300 px, sur une ligne juste sous la barre (le menu prend déjà toute la largeur ; sous 961 px, c'est le profil à côté du logo).
-  // Absent des pages des profs et chez un élève qui a rejoint une classe. Un compte prof, reconnu dans cet onglet (Prof.estProf,
-  // compte.js) ou déjà passé par sa classe sur cet appareil (« prof-visites ») : « Espace prof » d'emblée. compte.js le suit ensuite.
+  // « Examen de vue » : écrit ici, une seule fois pour toutes les pages, entre « Tracés » et « Outils ». « Vue » au téléphone et sur
+  // tablette (style.css), où son nom entier ne tient pas ; les lecteurs d'écran lisent toujours « Examen de vue ».
+  function creerVue() {
+    const a = lien("examen-de-vue.html", /examen-de-vue\.html$/.test(location.pathname) ? "actif" : "", "");
+    a.setAttribute("aria-label", "Examen de vue");
+    a.innerHTML = '<span class="nom-long">Examen de vue</span><span class="nom-court">Vue</span>';
+    return a;
+  }
+
+  // « Vous êtes prof ? » : mène à pour-les-profs.html, sur une ligne juste sous la barre (le menu prend toute la largeur).
+  // « Espace prof », plus court, entre dans la barre à gauche du menu au-dessus de 1300 px. Absent des pages des profs et chez un
+  // élève qui a rejoint une classe. Un compte prof, reconnu dans cet onglet (Prof.estProf, compte.js) ou déjà passé par sa classe
+  // sur cet appareil (« prof-visites ») : « Espace prof » d'emblée. compte.js le suit ensuite.
   function creerLienProf() {
     if (/(pour-les-profs|prof|gestion)\.html$/.test(location.pathname) || objet("classe").code) return null;
     let prof = !!(texte("compte-uid") && texte("prof-visites"));
@@ -151,6 +160,8 @@ const Entete = (() => {
   function remplir() {
     loupe = creerLoupe();
     nav.before(loupe, Fond.creerBouton());
+    const outils = nav.querySelector('a[href="calculateurs.html"]');
+    if (outils) outils.before(creerVue());
     const profil = creerProfil();
     if (profil) nav.append(profil);
     // « Packs » (page de vente des PDF) : au téléphone seulement (style.css), sous l'en-tête ; sur ordinateur, il est dans le menu.
@@ -158,9 +169,14 @@ const Entete = (() => {
     // Le lien prof reste collé à l'en-tête (.entete + .lien-prof), avant « Packs »
     const prof = creerLienProf();
     if (prof) {
-      const placer = () => { if (moyen.matches) entete.after(prof); else nav.before(prof); };
+      const placer = () => {
+        const barre = !moyen.matches && prof.classList.contains("espace-prof");
+        if (barre !== (prof.parentNode === entete)) { if (barre) nav.before(prof); else entete.after(prof); }
+      };
+      entete.after(prof);
       placer();
       moyen.addEventListener("change", placer);
+      new MutationObserver(placer).observe(prof, { attributes: true, attributeFilter: ["class"] });      // compte.js : compte prof reconnu, ou déconnecté
     }
     // La place des boutons : mesurée juste avant la première image, puis à chaque changement de l'en-tête. Toujours par bientot(),
     // jamais tout de suite : mesurer pendant la lecture de la page fait calculer deux fois toute la mise en page (0,1 s au téléphone)
@@ -172,14 +188,20 @@ const Entete = (() => {
     bientot();
   }
 
-  // Sur ordinateur, le texte « Rechercher / » s'efface si l'en-tête déborde (menu, profil et « Vous êtes prof ? » déjà larges).
+  // Sur ordinateur, le texte « Rechercher / » s'efface si l'en-tête déborde (le menu prend presque toute la place). Si ça ne suffit
+  // pas (texte agrandi dans les réglages du navigateur), .serree passe aux noms courts (style.css).
   // Au téléphone, la loupe se range juste à gauche du profil (fixé en haut à droite, largeur variable).
   function placerBoutons() {
     loupe.classList.remove("compacte");
+    entete.classList.remove("serree");
     const profil = nav.querySelector("a.lien-compte");
     if (!petit.matches) {
       const bord = entete.getBoundingClientRect().right - parseFloat(getComputedStyle(entete).paddingRight);
-      if (nav.getBoundingClientRect().right > bord + 1) loupe.classList.add("compacte");
+      const deborde = () => nav.getBoundingClientRect().right > bord + 1;
+      if (deborde()) {
+        loupe.classList.add("compacte");
+        if (deborde()) entete.classList.add("serree");
+      }
     }
     if (!petit.matches || !profil) { entete.style.removeProperty("--recherche-droite"); return; }
     const r = profil.getBoundingClientRect();

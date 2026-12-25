@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#edc063">
 <meta name="color-scheme" content="light"><style>html { background: #fff8ea; } html[data-fond="nuit"] { background: #111722; }</style><!-- fond crème dès la première image : pas de flash entre deux pages -->
-<script src="fond.js?v=bd864c37"></script>
+<script src="fond.js?v=970b8125"></script>
 <title>Espace prof · Opticonversion</title>
 <!-- Partage d'un lien (ajouter-balises-partage.py) -->
 <meta property="og:type" content="website">
@@ -42,6 +42,7 @@
 <script src="essentiel.js?v=4ebc7578" fetchpriority="low"></script>
 <script src="qr.js?v=bc3e300c" fetchpriority="low"></script>
 <script src="prof.js?v=47c25ac5" fetchpriority="low"></script>
+<script src="prof-aide.js?v=9fb616d0" defer></script>
 <script src="compter.js?v=234d3f31" defer></script>
 <!-- La vitrine de montures d'un élève dans sa fiche (son personnage porte sa monture) -->
 <script src="diosl-anime.js?v=dffd9af8" defer></script>
@@ -74,9 +75,9 @@
 <link rel="modulepreload" fetchpriority="low" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js">
 <link rel="modulepreload" fetchpriority="low" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
 <link rel="modulepreload" fetchpriority="low" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js">
-<link rel="stylesheet" href="style.css?v=2cf86bf9">
+<link rel="stylesheet" href="style.css?v=3d1edc27">
 <link rel="stylesheet" href="pages.css?v=069ac8cc">
-<link rel="stylesheet" href="prof.css?v=38cb19f5">
+<link rel="stylesheet" href="prof.css?v=0e307ddb">
 <style>
 /* Impression seulement (bloc @media print : rien ne change à l'écran) */
 @media print {
@@ -87,7 +88,7 @@
 html, body { background: #fff !important; color: #111 !important; }
 /* Filet de sécurité : tout texte encore à sa couleur d'écran (gris clair, or) s'imprime foncé sur le papier blanc */
 html:root, html:root[data-fond] { --texte: #111; --doux: #333; --tres-doux: #555; --or: #6b5320; --or-clair: #6b5320; --bord: #bbb; --bord-fort: #999; }
-.entete, footer, .tete-compagnon, .tete-doree::after, .tete-doree h1, #prof-onglets, #classe-lieu, .prof-tuiles, #bouton-qr-rapide, #prof-sous-titre, #prof-parties, #prof-etapes, #partie-series, #prof-demandes, #partie-reglages, .prof-eleves-outils,
+.entete, footer, .aide-prof, .bouton-aide, .tete-compagnon, .tete-doree::after, .tete-doree h1, #prof-onglets, #classe-lieu, .prof-tuiles, #bouton-qr-rapide, #prof-sous-titre, #prof-parties, #prof-etapes, #partie-series, #prof-demandes, #partie-reglages, .prof-eleves-outils,
 .prof-epreuves, #eleves-etat, #ratees-serie, .ratee-info a, .ratee-sep, .lien-prof, .bandeau-safari, main > p.aide:last-of-type,
 #prof-aide-tableau, .synthese-liens, .liste-classe, .prof-bandeau, #prof-depuis,
 #epreuve-vide-copier { display: none !important; }
@@ -187,7 +188,11 @@ h2, #ratees-intro, #cas-intro { break-after: avoid; }
   <!-- L'en-tête doré : les classes en onglets à gauche, la classe ouverte dans la carte à droite (prof.js, majFiche) -->
   <div class="tete-doree">
     <div class="td-dedans">
-      <h1>Espace prof</h1>
+      <!-- « Aide » : montre où cliquer pour créer une classe (prof-aide.js) -->
+      <div class="titre-aide">
+        <h1>Espace prof</h1>
+        <button class="bouton-aide" type="button" id="bouton-aide" aria-expanded="false"><span class="aide-rond" aria-hidden="true">?</span><span class="aide-mot">Aide</span></button>
+      </div>
       <p class="sous-titre" id="prof-sous-titre">Créez votre classe, montrez son QR code à vos élèves, puis suivez leur progression thème par thème.</p>
       <div class="prof-onglets" id="prof-onglets" role="group" aria-label="Vos classes" hidden></div>
       <img class="tete-compagnon" data-debout data-pose="pensif" src="img/debout-diosl.svg" alt="" width="316" height="380">

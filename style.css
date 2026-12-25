@@ -207,6 +207,7 @@ main:has(#ecran-jeu:not([hidden])) .tete-compagnon, main:has(#ecran-fin:not([hid
   --m-qcm: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='5' y='4.5' width='22' height='25' rx='3' fill='%23c98b45'/%3E%3Crect x='7.5' y='8' width='17' height='19' rx='1.5' fill='%23fff9ec'/%3E%3Crect x='11' y='2' width='10' height='6' rx='2' fill='%235b6785'/%3E%3Cpath d='M10 13.500l1.6 1.6 2.8-3.2' fill='none' stroke='%232f9e62' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M10.3 19.500l3.4 3.400m0-3.400l-3.4 3.4' stroke='%23e4574a' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M17 13.800h5M17 21.200h5' stroke='%23b9b2a2' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
   --m-definitions: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='10' y='3' width='18' height='22' rx='3' transform='rotate(9 19 14)' fill='%23e98263'/%3E%3Crect x='7' y='4' width='18' height='22' rx='3' transform='rotate(2 16 15)' fill='%23f6c25b'/%3E%3Crect x='4' y='6' width='18' height='22' rx='3' transform='rotate(-6 13 17)' fill='%23fff9ec'/%3E%3Cg transform='rotate(-6 13 17)'%3E%3Cpath d='M10 20.500l3-8.5 3 8.500M11 18h4' fill='none' stroke='%232c3a5c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M8.5 24.200h9' stroke='%23c9c0ac' stroke-width='1.7' stroke-linecap='round'/%3E%3C/g%3E%3C/svg%3E");
   --m-traces: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M1.5 9H15M1.5 23H15' stroke='%23cf4a1c' stroke-width='2.2' stroke-linecap='round'/%3E%3Cpath d='M16 9l13.5 9.500M16 23l13.5-9.5' stroke='%23cf4a1c' stroke-width='2.2' stroke-linecap='round'/%3E%3Cpath d='M16 2c5.5 5 5.5 23 0 28-5.5-5-5.5-23 0-28z' fill='%237cc0ec'/%3E%3Cpath d='M16 2c5.5 5 5.5 23 0 28z' fill='%232f86c4'/%3E%3Cpath d='M13.8 9.500c-1 3.5-1 6-.6 9' fill='none' stroke='%23eaf7ff' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E");
+  --m-vue: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 6l3.5-2.3 2.8 2.7 4-.6 1.2 3.8 3.3 2-1.3 3.7 1.9 3.4-2.9 2.7.4 4-3.9.9-1.8 3.5-3.9-.9h-6.600l-3.9.9-1.8-3.5-3.9-.9.4-4-2.9-2.7 1.9-3.4-1.3-3.7 3.3-2 1.2-3.8 4 .6 2.8-2.700z' fill='%23d0803a'/%3E%3Cpath d='M12 17h8v9.500a4 4 0 0 1-8 0z' fill='%23f6e3bd'/%3E%3Cpath d='M13.9 22.600h4.200l-2.1 2.400z' fill='%236b3d26'/%3E%3Cpath d='M13.9 27q2.1 1.6 4.2 0' fill='none' stroke='%236b3d26' stroke-width='1.1' stroke-linecap='round'/%3E%3Ccircle cx='7.4' cy='17.5' r='5.5' fill='%23ffc53d' stroke='%23ffc53d' stroke-width='1.8' stroke-dasharray='1.3 1'/%3E%3Ccircle cx='24.6' cy='17.5' r='5.5' fill='%23ffc53d' stroke='%23ffc53d' stroke-width='1.8' stroke-dasharray='1.3 1'/%3E%3Crect x='14.5' y='.3' width='3' height='9' rx='1.2' fill='%23465170'/%3E%3Crect x='3.5' y='3.4' width='25' height='4' rx='1.7' fill='%235b6785'/%3E%3Cpath d='M7.5 6h5.700q2.2 5.8 1.6 13-.7 8.6-5.6 10-4.6-.9-4.6-8V9.300Q4.6 6 7.5 6z' fill='%23bcc5d4' stroke='%237d89a3' stroke-width='.9'/%3E%3Cpath d='M24.5 6h-5.700q-2.2 5.8-1.6 13 .7 8.6 5.6 10 4.6-.9 4.6-8V9.300q0-3.3-2.9-3.300z' fill='%23bcc5d4' stroke='%237d89a3' stroke-width='.9'/%3E%3Ccircle cx='9.9' cy='14.3' r='4' fill='%23fff' stroke='%231b2233' stroke-width='1.7'/%3E%3Ccircle cx='22.1' cy='14.3' r='4' fill='%23fff' stroke='%231b2233' stroke-width='1.7'/%3E%3Ccircle cx='10.3' cy='14.5' r='2.2' fill='%234a2510'/%3E%3Ccircle cx='21.7' cy='14.5' r='2.2' fill='%234a2510'/%3E%3Ccircle cx='11' cy='13.7' r='.7' fill='%23fff'/%3E%3Ccircle cx='22.4' cy='13.7' r='.7' fill='%23fff'/%3E%3Ccircle cx='9.3' cy='23.5' r='2.7' fill='%23fff9ec' stroke='%235b6785' stroke-width='1.3'/%3E%3Ccircle cx='22.7' cy='23.5' r='2.7' fill='%23fff9ec' stroke='%235b6785' stroke-width='1.3'/%3E%3C/svg%3E");      /* le réfracteur, le même qu'à la page Outils */
   --m-outils: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='6' y='2' width='20' height='28' rx='4' fill='%235b6785'/%3E%3Crect x='9' y='5.5' width='14' height='7' rx='1.5' fill='%23c4e6b4'/%3E%3Cpath d='M17 9h3.5' stroke='%2334553a' stroke-width='2' stroke-linecap='round'/%3E%3Cg fill='%23f4efe2'%3E%3Crect x='9' y='15.5' width='3.6' height='3.4' rx='1'/%3E%3Crect x='14.2' y='15.5' width='3.6' height='3.4' rx='1'/%3E%3Crect x='9' y='20.2' width='3.6' height='3.4' rx='1'/%3E%3Crect x='14.2' y='20.2' width='3.6' height='3.4' rx='1'/%3E%3Crect x='9' y='24.9' width='8.8' height='2.8' rx='1'/%3E%3C/g%3E%3Crect x='19.4' y='15.5' width='3.6' height='3.4' rx='1' fill='%23e98263'/%3E%3Crect x='19.4' y='20.2' width='3.6' height='7.5' rx='1' fill='%23ffc53d'/%3E%3C/svg%3E");
   --m-pack: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M7 4h17a3 3 0 0 1 3 3v22H8a3 3 0 0 1-3-3V6a2 2 0 0 1 2-2z' fill='%238d6fd1'/%3E%3Cpath d='M8 24h19v5H8a2.5 2.5 0 0 1 0-5z' fill='%23fff9ec'/%3E%3Cpath d='M5 26V6a2 2 0 0 1 2-2h2v20H8a3 3 0 0 0-3 2z' fill='%236f52b3'/%3E%3Cpath d='M19 4h5v11l-2.5-2.200L19 15z' fill='%23ffc53d'/%3E%3Cpath d='M12.5 18h8' stroke='%23d9cbf5' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
   --m-prof: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='4' width='28' height='20' rx='3' fill='%23a8703a'/%3E%3Crect x='4.5' y='6.5' width='23' height='15' rx='1.5' fill='%232f6b57'/%3E%3Cpath d='M8 17l4-6 4 6M18.5 11.500h5.500M18.5 16h4' fill='none' stroke='%23f4f1e6' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M9 24l-3 6M23 24l3 6' stroke='%237d5027' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E");
@@ -248,8 +249,12 @@ html[data-fond="nuit"] .logo, .pied-marque { --logo-encre: #f2eadb; }
 .entete nav a[href="qcm.html"] { --i: var(--m-qcm); }
 .entete nav a[href="definitions.html"] { --i: var(--m-definitions); }
 .entete nav a[href="traces.html"] { --i: var(--m-traces); }
+.entete nav a[href="examen-de-vue.html"] { --i: var(--m-vue); }
 .entete nav a[href="calculateurs.html"] { --i: var(--m-outils); }
 .entete nav a[href="pdf-u5.html"] { --i: var(--m-pack); }
+/* « Examen de vue » (ajouté par fond.js) : son nom en entier à partir de 961 px, « Vue » en dessous */
+.nom-court { display: none; }
+@media (max-width: 960px) { .nom-long { display: none; } .nom-court { display: inline; } }
 .entete nav a:hover { color: var(--encre); background: rgba(255, 255, 255, 0.42); }
 .entete nav a.actif { color: var(--sur-nuit); background: var(--nuit); view-transition-name: onglet; }
 /* Mode histoire (19 déc. 2026, demande de David) : son onglet est turquoise (sa carte l'est, et le fond quand on y est) */
@@ -275,7 +280,8 @@ nav a.lien-compte.avec-texte.connecte::after { content: none; }
   .entete nav a.lien-compte.avec-texte.connecte.avec-avatar { width: 50px; padding: 3px; }
   .entete nav a.lien-compte.avec-texte.connecte:not(.avec-avatar) { padding: 6px 9px; }
 }
-/* « Vous êtes prof ? » (compte.js) : dans la barre à gauche du menu au-dessus de 1300 px, sur une ligne sous la barre en dessous */
+/* « Vous êtes prof ? » (fond.js) : sur une ligne sous la barre, le menu prend toute la largeur. « Espace prof » entre dans la barre
+   au-dessus de 1300 px. */
 .lien-prof { color: var(--texte); font-size: 0.9rem; font-weight: 500; white-space: nowrap; text-decoration: underline; text-decoration-color: var(--bord-fort); text-underline-offset: 4px; }
 .lien-prof:hover { color: var(--or-clair); text-decoration-color: currentColor; }
 .entete > .lien-prof { color: var(--encre); text-decoration-color: currentColor; margin-left: auto; display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; }
@@ -302,14 +308,14 @@ html[data-fond="nuit"] .entete > .lien-prof.espace-prof:hover { background: rgba
   .entete nav a .compte-revoir { left: calc(50% + 3px); }
 }
 @media (min-width: 721px) and (max-width: 880px) { .entete nav a:not(.lien-compte) { min-width: 46px; padding: 5px 3px 4px; } }
-/* « Créer ton compte » ne tient plus sous 1101 px : l'icône seule, le texte reste lu par les lecteurs d'écran */
-@media (min-width: 721px) and (max-width: 1100px) {
+/* « Créer ton compte » ne tient plus sous 1180 px : l'icône seule, le texte reste lu par les lecteurs d'écran */
+@media (min-width: 721px) and (max-width: 1179px) {
   .lien-compte-texte { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .entete nav a.lien-compte.avec-texte.avec-avatar { width: 50px; padding: 3px; }
   .entete nav a.lien-compte.avec-texte:not(.avec-avatar) { padding: 6px 9px; }
 }
-/* Tablette : le logo ramène déjà à l'accueil, les liens se resserrent un peu */
-@media (max-width: 900px) {
+/* Tablette : le logo ramène déjà à l'accueil, ça laisse la place à « Examen de vue » */
+@media (max-width: 1023px) {
   .entete nav a[href="index.html"] { display: none; }
 }
 /* Téléphone : le menu devient une barre d'onglets en bas de l'écran, sous le pouce */
@@ -320,16 +326,17 @@ html[data-fond="nuit"] .entete > .lien-prof.espace-prof:hover { background: rgba
   .entete { padding: 0 16px; }
   .entete nav {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
-    display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0; padding: 5px 5px calc(5px + env(safe-area-inset-bottom));
+    display: flex; gap: 0; padding: 5px 5px calc(5px + env(safe-area-inset-bottom));
     background: var(--carte); border-top: 2px solid var(--bord);
   }
-  .entete nav a { min-width: 0; gap: 2px; min-height: 56px; padding: 4px 1px 3px; font-size: 0.75rem; letter-spacing: -0.01em; color: var(--texte); }
+  /* Sept onglets : chacun a la place de son mot (« Définitions » plus large que « Vue »), au moins 42 px sous le pouce */
+  .entete nav a { flex: 1 1 auto; min-width: 42px; gap: 2px; min-height: 56px; padding: 4px 2px 3px; font-size: 0.75rem; letter-spacing: -0.01em; color: var(--texte); }
   .entete nav a:not(.lien-compte)::before { width: 29px; height: 29px; }
   .entete nav a[href="index.html"] { display: none; }            /* le logo ramène déjà à l'accueil */
-  .entete nav a[href="pdf-u5.html"] { display: none; }           /* pas de 7e onglet : « Packs » passe en haut (.lien-pack) */
-  .entete nav a .compte-revoir { position: absolute; top: 3px; left: calc(50% + 8px); margin: 0; min-width: 18px; height: 18px; font-size: 0.72rem; }
+  .entete nav a[href="pdf-u5.html"] { display: none; }           /* pas de 8e onglet : « Packs » passe en haut (.lien-pack) */
+  .entete nav a .compte-revoir { position: absolute; z-index: 1; top: 3px; left: min(50% + 8px, 100% - 20px); margin: 0; min-width: 18px; height: 18px; font-size: 0.72rem; }
   /* Le profil sort de la barre : il monte en haut à droite de l'écran, à côté du logo.
-     La barre garde ainsi six onglets (Essentiel, Histoire, QCM, Définitions, Tracés, Outils).
+     La barre garde ainsi sept onglets (Essentiel, Histoire, QCM, Définitions, Tracés, Vue, Outils).
      Pas de flou d'arrière-plan sur la barre : il empêcherait ce lien de se fixer en haut. */
   .entete nav a.lien-compte, .entete nav a.lien-compte.avec-avatar { position: fixed; top: 9px; right: 14px; z-index: 31; margin: 0; width: 44px; height: 44px; min-height: 0; padding: 4px; border-radius: 50%; color: var(--encre); }
   .entete nav a.lien-compte svg { width: 22px; height: 22px; }
@@ -365,13 +372,14 @@ html[data-fond="nuit"] .entete > .lien-prof.espace-prof:hover { background: rgba
   html:has(body.en-niveau) { scroll-padding-bottom: 16px; }
 }
 
-/* Six onglets depuis le mode histoire (19 déc. 2026) : les noms se resserrent un peu sur les petits téléphones */
+/* Sept onglets depuis « Vue » (25 déc. 2026) : les noms se resserrent un peu sur les petits téléphones */
 @media (max-width: 420px) {
-  .entete nav a { font-size: 0.71rem; letter-spacing: -0.02em; }
+  .entete nav a { font-size: 0.7rem; letter-spacing: -0.02em; }
 }
 @media (max-width: 350px) {
   .entete nav { padding-left: 2px; padding-right: 2px; }
-  .entete nav a { padding-left: 0; padding-right: 0; font-size: 0.68rem; letter-spacing: -0.03em; }
+  .entete nav a { padding-left: 0; padding-right: 0; font-size: 0.66rem; letter-spacing: -0.03em; }
+  .entete nav a:not(.lien-compte)::before { width: 27px; height: 27px; }
 }
 
 /* DESSINS : début (écrit par notes/maquettes/dessins/poser.py, ne pas retoucher à la main) */
@@ -3623,6 +3631,19 @@ html[data-fond="nuit"] .fond-bouton:hover { background: rgba(255, 255, 255, 0.1)
   .recherche-bouton .recherche-bouton-texte, .recherche-bouton kbd { display: none; }
 }
 .entete:has(.recherche-bouton) { gap: 12px; }
+/* Tablette étroite (iPad en hauteur) : tout se rapproche, « Vue » prend la place gagnée */
+@media (min-width: 721px) and (max-width: 840px) {
+  .entete:has(.recherche-bouton) { gap: 6px; }
+  .entete nav a:not(.lien-compte) { min-width: 42px; padding: 5px 2px 4px; }
+}
+/* Texte agrandi dans le navigateur : si le menu ne tient toujours pas (fond.js pose .serree), noms courts, sans « Accueil » */
+@media (min-width: 721px) {
+  .entete.serree nav a[href="index.html"], .entete.serree .nom-long { display: none; }
+  .entete.serree .nom-court { display: inline; }
+  .entete.serree nav a.lien-compte .lien-compte-texte { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .entete.serree nav a.lien-compte.avec-texte.avec-avatar { width: 50px; padding: 3px; }
+  .entete.serree nav a.lien-compte.avec-texte:not(.avec-avatar) { padding: 6px 9px; }
+}
 /* Téléphone : loupe ronde fixée en haut à droite, juste à gauche du profil (recherche.js calcule --recherche-droite) */
 @media (max-width: 720px) {
   .fond-bouton { position: fixed; top: 9px; right: calc(var(--recherche-droite, 64px) + 38px); z-index: 29; width: 40px; margin: 0; }

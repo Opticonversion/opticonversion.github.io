@@ -13,7 +13,7 @@
 // =====================================================================
 
 // <versionner> (partie écrite par versionner.py, ne pas modifier à la main)
-const VERSION = "aa8f7336ed";
+const VERSION = "69aa8f8aba";
 const FICHIERS = [
   "accueil.css?v=a0d221e0",
   "accueil.js?v=ce2028d6",
@@ -76,7 +76,7 @@ const FICHIERS = [
   "fiche-prentice.html",
   "fiche-reglementation.html",
   "fiches.css?v=ef44f588",
-  "fond.js?v=bd864c37",
+  "fond.js?v=970b8125",
   "gestion.html",
   "gestion.js?v=bc28ec8d",
   "histoire.css?v=d60cfe1d",
@@ -351,7 +351,8 @@ const FICHIERS = [
   "polices/nunito.woff2",
   "polices/public-sans.woff2",
   "pour-les-profs.html",
-  "prof.css?v=38cb19f5",
+  "prof-aide.js?v=9fb616d0",
+  "prof.css?v=0e307ddb",
   "prof.html",
   "prof.js?v=47c25ac5",
   "qcm.css?v=bf726e0a",
@@ -422,7 +423,7 @@ const FICHIERS = [
   "specificites-U42.js?v=33080df6",
   "specificites-U43.js?v=d64dab99",
   "specificites-U5.js?v=67020765",
-  "style.css?v=2cf86bf9",
+  "style.css?v=3d1edc27",
   "sujets-U3.js?v=57dee90f",
   "sujets-U41.js?v=85599410",
   "sujets-U42.js?v=c6f50368",

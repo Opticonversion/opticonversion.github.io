@@ -723,3 +723,65 @@ html[data-monde="classe"] .outil-serie.outil-supprimer { color: var(--rouge); }
 /* Ses séries rangées : les mêmes cases que le reste, l'état se lit dans sa bande de couleur */
 html[data-monde="classe"] .ma-serie { border: 2px solid var(--bord); border-bottom-width: 7px; border-radius: 22px; }
 html[data-monde="classe"] .ma-serie .outil-serie { border-width: 2px; border-bottom-width: 4px; border-radius: var(--rayon-outil); }
+
+/* ---------- 12. L'aide : où cliquer pour créer une classe (prof-aide.js, 25 déc. 2026) ---------- */
+/* Le bouton, à droite du titre ; au téléphone, seulement le « ? ». Il ne rend pas l'en-tête plus haut. */
+.titre-aide { display: flex; align-items: center; gap: 18px; margin: 0 0 12px; }
+.tete-doree .titre-aide h1 { margin: 0; }
+.bouton-aide { flex: none; display: inline-flex; align-items: center; gap: 9px; min-height: 46px; margin: -6px 0 -8px; padding: 0 16px 0 9px; font: 900 1.1rem/1 var(--titre); color: var(--encre); background: transparent; border: 0; border-radius: 14px; box-shadow: inset 0 0 0 2px var(--encre); cursor: pointer; transition: background var(--vite); }
+.bouton-aide:hover { background: rgba(var(--voile), 0.08); }
+.bouton-aide:focus-visible { outline: 3px solid var(--encre); outline-offset: 3px; }
+.aide-rond { display: grid; place-items: center; width: 28px; height: 28px; color: var(--sur-nuit); background: var(--nuit); border-radius: 50%; font-size: 1.15rem; }
+/* Le voile : l'ombre immense d'un cadre transparent posé sur la case. Il laisse passer les gestes : rien n'est bloqué.
+   L'en-tête du site et la barre du téléphone restent fixes par-dessus la page : ils passent devant le voile avec leur propre
+   ombre, sinon la case éclairée se verrait à travers eux. */
+:root { --aide-voile: rgba(17, 23, 34, 0.66); }
+html[data-fond="nuit"] { --aide-voile: rgba(4, 7, 13, 0.74); }
+.aide-ouverte .entete { z-index: 36; }
+.aide-ouverte .entete::after, .aide-ouverte .entete nav::after { content: ""; position: absolute; inset: 0; z-index: 32; background: var(--aide-voile); pointer-events: none; }
+@media (min-width: 721px) { .aide-ouverte .entete nav::after { content: none; } }
+.aide-prof { position: absolute; inset: 0 0 auto; z-index: 34; height: 0; overflow-x: clip; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity 220ms ease, visibility 0s 220ms; }
+.aide-prof[hidden] { display: none; }
+.aide-prof.vue { opacity: 1; visibility: visible; transition: opacity 220ms ease; }
+.aide-trou { position: absolute; box-shadow: 0 0 0 9999px var(--aide-voile); }
+.aide-bulle { --fond-bulle: #fff; position: absolute; box-sizing: border-box; display: flex; align-items: center; gap: 12px; padding: 14px 46px 16px 14px; color: #1b2233; background: var(--fond-bulle); border-radius: 22px; pointer-events: auto; }
+.aide-bulle::after { content: ""; position: absolute; width: 26px; height: 14px; background: var(--fond-bulle); }
+.aide-bulle[data-cote="droite"]::after { left: -19px; top: calc(var(--pointe) - 7px); transform: rotate(-90deg); clip-path: polygon(0 100%, 100% 100%, 50% 0); }
+.aide-bulle[data-cote="dessous"]::after { left: calc(var(--pointe) - 13px); top: -13px; clip-path: polygon(0 100%, 100% 100%, 50% 0); }
+.aide-bulle[data-cote="dessus"]::after { left: calc(var(--pointe) - 13px); bottom: -13px; clip-path: polygon(0 0, 100% 0, 50% 100%); }
+.aide-bulle img { flex: none; width: 84px; height: 84px; object-fit: contain; }
+.page-prof ~ .aide-prof p { margin: 0; }
+.aide-texte { font: 800 1.12rem/1.3 var(--titre); text-wrap: pretty; }
+.page-prof ~ .aide-prof .aide-etape { display: flex; align-items: center; gap: 9px; margin-top: 7px; color: #565c68; font-size: 0.9rem; font-weight: 600; line-height: 1.3; white-space: nowrap; }
+.page-prof ~ .aide-prof .aide-etape[hidden] { display: none; }
+.aide-points { display: flex; gap: 4px; }
+.aide-points i { width: 22px; height: 7px; background: #e6dfd0; border-radius: 4px; }
+.aide-points i.plein { background: #d2a044; }
+.page-prof.projection .bouton-aide { display: none; }
+.aide-fermer { position: absolute; top: 2px; right: 2px; display: grid; place-items: center; width: 44px; height: 44px; font: 700 1.5rem/1 var(--titre); color: #565c68; background: none; border: 0; border-radius: 50%; cursor: pointer; }
+.aide-fermer:hover { color: #1b2233; }
+.aide-fermer:focus-visible { outline: 3px solid #1b2233; outline-offset: -6px; }
+/* Ce qu'il faut toucher : en or, avec un anneau qui bat. outline et pas une ombre : un bouton coupe ce qui dépasse de lui. */
+button.aide-ici.aide-ici.aide-ici { color: #1b2233; background: #ffc53d; outline: 4px solid #ffb300; outline-offset: 4px; }
+.bouton.aide-ici.aide-ici { box-shadow: 0 5px 0 #c4860f; }
+.bouton.aide-ici.aide-ici:active { box-shadow: 0 1px 0 #c4860f; }
+.prof-onglet-plus.aide-ici.aide-ici { box-shadow: none; }
+.aide-ici.bouton-google svg { box-sizing: content-box; padding: 4px; margin: -4px; background: #fff; border-radius: 50%; }      /* la marge rend la place : le bouton garde sa largeur */
+/* Jaunes aussi sur le fond sombre : la bulle dit « les cases jaunes » */
+input.aide-ici.aide-ici.aide-ici { color: #1b2233; caret-color: #1b2233; background: #ffe694; border-color: #e09600; }
+input.aide-ici.aide-ici.aide-ici::placeholder { color: #6a5414; opacity: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .aide-prof.vue .aide-bulle[data-cote="droite"] { transition: top 260ms var(--sortie); }      /* elle descend d'une case à l'autre */
+  button.aide-ici { animation: aide-bat 1.3s ease-in-out infinite; }
+  @keyframes aide-bat { 50% { outline-offset: 9px; outline-color: rgba(255, 179, 0, 0.35); } }
+}
+@media (max-width: 720px) {
+  .titre-aide { align-items: flex-start; gap: 8px; margin-bottom: 8px; }      /* avec une classe, le titre garde la hauteur du personnage */
+  .bouton-aide { min-width: 44px; min-height: 44px; margin: -4px 0; justify-content: center; padding: 0; box-shadow: none; }
+  .aide-mot { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .aide-rond { width: 34px; height: 34px; font-size: 1.3rem; }
+  .aide-bulle { gap: 10px; padding: 12px 44px 14px 10px; }
+  .prof-onglets.prof-onglets.prof-onglets:has(.aide-ici) { margin: 3px -16px -11px; padding: 14px 16px; }      /* la rangée qui défile ne coupe pas l'anneau */
+  .aide-bulle img { width: 66px; height: 66px; }
+  .aide-texte { font-size: 1.05rem; }
+}
