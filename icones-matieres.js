@@ -45,5 +45,6 @@
   let prevu = false;
   const plusTard = () => { if (prevu) return; prevu = true; requestAnimationFrame(() => { prevu = false; poser(); }); };
   const lancer = () => { poser(); new MutationObserver(plusTard).observe(document.body, { childList: true, subtree: true }); };
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", lancer); else lancer();
+  // Tout de suite : les ronds sont là dans la même image que les cartes, au lieu d'arriver après les derniers scripts
+  if (document.body) lancer(); else document.addEventListener("DOMContentLoaded", lancer);
 })();

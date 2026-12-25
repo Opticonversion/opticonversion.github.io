@@ -6,7 +6,7 @@
    Le choix est gardé dans la clé « fond » : "nuit" ou "jour". Les
    anciennes valeurs ("sombre", "clair") d'avant décembre 2026 valent "jour".
    Les couleurs sombres sont dans style.css (partie 17) et à la fin des autres .css.
-   Plus bas, Entete : le menu du haut complet dès la première image.
+   Plus bas, Entete : le menu du haut complet dès la première image ; Suite : les scripts d'une page, après sa mise en page.
    ============================================================== */
 const Fond = (() => {
   "use strict";
@@ -204,3 +204,22 @@ const Entete = (() => {
     document.addEventListener("DOMContentLoaded", essayer);
   } else essayer();
 })();
+
+/* ==============================================================
+   SUITE : LES SCRIPTS D'UNE PAGE, APRÈS SA MISE EN PAGE
+   Dans une page lourde, ils sont rangés dans <template id="suite">, dans l'en-tête, puis écrits en bas de page (document.write) :
+   même ordre et même moment que des balises posées là-bas. Posées là-bas pour de bon, un iPhone les demandait en même temps que
+   la mise en page, qui arrivait derrière 1 Mo de scripts : première image à 0,9 s en 4G, au lieu de 0,45 s (25 déc. 2026).
+   demander() les fait venir dès que ce fichier-ci est arrivé : la mise en page, demandée avant, garde son avance.
+   ============================================================== */
+const Suite = {
+  demander() {
+    document.getElementById("suite").content.querySelectorAll("script").forEach(s => {
+      const l = document.createElement("link");
+      if (s.type) l.rel = "modulepreload"; else { l.rel = "preload"; l.as = "script"; }
+      l.setAttribute("fetchpriority", "low");
+      l.href = s.getAttribute("src");
+      document.head.append(l);
+    });
+  }
+};

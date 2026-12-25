@@ -194,11 +194,12 @@ function majIcone(a) {
   garderIcone(a);
 }
 // La copie que fond.js pose dans le menu à la page suivante, avant l'affichage : h le dessin, c les classes, l le texte lu,
-// t celui du survol, d les données
+// t celui du survol, d les données, n le nom du personnage (compte.html l'écrit sous « Salut … » dès la première image)
 function garderIcone(a) {
   const classes = [...a.classList].filter(c => c !== "actif").join(" "), d = {};
   for (const k of ["etuis", "vetu", "demandes"]) if (a.dataset[k]) d[k] = a.dataset[k];
-  const copie = JSON.stringify({ h: a.innerHTML, c: classes, l: a.getAttribute("aria-label"), t: a.title, d });
+  const perso = AVATARS.find(x => x.id === lire("profil").avatar) || AVATARS[0];
+  const copie = JSON.stringify({ h: a.innerHTML, c: classes, l: a.getAttribute("aria-label"), t: a.title, d, n: perso.nom });
   if (lireTexte("entete") !== copie) ecrireTexte("entete", copie);
 }
 // ---------- Ce que la page compte.html affiche ----------

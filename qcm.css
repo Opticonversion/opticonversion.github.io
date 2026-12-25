@@ -49,8 +49,16 @@ main.qcm[data-epreuve] #sous-titre { color: var(--encre); }
 .tete-perso svg, .tete-perso img { display: block; width: 100%; height: auto; }
 /* La liste des épreuves, le temps que les questions arrivent (fond.js, data-attente="liste") : le titre et l'ourson sont déjà
    là. .perso-fixe est la première image du personnage animé, qui prend sa place ; cachée si l'élève en a choisi un autre. */
-html[data-attente="liste"] body main.qcm > .tete-qcm { visibility: visible; }
+html[data-attente^="liste"] body main.qcm > .tete-qcm { visibility: visible; }
+/* Un nouvel élève voit tout de suite la liste écrite dans la page (Apercu, haut de qcm.html) */
+html[data-attente="liste neuve"] body main.qcm > #ecran-epreuves { visibility: visible; }
 html[data-perso] .perso-fixe { visibility: hidden; }
+/* Une série ouverte par son adresse : la ligne dorée, puis la question, avant le moteur (Apercu, haut de qcm.html) */
+html[data-apercu] body main.qcm > #ecran-qcm { visibility: visible; }
+/* Dans la ligne dorée, la place du bouton « Son » est gardée le temps que sons.js le pose : rien ne glisse quand il arrive */
+main.serie-lancee .bs-dedans:not(:has(> .bouton-son))::after { content: "Son"; flex: none; box-sizing: border-box; min-height: 44px; padding: 10px 17px 10px 44px; font-weight: 700; font-size: 1rem; line-height: 1.6; visibility: hidden; }
+@media (max-width: 720px) { main.serie-lancee .bs-dedans:not(:has(> .bouton-son))::after { min-height: 40px; padding: 8px 8px 8px 35px; } }
+@media (max-width: 520px) { main.serie-lancee .bs-dedans:not(:has(> .bouton-son))::after { content: ""; width: 40px; padding: 0; } }
 /* La page d'une épreuve : titre à gauche, compagnon, carte « Toute l'épreuve » à droite */
 main.page-epreuve .tete-dedans { min-height: 340px; }
 main.page-epreuve .tete-qcm h1, main.page-epreuve .tete-qcm .sous-titre { max-width: min(560px, 100% - 410px); }

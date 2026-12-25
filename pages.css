@@ -446,6 +446,8 @@ main.page-b > .profil { padding: 22px 26px 26px; margin-bottom: 24px; scroll-mar
 .page-compte .carte-compte { border-color: #c98a2b; } .carte-compte-texte { margin: 0 0 14px; }
 .cg-compte .carte-compte-boutons { grid-template-columns: minmax(0, 1fr); max-width: none; }
 .compte-grille .ligne-texte h2 { margin: 0; font-size: 1.3rem; } .compte-grille .ligne-profil { padding: 18px 22px 20px; } .cg-perso .montures-court-vitrine { max-width: none; }
+/* La carte « Mes montures » garde sa place le temps que montures-vitrine.js la remplisse */
+#montures-court:empty { min-height: 316px; }
 .cg-compte .ligne-profil > .bouton { flex: 1 1 100%; justify-content: center; } .bouton-google svg { flex: none; }
 main.page-b > .reglages-profil { padding: 0; border-radius: 20px; }
 /* Mes épreuves : une rangée par matière, la barre en face du nom */

@@ -255,19 +255,19 @@ window.TUNNEL = {
   if (achat) {
     const bouton = document.getElementById("vente-acheter");
     const bientot = document.getElementById("vente-bientot");
+    // Le lien est déjà dans la page, là dès la première image ; une vente fermée plus haut le cache
+    bouton.hidden = !((T.vente.ouverte && T.vente.payhip) || enLocal);
+    bientot.hidden = !!(T.vente.ouverte && T.vente.payhip);
     if (T.vente.ouverte && T.vente.payhip) {
       bouton.href = T.vente.payhip;
-      bouton.hidden = false;
-      bientot.hidden = true;
       bouton.addEventListener("click", () => window.compter?.("vente-acheter", "Clic sur Acheter (pièges de calcul en Vision)"));
     } else if (enLocal) {
-      bouton.hidden = false;                                  // en local : on voit le bouton (il ne mène nulle part)
       bouton.addEventListener("click", ev => { ev.preventDefault(); bientot.textContent = "Démonstration : le lien Payhip n'est pas encore collé."; });
     }
   }
   // ---------- Pages de vente des PDF (pdf-u5, pdf-u42, pdf-u43, pdf-u3 et pdf-u41.html) ----------
-  // Chaque zone [data-achat="…"] (un des produits ci-dessous) a un lien « Acheter » caché et un bouton « Bientôt disponible ».
-  // Vente ouverte et lien Payhip collé : le lien remplace le bouton. En local : le lien se montre mais ne mène nulle part.
+  // Chaque zone [data-achat="…"] (un des produits ci-dessous) a un lien « Acheter », écrit dans la page avec son adresse Payhip (la
+  // vente est ouverte partout), et un bouton « Bientôt disponible » caché, qui revient si la vente est fermée plus haut.
   const PRODUITS = {
     guide: { nom: "pièges de calcul en Vision", lien: T.vente.payhip, ouvert: T.vente.ouverte },
     pack: { nom: "pack U5 complet", lien: T.vente.payhipPack, ouvert: T.vente.ouverte },
@@ -286,14 +286,12 @@ window.TUNNEL = {
     const produit = zone.dataset.achat, { nom, lien, ouvert } = PRODUITS[produit] || {};
     const acheter = zone.querySelector(".pv-acheter"), bientot = zone.querySelector(".pv-bientot"), petit = zone.querySelector(".pv-petit");
     if (!acheter || !bientot) return;
+    acheter.hidden = !((ouvert && lien) || enLocal);
+    bientot.hidden = !acheter.hidden;
     if (ouvert && lien) {
       acheter.href = lien;
-      acheter.hidden = false;
-      bientot.hidden = true;
       acheter.addEventListener("click", () => window.compter?.("vente-acheter-" + produit, "Clic sur Acheter (" + nom + ")"));
     } else if (enLocal) {
-      acheter.hidden = false;
-      bientot.hidden = true;
       acheter.addEventListener("click", ev => { ev.preventDefault(); if (petit) petit.textContent = "Démonstration : la vente n'est pas encore ouverte."; });
     }
   });

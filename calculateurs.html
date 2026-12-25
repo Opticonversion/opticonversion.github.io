@@ -21,9 +21,33 @@
 
 <meta name="theme-color" content="#edc063">
 <meta name="color-scheme" content="light"><style>html { background: #fff8ea; } html[data-fond="nuit"] { background: #111722; }</style><!-- fond crème dès la première image : pas de flash entre deux pages -->
-<script src="fond.js?v=652c3a7c"></script>
+<script src="fond.js?v=11b1215e"></script>
 <link rel="icon" href="img/icone-onglet-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="img/icone-onglet.svg" type="image/svg+xml">
+<!-- Les scripts de la page, écrits tout en bas (voir Suite, fond.js). Un script de plus se range ici, à sa place dans la liste. -->
+<template id="suite">
+<script src="calculateurs.js?v=bf2e2c5b" fetchpriority="low"></script>
+<script src="optique.js?v=968042ca" fetchpriority="low"></script>
+<script src="calculateurs-2.js?v=7d95813a" fetchpriority="low"></script>
+<!-- Pour afficher le compagnon choisi par l'élève en haut de la page -->
+<script src="coffre.js?v=7d99ff61" defer></script>
+<script src="essentiel.js?v=062e4b77" defer></script>
+<script src="lettre.js?v=0e47ca55" defer></script>
+<script src="compter.js?v=234d3f31" defer></script>
+<script src="diosl-anime.js?v=dffd9af8" defer></script>
+<script src="linouche-anime.js?v=fdc25189" defer></script>
+<script src="compagnons-anime.js?v=3faac8ae" defer></script>
+<!-- Les étuis surprise et les 115 autres montures (montures.js, etuis.js) : rien n'est téléchargé avant d'en avoir besoin -->
+<template id="etuis-a-charger"><link rel="stylesheet" href="montures-2.css?v=996dc84a"><script src="montures-2.js?v=d118fe7e"></script></template>
+<script src="montures.js?v=88be0f37" defer></script>
+<script src="compagnon-vivant.js?v=453d08be" defer></script>
+<script src="sons.js?v=7a0d711f" data-toucher-seul defer></script>
+<script src="vivant.js?v=a68ef2c9" defer></script>
+<script src="recherche.js?v=87f2b8ea" defer></script>
+<script src="appli.js?v=d46115d9" defer></script>
+<script type="module" src="compte.js?v=aa04769f"></script>
+</template>
+<script>Suite.demander();</script>
 <link rel="preload" href="polices/atkinson-hyperlegible-next.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="polices/nunito.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="manifest" href="manifest.webmanifest">
@@ -34,8 +58,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Opticonversion">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<link rel="stylesheet" href="style.css?v=eeeea914">
-<link rel="stylesheet" href="pages.css?v=bca8bd61">
+<link rel="stylesheet" href="style.css?v=0fad91b6">
+<link rel="stylesheet" href="pages.css?v=b1e6c33e">
 </head>
 
 <!-- ============================================================
@@ -524,9 +548,7 @@
   brancher(["v-sph", "v-cyl", "v-axe", "v-dvo", "v-sens"], calculVerreOeil);
   brancher(["p-puis", "p-dec", "p-dir"], calculPrentice);
 </script>
-<script src="calculateurs.js?v=bf2e2c5b" fetchpriority="low"></script>
-<script src="optique.js?v=968042ca" fetchpriority="low"></script>
-<script src="calculateurs-2.js?v=7d95813a" fetchpriority="low"></script>
+<script>document.write(document.getElementById("suite").innerHTML);</script>
 <script>
   // Un seul outil ouvert à la fois : celui de l'adresse (#prentice, ou une partie d'un outil : #decentrement), sinon le premier.
   // Téléphone : sans outil dans l'adresse, seule la liste est là ; le bouton Retour du téléphone y ramène aussi.
@@ -560,23 +582,6 @@
     ouvrir(true);
   }
 </script>
-<!-- Pour afficher le compagnon choisi par l'élève en haut de la page -->
-<script src="coffre.js?v=7d99ff61" fetchpriority="low"></script>
-<script src="essentiel.js?v=062e4b77" fetchpriority="low"></script>
-<script src="lettre.js?v=94b55957" defer></script>
-<script src="compter.js?v=234d3f31" defer></script>
-<script src="diosl-anime.js?v=dffd9af8" defer></script>
-<script src="linouche-anime.js?v=fdc25189" defer></script>
-<script src="compagnons-anime.js?v=3faac8ae" defer></script>
-<!-- Les étuis surprise et les 115 autres montures (montures.js, etuis.js) : rien n'est téléchargé avant d'en avoir besoin -->
-<template id="etuis-a-charger"><link rel="stylesheet" href="montures-2.css?v=996dc84a"><script src="montures-2.js?v=d118fe7e"></script></template>
-<script src="montures.js?v=88be0f37" defer></script>
-<script src="compagnon-vivant.js?v=453d08be" defer></script>
-<script src="sons.js?v=7a0d711f" data-toucher-seul defer></script>
-<script src="vivant.js?v=a68ef2c9" defer></script>
-<script src="recherche.js?v=87f2b8ea" defer></script>
-<script src="appli.js?v=d46115d9" defer></script>
-<script type="module" src="compte.js?v=dfac42e8"></script>
 <!-- Mesure d'audience anonyme, sans cookies (GoatCounter) -->
 <script data-goatcounter="https://opticonversion.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>

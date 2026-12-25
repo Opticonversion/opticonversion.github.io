@@ -20,9 +20,82 @@
 <!-- fin du partage -->
 <meta name="theme-color" content="#edc063">
 <meta name="color-scheme" content="light"><style>html { background: #fff8ea; } html[data-fond="nuit"] { background: #111722; }</style><!-- fond crème dès la première image : pas de flash entre deux pages -->
-<script src="fond.js?v=652c3a7c" data-attente="liste"></script>
+<script src="fond.js?v=11b1215e" data-attente="liste"></script>
 <link rel="icon" href="img/icone-onglet-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="img/icone-onglet.svg" type="image/svg+xml">
+<!-- Les scripts de la page, écrits tout en bas (voir Suite, fond.js). Un script de plus se range ici, à sa place dans la liste. -->
+<template id="suite">
+<script src="videos.js?v=3f2ec5a5" fetchpriority="low"></script>
+<script src="epreuves.js?v=0ffb53e9" fetchpriority="low"></script>
+<script src="catalogue.js?v=9842205d" fetchpriority="low"></script>
+<script src="dessins-themes.js?v=bbf19907" fetchpriority="low"></script>
+<script src="questions-U41.js?v=cbbc880b" fetchpriority="low"></script>
+<script src="questions-U42.js?v=4fc15d60" fetchpriority="low"></script>
+<script src="questions-U43.js?v=9eda0b75" fetchpriority="low"></script>
+<script src="questions-U5.js?v=e2d9b2a9" fetchpriority="low"></script>
+<script src="questions-U3.js?v=9da95e67" fetchpriority="low"></script>
+<!-- Sujets blancs (#U5/sujet) : un fichier par épreuve, après les questions ; un fichier absent ne casse rien -->
+<script src="sujets-U5.js?v=cdb57d8d" fetchpriority="low"></script>
+<script src="sujets-U3.js?v=57dee90f" fetchpriority="low"></script>
+<script src="sujets-U42.js?v=c6f50368" fetchpriority="low"></script>
+<script src="sujets-U43.js?v=dfefbcf9" fetchpriority="low"></script>
+<script src="sujets-U41.js?v=85599410" fetchpriority="low"></script>
+<!-- Questions d'entraînement (mêmes notions, autres chiffres) : chargées ici seulement, hors Essentiel -->
+<script src="entrainement-U41.js?v=d9f68db4" fetchpriority="low"></script>
+<script src="entrainement-U42.js?v=29ad520f" fetchpriority="low"></script>
+<script src="entrainement-U43.js?v=cd6c8407" fetchpriority="low"></script>
+<script src="entrainement-U5.js?v=744cb31e" fetchpriority="low"></script>
+<script src="entrainement-U3.js?v=009e8e26" fetchpriority="low"></script>
+<!-- Fiches « Spécificités » (facultatives : la page marche sans elles) -->
+<!-- Niveaux de l'Atelier (pour compter niveaux et étoiles sur la page de l'épreuve) -->
+<script src="traces-U42.js?v=6b6df119" fetchpriority="low"></script>
+<script src="traces-U43.js?v=5a77250b" fetchpriority="low"></script>
+<script src="traces-U5.js?v=6c873d8a" fetchpriority="low"></script>
+<script src="specificites-U41.js?v=bd5cd703" fetchpriority="low"></script>
+<script src="specificites-U42.js?v=33080df6" fetchpriority="low"></script>
+<script src="specificites-U43.js?v=d64dab99" fetchpriority="low"></script>
+<script src="specificites-U5.js?v=67020765" fetchpriority="low"></script>
+<script src="specificites-U3.js?v=df9dbcdc" fetchpriority="low"></script>
+<script src="coffre.js?v=7d99ff61" fetchpriority="low"></script>
+<script src="icones-matieres.js?v=22574918" fetchpriority="low"></script>
+<script src="essentiel.js?v=062e4b77" fetchpriority="low"></script>
+<script src="rythme.js?v=a208cae7" fetchpriority="low"></script>
+<script src="diosl-anime.js?v=dffd9af8" fetchpriority="low"></script>
+<script src="linouche-anime.js?v=fdc25189" fetchpriority="low"></script>
+<script src="compagnons-anime.js?v=3faac8ae" fetchpriority="low"></script>
+<!-- Les étuis surprise et les 115 autres montures (montures.js, etuis.js) : rien n'est téléchargé avant d'en avoir besoin -->
+<template id="etuis-a-charger"><link rel="stylesheet" href="etui-scene.css?v=68e0ff2d"><script src="etui-scene.js?v=d675cf43"></script><link rel="stylesheet" href="montures-2.css?v=996dc84a"><script src="montures-2.js?v=d118fe7e"></script></template>
+<script src="montures.js?v=88be0f37" fetchpriority="low"></script>
+<script src="etuis.js?v=ac17c63c" fetchpriority="low"></script>
+<script src="montures-anime.js?v=d3cbac5f" fetchpriority="low"></script>
+<script src="schemas-questions.js?v=2d948073" fetchpriority="low"></script>
+<script src="dessin-vivant.js?v=2730b3fa" fetchpriority="low"></script>
+<!-- Dessins des corrections : chargés par schemas-questions.js, seulement pour l'épreuve ouverte -->
+<template id="schemas-a-charger">
+<script src="schemas-objets.js?v=4fdd89bd"></script>
+<script src="schemas-questions-U41.js?v=f4fab842"></script>
+<script src="schemas-questions-U42.js?v=dbd59803"></script>
+<script src="schemas-questions-U43.js?v=2695579e"></script>
+<script src="schemas-questions-U5.js?v=e8f4d35d"></script>
+<script src="schemas-questions-U3.js?v=6f3cc630"></script>
+</template>
+<!-- Examen blanc chronométré (#U5/examen) : avant le script de la page, qui l'ouvre dès le chargement -->
+<script src="examen.js?v=67905654" fetchpriority="low"></script>
+<script src="calculette.js?v=481476d2" fetchpriority="low"></script>
+<script src="atelier-calculatrice.js?v=e8bc793f" fetchpriority="low"></script>
+<script src="optique.js?v=968042ca" fetchpriority="low"></script>
+<script src="traces-controle.js?v=1abad619" fetchpriority="low"></script>
+<script src="creer-trace.js?v=fbb47353" fetchpriority="low"></script>
+<script src="series.js?v=805da65c" fetchpriority="low"></script>
+<script src="lettre.js?v=0e47ca55" defer></script>
+<script src="compter.js?v=234d3f31" defer></script>
+<script src="vivant.js?v=a68ef2c9" defer></script>
+<script src="recherche.js?v=87f2b8ea" defer></script>
+<script src="appli.js?v=d46115d9" defer></script>
+<script src="volet-amis.js?v=3ff99fe5" defer></script>
+<script src="sons.js?v=7a0d711f" defer></script>
+<script type="module" src="compte.js?v=aa04769f"></script>
+</template>
 <link rel="preload" href="polices/atkinson-hyperlegible-next.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="polices/nunito.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="manifest" href="manifest.webmanifest">
@@ -33,10 +106,159 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Opticonversion">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
+<!-- Ce qui se voit avant que les scripts soient là (1 Mo pour tout le QCM : 1,2 s en 4G quand le site n'est pas encore sur l'appareil).
+     1. La liste des épreuves : écrite dans la page telle qu'un nouvel élève la voit (#ecran-epreuves), montrée à lui seul.
+     2. Une adresse qui lance une série (#U5/Worth, #U5/questions:U5-172) : la ligne dorée de la série est là dès la première image, au
+     lieu d'un en-tête qui s'effaçait aussitôt au téléphone. Et sous un Short, la question s'affiche dès que le fichier de son épreuve est
+     là, sans attendre les autres : celle du lien, ou une question jamais faite du thème. Seulement pour un QCM simple (ni cas, ni
+     contexte, ni annexe, ni schéma, ni fraction).
+     Le moteur (plus bas) dessine ensuite la même chose à la même place, et rejoue ce qui a été touché entre-temps. Le balisage est celui
+     d'afficherEpreuves et d'afficherQuestion : si l'un change, l'autre aussi. Contrôle : notes/tests/vitesse/apercu.mjs ; la liste se
+     refait avec notes/tests/vitesse/liste-fixe.mjs. -->
+<script>
+const Apercu = (() => {
+  const RIEN = { debut() {}, ordre: () => null, deja: () => false, suite() {} }, racine = document.documentElement, $ = s => document.querySelector(s);
+  let code, suite, matiere, ids, chemin = false, enAvance = false, premiere = null, ordre = null, total = 0, touche = -1, pose = false, dessine = false, fini = false;
+  try {
+    const m = decodeURIComponent(location.hash).match(/^#(U\d+)\/(.+)$/);
+    if (!m) return location.hash.length > 1 ? RIEN : liste();
+    [, code, suite] = m;
+    matiere = { U41: "Maths", U42: "OGP", U43: "ETSO", U5: "Vision", U3: "Éco" }[code];
+    if (!matiere || /^(tous|1re-annee|2e-annee|examen|sujet|cas|entrainement)(:|$)/.test(suite)) return RIEN;
+    ids = suite.startsWith("questions:") ? suite.slice(10).split(",") : null;
+    // Lancée par une case du mode histoire (cheminEnCours, plus bas)
+    const c = ids && JSON.parse(sessionStorage.getItem("chemin-en-cours") || "null");
+    chemin = !!(c && Array.isArray(c.ids) && c.ids.length === ids.length && c.ids.every(id => ids.includes(id)));
+    // La question en avance : pas si le site est déjà sur l'appareil (le moteur est là tout de suite), ni pour une série déjà commencée
+    enAvance = !chemin && !(navigator.serviceWorker && navigator.serviceWorker.controller) && !sessionStorage.getItem("qcm-position:" + location.hash)
+      && (JSON.parse(localStorage.getItem("reprise") || "{}") || {}).adresse !== location.hash;
+  } catch (e) { return RIEN; }
+  function liste() {
+    const a = k => localStorage.getItem(k), rien = k => !a(k) || a(k) === "{}", annee = sessionStorage.getItem("annee-plus-tard") !== "1" && (sessionStorage.getItem("annee-vue") === "1" || !(a("annee-demandee") >= 3));
+    if (!annee || !["progression", "revisions", "profil", "classe", "compte-uid"].every(rien)) return RIEN;      // la sienne est différente : elle attend le moteur
+    racine.dataset.attente = "liste neuve";
+    const boutons = () => [...document.querySelectorAll(".bandeau-annee button")], noter = e => { touche = Math.max(touche, boutons().indexOf(e.target)); };
+    addEventListener("click", noter);
+    return { ...RIEN, suite() { removeEventListener("click", noter); if (touche >= 0) boutons()[touche]?.click(); } };
+  }
+  const lettres = t => t.replace(/ ([:;?!»%])/g, "\u00a0$1").replace(/« /g, "«\u00a0");          // comme ecrireTexteMath (essentiel.js)
+
+  // 1. La ligne dorée, juste avant la première image
+  function poser() {
+    if (fini || pose) return;
+    if (!$("#zone")) { requestAnimationFrame(poser); return; }
+    const main = $("main.qcm"), barre = $("#barre-serie");
+    main.classList.add("large", "serie-lancee");
+    main.dataset.epreuve = code;
+    $("#ecran-epreuves").hidden = true;
+    $("#ecran-qcm").hidden = barre.hidden = false;
+    barre.querySelector(".barre-remplie").style.width = "0";               // sinon elle est pleine, faute de largeur
+    barre.querySelector(".bs-etat").style.visibility = "hidden";           // pas de point tout seul avant le numéro
+    barre.querySelector(".bs-lieu").textContent = matiere + " · " + (!ids ? suite : chemin ? "Mode histoire" : ids.length > 1 ? "Questions choisies" : "Une question");
+    if (chemin) { $("#changer-theme").hidden = true; $("#quitter-serie").hidden = false; $("#quitter-serie").textContent = "Revenir au chemin"; }
+    racine.dataset.apercu = "";
+    racine.style.setProperty("--haut-entete", $(".entete").offsetHeight + "px");
+    pose = true;
+    dessiner();
+  }
+  requestAnimationFrame(poser);
+
+  // 2. La question
+  function dessiner() {
+    if (fini || !pose || !premiere || dessine) return;
+    dessine = true;
+    const q = premiere, zone = $("#zone"), niveau = { facile: [1, "Facile"], moyen: [2, "Moyen"], difficile: [3, "Difficile"] }[q.difficulte];
+    $("#barre-serie .bs-etat").style.visibility = "";
+    $(".bs-num").textContent = "1 / " + total;
+    $(".bs-score").innerHTML = '<span class="bs-long">0 juste</span><span class="bs-court" aria-hidden="true">0 ✓</span>';
+    zone.innerHTML = '<div class="q-grille"><div class="q-carte"><div class="progression"><span class="numero-question"><span class="mot-question">Question </span>1 / ' + total + '</span>' +
+      '<span class="pastille pastille-theme"></span>' + (!q.session ? "" : q.session === "complément" ? '<span class="pastille">Hors annales</span>' : '<span class="pastille bts">Type BTS ' + q.session + "</span>") +
+      (niveau ? '<p class="difficulte" data-niveau="' + niveau[0] + '"><span class="difficulte-traits" aria-hidden="true"><i></i><i></i><i></i></span><span class="visuellement-cache">Difficulté : </span>' + niveau[1] + "</p>" : "") +
+      '</div><h2 class="enonce"></h2><div class="choix"></div><div class="q-aides"></div></div><div class="q-cote"></div></div>';
+    zone.querySelector(".pastille-theme").textContent = q.theme;
+    zone.querySelector(".pastille-theme").hidden = !ids;                    // le thème est déjà dans la ligne dorée
+    zone.querySelector(".enonce").textContent = lettres(q.question);
+    zone.querySelector(".enonce").classList.toggle("long", q.question.length > 95);
+    const choix = zone.querySelector(".choix");
+    choix.classList.toggle("choix-courts", q.choix.every(t => t.length <= 14));
+    ordre.forEach((i, k) => {
+      const b = document.createElement("button"), mot = document.createElement("span");
+      mot.className = "choix-texte";
+      mot.textContent = lettres(q.choix[i]);
+      b.append(mot);
+      b.dataset.lettre = "ABCD"[k];
+      b.onclick = () => { touche = k; choix.querySelectorAll(".choisi").forEach(x => x.classList.remove("choisi")); b.classList.add("choisi"); };
+      choix.append(b);
+    });
+  }
+  function lire(texte) {
+    const qs = [], cas = [];
+    new Function("QUESTIONS", "CAS", texte)(qs, cas);
+    const simple = q => Array.isArray(q.choix) && !(q.type || q.cas || q.sujet || q.contexte || q.annexe || q.schemaQuestion || q.choixSchemas) && !/\[\[|\n/.test(q.question + q.choix.join(""));
+    let liste, q;
+    if (ids) {
+      liste = ids.map(id => qs.find(q => q.id === id)).filter(Boolean);
+      q = liste.length === ids.length && liste[0];
+    } else {
+      liste = qs.filter(q => q.theme === suite && !q.sujet && !(q.cas && cas.some(c => c.id === q.cas)));       // Catalogue.ordinaires
+      const faites = JSON.parse(localStorage.getItem("progression") || "{}") || {}, neuves = liste.filter(q => simple(q) && faites[q.id] === undefined);
+      q = neuves[Math.floor(Math.random() * neuves.length)];
+    }
+    if (!q || !simple(q)) return;
+    total = liste.length;
+    ordre = q.choix.map((t, i) => i);
+    for (let i = ordre.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [ordre[i], ordre[j]] = [ordre[j], ordre[i]]; }
+    premiere = q;
+    dessiner();
+  }
+  const fichier = enAvance && document.getElementById("suite").content.querySelector('[src^="questions-' + code + '.js"]');
+  if (fichier) {
+    // Demandé tout de suite, comme script : c'est ce téléchargement-là que la page utilise ensuite, le fichier n'arrive qu'une fois.
+    // Son texte est relu dans la mémoire du navigateur, sans toucher aux questions de la page (QUESTIONS, epreuves.js).
+    const l = Object.assign(document.createElement("link"), { rel: "preload", as: "script", href: fichier.getAttribute("src") });
+    l.setAttribute("fetchpriority", "high");
+    l.onload = () => { if (!fini) fetch(l.href, { cache: "force-cache" }).then(r => r.text()).then(t => { if (!fini) lire(t); }).catch(() => {}); };
+    document.head.append(l);
+  }
+
+  return {
+    // Une question arrive en avance : les autres scripts attendent la mise en page (Suite, fond.js), elle passe devant
+    enAvance,
+    // Le moteur commence : la page redevient ce qu'elle est dans le HTML (rien ne se peint avant la fin de son script)
+    debut() {
+      fini = true;
+      if (!pose) return;
+      const main = $("main.qcm"), barre = $("#barre-serie");
+      main.classList.remove("large", "serie-lancee");
+      delete main.dataset.epreuve;
+      $("#ecran-epreuves").hidden = false;
+      $("#ecran-qcm").hidden = barre.hidden = true;
+      $("#changer-theme").hidden = false;
+      $("#quitter-serie").hidden = true;
+      barre.querySelectorAll(".bs-lieu, .bs-num, .bs-score").forEach(e => { e.textContent = ""; });
+      barre.querySelector(".barre-remplie").style.width = barre.querySelector(".bs-etat").style.visibility = "";
+      $("#zone").textContent = "";
+      delete racine.dataset.apercu;
+    },
+    // L'ordre des réponses déjà à l'écran, pour cette question seulement (demarrer la met en tête de la série)
+    ordre: q => (dessine && premiere.id === q.id ? ordre : null),
+    // Cette question était déjà à l'écran : pas d'animation d'arrivée (une seule fois)
+    deja: q => { const oui = dessine && !!premiere && premiere.id === q.id; if (oui) premiere = { id: "" }; return oui; },
+    // Le moteur a fini : la page se montre aussitôt, et la réponse touchée entre-temps est donnée
+    suite() {
+      if (!pose) return;
+      Fond.pret();
+      const b = touche >= 0 && document.querySelectorAll("#zone .choix button")[touche];
+      if (b) b.click();
+    }
+  };
+})();
+if (!Apercu.enAvance) Suite.demander();
+</script>
 <!-- Firebase (compte.js, VERSION_SDK) : téléchargé dès l'ouverture seulement quand la page en a besoin tout de suite, une série ou un devoir ouverts par leur lien -->
 <script>if (/^#(serie|devoir|creer|modifier)\b/.test(location.hash)) for (const f of ["app", "auth", "firestore"]) { const l = document.createElement("link"); l.rel = "modulepreload"; l.href = "https://www.gstatic.com/firebasejs/10.12.2/firebase-" + f + ".js"; document.head.append(l); }</script>
-<link rel="stylesheet" href="style.css?v=eeeea914">
-<link rel="stylesheet" href="qcm.css?v=a1e9dc76">
+<link rel="stylesheet" href="style.css?v=0fad91b6">
+<link rel="stylesheet" href="qcm.css?v=bf726e0a">
 <!-- Espace prof en clair (4 déc. 2026) : l'écran où un prof crée ou modifie une série de classe (#creer/classe/CODE, #mes-series/classe/CODE,
      #modifier/classe/CODE/id) passe dans le monde clair de prof.html. La feuille ne compte que sur ces adresses. -->
 <link rel="stylesheet" href="prof.css?v=38cb19f5" media="not all" id="feuille-prof">
@@ -75,7 +297,16 @@
     </div>
   </div>
 
-  <div id="ecran-epreuves" class="epreuves"></div>
+  <div id="ecran-epreuves" class="epreuves">
+    <section class="bandeau-passage bandeau-annee" aria-label="Ton année de BTS"><p class="bandeau-passage-texte">Tu es en quelle année&nbsp;? Le QCM range les thèmes selon ce que tu as déjà vu en cours.</p><button type="button" class="bouton" data-a="1re année de BTS">1re année</button><button type="button" class="bouton" data-a="2e année de BTS">2e année</button><button type="button" class="bouton secondaire" data-a="Déjà opticien, je révise">Déjà opticien</button><button type="button" class="lien-plus-tard">Plus tard</button></section>
+    <div class="carte progression-generale" style="grid-column: 1 / -1;"><div class="progression-bloc"><div class="progression-tete"><span class="progression-titre">Tous les QCM</span><span class="progression-pct">0&nbsp;% faites</span></div><div class="progression-barre" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Tous les QCM : 0 % fait, 0 question réussie sur 1067"><span class="part-reussies" style="width: 0%;"></span><span class="part-ratees" style="width: 0%;"></span></div><small class="progression-detail">1067 questions&nbsp;· pas encore commencé&nbsp;· et 47 cas pratiques</small></div></div>
+    <a class="epreuve" data-epreuve="U5" href="#U5"><span class="ico-matiere" aria-hidden="true" data-code="U5"><svg class="ico-matiere-svg" viewBox="0 0 40 40" aria-hidden="true"><rect x="6" y="3" width="28" height="34" rx="7" fill="var(--i2)"></rect><path d="M15 8.500 H25.500 V12 H18.600 V14 H24 V17.300 H18.600 V19.500 H25.500 V23 H15 Z" fill="currentColor"></path><circle cx="13.500" cy="28" r="2" fill="currentColor"></circle><circle cx="20" cy="28" r="2" fill="currentColor"></circle><circle cx="26.500" cy="28" r="2" fill="currentColor"></circle><circle cx="12" cy="33" r="1.200" fill="currentColor"></circle><circle cx="17.300" cy="33" r="1.200" fill="currentColor"></circle><circle cx="22.700" cy="33" r="1.200" fill="currentColor"></circle><circle cx="28" cy="33" r="1.200" fill="currentColor"></circle></svg></span><span class="code">U5</span><h2 class="nom">Analyse de la vision</h2><span class="info">écrit 3&nbsp;h&nbsp;· coef 6&nbsp;· 215&nbsp;questions&nbsp;· 12&nbsp;cas pratiques</span><div class="progression-bloc petite"><div class="progression-barre" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Progression : 0 % fait, 0 question réussie sur 215"><span class="part-reussies" style="width: 0%;"></span><span class="part-ratees" style="width: 0%;"></span></div><small class="progression-detail">Pas encore commencé</small></div></a>
+    <a class="epreuve" data-epreuve="U3" href="#U3"><span class="ico-matiere" aria-hidden="true" data-code="U3"><svg class="ico-matiere-svg" viewBox="0 0 40 40" aria-hidden="true"><path d="M22 3 H34 Q37 3 37 6 V18 L19.500 35.500 Q18 37 16.500 35.500 L4.500 23.500 Q3 22 4.500 20.500 Z" fill="currentColor"></path><circle cx="30.500" cy="9.500" r="3" fill="var(--plat)"></circle><text x="19" y="27" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="1000" font-size="17" fill="var(--plat)" transform="rotate(-45 19 21)">€</text></svg></span><span class="code">U3</span><h2 class="nom">Économie et gestion de l'entreprise</h2><span class="info">écrit 3&nbsp;h&nbsp;· coef 5&nbsp;· 149&nbsp;questions&nbsp;· 14&nbsp;cas pratiques</span><div class="progression-bloc petite"><div class="progression-barre" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Progression : 0 % fait, 0 question réussie sur 149"><span class="part-reussies" style="width: 0%;"></span><span class="part-ratees" style="width: 0%;"></span></div><small class="progression-detail">Pas encore commencé</small></div></a>
+    <a class="epreuve" data-epreuve="U42" href="#U42"><span class="ico-matiere" aria-hidden="true" data-code="U42"><svg class="ico-matiere-svg" viewBox="0 0 40 40" aria-hidden="true"><path d="M2 21 H38" fill="none" stroke="var(--i2)" stroke-width="2.400" stroke-linecap="round"></path><path d="M20 3 Q25.500 21 20 39 Q14.500 21 20 3 Z" fill="var(--i2)"></path><path d="M7 21 V8.500 M3.500 12 L7 7.500 L10.500 12" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"></path><path d="M33 21 V33.500 M29.500 30 L33 34.500 L36.500 30" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"></path></svg></span><span class="code">U42&nbsp;· OGP</span><h2 class="nom">Optique géométrique et physique</h2><span class="info">écrit 2&nbsp;h&nbsp;· coef 3&nbsp;· 239&nbsp;questions&nbsp;· 4&nbsp;cas pratiques</span><div class="progression-bloc petite"><div class="progression-barre" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Progression : 0 % fait, 0 question réussie sur 239"><span class="part-reussies" style="width: 0%;"></span><span class="part-ratees" style="width: 0%;"></span></div><small class="progression-detail">Pas encore commencé</small></div></a>
+    <a class="epreuve" data-epreuve="U43" href="#U43"><span class="ico-matiere" aria-hidden="true" data-code="U43"><svg class="ico-matiere-svg" viewBox="0 0 40 40" aria-hidden="true"><g transform="rotate(-24 20 15)"><rect x="5" y="10.500" width="24" height="9" rx="3" fill="currentColor"></rect><rect x="27" y="8.500" width="9" height="13" rx="3" fill="currentColor"></rect><rect x="1.500" y="12" width="5" height="6" rx="2" fill="var(--i2)"></rect></g><path d="M20 21 L12 37 M20 21 L28 37 M20 21 V37" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"></path></svg></span><span class="code">U43&nbsp;· ETSO</span><h2 class="nom">Étude technique des systèmes optiques</h2><span class="info">écrit 2&nbsp;h&nbsp;· coef 3&nbsp;· 231&nbsp;questions&nbsp;· 9&nbsp;cas pratiques</span><div class="progression-bloc petite"><div class="progression-barre" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Progression : 0 % fait, 0 question réussie sur 231"><span class="part-reussies" style="width: 0%;"></span><span class="part-ratees" style="width: 0%;"></span></div><small class="progression-detail">Pas encore commencé</small></div></a>
+    <a class="epreuve" data-epreuve="U41" href="#U41"><span class="ico-matiere" aria-hidden="true" data-code="U41"><svg class="ico-matiere-svg" viewBox="0 0 40 40" aria-hidden="true"><path d="M6 3 V35 H38" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path><path d="M8 30 C18 29 24 22 27 15 S33 5 37 4" fill="none" stroke="var(--i2)" stroke-width="5" stroke-linecap="round"></path><path d="M8 30 C18 29 24 22 27 15 S33 5 37 4" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path></svg></span><span class="code">U41</span><h2 class="nom">Mathématiques</h2><span class="info">CCF&nbsp;· 233&nbsp;questions&nbsp;· 8&nbsp;cas pratiques</span><div class="progression-bloc petite"><div class="progression-barre" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Progression : 0 % fait, 0 question réussie sur 233"><span class="part-reussies" style="width: 0%;"></span><span class="part-ratees" style="width: 0%;"></span></div><small class="progression-detail">Pas encore commencé</small></div></a>
+    <p class="ligne-creer-serie"><a class="bouton secondaire" href="#creer"><span class="ico i-crayon" aria-hidden="true"></span>Créer une série</a><a class="bouton secondaire" href="#mes-series"><span class="ico i-cartes" aria-hidden="true"></span>Mes séries</a><span class="doux">Choisis des questions et envoie le lien à un pote.</span></p>
+  </div><!-- fin de la liste écrite -->
   <!-- « Créer une série » (#creer) et la série reçue d'un pote (#serie/…) : remplis par series.js -->
   <div id="ecran-serie" hidden></div>
 
@@ -129,69 +360,9 @@
 
 <!-- On charge d'abord les questions et les vidéos, puis le moteur qui les affiche -->
 
-<script src="videos.js?v=3f2ec5a5" fetchpriority="low"></script>
-<script src="epreuves.js?v=0ffb53e9" fetchpriority="low"></script>
-<script src="catalogue.js?v=9842205d" fetchpriority="low"></script>
-<script src="dessins-themes.js?v=bbf19907" fetchpriority="low"></script>
-<script src="questions-U41.js?v=cbbc880b" fetchpriority="low"></script>
-<script src="questions-U42.js?v=4fc15d60" fetchpriority="low"></script>
-<script src="questions-U43.js?v=9eda0b75" fetchpriority="low"></script>
-<script src="questions-U5.js?v=e2d9b2a9" fetchpriority="low"></script>
-<script src="questions-U3.js?v=9da95e67" fetchpriority="low"></script>
-<!-- Sujets blancs (#U5/sujet) : un fichier par épreuve, après les questions ; un fichier absent ne casse rien -->
-<script src="sujets-U5.js?v=cdb57d8d" fetchpriority="low"></script>
-<script src="sujets-U3.js?v=57dee90f" fetchpriority="low"></script>
-<script src="sujets-U42.js?v=c6f50368" fetchpriority="low"></script>
-<script src="sujets-U43.js?v=dfefbcf9" fetchpriority="low"></script>
-<script src="sujets-U41.js?v=85599410" fetchpriority="low"></script>
-<!-- Questions d'entraînement (mêmes notions, autres chiffres) : chargées ici seulement, hors Essentiel -->
-<script src="entrainement-U41.js?v=d9f68db4" fetchpriority="low"></script>
-<script src="entrainement-U42.js?v=29ad520f" fetchpriority="low"></script>
-<script src="entrainement-U43.js?v=cd6c8407" fetchpriority="low"></script>
-<script src="entrainement-U5.js?v=744cb31e" fetchpriority="low"></script>
-<script src="entrainement-U3.js?v=009e8e26" fetchpriority="low"></script>
-<!-- Fiches « Spécificités » (facultatives : la page marche sans elles) -->
-<!-- Niveaux de l'Atelier (pour compter niveaux et étoiles sur la page de l'épreuve) -->
-<script src="traces-U42.js?v=6b6df119" fetchpriority="low"></script>
-<script src="traces-U43.js?v=5a77250b" fetchpriority="low"></script>
-<script src="traces-U5.js?v=6c873d8a" fetchpriority="low"></script>
-<script src="specificites-U41.js?v=bd5cd703" fetchpriority="low"></script>
-<script src="specificites-U42.js?v=33080df6" fetchpriority="low"></script>
-<script src="specificites-U43.js?v=d64dab99" fetchpriority="low"></script>
-<script src="specificites-U5.js?v=67020765" fetchpriority="low"></script>
-<script src="specificites-U3.js?v=df9dbcdc" fetchpriority="low"></script>
-<script src="coffre.js?v=7d99ff61" fetchpriority="low"></script>
-<script src="icones-matieres.js?v=22087986" fetchpriority="low"></script>
-<script src="essentiel.js?v=062e4b77" fetchpriority="low"></script>
-<script src="rythme.js?v=a208cae7" fetchpriority="low"></script>
-<script src="diosl-anime.js?v=dffd9af8" fetchpriority="low"></script>
-<script src="linouche-anime.js?v=fdc25189" fetchpriority="low"></script>
-<script src="compagnons-anime.js?v=3faac8ae" fetchpriority="low"></script>
-<!-- Les étuis surprise et les 115 autres montures (montures.js, etuis.js) : rien n'est téléchargé avant d'en avoir besoin -->
-<template id="etuis-a-charger"><link rel="stylesheet" href="etui-scene.css?v=68e0ff2d"><script src="etui-scene.js?v=d675cf43"></script><link rel="stylesheet" href="montures-2.css?v=996dc84a"><script src="montures-2.js?v=d118fe7e"></script></template>
-<script src="montures.js?v=88be0f37" fetchpriority="low"></script>
-<script src="etuis.js?v=ac17c63c" fetchpriority="low"></script>
-<script src="montures-anime.js?v=d3cbac5f" fetchpriority="low"></script>
-<script src="schemas-questions.js?v=2d948073" fetchpriority="low"></script>
-<script src="dessin-vivant.js?v=2730b3fa" fetchpriority="low"></script>
-<!-- Dessins des corrections : chargés par schemas-questions.js, seulement pour l'épreuve ouverte -->
-<template id="schemas-a-charger">
-<script src="schemas-objets.js?v=4fdd89bd"></script>
-<script src="schemas-questions-U41.js?v=f4fab842"></script>
-<script src="schemas-questions-U42.js?v=dbd59803"></script>
-<script src="schemas-questions-U43.js?v=2695579e"></script>
-<script src="schemas-questions-U5.js?v=e8f4d35d"></script>
-<script src="schemas-questions-U3.js?v=6f3cc630"></script>
-</template>
-<!-- Examen blanc chronométré (#U5/examen) : avant le script de la page, qui l'ouvre dès le chargement -->
-<script src="examen.js?v=67905654" fetchpriority="low"></script>
-<script src="calculette.js?v=481476d2" fetchpriority="low"></script>
-<script src="atelier-calculatrice.js?v=e8bc793f" fetchpriority="low"></script>
-<script src="optique.js?v=968042ca" fetchpriority="low"></script>
-<script src="traces-controle.js?v=1abad619" fetchpriority="low"></script>
-<script src="creer-trace.js?v=fbb47353" fetchpriority="low"></script>
-<script src="series.js?v=805da65c" fetchpriority="low"></script>
+<script>document.write(document.getElementById("suite").innerHTML);</script>
 <script>
+  Apercu.debut();
   // ---------------- L'état du QCM ----------------
   let epreuveChoisie = null;   // ex. "U5"
   let themeChoisi = "Tous";
@@ -881,9 +1052,12 @@
     // (élève de 1re année, rangQuestion dans essentiel.js), passent en dernier
     const ordre = serieSpeciale || (seanceRevision && seanceMode === "premiers") ? choisies : modeRevision ? melanger(choisies)
       : !Array.isArray(liste) ? ordonnerParRangTheme(choisies, g => ordonnerParProgression(g, melanger)) : ordonnerParProgression(choisies, melanger);
+    const vue = ordre.findIndex(q => Apercu.ordre(q));            // la question déjà à l'écran (haut de la page) ouvre la série
+    if (vue > 0) ordre.unshift(ordre.splice(vue, 1)[0]);
     serie = ordre.map(q => {
       // Question « calcul » (valeur à taper) : pas de choix à mélanger
-      const reponses = Array.isArray(q.choix) ? melanger(q.choix.map((texte, i) => ({ texte, i, juste: i === q.bonne }))) : null;
+      const ordreVu = Apercu.ordre(q);
+      const reponses = Array.isArray(q.choix) ? (ordreVu || melanger(q.choix.map((x, i) => i))).map(i => ({ texte: q.choix[i], i, juste: i === q.bonne })) : null;
       return { ...q, reponses };
     });
     numero = 0;
@@ -1216,7 +1390,7 @@
     clearTimeout(minuteurAnnonce);
     document.getElementById("annonce-correction").textContent = "";
     sauverPosition(numero);
-    rejouerAnimation(zone);
+    if (!Apercu.deja(q)) rejouerAnimation(zone);
   }
 
   // À droite de la question tant qu'elle n'a pas de réponse : le compagnon debout et un conseil dans sa bulle (au téléphone :
@@ -4146,16 +4320,9 @@
   selonAdresse();
   repriseAuChargement = false;
   pageChargee = true;
+  Apercu.suite();
 </script>
 <script>Fond.pret();</script>
-<script src="lettre.js?v=94b55957" defer></script>
-<script src="compter.js?v=234d3f31" defer></script>
-<script src="vivant.js?v=a68ef2c9" defer></script>
-<script src="recherche.js?v=87f2b8ea" defer></script>
-<script src="appli.js?v=d46115d9" defer></script>
-<script src="volet-amis.js?v=3ff99fe5" defer></script>
-<script src="sons.js?v=7a0d711f" defer></script>
-<script type="module" src="compte.js?v=dfac42e8"></script>
 <!-- Mesure d'audience anonyme, sans cookies (GoatCounter) -->
 <script data-goatcounter="https://opticonversion.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
