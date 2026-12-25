@@ -73,7 +73,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Opticonversion">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<link rel="stylesheet" href="style.css?v=0fad91b6">
+<link rel="stylesheet" href="style.css?v=bc702560">
 <link rel="stylesheet" href="pages.css?v=b1e6c33e">
 </head>
 <body>
@@ -176,7 +176,6 @@
   // La barre du niveau attendu (haut de la page). traces.js remet tout à sa place ensuite (afficherNiveaux, ouvrir), même si le niveau est
   // encore fermé.
   if (document.documentElement.dataset.attente === "niveau") {
-    document.body.classList.add("en-niveau");
     document.querySelector("main").classList.add("en-jeu");
     document.getElementById("ecran-niveaux").hidden = true;
     document.getElementById("ecran-jeu").hidden = false;

@@ -361,7 +361,7 @@ html[data-fond="nuit"] .entete > .lien-prof.espace-prof:hover { background: rgba
    (retour aux niveaux, titre, étoiles, son) prend le haut de l'écran ; la feuille et ses outils ont tout le reste. */
 @media (max-width: 720px) {
   body.en-niveau { padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
-  body.en-niveau .entete { display: none; }
+  :is(body.en-niveau, html[data-attente="niveau"]) .entete { display: none; }
   html:has(body.en-niveau) { scroll-padding-bottom: 16px; }
 }
 
@@ -4226,7 +4226,7 @@ button, .bouton, .exo-carte, .def-carte { touch-action: manipulation; }
    L'en-tête du site s'efface pendant un niveau, le titre tient sur une ligne, la feuille à gauche est assez petite pour
    tenir en hauteur, l'étape et les réponses à droite (même plan que sur grand écran, section 13.2). */
 @media (min-width: 721px) and (max-height: 500px) {
-  body.en-niveau .entete { display: none; }
+  :is(body.en-niveau, html[data-attente="niveau"]) .entete { display: none; }
   main.page-atelier.en-jeu { max-width: none; padding: 8px 16px 16px; }
   /* La feuille à gauche ; à droite l'étape, la réponse, puis « Ton tracé » et la règle */
   .jeu-corps { grid-template-columns: minmax(0, 1fr) minmax(250px, 330px); grid-template-rows: auto auto auto 1fr; column-gap: 14px; row-gap: 8px; align-items: start; }
