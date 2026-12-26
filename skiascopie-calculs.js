@@ -3,9 +3,10 @@
 // 1. Skia   : l'optique du skiascope (écart au point neutre, lueur dans la pupille, accommodation)
 // 2. Examen : les patients, les conseils, la notation
 // 3. Cas    : les cas créés par un élève ou un prof, l'analyse des réponses
-// 4. Lien   : un cas ou une réponse écrit tout entier dans une adresse
-// Tests (dossier notes/maquettes/skiascopie, privé) : tester-optique.js, tester-lueur.js, tester-examen.js, tester-cas.js, tester-lien.js
+// 4. Lien   : un cas ou une réponse écrit tout entier dans une adresse (l'écriture elle-même : liens.js, chargé avant)
+// Tests (dossier notes/tests/skiascopie, privé) : tester-optique.js, tester-lueur.js, tester-examen.js, tester-cas.js, tester-lien.js
 // =====================================================================
+if (typeof module !== "undefined") globalThis.Ecriture = require("./liens.js"); // hors du navigateur (contrôles)
 
 // ---------------- 1. L'optique ----------------
 // Optique du skiascope (calculs seuls). Millimètres dans le plan de la pupille, dioptries.
@@ -647,56 +648,15 @@ const Cas = {
 // Rien n'est gardé sur un serveur : tout est dans l'adresse, après le « # », que le navigateur n'envoie à personne.
 //   skiascopie.html#cas=…       le cas à faire : les yeux, la consigne, l'aide permise ou non. Jamais le nom du cas, qui donnerait la réponse.
 //   skiascopie.html#reponse=…   le même cas et ce que la personne a trouvé.
-// Des lettres minuscules et des chiffres seulement, cinq bits par signe : aucune messagerie ne coupe ni ne transforme ça.
-// Les trois premiers octets sont une empreinte du reste : elle le brouille (la réponse ne se lit pas dans l'adresse) et montre un lien abîmé.
+// L'alphabet, l'empreinte et le brouillage sont dans liens.js (Ecriture), chargé avant ce fichier.
 // Un signe ne change jamais de sens : pour ajouter quelque chose, passer VERSION à 2 et garder la lecture de la version 1.
 const Lien = {
+  ...Ecriture,
   VERSION: 1,
-  SIGNES: "abcdefghijkmnpqrstuvwxyz23456789",
   PUPILLES: [3, 5, 7],
   CAS: ["", "acc", "cis", "centre", "bord"],
   IRIS: ["marron", "brun", "noisette", "ambre", "vert", "bleu", "gris", "violet"],
   VUS: ["rien", "acc", "cis", "cataracte", "petite", "noir"],
-  numero: (r = Math.random) => 1 + Math.floor(r() * 0xfffffe), // pour ranger une réponse avec son cas
-  // Une file de bits, dans un sens puis dans l'autre.
-  ecrivain() {
-    const b = [];
-    return {
-      b,
-      n(v, t) {
-        if (!Number.isInteger(v) || v < 0 || v >= 2 ** t) throw new Error("valeur hors du lien : " + v);
-        for (let i = t - 1; i >= 0; i--) b.push(Math.floor(v / 2 ** i) % 2);
-      },
-      texte(m, max, t) {
-        const o = [...new TextEncoder().encode(Lien.couper(m, max))];
-        this.n(o.length, t);
-        o.forEach((x) => this.n(x, 8));
-      },
-    };
-  },
-  lecteur(b) {
-    let i = 0;
-    return {
-      n(t) {
-        if (i + t > b.length) throw new Error("trop court");
-        let v = 0;
-        while (t--) v = v * 2 + b[i++];
-        return v;
-      },
-      un(l, t) {
-        const v = this.n(t);
-        if (v >= l.length) throw new Error("inconnu");
-        return l[v];
-      },
-      texte(max, t) {
-        const o = Array.from({ length: this.n(t) }, () => this.n(8));
-        return Lien.couper(new TextDecoder("utf-8", { fatal: true }).decode(new Uint8Array(o)), max);
-      },
-    };
-  },
-  couper: (m, max) =>
-    [...String(m || "").replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u2069\ufeff]+/g, " ").replace(/ {2,}/g, " ").trim()].slice(0, max)
-      .join("").trim(), // ni saut de ligne, ni signe invisible, ni demi-émoji
   // Un verre : sphère de −16 à +16, cylindre de 0 à −6, axe de 5° en 5°.
   verre(e, v) {
     if (Math.abs(v.s) > 16 || v.c < -6 || v.a > 180) throw new Error("verre hors du lien");
@@ -718,11 +678,6 @@ const Lien = {
   },
   lireOeil(l, cote) {
     return { ...Lien.lireVerre(l), cote, pupille: l.un(Lien.PUPILLES, 2), cas: l.un(Lien.CAS, 3), iris: l.un(Lien.IRIS, 3), peau: l.n(2) };
-  },
-  rang(l, v) {
-    const i = l.indexOf(v);
-    if (i < 0) throw new Error("inconnu : " + v);
-    return i;
   },
   tete(e, genre, c) {
     e.n(Lien.VERSION, 3);
@@ -759,8 +714,6 @@ const Lien = {
     e.texte(r.qui, 20, 7);
     return Lien.fermer(e.b);
   },
-  jour: (d = new Date()) => Math.round((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(2026, 0, 1)) / 864e5),
-  date: (n) => new Date(2026, 0, 1 + n, 12),
   // ---------- Lire : { genre: "cas" | "reponse", cas, reponse }, ou { faux: "abime" | "recent" } ----------
   lire(texte) {
     const m = String(texte || "").match(/(?:^|[#?&])(cas|reponse)=([a-z0-9]+)/i);
@@ -790,43 +743,6 @@ const Lien = {
     } catch {
       return { faux: "abime" };
     }
-  },
-  // ---------- Le brouillage et l'empreinte ----------
-  empreinte(o) {
-    let h = 0x811c9dc5;
-    for (const x of o) h = Math.imul(h ^ x, 0x01000193) >>> 0;
-    h ^= h >>> 15;
-    h = Math.imul(h, 0x2c1b3c6d) >>> 0;
-    h ^= h >>> 12;
-    return h & 0xffffff;
-  },
-  brouiller(o, g) {
-    return o.map((x) => {
-      g = Math.imul(g ^ g >>> 15, 0x2c1b3c6d) + 0x6d2b79f5 | 0;
-      const t = Math.imul(g ^ g >>> 7, 61 | g);
-      return x ^ (t ^ t >>> 14) & 255;
-    });
-  },
-  fermer(b) {
-    const o = [];
-    for (let i = 0; i < b.length; i += 8) o.push(Array.from({ length: 8 }, (_, k) => b[i + k] || 0).reduce((v, x) => v * 2 + x, 0));
-    const h = Lien.empreinte(o),
-      tout = [h >>> 16, h >>> 8 & 255, h & 255, ...Lien.brouiller(o, h)].flatMap((x) => Array.from({ length: 8 }, (_, k) => x >> 7 - k & 1));
-    let m = "";
-    for (let i = 0; i < tout.length; i += 5) m += Lien.SIGNES[Array.from({ length: 5 }, (_, k) => tout[i + k] || 0).reduce((v, x) => v * 2 + x, 0)];
-    return m;
-  },
-  ouvrir(m) {
-    const b = [], o = [];
-    for (const s of m) {
-      const v = Lien.SIGNES.indexOf(s);
-      if (v < 0) return null;
-      for (let k = 4; k >= 0; k--) b.push(v >> k & 1);
-    }
-    for (let i = 0; i + 8 <= b.length; i += 8) o.push(b.slice(i, i + 8).reduce((v, x) => v * 2 + x, 0));
-    if (o.length < 5 || b.slice(o.length * 8).some((x) => x)) return null;
-    const h = o[0] * 65536 + o[1] * 256 + o[2], c = Lien.brouiller(o.slice(3), h);
-    return Lien.empreinte(c) === h ? c.flatMap((x) => Array.from({ length: 8 }, (_, k) => x >> 7 - k & 1)) : null;
   },
 };
 

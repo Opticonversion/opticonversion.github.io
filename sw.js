@@ -13,7 +13,7 @@
 // =====================================================================
 
 // <versionner> (partie écrite par versionner.py, ne pas modifier à la main)
-const VERSION = "37a95bd8bc";
+const VERSION = "e1e1f4386b";
 const FICHIERS = [
   "accueil.css?v=a0d221e0",
   "accueil.js?v=ce2028d6",
@@ -327,6 +327,7 @@ const FICHIERS = [
   "img/tete-diosl-pensif.svg",
   "index.html",
   "lettre.js?v=0e47ca55",
+  "liens.js?v=e075f852",
   "linouche-anime.js?v=fdc25189",
   "manifest.webmanifest",
   "mecanique.js?v=8254878a",
@@ -375,7 +376,7 @@ const FICHIERS = [
   "schemas-questions.js?v=2d948073",
   "series.js?v=73a494cb",
   "simulateurs.css?v=31ced07d",
-  "skiascopie-calculs.js?v=b0a95302",
+  "skiascopie-calculs.js?v=4317e21c",
   "skiascopie.css?v=6e2e593a",
   "skiascopie.html",
   "skiascopie.js?v=992c67a0",
