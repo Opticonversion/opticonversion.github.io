@@ -1,0 +1,205 @@
+/* ================================================================================================================
+   SKIASCOPIE (skiascopie.html). Couleurs, police, boutons, cases et barre du haut : simulateurs.css, chargé avant.
+   Un seul écran à la fois : html[data-vue], posé dans l'en-tête de la page puis par skiascopie.js.
+     choix (s'entraîner), recu (un cas reçu par un lien), abime (un lien coupé), simu (le skiascope),
+     liste (mes cas), envoi, reponses, bilan (fin d'un cas), attente (rien, le temps que le script arrive)
+   ================================================================================================================ */
+
+/* ---------- 1. Quel écran ---------- */
+#titre-page, #p-choix, #simu, #pages, #pages > section, [data-pour] { display: none; }
+html:is([data-vue="choix"], [data-vue="recu"], [data-vue="abime"]) #p-choix, html[data-vue="simu"] #simu,
+html[data-vue="choix"] [data-pour~="choix"], html[data-vue="recu"] [data-pour~="recu"], html[data-vue="abime"] [data-pour~="abime"] { display: block; }
+html:is([data-vue="liste"], [data-vue="envoi"], [data-vue="reponses"], [data-vue="bilan"]) #pages,
+html[data-vue="liste"] #p-liste, html[data-vue="envoi"] #p-envoi, html[data-vue="reponses"] #p-reponses, html[data-vue="bilan"] #p-bilan { display: grid; }
+html:is([data-vue="choix"], [data-vue="liste"], [data-vue="envoi"], [data-vue="reponses"], [data-vue="bilan"]) #titre-page { display: block; }
+html[data-vue="simu"] :is(.outils, .pied, .bandeau-safari) { display: none; }          /* le skiascope prend tout l'écran */
+
+.large { max-width: calc(var(--large) + 2 * var(--m)); margin: auto; padding-inline: var(--m); }
+#titre-page { background: var(--nuit); color: #fff; }
+#titre-page > div { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-block: 8px; }
+#titre-page h1 { margin: 0; font-size: 22px; line-height: 1.1; font-weight: 800; letter-spacing: -.01em; }
+#modes { display: flex; gap: 6px; }
+#modes a { display: grid; place-items: center; min-height: 44px; padding: 4px 13px; border: 1.5px solid #ffffff40; border-radius: 10px; color: #fff; font-size: 15px; font-weight: 700; text-decoration: none; white-space: nowrap; }
+html:not([data-pret])[data-vue="choix"] #modes [data-mode="serie"], html:not([data-pret])[data-vue="liste"] #modes [data-mode="cas"], #modes [aria-current] { background: #ffffff24; border-color: #ffffffa6; }   /* tant que le script n'est pas prêt, d'après l'adresse */
+@media (hover: hover) { #modes a:hover { border-color: #ffffffa6; } }
+@media (max-width: 389px) { #titre-page h1 { font-size: 19px; } #titre-page > div { gap: 8px; } #modes a { padding-inline: 9px; font-size: 14px; } }
+@media (max-width: 359px) { #titre-page h1 { font-size: 17px; } #modes { gap: 4px; } #modes a { padding-inline: 7px; font-size: 13px; } }
+
+/* ---------- 2. Le choix d'un cas, et l'arrivée par un lien : l'œil balayé par la lumière, puis les cas en images ---------- */
+#p-choix h3 { margin: 0; font-size: 24px; line-height: 1.15; font-weight: 800; letter-spacing: -.01em; text-wrap: balance; }
+#p-choix p { margin: 0; }
+#accueil { background: var(--nuit); color: #fff; }
+#accueil :is(h1, h2) { margin: 0; padding: 8px 0 12px; font-size: 34px; line-height: 1.05; font-weight: 800; letter-spacing: -.02em; text-wrap: balance; }
+html:is([data-vue="recu"], [data-vue="abime"]) #accueil h1 { padding-top: 18px; font-size: 32px; }
+#vitrine { position: relative; height: min(74vw, 46vh); min-height: 220px; margin-inline: calc(-1 * var(--m)); overflow: hidden; }
+html[data-vue="recu"] #vitrine { height: min(74vw, 38vh); }                              /* « Commencer » se voit sans défiler, même avec les barres de Safari */
+#fixe { position: absolute; inset: 0; margin: auto; width: auto; height: 100%; max-width: 100%; aspect-ratio: 1.49; object-fit: cover; }   /* la même image que le skiascope, en attendant qu'il soit prêt */
+#vitrine #cadre { position: absolute; inset: 0; pointer-events: none; }
+#vitrine :is(#qui, #auto, #quart) { display: none; }
+.porte { padding: 18px 0 24px; }
+.porte > * + * { margin-top: 6px !important; }
+.porte > p { text-wrap: balance; }
+.porte > .bouton.fort { margin-top: 16px !important; background: #fff; border-color: #fff; color: #0b2831; }
+.porte .consigne { margin-top: 12px !important; padding: 11px 14px; border-radius: 10px; background: #ffffff1c; white-space: pre-line; overflow-wrap: anywhere; text-wrap: wrap; }
+.porte .autre { margin-top: 10px !important; color: #c4d6db; font-size: 15px; }
+.porte .autre a { display: inline-block; padding: 11px 0; color: #fff; font-weight: 600; }
+@media (hover: hover) { .porte > .bouton.fort:hover { background: #d9edf1; } }
+
+#cas { padding-block: 28px 32px; }
+#curieux { padding-block: 28px 40px; background: var(--creux); }
+#curieux p { margin-top: 6px; }
+.choisir { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
+.choix { display: grid; grid-template-rows: auto 1fr; align-items: start; overflow: hidden; border: 1.5px solid var(--bord); border-radius: 14px; background: var(--carte); color: var(--texte); text-decoration: none; }
+.choix img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; background: #05090b; }
+.choix .mots { display: grid; gap: 4px; padding: 12px 14px 16px; }
+.choix b { display: flex; align-items: center; gap: 9px; font-size: 19px; line-height: 1.2; }
+.choix svg { flex: none; }
+.choix .va { margin-left: auto; color: var(--fort); }
+.choix .dit { color: var(--doux); font-size: 15px; line-height: 1.35; text-wrap: balance; }
+.choix:active { transform: translateY(1px); }
+@media (hover: hover) { .choix:hover { border-color: var(--fort); } }
+#pathos .choix { grid-template: auto / 104px minmax(0, 1fr); align-items: center; }
+#pathos img { height: 100%; min-height: 92px; aspect-ratio: auto; }
+#pathos .mots { position: relative; padding: 10px 34px 10px 14px; }
+#pathos .va { position: absolute; right: 14px; top: calc(50% - 8px); }
+#pathos b { font-size: 17px; }
+.niv rect { fill: var(--bord); }
+.niv .p { fill: var(--n); }
+.n1 { --n: var(--niveau-1); } .n2 { --n: var(--niveau-2); } .n3 { --n: var(--niveau-3); }
+.melange { color: var(--fort); }
+@media (max-width: 699px) { #pathos { grid-template-columns: minmax(0, 1fr); gap: 10px; } }
+@media (max-width: 359px) { .choix .mots { padding: 10px 12px 14px; } #niveaux b { font-size: 17px; gap: 7px; } #niveaux .va { display: none; } .choix .dit { font-size: 14px; } }
+@media (min-width: 640px) {
+  #accueil .large { display: grid; grid-template: ". v" 1fr "t v" auto "g v" auto "x v" 1.1fr / minmax(0, 1fr) minmax(0, 1.25fr); column-gap: clamp(24px, 4vw, 48px); }
+  #accueil :is(h1, h2) { grid-area: t; padding: 0 0 clamp(18px, 2vw, 26px); font-size: clamp(34px, 4.4vw, 56px); }
+  #vitrine, html[data-vue="recu"] #vitrine { grid-area: v; height: clamp(290px, 33vw, 424px); margin: 0; }
+  html:is([data-vue="recu"], [data-vue="abime"]) #accueil h1 { padding-top: 0; font-size: clamp(32px, 3.9vw, 48px); }
+  html:is([data-vue="recu"], [data-vue="abime"]) #accueil .large { grid-template-rows: 0 auto auto 1fr; padding-block: 32px 40px; }   /* posé en haut : la consigne, écrite par le script, ne déplace ni le titre ni l'image */
+  html:is([data-vue="recu"], [data-vue="abime"]) #vitrine { align-self: start; border-radius: 14px; }
+  .porte { grid-area: g; padding: 20px 22px 22px; border: 1px solid #ffffff38; border-radius: 14px; background: #ffffff12; }
+  .porte > .bouton.fort { display: inline-grid; width: auto; padding-inline: 34px; }
+}
+@media (min-width: 820px) { #cas { padding-block: 40px 44px; } #curieux { padding-block: 36px 52px; } .choisir { gap: 18px; } }
+@media (min-width: 1000px) { #niveaux, #pathos { grid-template-columns: repeat(4, minmax(0, 1fr)); } #pathos { gap: 14px; } #pathos .choix { grid-template-columns: 92px minmax(0, 1fr); } }
+
+/* ---------- 3. Le skiascope : l'œil, et ce qu'on entend du patient ---------- */
+#haut { background: var(--nuit); color: #fff; }
+#haut > div { display: flex; align-items: center; gap: 10px; min-height: 48px; }
+#sortir { flex: none; display: flex; align-items: center; gap: 8px; min-height: 44px; margin-left: -6px; padding: 0 10px 0 6px; border: 0; background: none; color: #c4d6db; font-size: 15px; font-weight: 600; white-space: nowrap; }
+#titre { margin: 0 0 0 auto; overflow: hidden; font-size: 16px; line-height: 1.2; text-align: right; text-overflow: ellipsis; white-space: nowrap; }
+@media (hover: hover) { #sortir:hover { color: #fff; } }
+#banc { max-width: var(--large); margin: auto; }
+#scene { position: sticky; top: 0; z-index: 2; background: #05090b; }
+#cadre { position: relative; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+#vue { margin: auto; }
+canvas { display: block; width: 100%; touch-action: none; cursor: grab; }
+canvas:active { cursor: grabbing; }
+#qui { position: absolute; left: 12px; top: 8px; max-width: 84px; margin: 0; color: #eef4f5; font-size: 14px; line-height: 1.2; text-shadow: 0 0 4px #000, 0 0 2px #000; text-wrap: balance; pointer-events: none; }
+#auto, #quart { position: absolute; right: 10px; min-width: 58px; min-height: 44px; padding: 4px 10px; background: #0a1a20e0; border-color: #5d7983; color: #f2f7f8; font-size: 15px; }
+#auto { top: 10px; }
+#quart { bottom: 10px; }
+#auto[aria-pressed="true"] { background: #f2f7f8; border-color: #f2f7f8; box-shadow: none; color: #0b2831; }
+#mot { min-height: 52px; margin: 0; padding: 10px 14px; color: #e4ecee; font-size: 15px; line-height: 1.35; }
+#mot.oui { color: #86e0ad; }
+#mot.non { color: #ffb09f; }
+
+/* ---------- 4. Le skiascope : les réglages ---------- */
+#cote { display: grid; gap: 12px; align-content: start; padding: 12px 16px 24px; }
+#cote > div { display: grid; gap: 12px; }
+#cote :is(h2, legend) { margin: 0; padding: 0 0 4px; font-size: 15px; }
+.duo { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.rang { display: flex; align-items: center; gap: 6px; }
+.rang > * { flex: 1; }
+#cote > .trois { display: flex; gap: 6px; }
+.trois > * { flex: 1 1 0; }
+.grille { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.grille:not(.pareil) button:first-child { grid-column: 1 / -1; }
+.puce { display: grid; gap: 0; padding: 5px 4px; font-size: 18px; line-height: 1.2; white-space: nowrap; }
+.puces .puce { min-height: 52px; }
+.puce small { font: 400 13px/1.2 var(--police); }
+button.axe { display: grid; gap: 0; min-height: 54px; padding: 5px 4px; font-size: 17px; line-height: 1.2; white-space: nowrap; }
+.axe small { font: 400 14px/1.2 var(--police); }
+button.axe.note:not(.fort) { border-color: var(--bon-trait); }
+#neutres { gap: 8px; }
+/* la réglette de verres : on la fait glisser, le verre du milieu est devant l'œil */
+.barre { display: flex; align-items: center; gap: 6px; margin-top: 6px; }
+.barre > button { flex: 0 0 52px; min-height: 58px; padding: 0; font-size: 28px; line-height: 1; touch-action: manipulation; }
+.rail { position: relative; flex: 1; height: 74px; overflow-x: auto; border: 1.5px solid var(--bord); border-radius: 10px; background: var(--creux); cursor: grab; scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-mask: linear-gradient(90deg, #0004, #000 22%, #000 78%, #0004); mask: linear-gradient(90deg, #0004, #000 22%, #000 78%, #0004); }
+.rail::-webkit-scrollbar { display: none; }
+.rail.tire { cursor: grabbing; scroll-snap-type: none; }
+.rail > div { display: flex; align-items: center; width: max-content; height: 71px; padding-inline: calc(50% - 32px); }
+.v { flex: 0 0 64px; display: grid; place-items: center; height: 58px; color: var(--texte); font: 700 13px var(--police); letter-spacing: -.02em; scroll-snap-align: center; cursor: pointer; -webkit-user-select: none; user-select: none; }
+.v i { display: grid; place-items: center; width: 54px; height: 54px; border: 5px solid #7d888d; border-radius: 50%; background: #fff; font-style: normal; opacity: .75; transform: scale(.84); }
+.v.moins i { border-color: #c9382b; }
+.v.plus i { border-color: #20282c; }
+.v.ici i { outline: 3px solid var(--fort); outline-offset: 0; font-size: 14px; opacity: 1; transform: none; }
+.barre.axes .v i { border-color: var(--bord); }
+@media screen { html[data-fond="nuit"] .v i { background: #22333a; } html[data-fond="nuit"] .v.plus i { border-color: #070b0d; box-shadow: 0 0 0 1px #7f959d; } }
+#detail, #vu { margin: 0; line-height: 1.4; }
+#depart p { margin: 0; }
+#depart h2 { font-size: 18px; line-height: 1.25; }
+#calcul p { margin: 0; font-size: 17px; line-height: 1.35; }
+.cible { outline: 4px solid var(--repere) !important; outline-offset: 3px; }          /* le cas guidé montre où toucher */
+.iris { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; }
+.iris button { display: grid; min-height: 0; padding: 3px; aspect-ratio: 1; border-width: 3px; border-radius: 50%; background: none; }
+.iris canvas { width: 100%; height: 100%; cursor: pointer; touch-action: manipulation; }
+.iris button[aria-pressed="true"] { background: none; box-shadow: none; }
+#zone-creer > .puces .puce { min-width: 0; padding-inline: 2px; }
+#zone-creer > .puces .puce span { font-size: 15px; letter-spacing: -.02em; }
+@media (max-width: 480px) { .iris { gap: 4px; } .iris button { min-width: 0; } }
+@media (max-width: 359px) {
+  .iris { grid-template-columns: repeat(4, 44px); } .rang { gap: 4px; } .rang button { padding-inline: 3px; font-size: 15px; } .puce { font-size: 16px !important; }
+  #zone-creer > .puces .puce { font-size: 15px !important; } #zone-creer > .puces .puce span { font-size: 12.5px; }
+  #mot { font-size: 14px; line-height: 1.3; } #cote, #cote > div { gap: 10px; } #cote { padding-top: 10px; } #sortir { font-size: 14px; } #titre { font-size: 15px; }
+}
+@media (min-width: 600px) { #qui { max-width: none; } }
+@media (min-width: 820px) {
+  #haut > div { min-height: 56px; }
+  #titre { font-size: 18px; }
+  #banc { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); align-items: start; }
+  #cote { padding: 20px 24px; }
+  #scene { overflow: hidden; border-radius: 0 0 14px 14px; }
+  #mot { padding: 14px 20px 16px; font-size: 17px; }
+}
+
+/* ---------- 5. Mes cas, l'envoi, les réponses, la fin d'un cas ---------- */
+#pages { max-width: calc(var(--large) + 2 * var(--m)); margin: auto; padding: 24px var(--m) 40px; }
+#p-envoi { max-width: 720px; }
+#p-bilan { max-width: 840px; }
+#pages > section { gap: 14px; }
+#pages h2 { margin: 0; font-size: 28px; line-height: 1.15; font-weight: 800; letter-spacing: -.015em; overflow-wrap: anywhere; }
+#pages h3 { margin: 0; font-size: 19px; line-height: 1.25; overflow-wrap: anywhere; }
+#pages p { margin: 0; }
+#pages > section > h3 { margin-top: 12px; font-size: 22px; font-weight: 800; letter-spacing: -.01em; }
+.tete { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.tete .fort { width: auto; padding-inline: 20px; }
+.cartes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 14px; }
+.cartes .bloc { grid-template-rows: auto 1fr auto auto; }
+.oeils { display: flex; gap: 14px; }
+.oeils figure { flex: 1; display: grid; gap: 4px; align-content: start; justify-items: center; margin: 0; font-size: 14px; line-height: 1.3; text-align: center; }
+.oeils canvas, .essais canvas { width: 76px; height: 76px; cursor: default; touch-action: auto; }
+.essais { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 12px; }
+.essais .bloc { grid-template-columns: auto 1fr; gap: 14px; align-items: start; }
+.essais dl { display: grid; grid-template-columns: auto 1fr; gap: 1px 10px; margin: 4px 0 6px; line-height: 1.35; }
+.essais dt { color: var(--doux); }
+.essais dd { margin: 0; font-weight: 700; }
+.essais .bouton { grid-column: 1 / -1; }
+.etat { min-height: 1.45em; }
+.etat:empty { display: none; }
+.sorte { display: grid; grid-template-columns: 162px 1fr 24px; gap: 10px; align-items: center; }
+.sorte b { text-align: right; }
+.jauge { height: 18px; overflow: hidden; border-radius: 9px; background: var(--creux); }
+.jauge span { display: block; height: 100%; border-radius: 9px; background: var(--faux-trait); }
+.sorte.juste .jauge span { background: var(--bon-trait); }
+.eleve { gap: 10px; }
+.eleve > .nom { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 10px; }
+.ligne { display: grid; grid-template: "n b" "v v" "d d" / 1fr auto; gap: 4px 12px; align-items: center; padding-top: 10px; border-top: 1.5px solid var(--bord); }
+.ligne > p { line-height: 1.4; }
+.ligne > p:nth-of-type(1) { grid-area: n; }
+.ligne > p:nth-of-type(2) { grid-area: v; }
+.ligne > p:nth-of-type(3) { grid-area: d; }
+.ligne > .bouton { grid-area: b; min-width: 92px; padding-inline: 12px; }
+@media (max-width: 379px) { .essais dl { grid-template-columns: 1fr; } .essais dd + dt { margin-top: 4px; } }
+@media (max-width: 359px) { .sorte { grid-template-columns: 112px 1fr 22px; font-size: 14px; } }
+@media (min-width: 640px) { .sorte { grid-template-columns: 230px 1fr 28px; } .ligne { grid-template: "n v b" "n d b" / 1fr 1.2fr auto; } .ligne > p:nth-of-type(1) { align-self: start; } #ranger { justify-self: start; width: auto; padding-inline: 34px; } }
+@media (min-width: 1000px) { #p-reponses > .actions { max-width: 720px; } .ligne { grid-template: "n v d b" / 1.05fr 1.15fr 1fr auto; } .ligne > p:nth-of-type(1) { align-self: center; } }

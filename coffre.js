@@ -52,6 +52,7 @@ const Coffre = (() => {
     "histoire":             { efface: true,  quoi: "mode histoire : meilleur score de chaque case des chemins et cases déjà fêtées (histoire)" },
     "refracteur-examen":    { efface: true,  quoi: "examen de vue en cours, ou le dernier fini : tes gestes, pour le reprendre et relire la note" },
     "refracteur-notes":     { efface: true,  quoi: "notes de tes derniers examens de vue" },
+    "skiascopie":           { efface: true,  quoi: "skiascopie : distance de travail, cas créés et réponses reçues par un lien, cas reçus déjà faits, prénom mis dans une réponse" },
     "definitions":          { efface: true,  synchro: true, quoi: "définitions sues ou à revoir : tiroir et heure de la dernière réponse de chaque carte (definitions)" },
     "definitions-seances":  { efface: true,  quoi: "révision de définitions en cours" },
     "examen-en-cours":      { efface: true,  quoi: "examen blanc commencé" },

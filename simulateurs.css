@@ -1,0 +1,115 @@
+/* ================================================================================================================
+   LES SIMULATEURS : skiascopie.html, et l'examen de vue quand il passera à ce style.
+   Un coin à part du site, sobre, blanc et bleu pétrole (26 déc. 2026) : ni crème, ni or, ni mascotte.
+   Cette feuille porte ce qu'ils partagent : police, couleurs claires et sombres, barre du haut, boutons, cases, champs, pied.
+   Elle REMPLACE style.css : une page de simulateur ne charge jamais les deux.
+   Les couleurs ne s'écrivent qu'ici. Fond sombre : html[data-fond="nuit"], posé par fond.js, comme sur le reste du site.
+   Une page : <header class="outils"> (retour au site, instruments, lune), <main>, <footer class="pied">.
+   ================================================================================================================ */
+
+/* ---------- 1. La police ---------- */
+/* Public Sans. δ et − n'y sont pas : ils viennent d'Arial, juste derrière. « Secours » : la police de l'appareil, à la même
+   largeur, en attendant la nôtre (mesuré) : le texte ne bouge pas quand elle arrive. */
+@font-face { font-family: "Public Sans"; src: url("polices/public-sans.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; }
+@font-face { font-family: "Secours"; src: local("Arial"), local("ArialMT"), local("Roboto"), local("Roboto-Regular"); font-weight: 200 449; size-adjust: 103.3%; unicode-range: U+20-7E, U+A0, U+AB, U+BB, U+C0-D6, U+D8-F6, U+F8-FF, U+152-153, U+2019, U+202F; }
+@font-face { font-family: "Secours"; src: local("Arial Bold"), local("Arial-BoldMT"), local("Roboto Bold"), local("Roboto-Bold"); font-weight: 450 900; size-adjust: 99.7%; unicode-range: U+20-7E, U+A0, U+AB, U+BB, U+C0-D6, U+D8-F6, U+F8-FF, U+152-153, U+2019, U+202F; }
+
+/* ---------- 2. Les couleurs ---------- */
+:root {
+  color-scheme: light;
+  --fond: #fff; --carte: #fff; --creux: #edf2f3; --texte: #10252c; --doux: #4b6068; --bord: #a8b9bf;
+  --nuit: #0b2831;                                      /* la barre du haut et l'écran de départ : sombres dans les deux fonds */
+  --fort: #0b5a6e; --fort-vif: #084557; --sur-fort: #fff; --choisi: #d9edf1;
+  --bon: #1f7146; --bon-trait: #2f8a5c; --faux: #a93423; --faux-trait: #d0564a; --repere: #d9531b;
+  --niveau-1: #1f8a5b; --niveau-2: #c47a00; --niveau-3: #c23a2c;
+  --police: "Public Sans", "Secours", Arial, sans-serif;
+  --m: 16px;                                            /* la marge des côtés */
+  --large: 1160px;
+}
+@media screen {
+  :root[data-fond="nuit"] {
+    color-scheme: dark;
+    --fond: #0f171a; --carte: #18252a; --creux: #0a1114; --texte: #e8eff1; --doux: #a9b9be; --bord: #48606a;
+    --nuit: #0b2129;
+    --fort: #86d3e0; --fort-vif: #b0e5ee; --sur-fort: #08222a; --choisi: #1b434f;
+    --bon: #86e0ad; --bon-trait: #86e0ad; --faux: #ffb09f; --faux-trait: #d0564a; --repere: #ff8f52;
+    --niveau-1: #6fd3a0; --niveau-2: #f3b84e; --niveau-3: #ff8d7b;
+  }
+}
+@media (min-width: 820px) { :root { --m: 24px; } }
+
+/* ---------- 3. La base ---------- */
+*, *::before, *::after { box-sizing: border-box; min-width: 0; }
+html { background: var(--fond); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; background: var(--fond); color: var(--texte); font: 16px/1.45 var(--police); overflow-x: hidden; overflow-x: clip; }
+h1, h2, h3, button, legend { font-weight: 700; }
+button, input, textarea { font-family: inherit; }
+p { text-wrap: pretty; }
+a { color: var(--fort); }
+[hidden] { display: none !important; }
+::selection { background: #86d3e0; color: #08222a; }
+.doux { color: var(--doux); }
+.bon { color: var(--bon); font-weight: 700; }
+.faux { color: var(--faux); font-weight: 700; }
+.lu-seulement { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+:is(a, button, input, textarea, summary):focus-visible { outline: 3px solid #2f86dd; outline-offset: 2px; }
+canvas:focus-visible { outline: 3px solid #6fcadb; outline-offset: -6px; }
+[tabindex="-1"]:focus { outline: none; }                 /* un titre reçoit le lecteur d'écran quand l'écran change : rien à montrer */
+
+/* ---------- 4. La barre du haut : retour au site, les instruments, la lune ---------- */
+.outils { background: var(--nuit); color: #fff; }
+.outils > div { display: flex; flex-wrap: wrap; align-items: center; column-gap: 8px; max-width: calc(var(--large) + 2 * var(--m)); margin: auto; padding: 0 var(--m); }
+.outils .site { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; padding-right: 10px; color: #c4d6db; font-size: 15px; font-weight: 600; text-decoration: none; }
+.outils .site svg { flex: none; }
+.outils nav { order: 3; flex: 1 0 100%; display: flex; }
+.outils nav a { flex: 1 1 0; display: grid; place-items: center; min-height: 44px; padding: 3px 12px 0; border-bottom: 3px solid #ffffff2e; color: #c4d6db; font-size: 16px; font-weight: 600; text-decoration: none; white-space: nowrap; }
+.outils nav a[aria-current] { border-color: #6fcadb; color: #fff; font-weight: 700; }
+.fond-bouton, .fond-bouton[aria-pressed="true"] { flex: none; display: grid; place-items: center; width: 44px; height: 44px; min-height: 0; margin: 0 -11px 0 auto; padding: 0; border: 0; border-radius: 10px; background: none; box-shadow: none; color: #c4d6db; cursor: pointer; }
+.fond-bouton svg { width: 21px; height: 21px; }
+@media (hover: hover) { .outils :is(.site, .fond-bouton):hover { color: #fff; } .outils nav a:hover { border-color: #ffffffa6; color: #fff; } .outils nav a[aria-current]:hover { border-color: #6fcadb; } }
+@media (min-width: 640px) {
+  .outils nav { order: 0; flex: 0 1 auto; margin-left: 14px; }
+  .outils nav a { flex: none; min-height: 56px; padding: 3px 16px 0; border-bottom-color: transparent; }
+}
+
+/* ---------- 5. Les boutons ---------- */
+button, .bouton { min-height: 46px; padding: 6px 8px; border: 1.5px solid var(--bord); border-radius: 10px; background: var(--carte); color: var(--texte); font-size: 16px; cursor: pointer; }
+.bouton { display: grid; place-items: center; font-weight: 700; line-height: 1.2; text-align: center; text-decoration: none; }
+button[aria-pressed="true"] { background: var(--choisi); border-color: var(--fort); box-shadow: inset 0 0 0 1px var(--fort); }
+:is(button, .bouton).fort { width: 100%; min-height: 52px; background: var(--fort); border-color: var(--fort); color: var(--sur-fort); font-size: 17px; }
+:is(button, .bouton):active { transform: translateY(1px); }
+button:disabled { opacity: .55; cursor: default; }
+@media (hover: hover) { :is(button, .bouton):hover { border-color: var(--fort); } :is(button, .bouton).fort:hover { background: var(--fort-vif); } }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.actions > * { flex: 1; text-wrap: balance; }
+
+/* ---------- 6. Les cases, les champs, ce qui se déplie ---------- */
+.bloc { display: grid; gap: 12px; align-content: start; padding: 16px; border: 1.5px solid var(--bord); border-radius: 14px; background: var(--carte); }
+.contexte { margin: 0; padding: 12px 14px; border-radius: 10px; background: var(--choisi); font-size: 16px; line-height: 1.4; overflow-wrap: anywhere; }
+fieldset { margin: 0; padding: 0; border: 0; }
+legend { padding: 0 0 4px; font-size: 15px; }
+label.champ { display: grid; gap: 4px; font: 700 15px var(--police); }
+input[type="text"], textarea { width: 100%; min-height: 48px; padding: 10px 12px; border: 1.5px solid var(--bord); border-radius: 10px; background: var(--fond); color: var(--texte); font: 16px/1.4 var(--police); }
+textarea { min-height: 76px; resize: vertical; }
+label.case { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 16px; cursor: pointer; }
+input[type="checkbox"] { flex: 0 0 24px; width: 24px; height: 24px; margin: 0; accent-color: var(--fort); }
+details { border: 1.5px solid var(--bord); border-radius: 10px; background: var(--carte); }
+summary { display: flex; justify-content: space-between; align-items: center; min-height: 46px; padding: 11px 16px 11px 14px; font: 700 16px var(--police); list-style: none; cursor: pointer; }
+summary::-webkit-details-marker { display: none; }
+summary::after { content: ""; width: 9px; height: 9px; margin-top: -4px; border: solid var(--fort); border-width: 0 2.4px 2.4px 0; transform: rotate(45deg); }
+details[open] > summary::after { margin-top: 5px; transform: rotate(-135deg); }
+details > div { display: grid; gap: 12px; padding: 4px 14px 14px; }
+
+/* ---------- 7. Le pied de page ---------- */
+.pied { max-width: calc(var(--large) + 2 * var(--m)); margin: auto; padding: 18px var(--m) calc(24px + env(safe-area-inset-bottom)); border-top: 1.5px solid var(--creux); color: var(--doux); font-size: 14px; }
+.pied p { margin: 0; }
+.pied nav { display: flex; flex-wrap: wrap; gap: 0 18px; }
+.pied a { display: inline-flex; align-items: center; min-height: 44px; color: var(--doux); }
+
+/* ---------- 8. Ouvert dans Instagram, TikTok ou Facebook (bandeau posé par fond.js) ---------- */
+html.dans-appli, html.dans-appli body { overscroll-behavior-y: none; }
+.bandeau-safari { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 10px 8px 10px var(--m); background: var(--choisi); color: var(--texte); font-size: 15px; }
+.bandeau-safari-texte { flex: 1 1 11em; margin: 0; font-weight: 700; }
+.bandeau-safari .bouton { padding: 6px 14px; min-height: 44px; }
+.bandeau-safari .bandeau-fermer { width: 44px; min-height: 44px; padding: 0; border: 0; background: none; font-size: 24px; line-height: 1; }
+.bandeau-safari-aide { flex-basis: 100%; margin: 0; padding-right: 10px; color: var(--doux); font-size: 14px; }

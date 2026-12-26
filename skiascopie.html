@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Entraîne-toi gratuitement à la skiascopie : un œil réaliste, la lumière du skiascope, la réglette de verres. Du cas guidé au cas difficile, puis crée tes propres cas et envoie-les par un lien.">
+<meta name="robots" content="noindex"><!-- à enlever quand la page sera dans le menu : pour l'instant, on y vient seulement par son adresse -->
+<title>Skiascopie en ligne : trouve la réfraction d'un œil · Opticonversion</title>
+<!-- Partage d'un lien : un cas envoyé à un ami s'affiche avec cette image et ce titre -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Opticonversion">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Skiascopie : un œil à examiner">
+<meta property="og:description" content="Balaie l'œil avec la lumière, cherche le point neutre, donne la réfraction. Gratuit et sans compte.">
+<meta property="og:url" content="https://opticonversion.fr/skiascopie.html">
+<meta property="og:image" content="https://opticonversion.fr/img/skiascopie/partage.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Un œil bleu éclairé par la fente d'un skiascope">
+<meta name="twitter:card" content="summary_large_image">
+<!-- fin du partage -->
+
+<meta name="color-scheme" content="light"><style>html { background: #fff; } html[data-fond="nuit"] { background: #0f171a; }</style><!-- le bon fond dès la première image -->
+<script>
+// Avant la première image : le bon écran d'après l'adresse (même règle que « suivre », skiascopie.js), et la couleur du haut du navigateur.
+(() => {
+  const m = location.search.match(/[?&]((?:cas|reponse)=[a-z0-9]+)/i);      // un cas arrivé après un « ? » (voir lienChrome, skiascopie.js) : remis après le « # », qui n'est envoyé à personne
+  if (m) history.replaceState(null, "", location.pathname + "#" + m[1]);
+  const racine = document.documentElement, ecran = () => {
+    const a = location.hash.slice(1);
+    if (!("pret" in racine.dataset)) racine.dataset.vue = /^cas=[^/]*$/.test(a) ? "recu" : a === "mes-cas" ? "liste" : /^(cas=|reponse=|mes-cas\/)/.test(a) ? "attente" : /^(guide|facile|moyen|difficile|hasard|cis|centre|bord|patho)$/.test(a) ? "simu" : "choix";
+  };
+  ecran();
+  addEventListener("hashchange", ecran);                                   // un lien touché avant que skiascopie.js soit là (data-pret)
+  const couleur = () => { let b = document.querySelector('meta[name="theme-color"]'); if (!b) { b = document.createElement("meta"); b.name = "theme-color"; document.head.append(b); } b.content = "#0b2831"; };
+  document.addEventListener("fond", couleur);
+})();
+</script>
+<script src="fond.js?v=970b8125"></script>
+<link rel="icon" href="img/icone-onglet-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="img/icone-onglet.svg" type="image/svg+xml">
+<!-- Les scripts de la page, écrits tout en bas (voir Suite, fond.js) -->
+<template id="suite">
+<script src="compter.js?v=234d3f31" defer></script>
+<script src="skiascopie-calculs.js?v=b0a95302" defer></script>
+<script src="skiascopie.js?v=8dfed74b" defer></script>
+</template>
+<script>Suite.demander();</script>
+<link rel="preload" href="polices/public-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="img/icone-apple-180.png">
+<link rel="stylesheet" href="simulateurs.css?v=45278d9c">
+<link rel="stylesheet" href="skiascopie.css?v=e641942e">
+</head>
+
+<!-- ============================================================
+     Le skiascope. Tous les écrans sont ici, un seul se voit à la fois (html[data-vue], skiascopie.css).
+     Adresses : skiascopie.html#facile (un cas de ce niveau), #guide, #mes-cas,
+                #cas=… (un cas reçu : tout le cas est dans l'adresse), #reponse=… (la réponse de quelqu'un).
+     ============================================================ -->
+<body>
+<header class="outils"><div>
+  <a class="site" href="index.html"><svg width="9" height="15" viewBox="0 0 10 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2 2 8l6 6"/></svg>Opticonversion</a>
+  <nav aria-label="Les instruments"><a href="examen-de-vue.html">Réfracteur</a><a href="skiascopie.html" aria-current="page">Skiascope</a></nav>
+  <script>document.currentScript.replaceWith(Fond.creerBouton());</script>
+</div></header>
+
+<main>
+<div id="titre-page"><div class="large">
+  <h1>Skiascopie</h1>
+  <nav id="modes" aria-label="Skiascopie"><a href="#" data-mode="serie">S'entraîner</a><a href="#mes-cas" data-mode="cas">Mes cas</a></nav>
+</div></div>
+
+<section id="p-choix">
+  <div id="accueil"><div class="large">
+    <h2 tabindex="-1" data-pour="choix">Choisis un cas</h2>
+    <h1 tabindex="-1" data-pour="recu">On t'a envoyé un cas</h1>
+    <h1 tabindex="-1" data-pour="abime" id="abime-titre">Ce lien est incomplet</h1>
+    <div id="vitrine" aria-hidden="true">
+      <img id="fixe" src="img/skiascopie/heros.webp" alt="" width="1336" height="896" fetchpriority="high">
+      <div id="cadre" inert><canvas id="vue" tabindex="0" role="slider" aria-label="L'œil, éclairé par ta lumière. Flèches gauche et droite : balayer. Haut et bas : tourner la fente." aria-valuemin="-7" aria-valuemax="7" aria-valuenow="0"></canvas><p id="qui"></p><button type="button" id="auto" aria-pressed="false" aria-label="Balayage automatique">Auto</button><button type="button" id="quart" aria-label="Tourner la fente de 90 degrés">+90°</button></div>
+    </div>
+    <div class="porte" data-pour="choix">
+      <h3>Cas guidé</h3>
+      <p>Pour commencer : je te montre quoi faire, étape par étape</p>
+      <a class="bouton fort" href="#guide">Commencer</a>
+    </div>
+    <div class="porte" data-pour="recu">
+      <h3 id="recu-yeux">À toi de trouver la réfraction</h3>
+      <p class="consigne" id="recu-consigne" hidden></p>
+      <p id="recu-suite">À la fin, tu vois la correction et tu peux renvoyer ta réponse.</p>
+      <a class="bouton fort" id="recu-commencer" href="#">Commencer</a>
+      <script>if (/^#cas=[a-z0-9]+/i.test(location.hash)) document.getElementById("recu-commencer").href = location.hash.match(/^#cas=[a-z0-9]+/i)[0] + "/essai";</script>
+      <p class="autre" id="recu-autre">Jamais fait de skiascopie ? <a href="#guide">Commence par le cas guidé</a></p>
+    </div>
+    <div class="porte" data-pour="abime">
+      <p id="abime-mot">Il a sûrement été coupé en route. Demande à la personne de te le renvoyer.</p>
+      <a class="bouton fort" id="abime-suite" href="#">S'entraîner sur un autre cas</a>
+    </div>
+  </div></div>
+  <div id="cas" class="large" data-pour="choix">
+    <h3>Cas réfractifs</h3>
+    <div class="choisir" id="niveaux">
+      <a class="choix" href="#facile"><img src="img/skiascopie/choix-facile.webp" alt="" width="640" height="400"><span class="mots"><b><svg class="niv n1" width="22" height="18" viewBox="0 0 22 18" aria-hidden="true"><rect class="p" y="11" width="6" height="7" rx="1.5"/><rect x="8" y="6" width="6" height="12" rx="1.5"/><rect x="16" width="6" height="18" rx="1.5"/></svg>Facile<svg class="va" width="10" height="16" viewBox="0 0 10 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 2l6 6-6 6"/></svg></b><span class="dit">Sphère seule, petite correction</span></span></a>
+      <a class="choix" href="#moyen"><img src="img/skiascopie/choix-moyen.webp" alt="" width="640" height="400"><span class="mots"><b><svg class="niv n2" width="22" height="18" viewBox="0 0 22 18" aria-hidden="true"><rect class="p" y="11" width="6" height="7" rx="1.5"/><rect class="p" x="8" y="6" width="6" height="12" rx="1.5"/><rect x="16" width="6" height="18" rx="1.5"/></svg>Moyen<svg class="va" width="10" height="16" viewBox="0 0 10 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 2l6 6-6 6"/></svg></b><span class="dit">Astigmatisme, axes à 90° et 180°</span></span></a>
+      <a class="choix" href="#difficile"><img src="img/skiascopie/choix-difficile.webp" alt="" width="640" height="400" loading="lazy"><span class="mots"><b><svg class="niv n3" width="22" height="18" viewBox="0 0 22 18" aria-hidden="true"><rect class="p" y="11" width="6" height="7" rx="1.5"/><rect class="p" x="8" y="6" width="6" height="12" rx="1.5"/><rect class="p" x="16" width="6" height="18" rx="1.5"/></svg>Difficile<svg class="va" width="10" height="16" viewBox="0 0 10 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 2l6 6-6 6"/></svg></b><span class="dit">Axe oblique, forte correction, petite pupille, patient qui accommode</span></span></a>
+      <a class="choix" href="#hasard"><img src="img/skiascopie/choix-hasard.webp" alt="" width="640" height="400" loading="lazy"><span class="mots"><b><svg class="melange" width="22" height="18" viewBox="0 0 22 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 4h4l9 10h6M1 14h4l2.4-2.7M11.4 6.9L14 4h6M17 1l3 3-3 3M17 11l3 3-3 3"/></svg>Aléatoire<svg class="va" width="10" height="16" viewBox="0 0 10 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 2l6 6-6 6"/></svg></b><span class="dit">N'importe lequel des trois niveaux</span></span></a>
+    </div>
+  </div>
+  <div id="curieux" data-pour="choix"><div class="large">
+    <h3>Pour les curieux : cas pathologiques</h3>
+    <p class="doux">Ce n'est pas demandé au BTS ni en licence.</p>
+    <div class="choisir" id="pathos">
+      <a class="choix" href="#cis"><img src="img/skiascopie/choix-cis.webp" alt="" width="640" height="400" loading="lazy"><span class="mots"><b>Ciseaux<svg class="va" width="10" height="16" viewBox="0 0 10 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 2l6 6-6 6"/></svg></b><span class="dit">Cornée irrégulière, kératocône</span></span></a>
+      <a class="choix" href="#centre"><img src="img/skiascopie/choix-centre.webp" alt="" width="640" height="400" loading="lazy"><span class="mots"><b>Cataracte au centre<svg class="va" width="10" height="16" viewBox="0 0 10 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 2l6 6-6 6"/></svg></b><span class="dit">Une ombre au milieu de la pupille</span></span></a>
+      <a class="choix" href="#bord"><img src="img/skiascopie/choix-bord.webp" alt="" width="640" height="400" loading="lazy"><span class="mots"><b>Cataracte au bord<svg class="va" width="10" height="16" viewBox="0 0 10 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 2l6 6-6 6"/></svg></b><span class="dit">Des ombres en rayons</span></span></a>
+      <a class="choix" href="#patho"><img src="img/skiascopie/choix-patho.webp" alt="" width="640" height="400" loading="lazy"><span class="mots"><b><svg class="melange" width="22" height="18" viewBox="0 0 22 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 4h4l9 10h6M1 14h4l2.4-2.7M11.4 6.9L14 4h6M17 1l3 3-3 3M17 11l3 3-3 3"/></svg>Aléatoire<svg class="va" width="10" height="16" viewBox="0 0 10 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 2l6 6-6 6"/></svg></b><span class="dit">Un des trois, sans dire lequel</span></span></a>
+    </div>
+  </div></div>
+</section>
+
+<div id="simu">
+  <div id="haut"><div class="large">
+    <button type="button" id="sortir"><svg width="9" height="15" viewBox="0 0 10 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2 2 8l6 6"/></svg><span>Retour</span></button>
+    <h1 id="titre" tabindex="-1"></h1>
+  </div></div>
+  <div id="banc">
+    <section id="scene" aria-label="L'œil vu à travers le skiascope">
+      <p id="mot" role="status"></p>
+    </section>
+    <section id="cote" aria-label="Les réglages">
+      <p id="contexte" class="contexte" hidden></p>
+      <div id="zone-creer" hidden>
+        <div class="rang puces" role="group" aria-label="Œil à régler"><button type="button" class="puce" data-cote="D"><small>Œil droit</small><span></span></button><button type="button" class="puce" data-cote="G"><small>Œil gauche</small><span></span></button></div>
+        <fieldset><legend>Sa correction</legend><div data-reglage="oeil"></div></fieldset>
+        <fieldset><legend id="titre-iris">Couleur de l'iris</legend><div class="iris" id="iris"></div></fieldset>
+        <fieldset><legend>Taille de la pupille</legend><div class="rang"><button type="button" data-pupille="3">3 mm</button><button type="button" data-pupille="5">5 mm</button><button type="button" data-pupille="7">7 mm</button></div></fieldset>
+        <fieldset><legend>Particularité</legend><div class="grille"><button type="button" data-cas="">Aucune</button><button type="button" data-cas="acc">Il accommode</button><button type="button" data-cas="cis">Ciseaux</button><button type="button" data-cas="centre">Cataracte au centre</button><button type="button" data-cas="bord">Cataracte au bord</button></div></fieldset>
+        <p id="detail"></p>
+        <details id="infos"><summary>Nom, consigne, aide</summary><div>
+          <label class="champ">Nom du cas, pour toi seulement<input type="text" id="nom" maxlength="50" autocomplete="off"></label>
+          <label class="champ">Consigne, si tu veux<textarea id="consigne" maxlength="200"></textarea></label>
+          <label class="case"><input type="checkbox" id="deux">Les deux yeux sont à examiner</label>
+          <label class="case"><input type="checkbox" id="permise">L'aide est permise</label>
+        </div></details>
+        <a class="bouton" id="essayer" href="#">Essayer ce cas</a>
+        <a class="bouton" id="envoyer" href="#">Envoyer</a>
+        <div class="duo"><button type="button" id="hasard">Au hasard</button><button type="button" id="supprimer">Supprimer</button></div>
+      </div>
+      <div id="depart" hidden>
+        <h2>À quelle distance travailles-tu d'habitude ?</h2>
+        <div class="duo"><button type="button" class="axe" data-depart="50"><small>VT 2,00 δ</small><span>50 cm</span></button><button type="button" class="axe" data-depart="67"><small>VT 1,50 δ</small><span>67 cm</span></button></div>
+        <p class="doux">VT : ton verre de travail, à retirer à la fin. Ton choix est gardé, tu peux le changer dans « Distance, lumière, patient ».</p>
+      </div>
+      <div id="recherche">
+        <fieldset><legend>Verre devant l'œil</legend><div data-reglage="verre"></div></fieldset>
+        <button type="button" id="axe-fente" hidden></button>
+        <div id="neutres" class="duo" role="group" aria-label="Point neutre, un axe après l'autre"><button type="button" class="axe" data-axe="90"><small></small><span></span></button><button type="button" class="axe" data-axe="180"><small></small><span></span></button></div>
+        <button type="button" id="neutre" class="fort">C'est le point neutre</button>
+        <details id="plus"><summary>Distance, lumière, patient</summary><div>
+          <fieldset><legend>Ton bras</legend><div class="rang"><button type="button" data-d="50">50 cm</button><button type="button" data-d="67">67 cm</button></div></fieldset>
+          <fieldset><legend>Ta lumière</legend><div class="rang"><button type="button" data-l="fente">Fente</button><button type="button" data-l="tache">Tache</button></div></fieldset>
+          <fieldset><legend id="titre-place"></legend><div class="rang"><button type="button" data-x="-10">Avancer</button><button type="button" data-x="10">Reculer</button></div></fieldset>
+          <button type="button" id="loin">Dire au patient : fixez au loin</button>
+        </div></details>
+      </div>
+      <div id="calcul" hidden>
+        <p id="enonce"></p>
+        <div data-reglage="rep"></div>
+        <fieldset id="remarques"><legend>As-tu remarqué quelque chose ?</legend><div class="grille pareil" id="vus"></div></fieldset>
+        <button type="button" id="valider" class="fort">Valider</button>
+        <button type="button" id="retour">Revenir à l'œil</button>
+      </div>
+      <div id="fin" hidden><p id="vu"></p><button type="button" id="modifier">Faire un cas avec cet œil</button></div>
+      <div id="zone-montrer" hidden><div class="rang"><button type="button" data-verre="sien" id="verre-sien">Son verre</button><button type="button" data-verre="bon">Le bon verre</button></div></div>
+      <div class="trois" id="secours"><button type="button" id="aide" aria-pressed="false">Aide</button><button type="button" id="reponse">Réponse</button><button type="button" id="suivant">Autre œil</button></div>
+    </section>
+  </div>
+</div>
+
+<div id="pages">
+  <section id="p-liste">
+    <div class="tete"><h2 tabindex="-1">Mes cas</h2><button type="button" id="creer" class="fort">Créer un cas</button></div>
+    <p class="doux">Règle un œil comme tu veux, essaie-le, puis envoie-le par un lien. La personne qui le reçoit n'a pas besoin de compte.</p>
+    <div class="cartes" id="mes-cartes"></div>
+    <h3 id="exemples-titre" hidden>Ou pars d'un exemple</h3>
+    <div class="cartes" id="exemples" hidden></div>
+    <p class="doux" id="ou-garde"></p>
+  </section>
+  <section id="p-envoi"></section>
+  <section id="p-reponses"></section>
+  <section id="p-bilan"></section>
+</div>
+<noscript><p class="large">Le skiascope a besoin de JavaScript : active-le dans les réglages de ton navigateur, puis recharge la page.</p></noscript>
+</main>
+
+<footer class="pied">
+  <p>Des yeux inventés, pour s'entraîner. Ne sert pas à corriger une vraie personne.</p>
+  <nav aria-label="Informations"><a href="confidentialite.html">Confidentialité</a><a href="mentions-legales.html">Mentions légales</a><a href="mailto:opticonversion.bts@gmail.com">Contact</a></nav>
+</footer>
+<script>Suite.ecrire(true);</script>
+<!-- Mesure d'audience anonyme, sans cookies (GoatCounter) -->
+<script data-goatcounter="https://opticonversion.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

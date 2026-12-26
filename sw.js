@@ -13,7 +13,7 @@
 // =====================================================================
 
 // <versionner> (partie écrite par versionner.py, ne pas modifier à la main)
-const VERSION = "69aa8f8aba";
+const VERSION = "00ed555bc7";
 const FICHIERS = [
   "accueil.css?v=a0d221e0",
   "accueil.js?v=ce2028d6",
@@ -29,7 +29,7 @@ const FICHIERS = [
   "catalogue.js?v=9842205d",
   "classe.html",
   "classe.js?v=34aa2bb2",
-  "coffre.js?v=1dd7f8e4",
+  "coffre.js?v=bc23fc80",
   "compagnon-vivant.js?v=453d08be",
   "compagnons-anime.js?v=3faac8ae",
   "compte.html",
@@ -374,6 +374,11 @@ const FICHIERS = [
   "schemas-questions-U5.js?v=e8f4d35d",
   "schemas-questions.js?v=2d948073",
   "series.js?v=73a494cb",
+  "simulateurs.css?v=45278d9c",
+  "skiascopie-calculs.js?v=b0a95302",
+  "skiascopie.css?v=e641942e",
+  "skiascopie.html",
+  "skiascopie.js?v=8dfed74b",
   "sons.js?v=7a0d711f",
   "sons/appui.mp3",
   "sons/carte.mp3",
