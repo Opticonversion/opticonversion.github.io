@@ -6,7 +6,7 @@
 <meta name="description" content="Révise le BTS Opticien-Lunetier en t'entraînant : plus de 1 000 questions corrigées et expliquées sur les 5 épreuves, à partir des sujets officiels, des tracés et des calculateurs d'optique. Gratuit.">
 <meta name="theme-color" content="#edc063">
 <meta name="color-scheme" content="light"><style>html { background: #fff8ea; } html[data-fond="nuit"] { background: #111722; }</style><!-- fond crème dès la première image : pas de flash entre deux pages -->
-<script src="fond.js?v=970b8125"></script>
+<script src="fond.js?v=4f3d8c6b"></script>
 <!-- Ces balises "og" règlent l'aperçu quand on partage le lien (WhatsApp, Discord, Messenger…) -->
 <title>Opticonversion · Révise le BTS OL en t'entraînant</title>
 <!-- Partage d'un lien (ajouter-balises-partage.py) -->
@@ -134,8 +134,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Opticonversion">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<link rel="stylesheet" href="style.css?v=1f129e53">
-<link rel="stylesheet" href="accueil.css?v=48b18be5">
+<link rel="stylesheet" href="style.css?v=95b1ea4f">
+<link rel="stylesheet" href="accueil.css?v=0a503aa3">
 </head>
 <body data-rafraichir="oui">
 
@@ -265,6 +265,16 @@
     </div>
   </section>
 
+  <!-- Les trois simulateurs (26 déc. 2026, demande de David) : une image par outil, chaque carte est un lien. Les images viennent des outils. -->
+  <section class="bande-pratique" aria-labelledby="titre-pratique"><div class="bloc">
+    <h2 id="titre-pratique">Entraîne-toi comme en magasin</h2>
+    <div class="cartes-pratique">
+      <a href="examen-de-vue.html"><img class="i-refracteur" src="img/pratique-refracteur.webp" alt="" width="760" height="680" loading="lazy"><span><b>Examen de vue</b><small>Trouve sa correction.</small></span><i class="bouton">Essayer</i></a>
+      <a href="skiascopie.html"><img src="img/pratique-skiascope.webp" alt="" width="760" height="680" loading="lazy"><span><b>Skiascope</b><small>Lis le reflet.</small></span><i class="bouton">Essayer</i></a>
+      <a href="lampe-a-fente.html"><img class="i-lampe" src="img/pratique-lampe.webp" alt="" width="760" height="680" loading="lazy"><span><b>Lampe à fente</b><small>Grossis 40 fois.</small></span><i class="bouton">Essayer</i></a>
+    </div>
+  </div></section>
+
   <section class="reviser bloc" aria-labelledby="titre-outils">
     <h2 class="titre-bloc" id="titre-outils">Pour réviser</h2>
     <div class="outils" id="outils">
@@ -351,16 +361,6 @@
       </div>
     </div>
   </section>
-
-  <!-- L'examen de vue (examen-de-vue.html) : toute la bande est le lien. L'image vient de l'examen lui-même (notes/maquettes/refracteur-3d/simple/outils/image-site.mjs). -->
-  <section class="bande-vue" id="bande-vue" aria-labelledby="titre-vue"><div class="bloc">
-    <div class="bande-vue-texte">
-      <h2 id="titre-vue">Examen de vue</h2>
-      <p>Un patient s'assoit derrière le réfracteur. À toi de trouver sa correction.</p>
-      <a class="bouton" href="examen-de-vue.html" aria-describedby="titre-vue">Essayer</a>
-    </div>
-    <img src="img/refracteur.webp" alt="" width="1070" height="760" loading="lazy">
-  </div></section>
 
   <!-- Le mode histoire : un chemin, une plateforme par épreuve. Chaque plateforme ouvre le chemin de SA matière ; le reste de la bande, celui de la Vision. -->
   <section class="bande-chemin" id="bande-histoire" aria-labelledby="titre-histoire"><div class="bloc">

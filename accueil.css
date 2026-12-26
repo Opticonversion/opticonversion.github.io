@@ -7,7 +7,7 @@
 main.accueil { max-width: none; padding: 0; }
 main.accueil section { margin: 0; padding: 0; background: none; border: 0; border-radius: 0; box-shadow: none; }
 main.accueil section.bloc { margin: 0 auto; padding-left: 24px; padding-right: 24px; }
-main.accueil .bande-chemin { background: var(--menthe); } main.accueil .bande-banc { background: var(--bleu-pale); } main.accueil .bande-vue { background: var(--miel); }
+main.accueil .bande-chemin { background: var(--menthe); } main.accueil .bande-banc { background: var(--bleu-pale); } main.accueil .bande-pratique { background: var(--miel); }
 /* « Vous êtes prof ? » (ordinateur) et « Packs » (téléphone), posés par compte.js sous l'en-tête : sur l'or, sans décaler la page */
 body:has(> main.accueil) { position: relative; }
 body:has(> main.accueil) > :is(.lien-prof, .lien-pack) { position: absolute; z-index: 6; top: calc(var(--tete) + 6px); right: max(24px, 50% - var(--large) / 2); margin: 0; }
@@ -170,7 +170,7 @@ html[data-attente="accueil"][data-accueil="retour"] .salle-perso { visibility: h
 }
 
 /* ---------- Choisis ton épreuve : une étagère, une couleur chacune ---------- */
-main.accueil .choix-epreuve { padding-top: 60px; }
+main.accueil .choix-epreuve { padding-top: 60px; padding-bottom: 62px; }
 .suite-jour:has(> :not([hidden], .ecran-jour-outil, .ecran-jour-compte)) + .choix-epreuve.choix-epreuve { padding-top: 34px; }
 #liste-epreuves { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; }
 #liste-epreuves > .epreuve { grid-column: auto; min-height: 0; padding: 0 17px 16px; background: var(--carte); border: 2px solid rgb(var(--accent-rgb)); border-bottom-width: 8px; border-radius: 22px; }
@@ -232,17 +232,21 @@ main.accueil .reviser { padding-top: 66px; padding-bottom: 60px; }
 .outil-examen .carte-outil[aria-expanded="true"] { margin-bottom: 8px; }
 .outil-examen .examen-matieres { display: grid; gap: 8px; grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: none; margin: 0 0 16px; padding: 0; }
 
-/* ---------- Mode histoire : un chemin, cinq épreuves ---------- */
-/* L'examen de vue : la tête de réfracteur en grand, un client derrière */
-.bande-vue { position: relative; overflow: hidden; background: var(--miel); }
-.bande-vue > .bloc { position: relative; height: 400px; }
-.bande-vue-texte { width: 380px; padding-top: 72px; }
-.bande-vue h2 { margin: 0; font-size: 3.1rem; }
-.bande-vue p { margin: 12px 0 22px; font-size: 1.06rem; }
-.bande-vue .bouton { position: static; margin: 0; }
-.bande-vue .bouton::after { content: ""; position: absolute; inset: 0; z-index: 4; }        /* toute la bande est le lien */
-.bande-vue img { position: absolute; right: 0; top: 0; width: auto; height: calc(100% - 22px); }        /* pendu à son bras, qui sort par le haut */
+/* ---------- Les trois simulateurs : trois yeux, chacun vu à travers son appareil ---------- */
+.bande-pratique { background: var(--miel); }
+.bande-pratique > .bloc { padding-top: 50px; padding-bottom: 58px; }
+.bande-pratique h2 { margin: 0 0 26px; font-size: 3.1rem; }
+.cartes-pratique { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
+.cartes-pratique > a { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; overflow: hidden; color: var(--encre-carte); text-decoration: none; background: var(--carte); border: 2px solid var(--trait-carte); border-bottom-width: 7px; border-radius: 26px; transition: transform var(--vite); --encre-carte: #1b2233; --trait-carte: #1b2233; }
+.cartes-pratique > a:hover { transform: translateY(-4px); } .cartes-pratique > a:active { transform: translateY(2px); }
+.cartes-pratique > a:focus-visible { outline: 3px solid var(--encre-carte); outline-offset: 4px; }
+.cartes-pratique img { grid-column: 1 / -1; display: block; width: 100%; height: 340px; object-fit: cover; }
+.cartes-pratique span { padding: 16px 12px 17px 20px; }
+.cartes-pratique b { display: block; font-family: var(--titre); font-size: 1.5rem; line-height: 1.1; font-weight: 900; letter-spacing: -0.01em; }
+.cartes-pratique small { display: block; margin-top: 4px; font-size: 1rem; line-height: 1.3; color: var(--texte); }
+.cartes-pratique .bouton { margin: 0 18px 0 0; font-style: normal; }
 
+/* ---------- Mode histoire : un chemin, cinq épreuves ---------- */
 .bande-chemin { position: relative; overflow: hidden; background: var(--menthe); }
 .bande-chemin > .bloc { position: relative; height: 436px; }
 .chemin { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
@@ -313,7 +317,7 @@ main.accueil .reviser { padding-top: 66px; padding-bottom: 60px; }
   .vue-outil .notion { padding: 6px 9px; font-size: 0.92rem; } .vue-outil .notion small { font-size: 0.8rem; }
   .mini-calcul { grid-template-columns: 1fr; gap: 3px; } .mini-calcul b { font-size: 1rem; padding: 5px 9px; }
   .banc-colonne { grid-template-columns: 250px minmax(0, 1fr); gap: 24px; } .bande-banc h2 { font-size: 1.7rem; }
-  .bande-vue > .bloc { height: 300px; } .bande-vue-texte { width: 280px; padding-top: 40px; } .bande-vue h2 { font-size: 2.4rem; }
+  .bande-pratique h2 { font-size: 2.4rem; } .cartes-pratique { gap: 14px; } .cartes-pratique > a { grid-template-columns: 1fr; align-content: start; } .cartes-pratique img { height: 280px; } .cartes-pratique .bouton { justify-self: start; margin: 0 0 18px 18px; } .cartes-pratique span { padding-bottom: 12px; }
   .bande-chemin-texte { width: 260px; } .bande-chemin h2 { font-size: 2.4rem; } .case { width: 112px; } .case > :is(img, svg) { width: 112px; } .case > i { width: 92px; }
   .bas-accueil { gap: 34px; }
 }
@@ -381,6 +385,7 @@ main.accueil .reviser { padding-top: 66px; padding-bottom: 60px; }
   .progression-generale .pli { margin-top: 9px; }
   #barres-generales { grid-template-columns: minmax(0, 1fr); padding: 14px 4px 0; }
 
+  main.accueil .choix-epreuve { padding-bottom: 24px; }
   main.accueil .reviser { padding-top: 26px; padding-bottom: 22px; }
   .outils { display: block; }
   .rayon-outils { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; margin-bottom: 17px; }
@@ -393,11 +398,13 @@ main.accueil .reviser { padding-top: 66px; padding-bottom: 60px; }
   .outil-examen .carte-outil[aria-expanded="true"] { margin: 0; }
   .outil-examen .examen-matieres { grid-column: 1 / -1; margin: 0; }
 
-  /* au téléphone, on ne montre que la moitié de l'appareil : un œil, sa roue, son axe */
-  .bande-vue > .bloc { height: auto; min-height: 216px; padding-top: 19px; padding-bottom: 22px; }
-  .bande-vue-texte { width: auto; padding: 0 47% 0 0; }
-  .bande-vue h2 { font-size: 1.62rem; line-height: 1.08; } .bande-vue p { margin: 6px 0 12px; font-size: 0.97rem; line-height: 1.35; }
-  .bande-vue img { right: auto; left: 55%; max-width: none; }
+  /* au téléphone, les trois côte à côte, en hauteur : un seul œil par image, et le nom dessous */
+  .bande-pratique > .bloc { padding-top: 20px; padding-bottom: 24px; }
+  .bande-pratique h2 { margin-bottom: 13px; font-size: 1.62rem; line-height: 1.08; text-wrap: balance; }
+  .cartes-pratique { gap: 8px; }
+  .cartes-pratique > a { grid-template-columns: 1fr; grid-template-rows: auto 1fr; border-radius: 17px; border-bottom-width: 5px; }
+  .cartes-pratique img { height: 176px; } .cartes-pratique .i-refracteur { object-position: 0 50%; } .cartes-pratique .i-lampe { object-position: 79% 50%; }
+  .cartes-pratique span { padding: 9px 4px 10px; text-align: center; } .cartes-pratique b { font-size: 1.02rem; text-wrap: balance; } .cartes-pratique small, .cartes-pratique .bouton { display: none; }
 
   .bande-chemin > .bloc { height: auto; min-height: 190px; padding-top: 19px; padding-bottom: 22px; }
   .chemin, .c2, .c3, .c4, .c5 { display: none; }
@@ -448,6 +455,7 @@ html[data-fond="nuit"] .mini-choix.ok { background: var(--vert-fond); border-col
 html[data-fond="nuit"] .mini-choix.ok::before { border-color: var(--vert); }
 html[data-fond="nuit"] .mini-calcul .resultat-mini { color: var(--sur-nuit); border-color: var(--nuit); }
 html[data-fond="nuit"] .vue-outil.feuille { background: #dce5f1; border-color: #46536f; }
+html[data-fond="nuit"] .cartes-pratique > a { --encre-carte: #f2eadb; --trait-carte: #6b5a34; }
 html[data-fond="nuit"] .chemin path { stroke: #2f6b68; }
 html[data-fond="nuit"] .bande-chemin .case:focus-visible { outline-color: #d9f5f0; }
 html[data-fond="nuit"] .bande-chemin h2, html[data-fond="nuit"] .bande-chemin .case { color: #d9f5f0; }

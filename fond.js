@@ -137,12 +137,78 @@ const Entete = (() => {
     return a;
   }
 
-  // « Examen de vue » : écrit ici, une seule fois pour toutes les pages, entre « Tracés » et « Outils ». « Vue » au téléphone et sur
-  // tablette (style.css), où son nom entier ne tient pas ; les lecteurs d'écran lisent toujours « Examen de vue ».
-  function creerVue() {
-    const a = lien("examen-de-vue.html", /examen-de-vue\.html$/.test(location.pathname) ? "actif" : "", "");
-    a.setAttribute("aria-label", "Examen de vue");
-    a.innerHTML = '<span class="nom-long">Examen de vue</span><span class="nom-court">Vue</span>';
+  // « Pratique » : écrit ici, une seule fois pour toutes les pages, entre « Tracés » et « Outils ». Il ouvre la liste des trois
+  // simulateurs (qui, eux, ont leur propre barre). La liste n'est fabriquée qu'au premier appui. Rien n'est gardé dans le
+  // navigateur : la pastille « Nouveau » s'enlève seule après le 15 janvier 2027.
+  const SIMULATEURS = [
+    ["examen-de-vue.html", "d-refracteur", "Examen de vue", "Trouve la correction d'un patient."],
+    ["skiascopie.html", "d-skiascope", "Skiascope", "Lis le reflet dans la pupille."],
+    ["lampe-a-fente.html", "d-lampe", "Lampe à fente", "Grossis l'œil jusqu'à 40 fois."]
+  ];
+  function creerPratique() {
+    const a = lien(SIMULATEURS[0][0], "onglet-pratique", "Pratique");
+    a.setAttribute("role", "button");
+    a.setAttribute("aria-expanded", "false");
+    if (new Date() < new Date(2027, 0, 16)) a.insertAdjacentHTML("beforeend", ' <span class="onglet-nouveau">Nouveau</span>');
+    let liste = null, veille = null;
+    const ouvert = () => !!liste && !liste.hidden;
+    // Sous l'onglet sur ordinateur, au-dessus de la barre au téléphone (style.css) ; la pointe vise le milieu de l'onglet
+    function placer() {
+      const r = a.getBoundingClientRect(), milieu = r.left + r.width / 2, l = liste.offsetWidth, L = document.documentElement.clientWidth;
+      const g = Math.max(12, Math.min(L - l - 12, milieu - l / 2));
+      liste.style.left = g + "px";
+      liste.style.setProperty("--pointe", Math.max(26, Math.min(l - 26, milieu - g)) + "px");
+    }
+    function fermer(rendre) {
+      if (!ouvert()) return;
+      liste.hidden = true;
+      a.setAttribute("aria-expanded", "false");
+      document.removeEventListener("pointerdown", dehors, true);
+      removeEventListener("resize", placer);
+      const v = veille;
+      veille = null;
+      if (v) v.destroy();
+      if (rendre) a.focus();
+    }
+    const dehors = e => { if (!liste.contains(e.target) && !a.contains(e.target)) fermer(); };
+    function ouvrir(clavier) {
+      if (!liste) {
+        liste = document.createElement("div");
+        liste.id = "liste-pratique";
+        liste.className = "liste-pratique";
+        liste.setAttribute("role", "group");
+        liste.setAttribute("aria-label", "Pratique");
+        liste.innerHTML = SIMULATEURS.map(([href, dessin, nom, mot]) => `<a href="${href}"><span class="dessin ${dessin}" aria-hidden="true"></span><span><b>${nom}</b><small>${mot}</small></span></a>`).join("");
+        entete.append(liste);
+        a.setAttribute("aria-controls", liste.id);
+        liste.addEventListener("focusout", e => { if (e.relatedTarget && !liste.contains(e.relatedTarget) && e.relatedTarget !== a) fermer(); });
+        liste.addEventListener("keydown", e => {
+          const choix = [...liste.children], n = choix.indexOf(document.activeElement), pas = { ArrowDown: 1, ArrowUp: -1 }[e.key];
+          if (!pas) return;
+          e.preventDefault();
+          choix[(n + pas + choix.length) % choix.length].focus();
+        });
+      }
+      liste.hidden = false;
+      a.setAttribute("aria-expanded", "true");
+      placer();
+      document.addEventListener("pointerdown", dehors, true);
+      addEventListener("resize", placer);
+      // Le bouton « Retour » d'Android ferme la liste au lieu de quitter la page (Chrome ; ailleurs, on n'a que l'appui dehors)
+      if (window.CloseWatcher) { veille = new CloseWatcher(); veille.onclose = () => { veille = null; fermer(true); }; }
+      if (clavier) liste.firstChild.focus();
+    }
+    a.addEventListener("click", e => {
+      if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+      e.preventDefault();
+      if (ouvert()) fermer(); else ouvrir(e.detail === 0);
+    });
+    a.addEventListener("keydown", e => {
+      if (e.key === " ") { e.preventDefault(); a.click(); }
+      if (e.key === "ArrowDown") { e.preventDefault(); if (ouvert()) liste.firstChild.focus(); else ouvrir(true); }
+    });
+    document.addEventListener("keydown", e => { if (e.key === "Escape" && ouvert()) { e.preventDefault(); fermer(true); } });
+    addEventListener("pagehide", () => fermer());      // revenu par « Retour » depuis un simulateur : la liste est refermée
     return a;
   }
 
@@ -161,7 +227,7 @@ const Entete = (() => {
     loupe = creerLoupe();
     nav.before(loupe, Fond.creerBouton());
     const outils = nav.querySelector('a[href="calculateurs.html"]');
-    if (outils) outils.before(creerVue());
+    if (outils) outils.before(creerPratique());
     const profil = creerProfil();
     if (profil) nav.append(profil);
     // « Packs » (page de vente des PDF) : au téléphone seulement (style.css), sous l'en-tête ; sur ordinateur, il est dans le menu.
