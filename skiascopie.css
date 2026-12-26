@@ -33,6 +33,9 @@ html:not([data-pret])[data-vue="choix"] #modes [data-mode="serie"], html:not([da
 html:is([data-vue="recu"], [data-vue="abime"]) #accueil h1 { padding-top: 18px; font-size: 32px; }
 #vitrine { position: relative; height: min(74vw, 46vh); min-height: 220px; margin-inline: calc(-1 * var(--m)); overflow: hidden; }
 html[data-vue="recu"] #vitrine { height: min(74vw, 38vh); }                              /* « Commencer » se voit sans défiler, même avec les barres de Safari */
+/* Un cas reçu : la consigne est dans le lien, le script l'écrit. Le texte et le bouton se montrent avec elle, un dixième de seconde après l'image : sinon ils descendraient sous le doigt. Script en retard de 3 s : ils se montrent quand même. */
+html:not([data-pret])[data-vue="recu"] :is(.porte, .pied) { visibility: hidden; animation: montrer 0s 3s forwards; }
+@keyframes montrer { to { visibility: visible; } }
 #fixe { position: absolute; inset: 0; margin: auto; width: auto; height: 100%; max-width: 100%; aspect-ratio: 1.49; object-fit: cover; }   /* la même image que le skiascope, en attendant qu'il soit prêt */
 #vitrine #cadre { position: absolute; inset: 0; pointer-events: none; }
 #vitrine :is(#qui, #auto, #quart) { display: none; }
