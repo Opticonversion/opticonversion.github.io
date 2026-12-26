@@ -1,5 +1,5 @@
 /* ================================================================================================================
-   LES SIMULATEURS : skiascopie.html, et l'examen de vue quand il passera à ce style.
+   LES SIMULATEURS : examen-de-vue.html et skiascopie.html.
    Un coin à part du site, style « bleu nuit et or » (26 déc. 2026) : bleu nuit, blanc, et une seule touche d'or.
    L'OR DIT OÙ AGIR : un bouton principal par écran, la valeur qu'on règle, la pièce à tourner, plus le triangle sous
    l'onglet ouvert. Rien d'autre n'est doré, et jamais d'or posé seul sur du blanc (il ne s'y voit pas).
@@ -37,6 +37,7 @@
   --police: "Public Sans", "Secours", Arial, sans-serif;
   --m: 16px;                                            /* la marge des côtés */
   --large: 1160px;
+  --bout: max(env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));      /* iPhone couché : la largeur de l'encoche, dans une page « viewport-fit=cover » */
 }
 @media screen {
   :root[data-fond="nuit"] {
@@ -76,7 +77,7 @@ canvas:focus-visible { outline: 3px solid #8db4ff; outline-offset: -6px; }
 /* Sous elle, une petite règle graduée, et un triangle doré sous l'instrument ouvert : le repère du cadran de l'œil. */
 .outils { position: relative; background: var(--nuit); color: var(--sur-nuit); }
 .outils::after { content: ""; position: absolute; inset: auto 0 0; height: 6px; background: repeating-linear-gradient(90deg, var(--ivoire) 0 1.5px, transparent 1.5px 9.75px); opacity: .42; -webkit-mask: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); mask: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
-.outils > div { display: grid; grid-template-columns: 1fr auto; align-items: center; max-width: calc(var(--large) + 2 * var(--m)); margin: auto; padding: 0 var(--m) 7px; }
+.outils > div { display: grid; grid-template-columns: 1fr auto; align-items: center; max-width: calc(var(--large) + 2 * var(--m)); margin: auto; padding: 0 max(var(--m), var(--bout)) 7px; }
 .outils .site { --logo-h: 24px; justify-self: start; display: flex; align-items: center; gap: 9px; min-height: 48px; color: var(--doux-nuit); }
 .outils .site svg { flex: none; }
 .outils nav { grid-area: 2 / 1 / auto / -1; display: flex; margin: 0 -8px; }
@@ -152,7 +153,7 @@ details[open] > summary::after { margin-top: 5px; transform: rotate(-135deg); }
 details > div { display: grid; gap: 14px; padding: 4px 14px 14px; }
 
 /* ---------- 8. Le pied de page ---------- */
-.pied { max-width: calc(var(--large) + 2 * var(--m)); margin: auto; padding: 18px var(--m) calc(24px + env(safe-area-inset-bottom)); border-top: 1.5px solid var(--creux); color: var(--doux); font-size: 14px; }
+.pied { max-width: calc(var(--large) + 2 * var(--m)); margin: auto; padding: 18px max(var(--m), var(--bout)) calc(24px + env(safe-area-inset-bottom)); border-top: 1.5px solid var(--creux); color: var(--doux); font-size: 14px; }
 .pied p { margin: 0; }
 .pied nav { display: flex; flex-wrap: wrap; gap: 0 18px; }
 .pied a { display: inline-flex; align-items: center; min-height: 44px; color: var(--doux); }

@@ -167,7 +167,10 @@
       }
       // … l'examen de vue, avec les mots qu'on taperait pour le trouver
       if (code === "U5") index.fiches.push(element("fiches", code, "Examen de vue", "réfracteur tête de réfraction simulateur client patient sphère brouillard cylindre croisé Jackson équilibre phories addition épreuve pratique U6 U61 jury",
-        "examen-de-vue.html", "Ouvrir", "Un client, un réfracteur : trouve sa correction"));
+        "examen-de-vue.html", "Ouvrir", "Un patient, un réfracteur : trouve sa correction"));
+      // … le skiascope
+      if (code === "U43") index.fiches.push(element("fiches", code, "Skiascopie", "skiascope skiascopie simulateur réfraction objective fente reflet pupille point neutre valeur du skia PN VT cas réfractif œil épreuve pratique",
+        "skiascopie.html", "Ouvrir", "Un œil, ta fente de lumière : trouve sa réfraction"));
       // … et niveaux de l'Atelier des tracés
       for (const n of listeTraces.filter(x => x.epreuve === code)) {
         index.fiches.push(element("fiches", code, aPlat(n.titre), aPlat(n.chapitre) + " " + aPlat(n.consigne), "traces.html#" + encodeURIComponent(n.id), "Ouvrir",

@@ -13,9 +13,9 @@
 // =====================================================================
 
 // <versionner> (partie écrite par versionner.py, ne pas modifier à la main)
-const VERSION = "8ab0547bac";
+const VERSION = "1d09ca91d7";
 const FICHIERS = [
-  "accueil.css?v=a0d221e0",
+  "accueil.css?v=48b18be5",
   "accueil.js?v=ce2028d6",
   "amis.html",
   "amis.js?v=3023732f",
@@ -29,7 +29,7 @@ const FICHIERS = [
   "catalogue.js?v=9842205d",
   "classe.html",
   "classe.js?v=34aa2bb2",
-  "coffre.js?v=bc23fc80",
+  "coffre.js?v=39c7f6c3",
   "compagnon-vivant.js?v=453d08be",
   "compagnons-anime.js?v=3faac8ae",
   "compte.html",
@@ -69,7 +69,7 @@ const FICHIERS = [
   "etui-scene.css?v=68e0ff2d",
   "etui-scene.js?v=d675cf43",
   "etuis.js?v=ac17c63c",
-  "examen-de-vue.css?v=aad5830b",
+  "examen-de-vue.css?v=9b0474af",
   "examen-de-vue.html",
   "examen.js?v=67905654",
   "fiche-lentilles.html",
@@ -339,7 +339,7 @@ const FICHIERS = [
   "montures.js?v=88be0f37",
   "notions.html",
   "optique.js?v=968042ca",
-  "pages.css?v=069ac8cc",
+  "pages.css?v=2f207474",
   "pdf-u3.html",
   "pdf-u41.html",
   "pdf-u42.html",
@@ -364,8 +364,8 @@ const FICHIERS = [
   "questions-U42.js?v=4fc15d60",
   "questions-U43.js?v=9eda0b75",
   "questions-U5.js?v=e2d9b2a9",
-  "recherche.js?v=87f2b8ea",
-  "refracteur.js?v=d5f912d8",
+  "recherche.js?v=623e4300",
+  "refracteur.js?v=bfaf4890",
   "rythme.js?v=c50b6bb7",
   "schemas-objets.js?v=4fdd89bd",
   "schemas-questions-U3.js?v=6f3cc630",
@@ -375,7 +375,7 @@ const FICHIERS = [
   "schemas-questions-U5.js?v=e8f4d35d",
   "schemas-questions.js?v=2d948073",
   "series.js?v=73a494cb",
-  "simulateurs.css?v=01792bf1",
+  "simulateurs.css?v=602115fa",
   "skiascopie-calculs.js?v=4317e21c",
   "skiascopie.css?v=8c5cd4cc",
   "skiascopie.html",
@@ -429,7 +429,7 @@ const FICHIERS = [
   "specificites-U42.js?v=33080df6",
   "specificites-U43.js?v=d64dab99",
   "specificites-U5.js?v=67020765",
-  "style.css?v=3d1edc27",
+  "style.css?v=3cc11e39",
   "sujets-U3.js?v=57dee90f",
   "sujets-U41.js?v=85599410",
   "sujets-U42.js?v=c6f50368",

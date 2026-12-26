@@ -241,7 +241,7 @@ main.accueil .reviser { padding-top: 66px; padding-bottom: 60px; }
 .bande-vue p { margin: 12px 0 22px; font-size: 1.06rem; }
 .bande-vue .bouton { position: static; margin: 0; }
 .bande-vue .bouton::after { content: ""; position: absolute; inset: 0; z-index: 4; }        /* toute la bande est le lien */
-.bande-vue img { position: absolute; right: 0; bottom: 0; width: auto; height: 100%; }
+.bande-vue img { position: absolute; right: 0; top: 0; width: auto; height: calc(100% - 22px); }        /* pendu à son bras, qui sort par le haut */
 
 .bande-chemin { position: relative; overflow: hidden; background: var(--menthe); }
 .bande-chemin > .bloc { position: relative; height: 436px; }
