@@ -56,7 +56,7 @@
 <script src="specificites-U43.js?v=d64dab99" fetchpriority="low"></script>
 <script src="specificites-U5.js?v=67020765" fetchpriority="low"></script>
 <script src="specificites-U3.js?v=df9dbcdc" fetchpriority="low"></script>
-<script src="coffre.js?v=39c7f6c3" fetchpriority="low"></script>
+<script src="coffre.js?v=b8cd6da4" fetchpriority="low"></script>
 <script src="icones-matieres.js?v=22574918" fetchpriority="low"></script>
 <script src="essentiel.js?v=4ebc7578" fetchpriority="low"></script>
 <script src="rythme.js?v=c50b6bb7" fetchpriority="low"></script>
@@ -90,7 +90,7 @@
 <script src="lettre.js?v=0e47ca55" defer></script>
 <script src="compter.js?v=234d3f31" defer></script>
 <script src="vivant.js?v=f72c6e25" defer></script>
-<script src="recherche.js?v=623e4300" defer></script>
+<script src="recherche.js?v=a0b26209" defer></script>
 <script src="appli.js?v=d368e728" defer></script>
 <script src="volet-amis.js?v=af683100" defer></script>
 <script src="sons.js?v=7a0d711f" defer></script>
@@ -256,7 +256,7 @@ if (!Apercu.enAvance) Suite.demander();
 </script>
 <!-- Firebase (compte.js, VERSION_SDK) : téléchargé dès l'ouverture seulement quand la page en a besoin tout de suite, une série ou un devoir ouverts par leur lien -->
 <script>if (/^#(serie|devoir|creer|modifier)\b/.test(location.hash)) for (const f of ["app", "auth", "firestore"]) { const l = document.createElement("link"); l.rel = "modulepreload"; l.href = "https://www.gstatic.com/firebasejs/10.12.2/firebase-" + f + ".js"; document.head.append(l); }</script>
-<link rel="stylesheet" href="style.css?v=3cc11e39">
+<link rel="stylesheet" href="style.css?v=1f129e53">
 <link rel="stylesheet" href="qcm.css?v=bf726e0a">
 <!-- Espace prof en clair (4 déc. 2026) : l'écran où un prof crée ou modifie une série de classe (#creer/classe/CODE, #mes-series/classe/CODE,
      #modifier/classe/CODE/id) passe dans le monde clair de prof.html. La feuille ne compte que sur ces adresses. -->
@@ -2669,6 +2669,7 @@ if (!Apercu.enAvance) Suite.demander();
     if (casDe(code).length) ligne(entrainer, "d-cas", "Cas pratiques", "Un client, plusieurs questions à la suite.", "", "#" + code + "/cas").dataset.compte = "cas";
     if (entrainementDe(code).length) ligne(entrainer, "d-cible", "Entraînement", "Des questions en plus, pour refaire un thème.", "", "#" + code + "/entrainement").dataset.compte = "entrainement";
     if (code === "U5") ligne(entrainer, "d-refracteur", "Examen de vue", "Un patient, un réfracteur : trouve sa correction.", "", "examen-de-vue.html");
+    if (code === "U5") ligne(entrainer, "d-lampe", "Lampe à fente", "Un œil grossi : règle la fente, observe, décris.", "", "lampe-a-fente.html");
     if (code === "U43") ligne(entrainer, "d-skiascope", "Skiascopie", "Un œil, ta fente de lumière : trouve sa réfraction.", "", "skiascopie.html");
     // L'examen blanc (examen.js), sur toutes les épreuves ; le sujet blanc, seulement si l'épreuve en a un (sujets-XX.js).
     // Leur résumé (« 25 questions · 50 min · meilleure note 13,5 / 20 ») : le nombre dans la phrase, la durée ou la note à droite

@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Entraîne-toi gratuitement à la lampe à fente : un œil réaliste, la fente, l'angle, les filtres et la mise au point à régler. Une leçon par éclairage, des tests et des patients à examiner.">
+<title>Lampe à fente en ligne : éclairages, tests et patients · Opticonversion</title>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Opticonversion">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Lampe à fente : un œil à examiner">
+<meta property="og:description" content="Règle la fente, l'angle et la mise au point, et regarde ce que chaque éclairage montre. Gratuit et sans compte.">
+<meta property="og:url" content="https://opticonversion.fr/lampe-a-fente.html">
+<meta property="og:image" content="https://opticonversion.fr/img/lampe/partage.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Un œil bleu traversé par la lumière d'une lampe à fente">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light"><style>html { background: #fff; } html[data-fond="nuit"] { background: #111722; }</style>
+<script>
+// La couleur du haut du navigateur, et un bouton touché avant l'arrivée de lampe-a-fente.js : il s'en souvient.
+(() => {
+  const racine = document.documentElement;
+  document.addEventListener("fond", () => { let b = document.querySelector('meta[name="theme-color"]'); if (!b) { b = document.createElement("meta"); b.name = "theme-color"; document.head.append(b); } b.content = racine.dataset.fond === "nuit" ? "#0c111b" : "#131929"; });
+  addEventListener("click", e => { const b = !("pret" in racine.dataset) && e.target.closest("#accueil button"); if (b) window.lampeTouche = { ...b.dataset }; });
+})();
+</script>
+<script src="fond.js?v=970b8125"></script>
+<link rel="icon" href="img/icone-onglet-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="img/icone-onglet.svg" type="image/svg+xml">
+<!-- Les scripts de la page, écrits tout en bas (voir Suite, fond.js) -->
+<template id="suite">
+<script src="compter.js?v=234d3f31" defer></script>
+<script src="lampe-a-fente.js?v=5917073e" defer></script>
+</template>
+<script>Suite.demander();</script>
+<link rel="preload" href="polices/nunito.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="polices/public-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="img/icone-apple-180.png">
+<link rel="stylesheet" href="lampe-a-fente.css?v=96a075af">
+</head>
+<!-- Page fabriquée par fabriquer-site.mjs : ne pas retoucher à la main. L'accueil est écrit d'avance, le script le redessine avec ce que l'élève a déjà fait. -->
+<body data-ecran="accueil">
+<header class="outils"><div>
+  <a class="site" href="index.html" aria-label="Opticonversion, retour au site"><svg width="9" height="15" viewBox="0 0 10 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2 2 8l6 6"/></svg><span class="logo"></span></a>
+  <nav aria-label="Les instruments"><a href="examen-de-vue.html"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="9" cy="17" r="6.2"/><circle cx="23" cy="17" r="6.2"/><path d="M5 8h22M9 8v2.8M23 8v2.8M15.2 17h1.6M9 17h.01M23 17h.01"/></svg>Réfracteur</a><a href="skiascopie.html"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="11.5"/><path d="M11.8 21.2 20.2 10.8" stroke-width="4.2"/></svg>Skiascope</a><a href="lampe-a-fente.html" aria-current="page"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="11.5"/><path d="M19 8.500q-5.500 7.500 0 15M14.500 9.500q-4 6.500 0 13"/></svg>Lampe à fente</a></nav>
+  <script>document.currentScript.replaceWith(Fond.creerBouton());</script>
+</div></header>
+<main id="accueil"><div id="interieur"><section class="heros"><div><div class="vitrine"><img src="img/lampe/heros.webp" width="1200" height="858" alt="" fetchpriority="high"></div><div class="passer"><h1>Lampe à fente</h1><p>Règle la lampe et regarde ce que chaque éclairage montre.</p><div class="agir"><button class="gros" data-lecon="main">Commencer</button><button class="gros nocturne" data-lecon="libre">Œil libre</button></div></div></div></section>
+  <section class="liste"><div class="onglets" role="group" aria-label="Quoi travailler"><button data-onglet="eclairages" aria-pressed="true">Leçons</button><button data-onglet="tests" aria-pressed="false">Tests</button><button data-onglet="patients" aria-pressed="false">Patients</button></div><div id="panneau"><p>D'abord l'appareil, puis un éclairage par leçon. C'est toi qui règles.</p><ul><li><button class="carte" data-lecon="main"><span class="vue"><img src="img/lampe/main.webp" width="126" height="126" alt="" loading="lazy" decoding="async"></span><span class="mots"><b>Prise en main</b><span>Apprends les réglages un par un</span></span></button></li><li><button class="carte" data-lecon="avant"><span class="vue"><img src="img/lampe/avant.webp" width="126" height="126" alt="" loading="lazy" decoding="async"></span><span class="mots"><b>Avant le patient</b><span>Oculaires, écart et mentonnière</span></span></button></li><li><button class="carte" data-lecon="diffus"><span class="vue"><img src="img/lampe/diffus.webp" width="126" height="126" alt="" loading="lazy" decoding="async"></span><span class="mots"><b>Éclairage diffus</b><span>Le tour de l'œil avant de grossir</span></span></button></li><li><button class="carte" data-lecon="parallele"><span class="vue"><img src="img/lampe/parallele.webp" width="126" height="126" alt="" loading="lazy" decoding="async"></span><span class="mots"><b>Parallélépipède</b><span>Balayer toute la cornée</span></span></button></li><li><button class="carte" data-lecon="coupe"><span class="vue"><img src="img/lampe/coupe.webp" width="126" height="126" alt="" loading="lazy" decoding="async"></span><span class="mots"><b>Coupe optique</b><span>Lire les couches de la cornée</span></span></button></li><li><button class="carte" data-lecon="retro-iris"><span class="vue"><img src="img/lampe/retro-iris.webp" width="126" height="126" alt="" loading="lazy" decoding="async"></span><span class="mots"><b>Rétro-éclairage sur l'iris</b><span>La lumière arrive par derrière</span></span></button></li><li><button class="carte" data-lecon="retro-fond"><span class="vue"><img src="img/lampe/retro-fond.webp" width="126" height="126" alt="" loading="lazy" decoding="async"></span><span class="mots"><b>Rétro-éclairage sur le fond</b><span>Les opacités en ombre sur le rouge</span></span></button></li><li><button class="carte" data-lecon="speculaire"><span class="vue"><img src="img/lampe/speculaire.webp" width="126" height="126" alt="" loading="lazy" decoding="async"></span><span class="mots"><b>Réflexion spéculaire</b><span>Voir les cellules de l'endothélium</span></span></button></li><li><button class="carte" data-lecon="sclerale"><span class="vue"><img src="img/lampe/sclerale.webp" width="126" height="126" alt="" loading="lazy" decoding="async"></span><span class="mots"><b>Diffusion sclérale</b><span>Un trouble discret s'allume</span></span></button></li><li><button class="carte" data-lecon="conique"><span class="vue"><img src="img/lampe/conique.webp" width="126" height="126" alt="" loading="lazy" decoding="async"></span><span class="mots"><b>Faisceau conique</b><span>Chercher des cellules dans le noir</span></span></button></li><li><button class="carte" data-lecon="bleu"><span class="vue"><img src="img/lampe/bleu.webp" width="126" height="126" alt="" loading="lazy" decoding="async"></span><span class="mots"><b>Bleu et fluorescéine</b><span>Le vert montre les cellules abîmées</span></span></button></li><li><button class="carte" data-lecon="rasant"><span class="vue"><img src="img/lampe/rasant.webp" width="126" height="126" alt="" loading="lazy" decoding="async"></span><span class="mots"><b>Éclairage tangentiel</b><span>Le relief de l'iris en lumière rasante</span></span></button></li></ul></div></section></div>
+<noscript><p style="padding:24px">La lampe à fente a besoin de JavaScript : active-le dans les réglages de ton navigateur, puis recharge la page.</p></noscript></main>
+<main id="poste" data-bas="reglages" data-pret="non">
+  <header class="barre"><button id="retour" class="retour"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg>Retour</button><h1 id="titre" tabindex="-1"></h1><button id="aide" class="aide" aria-pressed="true">Aide</button><div id="yeux" role="group" aria-label="Quel œil" hidden><button data-oeil="D" aria-label="Œil droit">OD</button><button data-oeil="G" aria-label="Œil gauche">OG</button></div></header>
+  <div id="corps">
+    <div id="gauche">
+      <div id="scene">
+        <div id="cadre" tabindex="0" role="application" aria-label="L'œil dans le microscope. Fais glisser pour te déplacer, flèches au clavier.">
+          <canvas id="oeil"></canvas><canvas id="atelier" aria-hidden="true"></canvas><svg id="sur" aria-hidden="true"></svg>
+          <button class="coin hg" data-gros="1" aria-label="Grossir plus"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500"/><path d="m15.500 15.500 5 5M10.500 7.800v5.400M7.800 10.500h5.400"/></svg></button><b id="gros" aria-live="polite">10×</b>
+          <button class="coin bg" data-gros="-1" aria-label="Grossir moins"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500"/><path d="m15.500 15.500 5 5M7.800 10.500h5.400"/></svg></button>
+          <button class="coin hd" id="voir-dessus" aria-pressed="false" aria-label="Voir la lampe et l'œil de dessus"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5c1.500 6 4.500 8.500 8 8.500S18.500 11 20 5"/><path d="m3.500 20.500 7-8.500M12 21v-5"/></svg></button>
+          <p id="net-ou">net sur<b id="net"></b></p>
+          <div id="dessus" hidden><canvas aria-hidden="true"></canvas></div>
+        </div>
+        <div id="mise"><canvas id="point"></canvas><button id="centrer" aria-label="Revenir au centre de l'œil"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5"/><path d="M12 2.500v4M12 17.500v4M2.500 12h4M17.500 12h4"/></svg></button></div>
+      </div>
+      <div id="dire"><p id="mots" aria-live="polite"></p><p id="avance"></p></div>
+    </div>
+    <div id="bas">
+      <div id="reglages">
+        <div id="onglets" class="onglets" role="group" aria-label="Réglages"><button data-tab="fente">Fente</button><button data-tab="filtres">Filtres</button><button data-tab="patient">Patient</button></div>
+        <div id="cases"></div>
+        <div id="piste"><button data-pas="-1" aria-label="Moins"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button><canvas id="molette"></canvas><button data-pas="1" aria-label="Plus"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button></div>
+      </div>
+      <div id="question"></div>
+      <div id="agirs"><button id="autre" class="gros clair" hidden></button><button id="agir" class="gros" hidden></button></div>
+    </div>
+  </div>
+</main>
+<footer class="pied">
+  <p>Des yeux inventés, pour s'entraîner. On y apprend à observer, décrire et orienter. Poser un diagnostic reste le travail du médecin.</p>
+  <nav aria-label="Informations"><a href="confidentialite.html">Confidentialité</a><a href="mentions-legales.html">Mentions légales</a><a href="mailto:opticonversion.bts@gmail.com">Contact</a></nav>
+</footer>
+<script>Suite.ecrire(true);</script>
+<!-- Mesure d'audience anonyme, sans cookies (GoatCounter) -->
+<script data-goatcounter="https://opticonversion.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

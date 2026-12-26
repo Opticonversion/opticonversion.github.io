@@ -13,7 +13,7 @@
 // =====================================================================
 
 // <versionner> (partie écrite par versionner.py, ne pas modifier à la main)
-const VERSION = "1d09ca91d7";
+const VERSION = "23cb85f4a8";
 const FICHIERS = [
   "accueil.css?v=48b18be5",
   "accueil.js?v=ce2028d6",
@@ -29,7 +29,7 @@ const FICHIERS = [
   "catalogue.js?v=9842205d",
   "classe.html",
   "classe.js?v=34aa2bb2",
-  "coffre.js?v=39c7f6c3",
+  "coffre.js?v=b8cd6da4",
   "compagnon-vivant.js?v=453d08be",
   "compagnons-anime.js?v=3faac8ae",
   "compte.html",
@@ -326,6 +326,9 @@ const FICHIERS = [
   "img/tete-diosl-clin-doeil.svg",
   "img/tete-diosl-pensif.svg",
   "index.html",
+  "lampe-a-fente.css?v=96a075af",
+  "lampe-a-fente.html",
+  "lampe-a-fente.js?v=5917073e",
   "lettre.js?v=0e47ca55",
   "liens.js?v=e075f852",
   "linouche-anime.js?v=fdc25189",
@@ -364,7 +367,7 @@ const FICHIERS = [
   "questions-U42.js?v=4fc15d60",
   "questions-U43.js?v=9eda0b75",
   "questions-U5.js?v=e2d9b2a9",
-  "recherche.js?v=623e4300",
+  "recherche.js?v=a0b26209",
   "refracteur.js?v=bfaf4890",
   "rythme.js?v=c50b6bb7",
   "schemas-objets.js?v=4fdd89bd",
@@ -375,7 +378,7 @@ const FICHIERS = [
   "schemas-questions-U5.js?v=e8f4d35d",
   "schemas-questions.js?v=2d948073",
   "series.js?v=73a494cb",
-  "simulateurs.css?v=602115fa",
+  "simulateurs.css?v=2ff400a5",
   "skiascopie-calculs.js?v=4317e21c",
   "skiascopie.css?v=8c5cd4cc",
   "skiascopie.html",
@@ -429,7 +432,7 @@ const FICHIERS = [
   "specificites-U42.js?v=33080df6",
   "specificites-U43.js?v=d64dab99",
   "specificites-U5.js?v=67020765",
-  "style.css?v=3cc11e39",
+  "style.css?v=1f129e53",
   "sujets-U3.js?v=57dee90f",
   "sujets-U41.js?v=85599410",
   "sujets-U42.js?v=c6f50368",

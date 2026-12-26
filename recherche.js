@@ -168,6 +168,9 @@
       // … l'examen de vue, avec les mots qu'on taperait pour le trouver
       if (code === "U5") index.fiches.push(element("fiches", code, "Examen de vue", "réfracteur tête de réfraction simulateur client patient sphère brouillard cylindre croisé Jackson équilibre phories addition épreuve pratique U6 U61 jury",
         "examen-de-vue.html", "Ouvrir", "Un patient, un réfracteur : trouve sa correction"));
+      // … la lampe à fente
+      if (code === "U5") index.fiches.push(element("fiches", code, "Lampe à fente", "biomicroscope biomicroscopie simulateur fente éclairage diffus coupe optique faisceau conique rétro-éclairage diffusion sclérale réflexion spéculaire Van Herick fluorescéine NIBUT BUT larmes cornée iris cristallin cataracte lentilles",
+        "lampe-a-fente.html", "Ouvrir", "Un œil grossi : règle la fente, observe, décris"));
       // … le skiascope
       if (code === "U43") index.fiches.push(element("fiches", code, "Skiascopie", "skiascope skiascopie simulateur réfraction objective fente reflet pupille point neutre valeur du skia PN VT cas réfractif œil épreuve pratique",
         "skiascopie.html", "Ouvrir", "Un œil, ta fente de lumière : trouve sa réfraction"));
