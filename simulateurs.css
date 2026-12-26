@@ -159,8 +159,9 @@ details > div { display: grid; gap: 14px; padding: 4px 14px 14px; }
 
 /* ---------- 9. Ouvert dans Instagram, TikTok ou Facebook (bandeau posé par fond.js) ---------- */
 html.dans-appli, html.dans-appli body { overscroll-behavior-y: none; }
-.bandeau-safari { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 10px 8px 10px var(--m); background: var(--dit); color: var(--texte); font-size: 15px; }
-.bandeau-safari-texte { flex: 1 1 11em; margin: 0; font-weight: 700; }
+.bandeau-safari { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 4px 12px; padding: 10px 8px 10px var(--m); background: var(--dit); color: var(--texte); font-size: 15px; }
+.bandeau-safari-texte { margin: 0; font-weight: 700; }
 .bandeau-safari .bouton { padding: 6px 14px; min-height: 44px; }
 .bandeau-safari .bandeau-fermer { width: 44px; min-height: 44px; padding: 0; border: 0; background: none; font-size: 24px; line-height: 1; }
-.bandeau-safari-aide { flex-basis: 100%; margin: 0; padding-right: 10px; color: var(--doux); font-size: 14px; }
+.bandeau-safari-aide { grid-column: 1 / -1; margin: 0; padding-right: 10px; color: var(--doux); font-size: 14px; }
+@media (max-width: 479px) { .bandeau-safari { grid-template-columns: 1fr auto; } .bandeau-safari .bouton { grid-area: 2 / 1; justify-self: start; } }      /* la croix reste au bout de la première ligne */

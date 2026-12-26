@@ -27,7 +27,7 @@
   const m = location.search.match(/[?&]((?:cas|reponse)=[a-z0-9]+)/i);      // un cas arrivé après un « ? » (voir lienChrome, skiascopie.js) : remis après le « # », qui n'est envoyé à personne
   if (m) history.replaceState(null, "", location.pathname + "#" + m[1]);
   const racine = document.documentElement, ecran = () => {
-    const a = location.hash.slice(1);
+    const a = location.hash.slice(1).replace(/%3D/i, "=");
     if (!("pret" in racine.dataset)) racine.dataset.vue = /^cas=[^/]*$/.test(a) ? "recu" : a === "mes-cas" ? "liste" : /^(cas=|reponse=|mes-cas\/)/.test(a) ? "attente" : /^(guide|facile|moyen|difficile|hasard|cis|centre|bord|patho)$/.test(a) ? "simu" : "choix";
   };
   ecran();
@@ -43,15 +43,15 @@
 <template id="suite">
 <script src="compter.js?v=234d3f31" defer></script>
 <script src="skiascopie-calculs.js?v=b0a95302" defer></script>
-<script src="skiascopie.js?v=992c67a0" defer></script>
+<script src="skiascopie.js?v=f42d6fc4" defer></script>
 </template>
 <script>Suite.demander();</script>
 <link rel="preload" href="polices/nunito.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="polices/public-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="img/icone-apple-180.png">
-<link rel="stylesheet" href="simulateurs.css?v=31ced07d">
-<link rel="stylesheet" href="skiascopie.css?v=6e2e593a">
+<link rel="stylesheet" href="simulateurs.css?v=01792bf1">
+<link rel="stylesheet" href="skiascopie.css?v=8c5cd4cc">
 </head>
 
 <!-- ============================================================
@@ -91,7 +91,7 @@
       <p class="consigne" id="recu-consigne" hidden></p>
       <p id="recu-suite">À la fin, tu vois la correction et tu peux renvoyer ta réponse.</p>
       <a class="bouton fort" id="recu-commencer" href="#">Commencer</a>
-      <script>if (/^#cas=[a-z0-9]+/i.test(location.hash)) document.getElementById("recu-commencer").href = location.hash.match(/^#cas=[a-z0-9]+/i)[0] + "/essai";</script>
+      <script>(m => { if (m) document.getElementById("recu-commencer").href = m[0].replace(/%3D/i, "=") + "/essai"; })(location.hash.match(/^#cas(=|%3D)[a-z0-9]+/i));</script>
       <p class="autre" id="recu-autre">Jamais fait de skiascopie ? <a href="#guide">Commence par le cas guidé</a></p>
     </div>
     <div class="porte" data-pour="abime">

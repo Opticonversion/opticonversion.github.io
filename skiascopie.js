@@ -2425,7 +2425,14 @@ void main(){
   //   #cas=… : un cas reçu, puis /essai, /fini, /D (revoir l'œil droit)         #reponse=…, puis /D
   // La même règle, en court, est dans l'en-tête de skiascopie.html : elle choisit l'écran avant la première image.
   let ici = null;
-  const hauts = {},
+  const ancre = () => { // des messageries écrivent « cas%3D… » au lieu de « cas=… »
+      try {
+        return decodeURIComponent(location.hash.slice(1));
+      } catch {
+        return location.hash.slice(1);
+      }
+    },
+    hauts = {},
     venuDe = () => {
       try {
         return history.state?.de ?? null;
@@ -2519,7 +2526,7 @@ void main(){
     ev.preventDefault();
     aller(l.getAttribute("href").slice(1), "remplace" in l.dataset);
   });
-  for (const e of ["popstate", "hashchange"]) addEventListener(e, () => suivre(location.hash.slice(1), true));
+  for (const e of ["popstate", "hashchange"]) addEventListener(e, () => suivre(ancre(), true));
   addEventListener("storage", (e) => {
     if (e.key !== CLE && e.key !== null) return;
     carnet = relire();
@@ -2533,7 +2540,7 @@ void main(){
     history.scrollRestoration = "manual";
   } catch {}
   document.documentElement.dataset.pret = "";
-  suivre(location.hash.slice(1));
+  suivre(ancre());
   new ResizeObserver(() => {
     taille();
     for (const q of ["oeil", "verre", "rep"]) caler(q);

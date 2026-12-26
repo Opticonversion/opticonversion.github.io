@@ -158,13 +158,14 @@ button.axe.note:not(.fort) { border-color: var(--bon-trait); }
 .iris button { display: grid; min-height: 0; padding: 3px; aspect-ratio: 1; border: 3px solid var(--bord); border-radius: 50%; background: none; }
 .iris canvas { width: 100%; height: 100%; cursor: pointer; touch-action: manipulation; }
 .iris button[aria-pressed="true"] { border-color: var(--fort); background: none; box-shadow: none; }
-@media (max-width: 480px) { .iris { gap: 4px; } .iris button { min-width: 0; } }
+@media (max-width: 480px) { .iris { gap: 4px; } .iris button { position: relative; min-width: 0; } .iris button::after { content: ""; position: absolute; inset: -11px 0 0 -7px; } }      /* le doigt a plus de place que le dessin : le blanc à gauche et au-dessus */
 @media (max-width: 359px) {
   .iris { grid-template-columns: repeat(4, 44px); } .rang { gap: 4px; } .rang button { padding-inline: 3px; font-size: 15px; }
   .molette .puce { min-height: 50px; padding-block: 3px 4px; font-size: 17px; } .molette .puce[aria-pressed="true"] { padding-bottom: 12px; } .barre { padding: 4px 0; } .barre::before { inset-block: 4px; } #zone-creer > .puces .puce { font-size: 13px; }
   #mot { font-size: 15px; line-height: 1.28; } #cote, #cote > div { gap: 10px; } #cote { padding-top: 10px; } #sortir { font-size: 15px; } #titre { font-size: 17px; } button.axe { font-size: 17px; }
 }
 @media (min-width: 600px) { #qui { max-width: none; } }
+@media (min-width: 820px) and (max-width: 1039px) { .iris { grid-template-columns: repeat(4, 48px); gap: 8px; } }      /* la colonne est étroite : deux rangées, assez grandes pour le doigt */
 @media (min-width: 820px) {
   #haut > div { min-height: 60px; }
   #titre { font-size: 21px; }
