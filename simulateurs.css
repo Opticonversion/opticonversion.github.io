@@ -1,27 +1,39 @@
 /* ================================================================================================================
    LES SIMULATEURS : skiascopie.html, et l'examen de vue quand il passera à ce style.
-   Un coin à part du site, sobre, blanc et bleu pétrole (26 déc. 2026) : ni crème, ni or, ni mascotte.
-   Cette feuille porte ce qu'ils partagent : police, couleurs claires et sombres, barre du haut, boutons, cases, champs, pied.
-   Elle REMPLACE style.css : une page de simulateur ne charge jamais les deux.
+   Un coin à part du site, style « bleu nuit et or » (26 déc. 2026) : bleu nuit, blanc, et une seule touche d'or.
+   L'OR DIT OÙ AGIR : un bouton principal par écran, la valeur qu'on règle, la pièce à tourner, plus le triangle sous
+   l'onglet ouvert. Rien d'autre n'est doré, et jamais d'or posé seul sur du blanc (il ne s'y voit pas).
+   Cette feuille porte ce qu'ils partagent : polices, couleurs claires et sombres, barre du haut, boutons, molette, cases,
+   champs, pied. Elle REMPLACE style.css : une page de simulateur ne charge jamais les deux.
    Les couleurs ne s'écrivent qu'ici. Fond sombre : html[data-fond="nuit"], posé par fond.js, comme sur le reste du site.
-   Une page : <header class="outils"> (retour au site, instruments, lune), <main>, <footer class="pied">.
+   Une page : <header class="outils"> (logo vers le site, instruments, lune), <main>, <footer class="pied">.
    ================================================================================================================ */
 
-/* ---------- 1. La police ---------- */
-/* Public Sans. δ et − n'y sont pas : ils viennent d'Arial, juste derrière. « Secours » : la police de l'appareil, à la même
-   largeur, en attendant la nôtre (mesuré) : le texte ne bouge pas quand elle arrive. */
+/* ---------- 1. Les polices ---------- */
+/* Nunito : titres, boutons, chiffres, toujours très grasse (déclarée de 800 à 1000). Public Sans : le texte, et ce qui est gravé.
+   δ n'est dans aucune des deux : il vient d'Arial, juste derrière. « Secours » : une police de l'appareil, à la même largeur,
+   en attendant les nôtres (mesuré) : le texte ne bouge pas quand elles arrivent. */
+@font-face { font-family: "Nunito"; src: url("polices/nunito.woff2") format("woff2"); font-weight: 800 1000; font-style: normal; font-display: swap; }
 @font-face { font-family: "Public Sans"; src: url("polices/public-sans.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; }
+@font-face { font-family: "Secours titres"; src: local("Arial Bold"), local("Arial-BoldMT"), local("Roboto Bold"), local("Roboto-Bold"); font-weight: 700 849; size-adjust: 98.4%; unicode-range: U+20-7E, U+A0, U+AB, U+BB, U+C0-D6, U+D8-F6, U+F8-FF, U+152-153, U+2019, U+202F; }
+@font-face { font-family: "Secours titres"; src: local("Arial Bold"), local("Arial-BoldMT"), local("Roboto Bold"), local("Roboto-Bold"); font-weight: 850 1000; size-adjust: 100.5%; unicode-range: U+20-7E, U+A0, U+AB, U+BB, U+C0-D6, U+D8-F6, U+F8-FF, U+152-153, U+2019, U+202F; }
 @font-face { font-family: "Secours"; src: local("Arial"), local("ArialMT"), local("Roboto"), local("Roboto-Regular"); font-weight: 200 449; size-adjust: 103.3%; unicode-range: U+20-7E, U+A0, U+AB, U+BB, U+C0-D6, U+D8-F6, U+F8-FF, U+152-153, U+2019, U+202F; }
 @font-face { font-family: "Secours"; src: local("Arial Bold"), local("Arial-BoldMT"), local("Roboto Bold"), local("Roboto-Bold"); font-weight: 450 900; size-adjust: 99.7%; unicode-range: U+20-7E, U+A0, U+AB, U+BB, U+C0-D6, U+D8-F6, U+F8-FF, U+152-153, U+2019, U+202F; }
 
 /* ---------- 2. Les couleurs ---------- */
 :root {
   color-scheme: light;
-  --fond: #fff; --carte: #fff; --creux: #edf2f3; --texte: #10252c; --doux: #4b6068; --bord: #a8b9bf;
-  --nuit: #0b2831;                                      /* la barre du haut et l'écran de départ : sombres dans les deux fonds */
-  --fort: #0b5a6e; --fort-vif: #084557; --sur-fort: #fff; --choisi: #d9edf1;
-  --bon: #1f7146; --bon-trait: #2f8a5c; --faux: #a93423; --faux-trait: #d0564a; --repere: #d9531b;
+  --fond: #fff; --carte: #fff; --creux: #eceff5; --texte: #1b2233; --doux: #565f73; --bord: #c6ccd9; --bord-fort: #aeb6c6;
+  --nuit: #131929; --sur-nuit: #fff; --texte-nuit: #cdd4e2; --doux-nuit: #a9b3c8;                              /* la barre, la grande image : bleu nuit dans les deux fonds, et ce qui est écrit dessus */
+  --noir: #0c101b; --ivoire: #f4f1e8; --bord-noir: #5f6b86; --bon-noir: #86e0ad; --faux-noir: #ffb09f;            /* autour de l'œil et sur l'appareil : pareil dans les deux fonds */
+  --or: #edc063; --or-vif: #f4d085; --sur-or: #1b2233;                                                            /* où agir */
+  --fort: #1b2233;                                                                                                /* les liens, le contour de ce qui est choisi */
+  --repos: #e9edf4; --pris: #1b2233; --pris-vif: #2c3651; --sur-pris: #fff; --doux-pris: #a9b3c8;                 /* une valeur ; celle qu'on règle, qui descend dans la molette, et les autres boutons pleins */
+  --dit: #e7ebf4; --choisi: #e7ebf4;                                                                              /* une consigne, un message ; un bouton choisi */
+  --bon: #1f7146; --bon-trait: #2f8a5c; --faux: #a93423; --faux-trait: #d0564a;
   --niveau-1: #1f8a5b; --niveau-2: #c47a00; --niveau-3: #c23a2c;
+  --anneau: #2f6fd0;                                                                                              /* où en est le clavier */
+  --titre: "Nunito", "Secours titres", Arial, sans-serif;
   --police: "Public Sans", "Secours", Arial, sans-serif;
   --m: 16px;                                            /* la marge des côtés */
   --large: 1160px;
@@ -29,11 +41,15 @@
 @media screen {
   :root[data-fond="nuit"] {
     color-scheme: dark;
-    --fond: #0f171a; --carte: #18252a; --creux: #0a1114; --texte: #e8eff1; --doux: #a9b9be; --bord: #48606a;
-    --nuit: #0b2129;
-    --fort: #86d3e0; --fort-vif: #b0e5ee; --sur-fort: #08222a; --choisi: #1b434f;
-    --bon: #86e0ad; --bon-trait: #86e0ad; --faux: #ffb09f; --faux-trait: #d0564a; --repere: #ff8f52;
+    --fond: #111722; --carte: #1b2333; --creux: #0c111b; --texte: #f2eadb; --doux: #b9c1d1; --bord: #3d4a66; --bord-fort: #56648a;
+    --nuit: #0c111b;
+    --or: #e9bb5c; --or-vif: #f3cd7f;
+    --fort: #f2eadb;
+    --repos: #232d43; --pris: #2f3b5a; --pris-vif: #3d4c73; --doux-pris: #b9c1d1;
+    --dit: #232d43; --choisi: #2f3b5a;
+    --bon: #6fd39d; --bon-trait: #6fd39d; --faux: #ff9a84; --faux-trait: #d0564a;
     --niveau-1: #6fd3a0; --niveau-2: #f3b84e; --niveau-3: #ff8d7b;
+    --anneau: #7db0ff;
   }
 }
 @media (min-width: 820px) { :root { --m: 24px; } }
@@ -41,74 +57,109 @@
 /* ---------- 3. La base ---------- */
 *, *::before, *::after { box-sizing: border-box; min-width: 0; }
 html { background: var(--fond); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
-body { margin: 0; background: var(--fond); color: var(--texte); font: 16px/1.45 var(--police); overflow-x: hidden; overflow-x: clip; }
-h1, h2, h3, button, legend { font-weight: 700; }
-button, input, textarea { font-family: inherit; }
+body { margin: 0; background: var(--fond); color: var(--texte); font: 16px/1.45 var(--police); overflow-x: hidden; overflow-x: clip; -webkit-tap-highlight-color: transparent; }
+h1, h2, h3, legend, summary, button, .bouton { font-family: var(--titre); font-weight: 800; letter-spacing: -.01em; }
+input, textarea { font-family: inherit; }
 p { text-wrap: pretty; }
 a { color: var(--fort); }
 [hidden] { display: none !important; }
-::selection { background: #86d3e0; color: #08222a; }
+::selection { background: #a9c6ff; color: #131929; }
 .doux { color: var(--doux); }
 .bon { color: var(--bon); font-weight: 700; }
 .faux { color: var(--faux); font-weight: 700; }
 .lu-seulement { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-:is(a, button, input, textarea, summary):focus-visible { outline: 3px solid #2f86dd; outline-offset: 2px; }
-canvas:focus-visible { outline: 3px solid #6fcadb; outline-offset: -6px; }
+:is(a, button, input, textarea, summary):focus-visible { outline: 3px solid var(--anneau); outline-offset: 2px; }
+canvas:focus-visible { outline: 3px solid #8db4ff; outline-offset: -6px; }
 [tabindex="-1"]:focus { outline: none; }                 /* un titre reçoit le lecteur d'écran quand l'écran change : rien à montrer */
 
-/* ---------- 4. La barre du haut : retour au site, les instruments, la lune ---------- */
-.outils { background: var(--nuit); color: #fff; }
-.outils > div { display: flex; flex-wrap: wrap; align-items: center; column-gap: 8px; max-width: calc(var(--large) + 2 * var(--m)); margin: auto; padding: 0 var(--m); }
-.outils .site { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; padding-right: 10px; color: #c4d6db; font-size: 15px; font-weight: 600; text-decoration: none; }
+/* ---------- 4. La barre du haut : le logo vers le site, les instruments, la lune ---------- */
+/* Sous elle, une petite règle graduée, et un triangle doré sous l'instrument ouvert : le repère du cadran de l'œil. */
+.outils { position: relative; background: var(--nuit); color: var(--sur-nuit); }
+.outils::after { content: ""; position: absolute; inset: auto 0 0; height: 6px; background: repeating-linear-gradient(90deg, var(--ivoire) 0 1.5px, transparent 1.5px 9.75px); opacity: .42; -webkit-mask: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); mask: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
+.outils > div { display: grid; grid-template-columns: 1fr auto; align-items: center; max-width: calc(var(--large) + 2 * var(--m)); margin: auto; padding: 0 var(--m) 7px; }
+.outils .site { --logo-h: 24px; justify-self: start; display: flex; align-items: center; gap: 9px; min-height: 48px; color: var(--doux-nuit); }
 .outils .site svg { flex: none; }
-.outils nav { order: 3; flex: 1 0 100%; display: flex; }
-.outils nav a { flex: 1 1 0; display: grid; place-items: center; min-height: 44px; padding: 3px 12px 0; border-bottom: 3px solid #ffffff2e; color: #c4d6db; font-size: 16px; font-weight: 600; text-decoration: none; white-space: nowrap; }
-.outils nav a[aria-current] { border-color: #6fcadb; color: #fff; font-weight: 700; }
-.fond-bouton, .fond-bouton[aria-pressed="true"] { flex: none; display: grid; place-items: center; width: 44px; height: 44px; min-height: 0; margin: 0 -11px 0 auto; padding: 0; border: 0; border-radius: 10px; background: none; box-shadow: none; color: #c4d6db; cursor: pointer; }
+.outils nav { grid-area: 2 / 1 / auto / -1; display: flex; margin: 0 -8px; }
+.outils nav a { position: relative; flex: 1 1 0; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 10px; color: var(--doux-nuit); font: 800 17px/1 var(--titre); letter-spacing: -.01em; text-decoration: none; white-space: nowrap; }
+.outils nav svg { flex: none; width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.outils nav a[aria-current] { color: var(--sur-nuit); }
+.outils nav a[aria-current]::after { content: ""; position: absolute; z-index: 1; left: 50%; bottom: -7px; width: 24px; height: 13px; margin-left: -12px; background: var(--or); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.fond-bouton, .fond-bouton[aria-pressed="true"] { grid-area: 1 / -2; display: grid; place-items: center; width: 44px; height: 44px; min-height: 0; margin: 0 -11px 0 0; padding: 0; border: 0; border-radius: 10px; background: none; box-shadow: none; color: var(--doux-nuit); cursor: pointer; }
 .fond-bouton svg { width: 21px; height: 21px; }
-@media (hover: hover) { .outils :is(.site, .fond-bouton):hover { color: #fff; } .outils nav a:hover { border-color: #ffffffa6; color: #fff; } .outils nav a[aria-current]:hover { border-color: #6fcadb; } }
-@media (min-width: 640px) {
-  .outils nav { order: 0; flex: 0 1 auto; margin-left: 14px; }
-  .outils nav a { flex: none; min-height: 56px; padding: 3px 16px 0; border-bottom-color: transparent; }
+@media (hover: hover) { .outils :is(.site, nav a, .fond-bouton):hover { color: var(--sur-nuit); } }
+@media (min-width: 820px) {
+  .outils > div { grid-template-columns: 1fr auto 1fr; }
+  .outils .site { --logo-h: 27px; min-height: 60px; }
+  .outils nav { grid-area: 1 / 2; margin: 0; gap: 12px; }
+  .outils nav a { flex: none; min-height: 60px; padding: 0 20px; }
+  .fond-bouton, .fond-bouton[aria-pressed="true"] { justify-self: end; }
 }
+/* LOGO : début (écrit par .claude/scripts/logo/fabriquer-logo.mjs, ne pas retoucher à la main) */
+.outils .logo { flex: none; width: calc(var(--logo-h) * 6.87); height: var(--logo-h); background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -86 741.74 108'%3E%3Cg transform='translate(47.5 -38.5) scale(.94)'%3E%3Cmask id='m'%3E%3Cpath fill='%23fff' d='M-60-60H60V60H-60Z'/%3E%3Cpath fill='%23000' fill-rule='evenodd' d='M-49 6A49 44 0 1 1 49 6A49 44 0 1 1 -49 6Z'/%3E%3C/mask%3E%3Cg mask='url(%23m)'%3E%3Cpath fill='%23edc063' fill-rule='evenodd' d='M-47 -32A16 16 0 1 1 -15 -32A16 16 0 1 1 -47 -32Z'/%3E%3Cpath fill='%23f2eadb' fill-rule='evenodd' d='M-48 -32A17 17 0 1 1 -14 -32A17 17 0 1 1 -48 -32ZM-38 -32A7 7 0 1 1 -24 -32A7 7 0 1 1 -38 -32Z'/%3E%3Cpath fill='%23edc063' fill-rule='evenodd' d='M15 -32A16 16 0 1 1 47 -32A16 16 0 1 1 15 -32Z'/%3E%3Cpath fill='%23f2eadb' fill-rule='evenodd' d='M14 -32A17 17 0 1 1 48 -32A17 17 0 1 1 14 -32ZM24 -32A7 7 0 1 1 38 -32A7 7 0 1 1 24 -32Z'/%3E%3C/g%3E%3Cpath fill='%23f2eadb' fill-rule='evenodd' d='M-50 6A50 45 0 1 1 50 6A50 45 0 1 1 -50 6ZM-40.5 6A40.5 35.5 0 1 1 40.5 6A40.5 35.5 0 1 1 -40.5 6Z'/%3E%3Cpath fill='%23f2eadb' fill-rule='evenodd' d='M-3 -7H3C4 -9.42 6.58 -13 11 -13H31C35.42 -13 38 -9.42 39 -6V6C39 13.18 33.18 19 26 19H16C8.82 19 3 13.18 3 6V2H-3V6C-3 13.18 -8.82 19 -16 19H-26C-33.18 19 -39 13.18 -39 6V1V-6C-38 -9.42 -35.42 -13 -31 -13H-11C-6.58 -13 -4 -9.42 -3 -7ZM14.5 -4.5H27.5C29.16 -4.5 30.5 -3.16 30.5 -1.5V2.77C30.5 7.04 27.04 10.5 22.77 10.5H19.23C14.96 10.5 11.5 7.04 11.5 2.77V-1.5C11.5 -3.16 12.84 -4.5 14.5 -4.5ZM-27.5 -4.5H-14.5C-12.84 -4.5 -11.5 -3.16 -11.5 -1.5V2.77C-11.5 7.04 -14.96 10.5 -19.23 10.5H-22.77C-27.04 10.5 -30.5 7.04 -30.5 2.77V-1.5C-30.5 -3.16 -29.16 -4.5 -27.5 -4.5Z'/%3E%3C/g%3E%3Cpath fill='%23f2eadb' d='M 110.8 19 C 107.5 19 104.9 18.1 103.1 16.3 C 101.3 14.5 100.4 11.9 100.4 8.5 L 100.4 -39.9 C 100.4 -43.3 101.3 -45.9 103 -47.7 C 104.8 -49.5 107.3 -50.4 110.6 -50.4 C 113.9 -50.4 116.5 -49.5 118.3 -47.7 C 120 -45.9 120.9 -43.3 120.9 -39.9 L 120.9 -35.3 L 119.8 -41.3 C 120.7 -44 122.7 -46.3 125.5 -48 C 128.4 -49.7 131.7 -50.6 135.3 -50.6 C 139.5 -50.6 143.2 -49.6 146.4 -47.5 C 149.7 -45.4 152.2 -42.5 154.1 -38.6 C 155.9 -34.7 156.8 -30.1 156.8 -24.7 C 156.8 -19.4 155.9 -14.8 154.1 -10.8 C 152.2 -7 149.7 -4 146.4 -1.9 C 143.2 0.2 139.5 1.2 135.3 1.2 C 131.8 1.2 128.7 0.4 125.8 -1.2 C 122.9 -2.8 121 -4.8 120 -7.3 L 121.2 -7.3 L 121.2 8.5 C 121.2 11.9 120.3 14.5 118.5 16.3 C 116.7 18.1 114.1 19 110.8 19 Z M 128.4 -14 C 129.9 -14 131.2 -14.3 132.3 -15.1 C 133.3 -15.8 134.2 -16.9 134.9 -18.4 C 135.6 -20 135.9 -22.1 135.9 -24.7 C 135.9 -28.6 135.2 -31.4 133.8 -33 C 132.3 -34.6 130.5 -35.4 128.4 -35.4 C 127 -35.4 125.7 -35 124.6 -34.4 C 123.5 -33.6 122.6 -32.5 121.9 -31 C 121.2 -29.5 120.9 -27.4 120.9 -24.7 C 120.9 -20.8 121.6 -18 123 -16.4 C 124.5 -14.8 126.3 -14 128.4 -14 Z M 189.1 1.2 C 183.8 1.2 179.4 0.4 175.9 -1.2 C 172.4 -2.8 169.8 -5.2 168.2 -8.4 C 166.4 -11.7 165.6 -15.8 165.6 -20.7 L 165.6 -34.2 L 163.3 -34.2 C 160.8 -34.2 158.9 -34.9 157.6 -36.1 C 156.2 -37.5 155.5 -39.3 155.5 -41.8 C 155.5 -44.3 156.2 -46.1 157.6 -47.5 C 158.9 -48.8 160.8 -49.4 163.3 -49.4 L 165.6 -49.4 L 165.6 -54 C 165.6 -57.4 166.5 -60 168.3 -61.8 C 170.1 -63.6 172.7 -64.5 176 -64.5 C 179.3 -64.5 181.9 -63.6 183.7 -61.8 C 185.5 -60 186.4 -57.4 186.4 -54 L 186.4 -49.4 L 193.2 -49.4 C 195.7 -49.4 197.7 -48.8 199 -47.5 C 200.3 -46.1 201 -44.3 201 -41.8 C 201 -39.3 200.3 -37.5 199 -36.1 C 197.7 -34.9 195.7 -34.2 193.2 -34.2 L 186.4 -34.2 L 186.4 -21.2 C 186.4 -19.2 186.9 -17.7 187.9 -16.8 C 189 -15.9 190.6 -15.4 192.8 -15.4 C 193.6 -15.4 194.4 -15.5 195.3 -15.7 C 196.2 -15.9 197 -16 197.8 -16 C 199 -16.1 200 -15.7 200.8 -14.9 C 201.5 -14.1 201.9 -12.3 201.9 -9.4 C 201.9 -7.1 201.6 -5.1 200.8 -3.5 C 200.2 -2 198.9 -0.8 197.1 -0.1 C 196.1 0.3 194.8 0.6 193.1 0.8 C 191.3 1.1 190 1.2 189.1 1.2 Z M 215.3 1 C 212 1 209.4 0 207.6 -1.9 C 205.8 -3.8 204.9 -6.6 204.9 -10.3 L 204.9 -39.1 C 204.9 -42.8 205.8 -45.6 207.6 -47.5 C 209.4 -49.4 212 -50.4 215.3 -50.4 C 218.6 -50.4 221.2 -49.4 223 -47.5 C 224.8 -45.6 225.7 -42.8 225.7 -39.1 L 225.7 -10.3 C 225.7 -6.6 224.8 -3.8 223.1 -1.9 C 221.3 0 218.7 1 215.3 1 Z M 215.3 -56.2 C 211.6 -56.2 208.8 -57 206.9 -58.7 C 205 -60.4 204 -62.8 204 -65.9 C 204 -69 205 -71.4 206.9 -73.1 C 208.8 -74.8 211.6 -75.6 215.3 -75.6 C 219 -75.6 221.8 -74.8 223.7 -73.1 C 225.6 -71.4 226.6 -69 226.6 -65.9 C 226.6 -62.8 225.6 -60.4 223.7 -58.7 C 221.8 -57 219 -56.2 215.3 -56.2 Z M 259.3 1.2 C 253.6 1.2 248.6 0.2 244.3 -1.9 C 240 -4 236.6 -7 234.3 -10.8 C 231.9 -14.8 230.7 -19.4 230.7 -24.7 C 230.7 -28.7 231.4 -32.3 232.7 -35.5 C 234 -38.7 236 -41.4 238.5 -43.7 C 241 -46 244.1 -47.7 247.6 -48.9 C 251.1 -50 255 -50.6 259.3 -50.6 C 261.1 -50.6 262.9 -50.5 264.8 -50.2 C 266.7 -49.9 268.7 -49.4 271 -48.7 C 272.9 -48.1 274.2 -47.1 275.1 -45.7 C 275.9 -44.3 276.3 -42.8 276.3 -41.1 C 276.2 -39.5 275.8 -38 275.1 -36.6 C 274.3 -35.3 273.2 -34.3 271.9 -33.8 C 270.5 -33.2 268.9 -33.3 267.1 -34.1 C 266.2 -34.4 265.3 -34.7 264.4 -34.9 C 263.4 -35 262.5 -35.1 261.6 -35.1 C 260.1 -35.1 258.7 -34.9 257.5 -34.4 C 256.3 -33.9 255.3 -33.3 254.5 -32.4 C 253.7 -31.4 253.1 -30.4 252.7 -29.1 C 252.2 -27.8 252 -26.4 252 -24.7 C 252 -21.4 252.8 -18.9 254.5 -17.1 C 256.2 -15.2 258.5 -14.3 261.6 -14.3 C 262.5 -14.3 263.4 -14.4 264.4 -14.5 C 265.3 -14.6 266.2 -14.9 267.1 -15.3 C 268.9 -16.1 270.5 -16.2 271.9 -15.7 C 273.2 -15.1 274.3 -14.1 275.1 -12.8 C 275.8 -11.4 276.2 -9.9 276.3 -8.3 C 276.3 -6.6 275.9 -5.1 275.1 -3.7 C 274.2 -2.3 272.9 -1.3 271 -0.7 C 268.7 0 266.7 0.5 264.8 0.8 C 262.9 1.1 261.1 1.2 259.3 1.2 Z M 306.4 1.2 C 300.7 1.2 295.8 0.2 291.5 -1.9 C 287.2 -4 283.9 -7 281.6 -10.8 C 279.2 -14.8 278 -19.4 278 -24.7 C 278 -28.7 278.7 -32.3 280 -35.5 C 281.3 -38.7 283.3 -41.4 285.8 -43.7 C 288.3 -46 291.3 -47.7 294.8 -48.9 C 298.3 -50 302.1 -50.6 306.4 -50.6 C 312.1 -50.6 317.1 -49.6 321.4 -47.5 C 325.6 -45.4 328.9 -42.5 331.3 -38.6 C 333.6 -34.7 334.8 -30.1 334.8 -24.7 C 334.8 -20.7 334.1 -17.1 332.8 -13.9 C 331.5 -10.7 329.6 -8 327.1 -5.7 C 324.6 -3.4 321.6 -1.7 318.1 -0.6 C 314.6 0.6 310.7 1.2 306.4 1.2 Z M 306.4 -14 C 307.9 -14 309.2 -14.3 310.3 -15.1 C 311.4 -15.8 312.2 -16.9 312.9 -18.4 C 313.6 -20 313.9 -22.1 313.9 -24.7 C 313.9 -28.6 313.2 -31.4 311.8 -33 C 310.3 -34.6 308.5 -35.4 306.4 -35.4 C 305 -35.4 303.7 -35 302.6 -34.4 C 301.5 -33.6 300.6 -32.5 299.9 -31 C 299.2 -29.5 298.9 -27.4 298.9 -24.7 C 298.9 -20.8 299.6 -18 301.1 -16.4 C 302.5 -14.8 304.3 -14 306.4 -14 Z M 350.2 1 C 346.9 1 344.3 0.1 342.5 -1.7 C 340.7 -3.5 339.8 -6.1 339.8 -9.5 L 339.8 -39.9 C 339.8 -43.3 340.7 -45.9 342.5 -47.7 C 344.2 -49.5 346.7 -50.4 350 -50.4 C 353.3 -50.4 355.8 -49.5 357.5 -47.7 C 359.2 -45.9 360.1 -43.3 360.1 -39.9 L 360.1 -36.5 L 359 -41.5 C 360.7 -44.4 363 -46.6 365.9 -48.2 C 368.8 -49.8 372 -50.6 375.7 -50.6 C 379.6 -50.6 382.9 -49.8 385.4 -48.3 C 387.9 -46.7 389.8 -44.3 391.1 -41 C 392.4 -37.8 393 -33.7 393 -28.7 L 393 -9.5 C 393 -6.1 392.1 -3.5 390.3 -1.7 C 388.5 0.1 385.9 1 382.6 1 C 379.3 1 376.7 0.1 374.9 -1.7 C 373.1 -3.5 372.2 -6.1 372.2 -9.5 L 372.2 -27.9 C 372.2 -30.4 371.8 -32.2 371 -33.3 C 370.2 -34.3 369.1 -34.8 367.6 -34.8 C 365.5 -34.8 363.9 -34.1 362.6 -32.8 C 361.3 -31.4 360.6 -29.5 360.6 -27.2 L 360.6 -9.5 C 360.6 -2.5 357.1 1 350.2 1 Z M 421.8 1 C 419.1 1 416.9 0.3 415 -1 C 413.1 -2.3 411.5 -4.3 410.3 -7 L 397 -37.3 C 396 -39.6 395.7 -41.8 396 -43.8 C 396.4 -45.7 397.4 -47.3 399 -48.5 C 400.7 -49.8 403 -50.4 405.9 -50.4 C 408.4 -50.4 410.4 -49.8 411.9 -48.7 C 413.4 -47.6 414.9 -45.3 416.1 -42 L 424.2 -20.4 L 420.6 -20.4 L 429.3 -42.2 C 430.6 -45.3 432 -47.5 433.6 -48.6 C 435.1 -49.8 437.3 -50.4 439.9 -50.4 C 442.2 -50.4 444 -49.8 445.5 -48.5 C 446.9 -47.3 447.8 -45.7 448.1 -43.8 C 448.4 -41.8 448.1 -39.6 447 -37.3 L 433.3 -6.9 C 432.1 -4.2 430.6 -2.3 428.7 -0.9 C 426.9 0.3 424.6 1 421.8 1 Z M 478.9 1.2 C 472.6 1.2 467.2 0.1 462.7 -2 C 458.1 -4.1 454.6 -7.2 452.2 -11.1 C 449.7 -14.9 448.5 -19.5 448.5 -24.8 C 448.5 -29.9 449.7 -34.3 452 -38.2 C 454.3 -42.1 457.4 -45.1 461.5 -47.3 C 465.5 -49.5 470.1 -50.6 475.2 -50.6 C 479 -50.6 482.5 -50 485.6 -48.8 C 488.7 -47.5 491.3 -45.8 493.6 -43.5 C 495.8 -41.2 497.5 -38.5 498.7 -35.3 C 499.8 -32.1 500.4 -28.5 500.4 -24.6 C 500.4 -23.2 500.1 -22.2 499.4 -21.6 C 498.7 -20.9 497.5 -20.6 495.9 -20.6 L 466.1 -20.6 L 466.1 -29.7 L 484.9 -29.7 L 483.4 -28.6 C 483.4 -30.7 483.1 -32.3 482.6 -33.6 C 482 -34.9 481.2 -35.8 480.1 -36.4 C 479.1 -37 477.8 -37.3 476.2 -37.3 C 474.6 -37.3 473.1 -36.9 471.8 -36.1 C 470.6 -35.4 469.6 -34.2 468.9 -32.6 C 468.3 -31 467.9 -28.9 467.9 -26.4 L 467.9 -25.5 C 467.9 -21.2 468.8 -18.2 470.7 -16.5 C 472.5 -14.8 475.4 -14 479.5 -14 C 480.9 -14 482.4 -14.2 484.2 -14.4 C 485.9 -14.8 487.6 -15.1 489.2 -15.6 C 491.1 -16.2 492.8 -16.2 494.2 -15.6 C 495.6 -15 496.7 -14.1 497.4 -12.8 C 498.1 -11.6 498.5 -10.2 498.6 -8.7 C 498.6 -7.2 498.2 -5.7 497.4 -4.4 C 496.6 -3.1 495.4 -2.1 493.6 -1.4 C 491.4 -0.5 489 0.1 486.6 0.6 C 484.2 1 481.6 1.2 478.9 1.2 Z M 515.7 1 C 512.3 1 509.6 0.1 507.8 -1.7 C 505.9 -3.5 505 -6.1 505 -9.5 L 505 -39.9 C 505 -43.3 505.9 -45.9 507.7 -47.7 C 509.4 -49.5 511.9 -50.4 515.2 -50.4 C 518.5 -50.4 521 -49.5 522.7 -47.7 C 524.5 -45.9 525.3 -43.3 525.3 -39.9 L 525.3 -37.1 L 524.3 -37.1 C 524.8 -41.1 526.4 -44.4 529.2 -46.9 C 532 -49.4 535.4 -50.6 539.3 -50.6 C 541.5 -50.6 543.1 -50 544.2 -48.9 C 545.2 -47.7 545.7 -45.4 545.7 -42.1 C 545.7 -39.2 545.2 -37 544.1 -35.4 C 543 -33.8 540.9 -32.8 537.5 -32.5 L 535.1 -32.3 C 531.9 -32 529.6 -31.2 528.3 -29.9 C 526.9 -28.5 526.2 -26.4 526.2 -23.5 L 526.2 -9.5 C 526.2 -6.1 525.3 -3.5 523.5 -1.7 C 521.7 0.1 519.1 1 515.7 1 Z M 569.1 1.2 C 566.1 1.2 563.1 1 560.2 0.7 C 557.3 0.3 554.6 -0.3 552.1 -1.2 C 550.1 -1.9 548.7 -2.9 547.8 -4.2 C 547 -5.5 546.5 -6.8 546.5 -8.3 C 546.5 -9.8 546.9 -11.1 547.7 -12.3 C 548.5 -13.6 549.5 -14.5 550.8 -15.1 C 552.2 -15.6 553.7 -15.6 555.4 -15.1 C 558.2 -14.2 560.7 -13.6 562.9 -13.2 C 565.1 -12.8 567.2 -12.6 569.1 -12.6 C 571.2 -12.6 572.6 -12.8 573.4 -13.3 C 574.2 -13.8 574.6 -14.5 574.6 -15.2 C 574.6 -15.9 574.4 -16.5 573.8 -16.8 C 573.3 -17.1 572.6 -17.3 571.8 -17.4 L 560.1 -19.2 C 556 -19.9 552.8 -21.4 550.4 -23.8 C 548.1 -26.1 546.9 -29.2 546.9 -33.1 C 546.9 -36.7 548 -39.8 550 -42.4 C 552.1 -45 555 -47 558.6 -48.5 C 562.2 -49.9 566.4 -50.6 571 -50.6 C 574.1 -50.6 576.8 -50.4 579.2 -50 C 581.6 -49.7 584 -49 586.3 -48.1 C 588 -47.4 589.2 -46.5 589.9 -45.2 C 590.7 -43.9 591 -42.6 590.9 -41.1 C 590.8 -39.6 590.4 -38.3 589.6 -37.1 C 588.8 -35.9 587.8 -35 586.4 -34.5 C 585 -34 583.4 -34.1 581.6 -34.7 C 579.4 -35.4 577.4 -36 575.8 -36.3 C 574.2 -36.6 572.8 -36.8 571.4 -36.8 C 569 -36.8 567.3 -36.5 566.4 -36 C 565.6 -35.5 565.1 -34.9 565.1 -34.2 C 565.1 -33.7 565.4 -33.3 565.8 -32.9 C 566.2 -32.5 566.9 -32.2 567.7 -32.1 L 579.4 -30.3 C 583.7 -29.6 587 -28.2 589.3 -25.9 C 591.7 -23.6 592.8 -20.5 592.8 -16.6 C 592.8 -10.9 590.7 -6.5 586.3 -3.5 C 582 -0.3 576.3 1.2 569.1 1.2 Z M 607.1 1 C 603.8 1 601.2 0 599.4 -1.9 C 597.6 -3.8 596.7 -6.6 596.7 -10.3 L 596.7 -39.1 C 596.7 -42.8 597.6 -45.6 599.4 -47.5 C 601.2 -49.4 603.8 -50.4 607.1 -50.4 C 610.5 -50.4 613 -49.4 614.8 -47.5 C 616.6 -45.6 617.5 -42.8 617.5 -39.1 L 617.5 -10.3 C 617.5 -6.6 616.6 -3.8 614.9 -1.9 C 613.1 0 610.5 1 607.1 1 Z M 607.1 -56.2 C 603.5 -56.2 600.7 -57 598.7 -58.7 C 596.8 -60.4 595.8 -62.8 595.8 -65.9 C 595.8 -69 596.8 -71.4 598.7 -73.1 C 600.7 -74.8 603.5 -75.6 607.1 -75.6 C 610.8 -75.6 613.6 -74.8 615.5 -73.1 C 617.5 -71.4 618.4 -69 618.4 -65.9 C 618.4 -62.8 617.5 -60.4 615.5 -58.7 C 613.6 -57 610.8 -56.2 607.1 -56.2 Z M 650.9 1.2 C 645.3 1.2 640.3 0.2 636 -1.9 C 631.8 -4 628.5 -7 626.1 -10.8 C 623.7 -14.8 622.5 -19.4 622.5 -24.7 C 622.5 -28.7 623.2 -32.3 624.5 -35.5 C 625.9 -38.7 627.8 -41.4 630.3 -43.7 C 632.8 -46 635.8 -47.7 639.3 -48.9 C 642.8 -50 646.7 -50.6 650.9 -50.6 C 656.7 -50.6 661.6 -49.6 665.9 -47.5 C 670.1 -45.4 673.4 -42.5 675.8 -38.6 C 678.1 -34.7 679.3 -30.1 679.3 -24.7 C 679.3 -20.7 678.7 -17.1 677.3 -13.9 C 676 -10.7 674.1 -8 671.6 -5.7 C 669.1 -3.4 666.1 -1.7 662.6 -0.6 C 659.1 0.6 655.2 1.2 650.9 1.2 Z M 650.9 -14 C 652.4 -14 653.7 -14.3 654.8 -15.1 C 655.9 -15.8 656.8 -16.9 657.4 -18.4 C 658.1 -20 658.4 -22.1 658.4 -24.7 C 658.4 -28.6 657.7 -31.4 656.3 -33 C 654.9 -34.6 653.1 -35.4 650.9 -35.4 C 649.5 -35.4 648.3 -35 647.1 -34.4 C 646 -33.6 645.1 -32.5 644.4 -31 C 643.8 -29.5 643.4 -27.4 643.4 -24.7 C 643.4 -20.8 644.1 -18 645.6 -16.4 C 647 -14.8 648.8 -14 650.9 -14 Z M 694.7 1 C 691.4 1 688.8 0.1 687 -1.7 C 685.2 -3.5 684.3 -6.1 684.3 -9.5 L 684.3 -39.9 C 684.3 -43.3 685.2 -45.9 687 -47.7 C 688.8 -49.5 691.3 -50.4 694.5 -50.4 C 697.8 -50.4 700.3 -49.5 702 -47.7 C 703.8 -45.9 704.6 -43.3 704.6 -39.9 L 704.6 -36.5 L 703.5 -41.5 C 705.2 -44.4 707.5 -46.6 710.4 -48.2 C 713.3 -49.8 716.6 -50.6 720.2 -50.6 C 724.2 -50.6 727.4 -49.8 729.9 -48.3 C 732.5 -46.7 734.4 -44.3 735.6 -41 C 736.9 -37.8 737.5 -33.7 737.5 -28.7 L 737.5 -9.5 C 737.5 -6.1 736.6 -3.5 734.8 -1.7 C 733 0.1 730.5 1 727.1 1 C 723.8 1 721.2 0.1 719.4 -1.7 C 717.6 -3.5 716.7 -6.1 716.7 -9.5 L 716.7 -27.9 C 716.7 -30.4 716.3 -32.2 715.5 -33.3 C 714.7 -34.3 713.6 -34.8 712.1 -34.8 C 710.1 -34.8 708.4 -34.1 707.1 -32.8 C 705.8 -31.4 705.1 -29.5 705.1 -27.2 L 705.1 -9.5 C 705.1 -2.5 701.7 1 694.7 1 Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat; forced-color-adjust: none; }
+/* LOGO : fin */
 
 /* ---------- 5. Les boutons ---------- */
-button, .bouton { min-height: 46px; padding: 6px 8px; border: 1.5px solid var(--bord); border-radius: 10px; background: var(--carte); color: var(--texte); font-size: 16px; cursor: pointer; }
-.bouton { display: grid; place-items: center; font-weight: 700; line-height: 1.2; text-align: center; text-decoration: none; }
-button[aria-pressed="true"] { background: var(--choisi); border-color: var(--fort); box-shadow: inset 0 0 0 1px var(--fort); }
-:is(button, .bouton).fort { width: 100%; min-height: 52px; background: var(--fort); border-color: var(--fort); color: var(--sur-fort); font-size: 17px; }
+button, .bouton { min-height: 46px; padding: 6px 10px; border: 1.5px solid var(--bord-fort); border-radius: 12px; background: var(--carte); color: var(--texte); font-size: 16px; line-height: 1.2; cursor: pointer; touch-action: manipulation; }
+.bouton { display: grid; place-items: center; text-align: center; text-decoration: none; }
+button[aria-pressed="true"] { background: var(--choisi); border-color: var(--fort); box-shadow: inset 0 0 0 .5px var(--fort); }
+:is(button, .bouton).fort { width: 100%; min-height: 54px; background: var(--or); border-color: var(--or); color: var(--sur-or); font-size: 18px; }     /* un seul par écran */
+.cartes :is(button, .bouton).fort { background: var(--pris); border-color: var(--pris); color: var(--sur-pris); }                                      /* répété de carte en carte : plein, sans or */
 :is(button, .bouton):active { transform: translateY(1px); }
 button:disabled { opacity: .55; cursor: default; }
-@media (hover: hover) { :is(button, .bouton):hover { border-color: var(--fort); } :is(button, .bouton).fort:hover { background: var(--fort-vif); } }
-.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+@media (hover: hover) {
+  :is(button, .bouton):hover { border-color: var(--fort); }
+  :is(button, .bouton).fort:hover { background: var(--or-vif); border-color: var(--or-vif); }
+  .cartes :is(button, .bouton).fort:hover { background: var(--pris-vif); border-color: var(--pris-vif); }
+}
+.actions { display: flex; flex-wrap: wrap; gap: 10px; }
 .actions > * { flex: 1; text-wrap: balance; }
 
-/* ---------- 6. Les cases, les champs, ce qui se déplie ---------- */
-.bloc { display: grid; gap: 12px; align-content: start; padding: 16px; border: 1.5px solid var(--bord); border-radius: 14px; background: var(--carte); }
-.contexte { margin: 0; padding: 12px 14px; border-radius: 10px; background: var(--choisi); font-size: 16px; line-height: 1.4; overflow-wrap: anywhere; }
+/* ---------- 6. La molette : un seul objet pour tout régler ---------- */
+/* <div class="rang puces"> : les valeurs. <div class="barre"> : − , ce qui défile, + . La valeur qu'on règle passe en bleu nuit, son
+   chiffre en or, et elle descend dans la barre : pas d'espace entre les deux. */
+.molette .puces { display: flex; align-items: stretch; gap: 6px; }
+.molette .puce { flex: 1; display: grid; align-content: center; gap: 1px; min-height: 56px; margin-bottom: 8px; padding: 4px 4px 5px; border: 0; border-radius: 12px; background: var(--repos); color: var(--texte); font-size: 19px; line-height: 1.15; white-space: nowrap; }
+.molette .puce small { color: var(--doux); font: 400 14px/1.2 var(--police); letter-spacing: 0; }
+.molette .puce[aria-pressed="true"] { margin-bottom: -1px; padding-bottom: 13px; border-radius: 12px 12px 0 0; background: var(--pris); box-shadow: none; color: var(--or); }
+.molette .puce[aria-pressed="true"] small { color: var(--doux-pris); }
+.molette .puce:active { transform: none; }
+.barre { position: relative; display: flex; align-items: stretch; overflow: hidden; padding: 6px 0; border-radius: 14px; background: var(--pris); }
+.barre::before { content: ""; position: absolute; z-index: 1; inset: 6px 56px; border-radius: 9px; background: linear-gradient(90deg, #0c101be6, #0c101b00 24%, #0c101b00 76%, #0c101be6); pointer-events: none; }     /* ce qui défile s'enfonce sur les côtés, comme sur un cylindre */
+.puces:has(> .puce:first-child[aria-pressed="true"]) + .barre { border-top-left-radius: 0; }
+.puces:has(> .puce:last-child[aria-pressed="true"]) + .barre { border-top-right-radius: 0; }
+.barre > button { flex: 0 0 56px; min-height: 60px; padding: 0 0 3px; border: 0; border-radius: 10px; background: none; color: var(--ivoire); font-size: 30px; line-height: 1; }
+.barre > button:focus-visible { outline-offset: -4px; }
+.rail { position: relative; flex: 1; overflow-x: auto; border-radius: 9px; background: linear-gradient(90deg, #0c101b, #1d2538 20%, #35405e 50%, #1d2538 80%, #0c101b); cursor: grab; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.rail::-webkit-scrollbar { display: none; }
+.rail.tire { cursor: grabbing; scroll-snap-type: none; }
+@media (hover: hover) { .molette .puce:not([aria-pressed="true"]):hover { background: var(--choisi); } .barre > button:hover { background: #ffffff14; } }
+
+/* ---------- 7. Les cases, les champs, ce qui se déplie ---------- */
+.bloc { display: grid; gap: 12px; align-content: start; padding: 16px; border: 1.5px solid var(--bord); border-radius: 16px; background: var(--carte); }
+.contexte { margin: 0; padding: 12px 14px; border-radius: 12px; background: var(--dit); font-size: 16px; line-height: 1.4; overflow-wrap: anywhere; }
 fieldset { margin: 0; padding: 0; border: 0; }
-legend { padding: 0 0 4px; font-size: 15px; }
-label.champ { display: grid; gap: 4px; font: 700 15px var(--police); }
-input[type="text"], textarea { width: 100%; min-height: 48px; padding: 10px 12px; border: 1.5px solid var(--bord); border-radius: 10px; background: var(--fond); color: var(--texte); font: 16px/1.4 var(--police); }
+legend { padding: 0 0 6px; font-size: 16px; }
+label.champ { display: grid; gap: 5px; font: 800 16px/1.3 var(--titre); letter-spacing: -.01em; }
+input[type="text"], textarea { width: 100%; min-height: 48px; padding: 10px 12px; border: 1.5px solid var(--bord-fort); border-radius: 12px; background: var(--fond); color: var(--texte); font: 16px/1.4 var(--police); letter-spacing: 0; }
 textarea { min-height: 76px; resize: vertical; }
 label.case { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 16px; cursor: pointer; }
 input[type="checkbox"] { flex: 0 0 24px; width: 24px; height: 24px; margin: 0; accent-color: var(--fort); }
-details { border: 1.5px solid var(--bord); border-radius: 10px; background: var(--carte); }
-summary { display: flex; justify-content: space-between; align-items: center; min-height: 46px; padding: 11px 16px 11px 14px; font: 700 16px var(--police); list-style: none; cursor: pointer; }
+details { border: 1.5px solid var(--bord-fort); border-radius: 12px; background: var(--carte); }
+summary { display: flex; justify-content: space-between; align-items: center; min-height: 46px; padding: 10px 17px 10px 14px; font-size: 16px; line-height: 1.25; list-style: none; cursor: pointer; }
 summary::-webkit-details-marker { display: none; }
-summary::after { content: ""; width: 9px; height: 9px; margin-top: -4px; border: solid var(--fort); border-width: 0 2.4px 2.4px 0; transform: rotate(45deg); }
+summary::after { content: ""; flex: none; width: 9px; height: 9px; margin: -4px 0 0 12px; border: solid var(--doux); border-width: 0 2.4px 2.4px 0; transform: rotate(45deg); }
 details[open] > summary::after { margin-top: 5px; transform: rotate(-135deg); }
-details > div { display: grid; gap: 12px; padding: 4px 14px 14px; }
+details > div { display: grid; gap: 14px; padding: 4px 14px 14px; }
 
-/* ---------- 7. Le pied de page ---------- */
+/* ---------- 8. Le pied de page ---------- */
 .pied { max-width: calc(var(--large) + 2 * var(--m)); margin: auto; padding: 18px var(--m) calc(24px + env(safe-area-inset-bottom)); border-top: 1.5px solid var(--creux); color: var(--doux); font-size: 14px; }
 .pied p { margin: 0; }
 .pied nav { display: flex; flex-wrap: wrap; gap: 0 18px; }
 .pied a { display: inline-flex; align-items: center; min-height: 44px; color: var(--doux); }
 
-/* ---------- 8. Ouvert dans Instagram, TikTok ou Facebook (bandeau posé par fond.js) ---------- */
+/* ---------- 9. Ouvert dans Instagram, TikTok ou Facebook (bandeau posé par fond.js) ---------- */
 html.dans-appli, html.dans-appli body { overscroll-behavior-y: none; }
-.bandeau-safari { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 10px 8px 10px var(--m); background: var(--choisi); color: var(--texte); font-size: 15px; }
+.bandeau-safari { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 10px 8px 10px var(--m); background: var(--dit); color: var(--texte); font-size: 15px; }
 .bandeau-safari-texte { flex: 1 1 11em; margin: 0; font-weight: 700; }
 .bandeau-safari .bouton { padding: 6px 14px; min-height: 44px; }
 .bandeau-safari .bandeau-fermer { width: 44px; min-height: 44px; padding: 0; border: 0; background: none; font-size: 24px; line-height: 1; }

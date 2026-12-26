@@ -1027,7 +1027,7 @@ void main(){
         c.translate(L / 2, H / 2);
         c.rotate(-s.b * Math.PI / 180 + q);
         c.translate(POIGNEE * k, 0);
-        c.fillStyle = "#5fc3d6";
+        c.fillStyle = "#edc063";
         c.strokeStyle = "#fff";
         c.lineWidth = .13 * k;
         c.shadowColor = "rgba(0,0,0,.8)";
@@ -1043,7 +1043,7 @@ void main(){
         c.fill();
         c.shadowBlur = 0;
         c.stroke();
-        c.strokeStyle = "#0a3a47";
+        c.strokeStyle = "#1b2233";
         c.lineWidth = .12 * k;
         for (const e of [-.42, 0, .42]) {
           c.beginPath();
@@ -1357,7 +1357,7 @@ void main(){
       aRegler = () =>
         `${nature[0].toUpperCase() + nature.slice(1)}. Verre du point neutre à ${s.d} cm : ${Examen.formule({ ...s.oeil, s: s.oeil.s + Skia.W[s.d] })}.`;
     $("mot").textContent = s.mot ||
-      (creer ? aRegler() : conseil ? conseil.mot : cherche ? `Balaie l'œil avec ton doigt${fente ? ", tourne la fente par ses poignées bleues" : ""}.` : "");
+      (creer ? aRegler() : conseil ? conseil.mot : cherche ? `Balaie l'œil avec ton doigt${fente ? ", tourne la fente par ses poignées dorées" : ""}.` : "");
     $("mot").className = s.ton;
     vue.setAttribute("aria-valuetext", `Lumière à ${balai.toFixed(0)} millimètres, fente à ${s.b} degrés`);
     dessiner();
@@ -1683,7 +1683,7 @@ void main(){
     retour(mere(ici));
   };
 
-  // ---- Balayer et tourner : le doigt sur l'œil, les poignées bleues, deux doigts, ou le clavier
+  // ---- Balayer et tourner : le doigt sur l'œil, les poignées dorées, deux doigts, ou le clavier
   let auto = 0, demo = 0, balai = -2.2;
   function placer() {
     const [x, y] = Skia.sens(s.b);
