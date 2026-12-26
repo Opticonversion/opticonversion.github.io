@@ -2024,8 +2024,15 @@ void main(){
   }
 
   // ---- Régler un cas
+  let doute = 0;
+  const calmer = () => {
+    clearTimeout(doute);
+    $("supprimer").dataset.sur = "";
+    $("supprimer").textContent = "Supprimer";
+  };
   function regler(c, q = c.deux ? "D" : c.seul) {
     cas = c;
+    calmer();
     $("nom").value = c.nom;
     $("consigne").value = c.consigne;
     $("deux").checked = c.deux;
@@ -2109,10 +2116,8 @@ void main(){
         dire(n > 1 ? `Ses ${n} réponses seront effacées aussi.` : "Sa réponse sera effacée aussi.", "non");
         afficher();
       }
-      setTimeout(() => {
-        b.dataset.sur = "";
-        b.textContent = "Supprimer";
-      }, 4000);
+      clearTimeout(doute);
+      doute = setTimeout(calmer, 4000);
       return;
     }
     clearTimeout(attente);
