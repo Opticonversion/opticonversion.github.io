@@ -392,7 +392,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Des jumelles portent la mention « 8 × 42 » : grossissement 8, objectifs de diamètre 42 mm. Quel est le diamètre du cercle oculaire (pupille de sortie) ?",
     reponse: { valeur: 5.25, unite: "mm", decimales: 2, signe: false },
-    fausses: [2.63, 4.62, 0.19],
+    fausses: [2.63, 4.62, 6.25],
     explication: "D' = [[D|G]] = [[42|8]] = 5,25 mm\nPour utiliser toute la lumière captée, il doit être inférieur ou égal à la pupille de l'œil.",
     indice: "Le cercle oculaire est l'image de l'objectif donnée par l'oculaire. Son diamètre vaut D / G."
   },
@@ -431,7 +431,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Lunette de Kepler : f'ob = 200 mm, f'oc = 25 mm, réglée afocale. Un myope rapproche l'oculaire de l'objectif de 1 mm. Où se forme alors l'image donnée par l'oculaire ? Donne OA', avec son signe, depuis l'oculaire.",
     reponse: { valeur: -600, unite: "mm", decimales: 0, signe: true },
-    fausses: [600, 650, -12],
+    fausses: [600, 650, -575],
     erreurs: [
       { valeur: 600, type: "signe", message: "L'image est virtuelle, avant l'oculaire : OA' est négatif." },
       { valeur: -0.6, type: "unite", message: "Tu as laissé OA' en mètres : −0,6 m = −600 mm. Convertis en millimètres (× 1 000)." }

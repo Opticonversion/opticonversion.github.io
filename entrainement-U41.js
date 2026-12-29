@@ -631,7 +631,7 @@ QUESTIONS.push(
     difficulte: "difficile",
     question: "Les couples (x ; y) sont (1 ; 3), (2 ; 5), (3 ; 4), (4 ; 8), (5 ; 10). À la calculatrice, donne le coefficient de corrélation linéaire r, arrondi au millième.",
     reponse: {"valeur": 0.922, "unite": "", "decimales": 3, "signe": false},
-    fausses: [0.85, 1.7, 0.96],
+    fausses: [0.85, 0.892, 0.96],
     explication: "On entre les listes L1 = 1 ; 2 ; 3 ; 4 ; 5 et L2 = 3 ; 5 ; 4 ; 8 ; 10, puis on lance la régression linéaire. La calculatrice donne r ≈ 0,922. Un r proche de 1 montre une liaison linéaire forte, mais ne prouve pas qu'une variable cause l'autre.",
     surLaCopie: "À la calculatrice, le coefficient de corrélation linéaire de la série (x ; y) est r ≈ 0,922.\nr est assez proche de 1 : un ajustement affine de y en x est justifié.",
     indice: "Menu statistiques, deux listes, régression linéaire y = ax + b. Si r n'apparaît pas, active l'affichage des diagnostics."

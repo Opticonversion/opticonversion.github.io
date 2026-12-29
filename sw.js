@@ -13,7 +13,7 @@
 // =====================================================================
 
 // <versionner> (partie écrite par versionner.py, ne pas modifier à la main)
-const VERSION = "df73ef1883";
+const VERSION = "86c827666d";
 const FICHIERS = [
   "accueil.css?v=0a503aa3",
   "accueil.js?v=ce2028d6",
@@ -58,9 +58,9 @@ const FICHIERS = [
   "dessins-chapitres.js?v=50facbd3",
   "dessins-themes.js?v=bbf19907",
   "diosl-anime.js?v=dffd9af8",
-  "entrainement-U3.js?v=9303c4d9",
-  "entrainement-U41.js?v=6761e12c",
-  "entrainement-U42.js?v=701a0d71",
+  "entrainement-U3.js?v=ea65b0c6",
+  "entrainement-U41.js?v=259af13d",
+  "entrainement-U42.js?v=b5ce9a6c",
   "entrainement-U43.js?v=cd449690",
   "entrainement-U5.js?v=65688fc1",
   "epreuves.js?v=0ffb53e9",
@@ -362,8 +362,8 @@ const FICHIERS = [
   "qcm.css?v=aef55abd",
   "qcm.html",
   "qr.js?v=bc3e300c",
-  "questions-U3.js?v=78e6e1e1",
-  "questions-U41.js?v=7e8298c8",
+  "questions-U3.js?v=2901b49f",
+  "questions-U41.js?v=fb4a450b",
   "questions-U42.js?v=d98e38a1",
   "questions-U43.js?v=dbbf0886",
   "questions-U5.js?v=06d6ba94",

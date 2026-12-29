@@ -164,7 +164,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Ressources stables : 320 000 €. Emplois stables : 275 000 €. Calcule le fonds de roulement net global (FRNG).",
     reponse: { valeur: 45000, unite: "€", decimales: 0, tolerance: 1, signe: true },
-    fausses: [-45000, 595000, 55000],
+    fausses: [-45000, 40000, 55000],
     explication: "FRNG = ressources stables − emplois stables = 320 000 − 275 000 = 45 000 €. Positif : les ressources durables financent tous les investissements et il reste un coussin pour l'exploitation.",
     surLaCopie: "FRNG = ressources stables − emplois stables = 320 000 − 275 000 = 45 000 €\nLes investissements sont financés par des ressources durables, et 45 000 € restent disponibles pour couvrir le BFR.",
     indice: "Le FRNG se lit en haut du bilan fonctionnel : ressources stables moins emplois stables."

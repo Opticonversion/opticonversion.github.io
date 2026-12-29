@@ -800,7 +800,7 @@ QUESTIONS.push(
     etape: 6,
     question: "Calcule la valeur moyenne de y sur [0 ; 5], arrondie au centième.",
     reponse: {"valeur": 30.94, "unite": "%", "decimales": 2, "signe": false},
-    fausses: [154.7, 39.06, 13.12],
+    fausses: [25.94, 39.06, 13.12],
     explication: "Une primitive de y est F(t) = 5t − 150 e^(−0,4t) car 60 ÷ (−0,4) = −150.\nValeur moyenne = [[1|5 − 0]] × (F(5) − F(0))\nF(5) − F(0) = (25 − 150 e^(−2)) − (−150) = 175 − 150 e^(−2) ≈ 154,70\nValeur moyenne = [[154,70|5]] ≈ 30,94\nL'humidité moyenne sur les 5 premières heures est d'environ 30,94 %.",
     surLaCopie: "Une primitive de y est F(t) = 5t − 150 e^(−0,4t).\nValeur moyenne : [[1|5]] × (F(5) − F(0)) = [[175 − 150 e^(−2)|5]] ≈ 30,94\nPendant les 5 premières heures, l'humidité moyenne du verre est d'environ 30,94 %.",
     indice: "Valeur moyenne = (1 ÷ longueur) × intégrale. La primitive de e^(−0,4t) est e^(−0,4t) ÷ (−0,4)."

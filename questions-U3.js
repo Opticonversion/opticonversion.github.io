@@ -747,7 +747,7 @@ QUESTIONS.push(
     cas: "CAS-U3-02", etape: 1, type: "calcul",
     question: "Calcule le fonds de roulement net global (FRNG).",
     reponse: { valeur: 25000, unite: "€", decimales: 0, tolerance: 1, signe: true },
-    fausses: [-25000, 505000, 35000],
+    fausses: [-25000, 20000, 35000],
     explication: "FRNG = ressources stables − emplois stables = 265 000 − 240 000 = 25 000 €.",
     surLaCopie: "FRNG = ressources stables − emplois stables = 265 000 − 240 000 = 25 000 €\nIl est positif : les ressources durables financent tous les investissements et laissent 25 000 € pour l'exploitation.",
     indice: "Le FRNG se lit en haut du bilan fonctionnel : ressources stables moins emplois stables."
@@ -1657,7 +1657,7 @@ QUESTIONS.push(
     cas: "CAS-U3-10", etape: 1, type: "calcul",
     question: "Quel pourcentage du capital M. Imbert détient-il ?",
     reponse: { valeur: 60, unite: "%", decimales: 0, tolerance: 0.5, signe: false },
-    fausses: [40, 67, 150],
+    fausses: [40, 67, 75],
     explication: "Part de M. Imbert = [[18 000|30 000]] × 100 = 60 %\nMme Sorel détient les 40 % restants : [[12 000|30 000]] = 40 %.",
     surLaCopie: "Part de M. Imbert = [[18 000|30 000]] × 100 = 60 %\nIl détient plus de la moitié du capital : comme gérant de SARL, il serait majoritaire, ce qui décide de son statut social.",
     indice: "Son apport divisé par le capital total."
@@ -1899,7 +1899,7 @@ QUESTIONS.push(
     annexe: { titre: "Annexe 2 : bilan fonctionnel (en €)", colonnes: ["", "Montant (€)"], lignes: [["Emplois stables", "260 000"], ["Ressources stables", "290 000"], ["Stocks", "30 000"], ["Créances clients", "12 000"], ["Dettes fournisseurs", "42 000"], ["Dettes fiscales et sociales", "20 000"], ["Trésorerie active", "52 000"], ["Concours bancaires courants", "2 000"]] },
     question: "Calcule le fonds de roulement net global (FRNG) d'Optique Reflets.",
     reponse: { valeur: 30000, unite: "€", decimales: 0, tolerance: 1, signe: true },
-    fausses: [-30000, 550000, 50000],
+    fausses: [-30000, 40000, 50000],
     explication: "FRNG = ressources stables − emplois stables = 290 000 − 260 000 = 30 000 €",
     surLaCopie: "FRNG = ressources stables − emplois stables = 290 000 − 260 000 = 30 000 €\nLes ressources stables financent tous les investissements et laissent 30 000 € pour l'exploitation.",
     indice: "Ressources stables moins emplois stables."
@@ -2870,7 +2870,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Sur 250 clients de l'an dernier, 180 sont revenus acheter cette année. Calcule le taux de fidélisation.",
     reponse: { valeur: 72, unite: "%", decimales: 0, tolerance: 0.5, signe: false },
-    fausses: [28, 139, 42],
+    fausses: [28, 78, 42],
     erreurs: [
       { valeur: 28, type: "notion", message: "28 % est la part des clients perdus (70 sur 250). Le taux de fidélisation est la part de ceux qui sont revenus." },
       { valeur: 139, type: "notion", message: "Tu as divisé les 250 clients par les 180 revenus. Le taux se calcule avec les clients revenus au numérateur." }
