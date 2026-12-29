@@ -583,6 +583,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Une monture est achetée 48 € HT et vendue 168 € TTC (TVA 20 %). Calcule le taux de marque.",
     reponse: { valeur: 65.7, unite: "%", decimales: 1, tolerance: 0.1, signe: false },
+    fausses: [71.4, 54.8, 191.7],
     erreurs: [ { valeur: 71.4, type: "ht-ttc" }, { valeur: 54.8, type: "ht-ttc" }, { valeur: 191.7, type: "marque-marge" } ],
     explication: "PV HT = [[168|1,2]] = 140 €\nMarge brute = 140 − 48 = 92 €\nTaux de marque = [[92|140]] × 100 = 65,7 %\nOn divise par le prix de vente HT, jamais par le TTC ni par le coût d'achat.",
     surLaCopie: "Prix de vente HT = [[168|1,2]] = 140 €. Marge brute = 140 − 48 = 92 €\nTaux de marque = [[92|140]] × 100 = 65,7 %\nLa marge représente près des deux tiers du prix de vente HT de la monture.",
@@ -593,6 +594,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Un verre est acheté 35 € HT et vendu 126 € TTC. Calcule le coefficient multiplicateur TTC.",
     reponse: { valeur: 3.6, unite: "", decimales: 1, signe: false },
+    fausses: [3, 4.3, 2.6],
     erreurs: [ { valeur: 3, type: "ht-ttc" } ],
     explication: "Coefficient TTC = [[PV TTC|coût d'achat HT]] = [[126|35]] = 3,6\nC'est le coefficient le plus utilisé en optique : il passe directement de l'achat HT au prix affiché TTC.",
     surLaCopie: "Coefficient multiplicateur TTC = [[prix de vente TTC|coût d'achat HT]] = [[126|35]] = 3,6\nPour vendre un autre verre avec la même marge en pourcentage, l'opticien multiplie son achat HT par 3,6.",
@@ -603,6 +605,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Zone de chalandise : 15 000 habitants, 65 % de porteurs de lunettes, panier moyen 330 € TTC, renouvellement tous les 3 ans. Calcule le marché potentiel annuel.",
     reponse: { valeur: 1072500, unite: "€ TTC", decimales: 0, tolerance: 1, signe: false },
+    fausses: [3217500, 1650000, 1340600],
     erreurs: [
       { valeur: 3217500, type: "notion", message: "C'est la dépense d'un cycle complet. Un porteur ne renouvelle ses lunettes que tous les 3 ans : divise par 3 pour avoir le marché d'une année." },
       { valeur: 1650000, type: "notion", message: "Tu as compté tous les habitants. Seuls les porteurs de lunettes (65 %) achètent un équipement." }
@@ -616,6 +619,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Marché potentiel : 800 000 € TTC. IDC : 95. Évasion commerciale : 12 %. Le magasin vise 20 % du marché restant. Calcule son chiffre d'affaires prévisionnel HT (arrondi à l'euro).",
     reponse: { valeur: 111467, unite: "€ HT", decimales: 0, tolerance: 1, signe: false },
+    fausses: [133760, 107008, 126667],
     erreurs: [
       { valeur: 133760, type: "ht-ttc", message: "C'est le CA TTC. Le marché potentiel est exprimé TTC : il reste à retirer la TVA pour obtenir le CA HT." },
       { valeur: 107008, type: "ht-ttc", message: "Tu as retiré 20 % du TTC. Pour passer en HT, on divise par 1,2 : la TVA se calcule sur le HT, pas sur le TTC." },
@@ -630,6 +634,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "CA : 420 000 € HT. Charges variables : 147 000 €. Charges fixes : 189 000 €. Calcule le seuil de rentabilité (arrondi à l'euro).",
     reponse: { valeur: 290769, unite: "€ HT", decimales: 0, tolerance: 1, signe: false },
+    fausses: [540000, 336000, 325661],
     erreurs: [
       { valeur: 540000, type: "notion", message: "Tu as divisé par le taux de charges variables (35 %). Le seuil se calcule avec le taux de marge sur coût variable : MCV / CA." },
       { valeur: 336000, type: "notion", message: "C'est le total des charges. Le seuil est le CA qui couvre les charges fixes : charges fixes divisées par le taux de MCV." }
@@ -643,6 +648,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "SR = 270 000 €, CA annuel = 405 000 €, activité régulière sur une année de 360 jours. Au bout de combien de jours le point mort est-il atteint ?",
     reponse: { valeur: 240, unite: "jours", decimales: 0, tolerance: 1, signe: false },
+    fausses: [540, 243, 120],
     erreurs: [
       { valeur: 540, type: "notion", message: "Tu as divisé le CA par le seuil. C'est SR / CA qui donne la fraction de l'année : elle est plus petite que 1." }
     ],
@@ -655,6 +661,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Ressources stables 210 000 €, emplois stables 172 000 €, stocks 58 000 €, créances clients 6 000 €, dettes fournisseurs, fiscales et sociales 31 000 €. Calcule la trésorerie nette.",
     reponse: { valeur: 5000, unite: "€", decimales: 0, tolerance: 1, signe: true },
+    fausses: [71000, -5000, 38000],
     erreurs: [
       { valeur: 71000, type: "notion", message: "Tu as ajouté FRNG et BFR. La trésorerie nette est ce qui reste du FRNG une fois le BFR financé : FRNG − BFR." },
       { valeur: -57000, type: "notion", message: "Tu as ajouté les dettes fournisseurs, fiscales et sociales au BFR. Ce sont des ressources : elles se retranchent des stocks et des créances." }
@@ -668,6 +675,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Un frontofocomètre est acheté et mis en service le 1er octobre pour 18 000 € HT, amorti en linéaire sur 6 ans. Calcule la dotation de la 1re année (exercice civil).",
     reponse: { valeur: 750, unite: "€", decimales: 0, tolerance: 1, signe: false },
+    fausses: [3000, 2250, 1000],
     erreurs: [
       { valeur: 3000, type: "notion", message: "C'est l'annuité d'une année pleine. Le frontofocomètre n'a servi que d'octobre à décembre : prorata de 3 mois sur 12." },
       { valeur: 2250, type: "notion", message: "Tu as compté les 9 mois avant la mise en service. On amortit à partir du 1er octobre : d'octobre à décembre, 3 mois." }
@@ -681,6 +689,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Emprunt de 24 000 € sur 4 ans à 4 %, annuités constantes de 6 611,76 €. Calcule les intérêts de la 2e année.",
     reponse: { valeur: 733.93, unite: "€", decimales: 2, tolerance: 0.02, signe: false },
+    fausses: [960, 695.53, 720],
     erreurs: [ { valeur: 960, type: "notion", message: "Tu as calculé les intérêts sur le capital de départ. Ils se calculent sur le capital restant dû après la 1re annuité." } ],
     explication: "Année 1 : intérêts = 24 000 × 4 % = 960 € ; capital remboursé = 6 611,76 − 960 = 5 651,76 € ; reste dû = 24 000 − 5 651,76 = 18 348,24 €. Année 2 : intérêts = 18 348,24 × 4 % = 733,93 €.",
     surLaCopie: "Année 1 : intérêts = 24 000 × 4 % = 960 € ; capital remboursé = 6 611,76 − 960 = 5 651,76 €\nCapital restant dû = 24 000 − 5 651,76 = 18 348,24 €\nAnnée 2 : intérêts = 18 348,24 × 4 % = 733,93 €. Ils baissent car le capital restant dû diminue.",
@@ -691,6 +700,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Salaire brut mensuel : 2 200 €. Cotisations salariales : 23 % du brut. Cotisations patronales : 42 % du brut. Calcule le coût mensuel pour l'employeur.",
     reponse: { valeur: 3124, unite: "€", decimales: 0, tolerance: 1, signe: false },
+    fausses: [1694, 3630, 2706],
     erreurs: [
       { valeur: 1694, type: "brut-net", message: "C'est le salaire net : ce que reçoit le salarié (brut − cotisations salariales). L'employeur, lui, paie le brut plus ses propres cotisations." },
       { valeur: 3630, type: "brut-net", message: "Tu as ajouté les deux cotisations. Les cotisations salariales sont prises sur le brut : elles ne coûtent rien de plus à l'employeur." },
@@ -737,6 +747,7 @@ QUESTIONS.push(
     cas: "CAS-U3-02", etape: 1, type: "calcul",
     question: "Calcule le fonds de roulement net global (FRNG).",
     reponse: { valeur: 25000, unite: "€", decimales: 0, tolerance: 1, signe: true },
+    fausses: [-25000, 505000, 35000],
     explication: "FRNG = ressources stables − emplois stables = 265 000 − 240 000 = 25 000 €.",
     surLaCopie: "FRNG = ressources stables − emplois stables = 265 000 − 240 000 = 25 000 €\nIl est positif : les ressources durables financent tous les investissements et laissent 25 000 € pour l'exploitation.",
     indice: "Le FRNG se lit en haut du bilan fonctionnel : ressources stables moins emplois stables."
@@ -746,6 +757,7 @@ QUESTIONS.push(
     cas: "CAS-U3-02", etape: 2, type: "calcul",
     question: "Calcule le besoin en fonds de roulement (BFR).",
     reponse: { valeur: 20000, unite: "€", decimales: 0, tolerance: 1, signe: true },
+    fausses: [-20000, 140000, 29000],
     explication: "BFR = (stocks + créances clients) − (dettes fournisseurs + dettes fiscales et sociales) = 80 000 − 60 000 = 20 000 €. La trésorerie (active et passive) n'entre pas dans le BFR.",
     surLaCopie: "BFR = (stocks + créances clients) − dettes d'exploitation\nBFR = (72 000 + 8 000) − (38 000 + 22 000) = 20 000 €\nLe cycle d'exploitation immobilise 20 000 €, surtout à cause du stock.",
     indice: "Actif circulant d'exploitation moins dettes d'exploitation. Laisse de côté la banque et les concours bancaires."
@@ -755,6 +767,7 @@ QUESTIONS.push(
     cas: "CAS-U3-02", etape: 3, type: "calcul",
     question: "Calcule la trésorerie nette, puis vérifie-la avec le bas du bilan.",
     reponse: { valeur: 5000, unite: "€", decimales: 0, tolerance: 1, signe: true },
+    fausses: [45000, -5000, 13000],
     explication: "TN = FRNG − BFR = 25 000 − 20 000 = 5 000 €. Vérification : trésorerie active − concours bancaires = 9 000 − 4 000 = 5 000 €. Les deux calculs doivent toujours tomber sur le même chiffre.",
     surLaCopie: "Trésorerie nette = FRNG − BFR = 25 000 − 20 000 = 5 000 €\nVérification par le bas du bilan : 9 000 − 4 000 = 5 000 €\nLe FRNG couvre le BFR, mais la réserve reste mince.",
     indice: "Deux chemins possibles : FRNG − BFR, ou trésorerie active − trésorerie passive. Ils doivent donner le même résultat."
@@ -764,6 +777,7 @@ QUESTIONS.push(
     cas: "CAS-U3-02", etape: 4, type: "calcul",
     question: "Calcule le ratio d'endettement (emprunts bancaires / capitaux propres), arrondi à 0,01.",
     reponse: { valeur: 0.61, unite: "", decimales: 2, tolerance: 0.01, signe: false },
+    fausses: [0.54, 0.38, 0.42],
     explication: "Ratio = [[100 000|165 000]] = 0,61\nIl est sous 1 : les banques ont prêté moins que ce qu'ont apporté les associés, le magasin peut encore emprunter.",
     surLaCopie: "Ratio d'endettement = [[emprunts bancaires|capitaux propres]] = [[100 000|165 000]] = 0,61\nIl est inférieur à 1 : le magasin dépend moins de ses banques que de ses associés. Il peut encore emprunter.",
     indice: "Divise les emprunts bancaires par les capitaux propres. Ce n'est pas un pourcentage, compare-le à 1."
@@ -883,6 +897,7 @@ QUESTIONS.push(
     cas: "CAS-U3-03", etape: 1, type: "calcul",
     question: "Calcule le prix de vente HT d'une monture (annexe 1).",
     reponse: { valeur: 165, unite: "€ HT", decimales: 0, tolerance: 0.5, signe: false },
+    fausses: [238, 158, 143],
     erreurs: [ { valeur: 237.6, type: "ht-ttc" } ],
     explication: "PV HT = [[198|1,2]] = 165 € HT\nLe prix affiché est TTC : on retire la TVA avant tout calcul de marge.",
     surLaCopie: "Prix de vente HT = [[prix TTC|1,2]] = [[198|1,2]] = 165 € HT\nLa TVA, 198 − 165 = 33 €, est reversée à l'État : seuls 165 € reviennent au magasin.",
@@ -893,6 +908,7 @@ QUESTIONS.push(
     cas: "CAS-U3-03", etape: 2, type: "calcul",
     question: "Calcule le taux de marque de la monture, arrondi à 0,1 %.",
     reponse: { valeur: 66.7, unite: "%", decimales: 1, tolerance: 0.1, signe: false },
+    fausses: [72.2, 200, 33.3],
     erreurs: [ { valeur: 72.2, type: "ht-ttc" }, { valeur: 200, type: "marque-marge" } ],
     explication: "Marge brute = 165 − 55 = 110 €\nTaux de marque = [[110|165]] × 100 = 66,7 %\nSur 100 € de vente HT, il reste 66,70 € pour payer les charges et dégager le résultat.",
     surLaCopie: "Marge brute = 165 − 55 = 110 €\nTaux de marque = [[110|165]] × 100 = 66,7 %\nLa marge représente les deux tiers du prix de vente HT de la monture.",
@@ -903,6 +919,7 @@ QUESTIONS.push(
     cas: "CAS-U3-03", etape: 3, type: "calcul",
     question: "Calcule le taux de marge des verres progressifs, arrondi à 0,1 %.",
     reponse: { valeur: 218.2, unite: "%", decimales: 1, tolerance: 0.1, signe: false },
+    fausses: [68.6, 281.8, 318.2],
     erreurs: [ { valeur: 68.6, type: "marque-marge" }, { valeur: 281.8, type: "ht-ttc" } ],
     explication: "PV HT = [[420|1,2]] = 350 €\nMarge brute = 350 − 110 = 240 €\nTaux de marge = [[240|110]] × 100 = 218,2 %\nLe taux de marge se calcule sur le coût d'achat et peut dépasser 100 %.",
     surLaCopie: "Prix de vente HT = [[420|1,2]] = 350 €. Marge brute = 350 − 110 = 240 €\nTaux de marge = [[240|110]] × 100 = 218,2 %\nUn euro d'achat de verres progressifs rapporte environ 2,18 € de marge.",
@@ -914,6 +931,7 @@ QUESTIONS.push(
     annexe: { titre: "Annexe 2 : les charges de l'année (€ HT)", colonnes: ["", "Montant (€)"], lignes: [["Chiffre d'affaires HT", "480 000"], ["Charges variables (achats, commissions)", "192 000"], ["Charges fixes (loyer, salaires, assurances)", "216 000"]] },
     question: "Calcule le seuil de rentabilité du magasin (annexe 2), à l'euro près.",
     reponse: { valeur: 360000, unite: "€ HT", decimales: 0, tolerance: 1, signe: false },
+    fausses: [540000, 408000, 264000],
     erreurs: [
       { valeur: 540000, type: "notion", message: "Tu as divisé par le taux de charges variables (40 %). Le seuil se calcule avec le taux de marge sur coût variable : MCV / CA." },
       { valeur: 408000, type: "notion", message: "C'est le total des charges. Le seuil est le CA qui couvre les charges fixes : charges fixes divisées par le taux de MCV." }
@@ -927,6 +945,7 @@ QUESTIONS.push(
     cas: "CAS-U3-03", etape: 5, type: "calcul",
     question: "En supposant une activité régulière, au bout de combien de mois le point mort est-il atteint ?",
     reponse: { valeur: 9, unite: "mois", decimales: 0, tolerance: 0.5, signe: false },
+    fausses: [16, 8, 3],
     erreurs: [
       { valeur: 16, type: "notion", message: "Tu as divisé le CA par le seuil. C'est SR / CA qui donne la fraction de l'année : elle est plus petite que 1." },
       { valeur: 0.75, type: "mois", message: "0,75, c'est la fraction de l'année. Pour avoir un nombre de mois, multiplie-la par 12." }
@@ -950,6 +969,7 @@ QUESTIONS.push(
     contexte: "La gérante envisage d'embaucher un opticien : le poste coûterait 33 000 € par an (salaire et cotisations).",
     question: "Calcule le nouveau seuil de rentabilité si ce coût s'ajoute aux charges fixes.",
     reponse: { valeur: 415000, unite: "€ HT", decimales: 0, tolerance: 1, signe: false },
+    fausses: [393000, 622500, 249000],
     erreurs: [
       { valeur: 393000, type: "notion", message: "Tu as ajouté 33 000 € au seuil. Le coût s'ajoute aux charges fixes, et chaque euro de charge fixe demande plus d'un euro de CA." },
       { valeur: 622500, type: "notion", message: "Tu as divisé par le taux de charges variables (40 %). Garde le taux de marge sur coût variable de l'étape 4 : 60 %." }
@@ -982,6 +1002,7 @@ QUESTIONS.push(
     cas: "CAS-U3-04", etape: 1, type: "calcul",
     question: "Calcule le coût d'achat des marchandises vendues (achats + stock initial − stock final).",
     reponse: { valeur: 174000, unite: "€", decimales: 0, tolerance: 1, signe: false },
+    fausses: [190000, 182000, 286000],
     explication: "Coût d'achat des marchandises vendues = achats + stock initial − stock final\n= 182 000 + 48 000 − 56 000 = 174 000 €\nLe stock a augmenté de 8 000 € : une partie des achats n'a pas été vendue.",
     surLaCopie: "Coût d'achat des marchandises vendues = achats + stock initial − stock final\n= 182 000 + 48 000 − 56 000 = 174 000 €\nLe stock a augmenté de 8 000 € : ces marchandises non vendues ne sont pas une charge de l'exercice.",
     indice: "Les achats ne sont pas tous vendus : ajoute le stock du début et retire celui de la fin."
@@ -991,6 +1012,7 @@ QUESTIONS.push(
     cas: "CAS-U3-04", etape: 2, type: "calcul",
     question: "Calcule la marge commerciale.",
     reponse: { valeur: 346000, unite: "€", decimales: 0, tolerance: 1, signe: false },
+    fausses: [338000, 330000, 174000],
     erreurs: [
       { valeur: 338000, type: "notion", message: "Tu as retiré les achats de l'année. La marge commerciale se calcule avec le coût d'achat des marchandises VENDUES (étape 1)." },
       { valeur: 330000, type: "notion", message: "La variation de stock est prise à l'envers. Coût d'achat des marchandises vendues = achats + stock initial − stock final." }
@@ -1004,6 +1026,7 @@ QUESTIONS.push(
     cas: "CAS-U3-04", etape: 3, type: "calcul",
     question: "Calcule le taux de marque commercial du magasin, arrondi à 0,1 %.",
     reponse: { valeur: 66.5, unite: "%", decimales: 1, tolerance: 0.1, signe: false },
+    fausses: [198.9, 33.5, 65],
     erreurs: [ { valeur: 198.9, type: "marque-marge" } ],
     explication: "Taux de marque = [[marge commerciale|ventes HT]] × 100 = [[346 000|520 000]] × 100 = 66,5 %\nSur 100 € de ventes HT, il reste 66,50 € pour payer les charges.",
     surLaCopie: "Taux de marque = [[marge commerciale|ventes HT]] × 100 = [[346 000|520 000]] × 100 = 66,5 %\nSur 100 € de ventes HT, le magasin garde environ 66,50 € de marge. Ce taux se compare à celui de la profession.",
@@ -1014,6 +1037,7 @@ QUESTIONS.push(
     cas: "CAS-U3-04", etape: 4, type: "calcul",
     question: "Calcule l'excédent brut d'exploitation (EBE).",
     reponse: { valeur: 73000, unite: "€", decimales: 0, tolerance: 1, signe: true },
+    fausses: [49000, 82000, 250000],
     erreurs: [
       { valeur: 49000, type: "notion", message: "C'est le résultat d'exploitation : tu as aussi retiré les dotations. L'EBE se calcule avant les amortissements." },
       { valeur: 82000, type: "notion", message: "Il manque les impôts et taxes (9 000 €). L'EBE retire de la valeur ajoutée les impôts et taxes puis les charges de personnel." }
@@ -1027,6 +1051,7 @@ QUESTIONS.push(
     cas: "CAS-U3-04", etape: 5, type: "calcul",
     question: "Calcule le résultat net de l'exercice.",
     reponse: { valeur: 35000, unite: "€", decimales: 0, tolerance: 1, signe: true },
+    fausses: [43000, 41000, 49000],
     erreurs: [
       { valeur: 43000, type: "notion", message: "C'est le résultat avant impôt. Le résultat net retire encore l'impôt sur les bénéfices." },
       { valeur: 41000, type: "notion", message: "Il manque les charges financières. Les intérêts d'emprunt (6 000 €) se retirent avant l'impôt." }
@@ -1040,6 +1065,7 @@ QUESTIONS.push(
     cas: "CAS-U3-04", etape: 6, type: "calcul",
     question: "Calcule la capacité d'autofinancement (CAF).",
     reponse: { valeur: 59000, unite: "€", decimales: 0, tolerance: 1, signe: false },
+    fausses: [11000, 35000, 52000],
     erreurs: [
       { valeur: 11000, type: "notion", message: "Tu as retiré les dotations. Elles ne font sortir aucun argent : on les rajoute au résultat net." },
       { valeur: 35000, type: "notion", message: "C'est le résultat net seul. La CAF y rajoute les dotations aux amortissements, une charge qui ne sort pas d'argent." }
@@ -1054,6 +1080,7 @@ QUESTIONS.push(
     annexe: { titre: "Annexe 2 : situation financière", colonnes: ["", "Montant (€)"], lignes: [["Dettes financières", "150 000"], ["Capitaux propres", "180 000"], ["Annuité d'emprunt actuelle", "18 000"]] },
     question: "Calcule la capacité de remboursement : dettes financières divisées par CAF, en années (arrondi à 0,1).",
     reponse: { valeur: 2.5, unite: "ans", decimales: 1, tolerance: 0.05, signe: false },
+    fausses: [4.3, 2.1, 0.4],
     erreurs: [
       { valeur: 0.4, type: "notion", message: "Tu as divisé la CAF par les dettes. C'est l'inverse : dettes financières / CAF donne un nombre d'années." },
       { valeur: 8.3, type: "notion", message: "Tu as divisé par l'annuité d'emprunt. Le ratio se calcule avec la CAF de l'étape précédente." },
@@ -1078,6 +1105,7 @@ QUESTIONS.push(
     contexte: "Le projet coûte 120 000 €, financés à 100 % par un emprunt de 7 ans à 5 % (annuité constante de 20 738 €).",
     question: "Calcule le ratio d'endettement après le projet (arrondi à 0,01).",
     reponse: { valeur: 1.5, unite: "", decimales: 2, tolerance: 0.01, signe: false },
+    fausses: [0.83, 0.67, 2.17],
     explication: "Dettes financières après le projet = 150 000 + 120 000 = 270 000 €\nRatio d'endettement = [[dettes financières|capitaux propres]] = [[270 000|180 000]] = 1,5\nAvant le projet : [[150 000|180 000]] = 0,83.",
     surLaCopie: "Dettes après le projet = 150 000 + 120 000 = 270 000 €\nRatio d'endettement = [[270 000|180 000]] = 1,5\nLe ratio dépasse 1 : les dettes bancaires seraient supérieures aux capitaux propres. La banque peut demander un apport.",
     indice: "Ajoute le nouvel emprunt aux dettes, puis divise par les capitaux propres."
@@ -1105,6 +1133,7 @@ QUESTIONS.push(
     cas: "CAS-U3-05", etape: 1, type: "calcul",
     question: "Calcule la valeur du fonds de commerce (annexe 1).",
     reponse: { valeur: 287000, unite: "€", decimales: 0, tolerance: 1, signe: false },
+    fausses: [321000, 585714, 697000],
     explication: "Valeur du fonds = 410 000 × 70 % = 410 000 × 0,70 = 287 000 €\nLe fonds de commerce comprend la clientèle, l'enseigne, le droit au bail, le matériel et le stock commercial.",
     surLaCopie: "Valeur du fonds = 70 % du CA annuel HT = 410 000 × 0,70 = 287 000 €\nC'est une estimation selon l'usage de la profession : Mme Roche doit la confronter aux résultats du magasin.",
     indice: "70 % du CA annuel HT."
@@ -1114,6 +1143,7 @@ QUESTIONS.push(
     cas: "CAS-U3-05", etape: 2, type: "calcul",
     question: "Quel emprunt faut-il pour équilibrer le plan de financement ? Emplois : fonds, frais d'acte, BFR de démarrage. Ressources : apport personnel et emprunt.",
     reponse: { valeur: 220000, unite: "€", decimales: 0, tolerance: 1, signe: false },
+    fausses: [170000, 206000, 211000],
     explication: "Emplois = 287 000 + 9 000 + 14 000 = 310 000 €\nRessources connues = apport de 90 000 €\nEmprunt = 310 000 − 90 000 = 220 000 €\nUn plan de financement est équilibré quand emplois et ressources sont égaux.",
     surLaCopie: "Emplois = 287 000 + 9 000 + 14 000 = 310 000 €\nEmprunt = emplois − apport = 310 000 − 90 000 = 220 000 €\nLe plan est équilibré : l'apport finance environ 29 % du projet, la banque 71 %.",
     indice: "Additionne les emplois, retire l'apport : le reste est à emprunter."
@@ -1123,6 +1153,7 @@ QUESTIONS.push(
     cas: "CAS-U3-05", etape: 3, type: "calcul",
     question: "Calcule l'annuité constante d'un emprunt de 220 000 € sur 10 ans à 4 %, à l'euro près. Formule : capital × taux / (1 − (1 + taux)^−n).",
     reponse: { valeur: 27124, unite: "€", decimales: 0, tolerance: 1, signe: false },
+    fausses: [18324, 22000, 30800],
     erreurs: [
       { valeur: -18324, type: "notion", message: "Tu as calculé 1,04 puissance 10. L'exposant est −10 : 1,04^−10 ≈ 0,676, donc le dénominateur vaut environ 0,324." },
       { valeur: 18324, type: "notion", message: "Tu as calculé 1,04 puissance 10. L'exposant est −10 : 1,04^−10 ≈ 0,676, donc le dénominateur vaut environ 0,324." },
@@ -1138,6 +1169,7 @@ QUESTIONS.push(
     cas: "CAS-U3-05", etape: 4, type: "calcul",
     question: "Calcule les intérêts de la 1re année de cet emprunt.",
     reponse: { valeur: 8800, unite: "€", decimales: 0, tolerance: 1, signe: false },
+    fausses: [27124, 22000, 7920],
     erreurs: [ { valeur: 27124, type: "notion", message: "Tu as donné l'annuité entière. Elle contient aussi du capital remboursé : les intérêts, c'est 4 % du capital restant dû." } ],
     explication: "Intérêts de l'année 1 = capital restant dû × taux = 220 000 × 4 % = 8 800 €\nCapital remboursé la 1re année = 27 124 − 8 800 = 18 324 €. Seuls les intérêts sont une charge ; le capital remboursé ne l'est pas.",
     surLaCopie: "Intérêts = capital restant dû × taux = 220 000 × 4 % = 8 800 €\nCapital remboursé = 27 124 − 8 800 = 18 324 €\nSeuls les 8 800 € d'intérêts sont une charge et réduisent le résultat.",
@@ -1149,6 +1181,7 @@ QUESTIONS.push(
     contexte: "La CAF prévisionnelle du magasin repris est de 48 000 € par an.",
     question: "Quelle part de la CAF prévisionnelle l'annuité représente-t-elle ? (arrondi à 0,1 %)",
     reponse: { valeur: 56.5, unite: "%", decimales: 1, tolerance: 0.1, signe: false },
+    fausses: [18.3, 43.5, 48],
     explication: "Part de la CAF = [[annuité|CAF]] × 100 = [[27 124|48 000]] × 100 = 56,5 %\nLe magasin pourra rembourser, mais il restera 43,5 % de la CAF pour investir et faire face aux imprévus.",
     surLaCopie: "Part de la CAF = [[27 124|48 000]] × 100 = 56,5 %\nLa CAF couvre l'annuité et laisse 48 000 − 27 124 = 20 876 € par an pour investir et absorber un imprévu.\nLe projet est possible, mais serré.",
     indice: "Divise l'annuité par la CAF prévisionnelle."
@@ -1206,6 +1239,7 @@ QUESTIONS.push(
     cas: "CAS-U3-06", etape: 1, type: "calcul",
     question: "Calcule le marché potentiel annuel de la commune.",
     reponse: { valeur: 2019600, unite: "€ TTC", decimales: 0, tolerance: 1, signe: false },
+    fausses: [4039200, 3060000, 1040400],
     erreurs: [
       { valeur: 4039200, type: "notion", message: "C'est la dépense d'un cycle de 2 ans. Un porteur ne renouvelle ses lunettes que tous les 2 ans : divise par 2 pour avoir une année." },
       { valeur: 3060000, type: "notion", message: "Tu as compté tous les habitants. Seuls les porteurs de correction (66 %) achètent un équipement." }
@@ -1219,6 +1253,7 @@ QUESTIONS.push(
     cas: "CAS-U3-06", etape: 2, type: "calcul",
     question: "Calcule le marché net, après l'IDC et l'évasion commerciale (à l'euro près).",
     reponse: { valeur: 1672229, unite: "€ TTC", decimales: 0, tolerance: 1, signe: false },
+    fausses: [1858032, 1656072, 1817640],
     erreurs: [
       { valeur: 1858032, type: "notion", message: "Tu t'es arrêté à l'IDC. Il reste à retirer les 10 % d'évasion commerciale." },
       { valeur: 1817640, type: "notion", message: "Tu as oublié l'IDC. Le marché se corrige d'abord par l'IDC (92/100), puis par l'évasion." },
@@ -1233,6 +1268,7 @@ QUESTIONS.push(
     cas: "CAS-U3-06", etape: 3, type: "calcul",
     question: "Le magasin vise 12 % du marché net. Calcule son CA prévisionnel HT (à l'euro près).",
     reponse: { valeur: 167223, unite: "€ HT", decimales: 0, tolerance: 1, signe: false },
+    fausses: [200667, 240801, 160534],
     erreurs: [ { valeur: 200667, type: "ht-ttc" }, { valeur: 240801, type: "ht-ttc" } ],
     explication: "Part de marché = 1 672 229 × 0,12 = 200 667 € TTC\nEn HT : [[200 667|1,2]] = 167 223 € HT\nOn finit toujours par passer du TTC au HT : un CA d'entreprise se donne HT.",
     surLaCopie: "CA TTC = 1 672 229 × 0,12 = 200 667 €\nCA HT = [[200 667|1,2]] = 167 223 €\nAvec 12 % du marché net, le point de vente réaliserait 167 223 € HT. Il reste à comparer ce CA au seuil de rentabilité.",
@@ -1243,6 +1279,7 @@ QUESTIONS.push(
     cas: "CAS-U3-06", etape: 4, type: "calcul",
     question: "Combien de magasins d'optique y a-t-il pour 10 000 habitants dans la commune ? (arrondi à 0,1)",
     reponse: { valeur: 2.8, unite: "magasins", decimales: 1, tolerance: 0.05, signe: false },
+    fausses: [3.6, 3.1, 27.8],
     explication: "Densité = [[5|18 000]] × 10 000 = 2,8 magasins pour 10 000 habitants\nOn ramène toujours à 10 000 habitants pour comparer avec une référence.",
     surLaCopie: "Densité = [[5|18 000]] × 10 000 = 2,8 magasins pour 10 000 habitants\nLa référence du département est de 3 : la commune est un peu moins équipée que la moyenne, la concurrence y est modérée.",
     indice: "Magasins divisés par habitants, multipliés par 10 000."
@@ -1262,6 +1299,7 @@ QUESTIONS.push(
     contexte: "Pour le lancement, le magasin envoie 3 000 courriers à 0,70 € l'unité. Il espère un taux de réponse de 3,5 %.",
     question: "Combien de clients le magasin espère-t-il toucher grâce à ce courrier ?",
     reponse: { valeur: 105, unite: "clients", decimales: 0, tolerance: 0.5, signe: false },
+    fausses: [89, 86, 35],
     explication: "Clients attendus = 3 000 × 3,5 % = 3 000 × 0,035 = 105 clients",
     surLaCopie: "Clients attendus = 3 000 × 3,5 % = 105 clients\nCe nombre repose sur un taux de réponse espéré : le magasin comptera les courriers rapportés pour connaître le résultat réel.",
     indice: "Courriers envoyés multipliés par le taux de réponse."
@@ -1271,6 +1309,7 @@ QUESTIONS.push(
     cas: "CAS-U3-06", etape: 7, type: "calcul",
     question: "Quel est le coût moyen de l'action par client touché ?",
     reponse: { valeur: 20, unite: "€", decimales: 0, tolerance: 0.5, signe: false },
+    fausses: [29, 22, 74],
     erreurs: [
       { valeur: 0.7, type: "notion", message: "0,70 €, c'est le coût d'un courrier. On demande le coût par client touché : coût total de l'envoi divisé par les 105 clients." }
     ],
@@ -1284,6 +1323,7 @@ QUESTIONS.push(
     annexe: { titre: "Annexe 2 : prévisions du point de vente", colonnes: ["", "Valeur"], lignes: [["CA prévisionnel HT (étape 3)", "167 223 €"], ["Taux de marge sur coût variable", "55 %"], ["Charges fixes annuelles", "66 000 €"]] },
     question: "Calcule le seuil de rentabilité du point de vente, à l'euro près.",
     reponse: { valeur: 120000, unite: "€ HT", decimales: 0, tolerance: 1, signe: false },
+    fausses: [146667, 36300, 79200],
     erreurs: [
       { valeur: 146667, type: "notion", message: "Tu as divisé par 45 %, le taux de charges variables. Le seuil se calcule avec le taux de marge sur coût variable : 55 %." },
       { valeur: 36300, type: "notion", message: "Tu as multiplié les charges fixes par le taux de MCV. Le seuil s'obtient en divisant : charges fixes / taux de MCV." }
@@ -1324,6 +1364,7 @@ QUESTIONS.push(
     cas: "CAS-U3-07", etape: 1, type: "calcul",
     question: "Calcule le prix TTC de l'équipement.",
     reponse: { valeur: 43200, unite: "€ TTC", decimales: 0, tolerance: 1, signe: false },
+    fausses: [30000, 45000, 7200],
     erreurs: [ { valeur: 30000, type: "ht-ttc" } ],
     explication: "Prix TTC = 36 000 × 1,2 = 43 200 €\nLa TVA de 7 200 € est payée au fournisseur, puis récupérée sur la TVA collectée.",
     surLaCopie: "Prix TTC = 36 000 × 1,2 = 43 200 €\nC'est ce montant TTC qui sort de la trésorerie en mars. La TVA de 7 200 € est récupérée plus tard.",
@@ -1334,6 +1375,7 @@ QUESTIONS.push(
     cas: "CAS-U3-07", etape: 2, type: "calcul",
     question: "Calcule la trésorerie à la fin de janvier (annexe 1).",
     reponse: { valeur: 21000, unite: "€", decimales: 0, tolerance: 1, signe: true },
+    fausses: [27000, 6000, 23000],
     erreurs: [
       { valeur: 27000, type: "notion", message: "Il manque la TVA à reverser. C'est un décaissement du mois comme les autres." },
       { valeur: 6000, type: "notion", message: "C'est le solde du mois seul. La trésorerie de fin de mois part de la trésorerie au 1er janvier (15 000 €)." }
@@ -1347,6 +1389,7 @@ QUESTIONS.push(
     cas: "CAS-U3-07", etape: 3, type: "calcul",
     question: "Calcule la trésorerie à la fin de février.",
     reponse: { valeur: 25500, unite: "€", decimales: 0, tolerance: 1, signe: true },
+    fausses: [4500, 27500, 19500],
     explication: "Décaissements de février = 22 000 + 20 000 + 4 000 + 5 500 + 2 000 = 53 500 €\nSolde final = 21 000 + 58 000 − 53 500 = 25 500 €",
     surLaCopie: "Décaissements de février = 22 000 + 20 000 + 4 000 + 5 500 + 2 000 = 53 500 €\nTrésorerie fin février = 21 000 + 58 000 − 53 500 = 25 500 €\nElle progresse encore, de 4 500 € sur le mois.",
     indice: "Le solde de fin janvier est le solde de début de février."
@@ -1356,6 +1399,7 @@ QUESTIONS.push(
     cas: "CAS-U3-07", etape: 4, type: "calcul",
     question: "Calcule la trésorerie à la fin de mars, après l'achat de l'équipement.",
     reponse: { valeur: -10200, unite: "€", decimales: 0, tolerance: 1, signe: true },
+    fausses: [-3000, 33000, 10200],
     erreurs: [
       { valeur: -3000, type: "ht-ttc", message: "Tu as pris l'équipement hors taxe. Le magasin paie le prix TTC : c'est lui qui sort de la trésorerie." },
       { valeur: 33000, type: "notion", message: "Il manque l'équipement acheté en mars. Ajoute son prix TTC aux décaissements du mois." },
@@ -1371,6 +1415,7 @@ QUESTIONS.push(
     cas: "CAS-U3-07", etape: 5, type: "calcul",
     question: "Calcule la dotation aux amortissements de l'exercice, sachant que l'équipement est amorti en linéaire sur 6 ans à partir de sa mise en service le 1er mars (exercice clos le 31 décembre).",
     reponse: { valeur: 5000, unite: "€", decimales: 0, tolerance: 1, signe: false },
+    fausses: [6000, 4500, 7200],
     erreurs: [
       { valeur: 6000, type: "notion", message: "C'est une année pleine sur le HT, ou 10 mois sur le TTC. On amortit le prix HT, au prorata des 10 mois depuis le 1er mars." },
       { valeur: 4500, type: "notion", message: "Tu as compté 9 mois. De mars à décembre inclus, l'équipement sert 10 mois." },
@@ -1394,6 +1439,7 @@ QUESTIONS.push(
     cas: "CAS-U3-07", etape: 7, type: "calcul",
     question: "Calcule la trésorerie à la fin de mars si le magasin finance l'équipement par un emprunt de 36 000 € versé en mars (avant toute mensualité).",
     reponse: { valeur: 25800, unite: "€", decimales: 0, tolerance: 1, signe: true },
+    fausses: [-46200, 36000, 18600],
     explication: "Solde de mars sans emprunt = −10 200 €\nSolde avec l'emprunt = −10 200 + 36 000 = 25 800 €\nL'emprunt est un encaissement : il compense l'achat de l'équipement.",
     surLaCopie: "Trésorerie fin mars = −10 200 + 36 000 = 25 800 €\nL'emprunt est un encaissement : il évite le découvert. Les mensualités s'ajouteront ensuite aux décaissements.",
     indice: "L'emprunt versé est un encaissement de plus en mars."
@@ -1436,6 +1482,7 @@ QUESTIONS.push(
     cas: "CAS-U3-08", etape: 2, type: "calcul",
     question: "Exprime l'ancienneté de M. Bastien en années (6 ans et 3 mois).",
     reponse: { valeur: 6.25, unite: "ans", decimales: 2, tolerance: 0.01, signe: false },
+    fausses: [6.3, 6.03, 6.33],
     explication: "Ancienneté = 6 + [[3|12]] = 6 + 0,25 = 6,25 ans\nLes mois comptent proportionnellement dans le calcul de l'indemnité.",
     indice: "3 mois, c'est 3/12 d'année."
   },
@@ -1444,6 +1491,7 @@ QUESTIONS.push(
     cas: "CAS-U3-08", etape: 3, type: "calcul",
     question: "Calcule l'indemnité légale de licenciement de M. Bastien, sachant qu'elle vaut un quart de mois de salaire par année d'ancienneté (jusqu'à 10 ans).",
     reponse: { valeur: 3750, unite: "€", decimales: 0, tolerance: 1, signe: false },
+    fausses: [5000, 3600, 15000],
     erreurs: [ { valeur: 5000, type: "notion", message: "Tu as pris un tiers de mois par année. Jusqu'à 10 ans d'ancienneté, c'est un quart de mois." }, { valeur: 3600, type: "notion", message: "Tu as compté seulement les années entières. Les 3 mois comptent au prorata (6,25 ans)." } ],
     explication: "Indemnité = ancienneté × [[1|4]] × salaire mensuel\n= 6,25 × [[1|4]] × 2 400 = 1,5625 × 2 400 = 3 750 €\nC'est le plancher de l'indemnité de rupture conventionnelle.",
     surLaCopie: "Indemnité légale = [[1|4]] × 2 400 × 6,25 = 3 750 €\nL'indemnité de rupture conventionnelle ne peut pas être inférieure à ce montant : la négociation part de 3 750 €.",
@@ -1464,6 +1512,7 @@ QUESTIONS.push(
     cas: "CAS-U3-08", etape: 5, type: "calcul",
     question: "Calcule l'indemnité légale si M. Bastien avait 12 ans d'ancienneté : un quart de mois par année jusqu'à 10 ans, puis un tiers de mois par année au-delà. Salaire de 2 400 €.",
     reponse: { valeur: 7600, unite: "€", decimales: 0, tolerance: 1, signe: false },
+    fausses: [7200, 6700, 6000],
     erreurs: [ { valeur: 7200, type: "notion", message: "Tu as gardé le quart de mois pour les 12 années. Au-delà de 10 ans, c'est un tiers de mois par année." } ],
     explication: "10 premières années : 10 × [[1|4]] = 2,5 mois\n2 années suivantes : 2 × [[1|3]] = 0,667 mois\nTotal = 3,1667 mois × 2 400 = 7 600 €\nAu-delà de 10 ans, chaque année compte davantage.",
     surLaCopie: "10 premières années : [[1|4]] × 2 400 × 10 = 6 000 €\n2 années suivantes : [[1|3]] × 2 400 × 2 = 1 600 €\nIndemnité légale = 6 000 + 1 600 = 7 600 €",
@@ -1531,6 +1580,7 @@ QUESTIONS.push(
     cas: "CAS-U3-09", etape: 3, type: "calcul",
     question: "Le salarié a plus de 2 ans d'ancienneté : le préavis légal est de 2 mois. S'il en est dispensé, quelle indemnité compensatrice brute faut-il lui verser ?",
     reponse: { valeur: 4200, unite: "€ brut", decimales: 0, tolerance: 1, signe: false },
+    fausses: [2100, 6300, 4620],
     explication: "Indemnité compensatrice = 2 mois × 2 100 = 4 200 € brut\nElle remplace le salaire que le salarié aurait perçu s'il avait travaillé pendant le préavis.",
     surLaCopie: "Le salarié a plus de 2 ans d'ancienneté : le préavis légal est de 2 mois.\nIndemnité compensatrice = 2 × 2 100 = 4 200 € brut\nL'employeur la doit, car c'est lui qui dispense le salarié de travailler.",
     indice: "Le salaire de 2 mois."
@@ -1540,6 +1590,7 @@ QUESTIONS.push(
     cas: "CAS-U3-09", etape: 4, type: "calcul",
     question: "Calcule l'indemnité légale de licenciement (un quart de mois de salaire par année d'ancienneté), à 0,01 € près.",
     reponse: { valeur: 1968.75, unite: "€", decimales: 2, tolerance: 0.02, signe: false },
+    fausses: [1575, 2625, 2100],
     erreurs: [ { valeur: 1575, type: "notion", message: "Tu as compté 3 années entières. Les 9 mois comptent au prorata (3,75 ans)." } ],
     explication: "Ancienneté = 3 + [[9|12]] = 3,75 ans\nIndemnité = 3,75 × [[1|4]] × 2 100 = 0,9375 × 2 100 = 1 968,75 €",
     surLaCopie: "Ancienneté = 3 + [[9|12]] = 3,75 ans\nIndemnité légale = [[1|4]] × 2 100 × 3,75 = 1 968,75 €\nElle est due, car le licenciement n'est pas fondé sur une faute grave.",
@@ -1550,6 +1601,7 @@ QUESTIONS.push(
     cas: "CAS-U3-09", etape: 5, type: "calcul",
     question: "Calcule le coût brut total du licenciement si le salarié est dispensé de son préavis (indemnité compensatrice + indemnité de licenciement), hors cotisations et congés payés.",
     reponse: { valeur: 6168.75, unite: "€ brut", decimales: 2, tolerance: 0.02, signe: false },
+    fausses: [4068.75, 5058.38, 5775],
     explication: "Coût brut = 4 200 + 1 968,75 = 6 168,75 €\nLes cotisations patronales sur l'indemnité compensatrice s'ajoutent à ce chiffre.",
     surLaCopie: "Coût brut = indemnité compensatrice + indemnité de licenciement = 4 200 + 1 968,75 = 6 168,75 €\nC'est près de 3 mois de salaire brut à prévoir en trésorerie, sans compter les cotisations et les congés payés.",
     indice: "Additionne les deux montants des étapes précédentes."
@@ -1605,6 +1657,7 @@ QUESTIONS.push(
     cas: "CAS-U3-10", etape: 1, type: "calcul",
     question: "Quel pourcentage du capital M. Imbert détient-il ?",
     reponse: { valeur: 60, unite: "%", decimales: 0, tolerance: 0.5, signe: false },
+    fausses: [40, 67, 150],
     explication: "Part de M. Imbert = [[18 000|30 000]] × 100 = 60 %\nMme Sorel détient les 40 % restants : [[12 000|30 000]] = 40 %.",
     surLaCopie: "Part de M. Imbert = [[18 000|30 000]] × 100 = 60 %\nIl détient plus de la moitié du capital : comme gérant de SARL, il serait majoritaire, ce qui décide de son statut social.",
     indice: "Son apport divisé par le capital total."
@@ -1635,6 +1688,7 @@ QUESTIONS.push(
     annexe: { titre: "Annexe 2 : cotisations (taux simplifiés, en % de la rémunération nette)", colonnes: ["", "Taux"], lignes: [["Gérant majoritaire de SARL (non salarié)", "45 %"], ["Président de SAS (assimilé salarié)", "80 %"]] },
     question: "Calcule l'écart annuel de cotisations sociales entre un président de SAS (assimilé salarié) et un gérant majoritaire de SARL (travailleur non salarié), pour 24 000 € de rémunération nette.",
     reponse: { valeur: 8400, unite: "€", decimales: 0, tolerance: 1, signe: false },
+    fausses: [19200, 10800, 6000],
     explication: "Cotisations SARL = 24 000 × 0,45 = 10 800 €\nCotisations SAS = 24 000 × 0,80 = 19 200 €\nÉcart = 19 200 − 10 800 = 8 400 € par an\nCes taux sont simplifiés pour l'exercice.",
     surLaCopie: "SARL : 24 000 × 0,45 = 10 800 €. SAS : 24 000 × 0,80 = 19 200 €\nÉcart = 19 200 − 10 800 = 8 400 € par an\nLa SARL coûte moins cher en cotisations, mais la protection sociale du gérant est un peu moindre.",
     indice: "Calcule les deux montants de cotisations, puis fais la différence."
@@ -1663,6 +1717,7 @@ QUESTIONS.push(
     cas: "CAS-U3-10", etape: 7, type: "calcul",
     question: "M. Imbert voudrait détenir 75 % des parts (la majorité des statuts pour les modifier) en ajoutant un apport (le capital augmente d'autant). Quel apport supplémentaire lui faut-il ?",
     reponse: { valeur: 18000, unite: "€", decimales: 0, tolerance: 1, signe: false },
+    fausses: [4500, 6000, 14000],
     erreurs: [ { valeur: 4500, type: "notion", message: "Tu as oublié que l'apport augmente aussi le capital total : la part se calcule sur le nouveau capital." } ],
     explication: "Soit x l'apport en plus : [[18 000 + x|30 000 + x]] = 0,75\n18 000 + x = 22 500 + 0,75 x\n0,25 x = 4 500, donc x = [[4 500|0,25]] = 18 000 €\nCe n'est pas 4 500 € : l'apport augmente aussi le capital total.",
     surLaCopie: "Soit x l'apport supplémentaire : [[18 000 + x|30 000 + x]] = 0,75\n18 000 + x = 22 500 + 0,75x, donc 0,25x = 4 500 et x = 18 000 €\nM. Imbert détiendrait alors 36 000 € sur 48 000 €, soit 75 % du capital.",
@@ -1701,6 +1756,7 @@ QUESTIONS.push(
     cas: "CAS-U3-11", etape: 2, type: "calcul",
     question: "Calcule le résultat actuel du magasin (avant franchise).",
     reponse: { valeur: 40000, unite: "€", decimales: 0, tolerance: 1, signe: true },
+    fausses: [-40000, 200000, 80000],
     explication: "Marge sur coût variable = 400 000 × 0,60 = 240 000 €\nRésultat = 240 000 − 200 000 = 40 000 €",
     surLaCopie: "Marge sur coût variable (MCV) = 400 000 × 0,60 = 240 000 €\nRésultat = MCV − charges fixes = 240 000 − 200 000 = 40 000 €\nLe magasin est bénéficiaire : ce résultat sert de point de comparaison pour la franchise.",
     indice: "MCV moins charges fixes."
@@ -1710,6 +1766,7 @@ QUESTIONS.push(
     cas: "CAS-U3-11", etape: 3, type: "calcul",
     question: "Calcule le CA prévu avec l'enseigne.",
     reponse: { valeur: 460000, unite: "€ HT", decimales: 0, tolerance: 1, signe: false },
+    fausses: [415000, 340000, 470588],
     explication: "CA prévu = 400 000 × 1,15 = 460 000 € HT",
     surLaCopie: "CA prévu = 400 000 × 1,15 = 460 000 € HT\nCette hausse de 60 000 € est une prévision, pas une garantie du réseau.",
     indice: "Une hausse de 15 % : multiplie par 1,15."
@@ -1719,6 +1776,7 @@ QUESTIONS.push(
     cas: "CAS-U3-11", etape: 4, type: "calcul",
     question: "Calcule le total des redevances annuelles (enseigne et publicité) sur le CA prévu.",
     reponse: { valeur: 23000, unite: "€", decimales: 0, tolerance: 1, signe: false },
+    fausses: [18400, 20000, 4600],
     explication: "Taux total des redevances = 4 % + 1 % = 5 %\nRedevances = 460 000 × 0,05 = 23 000 €\nElles sont proportionnelles au CA : ce sont des charges variables.",
     surLaCopie: "Redevances = 460 000 × (4 % + 1 %) = 23 000 € par an\nElles augmentent avec le CA : je les classe en charges variables.",
     indice: "Additionne les deux pourcentages, puis applique-les au CA prévu."
@@ -1728,6 +1786,7 @@ QUESTIONS.push(
     cas: "CAS-U3-11", etape: 5, type: "calcul",
     question: "Calcule le taux de marge sur coût variable une fois les redevances payées.",
     reponse: { valeur: 58, unite: "%", decimales: 0, tolerance: 0.5, signe: false },
+    fausses: [68, 59, 60],
     explication: "Taux de MCV net = 63 % − 5 % = 58 %\nLes redevances s'ajoutent aux charges variables : elles réduisent le taux de MCV de 5 points.",
     surLaCopie: "Taux de MCV net = 63 % − 5 % = 58 %\nLes redevances effacent le gain des achats groupés : le taux net est inférieur de 2 points au taux actuel (60 %).",
     indice: "Les redevances sont variables : retire-les du taux."
@@ -1737,6 +1796,7 @@ QUESTIONS.push(
     cas: "CAS-U3-11", etape: 6, type: "calcul",
     question: "Calcule les charges fixes avec la franchise (charges actuelles + amortissement annuel du droit d'entrée).",
     reponse: { valeur: 204000, unite: "€", decimales: 0, tolerance: 1, signe: false },
+    fausses: [220000, 196000, 202000],
     erreurs: [ { valeur: 220000, type: "notion", message: "Tu as ajouté tout le droit d'entrée. Il est amorti sur 5 ans : 20 000 divisés par 5 par an." } ],
     explication: "Amortissement du droit d'entrée = [[20 000|5]] = 4 000 € par an\nCharges fixes = 200 000 + 4 000 = 204 000 €",
     surLaCopie: "Amortissement du droit d'entrée = [[20 000|5]] = 4 000 € par an\nCharges fixes = 200 000 + 4 000 = 204 000 €\nLe droit d'entrée est payé en une fois, mais son coût est réparti sur 5 ans.",
@@ -1747,6 +1807,7 @@ QUESTIONS.push(
     cas: "CAS-U3-11", etape: 7, type: "calcul",
     question: "Calcule le résultat prévisionnel avec la franchise.",
     reponse: { valeur: 62800, unite: "€", decimales: 0, tolerance: 1, signe: true },
+    fausses: [85800, 66800, 74100],
     erreurs: [ { valeur: 85800, type: "notion", message: "Tu as oublié les redevances (5 % du CA) : utilise le taux de marge sur coût variable net de 58 %." } ],
     explication: "MCV = 460 000 × 0,58 = 266 800 €\nRésultat = 266 800 − 204 000 = 62 800 €\nContre 40 000 € aujourd'hui : + 22 800 €, soit + 57 %.",
     surLaCopie: "Marge sur coût variable = 460 000 × 0,58 = 266 800 €\nRésultat = 266 800 − 204 000 = 62 800 €\nC'est 22 800 € de plus qu'aujourd'hui, à condition de réaliser les 15 % de CA en plus.",
@@ -1757,6 +1818,7 @@ QUESTIONS.push(
     cas: "CAS-U3-11", etape: 8, type: "calcul",
     question: "Quel CA minimal faut-il avec la franchise pour retrouver le résultat actuel de 40 000 € ? (à l'euro près)",
     reponse: { valeur: 420690, unite: "€ HT", decimales: 0, tolerance: 1, signe: false },
+    fausses: [387302, 413793, 448276],
     erreurs: [ { valeur: 387302, type: "notion", message: "Tu as oublié les redevances (5 % du CA) : utilise le taux de marge sur coût variable net de 58 %." } ],
     explication: "Il faut une MCV de 204 000 + 40 000 = 244 000 €\nCA = [[244 000|0,58]] = 420 689,66 €, soit 420 690 € HT\nC'est + 5,2 % par rapport au CA actuel : [[420 690 − 400 000|400 000]].",
     surLaCopie: "Marge sur coût variable nécessaire = 204 000 + 40 000 = 244 000 €\nCA minimal = [[244 000|0,58]] = 420 690 € HT\nIl faut au moins 5,2 % de CA en plus pour que la franchise rapporte autant que la situation actuelle.",
@@ -1794,6 +1856,7 @@ QUESTIONS.push(
     cas: "CAS-U3-12", etape: 1, type: "calcul",
     question: "Calcule le taux de marque commercial (marge commerciale / ventes HT).",
     reponse: { valeur: 61, unite: "%", decimales: 0, tolerance: 0.5, signe: false },
+    fausses: [62, 63, 39],
     erreurs: [ { valeur: 156.4, type: "marque-marge" } ],
     explication: "Coût d'achat des marchandises vendues = 228 000 + 36 000 − 30 000 = 234 000 €\nMarge commerciale = 600 000 − 234 000 = 366 000 €\nTaux de marque = [[366 000|600 000]] × 100 = 61 %",
     surLaCopie: "Coût d'achat des marchandises vendues = 228 000 + 36 000 − 30 000 = 234 000 €\nMarge commerciale = 600 000 − 234 000 = 366 000 €\nTaux de marque = [[366 000|600 000]] × 100 = 61 %. Sur 100 € de ventes HT, le magasin garde 61 € de marge.",
@@ -1804,6 +1867,7 @@ QUESTIONS.push(
     cas: "CAS-U3-12", etape: 2, type: "calcul",
     question: "Calcule l'excédent brut d'exploitation (EBE) d'Optique Reflets.",
     reponse: { valeur: 54000, unite: "€", decimales: 0, tolerance: 1, signe: true },
+    fausses: [66000, 26000, 244000],
     explication: "Valeur ajoutée = 366 000 − 110 000 = 256 000 €\nEBE = 256 000 − 12 000 − 190 000 = 54 000 €",
     surLaCopie: "Valeur ajoutée = 366 000 − 110 000 = 256 000 €\nEBE = 256 000 − 12 000 − 190 000 = 54 000 €\nL'EBE ne représente que 9 % des ventes : le personnel absorbe près des trois quarts de la valeur ajoutée.",
     indice: "Marge commerciale moins charges externes, impôts, taxes et personnel."
@@ -1813,6 +1877,7 @@ QUESTIONS.push(
     cas: "CAS-U3-12", etape: 3, type: "calcul",
     question: "Calcule le résultat net.",
     reponse: { valeur: 14000, unite: "€", decimales: 0, tolerance: 1, signe: true },
+    fausses: [19000, 21000, 9000],
     explication: "Résultat d'exploitation = 54 000 − 28 000 = 26 000 €\nRésultat courant avant impôts = 26 000 − 7 000 = 19 000 €\nRésultat net = 19 000 − 5 000 = 14 000 €",
     surLaCopie: "Résultat d'exploitation = 54 000 − 28 000 = 26 000 €\nRésultat net = 26 000 − 7 000 − 5 000 = 14 000 €\nLe magasin est bénéficiaire, mais ce résultat ne représente que 2,3 % des ventes.",
     indice: "Retire de l'EBE les dotations, les charges financières, puis l'impôt."
@@ -1822,6 +1887,7 @@ QUESTIONS.push(
     cas: "CAS-U3-12", etape: 4, type: "calcul",
     question: "Calcule la capacité d'autofinancement (CAF) d'Optique Reflets.",
     reponse: { valeur: 42000, unite: "€", decimales: 0, tolerance: 1, signe: false },
+    fausses: [14000, 47000, 28000],
     erreurs: [ { valeur: 14000, type: "notion", message: "C'est le résultat net. La CAF s'obtient en ajoutant les dotations aux amortissements, qui ne sortent pas d'argent." } ],
     explication: "CAF = résultat net + dotations aux amortissements = 14 000 + 28 000 = 42 000 €",
     surLaCopie: "CAF = résultat net + dotations aux amortissements = 14 000 + 28 000 = 42 000 €\nL'activité dégage 42 000 € pour rembourser les emprunts et investir, trois fois plus que le résultat net.",
@@ -1833,6 +1899,7 @@ QUESTIONS.push(
     annexe: { titre: "Annexe 2 : bilan fonctionnel (en €)", colonnes: ["", "Montant (€)"], lignes: [["Emplois stables", "260 000"], ["Ressources stables", "290 000"], ["Stocks", "30 000"], ["Créances clients", "12 000"], ["Dettes fournisseurs", "42 000"], ["Dettes fiscales et sociales", "20 000"], ["Trésorerie active", "52 000"], ["Concours bancaires courants", "2 000"]] },
     question: "Calcule le fonds de roulement net global (FRNG) d'Optique Reflets.",
     reponse: { valeur: 30000, unite: "€", decimales: 0, tolerance: 1, signe: true },
+    fausses: [-30000, 550000, 50000],
     explication: "FRNG = ressources stables − emplois stables = 290 000 − 260 000 = 30 000 €",
     surLaCopie: "FRNG = ressources stables − emplois stables = 290 000 − 260 000 = 30 000 €\nLes ressources stables financent tous les investissements et laissent 30 000 € pour l'exploitation.",
     indice: "Ressources stables moins emplois stables."
@@ -1842,6 +1909,7 @@ QUESTIONS.push(
     cas: "CAS-U3-12", etape: 6, type: "calcul",
     question: "Calcule le besoin en fonds de roulement (BFR), avec son signe.",
     reponse: { valeur: -20000, unite: "€", decimales: 0, tolerance: 1, signe: true },
+    fausses: [20000, 104000, -16000],
     explication: "BFR = (stocks + créances clients) − (dettes fournisseurs + dettes fiscales et sociales)\n= (30 000 + 12 000) − (42 000 + 20 000) = 42 000 − 62 000 = −20 000 €\nUn BFR négatif : les dettes d'exploitation financent plus que les stocks et créances.",
     surLaCopie: "BFR = (30 000 + 12 000) − (42 000 + 20 000) = −20 000 €\nLes dettes d'exploitation dépassent les stocks et les créances : le cycle d'exploitation apporte 20 000 € de trésorerie au lieu d'en consommer.",
     indice: "Actif circulant d'exploitation moins dettes d'exploitation : le résultat peut être négatif."
@@ -1851,6 +1919,7 @@ QUESTIONS.push(
     cas: "CAS-U3-12", etape: 7, type: "calcul",
     question: "Calcule la trésorerie nette, avec son signe.",
     reponse: { valeur: 50000, unite: "€", decimales: 0, tolerance: 1, signe: true },
+    fausses: [10000, 54000, -50000],
     explication: "Trésorerie nette = FRNG − BFR = 30 000 − (−20 000) = 50 000 €\nVérification : trésorerie active − concours bancaires = 52 000 − 2 000 = 50 000 €",
     surLaCopie: "Trésorerie nette = FRNG − BFR = 30 000 − (−20 000) = 50 000 €\nVérification : 52 000 − 2 000 = 50 000 €\nLa trésorerie est confortable : le magasin peut payer ses échéances.",
     indice: "Soustraire un nombre négatif revient à ajouter."
@@ -1861,6 +1930,7 @@ QUESTIONS.push(
     annexe: { titre: "Annexe 3 : répartition des charges (en €)", colonnes: ["", "Montant (€)"], lignes: [["Charges variables : coût d'achat des marchandises vendues", "234 000"], ["Charges variables : frais de paiement et commissions", "18 000"], ["Charges fixes (autres charges externes hors frais de paiement : 92 000 ; impôts et taxes ; personnel ; dotations ; charges financières)", "329 000"]] },
     question: "Calcule le seuil de rentabilité du magasin, à l'euro près.",
     reponse: { valeur: 567241, unite: "€ HT", decimales: 0, tolerance: 1, signe: false },
+    fausses: [783333, 581000, 190820],
     erreurs: [ { valeur: 190820, type: "notion", message: "Tu as multiplié les charges fixes par le taux. Un seuil de rentabilité se calcule en divisant." }, { valeur: 783333, type: "notion", message: "Tu as divisé par le taux de charges variables. Il faut diviser par le taux de marge sur coût variable." } ],
     explication: "Marge sur coût variable = 600 000 − 252 000 = 348 000 €\nTaux de MCV = [[348 000|600 000]] = 0,58, soit 58 %\nSeuil de rentabilité = [[329 000|0,58]] = 567 241 € HT",
     surLaCopie: "Marge sur coût variable (MCV) = 600 000 − (234 000 + 18 000) = 348 000 €, soit un taux de [[348 000|600 000]] = 0,58\nSeuil de rentabilité = [[329 000|0,58]] = 567 241 € HT\nLe seuil représente 94,5 % du CA : le magasin est rentable, mais sa marge de sécurité est très faible.",
@@ -2004,6 +2074,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Un magasin envoie 4 000 courriers à ses clients. 140 d'entre eux viennent en magasin avec le courrier. Calcule le taux de réponse.",
     reponse: { valeur: 3.5, unite: "%", decimales: 1, tolerance: 0.05, signe: false },
+    fausses: [28.6, 3.6, 35],
     erreurs: [
       { valeur: 28.6, type: "notion", message: "Tu as divisé les courriers par les réponses. Le taux de réponse se calcule avec les réponses au numérateur : 140 sur 4 000." },
       { valeur: 3.6, type: "notion", message: "Tu as divisé par 3 860, les courriers sans réponse. Le taux se calcule sur tous les courriers envoyés : 4 000." }
@@ -2017,6 +2088,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Une campagne de 1 800 € touche 600 personnes et amène 45 nouveaux clients. Calcule le coût d'acquisition d'un nouveau client.",
     reponse: { valeur: 40, unite: "€", decimales: 0, tolerance: 0.5, signe: false },
+    fausses: [3, 13, 120],
     erreurs: [
       { valeur: 3, type: "notion", message: "C'est le coût par personne touchée (1 800 ÷ 600). Le coût d'acquisition se calcule par nouveau client : divise par 45." },
       { valeur: 0.025, type: "notion", message: "Tu as divisé les clients par le budget. Il faut diviser le budget par le nombre de nouveaux clients." }
@@ -2030,6 +2102,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Un jour de semaine, 5 000 personnes passent devant le magasin, 400 y entrent et 120 achètent. Calcule le taux de transformation.",
     reponse: { valeur: 30, unite: "%", decimales: 0, tolerance: 0.5, signe: false },
+    fausses: [2, 8, 43],
     erreurs: [
       { valeur: 2.4, type: "notion", message: "Tu as divisé les acheteurs par les passants. Le taux de transformation compare les acheteurs aux personnes entrées dans le magasin." },
       { valeur: 8, type: "notion", message: "C'est le taux d'entrée (400 entrées sur 5 000 passants). Le taux de transformation, lui, part des entrées." }
@@ -2043,6 +2116,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Une action de communication coûte 1 500 € et génère 4 200 € de marge brute. Calcule sa rentabilité : (gain − coût) ÷ coût, en %.",
     reponse: { valeur: 180, unite: "%", decimales: 0, tolerance: 0.5, signe: false },
+    fausses: [280, 64, 36],
     erreurs: [
       { valeur: 280, type: "notion", message: "Tu as divisé la marge par le coût (4 200 ÷ 1 500). Il faut d'abord retirer le coût de la marge pour obtenir le gain réel." },
       { valeur: 2700, type: "notion", message: "2 700 € est le gain en euros (4 200 − 1 500). La question demande un pourcentage : divise-le par le coût." }
@@ -2056,6 +2130,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Pour une promotion, une monture à 150 € TTC (TVA 20 %) est remise de 20 %. Son prix d'achat est de 50 € HT. Calcule le taux de marque après remise.",
     reponse: { valeur: 50, unite: "%", decimales: 0, tolerance: 0.5, signe: false },
+    fausses: [100, 58, 60],
     erreurs: [
       { valeur: 100, type: "marque-marge", message: "100 % est le taux de marge (marge ÷ prix d'achat). Le taux de marque se calcule sur le prix de vente HT." },
       { valeur: 58, type: "ht-ttc", message: "Tu as calculé la marge avec le prix TTC (120 − 50). La marge se calcule hors taxes : retire d'abord la TVA du prix remisé." }
@@ -2108,6 +2183,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Un opticien est embauché en CDD de 6 mois à 1 900 € brut par mois. À la fin du contrat, il a droit à l'indemnité de fin de contrat (10 % de la rémunération brute totale). Calcule-la.",
     reponse: { valeur: 1140, unite: "€", decimales: 0, tolerance: 0.5, signe: false },
+    fausses: [190, 950, 1254],
     erreurs: [
       { valeur: 190, type: "notion", message: "Tu as pris 10 % d'un seul mois. L'indemnité se calcule sur toute la rémunération brute du contrat : 6 mois." },
       { valeur: 12540, type: "notion", message: "Tu as ajouté l'indemnité à la rémunération totale. La question demande seulement l'indemnité, soit 10 % de la rémunération." }
@@ -2133,6 +2209,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Une salariée a travaillé 8 mois dans l'année de référence. Combien de jours ouvrables de congés payés a-t-elle acquis ? (2,5 jours ouvrables par mois travaillé)",
     reponse: { valeur: 20, unite: "jours", decimales: 0, tolerance: 0.5, signe: false },
+    fausses: [17, 24, 30],
     erreurs: [
       { valeur: 17, type: "notion", message: "Tu as compté en jours ouvrés (2,08 par mois). Ici on demande des jours ouvrables, à 2,5 par mois." },
       { valeur: 24, type: "notion", message: "Tu as compté 3 jours par mois. Le droit est de 2,5 jours ouvrables par mois travaillé." }
@@ -2154,6 +2231,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Un salarié à 35 h fait 6 heures supplémentaires dans la semaine. Son taux horaire brut est de 12 €. Les 6 heures sont majorées de 25 %. Calcule la rémunération brute de ces 6 heures.",
     reponse: { valeur: 90, unite: "€", decimales: 0, tolerance: 0.5, signe: false },
+    fausses: [72, 108, 18],
     erreurs: [
       { valeur: 72, type: "notion", message: "Tu as payé les 6 heures au taux normal. Elles doivent être majorées de 25 %." },
       { valeur: 108, type: "notion", message: "Tu as appliqué 50 %. Les 8 premières heures supplémentaires sont majorées de 25 %, et ici il n'y en a que 6." }
@@ -2228,6 +2306,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Un opticien vend son magasin pour un prix de 180 000 €. Le chiffre d'affaires HT annuel moyen des trois dernières années est de 240 000 €. Quel pourcentage du chiffre d'affaires le prix représente-t-il ?",
     reponse: { valeur: 75, unite: "%", decimales: 0, tolerance: 0.5, signe: false },
+    fausses: [133, 25, 57],
     erreurs: [
       { valeur: 133, type: "notion", message: "Tu as divisé le chiffre d'affaires par le prix. Il faut diviser le prix par le chiffre d'affaires." }
     ],
@@ -2307,6 +2386,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Le marché net d'une zone est de 1 200 000 € HT. Un magasin y réalise 150 000 € HT de chiffre d'affaires. Calcule sa part de marché.",
     reponse: { valeur: 12.5, unite: "%", decimales: 1, tolerance: 0.05, signe: false },
+    fausses: [8, 11.1, 14.3],
     erreurs: [
       { valeur: 8, type: "notion", message: "Tu as divisé le marché par le chiffre d'affaires du magasin. La part de marché est le chiffre d'affaires du magasin divisé par le marché." }
     ],
@@ -2350,6 +2430,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Une monture est achetée 60 € HT. L'opticien applique un coefficient de 2,5 sur le prix d'achat HT pour obtenir le prix de vente HT, puis ajoute la TVA à 20 %. Calcule le prix de vente TTC.",
     reponse: { valeur: 180, unite: "€", decimales: 0, tolerance: 0.5, signe: false },
+    fausses: [150, 162, 140],
     erreurs: [
       { valeur: 150, type: "ht-ttc", message: "150 € est le prix de vente HT. Il reste à ajouter la TVA de 20 % pour obtenir le prix TTC que paie le client." }
     ],
@@ -2362,6 +2443,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Une monture est vendue 300 € TTC (TVA 20 %) et achetée 100 € HT. Calcule le coefficient multiplicateur appliqué au prix d'achat HT pour obtenir le prix de vente TTC.",
     reponse: { valeur: 3, unite: "", decimales: 1, tolerance: 0.05, signe: false },
+    fausses: [2.5, 2.3, 2],
     erreurs: [
       { valeur: 2.5, type: "ht-ttc", message: "Tu as divisé le prix de vente HT (250 €) par l'achat. Ici le coefficient demandé part du prix de vente TTC : 300 ÷ 100." }
     ],
@@ -2374,6 +2456,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Un verre est acheté 120 € HT et vendu 200 € HT. Calcule le taux de marge, en pourcentage du prix d'achat HT (une décimale).",
     reponse: { valeur: 66.7, unite: "%", decimales: 1, tolerance: 0.05, signe: false },
+    fausses: [40, 60, 166.7],
     erreurs: [
       { valeur: 40, type: "marque-marge", message: "40 % est le taux de marque (marge ÷ prix de vente). Le taux de marge se calcule sur le prix d'achat." }
     ],
@@ -2386,6 +2469,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Un opticien veut un taux de marque de 40 % sur une monture achetée 90 € HT. Calcule le prix de vente HT.",
     reponse: { valeur: 150, unite: "€", decimales: 0, tolerance: 0.5, signe: false },
+    fausses: [126, 144, 110],
     erreurs: [
       { valeur: 126, type: "marque-marge", message: "Tu as ajouté 40 % au prix d'achat : c'est un taux de marge. Un taux de marque de 40 % se calcule sur le prix de vente." }
     ],
@@ -2423,6 +2507,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Un magasin réalise 350 000 € de chiffre d'affaires HT avec 245 000 € de charges variables et 84 000 € de charges fixes. Calcule son seuil de rentabilité.",
     reponse: { valeur: 280000, unite: "€", decimales: 0, tolerance: 1, signe: false },
+    fausses: [120000, 230000, 266000],
     erreurs: [
       { valeur: 120000, type: "notion", message: "Tu as divisé les charges fixes par le taux de charges variables (70 %). Il faut diviser par le taux de marge sur coût variable (30 %)." },
       { valeur: 84000, type: "notion", message: "84 000 € sont les charges fixes. Le seuil est le chiffre d'affaires qui couvre ces charges : divise-les par le taux de marge sur coût variable." }
@@ -2436,6 +2521,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Le chiffre d'affaires annuel d'un magasin est de 400 000 € et son seuil de rentabilité de 300 000 €. En combien de mois atteint-il son seuil, en supposant des ventes régulières ?",
     reponse: { valeur: 9, unite: "mois", decimales: 0, tolerance: 0.1, signe: false },
+    fausses: [16, 8, 3],
     erreurs: [
       { valeur: 16, type: "notion", message: "Tu as inversé le rapport (400 000 ÷ 300 000). Le point mort compare le seuil au chiffre d'affaires, pas l'inverse." },
       { valeur: 0.75, type: "notion", message: "0,75 est le rapport seuil ÷ CA, pas une durée. Multiplie-le par 12 pour obtenir des mois." }
@@ -2449,6 +2535,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Un magasin a un chiffre d'affaires de 500 000 € et un seuil de rentabilité de 400 000 €. Calcule sa marge de sécurité en pourcentage du chiffre d'affaires.",
     reponse: { valeur: 20, unite: "%", decimales: 0, tolerance: 0.5, signe: false },
+    fausses: [25, 80, 10],
     erreurs: [
       { valeur: 25, type: "notion", message: "Tu as divisé la marge de sécurité par le seuil. Le pourcentage se calcule sur le chiffre d'affaires." },
       { valeur: 100000, type: "notion", message: "100 000 € est la marge de sécurité en euros. La question demande un pourcentage du chiffre d'affaires." }
@@ -2462,6 +2549,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Un magasin a un chiffre d'affaires de 300 000 €, un taux de marge sur coût variable de 40 % et 96 000 € de charges fixes. Calcule son résultat.",
     reponse: { valeur: 24000, unite: "€", decimales: 0, tolerance: 1, signe: true },
+    fausses: [120000, 84000, -24000],
     erreurs: [
       { valeur: 120000, type: "notion", message: "120 000 € est la marge sur coût variable. Il faut en retirer les charges fixes pour obtenir le résultat." },
       { valeur: 204000, type: "notion", message: "Tu as retiré les charges fixes du chiffre d'affaires. Le résultat part de la marge sur coût variable, pas du chiffre d'affaires." }
@@ -2492,6 +2580,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Un équipement est acheté 18 000 € HT (21 600 € TTC) et amorti en linéaire sur 5 ans. Calcule l'annuité d'amortissement.",
     reponse: { valeur: 3600, unite: "€", decimales: 0, tolerance: 1, signe: false },
+    fausses: [4320, 4100, 4500],
     erreurs: [
       { valeur: 4320, type: "ht-ttc", message: "Tu as utilisé le prix TTC. Une entreprise récupère la TVA : l'équipement s'amortit sur sa valeur hors taxes." }
     ],
@@ -2504,6 +2593,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Un matériel est amorti en linéaire sur 8 ans. Quel est son taux d'amortissement annuel ?",
     reponse: { valeur: 12.5, unite: "%", decimales: 1, tolerance: 0.05, signe: false },
+    fausses: [8, 25, 10],
     erreurs: [
       { valeur: 8, type: "notion", message: "8 est la durée en années. Le taux est la part de la valeur amortie chaque année : 1 ÷ 8." }
     ],
@@ -2516,6 +2606,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Un matériel acheté 24 000 € HT est amorti en linéaire sur 6 ans. Calcule sa valeur nette comptable après 4 ans.",
     reponse: { valeur: 8000, unite: "€", decimales: 0, tolerance: 1, signe: false },
+    fausses: [16000, 20000, 4000],
     erreurs: [
       { valeur: 16000, type: "notion", message: "16 000 € est le total des amortissements déjà pratiqués. La valeur nette comptable est ce qu'il reste : valeur d'origine moins amortissements." },
       { valeur: 20000, type: "notion", message: "Tu n'as retiré qu'une annuité. Après 4 ans, il faut retirer 4 annuités." }
@@ -2529,6 +2620,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Un magasin emprunte 50 000 € à 4 % par an, remboursables en une seule fois à la fin. Calcule le montant des intérêts payés chaque année.",
     reponse: { valeur: 2000, unite: "€", decimales: 0, tolerance: 1, signe: false },
+    fausses: [1923, 2500, 200],
     erreurs: [
       { valeur: 52000, type: "notion", message: "52 000 € est le capital plus une année d'intérêts. La question demande seulement les intérêts d'une année." }
     ],
@@ -2552,6 +2644,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Un magasin a 40 000 € de stock, 25 000 € de créances clients et 35 000 € de dettes fournisseurs. Calcule son besoin en fonds de roulement.",
     reponse: { valeur: 30000, unite: "€", decimales: 0, tolerance: 1, signe: true },
+    fausses: [65000, 50000, -30000],
     erreurs: [
       { valeur: 65000, type: "notion", message: "Tu n'as pas retiré les dettes fournisseurs. Elles financent une partie du cycle : on les soustrait." },
       { valeur: 100000, type: "notion", message: "Tu as additionné les trois montants. Les dettes fournisseurs se soustraient." }
@@ -2565,6 +2658,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Un magasin a un fonds de roulement net global de 45 000 € et un besoin en fonds de roulement de 30 000 €. Calcule sa trésorerie nette.",
     reponse: { valeur: 15000, unite: "€", decimales: 0, tolerance: 1, signe: true },
+    fausses: [-15000, 75000, 30000],
     erreurs: [
       { valeur: -15000, type: "signe", message: "Tu as inversé la soustraction. Trésorerie nette = FRNG − BFR : ici le FRNG est le plus grand." },
       { valeur: 75000, type: "notion", message: "Tu as additionné le FRNG et le BFR. La trésorerie nette est la différence entre les deux." }
@@ -2578,6 +2672,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Un magasin réalise un chiffre d'affaires de 300 000 € HT et un résultat net de 24 000 €. Calcule son taux de rentabilité commerciale (résultat ÷ chiffre d'affaires).",
     reponse: { valeur: 8, unite: "%", decimales: 0, tolerance: 0.5, signe: false },
+    fausses: [12.5, 9, 7],
     erreurs: [
       { valeur: 12.5, type: "notion", message: "Tu as divisé le chiffre d'affaires par le résultat. Le résultat est au numérateur." }
     ],
@@ -2590,6 +2685,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Un magasin a vendu pour 400 000 € HT de marchandises. Il a acheté 220 000 € de marchandises dans l'année. Son stock est passé de 30 000 € à 40 000 €. Calcule sa marge commerciale.",
     reponse: { valeur: 190000, unite: "€", decimales: 0, tolerance: 1, signe: false },
+    fausses: [180000, 210000, 170000],
     erreurs: [
       { valeur: 180000, type: "notion", message: "Tu as oublié la variation de stock. Le coût d'achat des marchandises vendues se corrige de la variation de stock : un stock qui monte diminue ce coût." },
       { valeur: 210000, type: "notion", message: "210 000 € est le coût d'achat des marchandises vendues. La marge commerciale se calcule en retirant ce coût des ventes." }
@@ -2603,6 +2699,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Un magasin a un résultat net de 24 000 € et 18 000 € de dotations aux amortissements. Calcule sa capacité d'autofinancement (CAF), en ajoutant les dotations au résultat.",
     reponse: { valeur: 42000, unite: "€", decimales: 0, tolerance: 1, signe: false },
+    fausses: [6000, 33000, 60000],
     erreurs: [
       { valeur: 6000, type: "notion", message: "Tu as retiré les dotations. Ce sont des charges non décaissées : on les ajoute au résultat pour obtenir l'argent réellement dégagé." }
     ],
@@ -2615,6 +2712,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Un magasin a 80 000 € de dettes financières et 100 000 € de capitaux propres. Calcule son ratio d'endettement (dettes financières ÷ capitaux propres), en pourcentage.",
     reponse: { valeur: 80, unite: "%", decimales: 0, tolerance: 0.5, signe: false },
+    fausses: [125, 44, 20],
     erreurs: [
       { valeur: 125, type: "notion", message: "Tu as divisé les capitaux propres par les dettes. Les dettes financières sont au numérateur." }
     ],
@@ -2759,6 +2857,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Un magasin réalise 48 000 € HT de chiffre d'affaires en un mois avec 320 ventes. Calcule le panier moyen HT.",
     reponse: { valeur: 150, unite: "€", decimales: 0, tolerance: 0.5, signe: false },
+    fausses: [125, 180, 15],
     erreurs: [
       { valeur: 0.0067, type: "notion", message: "Tu as divisé le nombre de ventes par le chiffre d'affaires. Le panier moyen se calcule avec le chiffre d'affaires au numérateur." }
     ],
@@ -2771,6 +2870,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Sur 250 clients de l'an dernier, 180 sont revenus acheter cette année. Calcule le taux de fidélisation.",
     reponse: { valeur: 72, unite: "%", decimales: 0, tolerance: 0.5, signe: false },
+    fausses: [28, 139, 42],
     erreurs: [
       { valeur: 28, type: "notion", message: "28 % est la part des clients perdus (70 sur 250). Le taux de fidélisation est la part de ceux qui sont revenus." },
       { valeur: 139, type: "notion", message: "Tu as divisé les 250 clients par les 180 revenus. Le taux se calcule avec les clients revenus au numérateur." }
@@ -2793,6 +2893,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Une zone compte 30 000 habitants et 12 magasins d'optique. Combien y a-t-il de magasins pour 10 000 habitants ?",
     reponse: { valeur: 4, unite: "magasins", decimales: 1, tolerance: 0.05, signe: false },
+    fausses: [2.5, 0.4, 3.6],
     erreurs: [
       { valeur: 2500, type: "notion", message: "2 500 est le nombre d'habitants par magasin. La question demande le nombre de magasins pour 10 000 habitants." }
     ],
@@ -2805,6 +2906,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Le résultat d'un magasin passe de 20 000 € à 26 000 €. Calcule l'évolution du résultat en pourcentage.",
     reponse: { valeur: 30, unite: "%", decimales: 0, tolerance: 0.5, signe: true },
+    fausses: [23, 21, 13],
     erreurs: [
       { valeur: 23.1, type: "notion", message: "Tu as divisé l'écart par le nouveau résultat. L'évolution se calcule par rapport à la valeur de départ : 20 000 €." }
     ],
@@ -2835,6 +2937,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Quel prix de vente TTC affichera-t-il pour une monture achetée 48 € HT ?",
     reponse: { valeur: 129.6, unite: "€ TTC", decimales: 2, tolerance: 0.01, signe: false },
+    fausses: [108, 155.52, 81.6],
     erreurs: [
       { valeur: 108, type: "ht-ttc", message: "108 € est le prix HT. Le coefficient de 2,7 donne directement le prix TTC : 48 × 2,7." },
       { valeur: 155.52, type: "ht-ttc", message: "Le coefficient de 2,7 donne déjà le prix TTC : il ne faut pas ajouter la TVA une seconde fois." }
@@ -2854,6 +2957,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Calcule le taux de marque de cette monture.",
     reponse: { valeur: 55.56, unite: "%", decimales: 2, tolerance: 0.01, signe: false },
+    fausses: [125, 62.96, 44.44],
     erreurs: [
       { valeur: 125, type: "marque-marge", message: "125 % est le taux de marge (marge / coût d'achat). Le taux de marque divise la marge par le prix de vente HT." },
       { valeur: 62.96, type: "ht-ttc", message: "Tu as travaillé avec le prix TTC. Les taux se calculent toujours en HT : enlève d'abord la TVA." }
@@ -2890,6 +2994,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Calcule le marché potentiel annuel de la zone.",
     reponse: { valeur: 840000, unite: "€ TTC", decimales: 0, tolerance: 1, signe: false },
+    fausses: [2520000, 1400000, 560000],
     erreurs: [{ valeur: 2520000, type: "notion", message: "C'est la dépense de 3 ans. Un porteur ne renouvelle ses lunettes qu'une fois tous les 3 ans : divise par 3." }],
     explication: "Porteurs : 14 000 × 0,60 = 8 400.\nDépense sur 3 ans : 8 400 × 300 = 2 520 000 € TTC.\nMarché potentiel annuel = [[2 520 000|3]] = 840 000 € TTC.",
     surLaCopie: "Porteurs = 14 000 × 0,60 = 8 400 personnes\nMarché potentiel annuel = [[8 400 × 300|3]] = 840 000 € TTC\nC'est la dépense annuelle attendue dans la zone, tous magasins confondus.",
@@ -2907,6 +3012,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Quel chiffre d'affaires HT peut-il prévoir pour l'année ?",
     reponse: { valeur: 49000, unite: "€ HT", decimales: 0, tolerance: 1, signe: false },
+    fausses: [58800, 47040, 70560],
     erreurs: [{ valeur: 58800, type: "ht-ttc", message: "58 800 € est le chiffre d'affaires TTC. Le chiffre d'affaires se donne HT : divise par 1,2." }],
     explication: "CA TTC = 840 000 × 0,07 = 58 800 €.\nCA HT = [[58 800|1,2]] = 49 000 €.",
     surLaCopie: "CA = 840 000 × 0,07 = 58 800 € TTC, soit [[58 800|1,2]] = 49 000 € HT\nC'est ce CA HT que l'opticien retient pour son compte de résultat prévisionnel.",
@@ -2983,6 +3089,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Combien lui restera-t-il à payer pour la monture ?",
     reponse: { valeur: 60, unite: "€", decimales: 0, signe: false },
+    fausses: [130, 100, 69],
     erreurs: [{ valeur: 130, type: "notion", message: "30 €, c'est le prix maximum d'une monture de classe A. En classe B, le contrat responsable prend en charge la monture jusqu'à 100 €." }],
     explication: "En classe B, un contrat responsable prend en charge la monture jusqu'à 100 €, Sécurité sociale comprise.\nReste à payer : 160 − 100 = 60 €.\nL'opticien doit aussi lui avoir proposé une offre de classe A (100 % Santé) dans le devis.",
     surLaCopie: "Règle : un contrat responsable rembourse la monture de classe B jusqu'à 100 €, Sécurité sociale comprise.\nReste à payer = 160 − 100 = 60 €\nLe devis doit aussi comporter une offre de classe A, sans reste à charge.",

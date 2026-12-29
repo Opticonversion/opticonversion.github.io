@@ -148,6 +148,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Avec ses lunettes, on ajoute +2,00 devant l'OG : son acuité passe à 5/10. Estimez, avec la règle de Swaine, la défocalisation créée.",
     reponse: { valeur: 0.5, unite: "δ", decimales: 2, signe: false },
+    fausses: [2, 1, 0.25],
     erreurs: [
       { valeur: 2, type: "notion", message: "Swaine divise 1 par 4 × AV, pas par l'acuité seule : 1 / (4 × 0,5) = 0,50 δ." }
     ],
@@ -160,6 +161,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Déduisez-en la sphère résiduelle de l'OG avec ses lunettes, avec son signe.",
     reponse: { valeur: 1.5, unite: "δ", decimales: 2, signe: true },
+    fausses: [2.5, -1.5, 0.5],
     erreurs: [
       { valeur: 2.5, type: "notion", message: "Tu as ajouté le brouillage au verre. Le +2,00 compense d'abord la sphère résiduelle, seul le reste brouille : 2,00 − 0,50 = +1,50." },
       { valeur: -1.5, type: "signe", message: "Le verre convexe a d'abord compensé un manque de positif : la sphère résiduelle est positive, +1,50." }
@@ -241,6 +243,7 @@ QUESTIONS.push(
     },
     question: "Calculez l'équivalent sphérique de l'OG donné par l'autoréfractomètre, avec son signe.",
     reponse: { valeur: 3, unite: "δ", decimales: 2, signe: true },
+    fausses: [2.75, 3.5, 2.5],
     erreurs: [
       { valeur: 2.75, type: "notion", message: "Tu as ajouté tout le cylindre. L'équivalent sphérique prend la moitié du cylindre : +3,25 + (−0,50 / 2) = +3,00." }
     ],
@@ -277,6 +280,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Avec OG +3,75 (−0,50) 90°, quelle est la puissance du verre dans le méridien vertical, avec son signe ?",
     reponse: { valeur: 3.75, unite: "δ", decimales: 2, signe: true },
+    fausses: [3.25, 3.5, 4.25],
     erreurs: [
       { valeur: 3.25, type: "notion", message: "Un cylindre n'a aucune puissance le long de son axe. Axe à 90° : le méridien vertical garde la sphère seule, +3,75." },
       { valeur: 3.5, type: "notion", message: "C'est l'équivalent sphérique. La question demande la puissance dans le méridien vertical : la sphère seule, +3,75." }
@@ -333,6 +337,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Estimez l'amplitude d'accommodation minimale de Manon avec la formule de Hofstetter : Amin = 15 − 0,25 × âge.",
     reponse: { valeur: 7.25, unite: "δ", decimales: 2, signe: false },
+    fausses: [9.2, 12.6, 7.75],
     explication: "Amin = 15 − 0,25 × 31 = 15 − 7,75 = 7,25 δ. C'est la valeur minimale attendue à son âge ; l'amplitude moyenne est plus forte.",
     indice: "Remplace l'âge par 31 : 0,25 × 31 = ?"
   },
@@ -342,6 +347,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Sans lunettes, quelle accommodation l'OG met-il en jeu pour lire une étiquette à 40 cm ?",
     reponse: { valeur: 6, unite: "δ", decimales: 2, signe: false },
+    fausses: [2.5, 1, 3.5],
     erreurs: [
       { valeur: 2.5, type: "notion", message: "Tu as oublié l'hypermétropie : un hypermétrope accommode déjà de loin. Il faut 3,50 + 2,50 = 6,00 δ." },
       { valeur: 1, type: "notion", message: "Tu as soustrait l'hypermétropie. Elle s'ajoute à l'accommodation demandée par la distance : 3,50 + 2,50 = 6,00 δ." }
@@ -432,6 +438,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "La barre est vue à 1,6 cm du point, à 40 cm. Calculez la phorie.",
     reponse: { valeur: 4, unite: "Δ", decimales: 1, signe: false },
+    fausses: [0.6, 6.4, 3.2],
     erreurs: [
       { valeur: 0.64, type: "notion", message: "Tu as multiplié. La phorie vaut le déplacement en cm divisé par la distance en m : 1,6 / 0,40 = 4 Δ." }
     ],
@@ -488,6 +495,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "En équivalents sphériques, ses verres valent OD +1,00 et OG +3,50. Estimez l'aniséiconie induite par les lunettes.",
     reponse: { valeur: 3, unite: "%", decimales: 1, signe: false },
+    fausses: [3.3, 2.5, 4.2],
     erreurs: [
       { valeur: 3.3, type: "notion", message: "Tu as pris la sphère de l'OG, +3,75, au lieu de son équivalent sphérique. Avec 3,50 − 1,00 = 2,50 δ : 1,2 × 2,50 = 3,0 %." },
       { valeur: 2.5, type: "notion", message: "Tu as oublié de multiplier par la distance verre-œil, 1,2 cm : 1,2 × 2,50 = 3,0 %." }
@@ -546,6 +554,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "La cornée de l'OG a un rayon plus grand de 0,40 mm que celle de l'OD. Avec le repère 0,05 mm ≈ 0,25 δ, estimez l'écart de puissance entre les deux cornées.",
     reponse: { valeur: 2, unite: "δ", decimales: 2, signe: false, tolerance: 0.2 },
+    fausses: [1, 4, 1.6],
     explication: "0,40 / 0,05 = 8 ; 8 × 0,25 = 2,00 δ. La cornée de l'OG, plus plate, est moins convergente d'environ 2,00 δ.\nVérification avec K ≈ [[337,5|r]] : OD 337,5 / 7,70 ≈ 43,8 δ ; OG 337,5 / 8,10 ≈ 41,7 δ ; écart ≈ 2,1 δ.",
     indice: "Combien de fois 0,05 mm dans 0,40 mm ? Chaque fois vaut 0,25 δ."
   },
@@ -615,6 +624,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Le matériau a un Dk de 140 × 10⁻¹¹ et la lentille de l'OG mesure 0,10 mm d'épaisseur au centre. Calculez sa transmissibilité Dk/e, en 10⁻⁹ unités Fatt.",
     reponse: { valeur: 140, unite: "", decimales: 0, signe: false },
+    fausses: [14, 1400, 70],
     erreurs: [
       { valeur: 14, type: "unite", message: "Tu as gardé l'épaisseur en mm (0,1). Il faut des cm : 0,10 mm = 0,01 cm, donc Dk/e = 140 × 10⁻¹¹ / 0,01 = 140 × 10⁻⁹." },
       { valeur: 1400, type: "unite", message: "Tu as mis l'épaisseur en mètres (0,0001 m). Il faut des cm : 0,01 cm, donc Dk/e = 140 × 10⁻¹¹ / 0,01 = 140 × 10⁻⁹." }

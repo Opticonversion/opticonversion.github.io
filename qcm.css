@@ -283,7 +283,7 @@ main.qcm .revue-tete { margin: 0 0 14px; color: var(--texte); font-size: 1.1rem;
 
 /* ---------- 5. La correction ---------- */
 main.qcm #zone .explication { margin: 0; padding: 0 22px 22px; border: 2px solid var(--vert-trait); border-bottom-width: 8px; border-radius: 26px; background: var(--vert-fond); font-size: 1.05rem; line-height: 1.5; scroll-margin-top: calc(var(--haut-entete, var(--tete)) + 78px); }
-main.qcm #zone .explication.mal { border-color: var(--rouge-trait); background: var(--rouge-fond); } main.qcm #zone .explication.pas-encore { border-color: #c98a2b; background: var(--or-pale); }
+main.qcm #zone .explication.mal { border-color: var(--rouge-trait); background: var(--rouge-fond); }
 main.qcm .explication .expl-tete { display: flex; align-items: center; gap: 12px; min-height: 98px; margin: 0; }
 main.qcm .explication .expl-tete strong { font-size: 1.85rem; font-weight: 900; line-height: 1.12; color: var(--texte); } main.qcm .expl-tete strong:focus { outline: none; }
 main.qcm .explication.bien .expl-tete strong { color: var(--vert-mot); } main.qcm .explication.mal .expl-tete strong { color: var(--rouge-mot); }
@@ -292,10 +292,8 @@ main.qcm .expl-diosl { align-self: flex-end; width: 92px; height: auto; margin-l
 main.qcm .explication > span:empty { display: none; }
 .expl-verdict > * { margin: 0 0 7px; } .expl-verdict > :last-child { margin-bottom: 0; }
 .expl-verdict .bonne-reponse { color: var(--texte); font-family: var(--titre); font-size: 1.32rem; font-weight: 900; line-height: 1.22; }
-.expl-verdict :is(.ta-reponse, .piege-message, .info-revision, .deuxieme-essai) { color: var(--texte); font-size: 1.05rem; line-height: 1.42; }
+.expl-verdict :is(.ta-reponse, .piege-message, .info-revision) { color: var(--texte); font-size: 1.05rem; line-height: 1.42; }
 .expl-verdict .aide-unite { padding: 0; background: none; border: 0; }
-.expl-verdict .deuxieme-essai { font-weight: 700; }
-main.qcm .pas-encore .ta-reponse { margin: 0 0 6px; color: var(--texte); } .pas-encore-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 14px; } .pas-encore-actions .bouton { margin: 0; }
 /* « Sur la copie » : une feuille lignée, sa marge rouge */
 main.qcm .sur-la-copie { position: relative; margin: 0 0 13px; padding: 12px 18px 17px 45px; border: 0; border-radius: 9px; font-size: 1.08rem; line-height: 29px; background: var(--carte) repeating-linear-gradient(transparent 0 28px, var(--ligne-copie) 28px 29px) 0 12px; }
 main.qcm .sur-la-copie::before { content: ""; position: absolute; left: 32px; top: 0; bottom: 0; width: 2px; background: #e8a0a0; }
@@ -329,10 +327,7 @@ main.qcm .explication .lien-arreter { margin: 8px auto -10px; font-size: 1rem; c
 .q-carte .saisie-calcul > .bouton[type="submit"] { min-height: 68px; margin: 0; padding: 0 30px; font-size: 1.3rem; }
 .q-carte .saisie-qcm.repondu > .bouton[type="submit"], .q-carte .saisie-qcm.repondu > .pave { display: none; }
 .q-carte .saisie-qcm.juste input { color: var(--vert-mot); background: var(--vert-fond); border-color: var(--vert-trait); } .q-carte .saisie-qcm.faux input { color: var(--rouge-mot); background: var(--rouge-fond); border-color: var(--rouge-trait); }
-.saisie-bonne { display: flex; align-items: center; gap: 9px; min-height: 68px; margin: 0; padding: 0 17px; color: var(--vert-mot); background: var(--vert-fond); border: 2px solid var(--vert-trait); border-radius: 16px; white-space: nowrap; }
-.saisie-bonne small { font-size: 1rem; font-weight: 600; } .saisie-bonne b { font: 900 1.56rem var(--titre); font-variant-numeric: lining-nums tabular-nums; } .q-carte .saisie-bonne .saisie-unite { color: inherit; font-size: 1.35rem; }
 .q-carte .bouton-unite { color: var(--texte); font-size: 1.04rem; font-weight: 600; text-decoration-style: solid; }
-.etape-revelee { margin: 0 0 14px; padding: 14px 18px; background: var(--bleu-pale); border: 0; border-radius: 16px; }
 .pose-liste { margin-top: 0; }
 .q-carte .pose-etape { padding: 14px 18px 16px; background: var(--fond); border: 2px solid var(--bord); border-radius: 18px; font-size: 1.08rem; }
 .q-carte .pose-etape.fermee { opacity: 1; background: none; border-style: dashed; } .q-carte .pose-etape.fermee .pose-consigne { color: var(--doux); font-weight: 500; }
@@ -547,7 +542,7 @@ main.qcm .examen-bilan { --c-palier: #c98a2b; --c-palier-clair: var(--texte); } 
   main.qcm #zone .explication { padding: 0 14px 14px; border-radius: 20px; border-bottom-width: 6px; font-size: 1rem; }
   main.qcm .explication .expl-tete { min-height: 68px; gap: 9px; } main.qcm .explication .expl-tete strong { font-size: 1.5rem; } main.qcm .expl-diosl { width: 66px; }
   .expl-verdict, main.qcm .explication > span, main.qcm .pourquoi[open] > span { margin-bottom: 10px; padding: 9px 13px; }
-  .expl-verdict .bonne-reponse { font-size: 1.14rem; } .expl-verdict :is(.ta-reponse, .piege-message, .info-revision, .deuxieme-essai) { font-size: 1rem; }
+  .expl-verdict .bonne-reponse { font-size: 1.14rem; } .expl-verdict :is(.ta-reponse, .piege-message, .info-revision) { font-size: 1rem; }
   .choix-courts ~ * .ta-reponse { display: block; }
   main.qcm .sur-la-copie { padding: 9px 11px 12px 36px; font-size: 1rem; line-height: 26px; background: var(--carte) repeating-linear-gradient(transparent 0 25px, var(--ligne-copie) 25px 26px) 0 9px; } main.qcm .sur-la-copie::before { left: 25px; } main.qcm .sur-la-copie p { line-height: 26px; } main.qcm .sur-la-copie .sur-la-copie-titre { font-size: 1.12rem; }
   /* « Question suivante » : fixé en bas, dans une bande blanche au-dessus des onglets */
@@ -568,7 +563,6 @@ main.qcm .examen-bilan { --c-palier: #c98a2b; --c-palier-clair: var(--texte); } 
   .q-carte .saisie-calcul { gap: 9px; } .q-carte .saisie-calcul .saisie-ligne { flex: 0 1 auto; gap: 9px; } .q-carte .saisie-ligne input { width: 124px; height: 56px; padding: 0 12px; font-size: 1.6rem; } .q-carte .saisie-unite { font-size: 1.35rem; } .q-carte .saisie-calcul > .bouton[type="submit"] { flex: 1; min-height: 56px; padding: 0 10px; font-size: 1.18rem; justify-content: center; }
   .pave .valider { background: var(--nuit); color: var(--sur-nuit); } .q-carte .avec-pave .saisie-ligne { flex: 1 1 100%; } .q-carte .avec-pave .saisie-ligne input { flex: 1 1 auto; } .q-carte .avec-pave > .bouton[type="submit"] { display: none; }
   .q-carte .avec-pave.repondu .saisie-ligne { flex: 0 1 auto; } .q-carte .avec-pave.repondu .saisie-ligne input { flex: none; }
-  .saisie-bonne { flex: 1; justify-content: center; min-height: 56px; padding: 0 10px; gap: 6px; } .saisie-bonne b { font-size: 1.3rem; } .saisie-bonne small { font-size: 0.92rem; } .q-carte .saisie-bonne .saisie-unite { font-size: 1.15rem; }
   .q-carte .saisie-aide { font-size: 0.98rem; } .q-carte .pose-etape { padding: 11px 12px 12px; border-radius: 15px; font-size: 1rem; }
 
   .q-dossier { padding: 0 14px 13px; border-radius: 19px; border-bottom-width: 6px; } .dossier-tete { min-height: 66px; margin-bottom: 7px; gap: 8px; } .dossier-perso { width: 56px; height: 60px; } .dossier-titre { font-size: 1.16rem; }

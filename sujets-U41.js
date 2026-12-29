@@ -35,6 +35,7 @@ QUESTIONS.push(
     contexte: "Exercice 1, partie A : ajustement. On pose z = ln(T − 22).",
     question: "Calculez la valeur de z pour t = 10 min, arrondie à 10⁻².",
     reponse: { valeur: 4.56, unite: "", decimales: 2, signe: true, tolerance: 0.005 },
+    fausses: [4.77, 4.94, 1.98],
     erreurs: [
       { valeur: 4.77, type: "notion", message: "Tu as pris ln(118). Il faut d'abord retirer 22 : z = ln(118 − 22) = ln(96) ≈ 4,56." }
     ],
@@ -76,6 +77,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Calculez e^(5,065), arrondi à l'unité. On obtient ainsi T = 22 + C e^(−0,05t).",
     reponse: { valeur: 158, unite: "", decimales: 0, signe: false, tolerance: 0.5 },
+    fausses: [148, 14, 430],
     explication: "e^(5,065) ≈ 158,4, soit 158 à l'unité.\nL'ajustement donne T ≈ 22 + 158 e^(−0,05t).",
     indice: "Touche e^x de la calculatrice."
   },
@@ -102,6 +104,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Déterminez la constante c telle que la fonction constante g(t) = c soit solution de (E).",
     reponse: { valeur: 22, unite: "", decimales: 0, signe: true },
+    fausses: [1.1, -22, 4.5],
     erreurs: [
       { valeur: 1.1, type: "notion", message: "Une constante a une dérivée nulle : 0 + 0,05c = 1,1, donc il faut diviser : c = 1,1 / 0,05 = 22." },
       { valeur: 0.055, type: "notion", message: "Tu as multiplié. On résout 0,05c = 1,1, donc c = 1,1 / 0,05 = 22." }
@@ -267,6 +270,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Calculez P(D), la probabilité que le verre ait un défaut.",
     reponse: { valeur: 0.038, unite: "", decimales: 3, signe: false },
+    fausses: [0.08, 0.04, 0.018],
     erreurs: [
       { valeur: 0.08, type: "notion", message: "On n'ajoute pas les pourcentages de défauts. Chaque branche est pondérée : 0,6 × 0,03 + 0,4 × 0,05 = 0,038." },
       { valeur: 0.04, type: "notion", message: "La moyenne simple de 3 % et 5 % ne tient pas compte des 60 % et 40 % produits. Probabilités totales : 0,018 + 0,020 = 0,038." }
@@ -281,6 +285,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Un verre a un défaut. Calculez la probabilité qu'il vienne de M2, arrondie à 10⁻³.",
     reponse: { valeur: 0.526, unite: "", decimales: 3, signe: false, tolerance: 0.001 },
+    fausses: [0.05, 0.474, 0.368],
     erreurs: [
       { valeur: 0.05, type: "notion", message: "0,05 est P_M2(D), la probabilité conditionnelle dans l'autre sens. On veut P_D(M2) = P(M2 ∩ D) / P(D) = 0,020 / 0,038 ≈ 0,526." },
       { valeur: 0.02, type: "notion", message: "0,020 est P(M2 ∩ D). Il faut encore diviser par P(D) : 0,020 / 0,038 ≈ 0,526." }
@@ -358,6 +363,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Avec cette loi normale et la correction de continuité, calculez la probabilité qu'il y ait au plus 45 verres à défaut dans la semaine, c'est-à-dire P(Z ≤ 45,5). Arrondissez à 10⁻².",
     reponse: { valeur: 0.81, unite: "", decimales: 2, signe: false, tolerance: 0.005 },
+    fausses: [0.79, 0.19, 0.89],
     erreurs: [
       { valeur: 0.79, type: "notion", message: "Tu as calculé P(Z ≤ 45) sans la correction de continuité. On prend 45,5 : P(Z ≤ 45,5) ≈ 0,81." }
     ],
@@ -381,6 +387,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Calculez la probabilité que la polisseuse tombe en panne avant 1 500 heures, arrondie à 10⁻³.",
     reponse: { valeur: 0.451, unite: "", decimales: 3, signe: false, tolerance: 0.001 },
+    fausses: [0.549, 0.6, 0.33],
     erreurs: [
       { valeur: 0.549, type: "notion", message: "0,549 = e^(−0,6) est la probabilité de fonctionner PLUS de 1 500 h. Panne avant 1 500 h : 1 − e^(−0,6) ≈ 0,451." }
     ],
@@ -405,6 +412,7 @@ QUESTIONS.push(
     contexte: "Exercice 2, partie D : satisfaction des clients. Sur un échantillon de 400 porteurs de verres du laboratoire, pris au hasard, 332 se disent satisfaits de leur vision. On admet que l'intervalle de confiance à 95 % de la proportion p de clients satisfaits est [f − 1,96 √(f(1 − f)/n) ; f + 1,96 √(f(1 − f)/n)].",
     question: "Calculez la borne inférieure de l'intervalle de confiance de p au niveau 95 %, arrondie à 10⁻³.",
     reponse: { valeur: 0.793, unite: "", decimales: 3, signe: false, tolerance: 0.001 },
+    fausses: [0.811, 0.867, 0.756],
     erreurs: [
       { valeur: 0.811, type: "notion", message: "Tu as oublié le 1,96 : la demi-largeur est 1,96 × √(0,83 × 0,17 / 400) ≈ 0,037, d'où 0,83 − 0,037 ≈ 0,793." },
       { valeur: 0.867, type: "notion", message: "C'est la borne supérieure. La borne inférieure est f − 0,037 ≈ 0,793." }

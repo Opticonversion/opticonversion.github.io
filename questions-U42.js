@@ -12,7 +12,8 @@
 //    bonne       : le NUMÉRO de la bonne réponse (0 = la 1re, 1 = la 2e…)
 //    explication : ce qui s'affiche après la réponse
 //    indice, schema, schemaTexte… : facultatifs (voir .claude/guide-schemas-indices.md)
-//    type: "calcul" + reponse : question où l'élève tape la valeur (pas de choix ni de bonne)
+//    type: "calcul" + reponse + fausses : un calcul (pas de choix ni de bonne). Dans le QCM, 4 propositions :
+//                  la valeur de reponse et les 3 nombres de fausses ; en examen blanc, l'élève tape la valeur
 //    cas, etape, contexte : seulement pour les questions du mini-sujet
 //                  (déclaré par CAS.push tout en bas du fichier)
 //
@@ -117,6 +118,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Lentille mince convergente de f' = +40 mm. Un objet réel est placé à 60 mm devant elle. Calcule OA', avec son signe.",
     reponse: { valeur: 120, unite: "mm", decimales: 0, signe: true },
+    fausses: [24, -120, 240],
     erreurs: [
       { valeur: 24, type: "signe", message: "Tu as pris OA = +60 mm. Un objet réel est avant la lentille : OA = −60 mm." }
     ],
@@ -129,6 +131,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Un objectif donne d'un objet placé à OA = −36 mm une image à OA' = +180 mm. Calcule le grandissement transversal, avec son signe.",
     reponse: { valeur: -5, unite: "", decimales: 0, signe: true },
+    fausses: [5, -0.2, -4],
     erreurs: [
       { valeur: -0.2, type: "notion", message: "Tu as calculé OA / OA'. Le grandissement est OA' / OA : la position de l'image sur celle de l'objet." },
       { valeur: 5, type: "signe", message: "Tu as oublié le signe. L'image est renversée (OA' et OA de signes contraires) : γ est négatif." }
@@ -142,6 +145,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Lentille mince divergente de f' = −50 mm. Un objet réel est placé à 200 mm devant elle. Calcule OA', avec son signe.",
     reponse: { valeur: -40, unite: "mm", decimales: 0, signe: true },
+    fausses: [67, -67, 40],
     erreurs: [
       { valeur: 66.7, type: "signe", message: "Tu as pris f' = +50 mm. La lentille est divergente : f' = −50 mm." },
       { valeur: -66.7, type: "signe", message: "Tu as pris OA = +200 mm. Un objet réel est avant la lentille : OA = −200 mm." }
@@ -173,6 +177,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "L₁ (f'₁ = +20 mm), puis L₂ (f'₂ = +30 mm) placée 100 mm après L₁. Un objet réel est à 30 mm devant L₁. Calcule O₂A', la position de l'image finale par rapport à L₂, avec son signe.",
     reponse: { valeur: 120, unite: "mm", decimales: 0, signe: true },
+    fausses: [17, -120, 100],
     erreurs: [
       { valeur: 17.1, type: "signe", message: "Tu as pris O₂A₁ = +40 mm. A₁ est 40 mm avant L₂ : c'est un objet réel, O₂A₁ = −40 mm." }
     ],
@@ -184,6 +189,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "L₁ (f'₁ = +20 mm), puis L₂ (f'₂ = +30 mm) placée 100 mm après L₁. Un objet réel est à 30 mm devant L₁. L₁ en donne une image à O₁A₁ = +60 mm, et L₂ une image finale à O₂A' = +120 mm. Calcule le grandissement total γ, avec son signe.",
     reponse: { valeur: 6, unite: "", decimales: 0, signe: true },
+    fausses: [-5, -6, 4],
     erreurs: [
       { valeur: -5, type: "notion", message: "Tu as additionné les grandissements. Ils se multiplient : γ = (−2) × (−3) = +6." },
       { valeur: -6, type: "signe", message: "Chaque lentille renverse l'image : deux grandissements négatifs, leur produit est positif." }
@@ -255,6 +261,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Un objet AB de 5 mm est placé 30 mm devant L₁ (f'₁ = +20 mm). L₂ (f'₂ = +40 mm) est placée 80 mm après L₁. Calcule la taille de l'image finale A'B', en mm, avec son signe.",
     reponse: { valeur: -20, unite: "mm", decimales: 0, signe: true },
+    fausses: [-10, 20, 10],
     erreurs: [
       { valeur: -10, type: "notion", message: "−10 mm est la taille de A₁B₁, l'image intermédiaire. Il reste à passer par L₂ (γ₂ = +2) : A'B' = (−4) × 5 = −20 mm." },
       { valeur: 20, type: "signe", message: "L'image finale est renversée (γ = −4) : A'B' est négatif." }
@@ -291,6 +298,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "L'objet est à l'infini. L₁ (f'₁ = +80 mm) en donne une image A₁. L₂ est placée 50 mm après L₁. Calcule O₂A₁, la position de A₁ par rapport à L₂, avec son signe.",
     reponse: { valeur: 30, unite: "mm", decimales: 0, signe: true },
+    fausses: [130, -30, -130],
     erreurs: [
       { valeur: 130, type: "notion", message: "Tu as ajouté les distances. A₁ est à 80 mm de L₁ et L₂ à 50 mm : O₂A₁ = 80 − 50 = +30 mm." },
       { valeur: -30, type: "signe", message: "A₁ est après L₂ (80 mm après L₁, L₂ à 50 mm) : O₂A₁ est positif, +30 mm." }
@@ -357,6 +365,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Une loupe a une distance focale f' = 40 mm. Calcule son grossissement commercial.",
     reponse: { valeur: 6.25, unite: "", decimales: 2, signe: false },
+    fausses: [25, 10, 1.6],
     explication: "P = [[1|f']] = [[1|0,040]] = 25 δ\nGc = [[P|4]] = [[25|4]] = 6,25\nLe 4 vient de la distance de référence de 25 cm : [[1|0,25]] = 4.",
     indice: "Passe d'abord par la puissance en dioptries, avec la focale en mètres. Le grossissement commercial se rapporte à une distance de 25 cm."
   },
@@ -411,6 +420,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Lunette de Kepler afocale : objectif de f'ob = 200 mm, oculaire de f'oc = 25 mm. Calcule son grossissement, avec son signe.",
     reponse: { valeur: -8, unite: "", decimales: 0, signe: true },
+    fausses: [8, -9, -7],
     erreurs: [
       { valeur: -0.125, type: "notion", message: "Tu as divisé la focale de l'oculaire par celle de l'objectif. C'est l'inverse : focale de l'objectif sur focale de l'oculaire." },
       { valeur: 8, type: "signe", message: "Une lunette de Kepler renverse l'image : G = −f'ob / f'oc est négatif." }
@@ -467,6 +477,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Doublet de deux lentilles minces : f'₁ = 60 mm, f'₂ = 30 mm, séparées de e = 40 mm. Calcule sa distance focale image f'.",
     reponse: { valeur: 36, unite: "mm", decimales: 0, signe: true },
+    fausses: [20, 14, 27],
     surLaCopie: "Gullstrand : f' = [[f'₁ × f'₂|f'₁ + f'₂ − e]] = [[60 × 30|60 + 30 − 40]] = [[1 800|50]] = 36 mm\nLe doublet est convergent, de distance focale image 36 mm.",
     explication: "Formule de Gullstrand : f' = [[f'₁ × f'₂|f'₁ + f'₂ − e]]\nf' = [[60 × 30|60 + 30 − 40]] = [[1 800|50]] = 36 mm\nLe doublet a une distance focale image de 36 mm.",
     indice: "Formule du doublet (Gullstrand) : le produit des deux focales, divisé par leur somme diminuée de l'écart e."
@@ -566,6 +577,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Dans l'espace d'étude : pupille de rayon 10 mm en x = 0, diaphragme de champ de rayon 6 mm en x = 40 mm, plan des champs en x = 60 mm. Calcule le rayon du champ de pleine lumière.",
     reponse: { valeur: 4, unite: "mm", decimales: 0, signe: false },
+    fausses: [9, 14, 2],
     surLaCopie: "Plan des champs au-delà du diaphragme : bords du même côté, (0 ; 10) et (40 ; 6). Pente = [[6 − 10|40]] = −0,1\nEn x = 60 : r = 10 − 0,1 × 60 = 4 mm\nLe champ de pleine lumière a un rayon de 4 mm.",
     explication: "Le plan des champs (x = 60) est au-delà du diaphragme (x = 40) : on prend la droite par les bords du même côté, (0 ; 10) et (40 ; 6).\nPente = [[6 − 10|40]] = −0,1\nEn x = 60 : 10 − 0,1 × 60 = 4 mm.\nPour comparer : champ moyen 9 mm, champ total 14 mm.",
     indice: "Écris l'équation de la droite appuyée sur les deux bords du même côté, puis prolonge-la jusqu'au plan des champs."
@@ -575,6 +587,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Une lunette a un objectif de f'ob = 100 mm. Dans son plan focal image, le champ de pleine lumière a un rayon de 4 mm. Calcule la largeur du champ de pleine lumière sur un objet situé à 30 m.",
     reponse: { valeur: 2.4, unite: "m", decimales: 1, signe: false },
+    fausses: [1.2, 4.8, 3],
     erreurs: [
       { valeur: 1.2, type: "notion", message: "C'est la demi-largeur du champ. La focale et le rayon donnent un demi-angle : double pour avoir la largeur." }
     ],
@@ -629,6 +642,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Un objectif a une pupille d'entrée de diamètre 20 mm. Pour λ = 550 nm, la diffraction limite sa résolution à α = 1,22 λ / D. Calcule le plus petit détail qu'il sépare sur un objet situé à 50 m.",
     reponse: { valeur: 1.7, unite: "mm", decimales: 1, tolerance: 0.06, signe: false },
+    fausses: [1.4, 0.8, 1.2],
     erreurs: [
       { valeur: 1.4, type: "notion", message: "Il manque le facteur 1,22 de la formule. α = 1,22 λ / D." },
       { valeur: 0.0017, type: "unite", message: "Tu as laissé le résultat en mètres : 1,7 × 10⁻³ m = 1,7 mm. Convertis en millimètres (× 1 000)." }
@@ -686,6 +700,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Un instrument compte 5 lentilles non traitées dans l'air (T = 0,96 par face). Calcule sa transmission totale, en pourcentage.",
     reponse: { valeur: 66, unite: "%", decimales: 0, signe: false },
+    fausses: [60, 82, 80],
     erreurs: [
       { valeur: 60, type: "notion", message: "Tu as retiré 4 % par face. Les transmissions se multiplient : T totale = 0,96 puissance le nombre de faces." },
       { valeur: 82, type: "notion", message: "Tu as compté 5 faces. Chaque lentille a deux faces : la lumière en traverse 10." },
@@ -951,6 +966,7 @@ QUESTIONS.push(
     contexte: "Le reflet est totalement polarisé horizontalement. Le filtre est parfait, et sa direction de transmission est verticale quand le client tient la tête droite. Il penche la tête de 40° : la direction du filtre fait alors 40° avec la verticale.",
     question: "Quel pourcentage du reflet traverse encore le filtre ? Arrondis à l'unité.",
     reponse: { valeur: 41, unite: "%", decimales: 0, signe: false, tolerance: 1 },
+    fausses: [59, 64, 51],
     erreurs: [
       { valeur: 59, type: "notion", message: "Tu as pris 40° comme angle avec le reflet. Le reflet est horizontal et le filtre est à 40° de la verticale : l'angle entre eux est 50°." }
     ],
@@ -964,6 +980,7 @@ QUESTIONS.push(
     contexte: "Les verres sont minéraux, d'indice n = 1,6, dans l'air, non traités. On néglige l'absorption. Chaque face réfléchit R = ([[n − 1|n + 1]])².",
     question: "Quel pourcentage de la lumière traverse un verre non traité (ses deux faces) ? Arrondis à l'unité.",
     reponse: { valeur: 90, unite: "%", decimales: 0, signe: false, tolerance: 1 },
+    fausses: [95, 77, 85],
     erreurs: [
       { valeur: 95, type: "notion", message: "Tu n'as compté qu'une face. Un verre a deux faces : la transmission se multiplie pour chacune." }
     ],
@@ -977,6 +994,7 @@ QUESTIONS.push(
     contexte: "L'indice idéal d'une couche antireflet est √n du verre = √1,6 ≈ 1,26. Le fabricant utilise une couche d'indice 1,25, optimisée pour le vert, λ = 550 nm.",
     question: "Quelle est l'épaisseur minimale de la couche ?",
     reponse: { valeur: 110, unite: "nm", decimales: 0, signe: false, tolerance: 1 },
+    fausses: [86, 220, 138],
     erreurs: [
       { valeur: 86, type: "notion", message: "Tu as pris l'indice du verre. L'épaisseur dépend de l'indice de la couche : e = λ / (4 n de la couche)." },
       { valeur: 0.11, type: "unite", message: "Tu as donné des micromètres : 0,11 µm = 110 nm. Garde l'unité de λ, ici le nanomètre." }
@@ -1084,6 +1102,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Fentes d'Young distantes de a = 0,5 mm, écran à D = 1,5 m. On mesure un interfrange de 1,8 mm. Calcule la longueur d'onde de la lumière, en nanomètres.",
     reponse: { valeur: 600, unite: "nm", decimales: 0, signe: false },
+    fausses: [417, 540, 660],
     erreurs: [
       { valeur: 0.6, type: "unite", message: "Tu as donné des micromètres : 0,6 µm = 600 nm. Convertis en nanomètres (× 1 000)." }
     ],
@@ -1108,6 +1127,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Un réseau de 500 traits par millimètre est éclairé par une lumière de 500 nm sous une incidence i = 30°. Formule : a × (sin i' − sin i) = k × λ. Calcule l'angle i' de l'ordre 1, en degrés, à 0,1° près.",
     reponse: { valeur: 48.6, unite: "°", decimales: 1, signe: false, tolerance: 0.1 },
+    fausses: [14.5, 44.5, 90],
     erreurs: [
       { valeur: 14.5, type: "notion", message: "Tu as oublié sin i. En incidence oblique, a × (sin i' − sin i) = k × λ : on ajoute sin i = 0,5 au terme k × λ / a." }
     ],
@@ -1127,6 +1147,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Une lumière polarisée rectilignement traverse un analyseur parfait. On mesure que 36 % de l'intensité ressort. Quel angle fait la direction de l'analyseur avec la polarisation de la lumière ? Donne-le en degrés, à 0,1° près.",
     reponse: { valeur: 53.1, unite: "°", decimales: 1, signe: false, tolerance: 0.1 },
+    fausses: [68.9, 36.9, 50.2],
     explication: "Loi de Malus : [[I|I₀]] = cos² θ = 0,36\ncos θ = √0,36 = 0,6\nθ = arccos(0,6) = 53,1°",
     indice: "Résous cos² θ = 0,36 : prends la racine carrée, puis l'arccosinus."
   },
@@ -1143,6 +1164,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Un faisceau, dans l'eau (n₁ = 1,33), arrive sur une plaque de verre (n₂ = 1,5). Pour quel angle d'incidence le reflet sur le verre est-il totalement polarisé ? Formule : tan iB = [[n₂|n₁]]. Donne l'angle en degrés, à 0,1° près.",
     reponse: { valeur: 48.4, unite: "°", decimales: 1, signe: false, tolerance: 0.1 },
+    fausses: [56.3, 41.6, 62.5],
     erreurs: [
       { valeur: 56.3, type: "notion", message: "Tu as pris l'angle de Brewster air et verre, tan iB = 1,5. Ici la lumière vient de l'eau : tan iB = n₂ / n₁ = 1,5 / 1,33." }
     ],
@@ -1162,6 +1184,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Une lampe ponctuelle de 120 cd éclaire un plan en incidence normale. On mesure 30 lx. À quelle distance de la lampe se trouve le plan ?",
     reponse: { valeur: 2, unite: "m", decimales: 0, signe: false },
+    fausses: [4, 0.5, 1.4],
     explication: "E = [[I|d²]], donc d² = [[I|E]] = [[120|30]] = 4\nd = √4 = 2 m",
     indice: "Isole d² dans la loi de Bouguer, puis prends la racine carrée."
   },
@@ -1178,6 +1201,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Un spot envoie un flux de 600 lm, réparti uniformément dans un cône d'angle solide 0,5 sr. Quel éclairement donne-t-il à 2 m, en incidence normale ?",
     reponse: { valeur: 300, unite: "lx", decimales: 0, signe: false },
+    fausses: [1200, 600, 370],
     explication: "Intensité : I = [[Φ|Ω]] = [[600|0,5]] = 1 200 cd\nÉclairement : E = [[I|d²]] = [[1 200|2²]] = 300 lx",
     indice: "Calcule d'abord l'intensité (flux par angle solide), puis applique la loi de Bouguer."
   },
@@ -1196,6 +1220,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Un microscope a un objectif de grandissement γob = −20 et un oculaire de focale f'oc = 25 mm. Calcule le grossissement commercial du microscope.",
     reponse: { valeur: 200, unite: "", decimales: 0, signe: false },
+    fausses: [30, 20, 170],
     erreurs: [
       { valeur: 30, type: "notion", message: "Tu as additionné. Les deux étages se multiplient : Gc = |γob| × Gc oculaire." },
       { valeur: 20, type: "notion", message: "Tu as oublié l'oculaire. Gc = |γob| × Gc oculaire, avec Gc oculaire = 250 / f'oc." }
@@ -1209,6 +1234,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Un microscope a un objectif de focale f'ob = 5 mm, un oculaire de focale f'oc = 25 mm et un intervalle optique Δ = 175 mm. Calcule son grossissement commercial.",
     reponse: { valeur: 350, unite: "", decimales: 0, signe: false },
+    fausses: [35, 70, 310],
     erreurs: [
       { valeur: 35, type: "notion", message: "Tu as calculé |γob| = Δ / f'ob = 35 et tu t'es arrêté là. Il faut multiplier par le grossissement de l'oculaire (250 / f'oc = 10)." },
       { valeur: 7, type: "notion", message: "Tu as divisé Δ par f'oc. Le grandissement de l'objectif est Δ / f'ob." }
@@ -1234,6 +1260,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Un client veut une loupe de lecture de grossissement commercial 5×. Calcule la puissance de cette loupe, en dioptries.",
     reponse: { valeur: 20, unite: "δ", decimales: 0, signe: false },
+    fausses: [5, 50, 25],
     erreurs: [
       { valeur: 5, type: "notion", message: "Tu as pris la puissance égale au grossissement. Gc = P / 4 : il faut multiplier Gc par 4." },
       { valeur: 50, type: "unite", message: "50 est la distance focale en mm. La puissance est P = 1 / f' avec f' en mètres : 1 / 0,05 = 20 δ." }
@@ -1274,6 +1301,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Un objectif de focale f' = 50 mm est ouvert à f/2 (N = 2). Calcule le diamètre de sa pupille d'entrée.",
     reponse: { valeur: 25, unite: "mm", decimales: 0, signe: false },
+    fausses: [100, 13, 50],
     erreurs: [
       { valeur: 100, type: "notion", message: "Tu as multiplié f' par N. Le nombre d'ouverture est N = f' / D, donc D = f' / N." }
     ],
@@ -1298,6 +1326,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Un instrument a une pupille d'entrée de diamètre 5 mm. Pour λ = 600 nm, la diffraction limite sa résolution à α = 1,22 λ / D. Calcule le plus petit détail qu'il sépare sur un objet situé à 10 m.",
     reponse: { valeur: 1.5, unite: "mm", decimales: 1, tolerance: 0.06, signe: false },
+    fausses: [1.2, 0.7, 1.3],
     erreurs: [
       { valeur: 1.2, type: "notion", message: "Il manque le facteur 1,22 de la formule. α = 1,22 λ / D." },
       { valeur: 0.0015, type: "unite", message: "Tu as laissé le résultat en mètres : 1,5 × 10⁻³ m = 1,5 mm. Convertis en millimètres (× 1 000)." }
@@ -1319,6 +1348,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Une lunette a un objectif de diamètre D = 50 mm. Pour λ = 500 nm, la diffraction limite sa résolution à α = 1,22 λ / D. L'œil a une limite de résolution de 3 × 10⁻⁴ rad. Calcule le grossissement utile, rapport de la limite de l'œil à celle de la lunette (arrondi à l'unité).",
     reponse: { valeur: 25, unite: "", decimales: 0, tolerance: 1, signe: false },
+    fausses: [18, 12, 20],
     erreurs: [
       { valeur: 0.04, type: "notion", message: "Tu as fait le rapport à l'envers. Le grossissement utile est α de l'œil divisé par α de la lunette." }
     ],
@@ -1331,6 +1361,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Un doublet est formé de deux lentilles minces de vergences V₁ = +10 δ et V₂ = +10 δ, séparées de e = 20 mm dans l'air. Calcule sa vergence, avec V = V₁ + V₂ − e V₁ V₂.",
     reponse: { valeur: 18, unite: "δ", decimales: 0, signe: true },
+    fausses: [20, 22, 16],
     erreurs: [
       { valeur: 20, type: "notion", message: "Tu as oublié le terme de séparation. V = V₁ + V₂ − e V₁ V₂, avec e en mètres." },
       { valeur: -1980, type: "unite", message: "Tu as mis e = 20 au lieu de 0,02 m. Dans la formule, e est en mètres." }
@@ -1355,6 +1386,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Doublet achromatique accolé : la première lentille a V₁ = +4 δ et ν₁ = 60, la seconde a ν₂ = 30. La condition d'achromatisme est V₁ / ν₁ + V₂ / ν₂ = 0. Calcule V₂.",
     reponse: { valeur: -2, unite: "δ", decimales: 0, signe: true },
+    fausses: [2, -8, -4],
     erreurs: [
       { valeur: 2, type: "signe", message: "Les deux termes doivent s'annuler : V₂ est de signe contraire à V₁. La seconde lentille est divergente." },
       { valeur: -8, type: "notion", message: "Tu as inversé le rapport. V₂ = −V₁ × ν₂ / ν₁ = −4 × 30 / 60." }
@@ -1376,6 +1408,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Un verre d'indice n = 1,7 est dans l'air. Calcule le pourcentage de lumière réfléchi par une face, en incidence normale : R = ((n − 1) / (n + 1))².",
     reponse: { valeur: 6.7, unite: "%", decimales: 1, tolerance: 0.1, signe: false },
+    fausses: [93.3, 25.9, 13],
     erreurs: [
       { valeur: 93.3, type: "notion", message: "Tu as calculé la transmission T = 1 − R. La question demande la lumière réfléchie." },
       { valeur: 0.067, type: "unite", message: "0,067 est la proportion. En pourcentage, multiplie par 100 : 6,7 %." }
@@ -1397,6 +1430,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Une couche antireflet de fluorure de magnésium (indice 1,38) est optimisée pour λ = 550 nm. Calcule son épaisseur minimale, en nanomètres.",
     reponse: { valeur: 100, unite: "nm", decimales: 0, tolerance: 1, signe: false },
+    fausses: [199, 138, 92],
     erreurs: [
       { valeur: 199, type: "notion", message: "Tu as pris une demi-onde (λ / 2n). L'épaisseur minimale d'une couche antireflet est un quart d'onde : e = λ / 4n." },
       { valeur: 138, type: "notion", message: "Tu as divisé λ par 4 sans tenir compte de l'indice. Dans la couche, la longueur d'onde est λ / n : e = λ / 4n." }
@@ -1418,6 +1452,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Une lunette de Galilée a un objectif f'ob = +150 mm et un oculaire f'oc = −30 mm. Calcule son grossissement G = −f'ob / f'oc, avec son signe.",
     reponse: { valeur: 5, unite: "", decimales: 0, signe: true },
+    fausses: [-5, 4, 6],
     erreurs: [
       { valeur: -5, type: "signe", message: "L'oculaire est divergent : f'oc est négatif, donc −f'ob / f'oc est positif. L'image est droite." }
     ],
@@ -1430,6 +1465,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Une lunette de Galilée a un objectif f'ob = +150 mm et un oculaire f'oc = −30 mm. Calcule la distance entre l'objectif et l'oculaire pour qu'elle soit afocale.",
     reponse: { valeur: 120, unite: "mm", decimales: 0, signe: false },
+    fausses: [180, 150, 90],
     erreurs: [
       { valeur: 180, type: "signe", message: "Tu as ajouté les valeurs absolues. L'oculaire est divergent : f'oc = −30 mm, donc e = 150 + (−30) = 120 mm." }
     ],
@@ -1442,6 +1478,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Une lunette de Kepler (oculaire convergent) de grossissement G = 5 a un objectif de diamètre 50 mm. Calcule le diamètre du cercle oculaire, image de l'objectif donnée par l'oculaire (valeur : D / G).",
     reponse: { valeur: 10, unite: "mm", decimales: 0, signe: false },
+    fausses: [250, 13, 20],
     erreurs: [
       { valeur: 250, type: "notion", message: "Tu as multiplié D par G. Le cercle oculaire est plus petit que l'objectif : D / G." }
     ],
@@ -1464,6 +1501,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Un projecteur a une intensité de 150 cd, uniforme dans un cône d'angle solide 0,4 sr. Calcule le flux lumineux qu'il émet dans ce cône.",
     reponse: { valeur: 60, unite: "lm", decimales: 0, signe: false },
+    fausses: [375, 67, 90],
     erreurs: [
       { valeur: 375, type: "notion", message: "Tu as divisé l'intensité par l'angle solide. C'est l'inverse : Φ = I × Ω." }
     ],
@@ -1476,6 +1514,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Une source de 400 cd éclaire un plan situé à 2 m. Les rayons arrivent avec un angle de 60° par rapport à la normale au plan. Calcule l'éclairement, avec E = I cos θ / d².",
     reponse: { valeur: 50, unite: "lx", decimales: 0, signe: false },
+    fausses: [100, 87, 65],
     erreurs: [
       { valeur: 100, type: "notion", message: "Tu as oublié cos θ. En incidence oblique, E = I cos θ / d², avec θ mesuré depuis la normale." }
     ],
@@ -1510,6 +1549,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Une ampoule émet un flux de 800 lm, de façon uniforme dans toutes les directions (angle solide 4π sr). Calcule son intensité.",
     reponse: { valeur: 63.7, unite: "cd", decimales: 1, tolerance: 0.1, signe: false },
+    fausses: [200, 127.3, 31.8],
     erreurs: [
       { valeur: 200, type: "notion", message: "Tu as divisé par 4. L'angle solide de l'espace entier est 4π sr, soit environ 12,57 sr." }
     ],
@@ -1555,7 +1595,8 @@ QUESTIONS.push(
     id: "U42-223", difficulte: "moyen", epreuve: "U42", theme: "Interférences et réseaux", session: "complément",
     type: "calcul",
     question: "Fentes d'Young distantes de a = 1 mm, écran à D = 2 m, lumière de longueur d'onde 500 nm. Calcule l'interfrange.",
-    reponse: { valeur: 1, unite: "mm", decimales: 0, signe: false },
+    reponse: { valeur: 1, unite: "mm", decimales: 0, signe: false, tolerance: 0.05 },
+    fausses: [0.25, 2, 0.5],
     erreurs: [
       { valeur: 0.001, type: "unite", message: "Tu as laissé le résultat en mètres : 1 × 10⁻³ m = 1 mm. Convertis en millimètres (× 1 000)." },
       { valeur: 0.25, type: "notion", message: "Tu as oublié de multiplier par D (ou tu l'as mis au dénominateur). L'interfrange est i = λ D / a." }
@@ -1569,6 +1610,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Un réseau a 600 traits par millimètre. Il est éclairé en incidence normale par une lumière de 500 nm. Calcule l'angle de déviation de l'ordre 1, en degrés (sin θ = λ / a).",
     reponse: { valeur: 17.5, unite: "°", decimales: 1, tolerance: 0.1, signe: false },
+    fausses: [36.9, 22.8, 30],
     erreurs: [
       { valeur: 0.3, type: "notion", message: "0,3 est sin θ. La question demande l'angle : θ = arcsin(0,3)." }
     ],
@@ -1631,6 +1673,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Une lumière polarisée rectilignement traverse un analyseur parfait dont l'axe fait 30° avec la direction de polarisation. Quel pourcentage de l'intensité ressort ? (loi de Malus : I = I₀ cos² θ)",
     reponse: { valeur: 75, unite: "%", decimales: 0, signe: false, tolerance: 1 },
+    fausses: [87, 25, 50],
     erreurs: [
       { valeur: 87, type: "notion", message: "Tu as pris cos 30° sans le carré. La loi de Malus est I = I₀ cos² θ." }
     ],
@@ -1651,6 +1694,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "La lumière se réfléchit sur une vitre d'indice 1,5, dans l'air. Calcule l'angle d'incidence de Brewster, mesuré depuis la normale (tan iB = n).",
     reponse: { valeur: 56.3, unite: "°", decimales: 1, tolerance: 0.1, signe: false },
+    fausses: [33.7, 41.8, 48.2],
     erreurs: [
       { valeur: 33.7, type: "notion", message: "33,7° est l'angle avec la surface de la vitre. L'angle d'incidence se mesure depuis la normale." }
     ],
@@ -1674,6 +1718,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "De la lumière naturelle traverse trois polariseurs parfaits : le 1er et le 3e sont croisés (à 90°), le 2e est placé entre eux à 45° du 1er. Quel pourcentage de l'intensité initiale ressort ?",
     reponse: { valeur: 12.5, unite: "%", decimales: 1, signe: false, tolerance: 0.1 },
+    fausses: [0, 25, 50],
     erreurs: [
       { valeur: 0, type: "notion", message: "Croisés seuls, ils éteignent. Mais le 2e polariseur oriente la lumière à 45° : le 3e en laisse alors passer une partie." },
       { valeur: 25, type: "notion", message: "Tu as oublié un cos². Entre le 2e et le 3e polariseur aussi, il y a un angle de 45° et donc un facteur cos² 45° = 0,5." }
@@ -1703,6 +1748,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Une lunette a un objectif de focale f'ob = 200 mm. Un diaphragme de champ de diamètre 10 mm est placé dans le plan focal image de l'objectif. Calcule le champ angulaire total, en degrés (tan θ = rayon / f'ob).",
     reponse: { valeur: 2.9, unite: "°", decimales: 1, tolerance: 0.1, signe: false },
+    fausses: [1.4, 2, 0.7],
     erreurs: [
       { valeur: 1.4, type: "notion", message: "Tu as calculé le demi-champ. Le champ total est le double : 2 θ." }
     ],
@@ -1715,6 +1761,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Un appareil photo de focale 50 mm a un capteur de 24 × 36 mm, dont la diagonale mesure 43,3 mm. Calcule le champ angulaire dans la diagonale, en degrés (le plan du capteur est le plan focal image).",
     reponse: { valeur: 47, unite: "°", decimales: 0, tolerance: 1, signe: false },
+    fausses: [23, 41, 39],
     erreurs: [
       { valeur: 23, type: "notion", message: "Tu as calculé le demi-champ. Le champ total est 2 × arctan(demi-diagonale / f')." }
     ],
@@ -1748,6 +1795,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Lentille mince convergente de f' = +50 mm. Un objet réel est à 100 mm avant le foyer objet : FA = −100 mm. Calcule F'A' avec la relation de Newton, avec son signe.",
     reponse: { valeur: 25, unite: "mm", decimales: 0, signe: true },
+    fausses: [-25, 75, 50],
     erreurs: [
       { valeur: -25, type: "signe", message: "Tu as oublié le signe moins de la relation : FA × F'A' = −f'². Ici FA est négatif, donc F'A' est positif." }
     ],
@@ -1760,6 +1808,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "La Lune est vue sous un angle de 0,5°. L'objectif d'un appareil photo, de focale f' = 500 mm, en forme l'image dans son plan focal image. Calcule la taille de cette image (A'B' = f' × tan α).",
     reponse: { valeur: 4.4, unite: "mm", decimales: 1, tolerance: 0.1, signe: false },
+    fausses: [8.7, 2.2, 0.9],
     erreurs: [
       { valeur: 0.0044, type: "unite", message: "Tu as laissé le résultat en mètres : 4,4 × 10⁻³ m = 4,4 mm." }
     ],
@@ -1772,6 +1821,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Un faisceau convergent arrive sur une lentille mince convergente de f' = +20 mm et convergerait, sans elle, en un point situé 10 mm derrière la lentille (objet virtuel : OA = +10 mm). Calcule OA', avec son signe.",
     reponse: { valeur: 6.7, unite: "mm", decimales: 1, tolerance: 0.1, signe: true },
+    fausses: [-20, 20, -6.7],
     erreurs: [
       { valeur: -20, type: "signe", message: "Tu as pris OA = −10 mm, comme pour un objet réel. Ici l'objet est virtuel, après la lentille : OA = +10 mm." }
     ],
@@ -1827,6 +1877,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Avec une lentille convergente de f' = 100 mm, on forme sur un écran une image réelle de même taille que l'objet (γ = −1). Calcule la distance entre l'objet et l'écran.",
     reponse: { valeur: 400, unite: "mm", decimales: 0, signe: false },
+    fausses: [200, 300, 800],
     erreurs: [
       { valeur: 200, type: "notion", message: "Tu as compté l'objet à 2f' de la lentille, mais pas l'écran. L'objet et l'écran sont chacun à 2f' de la lentille : 2f' + 2f' = 4f'." }
     ],
@@ -1839,6 +1890,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Deux lentilles minces accolées ont pour vergences +6 δ et −2,5 δ. Calcule la distance focale image du système, en millimètres.",
     reponse: { valeur: 286, unite: "mm", decimales: 0, tolerance: 1, signe: false },
+    fausses: [118, 233, 215],
     erreurs: [
       { valeur: 0.286, type: "unite", message: "Tu as laissé f' en mètres : 0,286 m = 286 mm." },
       { valeur: 3.5, type: "notion", message: "3,5 δ est la vergence du système. Il faut en déduire la distance focale : f' = 1 / V." }
@@ -1860,6 +1912,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Un ménisque d'indice n = 1,5 a une première face de rayon R₁ = +100 mm et une seconde face de rayon R₂ = +200 mm. Calcule sa vergence avec V = (n − 1) × ([[1|R₁]] − [[1|R₂]]), les rayons étant en mètres.",
     reponse: { valeur: 2.5, unite: "δ", decimales: 1, tolerance: 0.05, signe: true },
+    fausses: [7.5, -2.5, 5],
     erreurs: [
       { valeur: 7.5, type: "signe", message: "Tu as additionné les deux courbures. La formule est 1/R₁ − 1/R₂ : ici les deux centres sont du même côté, les courbures se retranchent." }
     ],
@@ -1907,6 +1960,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "L'objectif d'un appareil photo a une focale de 50 mm. Réglé sur l'infini, il forme l'image dans le plan du capteur. On vise un objet à 1 m (OA = −1 000 mm). De combien faut-il éloigner l'objectif du capteur pour que l'image soit nette ?",
     reponse: { valeur: 2.6, unite: "mm", decimales: 1, tolerance: 0.05, signe: false },
+    fausses: [52.6, 5.3, 2.9],
     erreurs: [
       { valeur: 52.6, type: "notion", message: "52,6 mm est la position OA' de l'image. Il faut en retrancher la position de l'image à l'infini (50 mm) pour avoir le déplacement." }
     ],
@@ -1927,6 +1981,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Un objet de 4 mm est placé à 60 mm devant une lentille mince. Son image sur un écran est renversée et mesure 12 mm. Calcule la distance focale image de la lentille.",
     reponse: { valeur: 45, unite: "mm", decimales: 0, signe: true },
+    fausses: [-90, 90, 30],
     erreurs: [
       { valeur: -90, type: "signe", message: "Tu as pris OA = +60 mm avec une image réelle (OA' = +180). L'objet est réel, avant la lentille : OA = −60 mm." }
     ],
@@ -1947,6 +2002,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Une lentille mince donne d'un objet réel situé à 20 cm devant elle une image virtuelle située à 1 m devant elle. Calcule sa vergence, avec son signe.",
     reponse: { valeur: 4, unite: "δ", decimales: 0, signe: true },
+    fausses: [-6, 3, -4],
     erreurs: [
       { valeur: -6, type: "signe", message: "Tu as additionné 1/OA' et 1/OA. La relation est V = 1/OA' − 1/OA, avec OA = −0,2 m et OA' = −1 m." }
     ],
@@ -1975,6 +2031,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Un objet de 3 mm traverse deux lentilles : la première donne un grandissement γ₁ = −2, la seconde γ₂ = −3. Calcule la taille algébrique de l'image finale A'B'.",
     reponse: { valeur: 18, unite: "mm", decimales: 0, signe: true },
+    fausses: [-15, -18, 6],
     erreurs: [
       { valeur: -15, type: "notion", message: "Tu as additionné les grandissements. Dans une chaîne, ils se multiplient : γ = γ₁ × γ₂ = +6." }
     ],
@@ -1995,6 +2052,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Une lentille mince divergente a une distance focale image f' = −25 mm. Un objet est à l'infini. Où se forme l'image ? Donne OA', avec son signe.",
     reponse: { valeur: -25, unite: "mm", decimales: 0, signe: true },
+    fausses: [25, -50, -13],
     erreurs: [
       { valeur: 25, type: "signe", message: "L'image est au foyer image F', qui est avant la lentille pour une lentille divergente : OA' = f' = −25 mm." }
     ],
@@ -2052,6 +2110,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Un objet de 0,5 mm est vu à l'œil nu à 250 mm. On l'observe maintenant avec une loupe de grossissement commercial Gc = 8. Calcule l'angle sous lequel on voit l'image, en milliradians.",
     reponse: { valeur: 16, unite: "mrad", decimales: 0, signe: false },
+    fausses: [2, 8, 32],
     erreurs: [
       { valeur: 2, type: "notion", message: "2 mrad est l'angle à l'œil nu. L'image dans la loupe est vue sous un angle Gc fois plus grand." }
     ],
@@ -2064,6 +2123,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "L'objectif d'un microscope a un grandissement γob = −40 pour un intervalle optique Δ = 160 mm. Calcule sa distance focale image.",
     reponse: { valeur: 4, unite: "mm", decimales: 0, signe: false },
+    fausses: [6, 2, 40],
     erreurs: [
       { valeur: 6400, type: "notion", message: "Tu as multiplié Δ par γob. Le grandissement est γob = −Δ / f'ob : f'ob = Δ / |γob|." }
     ],
@@ -2084,6 +2144,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Une loupe a une focale f' = +40 mm. Un observateur accommode et regarde l'image à 250 mm devant la loupe (OA' = −250 mm). Où doit être l'objet ? Calcule OA, avec son signe.",
     reponse: { valeur: -34.5, unite: "mm", decimales: 1, tolerance: 0.1, signe: true },
+    fausses: [-40, -47.6, 34.5],
     erreurs: [
       { valeur: -40, type: "notion", message: "OA = −40 mm (objet au foyer) donne une image à l'infini, pour un œil au repos. Ici l'image est à 250 mm : l'objet est un peu plus près de la loupe." }
     ],
@@ -2104,6 +2165,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Une lunette de Kepler a un objectif f'ob = +400 mm et un oculaire f'oc = +20 mm. Calcule son grossissement G = −f'ob / f'oc, avec son signe.",
     reponse: { valeur: -20, unite: "", decimales: 0, signe: true },
+    fausses: [20, -19, -21],
     erreurs: [
       { valeur: 20, type: "signe", message: "Tu as oublié le signe moins. Les deux lentilles sont convergentes : l'image est renversée, G est négatif." }
     ],
@@ -2116,6 +2178,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Une lunette de Kepler a un objectif f'ob = +400 mm et un oculaire f'oc = +20 mm. Calcule la distance entre les deux lentilles pour qu'elle soit afocale.",
     reponse: { valeur: 420, unite: "mm", decimales: 0, signe: false },
+    fausses: [380, 400, 440],
     erreurs: [
       { valeur: 380, type: "signe", message: "Tu as soustrait. Pour un oculaire convergent, f'oc est positif : e = f'ob + f'oc = 400 + 20." }
     ],
@@ -2128,6 +2191,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Une lunette a un objectif de diamètre 60 mm. Son cercle oculaire (image de l'objectif par l'oculaire) mesure 4 mm. Calcule la valeur absolue de son grossissement.",
     reponse: { valeur: 15, unite: "", decimales: 0, signe: false },
+    fausses: [240, 8, 56],
     erreurs: [
       { valeur: 0.067, type: "notion", message: "Tu as fait le rapport à l'envers. |G| = diamètre de l'objectif / diamètre du cercle oculaire." }
     ],
@@ -2140,6 +2204,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Une lunette de Kepler a un grossissement G = −16 et un oculaire de focale f'oc = +25 mm. Calcule la focale de son objectif.",
     reponse: { valeur: 400, unite: "mm", decimales: 0, signe: false },
+    fausses: [425, 375, 250],
     erreurs: [
       { valeur: 1.56, type: "notion", message: "Tu as divisé f'oc par G. De G = −f'ob / f'oc, on tire f'ob = −G × f'oc = 16 × 25." }
     ],
@@ -2187,6 +2252,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Un doublet est formé de deux lentilles minces de vergences V₁ = +5 δ et V₂ = +8 δ, séparées de e = 40 mm dans l'air. Calcule sa vergence, avec V = V₁ + V₂ − e V₁ V₂.",
     reponse: { valeur: 11.4, unite: "δ", decimales: 1, tolerance: 0.05, signe: true },
+    fausses: [13, 14.6, 9.8],
     erreurs: [
       { valeur: 13, type: "notion", message: "Tu as oublié le terme de séparation. V = V₁ + V₂ − e V₁ V₂, avec e en mètres." },
       { valeur: -1587, type: "unite", message: "Tu as mis e = 40 au lieu de 0,04 m. Dans la formule, e est en mètres." }
@@ -2200,6 +2266,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Un téléobjectif est formé de L₁ (f'₁ = +80 mm) et L₂ (f'₂ = −40 mm), séparées de e = 50 mm. Calcule sa distance focale image, avec f' = f'₁ f'₂ / (f'₁ + f'₂ − e).",
     reponse: { valeur: 320, unite: "mm", decimales: 0, signe: true },
+    fausses: [-320, -80, 480],
     erreurs: [
       { valeur: -320, type: "signe", message: "Le dénominateur vaut 80 − 40 − 50 = −10, négatif, et le numérateur 80 × (−40) est négatif aussi : le quotient est positif." }
     ],
@@ -2220,6 +2287,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Un verre a les indices nd = 1,517, nF = 1,523 et nC = 1,514. Calcule son nombre d'Abbe ν = (nd − 1) / (nF − nC), arrondi à l'unité.",
     reponse: { valeur: 57, unite: "", decimales: 0, tolerance: 1, signe: false },
+    fausses: [169, 86, 29],
     erreurs: [
       { valeur: 0.0174, type: "notion", message: "Tu as fait le rapport à l'envers. ν = (nd − 1) / (nF − nC)." }
     ],
@@ -2232,6 +2300,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Un objectif de focale f' = 200 mm a une pupille d'entrée de diamètre 25 mm. Calcule son nombre d'ouverture N (écrit f/N).",
     reponse: { valeur: 8, unite: "", decimales: 0, signe: false },
+    fausses: [6, 4, 5],
     erreurs: [
       { valeur: 0.125, type: "notion", message: "Tu as fait le rapport à l'envers. N = f' / D." }
     ],
@@ -2252,6 +2321,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "L'œil sépare deux points si l'angle qui les sépare est au moins 3 × 10⁻⁴ rad. Calcule le plus petit détail qu'il distingue à 250 mm, en micromètres.",
     reponse: { valeur: 75, unite: "µm", decimales: 0, signe: false },
+    fausses: [83, 92, 150],
     erreurs: [
       { valeur: 0.075, type: "unite", message: "Tu as laissé le résultat en millimètres : 0,075 mm = 75 µm. Convertis en micromètres (× 1 000)." }
     ],
@@ -2264,6 +2334,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "L'œil seul distingue des détails de 75 µm à 250 mm. On regarde avec une loupe de grossissement commercial 5. Quel plus petit détail distingue-t-on ?",
     reponse: { valeur: 15, unite: "µm", decimales: 0, signe: false },
+    fausses: [375, 20, 19],
     erreurs: [
       { valeur: 375, type: "notion", message: "Tu as multiplié par Gc. La loupe agrandit l'angle : le plus petit détail est divisé par Gc." }
     ],
@@ -2276,6 +2347,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Un objectif de microscope a une ouverture numérique ON = 1,25. Pour λ = 500 nm, calcule la plus petite distance séparable ε = 0,61 λ / ON (objectif à immersion, d'où ON > 1), en micromètres.",
     reponse: { valeur: 0.24, unite: "µm", decimales: 2, tolerance: 0.01, signe: false },
+    fausses: [0.49, 0.4, 0.28],
     erreurs: [
       { valeur: 0.49, type: "notion", message: "Tu as pris 1,22 au lieu de 0,61. Dans ε = 0,61 λ / ON, le facteur est 0,61." }
     ],
@@ -2288,6 +2360,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Un instrument compte 4 lentilles minces, toutes traitées antireflet : chaque surface air-verre transmet 98 % de la lumière. Calcule la transmission totale, en pourcentage.",
     reponse: { valeur: 85, unite: "%", decimales: 0, signe: false, tolerance: 1 },
+    fausses: [92, 96, 78],
     erreurs: [
       { valeur: 92, type: "notion", message: "Tu as compté 4 surfaces. Chaque lentille a 2 surfaces air-verre : 8 surfaces au total, soit 0,98⁸." }
     ],
@@ -2308,6 +2381,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Un verre a un indice de 1,5. Calcule l'indice idéal d'une couche antireflet monocouche, avec n couche = √n verre (arrondi au centième).",
     reponse: { valeur: 1.22, unite: "", decimales: 2, tolerance: 0.01, signe: false },
+    fausses: [0.75, 1.25, 1.38],
     erreurs: [
       { valeur: 0.75, type: "notion", message: "Tu as divisé l'indice par 2. L'indice idéal de la couche est la racine carrée de l'indice du verre." }
     ],
@@ -2328,6 +2402,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Une couche antireflet d'indice 1,38 a une épaisseur de 100 nm. Calcule la différence de marche entre les deux rayons réfléchis, avec δ = 2 n e (sans compter les déphasages à la réflexion).",
     reponse: { valeur: 276, unite: "nm", decimales: 0, signe: false },
+    fausses: [138, 207, 200],
     erreurs: [
       { valeur: 138, type: "notion", message: "Tu as oublié l'aller-retour dans la couche : la différence de marche est δ = 2 n e, pas n e." }
     ],
@@ -2350,6 +2425,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Une lampe à LED consomme 10 W et émet un flux de 1 000 lm. Calcule son efficacité lumineuse, en lumens par watt.",
     reponse: { valeur: 100, unite: "lm/W", decimales: 0, signe: false },
+    fausses: [10, 50, 70],
     erreurs: [
       { valeur: 0.01, type: "notion", message: "Tu as divisé la puissance par le flux. L'efficacité lumineuse est le flux par watt : Φ / P." }
     ],
@@ -2362,6 +2438,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Un flux de 600 lm éclaire uniformément une surface de 3 m². Calcule l'éclairement moyen.",
     reponse: { valeur: 200, unite: "lx", decimales: 0, signe: false },
+    fausses: [1800, 67, 300],
     erreurs: [
       { valeur: 1800, type: "notion", message: "Tu as multiplié le flux par la surface. L'éclairement est le flux reçu par unité de surface : E = Φ / S." }
     ],
@@ -2374,6 +2451,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Une source de 200 cd éclaire un plan en incidence normale. On veut un éclairement de 50 lx. À quelle distance faut-il placer le plan ?",
     reponse: { valeur: 2, unite: "m", decimales: 0, signe: false },
+    fausses: [4, 0.5, 1.4],
     erreurs: [
       { valeur: 4, type: "notion", message: "Tu as oublié la racine carrée. De E = I / d², on tire d = √(I / E) = √4." }
     ],
@@ -2431,6 +2509,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Fentes d'Young distantes de a = 0,3 mm, écran à D = 2,4 m. On mesure un interfrange de 4 mm. Calcule la longueur d'onde de la lumière, en nanomètres.",
     reponse: { valeur: 500, unite: "nm", decimales: 0, signe: false },
+    fausses: [180, 720, 600],
     erreurs: [
       { valeur: 0.0000005, type: "unite", message: "Tu as laissé le résultat en mètres : 5 × 10⁻⁷ m = 500 nm. Convertis en nanomètres (× 10⁹)." }
     ],
@@ -2443,6 +2522,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Un réseau a 300 traits par millimètre. Il est éclairé en incidence normale par une lumière de 600 nm. Calcule l'angle de déviation de l'ordre 2, en degrés (sin θ = p λ / a).",
     reponse: { valeur: 21.1, unite: "°", decimales: 1, tolerance: 0.1, signe: false },
+    fausses: [10.4, 20.7, 32.7],
     erreurs: [
       { valeur: 10.4, type: "notion", message: "Tu as calculé l'ordre 1. Pour l'ordre 2, il faut p = 2 : sin θ = 2 λ / a." }
     ],
@@ -2455,6 +2535,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Un réseau porte 400 traits par millimètre. Calcule son pas a, en micromètres.",
     reponse: { valeur: 2.5, unite: "µm", decimales: 1, signe: false },
+    fausses: [25, 0.4, 4],
     erreurs: [
       { valeur: 0.0025, type: "unite", message: "Tu as laissé le résultat en millimètres : 0,0025 mm = 2,5 µm. Convertis en micromètres (× 1 000)." }
     ],
@@ -2509,6 +2590,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Une lumière polarisée rectilignement traverse un analyseur parfait, et la moitié de l'intensité ressort. Quel angle fait l'axe de l'analyseur avec la direction de polarisation ? (I = I₀ cos² θ)",
     reponse: { valeur: 45, unite: "°", decimales: 0, signe: false },
+    fausses: [60, 30, 76],
     erreurs: [
       { valeur: 60, type: "notion", message: "Tu as résolu cos θ = 0,5. La loi de Malus donne cos² θ = 0,5, donc cos θ ≈ 0,707 et θ = 45°." }
     ],
@@ -2529,6 +2611,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "La lumière se réfléchit sur une surface de verre d'indice 1,6, dans l'air. Calcule l'angle d'incidence de Brewster, mesuré depuis la normale (tan iB = n).",
     reponse: { valeur: 58, unite: "°", decimales: 1, tolerance: 0.1, signe: false },
+    fausses: [32, 38.7, 51.3],
     erreurs: [
       { valeur: 32, type: "notion", message: "32° est l'angle avec la surface. L'angle d'incidence se mesure depuis la normale." }
     ],
@@ -2541,6 +2624,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "De la lumière naturelle traverse un polariseur parfait, puis un analyseur parfait dont l'axe fait 30° avec celui du polariseur. Quel pourcentage de l'intensité initiale ressort ?",
     reponse: { valeur: 37.5, unite: "%", decimales: 1, signe: false, tolerance: 0.1 },
+    fausses: [75, 43.3, 46.9],
     erreurs: [
       { valeur: 75, type: "notion", message: "Tu as oublié que le premier polariseur arrête déjà la moitié de la lumière naturelle : I₁ = I₀ / 2." }
     ],
@@ -2569,6 +2653,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Dans un microscope, un diaphragme de champ de diamètre 20 mm est placé dans le plan de l'image intermédiaire. L'objectif a un grandissement γob = −40. Calcule le diamètre du champ observé sur l'objet.",
     reponse: { valeur: 0.5, unite: "mm", decimales: 1, signe: false },
+    fausses: [2, 0.25, 1],
     erreurs: [
       { valeur: 800, type: "notion", message: "Tu as multiplié par γob. Le diaphragme est dans le plan de l'image : le champ sur l'objet est plus petit, divisé par |γob|." }
     ],
@@ -2581,6 +2666,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Dans une lunette, un diaphragme de champ de rayon 6 mm est placé au foyer objet d'un oculaire de focale f'oc = 25 mm. Calcule le champ apparent total, c'est-à-dire l'angle sous lequel on voit les bords du diaphragme (tan θ' = rayon / f'oc).",
     reponse: { valeur: 27, unite: "°", decimales: 0, tolerance: 0.5, signe: false },
+    fausses: [14, 26, 22],
     erreurs: [
       { valeur: 13.5, type: "notion", message: "Tu as calculé le demi-champ. Le champ total est 2 θ'." }
     ],
@@ -2619,6 +2705,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Le cercle oculaire d'une lunette mesure 5 mm. La pupille de l'œil de l'observateur mesure 4 mm et est placée au cercle oculaire. Quel pourcentage de la lumière sortant de la lunette entre dans l'œil ?",
     reponse: { valeur: 64, unite: "%", decimales: 0, signe: false },
+    fausses: [80, 36, 20],
     erreurs: [
       { valeur: 80, type: "notion", message: "Tu as fait le rapport des diamètres. La lumière dépend de la surface : il faut le carré, (4/5)² = 0,64." }
     ],
@@ -2639,6 +2726,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Un appareil photo de focale 300 mm a des pixels de 6 µm. Calcule la taille, sur un objet situé à 100 m, que couvre un pixel du capteur (c'est la limite de résolution due au capteur).",
     reponse: { valeur: 2, unite: "mm", decimales: 0, signe: false },
+    fausses: [18, 6, 1],
     erreurs: [
       { valeur: 0.002, type: "unite", message: "Tu as laissé le résultat en mètres : 2 × 10⁻³ m = 2 mm." }
     ],
@@ -2651,6 +2739,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "On veut un doublet achromatique accolé de vergence totale +5 δ, avec un verre de ν₁ = 60 et un verre de ν₂ = 30. Calcule la vergence V₁ de la première lentille (V₁ / ν₁ + V₂ / ν₂ = 0 et V₁ + V₂ = 5).",
     reponse: { valeur: 10, unite: "δ", decimales: 0, signe: true },
+    fausses: [5, -5, 3],
     erreurs: [
       { valeur: 5, type: "notion", message: "Tu as pris V₁ égale à la vergence totale. La seconde lentille a aussi une vergence : V₁ + V₂ = 5 avec V₂ ≠ 0." }
     ],
@@ -2665,6 +2754,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Une loupe a une puissance P = +16 δ. Calcule son grossissement commercial.",
     reponse: { valeur: 4, unite: "", decimales: 0, signe: false },
+    fausses: [16, 64, 2],
     erreurs: [
       { valeur: 16, type: "notion", message: "Tu as pris Gc égal à la puissance. Gc = 0,25 × P (distance conventionnelle 0,25 m)." }
     ],
@@ -2685,6 +2775,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Un microscope a un objectif de focale f'ob = 6 mm, un intervalle optique Δ = 180 mm et un oculaire ×12,5. Calcule son grossissement commercial.",
     reponse: { valeur: 375, unite: "", decimales: 0, signe: false },
+    fausses: [43, 94, 263],
     erreurs: [
       { valeur: 30, type: "notion", message: "30 est |γob| = Δ / f'ob. Il faut le multiplier par le grossissement de l'oculaire (12,5)." }
     ],
@@ -2732,6 +2823,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Une lunette de Kepler a un grossissement G = −10 et un oculaire f'oc = +30 mm. Calcule sa longueur (distance entre l'objectif et l'oculaire).",
     reponse: { valeur: 330, unite: "mm", decimales: 0, signe: false },
+    fausses: [270, 300, 360],
     erreurs: [
       { valeur: 270, type: "signe", message: "Tu as soustrait. Pour une lunette de Kepler, les deux focales sont positives : e = f'ob + f'oc." }
     ],
@@ -2744,6 +2836,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Une lunette de Galilée a un grossissement G = +3 et une longueur de 100 mm. Calcule la focale de son objectif.",
     reponse: { valeur: 150, unite: "mm", decimales: 0, signe: false },
+    fausses: [50, 75, 300],
     erreurs: [
       { valeur: 50, type: "notion", message: "50 mm est la valeur absolue de f'oc. L'objectif est 3 fois plus long : f'ob = 3 × 50." }
     ],
@@ -2756,6 +2849,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Un objet est vu à l'œil nu sous un angle de 0,5°. On l'observe avec une lunette de grossissement G = −8. Sous quel angle voit-on l'image, en valeur absolue ?",
     reponse: { valeur: 4, unite: "°", decimales: 0, signe: false },
+    fausses: [8, 16, 5],
     erreurs: [
       { valeur: 0.0625, type: "notion", message: "Tu as divisé par G. Un grossissement multiplie l'angle : α' = |G| × α." }
     ],
@@ -2768,6 +2862,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Deux lentilles minces accolées ont pour focales f'₁ = +100 mm et f'₂ = +50 mm. Calcule la distance focale image du système, en millimètres.",
     reponse: { valeur: 33.3, unite: "mm", decimales: 1, tolerance: 0.1, signe: false },
+    fausses: [150, 75, 15],
     erreurs: [
       { valeur: 150, type: "notion", message: "Tu as additionné les focales. Ce sont les vergences qui s'ajoutent : V = [[1|f'₁]] + [[1|f'₂]]." }
     ],
@@ -2780,6 +2875,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Un doublet est formé d'une lentille convergente de V₁ = +10 δ et d'une divergente de V₂ = −10 δ, séparées de e = 50 mm. Calcule sa vergence avec V = V₁ + V₂ − e V₁ V₂.",
     reponse: { valeur: 5, unite: "δ", decimales: 0, signe: true },
+    fausses: [0, -5, 20],
     erreurs: [
       { valeur: 0, type: "notion", message: "Tu as retenu V₁ + V₂ et oublié le terme de séparation. Ici −e V₁ V₂ = −0,05 × 10 × (−10) = +5 δ." }
     ],
@@ -2800,6 +2896,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "La pupille de l'œil a un diamètre de 2 mm en pleine lumière. Pour λ = 550 nm, calcule la limite de résolution due à la diffraction, α = 1,22 λ / D, en milliradians.",
     reponse: { valeur: 0.34, unite: "mrad", decimales: 2, tolerance: 0.01, signe: false },
+    fausses: [0.28, 0.17, 0.29],
     erreurs: [
       { valeur: 0.275, type: "notion", message: "Il manque le facteur 1,22 de la formule. α = 1,22 λ / D." }
     ],
@@ -2820,6 +2917,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Un objectif de diamètre D = 80 mm est utilisé à λ = 550 nm. L'œil a une limite de résolution de 3 × 10⁻⁴ rad. Calcule le grossissement utile (rapport entre la limite de l'œil et celle de la diffraction), arrondi à l'unité.",
     reponse: { valeur: 36, unite: "", decimales: 0, tolerance: 1, signe: false },
+    fausses: [30, 18, 29],
     erreurs: [
       { valeur: 0.028, type: "notion", message: "Tu as fait le rapport à l'envers. Le grossissement utile est α de l'œil divisé par α de diffraction." }
     ],
@@ -2832,6 +2930,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Un objectif de 135 mm de focale est ouvert à f/2,8. Calcule le diamètre de sa pupille d'entrée, en millimètres (arrondi à l'unité).",
     reponse: { valeur: 48, unite: "mm", decimales: 0, tolerance: 1, signe: false },
+    fausses: [378, 24, 96],
     erreurs: [
       { valeur: 378, type: "notion", message: "Tu as multiplié f' par N. D = f' / N." }
     ],
@@ -2844,6 +2943,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Un instrument compte 3 lentilles minces non traitées. Chaque surface air-verre transmet 96 % de la lumière. Calcule la transmission totale, en pourcentage (arrondie au dixième).",
     reponse: { valeur: 78.3, unite: "%", decimales: 1, tolerance: 0.1, signe: false },
+    fausses: [88.5, 76, 96],
     erreurs: [
       { valeur: 88.5, type: "notion", message: "Tu as compté 3 surfaces. Chaque lentille a 2 surfaces : 6 surfaces au total, soit 0,96⁶." }
     ],
@@ -2856,6 +2956,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Une couche antireflet d'indice 1,38 est optimisée pour le bleu, λ = 480 nm. Calcule son épaisseur minimale, en nanomètres.",
     reponse: { valeur: 87, unite: "nm", decimales: 0, tolerance: 1, signe: false },
+    fausses: [174, 120, 80],
     erreurs: [
       { valeur: 174, type: "notion", message: "Tu as pris une demi-onde (λ / 2n). L'épaisseur minimale est un quart d'onde : λ / 4n." }
     ],
@@ -2868,6 +2969,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Un verre a un indice n = 1,9. Calcule le pourcentage de lumière réfléchi par une face, en incidence normale : R = ((n − 1) / (n + 1))².",
     reponse: { valeur: 9.6, unite: "%", decimales: 1, tolerance: 0.1, signe: false },
+    fausses: [90.4, 31, 18.3],
     erreurs: [
       { valeur: 90.4, type: "notion", message: "Tu as calculé la transmission T = 1 − R. La question demande la lumière réfléchie." }
     ],
@@ -2880,6 +2982,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Lentille mince convergente de f' = +30 mm. Un objet réel est à 90 mm devant elle. Calcule OA', avec son signe.",
     reponse: { valeur: 45, unite: "mm", decimales: 0, signe: true },
+    fausses: [22.5, -45, 60],
     erreurs: [
       { valeur: 22.5, type: "signe", message: "Tu as pris OA = +90 mm. L'objet est réel, avant la lentille : OA = −90 mm." }
     ],
@@ -2892,6 +2995,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Lentille mince divergente de f' = −30 mm. Un objet réel est à 60 mm devant elle. Calcule le grandissement γ (arrondi au centième).",
     reponse: { valeur: 0.33, unite: "", decimales: 2, tolerance: 0.01, signe: true },
+    fausses: [3, -0.33, 0.5],
     erreurs: [
       { valeur: 3, type: "notion", message: "Tu as calculé OA / OA'. Le grandissement est OA' / OA." }
     ],
@@ -2912,6 +3016,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "On veut former sur un écran, placé à 100 mm d'une lentille de f' = +25 mm, l'image nette d'un objet. Où placer l'objet ? Calcule OA, avec son signe.",
     reponse: { valeur: -33.3, unite: "mm", decimales: 1, tolerance: 0.1, signe: true },
+    fausses: [20, -20, 33.3],
     erreurs: [
       { valeur: 20, type: "notion", message: "Tu as ajouté 1/f' et 1/OA'. On retourne Descartes : [[1|OA]] = [[1|OA']] − [[1|f']]." }
     ],
@@ -2959,6 +3064,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Un objet de 4 mm traverse deux lentilles. Le grandissement de la première vaut γ₁ = −3, celui de la seconde γ₂ = +0,5. Calcule la taille algébrique de l'image finale.",
     reponse: { valeur: -6, unite: "mm", decimales: 0, signe: true },
+    fausses: [6, -10, -14],
     erreurs: [
       { valeur: 6, type: "signe", message: "Tu as oublié le signe. γ = γ₁ × γ₂ = −1,5 est négatif : l'image est renversée." }
     ],
@@ -3022,6 +3128,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "L'image est nette sur l'écran, placé à 3,00 m de la lentille. Calcule la position OA de la diapositive.",
     reponse: { valeur: -103.4, unite: "mm", decimales: 1, signe: true, tolerance: 0.1 },
+    fausses: [103.4, -96.8, -100],
     erreurs: [{ valeur: 103.4, type: "signe", message: "La diapositive est avant la lentille : OA est négatif." }],
     explication: "Relation de Descartes, OA' = +3000 mm et f' = +100 mm :\n[[1|OA]] = [[1|OA']] − [[1|f']] = [[1|3000]] − [[1|100]] = [[1 − 30|3000]] = [[−29|3000]]\nOA = [[−3000|29]] ≈ −103,4 mm.\nLa diapositive est juste un peu avant le foyer objet : c'est ce qui donne une image lointaine et très agrandie.",
     indice: "Isole [[1|OA]] dans [[1|OA']] − [[1|OA]] = [[1|f']], en gardant les signes."
@@ -3037,6 +3144,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Calcule le grandissement transversal γ.",
     reponse: { valeur: -29, unite: "", decimales: 1, signe: true, tolerance: 0.1 },
+    fausses: [29, -30, -31],
     erreurs: [{ valeur: 29, type: "signe", message: "L'image est renversée : le grandissement est négatif." }],
     explication: "γ = [[OA'|OA]] = [[3000|−103,4]] ≈ −29,0.\nCalcul exact : [[OA'|OA]] = 3000 × [[−29|3000]] = −29.\nLe signe moins dit que l'image est renversée.",
     indice: "γ = [[OA'|OA]], avec les deux positions et leurs signes."
@@ -3052,6 +3160,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Quelle est la hauteur de l'image sur l'écran, en centimètres ?",
     reponse: { valeur: 69.6, unite: "cm", decimales: 1, signe: false, tolerance: 0.1 },
+    fausses: [72, 696, 34.8],
     erreurs: [{ valeur: 696, type: "unite", message: "696 est en millimètres. Divise par 10 pour l'avoir en centimètres." }],
     explication: "|A'B'| = |γ| × AB = 29 × 24 = 696 mm = 69,6 cm.\nLa diapositive de 24 mm devient une image de près de 70 cm.",
     indice: "Multiplie la hauteur de la diapositive par la valeur absolue du grandissement."
@@ -3095,6 +3204,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Calcule la vergence V du doublet accolé.",
     reponse: { valeur: 5, unite: "δ", decimales: 2, signe: true },
+    fausses: [11, -5, -24],
     erreurs: [{ valeur: 11, type: "signe", message: "La deuxième lentille est divergente : sa vergence est négative, −3 δ." }],
     explication: "Pour des lentilles minces accolées, les vergences s'ajoutent :\nV = V1 + V2 = +8 + (−3) = +5 δ.",
     indice: "Lentilles accolées : les vergences s'additionnent, avec leur signe."
@@ -3110,6 +3220,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Quelle est sa distance focale image f', en millimètres ?",
     reponse: { valeur: 200, unite: "mm", decimales: 0, signe: true },
+    fausses: [91, -208, 150],
     erreurs: [{ valeur: 0.2, type: "unite", message: "0,2 est en mètres. Multiplie par 1 000 pour l'avoir en millimètres." }],
     explication: "f' = [[1|V]] = [[1|5]] m = 0,200 m = 200 mm.",
     indice: "La focale est l'inverse de la vergence, en mètres."
@@ -3126,6 +3237,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Quel nombre d'Abbe ν2 doit avoir le verre de la lentille divergente ?",
     reponse: { valeur: 22.5, unite: "", decimales: 1, signe: false, tolerance: 0.1 },
+    fausses: [160, 37.5, 20],
     explication: "[[V1|ν1]] + [[V2|ν2]] = 0, donc [[V2|ν2]] = −[[V1|ν1]] = −[[8|60]].\nν2 = [[−V2 × ν1|V1]] = [[3 × 60|8]] = 22,5.\nLe verre de la lentille divergente doit être bien plus dispersif : c'est un flint.",
     indice: "Remplace V1, V2 et ν1 dans la condition, puis isole ν2."
   },
@@ -3141,6 +3253,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Calcule l'éclairement du poste, sous la lampe.",
     reponse: { valeur: 625, unite: "lx", decimales: 0, signe: false, tolerance: 1 },
+    fausses: [500, 256, 1250],
     erreurs: [{ valeur: 500, type: "notion", message: "L'éclairement varie comme l'inverse du carré de la distance : divise par 0,80², pas par 0,80." }],
     explication: "Incidence normale : E = [[I|d²]] = [[400|0,80²]] = [[400|0,64]] = 625 lx.",
     indice: "Loi de l'inverse du carré : E = [[I|d²]], avec d en mètres."

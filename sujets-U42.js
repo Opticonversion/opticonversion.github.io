@@ -69,6 +69,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Le téléphone fait la mise au point sur un timbre posé à 10 cm devant l'objectif. Calculez la distance O₂A' entre l'objectif et l'image du timbre.",
     reponse: { valeur: 4.17, unite: "mm", decimales: 2, signe: false, tolerance: 0.01 },
+    fausses: [3.85, 4, 4.4],
     erreurs: [
       { valeur: 3.85, type: "signe", message: "Le timbre est un objet réel, devant l'objectif : O₂A = −100 mm, pas +100 mm. On trouve alors 4,17 mm." }
     ],
@@ -94,6 +95,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Toujours à 10 cm, calculez la longueur de l'image du grand côté du timbre (36 mm) sur le capteur.",
     reponse: { valeur: 1.5, unite: "mm", decimales: 2, signe: false, tolerance: 0.02 },
+    fausses: [1.44, 0.75, 8.63],
     erreurs: [
       { valeur: 863, type: "notion", message: "Tu as multiplié par O₂A/O₂A' au lieu de O₂A'/O₂A. L'image est bien plus petite que le timbre : 36 × 4,17 / 100 ≈ 1,50 mm." }
     ],
@@ -136,6 +138,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Timbre au foyer objet de L₁, image sur le capteur au foyer image de L₂. Calculez le grandissement γ de l'ensemble, avec son signe.",
     reponse: { valeur: -0.16, unite: "", decimales: 2, signe: true, tolerance: 0.005 },
+    fausses: [-6.25, 0.16, -1],
     erreurs: [
       { valeur: -6.25, type: "notion", message: "Tu as fait f'₁ / f'₂. L'image sur le capteur est plus petite que le timbre : γ = −f'₂ / f'₁ = −4 / 25 = −0,16." },
       { valeur: 0.16, type: "signe", message: "L'image finale est renversée par rapport au timbre : le grandissement est négatif, −0,16." }
@@ -199,6 +202,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Calculez la vergence V de l'ensemble lentille macro et objectif (L₁ puis L₂, séparés de 5,0 mm).",
     reponse: { valeur: 240, unite: "δ", decimales: 0, signe: false, tolerance: 0.5 },
+    fausses: [290, 340, 280],
     erreurs: [
       { valeur: 290, type: "notion", message: "Tu as additionné les vergences comme si les lentilles étaient accolées. Elles sont à 5 mm : il faut retirer e × V₁ × V₂ = 50 δ, d'où 240 δ." },
       { valeur: 0.24, type: "unite", message: "Mets e en mètres et les vergences en dioptries : V = 40 + 250 − 0,005 × 40 × 250 = 240 δ." }
@@ -212,6 +216,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "La lentille macro seule (V_L1 = 40 δ) est un doublet collé achromatique. Calculez la vergence V_c de sa lentille en crown.",
     reponse: { valeur: 80, unite: "δ", decimales: 0, signe: true, tolerance: 0.5 },
+    fausses: [-40, 27, 120],
     erreurs: [
       { valeur: -40, type: "notion", message: "C'est la vergence du flint. Le crown, de plus grande constringence, est la lentille convergente : V_c = +80 δ." },
       { valeur: 26.7, type: "notion", message: "Tu as réparti 40 δ au prorata des constringences. L'achromatisme impose V_c/60 + V_f/30 = 0 avec V_c + V_f = 40 : V_c = +80 δ." }
@@ -334,6 +339,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "De la même façon, avec les bords opposés, calculez le rayon du champ total limité par la monture de L₁, dans le plan du timbre.",
     reponse: { valeur: 32.5, unite: "mm", decimales: 1, signe: false, tolerance: 0.05 },
+    fausses: [22.5, 27.5, 24.4],
     erreurs: [
       { valeur: 22.5, type: "notion", message: "C'est la pleine lumière (bords du même côté). Pour le champ total, la droite part du bord opposé de la pupille : 5,5 + (5,5 + 1,25) × 4 = 32,5 mm." },
       { valeur: 27.5, type: "notion", message: "C'est le champ moyen (centre de la pupille d'entrée). Le champ total s'appuie sur le bord opposé : 5,5 + 6,75 × 4 = 32,5 mm." }
@@ -347,6 +353,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "La photo couvre 40 mm × 30 mm du timbre (partie B). Calculez la demi-diagonale de cette zone.",
     reponse: { valeur: 25, unite: "mm", decimales: 1, signe: false, tolerance: 0.05 },
+    fausses: [50, 35, 20],
     erreurs: [
       { valeur: 50, type: "notion", message: "C'est la diagonale entière. Le rayon du champ se compare à la demi-diagonale : 50 / 2 = 25 mm." }
     ],
@@ -411,6 +418,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Un pixel du capteur mesure 1,0 µm. Quelle longueur du timbre correspond à un pixel (γ = −0,16) ?",
     reponse: { valeur: 6.25, unite: "µm", decimales: 2, signe: false, tolerance: 0.05 },
+    fausses: [0.16, 3.13, 12.5],
     erreurs: [
       { valeur: 0.16, type: "notion", message: "Tu as multiplié par |γ|. Le capteur voit le timbre réduit : un pixel couvre une longueur plus grande sur le timbre, 1,0 / 0,16 = 6,25 µm." }
     ],
@@ -453,6 +461,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Calculez, en %, la part de lumière réfléchie par la face arrière (flint, n = 1,69) non traitée.",
     reponse: { valeur: 6.6, unite: "%", decimales: 1, signe: false, tolerance: 0.1 },
+    fausses: [25.7, 93.4, 12.8],
     erreurs: [
       { valeur: 25.7, type: "notion", message: "Tu as oublié d'élever au carré : R = ((n − 1)/(n + 1))² = (0,69/2,69)² ≈ 0,066, soit 6,6 %." },
       { valeur: 0.066, type: "unite", message: "La réponse est demandée en % : 0,066 = 6,6 %." }
@@ -466,6 +475,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "La face avant (crown, n = 1,52) réfléchit 4,3 %. Calculez, en %, la part de lumière transmise par les deux faces de la lentille macro. On néglige l'absorption et la face collée.",
     reponse: { valeur: 89.4, unite: "%", decimales: 1, signe: false, tolerance: 0.2 },
+    fausses: [89.1, 93.4, 95.7],
     erreurs: [
       { valeur: 89.1, type: "notion", message: "Tu as soustrait les deux réflexions (100 − 4,3 − 6,6). Les pertes se multiplient : T = 0,957 × 0,934 ≈ 0,894, soit 89,4 %." }
     ],
@@ -492,6 +502,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Calculez l'épaisseur minimale de cette couche (n = 1,30) pour λ = 550 nm.",
     reponse: { valeur: 106, unite: "nm", decimales: 0, signe: false, tolerance: 1 },
+    fausses: [81, 212, 138],
     erreurs: [
       { valeur: 81, type: "notion", message: "Tu as pris l'indice du verre (1,69). L'épaisseur dépend de l'indice de la couche : e = 550 / (4 × 1,30) ≈ 106 nm." },
       { valeur: 212, type: "notion", message: "Tu as pris λ / 2n. Les deux ondes doivent être décalées d'une demi-longueur d'onde : 2 n e = λ/2, donc e = λ / 4n ≈ 106 nm." },

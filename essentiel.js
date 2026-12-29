@@ -774,7 +774,7 @@ function texteMathLu(texte) {
   }).reduce((tout, ligne) => !tout ? ligne : tout + (/[.:;!?]$/.test(tout.trim()) ? " " : ". ") + ligne, "");
 }
 
-// ---------------- Quelle unité ? (calculs à taper : QCM et Atelier) ----------------
+// ---------------- Quelle unité ? (valeurs à taper : Atelier) ----------------
 // Pour l'unité attendue, la règle à appliquer en une ou deux phrases, avec un exemple (écriture des calculs :
 // fractions [[haut|bas]]). Avec des dioptries dans l'énoncé, la règle des mm et des cm parle de la conversion
 // depuis les mètres. Montrée par le bouton « Quelle unité ? » sous la case, et dans la correction si l'unité est fausse.

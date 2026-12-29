@@ -21,6 +21,7 @@ QUESTIONS.push(
     difficulte: "facile",
     question: "Un magasin a un chiffre d'affaires de 500 k€ la première année (u0). Il augmente de 4 % par an. Calcule u3, le chiffre d'affaires de la quatrième année, arrondi au dixième.",
     reponse: {"valeur": 562.4, "unite": "k€", "decimales": 1, "signe": false},
+    fausses: [584.9, 540.8, 560],
     explication: "Une hausse de 4 % multiplie par 1,04 : u(n) = 500 × 1,04ⁿ. Donc u3 = 500 × 1,04³ = 500 × 1,124864 = 562,432, soit 562,4 k€ arrondi au dixième.",
     surLaCopie: "Une hausse de 4 % multiplie par 1,04 : (u(n)) est géométrique de raison 1,04 et de premier terme 500.\nu3 = 500 × 1,04³ ≈ 562,4\nSelon ce modèle, le chiffre d'affaires de la quatrième année est d'environ 562,4 k€.",
     indice: "Une hausse de 4 % revient à multiplier par un nombre fixe. Écris le terme général avec u0 = 500, puis remplace n par 3."
@@ -40,6 +41,7 @@ QUESTIONS.push(
     difficulte: "moyen",
     question: "On a u0 = 50 et u(n+1) = 0,9 u(n) + 30 pour le nombre de porteurs de lentilles le mois n. À l'aide du tableau de valeurs de la calculatrice, trouve le premier rang n tel que u(n) > 250.",
     reponse: {"valeur": 16, "unite": "", "decimales": 0, "signe": false},
+    fausses: [15, 17, 14],
     explication: "Le tableau donne u15 ≈ 248,5 (encore inférieur à 250) et u16 ≈ 253,7 (supérieur à 250).\nLe premier rang qui convient est donc n = 16.\nContrôle : la limite de la suite est ℓ = [[30|1 − 0,9]] = [[30|0,1]] = 300, donc 250 finit par être dépassé.",
     surLaCopie: "D'après le tableau de valeurs de la calculatrice : u15 ≈ 248,5 et u16 ≈ 253,7.\nLa suite est croissante, donc le premier rang tel que u(n) > 250 est n = 16.\nLe magasin dépasse 250 porteurs de lentilles au bout de 16 mois.",
     indice: "Entre la suite avec son premier terme u0 = 50 et parcours le tableau jusqu'au premier terme au-dessus de 250. Fais attention au rang de départ."
@@ -69,6 +71,7 @@ QUESTIONS.push(
     difficulte: "difficile",
     question: "La température g(t) = 20 + 60 e^(−0,5t) d'un verre, en °C, est mesurée au bout de t minutes. À partir de quel instant a-t-on g(t) ≤ 30 ? Donne la plus petite valeur de t, arrondie au centième.",
     reponse: {"valeur": 3.58, "unite": "min", "decimales": 2, "signe": false},
+    fausses: [1.79, 1.39, 8.19],
     explication: "g(t) ≤ 30 équivaut à 60 e^(−0,5t) ≤ 10\ndonc e^(−0,5t) ≤ [[10|60]] = [[1|6]]\nEn passant au logarithme : −0,5 t ≤ −ln 6\nDiviser par −0,5 change le sens de l'inégalité : t ≥ [[ln 6|0,5]] = 2 ln 6 ≈ 3,5835\nLe plus petit t est 3,58 min.",
     surLaCopie: "g(t) ≤ 30 équivaut à e^(−0,5t) ≤ [[1|6]], soit −0,5t ≤ −ln 6.\nOn divise par −0,5, qui est négatif : t ≥ 2 ln 6 ≈ 3,58.\nLe verre est à 30 °C ou moins à partir de 3,58 minutes environ.",
     indice: "Isole d'abord l'exponentielle, puis applique ln des deux côtés. Fais attention au signe quand tu divises par un nombre négatif."
@@ -88,6 +91,7 @@ QUESTIONS.push(
     difficulte: "facile",
     question: "On cherche une solution constante g(t) = c de l'équation 3y' + 0,6y = 12. Combien vaut c ?",
     reponse: {"valeur": 20, "unite": "", "decimales": 0, "signe": false},
+    fausses: [4, 16, 7],
     explication: "Une constante a une dérivée nulle : 3 × 0 + 0,6 c = 12\nc = [[12|0,6]] = 20",
     surLaCopie: "Si g(t) = c est constante, alors g'(t) = 0.\ng est solution si 0,6 c = 12, soit c = [[12|0,6]] = 20.\nLa fonction constante g(t) = 20 est une solution particulière de l'équation.",
     indice: "Une fonction constante a une dérivée nulle. Remplace y' par 0 et y par c, puis résous."
@@ -107,6 +111,7 @@ QUESTIONS.push(
     difficulte: "facile",
     question: "La température d'un verre, en °C, est donnée par y(t) = 20 + 40 e^(−0,25t), avec t en minutes. Calcule y(4), arrondie au centième.",
     reponse: {"valeur": 34.72, "unite": "°C", "decimales": 2, "signe": false},
+    fausses: [128.73, 14.72, 22.07],
     explication: "y(4) = 20 + 40 e^(−0,25 × 4) = 20 + 40 e^(−1) ≈ 20 + 40 × 0,36788 = 20 + 14,715 = 34,715, soit 34,72 °C arrondi au centième.",
     surLaCopie: "y(4) = 20 + 40 e^(−0,25 × 4) = 20 + 40 e^(−1) ≈ 34,72\nAu bout de 4 minutes, la température du verre est d'environ 34,72 °C.",
     indice: "Remplace t par 4 dans la formule, puis utilise la touche exponentielle de la calculatrice."
@@ -136,6 +141,7 @@ QUESTIONS.push(
     annexe: {"titre": "Série (x ; z)", "colonnes": ["x", "0", "1", "2", "3", "4", "5"], "lignes": [["z", "3,90", "3,52", "3,21", "2,83", "2,52", "2,20"]]},
     question: "Après le changement de variable z = ln(y − 15), on obtient le tableau ci-dessous. À la calculatrice, donne le coefficient a de la droite de régression de z en x (z = ax + b), arrondi à 10⁻².",
     reponse: {"valeur": -0.34, "unite": "", "decimales": 2, "signe": true},
+    fausses: [0.34, 3.88, -0.3],
     explication: "La régression linéaire de z en x donne a ≈ −0,3394 et b ≈ 3,8786, avec r ≈ −0,999. Arrondi à 10⁻², a = −0,34. Le signe − indique que z diminue quand x augmente.",
     surLaCopie: "À la calculatrice, la droite de régression de z en x par la méthode des moindres carrés a pour équation z = −0,34x + 3,88 (coefficients arrondis à 10⁻²).\nr ≈ −0,999 : |r| est très proche de 1, l'ajustement affine est justifié.",
     indice: "Saisis x et z dans deux listes, puis lance la régression linéaire de type ax + b. Garde le signe de a."
@@ -145,6 +151,7 @@ QUESTIONS.push(
     difficulte: "difficile",
     question: "Dans un magasin, 60 % des verres sont organiques (O) et 40 % sont minéraux. 30 % des verres organiques sont photochromiques (P), contre 25 % des verres minéraux. On choisit un verre photochromique. Quelle est la probabilité qu'il soit organique ? Arrondis à 10⁻³.",
     reponse: {"valeur": 0.643, "unite": "", "decimales": 3, "signe": false},
+    fausses: [0.18, 0.28, 0.545],
     explication: "P(O ∩ P) = 0,6 × 0,30 = 0,18\nP(P) = 0,18 + 0,4 × 0,25 = 0,28\nP_P(O) = [[P(O ∩ P)|P(P)]] = [[0,18|0,28]] = [[9|14]]\nDonc P_P(O) ≈ 0,643.",
     surLaCopie: "P(O ∩ P) = 0,6 × 0,30 = 0,18\nP(P) = 0,18 + 0,4 × 0,25 = 0,28 (probabilités totales)\nP_P(O) = [[0,18|0,28]] ≈ 0,643\nLa probabilité qu'un verre photochromique soit organique est d'environ 0,643.",
     indice: "On cherche P_P(O). Calcule P(O ∩ P) et P(P) avec l'arbre, puis divise."
@@ -184,6 +191,7 @@ QUESTIONS.push(
     difficulte: "facile",
     question: "X suit la loi binomiale B(30 ; 0,1). Calcule P(X = 0), la probabilité qu'aucune lentille ne soit défectueuse, arrondie à 10⁻³.",
     reponse: {"valeur": 0.042, "unite": "", "decimales": 3, "signe": false},
+    fausses: [0.141, 0.958, 0.1],
     explication: "P(X = 0) = 0,9³⁰ ≈ 0,04239, soit 0,042 arrondi à 10⁻³. La probabilité qu'au moins une lentille soit défectueuse vaut alors 1 − 0,042 = 0,958.",
     surLaCopie: "X suit la loi binomiale B(30 ; 0,1).\nP(X = 0) = 0,9³⁰ ≈ 0,042\nLa probabilité qu'aucune des 30 lentilles ne soit défectueuse est d'environ 0,042.",
     indice: "P(X = 0) est la probabilité d'avoir 0 succès. Utilise la probabilité binomiale en un point, ou la formule avec 0,9 à la puissance 30."
@@ -203,6 +211,7 @@ QUESTIONS.push(
     difficulte: "facile",
     question: "Le temps d'attente T, en minutes, au comptoir suit la loi exponentielle de paramètre λ = 0,5. Calcule P(T ≤ 3), arrondie à 10⁻³.",
     reponse: {"valeur": 0.777, "unite": "", "decimales": 3, "signe": false},
+    fausses: [0.223, 0.112, 0.606],
     explication: "P(T ≤ 3) = 1 − e^(−0,5 × 3) = 1 − e^(−1,5)\nP(T ≤ 3) ≈ 1 − 0,2231 = 0,7769, soit 0,777 arrondi à 10⁻³.\nL'attente moyenne vaut [[1|λ]] = [[1|0,5]] = 2 minutes.",
     surLaCopie: "T suit la loi exponentielle de paramètre 0,5, donc P(T ≤ t) = 1 − e^(−0,5t).\nP(T ≤ 3) = 1 − e^(−1,5) ≈ 0,777\nLa probabilité d'attendre 3 minutes au plus est d'environ 0,777.",
     indice: "Pour une loi exponentielle, P(T ≤ t) = 1 − e^(−λt). Remplace λ et t, puis calcule."
@@ -232,6 +241,7 @@ QUESTIONS.push(
     difficulte: "moyen",
     question: "Sur 200 porteurs de lentilles interrogés, 160 sont satisfaits. Calcule la demi-largeur 1,96 √(f(1 − f)/n) de l'intervalle de confiance à 95 %, arrondie à 10⁻³.",
     reponse: {"valeur": 0.055, "unite": "", "decimales": 3, "signe": false},
+    fausses: [0.028, 0.111, 0.004],
     explication: "f = [[160|200]] = 0,8\n√([[f(1 − f)|n]]) = √([[0,8 × 0,2|200]]) = √0,0008 ≈ 0,02828\nDemi-largeur = 1,96 × 0,02828 ≈ 0,0554, soit 0,055 arrondi à 10⁻³.\nL'intervalle de confiance est alors environ [0,745 ; 0,855].",
     surLaCopie: "f = [[160|200]] = 0,8\nDemi-largeur : 1,96 × √(0,8 × 0,2 / 200) ≈ 0,055\nL'intervalle de confiance à 95 % de la proportion de porteurs satisfaits est environ [0,745 ; 0,855].",
     indice: "Calcule d'abord f, puis la racine, puis multiplie par 1,96. Garde assez de chiffres avant d'arrondir à la fin."
@@ -251,6 +261,7 @@ QUESTIONS.push(
     difficulte: "moyen",
     question: "Un magasin dépense 12 000 € en publicité la première année. Chaque année, ce budget baisse de 10 %. Calcule la somme des budgets des 5 premières années, arrondie à l'euro.",
     reponse: {"valeur": 49141, "unite": "€", "decimales": 0, "signe": false},
+    fausses: [60000, 41268, 56227],
     explication: "Suite géométrique de premier terme 12 000 et de raison 0,9.\nS = 12 000 × [[1 − 0,9⁵|1 − 0,9]]\nS = 12 000 × [[0,40951|0,1]] = 49 141,2\nSoit 49 141 € arrondi à l'euro. Le piège : additionner 12 000 × 5 sans tenir compte de la baisse.",
     surLaCopie: "Une baisse de 10 % multiplie par 0,9 : les budgets forment une suite géométrique de raison 0,9 et de premier terme 12 000.\nS = 12 000 × [[1 − 0,9⁵|1 − 0,9]] ≈ 49 141\nEn 5 ans, le magasin dépense environ 49 141 € en publicité.",
     indice: "Premier terme × (1 − raison^nombre de termes) / (1 − raison). Compte bien 5 termes, de la première à la cinquième année."
@@ -280,6 +291,7 @@ QUESTIONS.push(
     difficulte: "difficile",
     question: "Un équipement vaut 18 000 € à l'achat et perd 12 % de sa valeur chaque année. Au bout de combien d'années sa valeur passe-t-elle sous 9 000 € pour la première fois ?",
     reponse: {"valeur": 6, "unite": "ans", "decimales": 0, "signe": false},
+    fausses: [5, 4, 7],
     explication: "La valeur après n années est 18 000 × 0,88ⁿ.\nOn veut 18 000 × 0,88ⁿ < 9 000, donc 0,88ⁿ < 0,5\nn > [[ln 0,5|ln 0,88]] ≈ 5,42\nLe premier entier est 6.\nContrôle au tableau : 9 499 € après 5 ans (encore au-dessus de 9 000), 8 359 € après 6 ans.",
     surLaCopie: "Une perte de 12 % multiplie par 0,88 : la valeur après n années est 18 000 × 0,88ⁿ.\n18 000 × 0,88ⁿ < 9 000 équivaut à n > [[ln 0,5|ln 0,88]] ≈ 5,42 (ln 0,88 est négatif : le sens change).\nL'équipement vaut moins de 9 000 € au bout de 6 ans.",
     indice: "Écris 0,88ⁿ < 0,5 puis utilise le logarithme, ou fais défiler le tableau de valeurs de la calculatrice. Attention au sens de l'inégalité quand on divise par ln 0,88."
@@ -299,6 +311,7 @@ QUESTIONS.push(
     difficulte: "moyen",
     question: "La température d'un verre en °C est f(t) = 40 + 60 e^(−0,1t), t en minutes. Calcule f'(5), la vitesse de variation de la température à t = 5 min, arrondie au centième. Le signe compte.",
     reponse: {"valeur": -3.64, "unite": "°C/min", "decimales": 2, "signe": true},
+    fausses: [3.64, -2.55, 76.39],
     explication: "f'(t) = 60 × (−0,1) e^(−0,1t) = −6 e^(−0,1t). Donc f'(5) = −6 e^(−0,5) ≈ −6 × 0,6065 = −3,64 °C/min. Le signe négatif veut dire que le verre refroidit.",
     surLaCopie: "f'(t) = 60 × (−0,1) e^(−0,1t) = −6 e^(−0,1t)\nf'(5) = −6 e^(−0,5) ≈ −3,64\nÀ l'instant t = 5 min, la température du verre baisse d'environ 3,64 °C par minute.",
     indice: "Dérive d'abord f, puis remplace t par 5 à la calculatrice. Une température qui baisse a une dérivée négative."
@@ -328,6 +341,7 @@ QUESTIONS.push(
     difficulte: "moyen",
     question: "Calcule I = ∫ de 0 à 2 de 3 e^(−x) dx, arrondie au millième.",
     reponse: {"valeur": 2.594, "unite": "", "decimales": 3, "signe": false},
+    fausses: [-2.594, 0.406, 3.406],
     explication: "Une primitive de 3 e^(−x) est −3 e^(−x). Donc I = [−3 e^(−x)] de 0 à 2 = −3 e^(−2) + 3 = 3 (1 − e^(−2)) ≈ 3 × 0,8647 = 2,594.",
     surLaCopie: "Une primitive de 3 e^(−x) est F(x) = −3 e^(−x).\nI = F(2) − F(0) = −3 e^(−2) + 3\nLa valeur exacte est 3 − 3 e^(−2), soit environ 2,594.",
     indice: "La primitive de e^(−x) est −e^(−x). Calcule F(2) − F(0)."
@@ -367,6 +381,7 @@ QUESTIONS.push(
     difficulte: "difficile",
     question: "Soit y' + 0,4y = 8 avec y(0) = 5. Calcule y(3), arrondie au centième.",
     reponse: {"valeur": 15.48, "unite": "", "decimales": 2, "signe": false},
+    fausses: [18.89, 24.52, 21.51],
     explication: "Solution constante : 0,4c = 8, donc c = 20. Solution générale : y = k e^(−0,4t) + 20. Avec y(0) = 5 : k + 20 = 5, donc k = −15. Ainsi y(t) = 20 − 15 e^(−0,4t) et y(3) = 20 − 15 e^(−1,2) ≈ 20 − 15 × 0,3012 ≈ 15,48.",
     surLaCopie: "Solutions de l'équation : y(t) = k e^(−0,4t) + 20, avec k réel.\ny(0) = 5 donne k + 20 = 5, donc k = −15 et y(t) = 20 − 15 e^(−0,4t).\ny(3) = 20 − 15 e^(−1,2) ≈ 15,48",
     indice: "Trouve la solution constante, écris la solution générale, utilise y(0) = 5 pour trouver k, puis calcule en t = 3."
@@ -386,6 +401,7 @@ QUESTIONS.push(
     difficulte: "moyen",
     question: "Un ajustement donne z = ln y = 0,2x + 3, où x est le rang de l'année. Quelle valeur de y prévoit-on pour x = 5 ? (arrondie au dixième)",
     reponse: {"valeur": 54.6, "unite": "", "decimales": 1, "signe": false},
+    fausses: [4, 7.4, 42.6],
     explication: "Pour x = 5 : z = 0,2 × 5 + 3 = 4. Comme z = ln y, on a y = e⁴ ≈ 54,6. Répondre 4, c'est donner z, pas y.",
     surLaCopie: "Pour x = 5, z = 0,2 × 5 + 3 = 4.\nz = ln y, donc y = e^z = e⁴ ≈ 54,6.\nSelon cet ajustement, on prévoit y ≈ 54,6 au rang 5.",
     indice: "Calcule z, puis reviens à y avec la fonction exponentielle."
@@ -405,6 +421,7 @@ QUESTIONS.push(
     difficulte: "difficile",
     question: "Un ajustement exponentiel donne z = ln y = −0,3x + 4,6. Chaque fois que x augmente de 1, y est multiplié par un même nombre. De quel pourcentage y baisse-t-il ? (arrondi au dixième de pourcent)",
     reponse: {"valeur": 25.9, "unite": "%", "decimales": 1, "signe": false},
+    fausses: [30, 74.1, 35],
     explication: "Quand x augmente de 1, z baisse de 0,3, donc y est multiplié par e^(−0,3) ≈ 0,7408. Le taux de variation est 0,7408 − 1 = −0,2592, soit une baisse de 25,9 %. Piège : −0,3 n'est pas un taux de 30 %.",
     surLaCopie: "z = ln y, donc y = e^(−0,3x + 4,6) = e^(4,6) × e^(−0,3x).\nQuand x augmente de 1, y est multiplié par e^(−0,3) ≈ 0,741.\nTaux d'évolution : e^(−0,3) − 1 ≈ −0,259.\nSelon ce modèle, y baisse d'environ 25,9 % quand x augmente de 1.",
     indice: "Passe de z à y : y est multiplié par e^(−0,3) à chaque pas. Un coefficient multiplicateur CM donne un taux CM − 1."
@@ -414,6 +431,7 @@ QUESTIONS.push(
     difficulte: "difficile",
     question: "Dans un dépistage, 2 % des personnes ont une anomalie. Le test est positif dans 95 % des cas chez une personne avec anomalie, et dans 8 % des cas chez une personne sans anomalie. Une personne a un test positif. Quelle est la probabilité qu'elle ait l'anomalie ? (arrondie au millième)",
     reponse: {"valeur": 0.195, "unite": "", "decimales": 3, "signe": false},
+    fausses: [0.019, 0.137, 0.097],
     explication: "P(A ∩ +) = 0,02 × 0,95 = 0,019\nP(non A ∩ +) = 0,98 × 0,08 = 0,0784\nP(+) = 0,019 + 0,0784 = 0,0974\nP_+(A) = [[P(A ∩ +)|P(+)]] = [[0,019|0,0974]] ≈ 0,195\nUn test positif ne donne l'anomalie qu'une fois sur cinq environ, parce que l'anomalie est rare.",
     surLaCopie: "On note A « avoir l'anomalie » et + « test positif ».\nP(+) = 0,02 × 0,95 + 0,98 × 0,08 = 0,0974 (probabilités totales)\nP_+(A) = [[0,019|0,0974]] ≈ 0,195\nUne personne dont le test est positif a l'anomalie avec une probabilité d'environ 0,195.",
     indice: "Calcule P(+) avec les deux branches de l'arbre, puis divise la branche « anomalie et positif » par P(+)."
@@ -433,6 +451,7 @@ QUESTIONS.push(
     difficulte: "moyen",
     question: "Trois contrôles de qualité indépendants détectent chacun un défaut avec la probabilité 0,7. Quelle est la probabilité qu'au moins un des trois détecte le défaut ? (arrondie au millième)",
     reponse: {"valeur": 0.973, "unite": "", "decimales": 3, "signe": false},
+    fausses: [0.343, 0.657, 0.992],
     explication: "L'événement contraire est « aucun contrôle ne détecte le défaut » : chacun échoue avec la probabilité 0,3, donc 0,3³ = 0,027. Donc P(au moins un) = 1 − 0,027 = 0,973.",
     surLaCopie: "L'événement contraire est « aucun contrôle ne détecte le défaut ».\nLes contrôles sont indépendants : sa probabilité est 0,3³ = 0,027.\n1 − 0,027 = 0,973 : le défaut est détecté par au moins un contrôle avec une probabilité de 0,973.",
     indice: "« Au moins un » se calcule presque toujours avec le contraire « aucun »."
@@ -442,6 +461,7 @@ QUESTIONS.push(
     difficulte: "moyen",
     question: "Le nombre de clients qui entrent entre 12 h et 13 h suit une loi de Poisson de paramètre 3. Calcule la probabilité d'avoir au moins 2 clients, arrondie au millième.",
     reponse: {"valeur": 0.801, "unite": "", "decimales": 3, "signe": false},
+    fausses: [0.577, 0.199, 0.95],
     explication: "P(X ≥ 2) = 1 − P(X = 0) − P(X = 1) = 1 − e⁻³ (1 + 3) = 1 − 4 × 0,04979 ≈ 0,801. À la calculatrice : 1 − poissonFRép(3 ; 1).",
     surLaCopie: "X suit la loi de Poisson de paramètre 3.\nP(X ≥ 2) = 1 − P(X ≤ 1) = 1 − 4 e^(−3) ≈ 0,801\nLa probabilité que 2 clients au moins entrent entre 12 h et 13 h est d'environ 0,801.",
     indice: "Passe par le contraire : « au moins 2 » = 1 − (0 ou 1)."
@@ -471,6 +491,7 @@ QUESTIONS.push(
     difficulte: "moyen",
     question: "On veut estimer une proportion avec un intervalle de confiance de demi-largeur au plus 0,03. On utilise la majoration de la demi-largeur par 1/√n. Quel est le plus petit nombre n de personnes à interroger ?",
     reponse: {"valeur": 1112, "unite": "", "decimales": 0, "signe": false},
+    fausses: [1111, 34, 4445],
     explication: "On veut [[1|√n]] ≤ 0,03\ndonc √n ≥ [[1|0,03]]\net n ≥ [[1|0,03²]] = [[1|0,0009]] ≈ 1 111,1\nIl faut arrondir par excès : n = 1 112. Prendre 1 111 donnerait une marge un peu trop grande.",
     surLaCopie: "On veut [[1|√n]] ≤ 0,03, soit √n ≥ [[1|0,03]].\nDonc n ≥ [[1|0,03²]] ≈ 1 111,1.\nn est un entier : il faut interroger au moins 1 112 personnes.",
     indice: "Résous 1/√n ≤ 0,03 en élevant au carré. Dans quel sens faut-il arrondir ?"
@@ -490,6 +511,7 @@ QUESTIONS.push(
     difficulte: "difficile",
     question: "Deux forfaits : le forfait A coûte u(n) = 1 000 + 80n € après n années ; le forfait B coûte v(n) = 800 × 1,05ⁿ €. À la calculatrice, trouve le premier rang n tel que v(n) > u(n).",
     reponse: {"valeur": 30, "unite": "", "decimales": 0, "signe": false},
+    fausses: [29, 31, 28],
     explication: "Au tableau de valeurs : n = 29 donne v ≈ 3 292,9 et u = 3 320 (v encore en dessous) ; n = 30 donne v ≈ 3 457,6 et u = 3 400 (v passe au-dessus). Le premier rang est 30. Une suite arithmétique croît d'un pas fixe, une suite géométrique finit toujours par la rattraper.",
     surLaCopie: "D'après le tableau de valeurs de la calculatrice : au rang 29, v ≈ 3 292,9 et u = 3 320 ; au rang 30, v ≈ 3 457,6 et u = 3 400.\nLe premier rang tel que v(n) > u(n) est n = 30.\nÀ partir de 30 ans, le forfait B coûte plus cher que le forfait A.",
     indice: "Entre les deux suites dans le tableau de valeurs, avec un pas de 1, et cherche le premier rang où la colonne de v dépasse celle de u."
@@ -549,6 +571,7 @@ QUESTIONS.push(
     difficulte: "moyen",
     question: "Calcule I = ∫ de 1 à 4 de 3/x dx, arrondie au millième.",
     reponse: {"valeur": 4.159, "unite": "", "decimales": 3, "signe": false},
+    fausses: [1.386, 3.296, 3.535],
     explication: "Une primitive de 3/x est 3 ln x. Donc I = 3 ln 4 − 3 ln 1 = 3 ln 4 ≈ 3 × 1,3863 = 4,159.",
     surLaCopie: "Une primitive de [[3|x]] sur [1 ; 4] est F(x) = 3 ln x.\nI = F(4) − F(1) = 3 ln 4 − 3 ln 1 = 3 ln 4\nLa valeur exacte est 3 ln 4, soit environ 4,159.",
     indice: "Une primitive de 1/x est ln x. Rappelle-toi que ln 1 = 0."
@@ -578,6 +601,7 @@ QUESTIONS.push(
     difficulte: "difficile",
     question: "La concentration y(t) vérifie y' = −0,3y + 6 avec y(0) = 10. Au bout de combien de minutes atteint-elle 19 ? (arrondi au centième)",
     reponse: {"valeur": 7.68, "unite": "min", "decimales": 2, "signe": false},
+    fausses: [2.3, 9.99, 0.69],
     explication: "Solution constante : 0,3c = 6, donc c = [[6|0,3]] = 20\nAvec y(0) = 10 : y(t) = 20 − 10 e^(−0,3t)\nOn résout 20 − 10 e^(−0,3t) = 19, soit e^(−0,3t) = [[1|10]] = 0,1\nt = [[ln 10|0,3]] ≈ [[2,3026|0,3]] ≈ 7,68 min.",
     surLaCopie: "Solutions : y(t) = k e^(−0,3t) + 20. Avec y(0) = 10, k = −10, donc y(t) = 20 − 10 e^(−0,3t).\ny(t) = 19 équivaut à e^(−0,3t) = 0,1, soit t = [[ln 10|0,3]] ≈ 7,68.\nLa concentration atteint 19 au bout de 7,68 minutes environ.",
     indice: "Écris l'équation sous la forme y' + 0,3y = 6. Trouve y(t), puis résous y(t) = 19 avec un logarithme."
@@ -607,6 +631,7 @@ QUESTIONS.push(
     difficulte: "difficile",
     question: "Les couples (x ; y) sont (1 ; 3), (2 ; 5), (3 ; 4), (4 ; 8), (5 ; 10). À la calculatrice, donne le coefficient de corrélation linéaire r, arrondi au millième.",
     reponse: {"valeur": 0.922, "unite": "", "decimales": 3, "signe": false},
+    fausses: [0.85, 1.7, 0.96],
     explication: "On entre les listes L1 = 1 ; 2 ; 3 ; 4 ; 5 et L2 = 3 ; 5 ; 4 ; 8 ; 10, puis on lance la régression linéaire. La calculatrice donne r ≈ 0,922. Un r proche de 1 montre une liaison linéaire forte, mais ne prouve pas qu'une variable cause l'autre.",
     surLaCopie: "À la calculatrice, le coefficient de corrélation linéaire de la série (x ; y) est r ≈ 0,922.\nr est assez proche de 1 : un ajustement affine de y en x est justifié.",
     indice: "Menu statistiques, deux listes, régression linéaire y = ax + b. Si r n'apparaît pas, active l'affichage des diagnostics."
@@ -635,6 +660,7 @@ QUESTIONS.push(
     difficulte: "difficile",
     question: "Même atelier : F1 (50 %, 2 % de défauts), F2 (30 %, 3 %) et F3 (20 %, 5 %). Un verre est défectueux. Quelle est la probabilité qu'il vienne de F3 ? (arrondie au millième)",
     reponse: {"valeur": 0.345, "unite": "", "decimales": 3, "signe": false},
+    fausses: [0.01, 0.2, 0.5],
     explication: "P(D) = 0,5 × 0,02 + 0,3 × 0,03 + 0,2 × 0,05 = 0,029\nP(F3 ∩ D) = 0,2 × 0,05 = 0,010\nP_D(F3) = [[P(F3 ∩ D)|P(D)]] = [[0,010|0,029]] ≈ 0,345\nF3 fournit 20 % des verres mais 34,5 % des défauts.",
     surLaCopie: "On cherche la probabilité de F3 sachant D.\nP_D(F3) = [[P(F3 ∩ D)|P(D)]] = [[0,2 × 0,05|0,029]] ≈ 0,345\nEnviron 34,5 % des verres défectueux viennent du fournisseur F3.",
     indice: "Probabilité conditionnelle : P(F3 ∩ D) divisé par P(D), que tu calcules avec les trois branches."
@@ -654,6 +680,7 @@ QUESTIONS.push(
     difficulte: "moyen",
     question: "X suit la loi binomiale B(20 ; 0,15). À la calculatrice, calcule P(X ≤ 2), arrondie au millième.",
     reponse: {"valeur": 0.405, "unite": "", "decimales": 3, "signe": false},
+    fausses: [0.229, 0.176, 0.595],
     explication: "On utilise la fonction de répartition binomiale : binomFRép(20 ; 0,15 ; 2) ≈ 0,405. Cela revient à P(X = 0) + P(X = 1) + P(X = 2). Ne pas confondre avec binomFdP, qui donne P(X = 2) seule.",
     surLaCopie: "X suit la loi binomiale B(20 ; 0,15).\nÀ la calculatrice (fonction de répartition) : P(X ≤ 2) ≈ 0,405.\nLa probabilité d'obtenir 2 succès au plus est d'environ 0,405.",
     indice: "« Au plus 2 » est un cumul : utilise la fonction de répartition, pas la probabilité en un point."
@@ -673,6 +700,7 @@ QUESTIONS.push(
     difficulte: "difficile",
     question: "Le diamètre X d'une lentille, en mm, suit la loi normale d'espérance 25 et d'écart type 0,2. À la calculatrice (FracNormale), trouve h tel que P(X ≤ h) = 0,99. Arrondis au centième.",
     reponse: {"valeur": 25.47, "unite": "mm", "decimales": 2, "signe": false},
+    fausses: [25.39, 25.52, 24.53],
     explication: "Pour 0,99, la valeur centrée réduite est z ≈ 2,3263. Donc h = 25 + 0,2 × 2,3263 ≈ 25,465, soit 25,47 mm. À la calculatrice : FracNormale(0,99 ; 25 ; 0,2).",
     surLaCopie: "On cherche h tel que P(X ≤ h) = 0,99, avec X de loi normale de moyenne 25 et d'écart type 0,2.\nLoi normale inverse à la calculatrice : h ≈ 25,47 mm.\n99 % des lentilles ont un diamètre inférieur ou égal à 25,47 mm environ.",
     indice: "Fonction réciproque de la loi normale : aire à gauche 0,99, moyenne 25, écart type 0,2."
@@ -682,6 +710,7 @@ QUESTIONS.push(
     difficulte: "moyen",
     question: "Test unilatéral à 5 % : H0 « p = 0,9 » contre H1 « p < 0,9 ». Sous H0, la fréquence f d'un échantillon de 100 suit approximativement une loi normale d'espérance 0,9 et d'écart type 0,03. On rejette H0 si f est inférieure à 0,9 − 1,645 × 0,03. Quelle est la borne de rejet ? (arrondie au millième)",
     reponse: {"valeur": 0.851, "unite": "", "decimales": 3, "signe": false},
+    fausses: [0.841, 0.949, 0.87],
     explication: "0,9 − 1,645 × 0,03 = 0,9 − 0,04935 = 0,85065, soit 0,851. On rejette H0 si f < 0,851. Dans un test unilatéral à 5 %, on utilise 1,645 et non 1,96, qui sert au test bilatéral.",
     surLaCopie: "Sous H0, au seuil de 5 %, la borne de rejet est 0,9 − 1,645 × 0,03 ≈ 0,851.\nRègle de décision : on calcule la fréquence f de l'échantillon.\nSi f < 0,851, on rejette H0 et on accepte H1 ; sinon, on ne rejette pas H0.",
     indice: "Calcule 1,645 × 0,03, puis retranche-le de 0,9."
@@ -691,6 +720,7 @@ QUESTIONS.push(
     difficulte: "moyen",
     question: "Avec les mêmes données, une demi-largeur de 0,048 correspond à un niveau de confiance de 95 % (coefficient 1,96). On passe à un niveau de 99 % (coefficient 2,58). Quelle devient la demi-largeur ? (arrondie au millième)",
     reponse: {"valeur": 0.063, "unite": "", "decimales": 3, "signe": false},
+    fausses: [0.036, 0.05, 0.054],
     explication: "La demi-largeur est proportionnelle au coefficient.\nNouvelle demi-largeur = 0,048 × [[2,58|1,96]] ≈ 0,063\nUn niveau de confiance plus élevé donne un intervalle plus large : on est plus sûr de couvrir la vraie valeur, mais moins précis.",
     surLaCopie: "La demi-largeur est proportionnelle au coefficient de confiance.\n0,048 × [[2,58|1,96]] ≈ 0,063\nÀ 99 %, l'intervalle est plus large : on gagne en confiance, on perd en précision.",
     indice: "La demi-largeur est proportionnelle au coefficient 1,96 ou 2,58."
@@ -720,6 +750,7 @@ QUESTIONS.push(
     difficulte: "moyen",
     question: "AB = 12 cm. Le point C est sur [AB] avec AC = 3 cm. Le point D est sur la droite (AB), à l'extérieur de [AB], tel que (A, B ; C, D) soit une division harmonique. Calcule DA en cm.",
     reponse: {"valeur": 6, "unite": "cm", "decimales": 0, "signe": false},
+    fausses: [9, 3, 4],
     explication: "Division harmonique : [[CA|CB]] = [[DA|DB]]\nIci [[CA|CB]] = [[3|9]] = [[1|3]]\nD est du côté de A, donc DB = DA + 12.\n[[DA|DA + 12]] = [[1|3]]\n3 DA = DA + 12, donc DA = 6 cm\nContrôle : [[6|18]] = [[1|3]].",
     surLaCopie: "En distances, la division harmonique donne [[DA|DB]] = [[CA|CB]] = [[3|9]] = [[1|3]].\nLe rapport est inférieur à 1 : D est du côté de A et DB = DA + 12.\n3 DA = DA + 12, donc DA = 6 cm.",
     indice: "Écris le rapport CA / CB, puis le même rapport DA / DB en notant DA = x et DB = x + 12."
@@ -741,6 +772,7 @@ QUESTIONS.push(
     contexte: "Série de 5 mesures : x = 2 ; 4 ; 6 ; 8 ; 10 et y = 11 ; 13 ; 18 ; 20 ; 23. La droite de régression de y en x est y = ax + b avec a = 1,55.",
     question: "La droite passe par le point moyen G. Calcule b sans refaire la régression, arrondi au dixième.",
     reponse: {"valeur": 7.7, "unite": "", "decimales": 1, "signe": false},
+    fausses: [26.3, 9.3, -7.7],
     explication: "Moyennes : x̄ = [[2 + 4 + 6 + 8 + 10|5]] = 6 et ȳ = [[11 + 13 + 18 + 20 + 23|5]] = 17\nLa droite passe par G(6 ; 17) : 17 = 1,55 × 6 + b\nb = 17 − 9,3 = 7,7\nLa calculatrice donne bien b = 7,7.",
     surLaCopie: "Point moyen : x̄ = 6 et ȳ = 17, donc G(6 ; 17).\nLa droite de régression passe par G : 17 = 1,55 × 6 + b, donc b = 17 − 9,3 = 7,7.\nLa droite de régression de y en x a pour équation y = 1,55x + 7,7.",
     indice: "Calcule les deux moyennes, puis remplace x et y par ces moyennes dans y = ax + b."
@@ -782,6 +814,7 @@ QUESTIONS.push(
     contexte: "Série (x ; y) : (1 ; 2,1), (2 ; 3,4), (3 ; 5,0), (4 ; 4,6), (5 ; 7,2), (6 ; 8,1).",
     question: "À la calculatrice, donne le coefficient de corrélation linéaire r, arrondi au millième.",
     reponse: {"valeur": 0.969, "unite": "", "decimales": 3, "signe": false},
+    fausses: [0.824, 0.94, 0.967],
     explication: "Liste L1 : 1 ; 2 ; 3 ; 4 ; 5 ; 6 et liste L2 : 2,1 ; 3,4 ; 5,0 ; 4,6 ; 7,2 ; 8,1.\nRégression linéaire y = ax + b : a ≈ 1,171 et b ≈ 0,967, avec r ≈ 0,9694, soit 0,969.\nSi r n'apparaît pas, active l'affichage des diagnostics (CorrelAff sur TI).",
     surLaCopie: "À la calculatrice, le coefficient de corrélation linéaire de la série (x ; y) est r ≈ 0,969.\nr est proche de 1 : un ajustement affine de y en x est justifié.\nLa droite de régression a pour équation y = 1,171x + 0,967 (coefficients arrondis à 10⁻³).",
     indice: "Entre les deux listes, lance la régression linéaire de y en x et lis r, pas r²."
@@ -802,6 +835,7 @@ QUESTIONS.push(
     contexte: "Une droite d'ajustement donne les ventes y = 3,2x + 41,5, où x est le rang de l'année.",
     question: "À partir de quel rang entier x les ventes prévues atteignent-elles au moins 100 ?",
     reponse: {"valeur": 19, "unite": "", "decimales": 0, "signe": false},
+    fausses: [18, 45, 20],
     explication: "On résout 3,2 x + 41,5 ≥ 100, donc 3,2 x ≥ 58,5\nx ≥ [[100 − 41,5|3,2]] = [[58,5|3,2]] ≈ 18,28\nLe rang doit être entier : on arrondit par excès, donc x = 19.\nContrôle : y(18) = 99,1 (trop bas) et y(19) = 102,3.",
     surLaCopie: "On résout 3,2x + 41,5 ≥ 100, soit x ≥ [[58,5|3,2]] ≈ 18,28.\nx est un entier, donc le premier rang est x = 19.\nSelon cet ajustement, les ventes atteignent 100 à partir du rang 19.",
     indice: "Résous l'inéquation, puis prends le premier entier qui convient : attention au sens de l'arrondi."
@@ -823,6 +857,7 @@ QUESTIONS.push(
     contexte: "Sur une droite graduée : A(0), B(10), D(−15).",
     question: "Quelle est l'abscisse de C, entre A et B, pour que (A, B ; C, D) soit une division harmonique ? (arrondie au centième)",
     reponse: {"valeur": 3.75, "unite": "", "decimales": 2, "signe": false},
+    fausses: [6, 6.25, 2.5],
     explication: "DA = 15 et DB = 25, donc [[DA|DB]] = [[15|25]] = [[3|5]]\nC est à l'intérieur de [AB] : posons AC = x et CB = 10 − x, avec [[x|10 − x]] = [[3|5]]\n5x = 3 (10 − x), donc 8x = 30 et x = 3,75\nC a pour abscisse 3,75.",
     surLaCopie: "En distances, DA = 15 et DB = 25, donc [[CA|CB]] = [[DA|DB]] = [[3|5]], avec C entre A et B.\nSi x est l'abscisse de C : 5x = 3(10 − x), soit 8x = 30.\nC a pour abscisse x = 3,75.",
     indice: "Calcule d'abord le rapport DA ÷ DB, puis écris le même rapport avec AC = x et CB = 10 − x."
@@ -854,6 +889,7 @@ QUESTIONS.push(
     contexte: "AB = 15 cm. Le point C est sur [AB] avec AC = 9 cm. Le point D est sur la droite (AB), à l'extérieur de [AB], tel que (A, B ; C, D) soit une division harmonique.",
     question: "Calcule DB, en cm.",
     reponse: {"valeur": 30, "unite": "cm", "decimales": 0, "signe": false},
+    fausses: [45, 20, 10],
     explication: "CA = 9 et CB = 6, donc [[CA|CB]] = [[9|6]] = [[3|2]] : ce rapport dépasse 1, donc D est du côté de B.\nPosons DB = y et DA = y + 15 : [[y + 15|y]] = [[3|2]]\n2 (y + 15) = 3y, donc 2y + 30 = 3y et y = 30\nDB = 30 cm. Contrôle : DA = 45 et [[45|30]] = [[3|2]].",
     surLaCopie: "En distances, CA = 9 et CB = 15 − 9 = 6, donc [[DA|DB]] = [[CA|CB]] = [[3|2]].\nLe rapport dépasse 1 : D est du côté de B et DA = DB + 15.\n2(DB + 15) = 3 DB, donc DB = 30 cm.",
     indice: "Calcule CA ÷ CB. Si ce rapport est plus grand que 1, D est du côté de B : pose DB = y et DA = y + 15."
@@ -1014,6 +1050,7 @@ QUESTIONS.push(
     contexte: "Une urne contient 12 verres de démonstration, dont 4 sont teintés. On en tire 2 successivement, sans remise.",
     question: "Calcule la probabilité qu'aucun des deux verres tirés ne soit teinté, arrondie au millième.",
     reponse: {"valeur": 0.424, "unite": "", "decimales": 3, "signe": false},
+    fausses: [0.444, 0.667, 0.091],
     explication: "Premier verre non teinté : [[8|12]]. Il reste alors 11 verres dont 7 non teintés : [[7|11]].\nP = [[8|12]] × [[7|11]] = [[56|132]] ≈ 0,424\nAvec remise, on aurait obtenu ([[8|12]])² ≈ 0,444 : sans remise, la composition de l'urne change après le premier tirage.",
     surLaCopie: "Premier verre non teinté : [[8|12]]. Le tirage est sans remise : il reste 11 verres, dont 7 non teintés.\nP = [[8|12]] × [[7|11]] = [[14|33]] ≈ 0,424\nLa probabilité qu'aucun des deux verres ne soit teinté est d'environ 0,424.",
     indice: "Après le premier tirage sans remise, combien de verres reste-t-il, et combien sont non teintés ?"
@@ -1034,6 +1071,7 @@ QUESTIONS.push(
     contexte: "X suit la loi binomiale B(25 ; 0,08) : 25 verres sont prélevés, chacun étant défectueux avec la probabilité 0,08.",
     question: "À la calculatrice, calcule P(X ≤ 1), arrondie au millième.",
     reponse: {"valeur": 0.395, "unite": "", "decimales": 3, "signe": false},
+    fausses: [0.27, 0.124, 0.677],
     explication: "On utilise la fonction de répartition binomiale : binomFRép(25 ; 0,08 ; 1) ≈ 0,3947, soit 0,395.\nCela revient à P(X = 0) + P(X = 1) = 0,92²⁵ + 25 × 0,08 × 0,92²⁴ ≈ 0,1244 + 0,2703.",
     surLaCopie: "X suit la loi binomiale B(25 ; 0,08).\nÀ la calculatrice (fonction de répartition) : P(X ≤ 1) ≈ 0,395.\nLa probabilité d'avoir au plus un verre défectueux sur 25 est d'environ 0,395.",
     indice: "« Au plus 1 » est un cumul de P(X = 0) et P(X = 1) : utilise la fonction de répartition."
@@ -1055,6 +1093,7 @@ QUESTIONS.push(
     contexte: "1 % des porteurs ont une anomalie. Le test est positif dans 90 % des cas chez une personne avec anomalie, et dans 5 % des cas chez une personne sans anomalie. Une personne a un test négatif.",
     question: "Quelle est la probabilité qu'elle n'ait pas l'anomalie ? (arrondie au millième)",
     reponse: {"valeur": 0.999, "unite": "", "decimales": 3, "signe": false},
+    fausses: [0.941, 0.95, 0.99],
     explication: "P(test négatif et sans anomalie) = 0,99 × 0,95 = 0,9405\nP(test négatif et avec anomalie) = 0,01 × 0,10 = 0,001\nP(test négatif) = 0,9405 + 0,001 = 0,9415\nP(sans anomalie sachant négatif) = [[0,9405|0,9415]] ≈ 0,999\nUn test négatif est donc très rassurant ici.",
     surLaCopie: "Test négatif sans anomalie : 0,99 × 0,95 = 0,9405\nTest négatif : 0,9405 + 0,01 × 0,10 = 0,9415 (probabilités totales)\n[[0,9405|0,9415]] ≈ 0,999\nUne personne dont le test est négatif n'a pas l'anomalie, avec une probabilité d'environ 0,999.",
     indice: "Calcule P(test négatif) avec les deux branches, puis divise la branche « sans anomalie et négatif » par ce total."
@@ -1076,6 +1115,7 @@ QUESTIONS.push(
     contexte: "On a P(A) = 0,35, P(B) = 0,45 et P(A ∩ B) = 0,2.",
     question: "Calcule la probabilité qu'aucun des deux événements ne se réalise, c'est-à-dire P(non A ∩ non B).",
     reponse: {"valeur": 0.4, "unite": "", "decimales": 1, "signe": false},
+    fausses: [0.2, 0.6, 0.8],
     explication: "P(A ∪ B) = P(A) + P(B) − P(A ∩ B) = 0,35 + 0,45 − 0,2 = 0,6\nL'événement « ni A ni B » est le contraire de A ∪ B :\nP(non A ∩ non B) = 1 − 0,6 = 0,4\nSans retrancher P(A ∩ B), on aurait obtenu 1 − 0,8 = 0,2.",
     surLaCopie: "P(A ∪ B) = P(A) + P(B) − P(A ∩ B) = 0,35 + 0,45 − 0,2 = 0,6\n« Ni A ni B » est le contraire de A ∪ B : sa probabilité est 1 − 0,6 = 0,4.\nLa probabilité qu'aucun des deux événements ne se réalise est 0,4.",
     indice: "Calcule d'abord P(A ∪ B) sans compter deux fois l'intersection, puis passe au contraire."
@@ -1098,6 +1138,7 @@ QUESTIONS.push(
     contexte: "X suit la loi binomiale B(8 ; 0,25).",
     question: "Calcule P(X = 2), arrondie au millième.",
     reponse: {"valeur": 0.311, "unite": "", "decimales": 3, "signe": false},
+    fausses: [0.679, 0.367, 0.063],
     explication: "P(X = 2) = (2 parmi 8) × 0,25² × 0,75⁶ = 28 × 0,0625 × 0,17798 ≈ 0,3115, soit 0,311.\nÀ la calculatrice : binomFdp(8 ; 0,25 ; 2). Ne pas confondre avec P(X ≤ 2), qui vaut environ 0,679.",
     surLaCopie: "X suit la loi binomiale B(8 ; 0,25).\nP(X = 2) = 28 × 0,25² × 0,75⁶ ≈ 0,311, où 28 est le nombre de façons de placer 2 succès parmi 8.\nLa probabilité d'obtenir exactement 2 succès est d'environ 0,311.",
     indice: "« Exactement 2 » : utilise la probabilité en un point, pas la fonction de répartition."
@@ -1118,6 +1159,7 @@ QUESTIONS.push(
     contexte: "On a u(n) = 12 + 5n.",
     question: "Calcule la somme des 10 premiers termes, de u(0) à u(9).",
     reponse: {"valeur": 345, "unite": "", "decimales": 0, "signe": false},
+    fausses: [370, 311, 690],
     explication: "u(0) = 12 et u(9) = 12 + 45 = 57\nSomme d'une suite arithmétique : nombre de termes × [[premier terme + dernier terme|2]]\nS = 10 × [[12 + 57|2]] = 10 × 34,5 = 345",
     surLaCopie: "(u(n)) est arithmétique de raison 5, avec u(0) = 12 et u(9) = 57.\nDe u(0) à u(9), il y a 10 termes.\nS = 10 × [[12 + 57|2]] = 345",
     indice: "Il y a 10 termes, de u(0) à u(9). Moyenne du premier et du dernier, fois le nombre de termes."
@@ -1139,6 +1181,7 @@ QUESTIONS.push(
     contexte: "Un plan d'épargne : u(0) = 1 000 € et u(n+1) = 1,02 u(n) + 100, n en années.",
     question: "À la calculatrice, calcule u(5), arrondi à l'euro.",
     reponse: {"valeur": 1624, "unite": "€", "decimales": 0, "signe": false},
+    fausses: [1495, 1757, 1204],
     explication: "On entre la suite dans le tableau de valeurs : u(1) = 1 120, u(2) = 1 242,4, u(3) = 1 367,25, u(4) = 1 494,59, u(5) ≈ 1 624,48.\nSoit 1 624 € arrondi à l'euro.\nPar la formule : ℓ = [[100|1 − 1,02]] = −5 000 et u(n) = 6 000 × 1,02ⁿ − 5 000, d'où u(5) ≈ 6 000 × 1,1041 − 5 000.",
     surLaCopie: "D'après le tableau de valeurs de la calculatrice, avec u(0) = 1 000 et u(n+1) = 1,02 u(n) + 100 : u(5) ≈ 1 624.\nAu bout de 5 ans, l'épargne est d'environ 1 624 €.",
     indice: "Entre la relation de récurrence et u(0), puis lis la valeur du rang 5 dans le tableau."
@@ -1149,6 +1192,7 @@ QUESTIONS.push(
     contexte: "On a v(n) = 3 × 2ⁿ.",
     question: "À la calculatrice, trouve le plus petit rang n tel que v(n) > 1 000.",
     reponse: {"valeur": 9, "unite": "", "decimales": 0, "signe": false},
+    fausses: [8, 10, 7],
     explication: "Au tableau de valeurs : v(8) = 768 (encore inférieur à 1 000) et v(9) = 1 536 (supérieur).\nPar le calcul : 3 × 2ⁿ > 1 000 donne 2ⁿ > [[1 000|3]] ≈ 333,3, donc n > [[ln 333,3|ln 2]] ≈ 8,38.\nLe premier entier est n = 9.",
     surLaCopie: "3 × 2ⁿ > 1 000 équivaut à 2ⁿ > [[1 000|3]], soit n > [[ln(1000/3)|ln 2]] ≈ 8,38.\nv(8) = 768 et v(9) = 1 536 confirment ce résultat.\nLe plus petit rang tel que v(n) > 1 000 est n = 9.",
     indice: "Fais défiler le tableau de valeurs, ou résous 2ⁿ > 333,3 avec le logarithme."
@@ -1171,6 +1215,7 @@ QUESTIONS.push(
     contexte: "On a u(0) = 30 et u(n+1) = 1,5 u(n) − 10.",
     question: "Calcule u(3).",
     reponse: {"valeur": 53.75, "unite": "", "decimales": 2, "signe": false},
+    fausses: [60.2, 70.63, 91.25],
     explication: "u(1) = 1,5 × 30 − 10 = 35\nu(2) = 1,5 × 35 − 10 = 42,5\nu(3) = 1,5 × 42,5 − 10 = 53,75\nOn applique la relation de récurrence trois fois de suite, sans sauter d'étape.",
     surLaCopie: "On applique la relation de récurrence trois fois :\nu(1) = 1,5 × 30 − 10 = 35\nu(2) = 1,5 × 35 − 10 = 42,5\nu(3) = 1,5 × 42,5 − 10 = 53,75",
     indice: "Calcule u(1), puis u(2), puis u(3) : chaque terme sert à calculer le suivant."
@@ -1192,6 +1237,7 @@ QUESTIONS.push(
     contexte: "Un lot de lentilles perd 15 % de sa valeur par an : u(n) = 5 000 × 0,85ⁿ, en euros.",
     question: "Au bout de combien d'années la valeur passe-t-elle sous 1 000 € pour la première fois ?",
     reponse: {"valeur": 10, "unite": "ans", "decimales": 0, "signe": false},
+    fausses: [9, 11, 6],
     explication: "On veut 5 000 × 0,85ⁿ < 1 000, donc 0,85ⁿ < 0,2\nn > [[ln 0,2|ln 0,85]] ≈ 9,90\nLe premier entier est 10.\nContrôle : 0,85⁹ ≈ 0,2316 (encore au-dessus de 0,2) et 0,85¹⁰ ≈ 0,1969 (en dessous).",
     surLaCopie: "5 000 × 0,85ⁿ < 1 000 équivaut à 0,85ⁿ < 0,2.\nOn divise par ln 0,85, qui est négatif : n > [[ln 0,2|ln 0,85]] ≈ 9,90.\nLa valeur du lot passe sous 1 000 € au bout de 10 ans.",
     indice: "Écris 0,85ⁿ < 0,2, puis utilise le logarithme ou le tableau. Attention au sens de l'inégalité avec ln 0,85."

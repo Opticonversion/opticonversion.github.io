@@ -16,6 +16,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Un myope de −1,00 non compensé lit à 25 cm. Calcule l'accommodation qu'il met en jeu.",
     reponse: {"valeur": 3, "unite": "δ", "decimales": 2, "signe": true},
+    fausses: [5, 4, -3],
     explication: "Acc = R − [[1|HT]] = −1,00 − [[1|−0,25]] = −1,00 + 4,00 = +3,00 δ.\nSon remotum est à 1 m : il a 3 δ à fournir pour lire à 25 cm.",
     surLaCopie: "Acc = R − [[1|HT]] = −1,00 − [[1|−0,25]] = −1,00 + 4,00 = +3,00 δ\nIl accommode de 3,00 δ, contre 4,00 δ pour un emmétrope.",
     indice: "Acc = R − [[1|HT]], avec HT négatif et en mètres. 25 cm = 0,25 m."
@@ -44,6 +45,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Un myope de −4,00 n'accommode pas. Calcule la position de son remotum HR (mesure algébrique depuis l'œil).",
     reponse: {"valeur": -25, "unite": "cm", "decimales": 0, "signe": true},
+    fausses: [25, -40, -20],
     explication: "HR = [[1|R]] = [[1|−4,00]] = −0,25 m = −25 cm.\nLe signe − indique un remotum réel, 25 cm devant l'œil.",
     surLaCopie: "HR = [[1|R]] = [[1|−4,00]] = −0,25 m = −25 cm\nLe remotum est réel, 25 cm devant l'œil : au-delà, le sujet voit flou.",
     indice: "HR = [[1|R]] en mètres, puis convertis en cm. Le signe dit si le remotum est devant ou derrière l'œil."
@@ -58,6 +60,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Un hypermétrope de +4,00 n'accommode pas. Calcule la position de son remotum HR (mesure algébrique depuis l'œil).",
     reponse: {"valeur": 25, "unite": "cm", "decimales": 0, "signe": true},
+    fausses: [-25, 40, 20],
     explication: "HR = [[1|R]] = [[1|+4,00]] = +0,25 m = +25 cm.\nLe signe + indique un remotum virtuel, 25 cm derrière l'œil : aucun objet réel n'est vu net sans accommoder.",
     surLaCopie: "HR = [[1|R]] = [[1|4,00]] = +0,25 m = +25 cm\nLe remotum est virtuel, 25 cm derrière l'œil : sans accommoder, aucun objet réel n'est vu net.",
     indice: "HR = [[1|R]]. Un R positif donne un remotum de l'autre côté de l'œil."
@@ -72,6 +75,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Un enfant emmétrope a une amplitude d'accommodation de 10 δ. Calcule la position de son proximum HP (mesure algébrique depuis l'œil).",
     reponse: {"valeur": -10, "unite": "cm", "decimales": 0, "signe": true},
+    fausses: [10, -8, -5],
     explication: "Amax = R − [[1|HP]] avec R = 0, donc [[1|HP]] = −10 δ.\nHP = [[1|−10]] = −0,10 m = −10 cm.\nLe proximum est à 10 cm devant l'œil.",
     surLaCopie: "Emmétrope : R = 0. Amax = R − [[1|HP]], donc [[1|HP]] = 0 − 10 = −10 δ\nHP = [[1|−10]] = −0,10 m = −10 cm\nLe proximum est à 10 cm devant l'œil.",
     indice: "Amax = R − [[1|HP]]. Un emmétrope a R = 0. Isole [[1|HP]] puis inverse."
@@ -114,6 +118,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Compensation +2,00 (−1,50) 180°. Calcule l'équivalent sphérique.",
     reponse: {"valeur": 1.25, "unite": "δ", "decimales": 2, "signe": true},
+    fausses: [0.5, 2.75, 1.75],
     explication: "Équivalent sphérique = S + [[C|2]] = +2,00 + [[−1,50|2]] = +2,00 − 0,75 = +1,25 δ.",
     surLaCopie: "Équivalent sphérique = S + [[C|2]] = 2,00 + [[−1,50|2]] = 2,00 − 0,75 = +1,25 δ",
     indice: "Équivalent sphérique = sphère + cylindre divisé par 2, avec le signe du cylindre."
@@ -155,6 +160,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Compensation −1,50 (−0,50) 90°. Le sujet préfère −1,00 de cylindre en plus. Quelle sphère écrire pour garder le même équivalent sphérique ?",
     reponse: {"valeur": -1, "unite": "δ", "decimales": 2, "signe": true},
+    fausses: [-2, -1.25, -0.5],
     explication: "Équivalent sphérique de départ : −1,50 − 0,25 = −1,75. Avec −1,50 de cylindre, il faut une sphère S telle que S − 0,75 = −1,75, donc S = −1,00. On compense par +0,50 de sphère : −1,50 + 0,50 = −1,00, soit −1,00 (−1,50) 90°.",
     surLaCopie: "Ajouter −1,00 δ de cylindre change l'équivalent sphérique de −0,50 δ : j'ajoute +0,50 δ de sphère.\nSphère = −1,50 + 0,50 = −1,00 δ\nNouvelle formule : −1,00 (−1,50) 90°.",
     indice: "Garde S + C/2 constant. Le cylindre ajouté baisse l'équivalent sphérique de la moitié de sa valeur."
@@ -183,6 +189,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Le remotum d'un myope est à 112,5 mm devant la cornée. Le verre de lunettes est à 12,5 mm de la cornée. Calcule la puissance du verre compensateur.",
     reponse: {"valeur": -10, "unite": "δ", "decimales": 2, "signe": true},
+    fausses: [-8.89, -8, 10],
     explication: "Le foyer image du verre doit être sur le remotum.\nDistance verre → remotum : 112,5 − 12,5 = 100 mm devant le verre, soit f' = −0,100 m.\nD = [[1|f']] = [[1|−0,100]] = −10,00 δ.",
     surLaCopie: "Le foyer image du verre doit être au remotum de l'œil.\nDistance verre-remotum : 112,5 − 12,5 = 100 mm, devant le verre, donc f' = −0,100 m.\nD = [[1|f']] = [[1|−0,100]] = −10,00 δ",
     indice: "Le foyer image du verre doit tomber sur le remotum. Mesure la distance depuis le verre, pas depuis la cornée."
@@ -197,6 +204,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Un rayon de courbure cornéen vaut 6,75 mm. Calcule la puissance lue au kératomètre.",
     reponse: {"valeur": 50, "unite": "δ", "decimales": 0, "signe": true},
+    fausses: [45, 48, 52],
     explication: "K ≈ [[337,5|r]] = [[337,5|6,75]] = 50 δ.\nVérification de tête : 6,75 × 50 = 337,5.",
     surLaCopie: "K = [[n − 1|r]] = [[0,3375|0,00675]] = 50 δ, avec n = 1,3375 et r en mètres.",
     indice: "K (δ) ≈ 337,5 divisé par r en mm. Pose la division ou vérifie par la multiplication."
@@ -225,6 +233,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Le ro d'une lentille rigide passe de 8,00 mm à 7,80 mm. De combien varie la vergence du ménisque de larmes (signe + si plus convergent) ?",
     reponse: {"valeur": 1, "unite": "δ", "decimales": 2, "signe": true},
+    fausses: [-1, 0.5, 0.75],
     explication: "0,10 mm de ro change le ménisque d'environ 0,50 δ. Ici 0,20 mm, donc 1,00 δ. Lentille plus cambrée : ménisque plus convergent, +1,00 δ. Pour garder la même correction, il faut ajouter −1,00 δ à la puissance de la lentille.",
     surLaCopie: "ro diminue de 8,00 − 7,80 = 0,20 mm, et 0,10 mm correspond à environ 0,50 δ.\nLe ménisque de larmes devient plus convergent de 2 × 0,50 = +1,00 δ.\nPour garder la même compensation, j'ajoute −1,00 δ à la lentille.",
     indice: "0,10 mm de ro vaut 0,50 δ de ménisque. Plus cambré veut dire plus convergent."
@@ -267,6 +276,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Test à 25 cm : avec un cylindre de Maddox, la barre est vue décalée de 2 cm par rapport au point lumineux. Calcule la valeur de la phorie.",
     reponse: {"valeur": 8, "unite": "Δ", "decimales": 1, "signe": false},
+    fausses: [5, 4, 6.5],
     explication: "1 Δ = 1 cm de déviation à 1 m.\nP = [[2 cm|0,25 m]] = 8 Δ.\nLe sens (éso ou exo) se lit au côté de la barre, pas au calcul.",
     surLaCopie: "P = [[décalage (cm)|distance (m)]] = [[2|0,25]] = 8 Δ\nLa phorie vaut 8 Δ ; son sens se lit au côté où la barre est vue.",
     indice: "Ramène le décalage à 1 m : décalage en cm divisé par la distance en mètres."
@@ -337,6 +347,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Anisométropie de puissance : OD −1,00 et OG −6,00, verres à 10 mm de l'œil. Calcule l'aniséiconie induite par les lunettes.",
     reponse: {"valeur": 5, "unite": "%", "decimales": 1, "signe": false},
+    fausses: [7, 6, 3.5],
     explication: "Aniséiconie induite ≈ distance verre-œil en cm × différence des verres = 1,0 × |−1,00 − (−6,00)| = 1,0 × 5 = 5,0 %, en faveur de l'OD. Entre 3 et 10 % : la fusion peut être gênée.",
     surLaCopie: "Anisométropie de puissance : l'aniséiconie axile est nulle, il reste l'induite.\nAniséiconie ≈ 1,0 × ∣−1,00 − (−6,00)∣ = 1,0 × 5 = 5,0 %, en faveur de l'OD.\nElle est entre 3 et 10 % : la fusion peut être gênée.",
     indice: "Aniséiconie induite ≈ distance verre-œil en cm × différence de puissance. 10 mm = ? cm."
@@ -351,6 +362,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Un verre de −4,00 est décentré de 5 mm par rapport à la pupille. Calcule l'effet prismatique.",
     reponse: {"valeur": 2, "unite": "Δ", "decimales": 1, "signe": false},
+    fausses: [0.8, 1.3, 1.7],
     explication: "Prentice : P = d (cm) × |D| = 0,5 × 4 = 2,0 Δ.",
     surLaCopie: "5 mm = 0,5 cm\nPrentice : P = d (cm) × ∣D∣ = 0,5 × 4,00 = 2,0 Δ",
     indice: "Prentice : P = d (cm) × |D|. Attention : 5 mm = 0,5 cm."
@@ -421,6 +433,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Un hypermétrope porte des lunettes de +8,00 à 13 mm de la cornée. Calcule la puissance de la lentille de contact équivalente.",
     reponse: {"valeur": 8.93, "unite": "δ", "decimales": 2, "signe": true, "tolerance": 0.1},
+    fausses: [7.25, 9.09, 8.1],
     explication: "P(lentille) = [[P|1 − d·P]], avec d en mètres.\nP(lentille) = [[8,00|1 − 0,013 × 8,00]] = [[8,00|0,896]] ≈ +8,93 δ.\nUn verre convexe devient plus fort en lentille, un verre concave plus faible.",
     surLaCopie: "P(lentille) = [[P|1 − d × P]], avec d = 0,013 m\nP(lentille) = [[8,00|1 − 0,013 × 8,00]] = [[8,00|0,896]] ≈ +8,93 δ\nLa lentille d'un hypermétrope est plus convergente que son verre.",
     indice: "P(lentille) = P / (1 − d·P). 13 mm = 0,013 m."
@@ -449,6 +462,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Lunettes de −5,00 (−1,00) 180° à 12 mm de la cornée. Calcule la puissance sphérique de la lentille souple correspondant à l'équivalent sphérique.",
     reponse: {"valeur": -5.16, "unite": "δ", "decimales": 2, "signe": true, "tolerance": 0.1},
+    fausses: [-5.89, -5.5, -4.72],
     explication: "Équivalent sphérique : −5,00 + [[−1,00|2]] = −5,50 δ.\nP(lentille) = [[P|1 − d·P]] = [[−5,50|1 + 0,012 × 5,50]] = [[−5,50|1,066]] ≈ −5,16 δ.\nLe verre concave est plus faible en lentille.",
     surLaCopie: "Équivalent sphérique = −5,00 + [[−1,00|2]] = −5,50 δ\nP(lentille) = [[P|1 − d × P]] = [[−5,50|1 + 0,012 × 5,50]] = [[−5,50|1,066]] ≈ −5,16 δ",
     indice: "Deux étapes : l'équivalent sphérique, puis la formule de vertex P / (1 − d·P) avec d = 0,012 m."
@@ -504,6 +518,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Un presbyte emmétrope a une amplitude d'accommodation de 1,50 δ. Il veut lire à 40 cm en gardant la moitié de son amplitude en réserve. Quelle addition faut-il ?",
     reponse: {"valeur": 1.75, "unite": "δ", "decimales": 2, "signe": false},
+    fausses: [2.5, 1, 0.75],
     explication: "Besoin à 40 cm : [[1|0,40]] = 2,50 δ.\nIl n'utilise que la moitié de son amplitude : 0,75 δ.\nL'addition apporte le reste : 2,50 − 0,75 = +1,75 δ.",
     surLaCopie: "Accommodation requise à 40 cm : [[1|0,40]] = 2,50 δ\nAccommodation de confort : [[1,50|2]] = 0,75 δ\nAddition = 2,50 − 0,75 = +1,75 δ",
     indice: "Besoin à la distance de lecture, moins ce que l'œil fournit sans fatigue."
@@ -532,6 +547,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Un hypermétrope de +5,00 a une amplitude d'accommodation de 3,00 δ. Calcule la position de son proximum HP (mesure algébrique depuis l'œil).",
     reponse: {"valeur": 50, "unite": "cm", "decimales": 0, "signe": true},
+    fausses: [-50, 33, 13],
     explication: "[[1|HP]] = R − Amp = 5,00 − 3,00 = +2,00 δ.\nHP = [[1|+2,00]] = +0,50 m = +50 cm.\nLe signe + place le proximum derrière l'œil : même en accommodant au maximum, cet œil ne voit net aucun objet réel.",
     surLaCopie: "Amax = R − [[1|HP]], donc [[1|HP]] = R − Amax = 5,00 − 3,00 = +2,00 δ\nHP = [[1|2,00]] = +0,50 m = +50 cm\nLe proximum est virtuel, derrière l'œil : même en accommodant au maximum, il ne voit net aucun objet réel.",
     indice: "[[1|HP]] = R − amplitude. Regarde le signe du résultat."
@@ -560,6 +576,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Pour une acuité de 5/10, l'optotype entier est vu sous 10 minutes d'arc. Calcule la hauteur de cet optotype placé à 4 m.",
     reponse: {"valeur": 11.6, "unite": "mm", "decimales": 1, "signe": false, "tolerance": 0.2},
+    fausses: [5.8, 14.5, 23.3],
     explication: "Hauteur = distance × tan(angle) = 4 000 mm × tan(10′) = 4 000 × 0,00291 ≈ 11,6 mm. Pour 10/10 (5′), on trouverait la moitié : environ 5,8 mm.",
     surLaCopie: "À 5/10, l'optotype est vu sous 10′, soit 0,00291 rad.\nh = distance × tan 10′ = 4 000 × 0,00291 ≈ 11,6 mm",
     indice: "Passe l'angle en degrés (10′ = 10/60°), puis hauteur = distance × tan(angle)."
@@ -587,6 +604,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Un sujet est exophore de 5 Δ. On fait le test de Maddox à 40 cm. De quelle distance la barre est-elle décalée du point lumineux ?",
     reponse: {"valeur": 2, "unite": "cm", "decimales": 1, "signe": false},
+    fausses: [12.5, 2.5, 1.3],
     explication: "Phorie (Δ) = [[décalage (cm)|distance (m)]], donc décalage = 5 × 0,40 = 2,0 cm.\nUne déviation de 1 Δ décale de 1 cm à 1 m.",
     surLaCopie: "Phorie (Δ) = [[décalage (cm)|distance (m)]]\nDécalage = 5 × 0,40 = 2,0 cm",
     indice: "1 Δ = 1 cm à 1 m. Ici la distance est de 0,40 m."
@@ -643,6 +661,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Un verre −4,00 (−2,00) 180° est décentré verticalement de 6 mm par rapport à la pupille. Calcule l'effet prismatique vertical.",
     reponse: {"valeur": 3.6, "unite": "Δ", "decimales": 1, "signe": false},
+    fausses: [2.4, 3, 1.2],
     explication: "Un décentrement vertical met en jeu la puissance dans le méridien vertical (90°). Le cylindre d'axe 180° agit dans ce méridien : −4,00 + (−2,00) = −6,00 δ. Prentice : P = 0,6 × 6,00 = 3,6 Δ. Prendre la sphère seule (2,4 Δ) est le piège.",
     surLaCopie: "Décentrement vertical : je prends la puissance à 90°. Le cylindre d'axe 180° y agit entièrement : −4,00 − 2,00 = −6,00 δ.\nPrentice : P = 0,6 × 6,00 = 3,6 Δ",
     indice: "Quel méridien est concerné par un décentrement vertical ? Puissance de ce méridien × décentrement (cm)."
@@ -657,6 +676,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Antimétropie : OD +2,00 et OG −2,00 (sphériques). En lecture, le regard passe 1 cm sous les centres optiques. Calcule l'effet prismatique vertical différentiel.",
     reponse: {"valeur": 4, "unite": "Δ", "decimales": 1, "signe": false},
+    fausses: [0, 2, 3.5],
     explication: "Chaque verre donne 1 × 2 = 2 Δ. Le verre convexe donne une base haute, le verre concave une base basse : les deux effets sont de sens opposés aux deux yeux, donc ils s'additionnent. Différentiel = 2 + 2 = 4 Δ, alors que deux verres de même signe se retrancheraient.",
     surLaCopie: "Prentice, d = 1 cm. OD convergent : 1 × 2,00 = 2 Δ base supérieure. OG divergent : 1 × 2,00 = 2 Δ base inférieure.\nBases opposées, les effets s'ajoutent : 2 + 2 = 4 Δ. Le risque de diplopie verticale en lecture est élevé.",
     indice: "Les bases sont dans des sens opposés pour un verre convexe et un verre concave. Additionne ou soustrais ?"
@@ -671,6 +691,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "On veut limiter l'aniséiconie induite à 3 % pour une anisométropie de puissance de 4 δ. À quelle distance maximale de la cornée faut-il placer les verres ?",
     reponse: {"valeur": 7.5, "unite": "mm", "decimales": 1, "signe": false},
+    fausses: [13.3, 12, 8.8],
     explication: "Aniséiconie (%) ≈ distance verre-œil (cm) × différence de puissance (δ). On veut d × 4 ≤ 3, donc d ≤ 0,75 cm = 7,5 mm. Une monture à 12 mm donnerait environ 4,8 %.",
     surLaCopie: "Aniséiconie (%) ≈ distance verre-œil (cm) × différence de puissance, et je veux 3 % au plus.\nd = [[3|4]] = 0,75 cm = 7,5 mm\nLes verres doivent être à 7,5 mm au plus de la cornée.",
     indice: "Aniséiconie % = d (cm) × différence de puissance. Résous pour d, puis passe en mm."
@@ -768,6 +789,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Un kératomètre lit 44,50 δ dans un méridien. Calcule le rayon de courbure de ce méridien, avec l'indice conventionnel 1,3375.",
     reponse: {"valeur": 7.58, "unite": "mm", "decimales": 2, "signe": false, "tolerance": 0.02},
+    fausses: [7.46, 8.45, 7.85],
     explication: "D = [[n − 1|R]], donc R = [[0,3375|44,50]] = 0,007584 m = 7,58 mm.\nRepère utile : R (mm) = [[337,5|D]].",
     surLaCopie: "K = [[n − 1|r]], donc r = [[n − 1|K]] = [[0,3375|44,50]] ≈ 0,00758 m = 7,58 mm",
     indice: "Inverse la formule du kératomètre : R = (n − 1) / D, avec n − 1 = 0,3375. Résultat en mètres puis en mm."
@@ -810,6 +832,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Un matériau de lentille a un Dk de 140 (en 10⁻¹¹). Quelle épaisseur centrale maximale permet d'atteindre Dk/e = 125 × 10⁻⁹ (port nocturne) ?",
     reponse: {"valeur": 0.112, "unite": "mm", "decimales": 3, "signe": false, "tolerance": 0.005},
+    fausses: [0.089, 0.175, 0.14],
     explication: "e = [[Dk|Dk/e]] = [[140 × 10⁻¹¹|125 × 10⁻⁹]] = 0,0112 cm = 0,112 mm.\nAu-delà, la transmissibilité tombe sous 125 et le port nocturne n'est plus justifié.",
     surLaCopie: "e = [[Dk|Dk/e]] = [[140 × 10⁻¹¹|125 × 10⁻⁹]] = 0,0112 cm = 0,112 mm\nL'épaisseur centrale ne doit pas dépasser 0,112 mm pour un port nocturne.",
     indice: "Dk/e donne e = Dk / (Dk/e). Mets les puissances de dix en face l'une de l'autre, puis passe les cm en mm."
@@ -852,6 +875,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Un hypermétrope est compensé par +10,00 placé à 12 mm de la cornée. On rapproche le verre à 8 mm de la cornée. Quelle puissance pour garder le même effet ?",
     reponse: {"valeur": 10.42, "unite": "δ", "decimales": 2, "signe": true, "tolerance": 0.05},
+    fausses: [9.62, 11.36, 10],
     explication: "Effet à la cornée : F = [[10,00|1 − 0,012 × 10,00]] = 11,36 δ.\nÀ 8 mm : P = [[F|1 + 0,008 × F]] = [[11,36|1,0909]] ≈ +10,42 δ.\nUn verre convexe perd en efficacité quand on le rapproche de l'œil : il faut donc plus de puissance.",
     surLaCopie: "Le foyer image du verre reste au remotum : f' = [[1|10,00]] = 0,100 m = 100 mm.\nLe verre avance de 12 − 8 = 4 mm vers l'œil : f' = 100 − 4 = 96 mm.\nD = [[1|0,096]] ≈ +10,42 δ : le verre rapproché doit être plus convergent.",
     indice: "Deux étapes : l'effet à la cornée à 12 mm, puis la puissance qui donne cet effet à 8 mm."
@@ -880,6 +904,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Selon Hofstetter, l'amplitude minimale vaut 15 − 0,25 × âge. Un emmétrope de 52 ans veut lire à 40 cm en gardant la moitié de cette amplitude en réserve. Quelle addition faut-il ?",
     reponse: {"valeur": 1.5, "unite": "δ", "decimales": 2, "signe": false},
+    fausses: [0.5, 1, 2],
     explication: "Amplitude minimale : 15 − 0,25 × 52 = 2,00 δ. Il n'en utilise que la moitié : 1,00 δ. À 40 cm, il faut 2,50 δ : l'addition apporte 2,50 − 1,00 = +1,50 δ.",
     surLaCopie: "Hofstetter : amplitude minimale = 15 − 0,25 × 52 = 2,00 δ. Il en utilise la moitié : 1,00 δ.\nAccommodation requise à 40 cm : [[1|0,40]] = 2,50 δ\nAddition = 2,50 − 1,00 = +1,50 δ",
     indice: "Trois étapes : l'amplitude, ce qu'il peut utiliser, puis le besoin à 40 cm moins ce qu'il fournit."
@@ -974,6 +999,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "On veut obtenir 2 Δ avec un verre de +5,00 en décentrant le verre. Quel décentrement faut-il ?",
     reponse: {"valeur": 4, "unite": "mm", "decimales": 1, "signe": false},
+    fausses: [2.5, 10, 0.4],
     explication: "Prentice : P = d × D, donc d = [[P|D]] = [[2|5]] = 0,4 cm = 4 mm.\nRetrouver le décentrement à partir d'un prisme demandé est l'usage courant de la formule.",
     surLaCopie: "Prentice : P = d × ∣D∣, donc d = [[P|∣D∣]] = [[2|5,00]] = 0,4 cm\nJe décentre le verre de 4 mm.",
     indice: "Prentice : P = d (cm) × D. Isole d, puis passe de cm en mm."

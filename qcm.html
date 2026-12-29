@@ -29,23 +29,23 @@
 <script src="epreuves.js?v=0ffb53e9" fetchpriority="low"></script>
 <script src="catalogue.js?v=9842205d" fetchpriority="low"></script>
 <script src="dessins-themes.js?v=bbf19907" fetchpriority="low"></script>
-<script src="questions-U41.js?v=cbbc880b" fetchpriority="low"></script>
-<script src="questions-U42.js?v=4fc15d60" fetchpriority="low"></script>
-<script src="questions-U43.js?v=9eda0b75" fetchpriority="low"></script>
-<script src="questions-U5.js?v=e2d9b2a9" fetchpriority="low"></script>
-<script src="questions-U3.js?v=9da95e67" fetchpriority="low"></script>
+<script src="questions-U41.js?v=7e8298c8" fetchpriority="low"></script>
+<script src="questions-U42.js?v=d98e38a1" fetchpriority="low"></script>
+<script src="questions-U43.js?v=dbbf0886" fetchpriority="low"></script>
+<script src="questions-U5.js?v=06d6ba94" fetchpriority="low"></script>
+<script src="questions-U3.js?v=78e6e1e1" fetchpriority="low"></script>
 <!-- Sujets blancs (#U5/sujet) : un fichier par épreuve, après les questions ; un fichier absent ne casse rien -->
-<script src="sujets-U5.js?v=cdb57d8d" fetchpriority="low"></script>
-<script src="sujets-U3.js?v=57dee90f" fetchpriority="low"></script>
-<script src="sujets-U42.js?v=c6f50368" fetchpriority="low"></script>
+<script src="sujets-U5.js?v=f53f9de4" fetchpriority="low"></script>
+<script src="sujets-U3.js?v=64f36718" fetchpriority="low"></script>
+<script src="sujets-U42.js?v=22ba3a1f" fetchpriority="low"></script>
 <script src="sujets-U43.js?v=dfefbcf9" fetchpriority="low"></script>
-<script src="sujets-U41.js?v=85599410" fetchpriority="low"></script>
+<script src="sujets-U41.js?v=8ca3a67f" fetchpriority="low"></script>
 <!-- Questions d'entraînement (mêmes notions, autres chiffres) : chargées ici seulement, hors Essentiel -->
-<script src="entrainement-U41.js?v=d9f68db4" fetchpriority="low"></script>
-<script src="entrainement-U42.js?v=29ad520f" fetchpriority="low"></script>
-<script src="entrainement-U43.js?v=cd6c8407" fetchpriority="low"></script>
-<script src="entrainement-U5.js?v=744cb31e" fetchpriority="low"></script>
-<script src="entrainement-U3.js?v=009e8e26" fetchpriority="low"></script>
+<script src="entrainement-U41.js?v=6761e12c" fetchpriority="low"></script>
+<script src="entrainement-U42.js?v=701a0d71" fetchpriority="low"></script>
+<script src="entrainement-U43.js?v=cd449690" fetchpriority="low"></script>
+<script src="entrainement-U5.js?v=65688fc1" fetchpriority="low"></script>
+<script src="entrainement-U3.js?v=9303c4d9" fetchpriority="low"></script>
 <!-- Fiches « Spécificités » (facultatives : la page marche sans elles) -->
 <!-- Niveaux de l'Atelier (pour compter niveaux et étoiles sur la page de l'épreuve) -->
 <script src="traces-U42.js?v=6b6df119" fetchpriority="low"></script>
@@ -58,7 +58,7 @@
 <script src="specificites-U3.js?v=df9dbcdc" fetchpriority="low"></script>
 <script src="coffre.js?v=b8cd6da4" fetchpriority="low"></script>
 <script src="icones-matieres.js?v=22574918" fetchpriority="low"></script>
-<script src="essentiel.js?v=4ebc7578" fetchpriority="low"></script>
+<script src="essentiel.js?v=05f9d090" fetchpriority="low"></script>
 <script src="rythme.js?v=c50b6bb7" fetchpriority="low"></script>
 <script src="diosl-anime.js?v=dffd9af8" fetchpriority="low"></script>
 <script src="linouche-anime.js?v=fdc25189" fetchpriority="low"></script>
@@ -256,8 +256,8 @@ if (!Apercu.enAvance) Suite.demander();
 </script>
 <!-- Firebase (compte.js, VERSION_SDK) : téléchargé dès l'ouverture seulement quand la page en a besoin tout de suite, une série ou un devoir ouverts par leur lien -->
 <script>if (/^#(serie|devoir|creer|modifier)\b/.test(location.hash)) for (const f of ["app", "auth", "firestore"]) { const l = document.createElement("link"); l.rel = "modulepreload"; l.href = "https://www.gstatic.com/firebasejs/10.12.2/firebase-" + f + ".js"; document.head.append(l); }</script>
-<link rel="stylesheet" href="style.css?v=95b1ea4f">
-<link rel="stylesheet" href="qcm.css?v=bf726e0a">
+<link rel="stylesheet" href="style.css?v=2cddc03c">
+<link rel="stylesheet" href="qcm.css?v=aef55abd">
 <!-- Espace prof en clair (4 déc. 2026) : l'écran où un prof crée ou modifie une série de classe (#creer/classe/CODE, #mes-series/classe/CODE,
      #modifier/classe/CODE/id) passe dans le monde clair de prof.html. La feuille ne compte que sur ces adresses. -->
 <link rel="stylesheet" href="prof.css?v=0e307ddb" media="not all" id="feuille-prof">
@@ -1040,6 +1040,20 @@ if (!Apercu.enAvance) Suite.demander();
     const code = qs[0].epreuve, theme = themes.size === 1 ? qs[0].theme : null, b = bilanQuestions(theme ? questionsOrdinaires(code, theme) : ordinairesDe(code));
     return { nom: theme || (Catalogue.epreuves().find(e => e.code === code) || {}).nom || code, reussies: b.reussies, total: b.total };
   }
+  // Les 4 propositions d'une question, dans l'ordre d'origine (i) : ses choix, ou pour un calcul la bonne valeur puis ses
+  // trois « fausses » (demande de David, 29 déc. 2026 : plus rien à taper dans le QCM ; l'examen blanc, lui, garde la case).
+  // Un calcul porte aussi « calcul » : la correction de sa valeur (signe, unité, piège connu), comme si l'élève l'avait tapée.
+  function propositionsDe(q) {
+    if (Array.isArray(q.choix)) return q.choix.map((texte, i) => ({ texte, i, juste: i === q.bonne }));
+    if (q.type !== "calcul") return null;
+    const r = q.reponse, valeurs = [r.valeur, ...q.fausses];
+    let decimales = Math.max(r.decimales, ...valeurs.map(v => (String(v).split(".")[1] || "").length));
+    if (decimales === 1 && /^€/.test(r.unite || "")) decimales = 2;          // un prix : « 100,80 € », jamais « 100,8 € »
+    return valeurs.map((v, i) => {
+      const nombre = ecrireNombre(v, decimales, r.signe === true);
+      return { texte: nombre + (r.unite ? "\u00a0" + r.unite : ""), i, juste: i === 0, calcul: corrigerCalcul(r, nombre) };
+    });
+  }
   function demarrer(liste, speciale) {
     serieSpeciale = speciale || null;
     modeRevision = Array.isArray(liste) && !serieSpeciale;
@@ -1054,10 +1068,8 @@ if (!Apercu.enAvance) Suite.demander();
     const vue = ordre.findIndex(q => Apercu.ordre(q));            // la question déjà à l'écran (haut de la page) ouvre la série
     if (vue > 0) ordre.unshift(ordre.splice(vue, 1)[0]);
     serie = ordre.map(q => {
-      // Question « calcul » (valeur à taper) : pas de choix à mélanger
-      const ordreVu = Apercu.ordre(q);
-      const reponses = Array.isArray(q.choix) ? (ordreVu || melanger(q.choix.map((x, i) => i))).map(i => ({ texte: q.choix[i], i, juste: i === q.bonne })) : null;
-      return { ...q, reponses };
+      const ordreVu = Apercu.ordre(q), props = propositionsDe(q);
+      return { ...q, reponses: props && (ordreVu ? ordreVu.map(i => props[i]) : melanger(props)) };
     });
     numero = 0;
     score = 0;
@@ -1202,10 +1214,12 @@ if (!Apercu.enAvance) Suite.demander();
       const qs = p.ids.map(id => (reserve.has(id) ? QUESTIONS.find(q => q.id === id) : null));
       if (qs.some(q => !q)) return;
       const repris = qs.map((q, k) => {
-        if (!Array.isArray(q.choix)) return { ...q, reponses: null };
-        const o = p.ordres[k];
-        if (!Array.isArray(o) || o.length !== q.choix.length || [...o].sort().join() !== q.choix.map((x, i) => i).join()) throw new Error("ordre");
-        return { ...q, reponses: o.map(i => ({ texte: q.choix[i], i, juste: i === q.bonne })) };
+        const props = propositionsDe(q), o = p.ordres[k];
+        if (!props) return { ...q, reponses: null };
+        // Un calcul d'une série commencée quand il se tapait encore : pas d'ordre gardé
+        if (q.type === "calcul" && !Array.isArray(o)) return { ...q, reponses: melanger(props) };
+        if (!Array.isArray(o) || o.length !== props.length || [...o].sort().join() !== props.map((x, i) => i).join()) throw new Error("ordre");
+        return { ...q, reponses: o.map(i => props[i]) };
       });
       serie = repris;
       numero = p.numero;
@@ -1305,7 +1319,6 @@ if (!Apercu.enAvance) Suite.demander();
     if (q.schemaQuestion) zone.querySelector(".enonce").after(creerSchemaEnonce(q, () => creerSchema(q.schemaQuestion, q.schemaTexte)));
 
     let blocChoix = zone.querySelector(".choix");
-    if (q.type === "calcul") blocChoix = creerSaisie(q, blocChoix);
     if (q.type === "pose") blocChoix = creerPose(q, blocChoix);
     if (q.type === "redaction") blocChoix = creerRedaction(q, blocChoix);
     if (q.choixSchemas) blocChoix.classList.add("choix-images");
@@ -1326,7 +1339,7 @@ if (!Apercu.enAvance) Suite.demander();
         b.appendChild(mot);
       }
       b.dataset.lettre = "ABCD"[i];
-      b.onclick = e => { if (!(e.detail && toucherDefilement)) choisirReponse({ ...r, lettre: "ABCD"[i], texteChoisi: r.texte }, b); };
+      b.onclick = e => { if (!(e.detail && toucherDefilement)) choisirReponse({ ...r, i: r.calcul ? null : r.i, lettre: "ABCD"[i], texteChoisi: r.texte }, b); };
       blocChoix.appendChild(b);
     });
 
@@ -1374,7 +1387,7 @@ if (!Apercu.enAvance) Suite.demander();
     }
     const aide = document.createElement("p");
     aide.className = "raccourcis";
-    aide.innerHTML = q.type === "calcul" || q.type === "pose" ?'Astuce : tape ta réponse puis <kbd>Entrée</kbd>, et encore <kbd>Entrée</kbd> pour continuer.'
+    aide.innerHTML = q.type === "pose" ? 'Astuce : tape ta réponse puis <kbd>Entrée</kbd>, et encore <kbd>Entrée</kbd> pour continuer.'
       : 'Astuce : réponds avec les touches <kbd>A</kbd> <kbd>B</kbd> <kbd>C</kbd> <kbd>D</kbd> (<kbd>?</kbd> si tu ne sais pas), puis <kbd>Entrée</kbd> pour continuer. <kbd>←</kbd> revoit la question précédente.';
     if (!enDossier) poserCompagnonQuestion(q);
     if (numero === 0 && q.type !== "redaction") zone.querySelector(".q-carte").appendChild(aide);     // l'astuce clavier : à la première question seulement (et cachée au doigt)
@@ -1382,10 +1395,7 @@ if (!Apercu.enAvance) Suite.demander();
     majBarreSerie();
     if (onglet === "cas") majProgressionEpreuve();
     // Le focus va sur l'énoncé à chaque nouvelle question (lecteurs d'écran), sauf au chargement de la page
-    if (pageChargee) {
-      const champ = q.type === "calcul" && !matchMedia("(pointer: coarse)").matches;
-      if (!champ) zone.querySelector(".enonce").focus({ preventScroll: true });
-    }
+    if (pageChargee) zone.querySelector(".enonce").focus({ preventScroll: true });
     clearTimeout(minuteurAnnonce);
     document.getElementById("annonce-correction").textContent = "";
     sauverPosition(numero);
@@ -1510,50 +1520,11 @@ if (!Apercu.enAvance) Suite.demander();
     valider.after(pave);
     // Dès que l'élève touche la case ou le clavier : la page remonte juste assez pour voir « Valider » au-dessus de la
     // barre d'onglets (il était caché dessous à 375x812, sous le bas de l'écran à 320x640), sans cacher la case
-    // (à l'affichage de la question : sans faire sortir l'énoncé par le haut)
-    function voirValider(garder) {
+    function voirValider() {
       const r = pave.getBoundingClientRect(), bas = window.innerHeight - basOnglets() - 8;
-      const haut = garder instanceof Element ? garder : champ;
-      if (r.bottom > bas) window.scrollBy({ top: Math.min(r.bottom - bas, Math.max(0, haut.getBoundingClientRect().top - 80)), behavior: "auto" });
+      if (r.bottom > bas) window.scrollBy({ top: Math.min(r.bottom - bas, Math.max(0, champ.getBoundingClientRect().top - 80)), behavior: "auto" });
     }
     champ.addEventListener("focus", () => voirValider());
-    form.voirValider = voirValider;
-  }
-
-  // Question « calcul » : une case où taper la valeur, l'unité à droite, l'arrondi demandé dessous.
-  // Corrigée par corrigerCalcul (essentiel.js) : virgule acceptée, messages si le signe ou l'unité est faux.
-  function creerSaisie(q, place) {
-    const r = q.reponse;
-    const form = document.createElement("form");
-    form.className = "saisie-calcul saisie-qcm";
-    // La consigne d'arrondi AVANT la case et « Valider » (aussi dans le code), reliée à la case pour les lecteurs d'écran
-    form.innerHTML = '<p class="saisie-aide" id="saisie-aide-q"></p><label class="saisie-ligne"><span class="visuellement-cache"></span><input type="text" inputmode="decimal" autocomplete="off" spellcheck="false" enterkeyhint="done" aria-describedby="saisie-aide-q"><span class="saisie-unite"></span></label>' +
-      '<button class="bouton" type="submit">Valider</button>';
-    form.querySelector(".visuellement-cache").textContent = "Ta réponse" + (r.unite ? " en " + r.unite : "");
-    form.querySelector(".saisie-unite").textContent = r.unite || "";
-    form.querySelector(".saisie-unite").setAttribute("aria-hidden", "true");      // déjà dit par l'étiquette cachée
-    // Le clavier « décimal » de l'iPhone n'a pas de signe moins : clavier normal si la réponse a un signe
-    form.querySelector("input").inputMode = r.signe !== true ? "decimal" : "text";
-    const dec = r.decimales === undefined ? 2 : r.decimales;
-    form.querySelector(".saisie-aide").textContent = "Arrondi " + (dec === 0 ? "à l'unité" : "à " + ecrireNombre(10 ** -dec, dec) + " près") + (r.signe === true ? " · avec son signe" : "") + ". Un seul essai, comme à l'examen.";
-    ajouterAideUnite(form, r, q.question + " " + (q.contexte || ""), { seulementSiUtile: true });   // « Quelle unité ? » (essentiel.js), seulement s'il faut convertir
-    ajouterPave(form);
-    form.onsubmit = e => {
-      e.preventDefault();
-      const champ = form.querySelector("input");
-      const res = corrigerCalcul(r, champ.value);
-      if (res.etat === "vide") { form.querySelector(".saisie-aide").textContent = "Écris un nombre (ex. −12,5 ou 0,25)."; champ.focus(); return; }
-      champ.disabled = true;
-      form.querySelector("button").disabled = true;
-      form.classList.add(res.etat === "juste" ? "juste" : "faux");
-      repondre({ juste: res.etat === "juste", i: null, calcul: res }, null);
-    };
-    place.replaceWith(form);
-    setTimeout(() => {
-      if (!matchMedia("(pointer: coarse)").matches) form.querySelector("input").focus({ preventScroll: true });
-      else if (form.voirValider) form.voirValider(document.querySelector("#zone .enonce") || form);
-    });
-    return form;
   }
 
   // Question « calcul posé » (type: "pose") : une case par étape, comme sur la copie.
@@ -1665,7 +1636,7 @@ if (!Apercu.enAvance) Suite.demander();
     // La règle du second essai, dite avant de commencer (le calcul simple, lui, n'a qu'un essai)
     const regle = document.createElement("p");
     regle.className = "saisie-aide pose-regle";
-    regle.textContent = "Calcul posé : deux essais par étape, pour apprendre pas à pas (un calcul à taper n'en a qu'un, comme à l'examen). Au deuxième essai manqué, la valeur est donnée pour continuer et la question compte comme ratée.";
+    regle.textContent = "Calcul posé : deux essais par étape, pour apprendre pas à pas (les autres questions n'en ont qu'un). Au deuxième essai manqué, la valeur est donnée pour continuer et la question compte comme ratée.";
     place.replaceWith(ol, regle);           // la règle sous les étapes : la première case et « Valider » remontent
     setTimeout(() => { const c = ol.querySelector("input"); if (c && !matchMedia("(pointer: coarse)").matches) c.focus({ preventScroll: true }); });
     return ol;
@@ -1839,16 +1810,17 @@ if (!Apercu.enAvance) Suite.demander();
     // Le titre dit tout de suite la bonne réponse (elle peut être sortie de l'écran sur téléphone)
     const titreCorrection = titreDeCorrection(reponse, q);
     ecrireTexteMath(expl.querySelector("strong"), titreCorrection);
-    if (!reponse.juste && q.reponses && q.choix[q.bonne]) {
-      const k = q.reponses.findIndex(r => r.juste), bonne = document.createElement("p");
+    const rangBonne = q.reponses ? q.reponses.findIndex(r => r.juste) : -1;
+    if (!reponse.juste && rangBonne >= 0 && q.reponses[rangBonne].texte) {
+      const bonne = document.createElement("p");
       bonne.className = "bonne-reponse";
-      ecrireTexteMath(bonne, "ABCD"[k] + " : " + q.choix[q.bonne]);
+      ecrireTexteMath(bonne, "ABCD"[rangBonne] + " : " + q.reponses[rangBonne].texte);
       expl.querySelector(".expl-tete").after(bonne);
     }
-    if (!reponse.juste && (reponse.texteChoisi !== undefined || reponse.calcul)) {
+    if (!reponse.juste && reponse.texteChoisi !== undefined) {
       const tienne = document.createElement("p");
       tienne.className = "ta-reponse";
-      ecrireTexteMath(tienne, (reponse.calcul ? "Tu as tapé " : "Tu as répondu ") + maReponseDe(reponse, q).replace(/ \(erreur [^)]*\)$/, "").replace(/\.$/, "") + ".");
+      ecrireTexteMath(tienne, "Tu as répondu " + maReponseDe(reponse, q).replace(/\.$/, "") + ".");
       (expl.querySelector(".bonne-reponse") || expl.querySelector(".expl-tete")).after(tienne);
     }
     if (reponse.piege && reponse.piege.message) {
@@ -1877,8 +1849,8 @@ if (!Apercu.enAvance) Suite.demander();
       else msg.textContent = "Juste du début à la fin.";
       expl.querySelector(":scope > span").before(msg);
     }
-    if (reponse.calcul) {
-      // La bonne valeur, et ce qui cloche (signe, unité, arrondi)
+    if (reponse.calcul && (reponse.calcul.etat === "signe" || reponse.calcul.etat === "unite")) {
+      // Ce qui cloche (signe, unité) ; sinon la bonne valeur est déjà écrite sous le titre
       const msg = document.createElement("p");
       msg.className = "correction-calcul";
       msg.textContent = messageCalcul(q.reponse, reponse.calcul);
@@ -2024,112 +1996,11 @@ if (!Apercu.enAvance) Suite.demander();
     const suivant = creerSuivant(expl);
     // « Voir le Short » : la vidéo dans une fenêtre, puis le focus revient sur « Question suivante » (Entrée continue)
     if (revoir) revoir.onclick = () => ouvrirShorts(q.theme, suivant);
-    // Calcul raté : « Il fallait 2,4 Δ » à côté de la case (déjà dit par la correction)
-    const montrerValeur = () => {
-      const form = zone.querySelector("form.saisie-calcul");
-      if (reponse.juste || !form || q.type !== "calcul" || form.querySelector(".saisie-bonne")) return;
-      const r = q.reponse, p = document.createElement("p");
-      p.className = "saisie-bonne";
-      p.setAttribute("aria-hidden", "true");
-      p.innerHTML = "<small>Il fallait</small> <b></b> <span class=\"saisie-unite\"></span>";
-      p.querySelector("b").textContent = ecrireNombre(r.valeur, r.decimales === undefined ? 2 : r.decimales, r.signe === true);
-      p.querySelector(".saisie-unite").textContent = r.unite || "";
-      form.querySelector(".saisie-ligne").after(p);
-    };
-    // Entraînement : un calcul raté propose d'abord une étape et un deuxième essai, avant la correction.
-    // Le premier essai reste celui qui compte (progression et score déjà notés ci-dessus).
-    const etape = !reponse.juste && !reponse.nsp && reponse.calcul && q.type === "calcul" && q.entrainement && !q.retour ? etapeApresErreur(q) : null;
-    if (etape) {
-      majBarreSerie();
-      sauverPosition(numero + 1);
-      proposerEtape(q, reponse, expl, suivant, etape, montrerValeur);
-      return;
-    }
-    montrerValeur();
     suivant.focus({ preventScroll: true });
     majBarreSerie();                                       // le score suit dès la réponse
     sauverPosition(numero + 1);
     annoncerCorrection(reponse, q, expl);
     montrerCorrection(expl, suivant);
-  }
-
-  // La première étape d'un calcul : la formule écrite au début de la correction, sans les nombres
-  // (« Acc = R − 1/HT »), sinon l'indice de la question s'il n'a pas déjà été ouvert. null : rien à proposer.
-  function etapeApresErreur(q) {
-    const chiffre = t => /\d/.test(t.replace(/\[\[1\|/g, "[[")) || !/\p{L}/u.test(t);
-    const equilibre = t => [["(", ")"], ["[[", "]]"]].every(([a, b]) => t.split(a).length === t.split(b).length);
-    for (const ligne of String(q.explication || "").split("\n").slice(0, 2)) {
-      const morceaux = ligne.split(" = ");
-      if (morceaux.length < 2) continue;
-      const garde = [];
-      for (const m of morceaux) { if (chiffre(garde.length ? m : m.replace(/^.*: /, ""))) break; garde.push(m); }
-      if (garde.length < 2) continue;
-      if (garde.length < morceaux.length) garde[garde.length - 1] = garde[garde.length - 1].replace(/(,? donc| avec| et) [^=]*$/, "");
-      const t = garde.join(" = ").trim().replace(/[.,;:]$/, "");
-      if (t.length > 90 || !equilibre(t) || /^(Pour|On |Cela|Une primitive|Donc)|posons/i.test(t)) continue;
-      return t;
-    }
-    return q.indice && !zone.querySelector(".indice") ? q.indice : null;
-  }
-  function proposerEtape(q, reponse, expl, suivant, etape, montrerValeur) {
-    const form = zone.querySelector("form.saisie-calcul"), champ = form.querySelector("input"), aide = form.querySelector(".saisie-aide");
-    expl.hidden = true;
-    suivant.hidden = true;
-    const panneau = document.createElement("div");
-    panneau.className = "explication pas-encore";
-    panneau.innerHTML = '<div class="expl-tete"><img class="expl-diosl" alt="" width="52" height="57"><strong tabindex="-1">Pas encore</strong></div><p class="ta-reponse"></p>' +
-      '<p class="pas-encore-texte">Tu veux voir la première étape du calcul et réessayer\u00a0?</p>' +
-      '<div class="pas-encore-actions"><button class="bouton" type="button">Afficher une étape</button><button class="bouton secondaire" type="button">Voir la correction</button></div>';
-    montrerCompagnon(panneau.querySelector(".expl-diosl"), "pensif");
-    ecrireTexteMath(panneau.querySelector(".ta-reponse"), "Tu as tapé " + maReponseDe(reponse, q).replace(/ \(erreur [^)]*\)$/, "").replace(/\.$/, "") + ".");
-    expl.before(panneau);
-    const zoneAnnonce = document.getElementById("annonce-correction");
-    zoneAnnonce.textContent = "";
-    setTimeout(() => { zoneAnnonce.textContent = "Pas encore. Tu as tapé " + texteMathLu(maReponseDe(reponse, q)) + ". Tu peux afficher une étape et réessayer, ou voir la correction."; }, 60);
-    const [boutonEtape, boutonCorrection] = panneau.querySelectorAll(".pas-encore-actions button");
-    boutonEtape.focus({ preventScroll: true });
-    montrerCorrection(panneau, boutonCorrection);
-    const montrer = () => {
-      montrerValeur();
-      expl.hidden = false;
-      suivant.hidden = false;
-      suivant.focus({ preventScroll: true });
-      annoncerCorrection(reponse, q, expl);
-      montrerCorrection(expl, suivant);
-    };
-    boutonCorrection.onclick = () => { panneau.remove(); montrer(); };
-    boutonEtape.onclick = () => {
-      panneau.remove();
-      const boite = document.createElement("div");
-      boite.className = "etape-revelee";
-      boite.innerHTML = "<strong>Première étape</strong><span></span>";
-      ecrireTexteMath(boite.querySelector("span"), etape);
-      form.before(boite);
-      aide.textContent = aide.textContent.replace(" Un seul essai, comme à l'examen.", "") + " Deuxième essai\u00a0: ton premier essai reste celui qui compte.";
-      form.classList.remove("faux", "repondu");
-      champ.disabled = false;
-      champ.value = "";
-      form.querySelector('button[type="submit"]').disabled = false;
-      champ.focus({ preventScroll: true });
-      zoneAnnonce.textContent = "";
-      setTimeout(() => { zoneAnnonce.textContent = "Première étape : " + texteMathLu(etape) + ". Deuxième essai."; }, 60);
-      montrerCorrection(boite, form);
-      form.onsubmit = e => {
-        e.preventDefault();
-        const res = corrigerCalcul(q.reponse, champ.value);
-        if (res.etat === "vide") { aide.textContent = "Écris un nombre (ex. −12,5 ou 0,25)."; champ.focus(); return; }
-        champ.disabled = true;
-        form.querySelector('button[type="submit"]').disabled = true;
-        form.classList.add("repondu", res.etat === "juste" ? "juste" : "faux");
-        if (window.Sons) Sons[res.etat === "juste" ? "juste" : "faux"]();
-        const mot = document.createElement("p");
-        mot.className = "deuxieme-essai " + (res.etat === "juste" ? "juste" : "faux");
-        const tape = champ.value.trim() + (q.reponse.unite ? "\u00a0" + q.reponse.unite : "");
-        mot.textContent = "Deuxième essai (" + tape + ")\u00a0: " + (res.etat === "juste" ? "juste. Ton premier essai reste compté faux." : "encore faux.");
-        (expl.querySelector(".ta-reponse") || expl.querySelector(".expl-tete")).after(mot);
-        montrer();
-      };
-    };
   }
 
   // Un tracé fabriqué par le prof ou un pote (creer-trace.js) : une carte « Faire le tracé », l'Atelier s'ouvre en plein
@@ -2223,7 +2094,7 @@ if (!Apercu.enAvance) Suite.demander();
   }
 
   // ---------------- « Question précédente » : la revoir avec sa correction, en lecture seule ----------------
-  // La question en cours (répondue ou non, même une case à moitié tapée) est mise de côté telle quelle, puis remise.
+  // La question en cours (répondue ou non, même une étape à moitié tapée) est mise de côté telle quelle, puis remise.
   // Rien ne change : ni la note, ni le numéro, ni la place gardée pour le rechargement (qcm-position).
   function voirPrecedente() {
     const k = numero - 1, faite = dejaFaites[k];
@@ -2309,9 +2180,7 @@ if (!Apercu.enAvance) Suite.demander();
   function titreDeCorrection(reponse, q) {
     if (reponse.nsp) {
       if (q.type === "redaction") return "Réponse modèle";
-      if (q.reponses) return "Réponse : " + "ABCD"[q.reponses.findIndex(r => r.juste)];
-      const r = q.reponse;
-      return "Réponse : " + ecrireNombre(r.valeur, r.decimales === undefined ? 2 : r.decimales, r.signe === true) + (r.unite ? " " + r.unite : "");
+      return "Réponse : " + "ABCD"[q.reponses.findIndex(r => r.juste)];
     }
     if (reponse.piege && reponse.piege.message) return "Faux · piège connu";
     if (reponse.redaction) return (reponse.juste ? "Juste" : "À retravailler") + " · " + reponse.redaction.n + (reponse.redaction.n > 1 ? " points" : " point") + " sur " + reponse.redaction.sur;
@@ -2320,6 +2189,9 @@ if (!Apercu.enAvance) Suite.demander();
       return serieEnCours >= 3 ? "Bonne réponse · " + serieEnCours + " d'affilée" : "Bonne réponse";
     }
     // Un titre court (« Faux · c'était D ») ; le texte de la bonne réponse est écrit juste dessous (.bonne-reponse)
+    // Un calcul juste au signe ou à l'unité près : le titre nomme l'erreur
+    if (reponse.calcul && reponse.calcul.etat === "signe") return "Faux · erreur de signe";
+    if (reponse.calcul && reponse.calcul.etat === "unite") return "Faux · erreur d'unité";
     if (q.reponses) return "Faux · c'était " + "ABCD"[q.reponses.findIndex(r => r.juste)];
     if (reponse.pose) {
       // « 4 étapes sur 5 · la 3e t'a été donnée » : ce qui est réussi d'abord (la question compte quand même ratée)
@@ -2328,14 +2200,12 @@ if (!Apercu.enAvance) Suite.demander();
       return reussies + (reussies > 1 ? " étapes" : " étape") + " sur " + etats.length + " · " +
         (donnees.length === 1 ? "la " + rang(donnees[0]) + " t'a été donnée" : "les " + donnees.map(rang).slice(0, -1).join(", ") + " et " + rang(donnees[donnees.length - 1]) + " t'ont été données");
     }
-    // Calcul : la bonne valeur est dite juste dessous (messageCalcul) ; le titre nomme le genre d'erreur
-    if (reponse.calcul) return reponse.calcul.etat === "signe" ? "Faux · erreur de signe" : reponse.calcul.etat === "unite" ? "Faux · erreur d'unité" : "Faux";
     return "Faux";
   }
   // Ce que l'élève a répondu, pour la correction et la liste des erreurs du bilan
   // Ce que l'élève a répondu, en quelques caractères, pour le prof qui a envoyé la série (#devoir, depuis le 4 déc. 2026) :
   // « 1 » ou « 0 » (juste ou faux) puis le choix dans l'ordre d'ORIGINE (0 à 3, le prof voit A à D dans son ordre),
-  // « ? » pour « Je ne sais pas », « = » et le nombre tapé pour un calcul, « p » pour un calcul posé, « r » pour une rédaction.
+  // « ? » pour « Je ne sais pas », « = » et la valeur choisie pour un calcul, « p » pour un calcul posé, « r » pour une rédaction.
   function codeReponse(reponse) {
     const ok = reponse.juste ? "1" : "0";
     if (reponse.nsp) return ok + "?";
@@ -2349,13 +2219,6 @@ if (!Apercu.enAvance) Suite.demander();
     if (reponse.nsp) return "";
     if (reponse.redaction) return reponse.redaction.n + " point" + (reponse.redaction.n > 1 ? "s" : "") + " sur " + reponse.redaction.sur + " dans ta grille";
     if (reponse.texteChoisi !== undefined) return reponse.lettre + (reponse.texteChoisi ? " : " + reponse.texteChoisi : "");
-    if (reponse.calcul && reponse.calcul.valeur !== undefined) {
-      const r = q.reponse || {}, v = reponse.calcul.valeur;
-      // Le nombre tel que l'élève l'a tapé : ni « + » qu'il n'a pas mis, ni espace des milliers (« 123456 », pas « +123 456 »)
-      const tape = (v < 0 ? "−" : reponse.calcul.plus ? "+" : "") + String(Math.abs(v)).replace(".", ",");
-      return tape + (r.unite ? "\u00a0" + r.unite : "") +
-        (reponse.calcul.etat === "signe" ? " (erreur de signe)" : reponse.calcul.etat === "unite" ? " (erreur d'unité)" : "");
-    }
     if (reponse.pose && reponse.pose.bloquee >= 0) return "eu besoin de la valeur à l'étape " + (reponse.pose.bloquee + 1);
     return "";
   }
@@ -2371,11 +2234,10 @@ if (!Apercu.enAvance) Suite.demander();
     zoneAnnonce.textContent = "";
     const morceaux = [texteMathLu(titreDeCorrection(reponse, q)) + "."];
     if (!reponse.juste && reponse.texteChoisi !== undefined) morceaux.push("Tu as répondu " + reponse.lettre + ".");
-    if (!reponse.juste && reponse.calcul) morceaux.push("Tu as tapé " + texteMathLu(maReponseDe(reponse, q)) + ".");
     if (reponse.piege && reponse.piege.message) morceaux.push(texteMathLu(reponse.piege.message));
     if (!reponse.juste && q.reponses) {
       const k = q.reponses.findIndex(r => r.juste);
-      if (k >= 0 && q.choix[q.bonne]) morceaux.push("La bonne réponse : " + texteMathLu(q.choix[q.bonne]) + ".");
+      if (k >= 0 && q.reponses[k].texte) morceaux.push("La bonne réponse : " + texteMathLu(q.reponses[k].texte) + ".");
     }
     expl.querySelectorAll(".correction-calcul").forEach(p => {
       const copie = p.cloneNode(true);
@@ -3420,8 +3282,8 @@ if (!Apercu.enAvance) Suite.demander();
       retoursFaits = true;
       const retours = erreurs.filter(e => e.type !== "redaction" && e.type !== "trace").map(e => {
         const q = QUESTIONS.find(x => idQuestion(x) === idQuestion(e)) || e;
-        const reponses = Array.isArray(q.choix) ? melanger(q.choix.map((texte, i) => ({ texte, i, juste: i === q.bonne }))) : null;
-        return { ...q, reponses, retour: true, maReponse: undefined, nsp: undefined };
+        const props = propositionsDe(q);
+        return { ...q, reponses: props && melanger(props), retour: true, maReponse: undefined, nsp: undefined };
       });
       serie = serie.concat(retours);
       const n = retours.length;
@@ -4114,10 +3976,10 @@ if (!Apercu.enAvance) Suite.demander();
         if (erreurs.length === 1 || premiers) li.firstChild.open = true;
         ecrireTexteMath(li.querySelector("strong"), q.question);
         if (q.nsp) li.querySelector(".erreur-tienne").textContent = "✕ Tu as répondu « Je ne sais pas »";
-        else if (q.maReponse) ecrireTexteMath(li.querySelector(".erreur-tienne"), "✕ " + (q.type === "calcul" ? "Tu as tapé " : q.type === "pose" ? "Tu as " : q.type === "redaction" ? "" : "Ta réponse : ") + q.maReponse); else li.querySelector(".erreur-tienne").remove();
+        else if (q.maReponse) ecrireTexteMath(li.querySelector(".erreur-tienne"), "✕ " + (q.type === "pose" ? "Tu as " : q.type === "redaction" ? "" : "Ta réponse : ") + q.maReponse); else li.querySelector(".erreur-tienne").remove();
         ecrireTexteMath(li.querySelector(".erreur-reponse"), "✓ " + (q.type === "redaction" ? q.modele : q.type === "pose" ? q.etapes[q.etapes.length - 1].ligne
           : q.type === "calcul"
-          ? ecrireNombre(q.reponse.valeur, q.reponse.decimales === undefined ? 2 : q.reponse.decimales, q.reponse.signe === true) + (q.reponse.unite ? " " + q.reponse.unite : "")
+          ? propositionsDe(q)[0].texte
           : q.choix[q.bonne]));
         ecrireTexteMath(li.querySelector(".doux"), q.explication);
         // Le même schéma que dans la correction, avant l'explication ; posé seulement quand l'élève déplie la question

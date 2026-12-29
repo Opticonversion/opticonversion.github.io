@@ -105,6 +105,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Calculez le marché potentiel annuel des lunettes d'enfants dans la zone.",
     reponse: { valeur: 108000, unite: "€ TTC", decimales: 0, tolerance: 1, signe: false },
+    fausses: [162000, 243000, 124000],
     erreurs: [
       { valeur: 162000, type: "notion", message: "C'est la dépense d'un renouvellement complet. Il a lieu tous les 18 mois : divise par 1,5 pour avoir une année." },
       { valeur: 243000, type: "notion", message: "Tu as multiplié par 1,5. Un renouvellement tous les 18 mois veut dire moins d'achats par an : on divise par 1,5." },
@@ -133,6 +134,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Calculez le chiffre d'affaires annuel HT que Claire peut espérer de son espace enfants.",
     reponse: { valeur: 22050, unite: "€ HT", decimales: 0, tolerance: 1, signe: false },
+    fausses: [26460, 21168, 31500],
     erreurs: [
       { valeur: 26460, type: "ht-ttc", message: "C'est le chiffre d'affaires TTC. Le marché est exprimé TTC : divise par 1,2 pour obtenir le HT." },
       { valeur: 31500, type: "notion", message: "Tu as oublié l'évasion. 30 % des achats partent hors de la zone : il ne reste que 70 % du marché." },
@@ -205,6 +207,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Calculez le prix de vente HT de l'équipement moyen d'enfant.",
     reponse: { valeur: 150, unite: "€ HT", decimales: 2, signe: false },
+    fausses: [144, 216, 120],
     erreurs: [
       { valeur: 144, type: "ht-ttc", message: "Tu as retiré 20 % du TTC. La TVA se calcule sur le HT : on divise le TTC par 1,2." },
       { valeur: 216, type: "ht-ttc", message: "Tu as ajouté la TVA. Le prix de 180 € est déjà TTC : on divise par 1,2." }
@@ -218,6 +221,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Calculez la marge brute unitaire de cet équipement.",
     reponse: { valeur: 90, unite: "€", decimales: 2, signe: false },
+    fausses: [120, 84, 30],
     erreurs: [
       { valeur: 120, type: "ht-ttc", message: "Tu as pris le prix TTC. La marge se calcule toujours HT : 150 − 60 = 90 €." }
     ],
@@ -230,6 +234,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Calculez le taux de marque de cet équipement.",
     reponse: { valeur: 60, unite: "%", decimales: 1, tolerance: 0.1, signe: false },
+    fausses: [150, 66.7, 50],
     erreurs: [
       { valeur: 150, type: "marque-marge" },
       { valeur: 66.7, type: "ht-ttc", message: "Tu as calculé avec le prix TTC. Le taux de marque se calcule HT : 90 / 150 × 100 = 60 %." },
@@ -258,6 +263,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Calculez le coefficient multiplicateur TTC de cet équipement.",
     reponse: { valeur: 3, unite: "", decimales: 2, signe: false },
+    fausses: [2.5, 3.6, 2],
     erreurs: [
       { valeur: 2.5, type: "ht-ttc", message: "C'est le coefficient HT (150 / 60). Le coefficient TTC part du coût d'achat HT pour arriver au prix TTC : 180 / 60." }
     ],
@@ -326,6 +332,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Calculez le point mort, en mois, en supposant les ventes réparties de façon régulière sur l'année.",
     reponse: { valeur: 10, unite: "mois", decimales: 1, tolerance: 0.1, signe: false },
+    fausses: [14.4, 2, 8.3],
     erreurs: [
       { valeur: 2, type: "notion", message: "C'est le nombre de mois de bénéfice après le point mort. Le point mort est le moment où le seuil est atteint : SR / CA × 12." },
       { valeur: 300, type: "mois", message: "Tu as compté en jours (année de 360 jours). La question demande des mois : SR / CA × 12." }
@@ -356,6 +363,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Calculez le fonds de roulement net global (FRNG) au 31 décembre 2026.",
     reponse: { valeur: 45000, unite: "€", decimales: 0, tolerance: 1, signe: true },
+    fausses: [-45000, -15000, 325000],
     erreurs: [
       { valeur: -45000, type: "signe", message: "On part des ressources stables et on retire les emplois stables : 185 000 − 140 000 = +45 000 €." },
       { valeur: -15000, type: "notion", message: "Tu n'as pris que les capitaux propres. Les ressources stables comprennent aussi les dettes financières : 185 000 − 140 000." }
@@ -369,6 +377,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Calculez le besoin en fonds de roulement (BFR) au 31 décembre 2026.",
     reponse: { valeur: 36000, unite: "€", decimales: 0, tolerance: 1, signe: true },
+    fausses: [88000, 47000, 45000],
     erreurs: [
       { valeur: 45000, type: "notion", message: "Tu as compté la trésorerie active. Le BFR ne garde que les stocks et les créances, moins les dettes d'exploitation : 70 000 + 18 000 − 52 000." },
       { valeur: 88000, type: "notion", message: "Tu as oublié les dettes d'exploitation. Elles financent une partie des stocks et des créances : on les retire." }
@@ -422,6 +431,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Calculez l'annuité constante du prêt (au centime près).",
     reponse: { valeur: 8985.08, unite: "€", decimales: 2, tolerance: 0.05, signe: false },
+    fausses: [9600, 8000, 9733.22],
     erreurs: [
       { valeur: 9600, type: "notion", message: "C'est la première annuité d'un prêt à amortissement constant (8 000 + 1 600). Ici les annuités sont constantes : a = C × i / (1 − (1 + i)^−n)." },
       { valeur: 8000, type: "notion", message: "Tu as seulement divisé le capital par 5. L'annuité comprend aussi les intérêts : a = C × i / (1 − (1 + i)^−n)." }
@@ -464,6 +474,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Calculez la dotation aux amortissements de l'aménagement pour l'année 2027.",
     reponse: { valeur: 3750, unite: "€", decimales: 0, tolerance: 1, signe: false },
+    fausses: [5000, 1250, 4167],
     erreurs: [
       { valeur: 5000, type: "notion", message: "C'est l'annuité d'une année complète. L'aménagement sert à partir du 1er avril : 9 mois en 2027, donc 5 000 × 9 / 12." },
       { valeur: 1250, type: "mois", message: "Tu as compté 3 mois. Du 1er avril au 31 décembre, il y a 9 mois d'utilisation : 5 000 × 9 / 12." },
@@ -508,6 +519,7 @@ QUESTIONS.push(
     type: "calcul",
     question: "Calculez le salaire net mensuel de l'opticien (avant impôt sur le revenu).",
     reponse: { valeur: 1794, unite: "€", decimales: 0, tolerance: 1, signe: false },
+    fausses: [1885, 2806, 506],
     erreurs: [
       { valeur: 3220, type: "brut-net", message: "C'est le coût pour l'employeur. Le salaire net est le brut moins les cotisations salariales : 2 300 × 0,78." },
       { valeur: 1380, type: "brut-net", message: "Tu as retiré les cotisations patronales. Elles sont payées en plus par l'employeur : le net retire seulement les cotisations salariales (22 %)." },
