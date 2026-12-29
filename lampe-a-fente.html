@@ -31,14 +31,14 @@
 <!-- Les scripts de la page, écrits tout en bas (voir Suite, fond.js) -->
 <template id="suite">
 <script src="compter.js?v=234d3f31" defer></script>
-<script src="lampe-a-fente.js?v=c28b18f4" defer></script>
+<script src="lampe-a-fente.js?v=01406f0a" defer></script>
 </template>
 <script>Suite.demander();</script>
 <link rel="preload" href="polices/nunito.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="polices/public-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="img/icone-apple-180.png">
-<link rel="stylesheet" href="lampe-a-fente.css?v=96a075af">
+<link rel="stylesheet" href="lampe-a-fente.css?v=8e1df541">
 </head>
 <!-- Page fabriquée par fabriquer-site.mjs : ne pas retoucher à la main. L'accueil est écrit d'avance, le script le redessine avec ce que l'élève a déjà fait. -->
 <body data-ecran="accueil">
@@ -55,23 +55,27 @@
   <div id="corps">
     <div id="gauche">
       <div id="scene">
-        <div id="cadre" tabindex="0" role="application" aria-label="L'œil dans le microscope. Fais glisser pour te déplacer, flèches au clavier.">
-          <canvas id="oeil"></canvas><canvas id="atelier" aria-hidden="true"></canvas><svg id="sur" aria-hidden="true"></svg>
-          <button class="coin hg" data-gros="1" aria-label="Grossir plus"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500"/><path d="m15.500 15.500 5 5M10.500 7.800v5.400M7.800 10.500h5.400"/></svg></button><b id="gros" aria-live="polite">10×</b>
-          <button class="coin bg" data-gros="-1" aria-label="Grossir moins"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500"/><path d="m15.500 15.500 5 5M7.800 10.500h5.400"/></svg></button>
-          <button class="coin hd" id="voir-dessus" aria-pressed="false" aria-label="Voir la lampe et l'œil de dessus"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5c1.500 6 4.500 8.500 8 8.500S18.500 11 20 5"/><path d="m3.500 20.500 7-8.500M12 21v-5"/></svg></button>
-          <p id="net-ou">net sur<b id="net"></b></p>
-          <div id="dessus" hidden><canvas aria-hidden="true"></canvas></div>
+        <div id="rond">
+          <div id="cadre" tabindex="0" role="application" aria-label="L'œil dans le microscope. Fais glisser pour te déplacer, flèches au clavier.">
+            <canvas id="oeil"></canvas><canvas id="atelier" aria-hidden="true"></canvas><svg id="sur" aria-hidden="true"></svg>
+            <div id="dessus" hidden><canvas aria-hidden="true"></canvas></div>
+          </div>
+          <svg id="bague" viewBox="-200 -200 400 400"></svg><svg id="noms" aria-hidden="true"></svg>
         </div>
-        <div id="mise"><canvas id="point"></canvas><button id="centrer" aria-label="Revenir au centre de l'œil"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5"/><path d="M12 2.500v4M12 17.500v4M2.500 12h4M17.500 12h4"/></svg></button></div>
+        <b id="gros" aria-live="polite">10×</b>
+        <button class="coin hd" data-gros="1" aria-label="Grossir plus"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
+        <button class="coin bd" data-gros="-1" aria-label="Grossir moins"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+        <button class="coin cg" id="centrer" aria-label="Revenir au centre de l'œil" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5"/><path d="M12 2.500v4M12 17.500v4M2.500 12h4M17.500 12h4"/></svg></button>
+        <p id="net-ou">net sur<b id="net"></b></p>
       </div>
       <div id="dire"><p id="mots" aria-live="polite"></p><p id="avance"></p></div>
     </div>
     <div id="bas">
       <div id="reglages">
-        <div id="onglets" class="onglets" role="group" aria-label="Réglages"><button data-tab="fente">Fente</button><button data-tab="filtres">Filtres</button><button data-tab="patient">Patient</button></div>
+        <div id="onglets" class="onglets" role="group" aria-label="Réglages"><button data-tab="fente">Lampe</button><button data-tab="filtres">Lumière</button><button data-tab="patient">Patient</button></div>
+        <div id="appareil"></div>
         <div id="cases"></div>
-        <div id="piste"><button data-pas="-1" aria-label="Moins"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button><canvas id="molette"></canvas><button data-pas="1" aria-label="Plus"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button></div>
+        <div id="piste"><p id="lu"></p><button data-pas="-1" aria-label="Moins"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button><canvas id="molette"></canvas><button data-pas="1" aria-label="Plus"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button></div>
       </div>
       <div id="question"></div>
       <div id="agirs"><button id="autre" class="gros clair" hidden></button><button id="agir" class="gros" hidden></button></div>
