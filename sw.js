@@ -13,7 +13,7 @@
 // =====================================================================
 
 // <versionner> (partie écrite par versionner.py, ne pas modifier à la main)
-const VERSION = "2604c3d2d2";
+const VERSION = "ffd89a38c7";
 const FICHIERS = [
   "accueil.css?v=0a503aa3",
   "accueil.js?v=ce2028d6",
@@ -29,7 +29,7 @@ const FICHIERS = [
   "catalogue.js?v=9842205d",
   "classe.html",
   "classe.js?v=34aa2bb2",
-  "coffre.js?v=b8cd6da4",
+  "coffre.js?v=a36d693e",
   "compagnon-vivant.js?v=453d08be",
   "compagnons-anime.js?v=3faac8ae",
   "compte.html",
@@ -326,9 +326,9 @@ const FICHIERS = [
   "img/tete-diosl-clin-doeil.svg",
   "img/tete-diosl-pensif.svg",
   "index.html",
-  "lampe-a-fente.css?v=8e1df541",
+  "lampe-a-fente.css?v=9f931845",
   "lampe-a-fente.html",
-  "lampe-a-fente.js?v=01406f0a",
+  "lampe-a-fente.js?v=30de4a89",
   "lettre.js?v=0e47ca55",
   "liens.js?v=e075f852",
   "linouche-anime.js?v=fdc25189",
