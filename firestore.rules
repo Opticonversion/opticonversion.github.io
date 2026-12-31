@@ -14,7 +14,7 @@ service cloud.firestore {
     match /eleves/{uid} {
       allow read, delete: if request.auth != null && request.auth.uid == uid;
       allow create, update: if request.auth != null && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(["progression", "progressionT", "records", "revisions", "profil", "maj", "jours", "objectif", "traces", "pasVu", "montures", "definitions", "histoire"])
+        && request.resource.data.keys().hasOnly(["progression", "progressionT", "records", "revisions", "profil", "maj", "jours", "objectif", "traces", "pasVu", "montures", "definitions", "histoire", "licence"])
         && request.resource.data.progression is string && request.resource.data.progression.size() < 200000
         && request.resource.data.get("progressionT", "") is string && request.resource.data.get("progressionT", "").size() < 200000
         && request.resource.data.records is string && request.resource.data.records.size() < 50000
@@ -31,7 +31,9 @@ service cloud.firestore {
         // Depuis le 19 déc. 2026 : définitions sues ou à revoir (tiroir et heure de chaque carte, 1500 au plus ; coffre.js)
         && request.resource.data.get("definitions", "") is string && request.resource.data.get("definitions", "").size() < 120000
         // Depuis le 19 déc. 2026 : mode histoire (meilleur score de chaque case des chemins, cases déjà fêtées ; coffre.js)
-        && request.resource.data.get("histoire", "") is string && request.resource.data.get("histoire", "").size() < 30000;
+        && request.resource.data.get("histoire", "") is string && request.resource.data.get("histoire", "").size() < 30000
+        // Depuis le 31 déc. 2026 : Licence pro (dernière réponse à chaque question et photo, dates de retour, scores ; 1200 cartes au plus, coffre.js)
+        && request.resource.data.get("licence", "") is string && request.resource.data.get("licence", "").size() < 200000;
     }
 
     // ---------- Mes amis (amis.html) ----------

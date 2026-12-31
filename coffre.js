@@ -58,7 +58,7 @@ const Coffre = (() => {
     "lampe":                { efface: true,  quoi: "lampe à fente : leçons et tests faits, points de chaque patient, dernier onglet ouvert, yeux déjà notés et dernier résultat de l'entraînement aux grades" },
     "lampe-epreuve":        { efface: true,  quoi: "lampe à fente : épreuve du niveau licence en cours, ou la dernière finie" },
     "cote":                 { efface: true,  quoi: "côté du site ouvert en dernier : « licence », ou rien pour le BTS OL (fond.js)" },
-    "licence":              { efface: true,  quoi: "Licence pro (licence-suivi.js) : réponses aux QCM, photos vues et ratées, dates de retour des erreurs, meilleurs scores, série en cours" },
+    "licence":              { efface: true,  synchro: true, quoi: "Licence pro (licence-suivi.js) : réponses aux QCM, photos vues et ratées, dates de retour des erreurs, meilleurs scores (licence) ; la série en cours reste sur cet appareil" },
     "definitions":          { efface: true,  synchro: true, quoi: "définitions sues ou à revoir : tiroir et heure de la dernière réponse de chaque carte (definitions)" },
     "definitions-seances":  { efface: true,  quoi: "révision de définitions en cours" },
     "examen-en-cours":      { efface: true,  quoi: "examen blanc commencé" },
@@ -96,7 +96,7 @@ const Coffre = (() => {
   };
   // Les données copiées en ligne : clé du navigateur → champ Firestore
   const SYNCHRO = { "progression": "progression", "progression-t": "progressionT", "records": "records", "revisions": "revisions", "profil": "profil",
-    "jours": "jours", "objectif": "objectif", "traces": "traces", "pas-vu": "pasVu", "definitions": "definitions", "histoire": "histoire" };
+    "jours": "jours", "objectif": "objectif", "traces": "traces", "pas-vu": "pasVu", "definitions": "definitions", "histoire": "histoire", "licence": "licence" };
   // Série de jours en ligne : 70 jours par appareil (comme « jours » dans essentiel.js), 6 appareils au plus
   const JOURS_GARDES = 70, APPAREILS_GARDES = 6;
   // Cartes de définitions gardées en ligne (le site en a environ 260 ; les ids retirés ne sont jamais réutilisés)
@@ -233,7 +233,9 @@ const Coffre = (() => {
     const definitions = fusionnerDefinitions(texteJson(d.definitions), local.definitions);
     // Mode histoire : le meilleur score de chaque case gagne, les cases déjà fêtées sont réunies
     const histoire = fusionnerHistoire(texteJson(d.histoire), local.histoire);
-    return { jours, joursAutres, objectif, traces, pasVu, montures, definitions, histoire };
+    // Licence pro : pour chaque question et chaque photo, la réponse la plus récente gagne
+    const licence = fusionnerLicence(texteJson(d.licence), local.licence);
+    return { jours, joursAutres, objectif, traces, pasVu, montures, definitions, histoire, licence };
   }
   // { "U41/Suites": { v: 1 coché | 0 décoché, t: heure du choix } } : le plus récent gagne, thème par thème.
   // Au plus 300 thèmes, noms de 120 caractères au plus (le site en a une soixantaine).
@@ -330,11 +332,51 @@ const Coffre = (() => {
     Object.keys(scores).sort().slice(0, 600).forEach(k => { garde[k] = scores[k]; });
     return { scores: garde, vus };
   }
+  // Licence pro (licence-suivi.js) : { qcm, vus, rate, rev, rec, t }, sans la série en cours, qui reste sur l'appareil.
+  // Carte par carte, la réponse la plus récente gagne (t, en secondes). À heure égale (réponses d'avant ces heures), la règle la plus
+  // sûre : raté gagne. Une date de retour connue d'un seul côté est gardée. Photos vues et meilleurs scores : le plus grand.
+  // Au plus 1200 cartes (les plus récentes) et 100 scores : le champ en ligne ne peut pas dépasser la limite de firestore.rules.
+  const LICENCE_CARTES = 1200, LICENCE_SCORES = 100;
+  function fusionnerLicence(a, b) {
+    const cle = k => /^[A-Za-z0-9][A-Za-z0-9:_-]{0,29}$/.test(k), photo = k => /^(urgences|vimoc):/.test(k);
+    const nombre = (x, max) => (Number.isFinite(Number(x)) && Number(x) > 0 ? Math.min(max, Math.floor(Number(x))) : 0);
+    const cotes = [objet(a), objet(b)].map(s => {
+      const qcm = objet(s.qcm), t = objet(s.t), rev = objet(s.rev), rate = objet(s.rate), ratees = new Set();
+      for (const c of ["urgences", "vimoc"]) for (const id of (Array.isArray(rate[c]) ? rate[c] : [])) ratees.add(c + ":" + id);
+      const juste = r => Array.isArray(r) && Number.isInteger(r[0]) && r[0] >= 0 && r[0] <= 9 && (r[1] === "" || /^\d{4}-\d{2}-\d{2}$/.test(r[1]));
+      const cartes = {};
+      for (const k of new Set([...Object.keys(qcm), ...Object.keys(t), ...Object.keys(rev), ...ratees])) {
+        if (cle(k)) cartes[k] = { t: nombre(t[k], 1e11), faux: photo(k) ? ratees.has(k) : k in qcm ? !qcm[k] : null, rev: juste(rev[k]) ? [rev[k][0], rev[k][1]] : null };
+      }
+      return { cartes, vus: objet(s.vus), rec: objet(s.rec) };
+    });
+    const [A, B] = cotes, cartes = {};
+    for (const k of new Set([...Object.keys(A.cartes), ...Object.keys(B.cartes)])) {
+      const x = A.cartes[k], y = B.cartes[k];
+      if (!x || !y) { cartes[k] = x || y; continue; }
+      const g = x.t !== y.t ? (x.t > y.t ? x : y) : x.faux !== y.faux ? (x.faux ? x : y) : x.rev && y.rev ? (x.rev[0] <= y.rev[0] ? x : y) : x.rev ? x : y, p = g === x ? y : x;
+      cartes[k] = { t: g.t, faux: g.faux === null ? p.faux : g.faux, rev: g.rev || p.rev };
+    }
+    const r = { qcm: {}, vus: {}, rate: { urgences: [], vimoc: [] }, rev: {}, rec: {}, t: {} };
+    for (const k of Object.keys(cartes).sort((x, y) => cartes[y].t - cartes[x].t || (x < y ? -1 : 1)).slice(0, LICENCE_CARTES).sort()) {
+      const c = cartes[k];
+      if (photo(k)) { if (c.faux) r.rate[k.split(":")[0]].push(k.slice(k.indexOf(":") + 1)); }
+      else if (c.faux !== null) r.qcm[k] = c.faux ? 0 : 1;
+      if (c.rev) r.rev[k] = c.rev;
+      if (c.t) r.t[k] = c.t;
+    }
+    for (const [champ, garde, max, long] of [["vus", LICENCE_CARTES / 2, 9999, 24], ["rec", LICENCE_SCORES, 100, 80]]) {
+      const ids = [...new Set([...Object.keys(A[champ]), ...Object.keys(B[champ])])].filter(k => k.length <= long && !k.startsWith("__")).sort().slice(0, garde);
+      for (const k of ids) { const n = Math.max(nombre(A[champ][k], max), nombre(B[champ][k], max)); if (n || champ === "rec") r[champ][k] = n; }
+    }
+    return r;
+  }
+  const licenceIci = () => fusionnerLicence(lireJson("licence"), null);      // rangée, sans la série en cours
   // L'état de ce navigateur pour fusionnerExtras (crée le numéro d'appareil la première fois)
   function extrasLocaux() {
     let appareil = lireTexte("appareil");
     if (!appareil) { appareil = "a" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36); ecrireTexte("appareil", appareil); }
-    return { appareil, jours: lireJson("jours"), objectif: lireTexte("objectif"), objectifT: lireTexte("objectif-t"), traces: lireJson("traces"), pasVu: lireJson("pas-vu"), montures: lireMontures(), definitions: lireJson("definitions"), histoire: lireJson("histoire") };
+    return { appareil, jours: lireJson("jours"), objectif: lireTexte("objectif"), objectifT: lireTexte("objectif-t"), traces: lireJson("traces"), pasVu: lireJson("pas-vu"), montures: lireMontures(), definitions: lireJson("definitions"), histoire: lireJson("histoire"), licence: lireJson("licence") };
   }
   // Réponses de chaque jour, tous appareils réunis : ce navigateur (« jours ») + les autres (« jours-autres »).
   // ok = objectif atteint sur un appareil, ou total du jour au moins égal à l'objectif actuel.
@@ -345,7 +387,7 @@ const Coffre = (() => {
   }
 
   // La progression fusionnée → les champs du document Firestore (même format qu'avant le coffre ; « maj » est ajouté par compte.js)
-  // Les champs en plus (jours, objectif, traces, pasVu, montures, definitions, histoire) n'existent que si la fusion les a calculés.
+  // Les champs en plus (jours, objectif, traces, pasVu, montures, definitions, histoire, licence) n'existent que si la fusion les a calculés.
   const versEnLigne = f => Object.assign({
     progression: JSON.stringify(f.progression),
     progressionT: JSON.stringify(f.temps),
@@ -359,7 +401,8 @@ const Coffre = (() => {
     pasVu: JSON.stringify(f.extras.pasVu || {}),
     montures: JSON.stringify(f.extras.montures || {}),
     definitions: JSON.stringify(f.extras.definitions || {}),
-    histoire: JSON.stringify(f.extras.histoire || { scores: {}, vus: [] })
+    histoire: JSON.stringify(f.extras.histoire || { scores: {}, vus: [] }),
+    licence: JSON.stringify(f.extras.licence || {})
   } : {});
 
   // ---------- 4. La synchronisation ----------
@@ -405,7 +448,7 @@ const Coffre = (() => {
       return versEnLigne(fusion);
     });
 
-    const autresAvant = () => [lireJson("jours-autres"), lireTexte("objectif"), lireJson("traces"), lireJson("pas-vu"), lireJson("montures"), lireJson("definitions"), lireJson("histoire")];
+    const autresAvant = () => [lireJson("jours-autres"), lireTexte("objectif"), lireJson("traces"), lireJson("pas-vu"), lireJson("montures"), lireJson("definitions"), lireJson("histoire"), licenceIci()];
     const avant = JSON.stringify([lireJson("progression"), lireJson("records"), lireJson("profil"), lireJson("revisions"), autresAvant()]);
     // Une réponse donnée PENDANT l'envoi est dans « attente » mais pas dans la fusion : on la remet par-dessus,
     // et on garde l'attente pour le prochain envoi (renvoyer un changement déjà parti ne change rien).
@@ -438,6 +481,9 @@ const Coffre = (() => {
     // Mode histoire : une case gagnée ici pendant l'envoi est gardée (le meilleur gagne)
     const histoire = fusionnerHistoire(x.histoire, lireJson("histoire"));
     if (lireTexte("histoire") !== null || Object.keys(histoire.scores).length || histoire.vus.length) ecrireJson("histoire", histoire);
+    // Licence pro : une réponse donnée ici pendant l'envoi est plus récente, elle est gardée ; la série en cours ne bouge pas
+    const licence = fusionnerLicence(x.licence, lireJson("licence"));
+    if (lireTexte("licence") !== null || Object.keys(licence.qcm).length || Object.keys(licence.vus).length) ecrireJson("licence", Object.assign(lireJson("licence"), licence));
     ecrireTexte("compte-uid", uid);
     ecrireTexte("compte-precedent", null);
     if (!bouge) ecrireJson("attente", {});
@@ -446,5 +492,5 @@ const Coffre = (() => {
   }
 
   return { CLES, SYNCHRO, lireTexte, ecrireTexte, lireJson, ecrireJson, marquerEnAttente, effacerTravail, preparerCompte, quitterCompte,
-    fusionner, fusionnerDonnees, versEnLigne, synchroniser, fusionnerExtras, fusionnerMontures, lireMontures, ecrireMontures, fusionnerDefinitions, fusionnerHistoire, additionnerJours, lireJoursTous };
+    fusionner, fusionnerDonnees, versEnLigne, synchroniser, fusionnerExtras, fusionnerMontures, lireMontures, ecrireMontures, fusionnerDefinitions, fusionnerHistoire, fusionnerLicence, additionnerJours, lireJoursTous };
 })();

@@ -13,7 +13,7 @@
 // =====================================================================
 
 // <versionner> (partie écrite par versionner.py, ne pas modifier à la main)
-const VERSION = "cb226f2637";
+const VERSION = "8e365e8153";
 const FICHIERS = [
   "accueil.css?v=2de53ba5",
   "accueil.js?v=542acf28",
@@ -29,7 +29,7 @@ const FICHIERS = [
   "catalogue.js?v=9842205d",
   "classe.html",
   "classe.js?v=34aa2bb2",
-  "coffre.js?v=66b15d5b",
+  "coffre.js?v=c58c15b0",
   "compagnon-vivant.js?v=453d08be",
   "compagnons-anime.js?v=3faac8ae",
   "compte.html",
@@ -337,14 +337,14 @@ const FICHIERS = [
   "licence-photos.js?v=47a72dfd",
   "licence-qcm.css?v=7cc76033",
   "licence-qcm.html",
-  "licence-qcm.js?v=edbd682a",
+  "licence-qcm.js?v=be7682e9",
   "licence-questions.js?v=18f51cc8",
-  "licence-suivi.js?v=83ef9995",
+  "licence-suivi.js?v=8ebaba2c",
   "licence-themes.html",
   "licence-vignettes.js?v=3afcfa5b",
   "licence.css?v=7d629d10",
   "licence.html",
-  "licence.js?v=94a93064",
+  "licence.js?v=03b07336",
   "liens.js?v=e075f852",
   "linouche-anime.js?v=fdc25189",
   "manifest.webmanifest",

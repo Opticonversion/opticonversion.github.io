@@ -135,6 +135,8 @@ function route(){
 }
 const aller=()=>{route();const h=$('auteurs').hidden?$('ttete').querySelector('h1'):$('atitre');if(h)h.focus({preventScroll:true})};
 addEventListener('hashchange',()=>{if(location.hash!==ici)aller()});
+// ses réponses sur un autre appareil viennent d'arriver (compte.js)
+addEventListener('progression-synchronisee',e=>{if(e.detail&&e.detail.change){const y=scrollY;route();scrollTo(0,y)}});
 addEventListener('pageshow',e=>{if(e.persisted){const y=scrollY;route();scrollTo(0,y)}});      // revenu d'une série par « Retour » : les comptes ont changé
 // un lien vers la page où l'on est déjà (l'onglet de la matière) : on revient en haut
 document.addEventListener('click',e=>{const a=e.target.closest('a[href*="#"]');if(a&&a.pathname===location.pathname&&a.hash===location.hash&&!e.metaKey&&!e.ctrlKey){e.preventDefault();aller()}});

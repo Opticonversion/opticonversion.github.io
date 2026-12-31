@@ -7,7 +7,9 @@
 //   rate { urgences: [ids], vimoc: [ids] }          les photos ratées la dernière fois
 //   rev  { clé: [étape, "AAAA-MM-JJ" ou ""] }       quand une erreur revient dans « À revoir » ("" : acquise)
 //   rec  { adresse: % }                             le meilleur score de chaque série
-//   enCours                                         la série laissée au milieu (licence-qcm.js)
+//   t    { clé de carte: secondes }                 l'heure de la dernière réponse : la plus récente gagne entre deux appareils
+//   enCours                                         la série laissée au milieu (licence-qcm.js), sur cet appareil seulement
+// Avec un compte, tout le reste est gardé en ligne et suit l'élève sur ses appareils (coffre.js, fusionnerLicence).
 // Une clé de carte : l'id de la question (« LOPT-VB-01 »), ou « urgences:gafa » et « vimoc:gafa » pour une photo.
 // Ce fichier ne dépend d'aucun autre.
 // =====================================================================
@@ -34,7 +36,7 @@ const Licence = (() => {
   };
 
   function lire() {
-    const m = { qcm: {}, vus: {}, rate: {}, rev: {}, rec: {} };
+    const m = { qcm: {}, vus: {}, rate: {}, rev: {}, rec: {}, t: {} };
     try { Object.assign(m, JSON.parse(localStorage.getItem("licence") || "{}")); } catch (e) {}
     m.rate = Object.assign({ urgences: [], vimoc: [] }, m.rate);
     // Ce qui a été raté avant le suivi par dates (31 déc. 2026) : à revoir dès aujourd'hui
@@ -53,6 +55,7 @@ const Licence = (() => {
   function noter(cle, juste) {
     return modifier(m => {
       const [serie, id] = cle.includes(":") ? cle.split(":") : [null, cle];
+      m.t[cle] = Math.floor(Date.now() / 1000);
       if (serie) {
         m.vus[id] = (m.vus[id] || 0) + 1;
         m.rate[serie] = m.rate[serie].filter(x => x !== id);

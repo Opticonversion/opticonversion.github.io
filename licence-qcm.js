@@ -853,6 +853,7 @@
   }
   // Le meilleur score de chaque adresse (clé « licence », rec)
   function noterRecord(pourcent) {
+    setTimeout(() => window.dispatchEvent(new Event("progression-modifiee")));      // le score part aussi dans le compte (compte.js)
     return Licence.modifier(m => {
       const ancien = m.rec[adresse];
       if (ancien === undefined || pourcent > ancien) m.rec[adresse] = pourcent;
