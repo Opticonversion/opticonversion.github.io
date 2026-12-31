@@ -21,7 +21,10 @@
 // La couleur du haut du navigateur, et un bouton touché avant l'arrivée de lampe-a-fente.js : il s'en souvient.
 (() => {
   const racine = document.documentElement;
-  document.addEventListener("fond", () => { let b = document.querySelector('meta[name="theme-color"]'); if (!b) { b = document.createElement("meta"); b.name = "theme-color"; document.head.append(b); } b.content = racine.dataset.fond === "nuit" ? "#0c111b" : "#131929"; });
+  // la licence est en bleu : la couleur est posée avant la première image, d'après l'onglet de la dernière visite
+  { let o; try { o = (JSON.parse(localStorage.getItem("lampe")) || {}).onglet; } catch (e) {} if (o === "licence") racine.dataset.niveau = "licence"; }
+  const teinte = () => { let b = document.querySelector('meta[name="theme-color"]'); if (!b) { b = document.createElement("meta"); b.name = "theme-color"; document.head.append(b); } const nuit = racine.dataset.fond === "nuit"; b.content = racine.dataset.niveau ? nuit ? "#0c2350" : "#0f2c61" : nuit ? "#0c111b" : "#131929"; };
+  document.addEventListener("fond", teinte); document.addEventListener("niveau", teinte);
   addEventListener("click", e => { const b = !("pret" in racine.dataset) && e.target.closest("#accueil button"); if (b) window.lampeTouche = { ...b.dataset }; });
 })();
 </script>
@@ -31,14 +34,14 @@
 <!-- Les scripts de la page, écrits tout en bas (voir Suite, fond.js) -->
 <template id="suite">
 <script src="compter.js?v=234d3f31" defer></script>
-<script src="lampe-a-fente.js?v=30de4a89" defer></script>
+<script src="lampe-a-fente.js?v=73c2e03c" defer></script>
 </template>
 <script>Suite.demander();</script>
 <link rel="preload" href="polices/nunito.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="polices/public-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="img/icone-apple-180.png">
-<link rel="stylesheet" href="lampe-a-fente.css?v=9f931845">
+<link rel="stylesheet" href="lampe-a-fente.css?v=51da6701">
 </head>
 <!-- Page fabriquée par fabriquer-site.mjs : ne pas retoucher à la main. L'accueil est écrit d'avance, le script le redessine avec ce que l'élève a déjà fait. -->
 <body data-ecran="accueil">
