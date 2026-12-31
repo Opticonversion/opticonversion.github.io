@@ -13,7 +13,7 @@
 // =====================================================================
 
 // <versionner> (partie écrite par versionner.py, ne pas modifier à la main)
-const VERSION = "8e365e8153";
+const VERSION = "9af5dad54f";
 const FICHIERS = [
   "accueil.css?v=2de53ba5",
   "accueil.js?v=542acf28",
@@ -76,7 +76,7 @@ const FICHIERS = [
   "fiche-prentice.html",
   "fiche-reglementation.html",
   "fiches.css?v=ef44f588",
-  "fond.js?v=cace00a9",
+  "fond.js?v=7ea13a7d",
   "gestion.html",
   "gestion.js?v=bc28ec8d",
   "histoire.css?v=d60cfe1d",
@@ -331,8 +331,8 @@ const FICHIERS = [
   "lampe-a-fente.html",
   "lampe-a-fente.js?v=6de7f937",
   "lettre.js?v=0e47ca55",
-  "licence-accueil.css?v=10ed2e6c",
-  "licence-accueil.js?v=0ffb46c1",
+  "licence-accueil.css?v=7e192164",
+  "licence-accueil.js?v=5721e891",
   "licence-onglets.css?v=6212bc1f",
   "licence-photos.js?v=47a72dfd",
   "licence-qcm.css?v=7cc76033",
@@ -341,10 +341,10 @@ const FICHIERS = [
   "licence-questions.js?v=18f51cc8",
   "licence-suivi.js?v=8ebaba2c",
   "licence-themes.html",
-  "licence-vignettes.js?v=3afcfa5b",
-  "licence.css?v=7d629d10",
+  "licence-vignettes.js?v=239ce6e5",
+  "licence.css?v=fd2fa035",
   "licence.html",
-  "licence.js?v=03b07336",
+  "licence.js?v=434e6e17",
   "liens.js?v=e075f852",
   "linouche-anime.js?v=fdc25189",
   "manifest.webmanifest",

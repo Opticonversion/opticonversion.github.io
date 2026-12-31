@@ -21,7 +21,7 @@
 <!-- fin du partage -->
 <meta name="theme-color" content="#8ec6f8">
 <meta name="color-scheme" content="light"><style>html { background: #eef5fd; } html[data-fond="nuit"] { background: #0b1730; }</style><!-- le bon fond dès la première image : pas de flash entre deux pages -->
-<script src="fond.js?v=cace00a9" data-attente></script>
+<script src="fond.js?v=7ea13a7d" data-attente></script>
 <link rel="icon" href="img/icone-onglet-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="img/icone-onglet.svg" type="image/svg+xml">
 <!-- Les scripts de la page, écrits tout en bas (voir Suite, fond.js). Un script de plus se range ici, à sa place dans la liste. -->
@@ -30,16 +30,25 @@
 <template id="suite">
 <script src="licence-questions.js?v=18f51cc8"></script>
 <script src="licence-photos.js?v=47a72dfd"></script>
-<script src="licence-vignettes.js?v=3afcfa5b"></script>
+<script src="licence-vignettes.js?v=239ce6e5"></script>
 <script src="licence-suivi.js?v=8ebaba2c"></script>
-<script src="licence.js?v=03b07336"></script>
+<script src="licence.js?v=434e6e17"></script>
 <script src="compter.js?v=234d3f31" defer></script>
 <script src="vivant.js?v=f72c6e25" defer></script>
 <script src="recherche.js?v=9f0991c1" defer></script>
 <script src="appli.js?v=d368e728" defer></script>
+<script src="epreuves.js?v=0ffb53e9" defer></script>
+<script src="catalogue.js?v=9842205d" defer></script>
 <script src="coffre.js?v=c58c15b0" defer></script>
+<script src="essentiel.js?v=d2afa96a" defer></script>
+<script src="rythme.js?v=88c6af05" defer></script>
+<script src="diosl-anime.js?v=dffd9af8" defer></script>
+<script src="linouche-anime.js?v=fdc25189" defer></script>
+<script src="compagnons-anime.js?v=3faac8ae" defer></script>
 <script src="montures.js?v=88be0f37" defer></script>
 <script src="etuis.js?v=0f299b88" defer></script>
+<script src="montures-anime.js?v=3bedd3ff" defer></script>
+<script src="compagnon-vivant.js?v=453d08be" defer></script>
 <script src="sons.js?v=7a0d711f" defer></script>
 <script type="module" src="compte.js?v=6391cf01"></script>
 </template>
@@ -55,9 +64,9 @@
 <meta name="apple-mobile-web-app-title" content="Opticonversion">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="stylesheet" href="style.css?v=ebd03c2d">
-<link rel="stylesheet" href="licence-accueil.css?v=10ed2e6c">
+<link rel="stylesheet" href="licence-accueil.css?v=7e192164">
 <link rel="stylesheet" href="licence-onglets.css?v=6212bc1f">
-<link rel="stylesheet" href="licence.css?v=7d629d10">
+<link rel="stylesheet" href="licence.css?v=fd2fa035">
 </head>
 
 <!-- Les pages de la Licence pro, ouvertes depuis licence.html (l'accueil bleu) : une par matière et par thème, et les auteurs des photos
@@ -76,14 +85,23 @@
   </nav>
 </header>
 <noscript><p class="note">Cette page a besoin de JavaScript : active-le dans les réglages de ton navigateur, puis recharge-la.</p></noscript>
+<!-- La même salle que l'accueil bleu : le mur, le sol, le compagnon de l'élève, et sa planche sur un pied (l'image, où il en est, le gros bouton) -->
 <div id="theme" hidden>
-  <header class="t-bleu heros t-petit"><div class="t-large haut"><a class="t-retour" href="licence.html#themes"><svg class="t-fleche" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg>Toutes les matières</a></div>
-    <div class="vitrine" id="tvue"></div>
-    <div class="t-large passer" id="ttete"></div></header>
+  <header class="t-salle"><div class="t-dedans">
+    <a class="t-retour" href="licence.html#themes"><span class="ico i-gauche" aria-hidden="true"></span><span>Toutes les matières</span></a>
+    <div class="t-titre" id="ttete"></div>
+    <img class="tete-compagnon" data-debout data-pose="bouche-ouverte" src="img/tete-diosl-bouche-ouverte.svg" alt="" width="260" height="350" fetchpriority="high">
+    <div class="t-planche"><div class="t-ecran" id="tvue"></div><div class="t-faire" id="tfaire"></div></div>
+    <div class="t-plus" id="tplus"></div>
+  </div></header>
   <main class="t-large" id="fichetheme"></main>
 </div>
 <div id="auteurs" hidden>
-  <header class="t-bleu"><div class="t-large haut"><a class="t-retour" href="licence.html#themes"><svg class="t-fleche" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg>Toutes les matières</a></div><div class="t-large passer"><h1 tabindex="-1" id="atitre">Auteurs des photos</h1><p>Photos de publications médicales et de Wikimedia Commons, en licence libre. On les a recadrées et réduites ; elles gardent la licence de leur auteur.</p></div></header>
+  <header class="t-salle t-simple"><div class="t-dedans">
+    <a class="t-retour" href="licence.html#themes"><span class="ico i-gauche" aria-hidden="true"></span><span>Toutes les matières</span></a>
+    <div class="t-titre"><h1 tabindex="-1" id="atitre">Auteurs des photos</h1><p>Photos de publications médicales et de Wikimedia Commons, en licence libre. On les a recadrées et réduites ; elles gardent la licence de leur auteur.</p></div>
+    <img class="tete-compagnon" data-debout data-pose="pensif" src="img/tete-diosl-pensif.svg" alt="" width="260" height="350">
+  </div></header>
   <main class="t-large"><ul id="listecredits"></ul></main>
 </div>
 

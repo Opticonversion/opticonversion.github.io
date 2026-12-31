@@ -44,7 +44,7 @@ const Fond = (() => {
     if (sombre) racine.dataset.fond = "nuit"; else delete racine.dataset.fond;
     const barre = document.querySelector('meta[name="theme-color"]'), genre = document.querySelector('meta[name="color-scheme"]');
     const bleu = racine.dataset.cote === "licence";      // le haut du navigateur suit l'en-tête : or, ou bleu pour la licence
-    if (barre) barre.content = bleu ? (sombre ? "#12294f" : "#8ec6f8") : sombre ? "#202a40" : "#edc063";
+    if (barre) barre.content = bleu ? (sombre ? "#1a3b72" : "#8ec6f8") : sombre ? "#202a40" : "#edc063";
     if (genre) genre.content = sombre ? "dark" : "light";
     if (bouton) {
       bouton.setAttribute("aria-pressed", String(sombre));

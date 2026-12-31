@@ -4,21 +4,25 @@
    Ce que l'élève a fait : licence-suivi.js. */
 {
 const $=i=>document.getElementById(i),el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e};
-const lien=(t,href,c='')=>el('a',{className:'t-bouton '+c,href,textContent:t});
-// les deux séries photo (licence-suivi.js), avec leur page
+// les deux séries photo (licence-suivi.js), avec leur page. vue : la photo de leur case et de leur planche (la maladie, puis le numéro de sa photo)
 const PHOTO={
-  urgences:{...Licence.SERIES.urgences,texte:"L'avant et le fond de l'œil. Tu trouves le nom, puis tu dis quand envoyer la personne.",vue:'gafa'},
-  vimoc:{...Licence.SERIES.vimoc,texte:"L'avant de l'œil, comme à la lampe à fente. Une photo, quatre noms.",vue:'ctrauma'}
+  urgences:{...Licence.SERIES.urgences,texte:"L'avant et le fond de l'œil.",jeu:"Le nom, puis quand envoyer la personne",vue:['hsc',2]},
+  vimoc:{...Licence.SERIES.vimoc,texte:"L'avant de l'œil, comme à la lampe à fente.",jeu:'Une photo, quatre noms',vue:['ctrauma',0]}
 };
+// une photo par partie de l'œil : une maladie de cette partie, et le numéro de sa photo
+const PARTIES={P:['orgelet',0],J:['episclerite',2],K:['kps',0],I:['miris',1],L:['cnucl',0],F:['drusen',1]};
 const IMG='img/licence/',Z=LICENCE_PHOTOS.zones,L=LICENCE_PHOTOS.maladies,Q=LICENCE_QCM,M=Object.fromEntries(L.map(m=>[m.id,m])),T=[];
 Q.forEach(q=>{if(!T.some(t=>t.nom===q.theme))T.push({nom:q.theme,matiere:q.matiere})});
 const slug=Licence.slug;
 let memo,fait;      // relus à chaque page (route) : une série a pu être jouée entre-temps
 history.scrollRestoration='manual';
 const montre=i=>{for(const x of['theme','auteurs'])$(x).hidden=x!==i;scrollTo(0,0)};
-// le bouton d'une série ; s'il y en a une laissée au milieu à cette adresse, licence-qcm.html la reprend où elle en était
-const serie=(t,adresse,c)=>{const e=memo.enCours,r=e&&e.adresse==='#'+adresse&&e.numero<e.ids.length&&Date.now()-e.t<7*864e5;
-  return lien(r?`Reprendre : ${e.photos?'photo':'question'} ${e.numero+1} sur ${e.ids.length}`:t,'licence-qcm.html#'+adresse,c)};
+// une série laissée au milieu à cette adresse : licence-qcm.html la reprend où elle en était
+const enPlan=a=>{const e=memo.enCours;return e&&e.adresse==='#'+a&&e.numero<e.ids.length&&Date.now()-e.t<7*864e5?`${e.photos?'photo':'question'} ${e.numero+1} sur ${e.ids.length}`:''};
+// le gros bouton de la planche (ce qu'on lance, et dessous une ligne) ; les autres, blancs, sous le titre
+const gros=(t,s,href)=>el('a',{className:'bouton t-plein',href},el('b',{textContent:t}),el('small',{textContent:s}));
+const lancer=(t,s,a)=>{const r=enPlan(a);return gros(r?'Reprendre':t,r?r[0].toUpperCase()+r.slice(1):s,'licence-qcm.html#'+a)};
+const petit=(t,a)=>{const r=enPlan(a);return el('a',{className:'bouton secondaire',href:'licence-qcm.html#'+a,textContent:r?'Reprendre : '+r:t})};
 const dans=c=>L.filter(m=>PHOTO[c].zones.includes(m.zone)),du=t=>Q.filter(q=>q.theme===t);
 
 /* Les cinq matières (31 déc. 2026), dans l'ordre du menu et de l'accueil. licence.html en reprend la liste
@@ -38,53 +42,74 @@ const LAMPE={
   'lampe-rigide':['Lentille rigide','11 leçons à la lampe à fente','rigide']
 };
 const matiereDe=n=>MATIERES.find(m=>m.l.includes(n));
-const dessin=k=>el('span',{className:'t-vue',innerHTML:Vignettes.svg(k)}),photoDe=(id,n=0)=>{const i=el('img',{alt:'',src:IMG+M[id].photos[n].f});return el('span',{className:'t-vue'},i)};
-function caseTheme(nom){
-  if(LAMPE[nom]){const[t,s,k]=LAMPE[nom];return el('a',{className:'case',href:'lampe-a-fente.html#'+k},el('span',{className:'t-vue',innerHTML:`<img src="img/lampe/partie-${k}.webp" alt="" loading="lazy">`}),el('span',{className:'mots'},t,el('small',{textContent:s})))}
-  if(PHOTO[nom]){const k=PHOTO[nom],r=memo.rate[nom].filter(i=>M[i]).length;
-    return el('a',{className:'case',href:'licence-qcm.html#'+slug(k.nom)},photoDe(k.vue),el('span',{className:'mots'},k.nom,el('small',{textContent:`${dans(nom).length} maladies en photo`+(r?`, ${r} à revoir`:'')})))}
-  const q=du(nom),f=q.filter(x=>x.id in fait),j=f.filter(x=>fait[x.id]).length,m=el('span',{className:'mots'},nom);
-  m.append(el('small',{textContent:f.length?`${j} juste${j>1?'s':''} sur ${f.length} faite${f.length>1?'s':''}`:`${q.length} questions`}));
-  return el('a',{className:'case',href:'licence-qcm.html#'+slug(nom)},dessin(slug(nom)),...(f.length?[el('span',{className:'t-jauge'},el('i',{style:`width:${f.length/q.length*100}%`}))]:[]),m)
+const cadre=(...k)=>el('span',{className:'t-vue'},...k),dessin=k=>el('span',{className:'t-vue',innerHTML:Vignettes.svg(k)});
+const image=(src,k={loading:'lazy'})=>el('img',{alt:'',...k,src}),photo=(id,n,k)=>image(IMG+'c-'+M[id].photos[n].f.replace('.jpg','.webp'),k),VITE={fetchPriority:'high'};      // c-… : les versions légères (site.py)
+const vues=l=>l.filter(m=>memo.vus[m.id]).length,barre=(f,n)=>el('span',{className:'t-barre'},el('i',{style:`width:${f/n*100}%`}));
+// où tu en es, comme sur les cases du BTS : la barre, puis « 5 sur 20 » ou « 20 questions »
+const avance=(f,n,mot,fini)=>el('span',{className:'t-avance'},barre(f,n),el('small',{textContent:fini?`${n}\u00a0${mot}, toutes\u00a0faites`:f?`${f} sur ${n}`:`${n} ${mot}`}));
+// une case : toucher un thème lance ses questions tout de suite, comme au BTS ; sa page reste là derrière le bouton « Thèmes » de la série.
+// gros : un gros thème a son étui légendaire dans le coin, au bout de la barre
+const joli=t=>t.replace('fusion, relief','fusion,\u00a0relief').replace('personne âgée','personne\u00a0âgée');      // au téléphone, pas « fusion, » tout seul sur sa ligne
+function uneCase(href,vue,titre,bas,nom){
+  return el('li',{},el('a',{className:'case'+(nom&&Licence.fini(nom)?' fini':''),href},vue,el('span',{className:'mots'},el('b',{textContent:joli(titre)}),bas)),...(Licence.COFFRES.includes(nom)?[el('span',{className:'t-coin'},coffre(nom))]:[]))
 }
-// toucher un thème lance ses questions tout de suite, comme au BTS ; sa page reste là derrière le bouton « Thèmes » de la série
-const nomDe=x=>PHOTO[x]?PHOTO[x].nom:x,aCoffre=x=>Licence.COFFRES.includes(nomDe(x));
-const cases=(l,k='')=>el('ul',{className:'cases'+k},...l.map(x=>el('li',{},caseTheme(x),...(aCoffre(x)?[el('span',{className:'t-coin'},coffre(nomDe(x)))]:[]))));
+function caseTheme(nom){
+  if(LAMPE[nom]){const[t,s,k]=LAMPE[nom];return uneCase('lampe-a-fente.html#'+k,cadre(image(`img/lampe/partie-${k}.webp`)),t,el('small',{textContent:s}))}
+  if(PHOTO[nom]){const k=PHOTO[nom],l=dans(nom);return uneCase('licence-qcm.html#'+slug(k.nom),cadre(photo(...k.vue)),k.nom,avance(vues(l),l.length,'maladies en photo'),k.nom)}
+  const q=du(nom);return uneCase('licence-qcm.html#'+slug(nom),dessin(slug(nom)),nom,avance(q.filter(x=>x.id in fait).length,q.length,'questions',Licence.fini(nom)),nom)
+}
+const partie=(titre,...li)=>el('div',{className:'partie'},el('h2',{textContent:titre}),el('ul',{className:'cases'},...li));
 // l'étui légendaire d'un gros thème (etuis.js, qui arrive après cette page : la place est gardée, puis remplie)
 function coffre(nom){const p=el('span',{className:'t-coffre'});p.dataset.nom=nom;if(window.Etuis)p.append(Etuis.bouton(Licence.etuiDe(nom)));return p}
 const poserCoffres=()=>{if(window.Etuis)for(const p of document.querySelectorAll('.t-coffre:empty'))p.append(Etuis.bouton(Licence.etuiDe(p.dataset.nom)))};
 addEventListener('DOMContentLoaded',poserCoffres);
-// sous les boutons d'un gros thème : son étui, et ce qu'il reste à faire
-function ligneCoffre(nom){
-  const[f,j,n]=Licence.avancement(nom),reste=n-f,photo=nom!=='Basse vision'&&Object.values(PHOTO).some(p=>p.nom===nom),mot=photo?'photo':'question';
-  return el('div',{className:'t-gain'},coffre(nom),el('p',{},el('b',{textContent:'Étui légendaire'}),Licence.fini(nom)?'Thème fini, il est à toi.':reste?`Encore ${reste} ${mot}${reste>1?'s':''} à faire, avec 8 justes sur 10.`:`Tout est fait. Il faut 8 justes sur 10 : refais tes ratées (${n-j}).`))
-}
-const vueDe=m=>m.id in PHOTO?photoDe(PHOTO[m.id].vue):dessin({opto:'vision-binoculaire-fusion-relief-suppression'}[m.id]||m.id);
-const caseMatiere=m=>el('a',{className:'case',href:'#'+m.ici},vueDe(m),el('span',{className:'mots'},m.nom,el('small',{textContent:m.quoi})));
 // ce qu'on affiche : l'onglet de la matière, et où mène « Retour » (la page de la matière si elle en a une, sinon l'accueil bleu)
 function situer(m,theme){
   for(const a of document.querySelectorAll('.entete nav a')){const oui=!!m&&a.classList.contains('o-'+m.id);a.classList.toggle('actif',oui);oui?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')}
   const haut=theme&&m&&m.l.length>1&&m.ici!==theme;
-  for(const a of document.querySelectorAll('.t-retour')){a.href=haut?'#'+m.ici:'licence.html#themes';a.lastChild.data=haut?m.nom:'Toutes les matières'}
+  for(const a of document.querySelectorAll('.t-retour')){a.href=haut?'#'+m.ici:'licence.html#themes';a.lastElementChild.textContent=haut?m.nom:'Toutes les matières'}
 }
+
+/* Le haut de la page : le titre et sa phrase, la planche, puis les boutons blancs.
+   planche : { vue, titre, faites, sur, carres (une classe par question), nom (l'étui à gagner), dit, bouton } */
+function haut(titre,phrase,p,plus=[]){
+  document.title=titre+' · Licence pro · Opticonversion';
+  $('ttete').replaceChildren(el('h1',{textContent:titre,tabIndex:-1,className:titre.length>34?'tres-long':titre.length>14?'long':''}),el('p',{textContent:phrase}));
+  $('tvue').replaceChildren(...(typeof p.vue==='string'?dessin(p.vue).childNodes:[p.vue]));
+  const c=Licence.COFFRES.includes(p.nom)?[coffre(p.nom)]:[],pc=p.sur?p.faites===p.sur?100:Math.min(99,Math.ceil(p.faites/p.sur*100)):0;
+  const jauge=p.carres?el('span',{className:'t-carres'},...p.carres.map(x=>el('i',{className:x}))):p.sur?barre(p.faites,p.sur):null;
+  if(jauge){for(const[k,v]of Object.entries({role:'progressbar','aria-valuemin':0,'aria-valuemax':100,'aria-valuenow':pc,'aria-label':`${p.titre} : ${pc} % ${p.mot||'faites'}`}))jauge.setAttribute(k,v)}
+  $('tfaire').replaceChildren(el('div',{className:'t-rang'},el('b',{textContent:p.titre}),...(p.sur?[el('strong',{textContent:pc+'\u00a0%'})]:[])),...(jauge?[el('div',{className:'t-ligne'},jauge,...c)]:[]),el('p',{className:'t-dit',textContent:p.dit}),p.bouton);
+  $('tplus').replaceChildren(...plus);
+}
+// « 8 justes, 1 à refaire, 11 pas encore vues. »
+const ouEnEst=nom=>{
+  const[f,j,n]=Licence.avancement(nom);if(!f)return'Pas encore commencé.';
+  return[[j,'juste','justes'],[f-j,'à refaire','à refaire'],[n-f,'pas encore vue','pas encore vues']].filter(x=>x[0]).map(([k,un,des])=>`${k}\u00a0${k>1?des:un}`).join(', ')+'.'
+};
+// sous la barre d'un gros thème : ce qu'il reste à faire pour son étui (tout fait, et 8 justes sur 10)
+function resteCoffre(nom){
+  const[f,,n]=Licence.avancement(nom),il=Math.ceil(n*.8);
+  return Licence.fini(nom)?"L'étui légendaire est à toi.":f===n?`Il en faut ${il} pour l'étui légendaire : refais tes ratées.`:`Avec ${il} justes à la fin, l'étui légendaire est\u00a0à\u00a0toi.`
+}
+// la lampe à fente garde ses leçons dans « lampe » et son épreuve dans « lampe-epreuve »
+const lampeOuverte=()=>{try{const l=JSON.parse(localStorage.getItem('lampe'))||{};return Object.keys(l.faits||{}).length+Object.keys(l.cas||{}).length>0||!!localStorage.getItem('lampe-epreuve')}catch{return false}};
 // la page d'une matière à plusieurs thèmes : Opto, Contacto
 function pageMatiere(m){
-  document.title=m.nom+' · Licence pro · Opticonversion';situer(m);$('tvue').replaceChildren(m.id==='contacto'?el('img',{alt:'',src:'img/lampe/partie-souple.webp'}):vueDe(m));
+  situer(m);
   if(m.id==='opto'){
-    const q=m.l.flatMap(du),r=q.filter(x=>fait[x.id]===0),b=[serie('20 questions au hasard','opto','t-plein')];
-    if(r.length)b.push(serie(`Refaire mes ratées (${r.length})`,'opto/ratees'));
-    b.push(serie('Examen surprise','examen-surprise'));
-    tete(m.nom,`${m.quoi}. ${m.l.length}\u00a0thèmes, ${q.length}\u00a0questions corrigées.`,[],b)
-  }else tete(m.nom,"L'œil et la lentille, à la lampe à fente. C'est toi qui règles, et chaque leçon te corrige.",[],[lien('Ouvrir la lampe à fente','lampe-a-fente.html','t-plein')]);
-  $('fichetheme').replaceChildren(el('div',{className:'partie'},el('h2',{textContent:m.id==='opto'?'Choisis ton thème':'Choisis ta partie'}),cases(m.l,m.id==='contacto'?' trois':'')),autres(m),fin());montre('theme')
+    const q=m.l.flatMap(du),f=q.filter(x=>x.id in fait).length,r=q.filter(x=>fait[x.id]===0),plus=[petit('Examen surprise','examen-surprise')];
+    if(r.length)plus.unshift(petit(`Refaire mes ratées (${r.length})`,'opto/ratees'));
+    haut(m.nom,`${m.quoi}. ${m.l.length}\u00a0thèmes, ${q.length}\u00a0questions corrigées.`,{vue:'vision-binoculaire-fusion-relief-suppression',titre:"Toute l'opto",faites:f,sur:q.length,dit:f?`${f} question${f>1?'s faites':' faite'} sur ${q.length}`:'Pas encore commencé',bouton:lancer('Tous les thèmes','20 questions au hasard','opto')},plus)
+  }else haut(m.nom,"L'œil et la lentille, à la lampe à fente. C'est toi qui règles, et chaque leçon te corrige.",{vue:image('img/lampe/partie-souple.webp',VITE),titre:'La lampe à fente',dit:'31 leçons, puis une épreuve notée sur 20.',bouton:gros('Ouvrir la lampe',lampeOuverte()?'Tu reprends où tu en étais':'Commence par la première leçon','lampe-a-fente.html')});
+  $('fichetheme').replaceChildren(partie(m.id==='opto'?'Choisis un thème':'Choisis une partie',...m.l.map(caseTheme)),fin());montre('theme')
 }
-const autres=m=>el('div',{className:'partie'},el('h2',{textContent:'Les autres matières'}),el('ul',{className:'cases quatre'},...MATIERES.filter(x=>x!==m).map(x=>el('li',{},caseMatiere(x)))));
 // « Examen surprise » : deux questions par thème
 function pageExamen(){
-  document.title='Examen surprise · Licence pro · Opticonversion';situer(null);
-  $('tvue').replaceChildren(el('img',{alt:'',src:IMG+'heros-opto.webp'}));
-  tete('Examen surprise',`Deux questions par thème, ${2*T.length} en tout : opto, urgences et basse vision.`,[],[serie('Commencer','examen-surprise','t-plein')]);
-  $('fichetheme').replaceChildren(autres(null),fin());montre('theme')
+  situer(null);
+  haut('Examen surprise',`Deux questions par thème, ${2*T.length} en tout : opto, urgences et basse vision.`,{vue:image(IMG+'heros-opto.webp',VITE),titre:`${2*T.length} questions`,dit:"Tirées au sort, jamais les mêmes d'une fois à l'autre.",bouton:lancer('Commencer','Deux questions par thème','examen-surprise')});
+  const v=m=>m.id in PHOTO?cadre(photo(...PHOTO[m.id].vue)):dessin({opto:'vision-binoculaire-fusion-relief-suppression'}[m.id]||m.id);
+  $('fichetheme').replaceChildren(partie('Ou choisis ta matière',...MATIERES.map(m=>uneCase('#'+m.ici,v(m),m.nom,el('small',{textContent:m.quoi})))),fin());montre('theme')
 }
 // les auteurs des photos : une ligne par source
 function pageAuteurs(){
@@ -95,35 +120,30 @@ function pageAuteurs(){
     return el('li',{},el('a',{href:url,target:'_blank',rel:'noopener',textContent:auteur}),', ',sorte?el('a',{href:`https://creativecommons.org/licenses/${sorte.toLowerCase()}/${num}/`,target:'_blank',rel:'noopener license',textContent:`CC ${sorte} ${num}`}):'domaine public',n>1?`, ${n} photos`:'')}))
 }
 
-/* la page d'un thème : son image en grand, quoi faire, où j'en suis, puis les thèmes voisins */
-function suiteTheme(n){
+/* la page d'un thème : la planche avec son image, puis les thèmes voisins */
+function voisins(n){
   const m=matiereDe(n),l=m.l.filter(x=>x!==n);
-  return[l.length?el('div',{className:'partie'},el('h2',{textContent:m.id!=='urgences'?'Les autres thèmes':PHOTO[n]?'Et sans photo':'Et en photo'}),cases(l)):autres(m)]
+  return l.length?[partie(m.id!=='urgences'?'Les autres thèmes':PHOTO[n]?'Sans photo':'En photo',...l.map(caseTheme))]:[]
 }
-function tete(titre,texte,plus,boutons){$('ttete').replaceChildren(el('h1',{textContent:titre,tabIndex:-1}),el('p',{textContent:texte}),...plus,el('div',{className:'agir'},...boutons))}
-// le bas de chaque thème
-const fin=()=>el('p',{className:'note'},"Un opticien repère et oriente, il ne pose pas de diagnostic : ces pages servent à s'entraîner, pas à juger l'œil d'une vraie personne. ",el('a',{href:'#auteurs-des-photos',textContent:'Auteurs des photos'}));
+// le bas de chaque page ; f : la photo montrée sur la planche
+const fin=f=>el('div',{className:'note'},el('p',{textContent:"Un opticien repère et oriente, il ne pose pas de diagnostic : ces pages servent à s'entraîner, pas à juger l'œil d'une vraie personne."+(f?` Photo du haut : ${f.cr}.`:'')}),el('a',{href:'#auteurs-des-photos',textContent:'Auteurs des photos'}));
 function pagePhoto(c){
-  document.title=PHOTO[c].nom+' · Licence pro · Opticonversion';situer(matiereDe(c));
-  const k=PHOTO[c],t=dans(c),r=memo.rate[c].filter(i=>M[i]),a=slug(k.nom),b=[serie('10 photos au hasard',a,'t-plein')];
-  if(r.length)b.push(serie(`Refaire mes ratées (${r.length})`,a+'/ratees'));
-  const im=el('img',{alt:'',src:IMG+M[k.vue].photos[0].f});$('tvue').replaceChildren(im);
-  tete(k.nom,`${k.texte} ${t.length} maladies.`,[],b);$('ttete').append(ligneCoffre(k.nom));$('ttete').append(el('p',{className:'auteur',textContent:'Photo : '+M[k.vue].photos[0].cr}));
-  $('fichetheme').replaceChildren(el('div',{className:'partie'},el('h2',{textContent:'Une seule partie'}),el('ul',{className:'cases'},...[...k.zones].map(z=>el('li',{},el('a',{className:'case',href:'licence-qcm.html#'+a+'/'+z},dessin('zone-'+z),el('span',{className:'mots'},Z[z],el('small',{textContent:t.filter(m=>m.zone===z).length+' maladies'}))))))),...suiteTheme(c),fin());
+  situer(matiereDe(c));
+  const k=PHOTO[c],t=dans(c),r=memo.rate[c].filter(i=>M[i]),a=slug(k.nom),f=M[k.vue[0]].photos[k.vue[1]];
+  haut(k.nom,`${k.texte} ${t.length}\u00a0maladies à reconnaître.`,{vue:photo(...k.vue,VITE),titre:'Toutes les photos',faites:vues(t),sur:t.length,nom:k.nom,dit:ouEnEst(k.nom)+' '+resteCoffre(k.nom),bouton:lancer('10 photos au hasard',k.jeu,a)},r.length?[petit(`Refaire mes ratées (${r.length})`,a+'/ratees')]:[]);
+  $('fichetheme').replaceChildren(partie("Choisis une partie de l'œil",...[...k.zones].map(z=>{const l=t.filter(m=>m.zone===z);return uneCase('licence-qcm.html#'+a+'/'+z,cadre(photo(...PARTIES[z])),Z[z],avance(vues(l),l.length,'maladies'))})),...voisins(c),fin(f));
   montre('theme')
 }
-const NIVEAUX=[['facile','faciles','#8fe3b4'],['moyen','moyennes','#ffd27a'],['difficile','difficiles','#ff9d8c']];
+const NIVEAUX=[['facile','facile'],['moyen','moyenne'],['difficile','difficile']];
 function pageQcm(t){
-  document.title=t.nom+' · Licence pro · Opticonversion';situer(matiereDe(t.nom),slug(t.nom));
-  const q=du(t.nom),n=d=>q.filter(x=>x.difficulte===d).length,r=q.filter(x=>fait[x.id]===0),f=q.filter(x=>x.id in fait);
-  const a=slug(t.nom),b=[serie(`S'entraîner : ${q.length} questions`,a,'t-plein')];
-  if(r.length)b.push(serie(`Refaire mes ratées (${r.length})`,a+'/ratees'));
-  const z=el('div',{className:'relire'}),v=el('button',{type:'button',className:'t-bouton',textContent:'Relire avec les réponses',onclick(){v.remove();z.append(el('h3',{textContent:'Les questions et leurs réponses'}),...q.map(x=>el('article',{},el('h4',{textContent:x.question}),el('ul',{},...x.choix.map((c,i)=>el('li',{className:i===x.bonne?'r':'',textContent:c+(i===x.bonne?' (juste)':'')}))),el('p',{textContent:x.explication}))));z.firstChild.tabIndex=-1;z.firstChild.focus({preventScroll:true});z.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}});b.push(v);
-  $('tvue').innerHTML=Vignettes.svg(slug(t.nom));
-  const g=el('div',{className:'niveaux'},el('i',{},...NIVEAUX.filter(x=>n(x[0])).map(x=>el('b',{style:`flex:${n(x[0])};background:${x[2]}`}))),el('span',{},...NIVEAUX.filter(x=>n(x[0])).map(x=>el('em',{style:`--c:${x[2]}`,textContent:`${n(x[0])} ${x[1]}`}))));
-  tete(t.nom,q.length+' questions corrigées.',[g],b);if(aCoffre(t.nom))$('ttete').append(ligneCoffre(t.nom));
-  const j=f.filter(x=>fait[x.id]).length;
-  $('fichetheme').replaceChildren(el('div',{className:'t-point'},el('h3',{textContent:'Où tu en es'}),el('div',{className:'traces',ariaHidden:'true'},...q.map(x=>el('i',{className:x.id in fait?fait[x.id]?'j':'f':''}))),el('p',{textContent:f.length?[`${j} juste${j>1?'s':''}`,f.length-j&&`${f.length-j} à refaire`,q.length-f.length&&`${q.length-f.length} pas encore vue${q.length-f.length>1?'s':''}`].filter(Boolean).join(', ')+'.':'Pas encore commencé. Chaque case est une question.'})),z,...suiteTheme(t.nom),fin());
+  situer(matiereDe(t.nom),slug(t.nom));
+  const q=du(t.nom),f=q.filter(x=>x.id in fait),j=f.filter(x=>fait[x.id]).length,r=f.length-j,a=slug(t.nom),gain=Licence.COFFRES.includes(t.nom);
+  const relire=el('div',{className:'relire'}),v=el('button',{type:'button',className:'bouton secondaire',textContent:'Relire avec les réponses',onclick(){
+    v.remove();relire.append(el('h2',{textContent:'Les réponses',tabIndex:-1}),...q.map(x=>el('article',{},el('h3',{textContent:x.question}),el('ul',{},...x.choix.map((c,i)=>el('li',{className:i===x.bonne?'r':'',textContent:c+(i===x.bonne?' (juste)':'')}))),el('p',{textContent:x.explication}))));
+    relire.firstChild.focus({preventScroll:true});relire.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}});
+  const niveaux=NIVEAUX.map(([d,mot])=>[q.filter(x=>x.difficulte===d).length,mot]).filter(x=>x[0]).map(([n,mot])=>`${n}\u00a0${mot}${n>1?'s':''}`).join(', ');
+  haut(t.nom,`${q.length}\u00a0questions corrigées : ${niveaux}.`,{vue:slug(t.nom),titre:'Où tu en es',faites:f.length,sur:q.length,mot:'fait',carres:q.map(x=>x.id in fait?fait[x.id]?'j':'f':''),nom:t.nom,dit:ouEnEst(t.nom)+(f.length?'':' Une case par question.')+(gain?' '+resteCoffre(t.nom):''),bouton:lancer("S'entraîner",`${q.length} questions`,a)},[...(r?[petit(`Refaire mes ratées (${r})`,a+'/ratees')]:[]),v]);
+  $('fichetheme').replaceChildren(relire,...voisins(t.nom),fin());
   montre('theme')
 }
 
@@ -133,7 +153,7 @@ function route(){
   memo=Licence.lire();fait=memo.qcm;ici=location.hash;const h=ici.slice(1)==='urgences'?slug(PHOTO.urgences.nom):ici.slice(1),m=MATIERES.find(m=>m.ici===h&&m.l.length>1&&m.id===h),c=Object.keys(PHOTO).find(c=>slug(PHOTO[c].nom)===h),t=T.find(t=>slug(t.nom)===h);
   m?pageMatiere(m):c?pagePhoto(c):t?pageQcm(t):h==='examen-surprise'?pageExamen():h==='auteurs-des-photos'?pageAuteurs():location.replace('licence.html')
 }
-const aller=()=>{route();const h=$('auteurs').hidden?$('ttete').querySelector('h1'):$('atitre');if(h)h.focus({preventScroll:true})};
+const aller=()=>{route();const h=$('auteurs').hidden?$('ttete').firstChild:$('atitre');if(h)h.focus({preventScroll:true})};
 addEventListener('hashchange',()=>{if(location.hash!==ici)aller()});
 // ses réponses sur un autre appareil viennent d'arriver (compte.js)
 addEventListener('progression-synchronisee',e=>{if(e.detail&&e.detail.change){const y=scrollY;route();scrollTo(0,y)}});

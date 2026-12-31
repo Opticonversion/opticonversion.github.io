@@ -8,23 +8,30 @@
   const cases = document.querySelectorAll("#themes .l-case[data-n]");
   cases.forEach(c => { c.dataset.mot = c.querySelector("small").textContent; });
   const s = n => n > 1 ? "s" : "";
-  // data-photos : la série de photos de la matière ; data-ids : les débuts d'id de ses QCM. Contacto n'a ni l'un ni l'autre.
+  // data-photos : la série de photos de la matière (data-sauf : les maladies qui n'en font pas partie) ; data-ids : les débuts d'id de
+  // ses QCM. Contacto n'a ni l'un ni l'autre.
   const majCases = () => {
-    const { qcm, rate } = Licence.lire();
+    const { qcm, vus, rate } = Licence.lire();
     cases.forEach(c => {
-      const jauge = c.querySelector(".l-jauge"), debuts = (c.dataset.ids || "").split(" ").filter(Boolean);
-      let texte = c.dataset.mot, part = 0;
-      const r = (rate[c.dataset.photos] || []).length, faites = Object.keys(qcm).filter(id => debuts.some(d => id.startsWith(d))), justes = faites.filter(id => qcm[id]).length;
-      if (c.dataset.photos) { if (r) texte = `${c.dataset.n} maladies en photo, ${r} à revoir`; }
-      else if (faites.length) { texte = `${justes} juste${s(justes)} sur ${faites.length} faite${s(faites.length)}`; part = faites.length / c.dataset.n * 100; }
+      const jauge = c.querySelector(".l-jauge"), debuts = (c.dataset.ids || "").split(" ").filter(Boolean), n = +c.dataset.n;
+      let texte = c.dataset.mot, faites = 0;
+      if (c.dataset.photos) {
+        const sauf = (c.dataset.sauf || "").split(" "), r = rate[c.dataset.photos].length;
+        faites = Object.keys(vus).filter(id => !sauf.includes(id)).length;
+        if (faites) texte = `${faites}\u00a0vue${s(faites)} sur\u00a0${n}` + (r ? `, ${r}\u00a0à\u00a0refaire` : "");
+      } else {
+        const ids = Object.keys(qcm).filter(id => debuts.some(d => id.startsWith(d))), justes = ids.filter(id => qcm[id]).length;
+        faites = ids.length;
+        if (faites) texte = `${justes} juste${s(justes)} sur ${faites} faite${s(faites)}`;
+      }
       c.querySelector("small").textContent = texte;
-      if (jauge) { jauge.hidden = !part; jauge.firstChild.style.width = part + "%"; }
+      if (jauge) { jauge.hidden = !faites; jauge.firstChild.style.width = Math.min(100, faites / n * 100) + "%"; }
     });
   };
   majCases();
   addEventListener("pageshow", e => { if (e.persisted) majCases(); });      // revenu d'un thème par « Retour »
 
-  // L'étui légendaire des matières qui en ont un, dans le coin de leur case
+  // L'étui légendaire des matières qui en ont un, dans le coin de leur case, au bout de la barre
   const COINS = { "#vimoc": Licence.SERIES.vimoc.nom, "#urgences-et-maladies-de-l-oeil": Licence.SERIES.urgences.nom, "#basse-vision": "Basse vision" };
   if (window.Etuis) cases.forEach(c => { if (COINS[c.hash]) { const p = document.createElement("span"); p.className = "l-coin"; p.append(Etuis.bouton(Licence.etuiDe(COINS[c.hash]))); c.after(p); } });
 

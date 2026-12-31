@@ -1,88 +1,133 @@
-/* Le contenu des pages de la Licence pro (licence-themes.html), en bleu : la licence est en bleu, le BTS en jaune.
-   Le haut et le bas de la page sont ceux du site (style.css, licence-accueil.css), chargés avant : ici, seulement ce qui est dans
-   #theme et #auteurs. Les noms en t- étaient déjà pris par style.css. Fond clair par défaut, sombre au choix (html[data-fond="nuit"]). */
-#theme,#auteurs{--nuit:#0f2c61;--creux-nuit:#0a2150;--sur-nuit:#fff;--doux-nuit:#c9d8f4;--bleu:#7cc4ff;--bleu-vif:#9ad3ff;--sur-bleu:#10203f;--carte:#fff;--texte:#16203a;--doux:#4d5a78;--bord:#c4d3ea;--creux:#dbe6f7;--juste:#0b6b38;--lien:#1a5ba6;--piste:#cbdaf0;--ombre:0 2px 0 #c4d3ea;color:var(--texte);font:18px/1.5 var(--corps)}
-:root[data-fond="nuit"] :is(#theme,#auteurs){--nuit:#0c2350;--creux-nuit:#081a3e;--bleu:#6db8f7;--bleu-vif:#8ccbff;--carte:#14264a;--texte:#eef4ff;--doux:#b4c3e0;--bord:#2f4777;--creux:#1b3160;--juste:#7fe0a9;--lien:#9ad3ff;--piste:#2a4070;--ombre:none}
-:where(#theme,#auteurs) *{min-width:0}
-:where(#theme,#auteurs) :is(h1,h2,h3,h4),.t-bouton{font-family:var(--titre);letter-spacing:-.012em}
-:where(#theme,#auteurs) :is(h1,h2,h3,h4,p,ul){margin:0;line-height:inherit;color:inherit;overflow-wrap:normal}
-:where(#theme,#auteurs) [tabindex="-1"]:focus{outline:0}
-:where(#theme,#auteurs) a{color:var(--lien)}
-.t-bleu :focus-visible{outline-color:#fff}
-.t-large{max-width:1160px;margin:0 auto;padding:0 16px}
-.t-bouton{display:inline-grid;place-items:center;text-align:center;text-decoration:none;font-size:17px;font-weight:800;min-height:50px;padding:10px 18px;border-radius:14px;border:2px solid var(--bord);background:var(--carte);color:var(--texte);cursor:pointer;line-height:1.2;touch-action:manipulation}
-.t-bouton:hover{border-color:var(--lien);color:var(--texte)}
-.t-plein{background:var(--bleu);border-color:var(--bleu);color:var(--sur-bleu)}
-.t-plein:hover{background:var(--bleu-vif);border-color:var(--bleu-vif);color:var(--sur-bleu)}
-.t-bleu{background:var(--nuit);color:var(--sur-nuit)}
-.t-bleu .t-bouton:not(.t-plein){background:transparent;color:#fff;border-color:#6685bd}
-.t-bleu .t-bouton:not(.t-plein):hover{border-color:#fff;color:#fff}.t-bleu .t-retour:hover{color:#fff}
-/* « Vous êtes prof ? » et « Packs » (fond.js) : pas sur ces pages. « Espace prof » reste, posé sur le bandeau, sauf au téléphone (comme qcm.css) */
-body>:is(.lien-prof:not(.espace-prof),.lien-pack){display:none}
-body>.lien-prof.espace-prof{position:absolute;z-index:6;top:calc(var(--tete) + 10px);right:max(24px,50% - 556px);margin:0}
-@media(max-width:720px){body>.lien-prof.espace-prof{display:none}}
-/* le haut du bandeau : « Toutes les matières » */
-.haut{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:58px}
-.t-fleche{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
-.t-retour{color:#fff;text-decoration:none;font:800 17px/1.2 var(--titre)}.t-bleu .t-retour{border:0;display:inline-flex;align-items:center;gap:6px;padding:8px 10px 8px 0;min-height:44px}
-/* le grand bandeau */
-.vitrine{height:clamp(150px,44vw,250px);-webkit-mask:linear-gradient(180deg,#000 60%,#0000);mask:linear-gradient(180deg,#000 60%,#0000)}
-.vitrine img,.vitrine svg{display:block;width:100%;height:100%;object-fit:cover}
-.passer{padding-top:2px;padding-bottom:24px}
-:where(#theme,#auteurs) h1{font-size:clamp(32px,10.2vw,40px);font-weight:900;line-height:1.02;text-wrap:balance}
-.passer p{margin-top:9px;color:var(--doux-nuit);max-width:46ch;text-wrap:pretty}
-.passer .auteur{font-size:14px;margin-top:14px}
-.agir{display:flex;flex-wrap:wrap;gap:10px;margin-top:17px}
-.agir .t-bouton{flex:1 1 210px;min-height:54px;font-size:18px}
-/* cases */
-.partie{padding-top:28px}
-.partie h2{font-size:25px;font-weight:900;line-height:1.1;text-wrap:balance}
-.cases{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:13px 0 0;padding:0;list-style:none}
-.cases li{display:grid}
-.case{display:flex;flex-direction:column;text-align:left;padding:0;overflow:hidden;border:0;border-radius:16px;background:var(--carte);color:var(--texte);text-decoration:none;box-shadow:0 0 0 1.5px var(--bord),var(--ombre);cursor:pointer;transition:transform .18s cubic-bezier(.2,.8,.2,1)}
-.t-vue{display:block;aspect-ratio:8/5;background:#050f26;overflow:hidden}
-.t-vue svg,.t-vue img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
-.mots{display:block;padding:10px 12px 12px;font:800 16px/1.22 var(--titre);letter-spacing:-.01em;overflow-wrap:break-word}
-.mots small{display:block;margin-top:4px;font:400 15px/1.3 var(--corps);letter-spacing:0;color:var(--doux)}
-.t-jauge{display:block;height:5px;background:var(--piste)}.t-jauge i{display:block;height:100%;background:var(--lien)}
-/* trois grandes cases (Contacto) : image à gauche au téléphone, trois colonnes ensuite */
-@media(max-width:759px){.cases.trois{grid-template-columns:minmax(0,1fr)}.trois .case{flex-direction:row;align-items:center;min-height:92px}.trois .t-vue{flex:none;width:130px;align-self:stretch;aspect-ratio:auto}.trois .t-vue img{height:0;min-height:100%}.trois .mots{font-size:19px;padding:12px 15px}}
-@media(min-width:760px){.cases.trois{grid-template-columns:repeat(3,minmax(0,1fr))!important}.trois .mots{font-size:20px;padding:13px 16px 15px}.trois .mots small{font-size:16px}}
-.case:hover{color:var(--texte)}@media(hover:hover){.case:hover{transform:translateY(-3px)}.case:hover .t-vue>*{transform:scale(1.05)}}
-@media(max-width:350px){.mots{font-size:15px;padding:9px 9px 11px}}
-.note{font-size:15px;color:var(--doux);padding:34px 0 48px;max-width:75ch}.note a{display:inline-block;padding:10px 0}
-#listecredits{margin:0 0 48px;padding:20px 0 0 20px;font-size:16px;overflow-wrap:anywhere}#listecredits li{padding:7px 0}#listecredits a{padding:4px 0}
-/* l'étui légendaire d'un gros thème : dans le coin de sa case, et sous les boutons de sa page */
-.cases li{position:relative}.t-coin{position:absolute;top:8px;right:8px;z-index:1}
-.t-coffre{display:grid;place-items:center;width:56px;height:56px;border-radius:50%;background:#fff;box-shadow:0 2px 8px #0a215066;flex:none}:root[data-fond="nuit"] .t-coffre{background:#1b3160}
-.t-coffre .etui-bouton{width:56px;height:56px}.t-coffre .icone-etui{width:42px}.t-coffre .etui-bouton[data-etat="pret"] .icone-etui{width:58px}
-.t-coin .etui-bouton[data-etat="eu"]{pointer-events:none}
-.t-gain{display:flex;align-items:center;gap:13px;margin-top:18px}.t-gain p{margin:0;font-size:16px}.t-gain b{display:block;color:#fff;font:800 18px/1.25 var(--titre)}
-/* page d'un thème */
-.niveaux{display:grid;gap:7px;margin-top:16px;max-width:460px}
-.niveaux i{display:flex;gap:3px;height:12px}.niveaux i b{border-radius:4px}
-.niveaux span{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:16px;color:var(--doux-nuit)}
-.niveaux em{font-style:normal;display:inline-flex;align-items:center;gap:7px}.niveaux em::before{content:"";width:12px;height:12px;border-radius:4px;background:var(--c)}
-.t-point{padding-top:26px}
-.t-point h3,.relire h3{font-size:22px;font-weight:900}
-.traces{display:grid;grid-template-columns:repeat(20,1fr);gap:4px;margin-top:12px;max-width:640px}
-.traces i{height:26px;border-radius:6px;background:var(--piste)}.traces .j{background:#2f9e62}.traces .f{background:#d65a4c}
-.t-point p{margin-top:10px;color:var(--doux)}
-.relire{display:grid;gap:12px;padding-top:26px;max-width:820px}
-.relire article{border-radius:16px;background:var(--carte);box-shadow:0 0 0 1.5px var(--bord);padding:16px 18px;display:grid;gap:8px}
-.relire h4{font-weight:900;font-size:18px;line-height:1.3}
-.relire ul{padding-left:20px}
-.relire li.r{font-weight:700;color:var(--juste)}
-@media(min-width:760px){.t-large{padding-left:24px;padding-right:24px}.cases{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}}
-@media(min-width:900px){
-.cases.quatre{grid-template-columns:repeat(4,minmax(0,1fr))!important;max-width:900px}
-.heros{position:relative;overflow:hidden}
-.heros .vitrine{position:absolute;inset:0 0 0 auto;width:56%;height:auto;-webkit-mask:linear-gradient(90deg,#0000,#000 38%);mask:linear-gradient(90deg,#0000,#000 38%)}
-.heros .haut,.heros .passer{position:relative;z-index:1}
-.passer{padding-top:34px;padding-bottom:52px}.passer>*{max-width:470px}
-:where(#theme,#auteurs) h1{font-size:60px}.passer p{font-size:20px;max-width:440px}.heros.t-petit h1{font-size:46px}
-.agir .t-bouton{flex:0 1 auto;padding:12px 26px}
-.cases{grid-template-columns:repeat(6,minmax(0,1fr))}
-.partie{padding-top:36px}.partie h2{font-size:28px}
+/* Les pages de la Licence pro (licence-themes.html) : une par matière et par thème. La même salle bleue que l'accueil (licence.html) :
+   le mur, le sol, le compagnon de l'élève, et une planche sur un pied avec l'image, où il en est et le gros bouton ; dessous, une vraie
+   image par case. Les couleurs viennent de licence-accueil.css, les boutons de style.css, chargés avant. Au téléphone (720 px et moins),
+   le pied disparaît et chaque case tient sur une ligne. */
+
+/* ---------- 1. La salle ---------- */
+.t-salle { position: relative; overflow: hidden; background: var(--or-vif); color: var(--encre); }
+.t-salle::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 62px; background: var(--sol); border-top: 10px solid var(--sol-clair); }
+.t-dedans { position: relative; z-index: 1; display: grid; grid-template: "retour . planche" auto "titre perso planche" auto "plus perso planche" 1fr / minmax(0, 1fr) 232px 540px; column-gap: 18px; max-width: calc(var(--large) + 48px); margin: 0 auto; padding: 14px 24px 0; }
+.t-retour { grid-area: retour; justify-self: start; display: inline-flex; align-items: center; gap: 6px; min-height: 46px; margin-left: -5px; color: var(--encre); font-size: 1.03rem; font-weight: 600; text-underline-offset: 4px; }
+.t-retour .ico { width: 20px; height: 20px; } .t-retour:hover { color: var(--encre); text-decoration-thickness: 3px; }
+.t-titre { grid-area: titre; min-width: 0; padding-top: 6px; }
+.t-titre h1 { margin: 0 0 12px; color: var(--encre); font-size: 4rem; line-height: 1; letter-spacing: -0.03em; overflow-wrap: normal; }
+.t-titre h1.long { font-size: 2.9rem; } .t-titre h1.tres-long { font-size: 2.3rem; line-height: 1.04; letter-spacing: -0.022em; }
+.t-titre h1:focus { outline: 0; }
+.t-titre p { max-width: 24em; margin: 0; font-size: 1.16rem; font-weight: 600; line-height: 1.4; text-wrap: pretty; }
+.t-plus { grid-area: plus; display: flex; flex-wrap: wrap; align-content: start; gap: 12px; padding: 22px 0 84px; }
+.t-plus .bouton { margin: 0; }
+/* Le compagnon, debout sur le sol, un pied devant la planche. Avant qu'il bouge (compagnon-vivant.js), son image fixe, à la même place ;
+   l'élève en a un autre, ou lui a mis une monture (html[data-perso], fond.js) : la place reste vide le temps qu'il arrive. */
+.t-salle .tete-compagnon { grid-area: perso; z-index: 3; align-self: end; width: 262px; margin: 0 -26px 16px 0; }
+.t-salle .tete-compagnon svg.diosl, .t-salle .tete-compagnon svg { display: block; width: 100%; height: auto; overflow: visible; }
+html[data-perso] img.tete-compagnon[data-debout] { visibility: hidden; }
+
+/* ---------- 2. La planche ---------- */
+.t-planche { grid-area: planche; position: relative; z-index: 2; align-self: start; margin: 8px 0 68px; background: var(--carte); color: var(--texte); border-radius: 26px; }
+.t-planche::before, .t-planche::after { content: ""; position: absolute; z-index: -1; left: 50%; background: var(--nuit); }
+.t-planche::before { top: 100%; width: 18px; height: 40px; margin-left: -9px; }
+.t-planche::after { top: calc(100% + 32px); width: 200px; height: 12px; margin-left: -100px; border-radius: 8px; }
+.t-ecran { height: 236px; border-radius: 26px 26px 0 0; }
+.t-faire { padding: 16px 24px 24px; }
+.t-rang { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; font-family: var(--titre); }
+.t-rang b { font-size: 1.5rem; font-weight: 900; line-height: 1.15; letter-spacing: -0.015em; }
+.t-rang strong { font-size: 1.9rem; font-weight: 900; line-height: 1; white-space: nowrap; font-variant-numeric: lining-nums tabular-nums; }
+.t-ligne { display: flex; align-items: center; gap: 14px; margin: 10px 0 8px; }
+.t-barre { display: block; flex: 1; height: 14px; overflow: hidden; background: var(--creux); border-radius: 99px; }
+.t-barre i { display: block; height: 100%; background: var(--or); border-radius: 99px; transition: width 200ms var(--sortie); }
+/* un thème de vingt questions : une case par question, verte juste, rouge à refaire */
+.t-carres { flex: 1; display: grid; grid-template-columns: repeat(10, 1fr); gap: 5px; }
+.t-carres i { height: 17px; background: var(--creux); border-radius: 5px; } .t-carres .j { background: #2f9e62; } .t-carres .f { background: #d65a4c; }
+.t-dit { margin: 0; color: var(--doux); font-size: 1rem; line-height: 1.4; text-wrap: pretty; }
+.t-plein { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: 100%; margin: 15px 0 0; padding: 12px 16px 13px; text-align: center; }
+.t-plein b { font-size: 1.4rem; line-height: 1.15; } .t-plein small { font: 500 1rem/1.3 var(--corps); letter-spacing: 0; }
+/* l'étui légendaire d'un gros thème : au bout de la barre, comme une mission */
+.t-coffre { flex: none; display: grid; width: 60px; height: 52px; } .t-coffre .etui-bouton { width: 60px; height: 52px; } .t-coffre .icone-etui { width: 54px; } .t-coffre .etui-bouton[data-etat="pret"] .icone-etui { width: 66px; }
+
+/* ---------- 3. Les images : un dessin (.objet) garde toute sa hauteur, son fond déborde sur les côtés ; une photo, dessinée dessus ou non (.plein), remplit le cadre ---------- */
+.t-ecran, .t-vue { position: relative; overflow: hidden; background: #143775; }
+:is(.t-ecran, .t-vue) img { display: block; width: 100%; height: 100%; object-fit: cover; }
+:is(.t-ecran, .t-vue) > svg { position: absolute; top: 0; height: 100%; }
+:is(.t-ecran, .t-vue) > .plein { left: 0; width: 100%; } :is(.t-ecran, .t-vue) > .objet { left: 50%; width: auto; aspect-ratio: 240 / 150; transform: translateX(-50%); overflow: visible; }
+
+/* ---------- 4. Les cases ---------- */
+.t-large { max-width: calc(var(--large) + 48px); margin: 0 auto; padding: 0 24px 56px; }
+.partie { padding-top: 46px; }
+.partie h2 { margin: 0 0 20px; font-size: 2.45rem; }
+/* trois par ligne ; s'il en reste deux, elles se partagent la dernière ligne ; une case seule prend toute la largeur */
+.cases { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 18px; margin: 0; padding: 0; list-style: none; }
+.cases li { position: relative; display: grid; grid-column: span 2; margin: 0; }
+.cases li:nth-last-child(2):nth-child(3n + 1), .cases li:nth-last-child(2):nth-child(3n + 1) + li { grid-column: span 3; }
+.case { display: flex; flex-direction: column; overflow: hidden; color: var(--texte); text-decoration: none; background: var(--carte); border: 2px solid var(--trait-or); border-bottom-width: 8px; border-radius: 22px; transition: transform var(--vite); }
+.case:hover { color: var(--texte); transform: translateY(-3px); } .case:active { transform: translateY(2px); }
+.case:focus-visible { outline: 3px solid var(--or); outline-offset: 3px; }
+.t-vue { display: block; flex: none; height: 172px; }
+.mots { display: flex; flex: 1; flex-direction: column; min-width: 0; padding: 14px 18px 15px; }
+.mots b { font-family: var(--titre); font-size: 1.42rem; font-weight: 900; line-height: 1.12; letter-spacing: -0.018em; text-wrap: balance; }
+.mots small { color: var(--doux); font-size: 1rem; line-height: 1.35; } .mots b + small { margin-top: 6px; }
+.t-avance { display: grid; gap: 7px; margin-top: auto; padding-top: 14px; } .t-avance .t-barre { height: 12px; }
+li:has(> .t-coin) .t-avance { padding-right: 70px; }
+.t-coin { position: absolute; right: 12px; bottom: 21px; } .t-coin .etui-bouton[data-etat="eu"] { pointer-events: none; }
+.case.fini { background: #e2f5e9; border-color: #2c9a63; } .case.fini .t-barre i { background: #2c9a63; } .case.fini small { color: var(--vert-mot); font-weight: 600; }
+li:has(> .fini) { --sous-icone: #e2f5e9; }
+@media (min-width: 721px) {
+  .cases li:only-child { grid-column: 1 / -1; } .cases li:only-child .case { flex-direction: row; } .cases li:only-child .t-vue { width: 34%; }
+  .cases li:only-child .mots { justify-content: center; padding: 18px 26px; } .cases li:only-child .mots b { font-size: 1.7rem; } .cases li:only-child .t-avance { margin-top: 0; max-width: 420px; }
 }
-@media(prefers-reduced-motion:reduce){:is(#theme,#auteurs) *{transition:none!important}}
+
+/* ---------- 5. Relire avec les réponses, le bas de page, les auteurs ---------- */
+.relire:empty { display: none; }
+.relire { display: grid; gap: 14px; padding-top: 46px; max-width: 860px; }
+.relire h2 { margin: 0 0 4px; font-size: 2.45rem; } .relire h2:focus { outline: 0; }
+.relire article { display: grid; gap: 9px; padding: 17px 20px 18px; background: var(--carte); border: 2px solid var(--bord); border-bottom-width: 6px; border-radius: 20px; }
+.relire :is(h3, p, ul) { margin: 0; } .relire h3 { font-size: 1.2rem; font-weight: 900; line-height: 1.3; }
+.relire ul { display: grid; gap: 5px; padding: 0; list-style: none; } .relire li { padding: 7px 13px; color: var(--doux); background: var(--fond); border-radius: 11px; line-height: 1.4; }
+.relire .r { color: var(--vert-mot); font-weight: 700; background: var(--vert-fond); }
+.note { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 40px; margin-top: 44px; padding-top: 18px; border-top: 2px solid var(--bord); color: var(--doux); font-size: 0.95rem; line-height: 1.5; }
+.note p { flex: 1 1 520px; max-width: 78ch; margin: 0; } .note a { display: inline-flex; align-items: center; min-height: 44px; }
+#listecredits { margin: 0; padding: 34px 0 0 20px; overflow-wrap: anywhere; } #listecredits li { padding: 6px 0; } #listecredits a { padding: 4px 0; }
+@media (min-width: 900px) { #listecredits { columns: 2; column-gap: 48px; } #listecredits li { break-inside: avoid; } }
+/* la page des auteurs : pas de planche, le compagnon à droite */
+.t-simple .t-dedans { grid-template: "retour perso" auto "titre perso" 1fr / minmax(0, 1fr) 250px; min-height: 270px; } .t-simple .t-titre { padding-bottom: 90px; } .t-simple .t-titre p { max-width: 38em; } .t-simple .tete-compagnon { width: 176px; margin-right: 0; }
+
+/* « Vous êtes prof ? » et « Packs » (fond.js) : pas sur ces pages. « Espace prof » reste, posé sur le mur, sauf au téléphone (comme qcm.css) */
+body > :is(.lien-prof:not(.espace-prof), .lien-pack) { display: none; }
+body > .lien-prof.espace-prof { position: absolute; z-index: 6; top: calc(var(--tete) + 10px); right: max(24px, 50% - var(--large) / 2); margin: 0; }
+body:has(> .espace-prof) .t-planche { margin-top: 58px; }
+
+/* ---------- 6. Écran étroit, tablette, téléphone ---------- */
+@media (max-width: 1180px) { .t-dedans { grid-template-columns: minmax(0, 1fr) 170px 440px; } .t-salle .tete-compagnon { width: 190px; margin-right: -20px; } .t-titre h1 { font-size: 3.2rem; } .t-titre h1.long { font-size: 2.3rem; } .t-titre h1.tres-long { font-size: 1.9rem; } }
+@media (max-width: 1000px) { .t-dedans { grid-template: "retour planche" auto "titre planche" auto "plus planche" auto "perso planche" 1fr / minmax(0, 1fr) 420px; } .t-plus { padding-bottom: 14px; } .t-salle .tete-compagnon { justify-self: center; width: 150px; margin: 0 0 16px; } .t-vue { height: 140px; } .mots b { font-size: 1.24rem; } }
+@media (max-width: 720px) {
+  .t-salle::after { display: none; }
+  .t-dedans { grid-template: "retour retour" auto "titre perso" auto "planche planche" auto "plus plus" auto / minmax(0, 1fr) 84px; column-gap: 12px; padding: 0 16px 16px; }
+  .t-retour { min-height: 44px; font-size: 1rem; }
+  .t-titre { align-self: center; padding: 0 0 12px; } .t-titre h1 { margin-bottom: 6px; font-size: 2.2rem; } .t-titre h1.long { font-size: 1.85rem; } .t-titre h1.tres-long { font-size: 1.55rem; }
+  .t-titre p { font-size: 1rem; line-height: 1.35; }
+  .t-salle .tete-compagnon { align-self: end; width: 84px; margin: 0 0 -5px; }
+  .t-planche { margin: 0; border-radius: 18px; } .t-planche::before, .t-planche::after { display: none; }
+  .t-ecran { height: 38vw; border-radius: 18px 18px 0 0; }
+  .t-faire { padding: 11px 15px 16px; } .t-rang b { font-size: 1.25rem; } .t-rang strong { font-size: 1.4rem; }
+  .t-ligne { margin: 6px 0; } .t-barre { height: 12px; } .t-dit { font-size: 0.97rem; } .t-plein { margin-top: 11px; padding: 10px 14px 11px; } .t-plein b { font-size: 1.25rem; } .t-plein small { font-size: 0.97rem; }
+  .t-coffre, .t-coffre .etui-bouton { width: 48px; height: 44px; } .t-coffre .icone-etui { width: 42px; } .t-coffre .etui-bouton[data-etat="pret"] .icone-etui { width: 50px; }
+  .t-plus { gap: 10px; padding: 14px 0 4px; } .t-plus .bouton { flex: 1 1 auto; justify-content: center; padding-left: 10px; padding-right: 10px; font-size: 1rem; text-align: center; }
+  .t-plus:empty { display: none; }
+  .t-large { padding: 0 16px 34px; } .partie, .relire { padding-top: 24px; } .partie h2, .relire h2 { margin-bottom: 12px; font-size: 1.62rem; }
+  .cases { grid-template-columns: minmax(0, 1fr); gap: 10px; } .cases li.cases-li, .cases li { grid-column: auto !important; }
+  .case { flex-direction: row; min-height: 96px; border-bottom-width: 6px; border-radius: 18px; }
+  .t-vue { width: 112px; height: auto; } .t-vue img { height: 0; min-height: 100%; }
+  .mots { justify-content: center; padding: 10px 10px 10px 14px; } .mots b { font-size: 1.1rem; line-height: 1.14; } .mots small { font-size: 0.95rem; } .mots b + small { margin-top: 3px; }
+  .t-avance { gap: 4px; margin-top: 0; padding-top: 9px; } .t-avance .t-barre { height: 9px; }
+  li:has(> .t-coin) .t-avance { padding-right: 54px; } .t-coin { right: 8px; bottom: 12px; }
+  .relire article { padding: 14px 15px 15px; border-radius: 17px; }
+  .note { margin-top: 28px; padding-top: 14px; }
+  .t-simple .t-dedans { grid-template: "retour retour" auto "titre perso" auto / minmax(0, 1fr) 84px; min-height: 0; } .t-simple .t-titre { padding-bottom: 14px; } .t-simple .tete-compagnon { width: 84px; margin-bottom: 0; }
+  body > .lien-prof.espace-prof { display: none; } body:has(> .espace-prof) .t-planche { margin-top: 0; }
+}
+@media (max-width: 350px) { .t-vue { width: 96px; } .mots { padding-left: 11px; padding-right: 9px; } .mots b { font-size: 1.02rem; } }
+
+/* ---------- 7. Le fond sombre ---------- */
+@media screen {
+  html[data-fond="nuit"] .case.fini { background: var(--vert-fond); } html[data-fond="nuit"] li:has(> .fini) { --sous-icone: #1c3b34; }
+}
+@media (prefers-reduced-motion: reduce) { .case, .t-barre i { transition: none; } }

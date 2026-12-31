@@ -15,7 +15,7 @@ html[data-cote="licence"][data-fond="nuit"] {
   --or-vif: #7cc4ff; --sol: #0f2143; --sol-clair: #3f77bd; --or: #8ccbff; --or-clair: #b5ddff; --or-rgb: 124, 196, 255; --or-fond: rgba(124, 196, 255, 0.14); --miel: #14305f; --trait-or: #3d5c96; --or-pale: #1b3160; --lettre: #24407a;
 }
 /* :not(#_) : la règle de style.css (partie 17) compte un identifiant dans sa liste, il en faut un ici pour passer devant */
-html[data-cote="licence"][data-fond="nuit"] :is(.entete, .salle, .barre-serie, .bilan-grille .bilan, .a-faire-accueil, .fenetre):not(#_) { --or-vif: #12294f; --encre: #eef4ff; }
+html[data-cote="licence"][data-fond="nuit"] :is(.entete, .salle, .t-salle, .barre-serie, .bilan-grille .bilan, .a-faire-accueil, .fenetre):not(#_) { --or-vif: #1a3b72; --encre: #eef4ff; }
 html[data-cote="licence"][data-fond="nuit"] .cartes-pratique > a { --encre-carte: #eef4ff; --trait-carte: #3d5c96; }
 html[data-cote="licence"][data-fond="nuit"] footer { background: #081226; }
 }
@@ -42,20 +42,22 @@ main.accueil section.themes-licence { padding-top: 58px; padding-bottom: 30px; s
 .bande-pratique { scroll-margin-top: var(--tete); }
 .l-cases { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
 .l-cases li { display: grid; position: relative; margin: 0; }
-.l-coin { position: absolute; top: 10px; right: 10px; z-index: 1; display:grid; place-items:center; width:56px; height:56px; border-radius:50%; background:#fff; box-shadow:0 2px 8px #0a215066; } html[data-fond="nuit"] .l-coin { background:#1b3160; }
-.l-coin .etui-bouton { width: 56px; height: 56px; } .l-coin .etui-bouton[data-etat="eu"] { pointer-events: none; } .l-coin .icone-etui { width: 42px; } .l-coin .etui-bouton[data-etat="pret"] .icone-etui { width: 58px; }
+.l-coin { position: absolute; right: 10px; bottom: 15px; z-index: 1; display: grid; place-items: center; width: 52px; height: 48px; }
+.l-coin .etui-bouton { width: 52px; height: 48px; } .l-coin .etui-bouton[data-etat="eu"] { pointer-events: none; } .l-coin .icone-etui { width: 44px; } .l-coin .etui-bouton[data-etat="pret"] .icone-etui { width: 56px; }
+.l-case:has(+ .l-coin) :is(small, .l-jauge) { margin-right: 50px; }
 .l-case { display: flex; flex-direction: column; overflow: hidden; color: var(--texte); text-decoration: none; background: var(--carte); border: 2px solid var(--trait-or); border-bottom-width: 8px; border-radius: 22px; transition: transform var(--vite); }
 .l-case:hover { transform: translateY(-3px); } .l-case:active { transform: translateY(2px); }
 .l-case:focus-visible { outline: 3px solid var(--or); outline-offset: 3px; }
-.l-vue { display: block; height: 138px; overflow: hidden; background: #050f26; }
+.l-vue { display: block; height: 150px; overflow: hidden; background: #050f26; }
 .l-vue :is(svg, img) { display: block; width: 100%; height: 100%; object-fit: cover; }
 .l-mots { display: flex; flex: 1; flex-direction: column; padding: 13px 16px 15px; }
 .l-mots b { font-family: var(--titre); font-size: 1.62rem; line-height: 1.1; font-weight: 900; letter-spacing: -0.02em; }
 .l-quoi { margin: 5px 0 12px; font-size: 0.97rem; font-weight: 600; line-height: 1.35; }
 .l-mots small { margin-top: auto; font-size: 0.97rem; line-height: 1.35; color: var(--doux); }
-.l-jauge { display: block; height: 7px; margin-top: 7px; overflow: hidden; border-radius: 99px; background: var(--creux); } .l-jauge i { display: block; height: 100%; background: var(--or); }
-.l-note { max-width: 75ch; margin: 26px 0 0; font-size: 0.98rem; color: var(--doux); }
-.l-note a { display: inline-block; padding: 9px 0; }
+.l-jauge { display: block; height: 10px; margin-top: 8px; overflow: hidden; border-radius: 99px; background: var(--creux); } .l-jauge i { display: block; height: 100%; background: var(--or); }
+/* tout en bas : le rôle de l'opticien, et les auteurs des photos de la page */
+.l-note { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 48px; max-width: calc(var(--large) + 48px); margin: 0 auto; padding: 24px 24px 28px; font-size: 0.95rem; line-height: 1.5; color: var(--doux); }
+.l-note p { margin: 0; padding: 6px 0; } .l-note p:first-child { flex: 1 1 420px; max-width: 62ch; } .l-note a { display: inline-block; padding: 10px 0; }
 @media (max-width: 1120px) and (min-width: 721px) {
   .l-cases { gap: 10px; } .l-vue { height: 100px; } .l-mots { padding: 11px 11px 13px; } .l-mots b { font-size: 1.25rem; } .l-quoi { font-size: 0.93rem; } .l-mots small { font-size: 0.93rem; }
 }
@@ -64,8 +66,9 @@ main.accueil section.themes-licence { padding-top: 58px; padding-bottom: 30px; s
   .themes-licence .titre-bloc { margin-bottom: 10px; }
   .l-cases { grid-template-columns: minmax(0, 1fr); gap: 9px; }
   .l-case { flex-direction: row; align-items: stretch; min-height: 78px; border-bottom-width: 6px; border-radius: 17px; }
-  .l-coin { top: 50%; right: 9px; transform: translateY(-50%); box-shadow: none; } .l-case:has(+ .l-coin) .l-mots { padding-right: 70px; }
+  .l-coin { top: 0; bottom: 6px; right: 9px; height: auto; align-content: center; } .l-case:has(+ .l-coin) .l-mots { padding-right: 68px; } .l-case:has(+ .l-coin) :is(small, .l-jauge) { margin-right: 0; }
   .l-vue { flex: none; width: 112px; height: auto; } .l-vue :is(svg, img) { min-height: 100%; height: 0; }
-  .l-mots { justify-content: center; padding: 9px 13px 10px; }
-  .l-mots b { font-size: 1.3rem; } .l-quoi { display: none; } .l-mots small { margin: 3px 0 0; font-size: 0.96rem; }
+  .l-mots { justify-content: center; padding: 9px 13px 10px; } .l-note { padding: 12px 16px 18px; }
+  .l-mots b { font-size: 1.3rem; } .l-jauge { height: 9px; margin-top: 6px; } .l-quoi { display: none; } .l-mots small { margin: 3px 0 0; font-size: 0.96rem; }
 }
+@media (max-width: 350px) { .l-vue { width: 94px; } .l-case:has(+ .l-coin) .l-mots { padding-right: 62px; } }
