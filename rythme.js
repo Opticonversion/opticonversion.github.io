@@ -15,6 +15,12 @@
 // (du lundi au dimanche) est pardonné tout seul. Jamais de reproche : une série tombée repart.
 // =====================================================================
 
+// Le côté Licence pro (html[data-cote="licence"] : licence.html et licence-qcm.html, 31 déc. 2026) a les mêmes écrans que le BTS.
+// Ses séances sont dans licence-qcm.html, ce qui est à revoir vient de licence-suivi.js ; pas de jury, d'écrits en mai, d'Atelier,
+// d'examen blanc ni de plan. La série de jours, l'objectif, les missions et les étuis sont les mêmes des deux côtés.
+const COTE_LICENCE = document.documentElement.dataset.cote === "licence";
+const PAGE_SEANCE = COTE_LICENCE ? "licence-qcm.html" : "qcm.html";
+
 const OBJECTIFS = [5, 10, 20];
 const TAILLE_CINQ_MINUTES = 5;               // une question prend environ une minute
 // Les matières proposées avant une séance : [code, nom court, nom complet], dans l'ordre de ce qui rapporte le plus
@@ -233,6 +239,7 @@ function phraseSerie(r) {
 // Questions ratées aujourd'hui (chacune une fois, même refaite) : elles reviennent demain dans « À revoir ».
 // Lu dans « revisions » (essentiel.js) : une erreur y écrit { n: 0, t: heure } ; l'entraînement n'y va pas.
 function aRevoirDuJour() {
+  if (COTE_LICENCE) return Object.values(Licence.lire().rev).filter(e => e[0] === 0 && e[1] === Licence.jour(1)).length;
   if (typeof lireRevisions !== "function") return 0;
   const auj = rythmeCle(rythmeMidi(0));
   return Object.values(lireRevisions()).filter(e => e && e.n === 0 && e.t && rythmeCle(new Date(e.t)) === auj).length;
@@ -378,7 +385,9 @@ function phraseDioSL(situation, valeurs) {
   const versions = (PHRASES_DIOSL[situation] || []).map((t, i) => [t, i])
     .filter(([t]) => (t.match(/\{\w+\}/g) || []).every(r => { const v = valeurs[r.slice(1, -1)]; return v !== undefined && v !== null && v !== ""; }))
     // {?nom} : version dite seulement si nom est vrai (« questions ratées au chaud » : seulement s'il y en a)
-    .filter(([t]) => (t.match(/\{\?\w+\}/g) || []).every(r => !!valeurs[r.slice(2, -1)]));
+    .filter(([t]) => (t.match(/\{\?\w+\}/g) || []).every(r => !!valeurs[r.slice(2, -1)]))
+    // Licence pro : ni BTS, ni jury, ni mois de mai ; « au-dessus de 8 » seulement pour une série de 10
+    .filter(([t]) => !COTE_LICENCE || (!/BTS|jury|en mai/.test(t) && (valeurs.total === 10 || !t.includes("au-dessus de 8"))));
   if (!versions.length) return null;
   const b = lireBulles(), der = (b.der || {})[situation];
   const possibles = versions.length > 1 ? versions.filter(([, i]) => i !== der) : versions;
@@ -400,7 +409,7 @@ function pseudoBulle() {
 function phraseCourteSeance() {
   const r = calculerRythme(), a = r.aujourdhui, reste = Math.max(1, a.objectif - a.n);
   let dues = 0;
-  try { dues = typeof questionsARevoir === "function" ? questionsARevoir().length : 0; } catch (e) {}
+  try { dues = COTE_LICENCE ? Licence.aRevoir().length : typeof questionsARevoir === "function" ? questionsARevoir().length : 0; } catch (e) {}
   if (a.n > 0) return "Encore " + reste + (reste > 1 ? " questions" : " question") + " et ta séance est faite.";
   if (dues) return dues > reste ? "On commence par tes questions à revoir." : dues > 1 ? "J'ai glissé tes " + dues + " questions à revoir dedans." : "J'ai glissé ta question à revoir dedans.";
   return reste + " questions et ta flamme " + (r.serie > 0 ? "tient." : "s'allume.");
@@ -422,7 +431,7 @@ function phraseAccueilDuJour(court) {
   if (r.repart) return phraseDioSL("serie-cassee");
   if (court) return phraseCourteSeance();
   let ratees = 0;
-  try { ratees = typeof nombreARevoir === "function" ? nombreARevoir() : 0; } catch (e) {}
+  try { ratees = COTE_LICENCE ? Licence.aRevoir().length : typeof nombreARevoir === "function" ? nombreARevoir() : 0; } catch (e) {}
   return phraseDioSL("accueil", { objectif: lireObjectif() || OBJECTIFS[1], ratees });
 }
 // La phrase de l'écran de la flamme : un palier (3, 7, 30, 100 jours), ou la série qui repart ; sinon null
@@ -474,7 +483,7 @@ function afficherBulleAccueil() {
   // Dans la salle (index.html) : le compagnon est à gauche de la planche, sa bulle au-dessus de lui (à côté, au téléphone)
   const place = document.getElementById("salle-gauche"), bulle = document.getElementById("salle-bulle");
   // Pas pour le nouvel élève (le démarrage le présente) ni pour qui n'a encore jamais répondu
-  if (!place || !bulle || !bulle.hidden || document.documentElement.dataset.accueil === "premier" || !Object.keys(reponsesParJour()).length) return;
+  if (!place || !bulle || !bulle.hidden || document.documentElement.dataset.accueil === "premier" || !(COTE_LICENCE ? Licence.commence() : Object.keys(reponsesParJour()).length)) return;
   const texte = phraseAccueilDuJour(!!ecranJour);
   if (!texte) return;
   bulle.hidden = false;
@@ -486,15 +495,16 @@ function afficherBulleAccueil() {
 // ---------------- Missions du jour ----------------
 // Trois petites missions, les mêmes chaque jour, un étui surprise au bout de chacune (24 déc. 2026 ; « Récite
 // 2 définitions » retirée le même jour). Combien il en faut et où en est l'élève : etuis.js (CIBLES, comptesDuJour).
-const ICONES_MISSION = { juste: "qcm", atelier: "traces", affilee: "flamme", fait: "valide" };   // dessins : .d-… (style.css)
+const ICONES_MISSION = { juste: "qcm", atelier: COTE_LICENCE ? "photos" : "traces", affilee: "flamme", fait: "valide" };   // dessins : .d-… (style.css, licence-onglets.css)
 function missionsDuJour() {
   if (typeof Etuis === "undefined") return [];
   const n = Etuis.comptesDuJour(), cible = Etuis.CIBLES;
   const toutes = [
     // lien : où mène la ligne (demandé par David le 11 déc. 2026) ; va : ce que le lecteur d'écran en dit
-    { id: "juste", texte: "Réponds juste à " + cible.juste + " questions", lien: "qcm.html#seance", va: "lance une série de questions" },
-    { id: "atelier", texte: "Réussis 1 niveau de l'Atelier", lien: "traces.html#suivant", va: "ouvre ton prochain niveau de l'Atelier" },
-    { id: "affilee", texte: cible.affilee + " bonnes réponses d'affilée", lien: "qcm.html#seance", va: "lance une série de questions" }
+    { id: "juste", texte: "Réponds juste à " + cible.juste + " questions", lien: PAGE_SEANCE + "#seance", va: "lance une série de questions" },
+    COTE_LICENCE ? { id: "atelier", texte: "Finis une série de photos", lien: PAGE_SEANCE + "#vimoc", va: "lance une série de photos" }
+      : { id: "atelier", texte: "Réussis 1 niveau de l'Atelier", lien: "traces.html#suivant", va: "ouvre ton prochain niveau de l'Atelier" },
+    { id: "affilee", texte: cible.affilee + " bonnes réponses d'affilée", lien: PAGE_SEANCE + "#seance", va: "lance une série de questions" }
   ];
   return toutes.map(x => Object.assign(x, { n: n[x.id], cible: cible[x.id], faite: n[x.id] >= cible[x.id] }));
 }
@@ -601,7 +611,7 @@ function creerObjectifSerie(n, changer) {
 // qcm.html garde la série par thème, le cas ou l'entraînement laissé en cours (localStorage « reprise »,
 // même contenu que la place gardée pour l'onglet, avec l'épreuve, le titre et l'heure). L'accueil le propose 7 jours.
 function lireReprise() {
-  const p = Coffre.lireJson("reprise");
+  const p = COTE_LICENCE ? Licence.lire().enCours || {} : Coffre.lireJson("reprise");
   if (!p.adresse || !Array.isArray(p.ids) || !(p.numero > 0) || p.numero >= p.ids.length) return null;
   if (!(Date.now() - (p.t || 0) < 7 * 86400000)) return null;
   return p;
@@ -611,19 +621,19 @@ function creerCarteReprise() {
   if (!p) return null;
   const a = document.createElement("a");
   a.className = "reprise";
-  a.href = "qcm.html" + p.adresse;
+  a.href = PAGE_SEANCE + p.adresse;
   if (p.epreuve) a.dataset.epreuve = p.epreuve;
   const m = MATIERES_SEANCE.find(x => x[0] === p.epreuve);
   const le = new Date(p.t); le.setHours(12, 0, 0, 0);
-  const ecart = Math.round((rythmeMidi(0) - le) / 86400000);
+  const ecart = Math.round((rythmeMidi(0) - le) / 86400000), ou = (p.photos ? "photo " : "question ") + (p.numero + 1) + " sur " + p.ids.length;
   const quand = ecart <= 0 ? "tout à l'heure" : ecart === 1 ? "hier" : "il y a " + ecart + " jours";
   a.innerHTML = '<span class="reprise-texte"><small></small><strong></strong><span class="reprise-ou"></span></span><span class="reprise-bouton" aria-hidden="true">Reprendre</span>' +
     '<span class="reprise-barre" aria-hidden="true"><i></i></span>';
   a.querySelector("small").textContent = "Tu t'étais arrêté ici, " + quand;
   a.querySelector("strong").textContent = p.titre || "Ta série";
-  a.querySelector(".reprise-ou").textContent = (m ? m[1] + " · " : "") + "question " + (p.numero + 1) + " sur " + p.ids.length;
+  a.querySelector(".reprise-ou").textContent = (m ? m[1] + " · " : "") + ou;
   a.querySelector(".reprise-barre i").style.width = Math.round(p.numero / p.ids.length * 100) + "%";
-  a.setAttribute("aria-label", "Reprendre " + (p.titre || "ta série") + (m ? ", " + m[2] : "") + ", question " + (p.numero + 1) + " sur " + p.ids.length);
+  a.setAttribute("aria-label", "Reprendre " + (p.titre || "ta série") + (m ? ", " + m[2] : "") + ", " + ou);
   return a;
 }
 
@@ -1162,7 +1172,7 @@ function creerOutilDuJour(d, apresFermeture) {
 // porte le bouton or ; les jours où c'est le tour du compte, sa proposition est sous les boutons, discrète.
 function ecranDuJourVoulu() {
   if (document.documentElement.dataset.accueil === "premier" || typeof QUESTIONS === "undefined") return false;
-  if (bilanQuestions(QUESTIONS).faites === 0 || premierJourDeRevision()) return false;
+  if (!(COTE_LICENCE ? Licence.commence() : bilanQuestions(QUESTIONS).faites) || premierJourDeRevision()) return false;
   return !calculerRythme().aujourdhui.atteint && !seancePassee();
 }
 // Le salut de l'accueil, sur deux lignes si l'élève a un pseudo (« On continue, » / « Léa ? »), pseudo long plus petit
@@ -1222,14 +1232,14 @@ function preparerEcranDuJour(el) {
   ecrireTitreSalut(el.querySelector("h1"), "On continue", pseudoBulle(), "\u00a0?");
   dessinerSemaineAccueil(document.getElementById("ecran-jour-semaine"), r);
   const reste = Math.max(1, a.objectif - a.n), sous = el.querySelector(".sous-titre");
-  const dues = typeof nombreARevoir === "function" ? Math.min(nombreARevoir(), reste) : 0;
+  const dues = COTE_LICENCE ? Math.min(Licence.aRevoir().length, reste) : typeof nombreARevoir === "function" ? Math.min(nombreARevoir(), reste) : 0;
   sous.innerHTML = "<b></b><span></span>";
   sous.firstChild.textContent = (a.n > 0 ? "Encore " : "") + reste + (reste > 1 ? " questions" : " question");
   sous.lastChild.textContent = (dues ? ", dont " + dues + " à revoir" : "") + (a.n > 0 ? " pour ton objectif." : " aujourd'hui.");
   const lancer = form.querySelector('button[type="submit"]');
   form.addEventListener("submit", e => {
     e.preventDefault();
-    location.href = "qcm.html#seance";
+    location.href = PAGE_SEANCE + "#seance";
   });
   el.querySelector("#ecran-jour-passer").addEventListener("click", () => {
     passerSeance(true);
@@ -1241,6 +1251,7 @@ function preparerEcranDuJour(el) {
     const titre = document.querySelector(".hero h1");
     if (titre) { titre.tabIndex = -1; titre.focus({ preventScroll: true }); }
   });
+  if (COTE_LICENCE) return true;                      // les propositions ci-dessous parlent du BTS et de son compte
   // « Continuer » reste TOUJOURS le seul bouton or, en premier. Dessous, la proposition du jour : l'examen blanc du plan
   // (près des écrits, une carte à bouton contour), sinon un outil à découvrir ou le compte, en ligne discrète.
   // (ces deux zones sont sous la planche, avec les missions ; elles partent avec l'écran du jour, accueil.css)
@@ -1366,8 +1377,8 @@ function afficherCarteJour(el, options) {
       if (titre) { titre.tabIndex = -1; titre.focus({ preventScroll: true }); }
     };
     // L'outil du jour (Atelier au 3e jour, définitions au 4e) passe avant la proposition de compte
-    dec = window.decouverteDejaMontree ? null : decouverteDuJour();
-    if (!dec) inv = invitationDuMoment("accueil");
+    dec = window.decouverteDejaMontree || COTE_LICENCE ? null : decouverteDuJour();
+    if (!dec && !COTE_LICENCE) inv = invitationDuMoment("accueil");
     const enTete = inv ? creerInvitationCompte(inv, true, apresFermeture) : dec ? creerDecouverte(dec, apresFermeture) : ligneRecap();
     // Séance faite : le bilan du jour d'abord, l'outil à découvrir ensuite
     if (enTete && a.atteint && dec) apresBilan = enTete;
@@ -1417,7 +1428,7 @@ function afficherCarteJour(el, options) {
       a.justes + (a.justes > 1 ? " justes" : " juste") + " sur " + a.n + "."
     : "");                                   // séance pas commencée : le nombre de questions se choisit juste en dessous
   // Des réponses fausses aujourd'hui : un lien pour les refaire tout de suite (elles reviennent aussi demain)
-  if (a.faux && idsRatesDuJour().length) {
+  if (!COTE_LICENCE && a.faux && idsRatesDuJour().length) {
     detail.append(" ");
     const lien = creer("a", "jour-erreurs", "Revoir mes erreurs");
     lien.href = "qcm.html#erreurs-du-jour";
@@ -1484,7 +1495,7 @@ function afficherCarteJour(el, options) {
   let suite = null;
   if (a.atteint) {
     const action = creer("a", "bouton secondaire jour-action");
-    action.href = "qcm.html#cinq-minutes";
+    action.href = PAGE_SEANCE + "#cinq-minutes";
     const ico = creer("span", "ico i-chrono");
     ico.setAttribute("aria-hidden", "true");
     action.append(ico, "5 minutes de plus");
@@ -1515,7 +1526,7 @@ function afficherCarteJour(el, options) {
     const action = creer("a", (options.profil ? "bouton secondaire" : "bouton") + " jour-action", a.n > 0 ? "Reprendre ma séance" : "Commencer ma séance");
     const majMatiere = () => {
       const code = matiereSeance(el.dataset.matiere);
-      action.href = "qcm.html#seance" + (code ? "/" + code : "");
+      action.href = PAGE_SEANCE + "#seance" + (code ? "/" + code : "");
     };
     choixMatiere.addEventListener("change", () => { el.dataset.matiere = choixMatiere.value; majMatiere(); });
     majMatiere();
@@ -1525,19 +1536,19 @@ function afficherCarteJour(el, options) {
       rafraichir(".jour-passer");
       if (!options.profil && typeof window.majHautAccueil === "function") window.majHautAccueil();
     }));
-    suite.append(question, actions);
+    suite.append(...(COTE_LICENCE ? [] : [question]), actions);      // la licence mélange toujours ses matières
   }
   el.appendChild(ligne);
   if (apresBilan) el.appendChild(apresBilan);
   // Le plan de la semaine (dès le 2e jour de révision), avant les choix de la séance
-  const blocPlan = creerLignePlan(options.profil);
+  const blocPlan = COTE_LICENCE ? null : creerLignePlan(options.profil);
   if (blocPlan) el.appendChild(blocPlan);
   if (suite) el.appendChild(suite);
 
   if (options.profil) el.appendChild(creer("p", "jour-legende", "Lentille éclairée\u00a0: objectif atteint. En pointillé\u00a0: jour de pause, pris tout seul une fois par semaine. Le rayon traverse les jours de ta série."));
 
   // Compte à rebours et rythme conseillé
-  const ex = calculerExamen(), phrase = phraseExamen(ex);
+  const ex = COTE_LICENCE ? null : calculerExamen(), phrase = ex && phraseExamen(ex);
   if (phrase) {
     const p = creer("p", "jour-examen");
     if (phrase.fort) p.appendChild(creer("b", "", phrase.fort));
@@ -1549,7 +1560,7 @@ function afficherCarteJour(el, options) {
   }
 
   // Objectif atteint et pas encore de rappel : une ligne qui mène au rappel du profil
-  if (!options.profil && a.atteint && !lireRappel() && !inv && !dec && invitationLibre("rappel")) {
+  if (!COTE_LICENCE && !options.profil && a.atteint && !lireRappel() && !inv && !dec && invitationLibre("rappel")) {
     const p = creer("p", "jour-legende jour-rappel");
     const lien = creer("a", "", "Mettre un rappel chaque jour dans ton agenda");
     lien.href = "compte.html#rappel";

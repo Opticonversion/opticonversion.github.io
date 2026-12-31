@@ -588,12 +588,12 @@
   // d'une série, l'Atelier à la fin d'un niveau (traces.js), le banc d'optique pour la secrète (banc.js).
   document.addEventListener("DOMContentLoaded", () => {
     const page = (location.pathname.split("/").pop() || "index.html").toLowerCase();
-    if (!["index.html", "definitions.html", "traces.html", "compte.html"].includes(page)) return;
+    if (!["index.html", "licence.html", "definitions.html", "traces.html", "compte.html"].includes(page)) return;
     if (page === "index.html" && document.documentElement.dataset.accueil === "premier") return;   // tout premier écran
     if (page === "traces.html" && /^#U\d+-\d+/.test(location.hash)) return;                        // un niveau ouvert
     // Définitions : pas par-dessus une carte si l'élève a déjà touché « Réviser »
     const liste = page === "definitions.html" && document.getElementById("ecran-liste");
-    verifierEtMontrer(page === "index.html" ? 1200 : 700, liste ? () => !liste.hidden : null);
+    verifierEtMontrer(page === "index.html" || page === "licence.html" ? 1200 : 700, liste ? () => !liste.hidden : null);
   });
   window.addEventListener("resize", () => { if (S) { k = echelle(); S.scene.style.transform = "translate(-50%, -50%) scale(" + k + ")"; } });
 

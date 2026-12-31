@@ -251,6 +251,7 @@ const Entete = (() => {
     nav.before(loupe, Fond.creerBouton());
     const outils = nav.querySelector('a[href="calculateurs.html"]');
     if (outils) outils.before(creerPratique());
+    else if (nav.querySelector(".o-opto")) nav.append(creerPratique());      // le menu de la licence n'a pas « Outils »
     const profil = creerProfil();
     if (profil) nav.append(profil);
     // « Packs » (page de vente des PDF) : au téléphone seulement (style.css), sous l'en-tête ; sur ordinateur, il est dans le menu.
@@ -273,6 +274,8 @@ const Entete = (() => {
     petit.addEventListener("change", bientot);
     addEventListener("resize", bientot);
     addEventListener("load", bientot);
+    // Au téléphone, le haut du site s'efface pendant une série et revient au bilan : il n'y avait alors rien à mesurer
+    if (window.ResizeObserver) new ResizeObserver(bientot).observe(entete);
     if (document.fonts) document.fonts.addEventListener("loadingdone", bientot);   // pas fonts.ready : le lire suffit à tout mesurer
     bientot();
   }
@@ -436,3 +439,19 @@ const Suite = {
     document.write([...document.getElementById("suite").content.children].filter(e => Suite.apres(e) === !!fin).map(e => e.outerHTML).join("\n"));
   }
 };
+
+/* ==============================================================
+   DES RÉPONSES COURTES, DEUX PAR LIGNE (qcm.html et licence-qcm.js, une fois les réponses dans la page), sauf si un mot serait
+   coupé en deux dans sa case (« Hélicoïdale » au téléphone) : alors l'une sous l'autre. Ici, car la première question du QCM
+   se dessine avant tous les autres scripts (Apercu).
+   ============================================================== */
+function deuxParLigne(bloc) {
+  const textes = [...bloc.querySelectorAll(".choix-texte")], mots = document.createRange();
+  bloc.classList.add("choix-courts");
+  bloc.style.gridTemplateColumns = "repeat(2, minmax(0, 1fr))";      // deux cases égales, et un mot trop long dépasse au lieu d'être coupé
+  textes.forEach(e => { e.style.overflowWrap = "normal"; });
+  const trop = textes.some(e => { mots.selectNodeContents(e); return mots.getBoundingClientRect().width > e.getBoundingClientRect().width + 0.001; });
+  textes.forEach(e => { e.style.overflowWrap = ""; });
+  bloc.style.gridTemplateColumns = "";
+  bloc.classList.toggle("choix-courts", !trop);
+}

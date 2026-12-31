@@ -1,0 +1,60 @@
+/* =====================================================================
+   LES SÉRIES DE LA LICENCE PRO (licence-qcm.html), chargé après style.css, qcm.css et licence-accueil.css (qui met le site en
+   bleu). Ici : les couleurs du BTS écrites en dur dans qcm.css, la photo à reconnaître, sa deuxième question, les vignettes.
+   ===================================================================== */
+
+/* ---------- 1. Le jaune de qcm.css, en bleu ---------- */
+.difficulte-traits i { background: #cbdaf0; }
+.q-carte .choix.repondu button:not(.juste, .faux) { border-color: #d3e1f3; }
+.q-perso::after { background: #cfe2f8; }
+.gain-plus, .bilan-grille .medaille.or { background: #8ed0ff; }
+.gain-barre .neuf { background: #3f9be8; }
+@media (min-width: 721px) { .bilan-grille .bilan { border-bottom-color: #4d8fd6; } }
+@media (max-width: 720px) {
+  .suite-serie, .explication.bien .suite-serie, .explication.mal .suite-serie { border-top-color: #c9dbf0; }
+  .bilan-grille .anneau { background: conic-gradient(var(--nuit) calc(var(--p) * 1%), #c4daf3 0); }
+}
+@media screen {
+  html[data-fond="nuit"] .difficulte-traits i { background: #35507f; }
+  html[data-fond="nuit"] .q-carte .choix.repondu button:not(.juste, .faux) { border-color: #28406f; }
+  html[data-fond="nuit"] .q-perso::after { background: #1b3160; }
+}
+
+/* ---------- 2. La photo à reconnaître : à gauche, plus large que la question ; au-dessus au téléphone ---------- */
+.q-grille.avec-photo { grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); }
+.q-grille .q-dossier.q-photo { margin: 0; padding: 0; overflow: hidden; background: #050f26; border-color: #0f2c61; }
+.q-photo-cadre { position: relative; display: grid; place-items: center; width: 100%; margin: 0; padding: 0; background: none; border: 0; cursor: zoom-in; }
+.q-photo-cadre img { display: block; width: 100%; height: auto; max-height: min(64vh, 640px); object-fit: contain; }
+.q-photo-cadre svg { position: absolute; right: 10px; bottom: 10px; width: 44px; height: 44px; padding: 10px; color: #fff; background: #0f2c61; border-radius: 12px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.q-photo-cadre:focus-visible { outline: 3px solid #9ad3ff; outline-offset: -3px; }
+.q-photo figcaption { padding: 8px 16px 11px; color: #c9d8f4; font-size: 0.88rem; line-height: 1.35; }
+.l-grand { width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; background: #050f26; border: 0; cursor: zoom-out; }
+.l-grand[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); }
+.l-grand .bouton { justify-self: end; margin: 10px; }
+.l-grand img { display: block; width: 100%; height: 100%; object-fit: contain; }
+
+/* ---------- 3. Ce que dit la personne, « Tu l'envoies quand ? », la correction d'une photo ---------- */
+.l-dit { margin: 0 0 16px; padding: 11px 17px 13px; background: var(--fond-2); border-radius: 16px; font-size: 1.12rem; line-height: 1.4; }
+.l-dit b { display: block; color: var(--doux); font-family: var(--titre); font-size: 0.97rem; font-weight: 800; }
+.l-delai { margin-top: 20px; padding-top: 20px; border-top: 2px solid var(--bord); }
+.q-carte .l-question { margin: 0 0 15px; font-family: var(--titre); font-size: 1.55rem; font-weight: 900; line-height: 1.2; text-wrap: balance; }
+.q-carte .l-question:focus { outline: none; }
+.l-ligne { display: block; } .l-ligne + .l-ligne { margin-top: 9px; }
+.l-ligne b { font-family: var(--titre); font-weight: 900; }
+
+/* ---------- 4. Le bilan : la photo ratée à côté de son nom ---------- */
+.erreurs-pliees summary.avec-vignette { grid-template-columns: 78px minmax(0, 1fr) 20px; }
+.l-vignette { display: block; width: 78px; height: 56px; object-fit: cover; background: #050f26; border-radius: 10px; }
+.erreurs-pliees details > span + span { margin-top: 4px; }
+
+@media (max-width: 959px) {
+  .q-grille.avec-photo { grid-template-columns: minmax(0, 1fr); }
+  .q-photo-cadre img { max-height: 44vh; }
+}
+@media (max-width: 720px) {
+  .q-photo-cadre img { max-height: 34vh; max-height: 34svh; }
+  .q-photo figcaption { padding: 6px 13px 8px; font-size: 0.84rem; }
+  .l-dit { margin-bottom: 12px; padding: 8px 13px 10px; font-size: 1.04rem; }
+  .l-delai { margin-top: 14px; padding-top: 14px; }
+  .q-carte .l-question { margin-bottom: 11px; font-size: 1.28rem; }
+}

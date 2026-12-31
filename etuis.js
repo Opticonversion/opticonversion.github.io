@@ -7,7 +7,7 @@
 //   normal      une série finie (3 par jour), une mission du jour faite
 //   rare        3 bonnes réponses d'affilée, une fois par jour
 //   épique      un palier du mode histoire
-//   légendaire  7 jours de suite (tous les 7 jours), un gros thème fini (GROS_THEMES), un ami invité, et l'ami qui arrive
+//   légendaire  7 jours de suite (tous les 7 jours), un gros thème fini (GROS_THEMES, et Licence.COFFRES), un ami invité, et l'ami qui arrive
 //   L'Or        l'avant-veille, la veille ou le jour de l'épreuve : l'étui tombe et s'ouvre tout seul
 //
 // Rangé avec les montures (montures.js, champ e : { étui: 0 il attend | n la monture qu'il a donnée }). Un étui a un nom qui
@@ -122,6 +122,8 @@
     }
     return dus;
   }
+  // Ceux de la Licence pro (licence-suivi.js)
+  const themesLicence = e => (typeof Licence === "undefined" ? [] : Licence.COFFRES.filter(t => e.e[Licence.etuiDe(t)] === undefined && Licence.fini(t)).map(Licence.etuiDe));
   // Les paliers du mode histoire : la case « Fin du palier » réussie (3 sur 5, SEUIL d'histoire.js)
   const PALIERS = Montures.liste.filter(m => m.famille === "histoire").map(m => ({ id: "palier/" + m.ep + "-" + m.palier, cle: m.cle, n: m.n }));
   function paliersFinis() {
@@ -145,7 +147,7 @@
       PALIERS.forEach(p => { if (e.g[p.n]) e.e[p.id] = p.n; });
     }
     const dus = [];
-    for (const f of [missionsFaites, flammes, themesFinis, paliersFinis, jourDuBTS]) { try { dus.push(...f(e)); } catch (x) { console.error(x); } }
+    for (const f of [missionsFaites, flammes, themesFinis, themesLicence, paliersFinis, jourDuBTS]) { try { dus.push(...f(e)); } catch (x) { console.error(x); } }
     const nouveaux = ajouter(e, dus);
     // Vitrine complète : un étui gagné en double sur deux appareils n'a plus rien à donner, il n'attend plus
     const vides = complete(e) ? Object.keys(e.e).filter(id => e.e[id] === 0 && sorteDe(id) && !infos(id).direct) : [];
@@ -345,7 +347,7 @@
     annoncer();
     // Le jour de l'épreuve : sur l'accueil et le profil, l'étui de L'Or tombe et s'ouvre tout seul
     const page = (location.pathname.split("/").pop() || "index.html").toLowerCase(), or = attente().filter(x => x.direct).map(x => x.id);
-    if (or.length && ["index.html", "compte.html"].includes(page) && document.documentElement.dataset.accueil !== "premier") tomber(or, 1200);
+    if (or.length && ["index.html", "licence.html", "compte.html"].includes(page) && document.documentElement.dataset.accueil !== "premier") tomber(or, 1200);
   }
   if (document.readyState === "loading" || document.readyState === "interactive") document.addEventListener("DOMContentLoaded", commencer, { once: true });
   else commencer();

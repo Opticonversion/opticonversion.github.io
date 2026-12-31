@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="fr" data-cote="licence">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Entraîne-toi pour la licence pro d'optique : 110 maladies de l'œil à reconnaître sur de vraies photos, et 160 QCM corrigés d'optométrie. Gratuit et sans compte.">
+<title>Série · Licence pro · Opticonversion</title>
+<link rel="canonical" href="https://opticonversion.fr/licence.html">
+<!-- Partage d'un lien -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Opticonversion">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Licence pro d'optique : tu reconnais cet œil ?">
+<meta property="og:description" content="Entraîne-toi pour la licence pro d'optique : 110 maladies de l'œil à reconnaître sur de vraies photos, et 160 QCM corrigés d'optométrie. Gratuit et sans compte.">
+<meta property="og:url" content="https://opticonversion.fr/licence.html">
+<meta property="og:image" content="https://opticonversion.fr/img/licence/partage.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Licence pro, en blanc sur un fond bleu, à côté d'un grand œil">
+<meta name="twitter:card" content="summary_large_image">
+<!-- fin du partage -->
+<meta name="theme-color" content="#8ec6f8">
+<meta name="color-scheme" content="light"><style>html { background: #eef5fd; } html[data-fond="nuit"] { background: #0b1730; }</style><!-- le bon fond dès la première image : pas de flash entre deux pages -->
+<script src="fond.js?v=cace00a9" data-attente></script>
+<link rel="icon" href="img/icone-onglet-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="img/icone-onglet.svg" type="image/svg+xml">
+<!-- Les scripts de la page, écrits tout en bas (voir Suite, fond.js). Un script de plus se range ici, à sa place dans la liste. -->
+<template id="suite">
+<script src="epreuves.js?v=0ffb53e9"></script>
+<script src="catalogue.js?v=9842205d"></script>
+<script src="coffre.js?v=66b15d5b"></script>
+<script src="essentiel.js?v=d2afa96a"></script>
+<script src="rythme.js?v=88c6af05"></script>
+<script src="licence-suivi.js?v=83ef9995"></script>
+<script src="licence-questions.js?v=18f51cc8"></script>
+<script src="licence-photos.js?v=47a72dfd"></script>
+<script src="diosl-anime.js?v=dffd9af8"></script>
+<script src="linouche-anime.js?v=fdc25189"></script>
+<script src="compagnons-anime.js?v=3faac8ae"></script>
+<!-- Les étuis surprise et les 115 autres montures (montures.js, etuis.js) : rien n'est téléchargé avant d'en avoir besoin -->
+<template id="etuis-a-charger"><link rel="stylesheet" href="etui-scene.css?v=68e0ff2d"><script src="etui-scene.js?v=d675cf43"></script><link rel="stylesheet" href="montures-2.css?v=996dc84a"><script src="montures-2.js?v=d118fe7e"></script></template>
+<script src="montures.js?v=88be0f37"></script>
+<script src="etuis.js?v=0f299b88"></script>
+<script src="montures-anime.js?v=3bedd3ff"></script>
+<script src="licence-qcm.js?v=edbd682a"></script>
+<script src="compter.js?v=234d3f31" defer></script>
+<script src="vivant.js?v=f72c6e25" defer></script>
+<script src="recherche.js?v=9f0991c1" defer></script>
+<script src="appli.js?v=d368e728" defer></script>
+<script src="sons.js?v=7a0d711f" defer></script>
+<script type="module" src="compte.js?v=6391cf01"></script>
+</template>
+<script>Suite.demander();</script>
+<link rel="preload" href="polices/atkinson-hyperlegible-next.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="polices/nunito.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="manifest" href="manifest.webmanifest">
+<!-- Pages du menu chargées d'avance quand le doigt ou la souris s'en approche (Chrome, Edge ; les autres l'ignorent). Seulement le HTML : aucun script n'y tourne, rien n'est compté. -->
+<script type="speculationrules">{"prefetch": [{"where": {"and": [{"href_matches": "/*"}, {"selector_matches": "nav a, .pied-liens a[href$='.html']"}]}, "eagerness": "moderate"}]}</script>
+<link rel="apple-touch-icon" href="img/icone-apple-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Opticonversion">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="stylesheet" href="style.css?v=ebd03c2d">
+<link rel="stylesheet" href="qcm.css?v=35ac9523">
+<link rel="stylesheet" href="licence-accueil.css?v=10ed2e6c">
+<link rel="stylesheet" href="licence-onglets.css?v=6212bc1f">
+<link rel="stylesheet" href="licence-qcm.css?v=7cc76033">
+</head>
+
+<!-- Les séries de la Licence pro (31 déc. 2026) : questions et photos, avec la barre, la correction et le bilan du QCM du BTS
+     (qcm.html), en bleu. Tout est rempli par licence-qcm.js, qui dit quelle adresse ouvre quoi ; sans adresse, retour à l'accueil. -->
+<body>
+<header class="entete">
+  <a class="logo" href="licence.html" aria-label="Opticonversion, accueil de la licence pro"><span>Opticonversion</span></a>
+  <nav>
+    <a href="licence.html" class="m-accueil">Accueil</a>
+    <a href="licence-themes.html#opto" class="o-opto">Opto</a>
+    <a href="licence-themes.html#contacto" class="o-contacto">Contacto</a>
+    <a href="licence-themes.html#vimoc" class="o-vimoc">Vimoc</a>
+    <a href="licence-themes.html#urgences-et-maladies-de-l-oeil" class="o-urgences">Urgences</a>
+    <a href="licence-themes.html#basse-vision" class="o-basse-vision">Basse vision</a>
+  </nav>
+</header>
+
+<main class="qcm large serie-lancee">
+  <h1 class="visuellement-cache" id="titre">Licence pro</h1>
+  <noscript><p class="note">Cette page a besoin de JavaScript : active-le dans les réglages de ton navigateur, puis recharge-la.</p></noscript>
+  <div id="ecran-qcm">
+    <div class="barre-serie" id="barre-serie">
+      <div class="barre-outils bs-dedans">
+        <p class="bs-lieu"></p>
+        <div class="barre-serie-q" id="barre-q" aria-hidden="true"><div class="barre"><div class="barre-remplie"></div></div></div>
+        <p class="bs-etat"><span class="bs-num"></span><span class="bs-score"><span class="bs-long"></span><span class="bs-court" aria-hidden="true"></span></span></p>
+        <button type="button" class="bs-changer" id="changer-theme">Thèmes</button>
+        <button type="button" class="bs-changer" id="quitter-serie" hidden>Quitter</button>
+      </div>
+    </div>
+    <section id="zone"></section>
+    <!-- La correction lue par les lecteurs d'écran : zone présente dès le chargement, remplie après chaque réponse -->
+    <p class="visuellement-cache" id="annonce-correction" aria-live="polite"></p>
+  </div>
+</main>
+<dialog class="l-grand" id="grand" aria-label="Photo en grand"><button type="button" class="bouton">Fermer</button><img alt=""></dialog>
+
+<footer><span class="pied-marque"><span>Opticonversion</span></span><span>© 2026</span><span class="pied-liens"><a href="confidentialite.html">Confidentialité</a> <span aria-hidden="true">·</span> <a href="mentions-legales.html">Mentions légales</a> <span aria-hidden="true">·</span> <a href="mailto:opticonversion.bts@gmail.com">Contact</a></span></footer>
+
+<!-- La barre se montre tout de suite, avec le nom de la série, le temps que les questions arrivent (qcm.css, data-apercu) -->
+<script>
+(() => {
+  const nom = { opto: "Opto", vimoc: "Vimoc", "urgences-et-maladies-de-l-oeil": "Urgences", "basse-vision": "Basse vision", "examen-surprise": "Examen surprise",
+    seance: "Ta séance du jour", "cinq-minutes": "5 minutes", "a-revoir": "À revoir aujourd'hui" }[location.hash.slice(1)];
+  if (!nom) return;      // les autres adresses : leur nom vient avec les questions (serieDe, licence-qcm.js)
+  document.querySelector(".bs-lieu").textContent = nom;
+  document.querySelector(".barre-remplie").style.width = "0";
+  document.querySelector(".bs-etat").style.visibility = "hidden";      // pas de point tout seul avant le numéro
+  const onglet = document.querySelector('.entete nav a[href$="' + location.hash + '"]');
+  if (onglet) { onglet.classList.add("actif"); onglet.setAttribute("aria-current", "true"); }
+  document.documentElement.dataset.apercu = "";
+})();
+</script>
+<script>Suite.ecrire();</script>
+<script>document.querySelector(".bs-etat").style.visibility = ""; Fond.pret(); delete document.documentElement.dataset.apercu;</script>
+<script>Suite.ecrire(true);</script>
+<!-- Mesure d'audience anonyme, sans cookies (GoatCounter) -->
+<script data-goatcounter="https://opticonversion.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
