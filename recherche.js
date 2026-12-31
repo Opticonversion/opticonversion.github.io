@@ -171,6 +171,9 @@
       // … la lampe à fente
       if (code === "U5") index.fiches.push(element("fiches", code, "Lampe à fente", "biomicroscope biomicroscopie simulateur fente éclairage diffus coupe optique faisceau conique rétro-éclairage diffusion sclérale réflexion spéculaire Van Herick fluorescéine NIBUT BUT larmes cornée iris cristallin cataracte lentilles",
         "lampe-a-fente.html", "Ouvrir", "Un œil grossi : règle la fente, observe, décris"));
+      // … la page de la licence
+      if (code === "U5") index.fiches.push(element("fiches", code, "Licence pro", "licence professionnelle optométrie contactologie vimoc photos maladies de l'œil urgences reconnaître",
+        "licence.html", "Ouvrir", "Après le BTS : des photos d'yeux à reconnaître et des QCM"));
       // … le skiascope
       if (code === "U43") index.fiches.push(element("fiches", code, "Skiascopie", "skiascope skiascopie simulateur réfraction objective fente reflet pupille point neutre valeur du skia PN VT cas réfractif œil épreuve pratique",
         "skiascopie.html", "Ouvrir", "Un œil, ta fente de lumière : trouve sa réfraction"));

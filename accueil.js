@@ -41,20 +41,12 @@ const ecranDuJourMontre = preparerEcranDuJour(document.getElementById("ecran-jou
 // La phrase du jour du compagnon, dans sa bulle : une seule fois par jour (rythme.js)
 if (typeof afficherBulleAccueil === "function") afficherBulleAccueil();
 // La salle : le compagnon de l'élève à gauche (celui qui vient de parler, s'il a une bulle), Linouche à droite ; pour qui a
-// choisi Linouche, c'est DioSL qui est à droite. Mêmes dessins animés que partout ; sans eux, les images de la page restent.
+// choisi Linouche, c'est DioSL qui est à droite. Mêmes dessins animés que partout ; sans eux, les images de la page restent
+// (poserSalle, essentiel.js, partagé avec licence.html).
 {
   const ecrit = Object.keys(Coffre.lireJson("progression")).length > 0;
-  const poser = (place, qui, visage) => {
-    if (!place || place.querySelector("svg")) return;
-    const moteur = !qui ? window.DioSL : qui === "renarde" ? window.Linouche : window.Compagnons && Compagnons.existe(qui) ? { creer: (h, o) => Compagnons.creer(qui, h, o) } : null;
-    if (!moteur) return;
-    place.replaceChildren();
-    const d = moteur.creer(place);
-    if (d) { if (visage) d.expression(visage, 0); d.tic(true); }
-  };
   const mien = compagnon();
-  poser(document.getElementById("salle-gauche"), mien, ecrit ? "ravi" : "");
-  poser(document.getElementById("salle-droite"), mien === "renarde" ? null : "renarde");
+  poserSalle(ecrit ? "ravi" : "");
   document.documentElement.removeAttribute("data-perso");
   document.querySelectorAll("#cases-histoire .case[data-epreuve] > i").forEach(i => { if (window.rondMatiere) i.innerHTML = rondMatiere(i.parentNode.dataset.epreuve); });
   // Sur le chemin du mode histoire : le compagnon sur la première case ; s'il y était déjà plus loin, DioSL prend sa place

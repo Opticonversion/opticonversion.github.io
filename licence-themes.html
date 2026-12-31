@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="fr" data-cote="licence">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Entraîne-toi pour la licence pro d'optique : 110 maladies de l'œil à reconnaître sur de vraies photos, et 160 QCM corrigés d'optométrie. Gratuit et sans compte.">
+<title>Licence pro d'optique : photos de l'œil et QCM · Opticonversion</title>
+<link rel="canonical" href="https://opticonversion.fr/licence.html">
+<!-- Partage d'un lien -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Opticonversion">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Licence pro d'optique : tu reconnais cet œil ?">
+<meta property="og:description" content="Entraîne-toi pour la licence pro d'optique : 110 maladies de l'œil à reconnaître sur de vraies photos, et 160 QCM corrigés d'optométrie. Gratuit et sans compte.">
+<meta property="og:url" content="https://opticonversion.fr/licence.html">
+<meta property="og:image" content="https://opticonversion.fr/img/licence/partage.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Licence pro, en blanc sur un fond bleu, à côté d'un grand œil">
+<meta name="twitter:card" content="summary_large_image">
+<!-- fin du partage -->
+<meta name="color-scheme" content="light"><style>html { background: #ecf3fc; } html[data-fond="nuit"] { background: #0a1730; }</style><!-- le bon fond dès la première image -->
+<script>
+// La couleur du haut du navigateur : le bleu de la licence (fond.js, qui prévient par « fond », ne connaît que l'or)
+document.addEventListener("fond", () => {
+  let b = document.querySelector('meta[name="theme-color"]');
+  if (!b) { b = document.createElement("meta"); b.name = "theme-color"; document.head.append(b); }
+  b.content = document.documentElement.dataset.fond === "nuit" ? "#0c2350" : "#0f2c61";
+});
+</script>
+<script src="fond.js?v=4d9fe694"></script>
+<link rel="icon" href="img/icone-onglet-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="img/icone-onglet.svg" type="image/svg+xml">
+<link rel="preload" href="polices/nunito.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="polices/atkinson-hyperlegible-next.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="img/icone-apple-180.png">
+<link rel="stylesheet" href="licence.css?v=e431eafa">
+</head>
+
+<!-- Les thèmes de la Licence pro, ouverts depuis licence.html (l'accueil bleu). Quatre écrans, un seul se voit à la fois : un thème,
+     une question, le bilan, les auteurs des photos (licence.js). Sans thème dans l'adresse, on revient à licence.html.
+     Adresses : licence-themes.html#vimoc, #urgences-et-maladies-de-l-oeil, #basse-vision, #examen-surprise, #auteurs-des-photos -->
+<body>
+<noscript><p class="note">Cette page a besoin de JavaScript : active-le dans les réglages de ton navigateur, puis recharge-la.</p></noscript>
+<div id="theme" hidden>
+  <header class="bleu heros petit"><div class="large haut"><a class="retour" href="licence.html#themes"><svg class="fleche" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg>Tous les thèmes</a></div>
+    <div class="vitrine" id="tvue"></div>
+    <div class="large passer" id="ttete"></div></header>
+  <main class="large" id="fichetheme"></main>
+</div>
+<div id="auteurs" hidden>
+  <header class="bleu"><div class="large haut"><a class="retour" href="licence.html#themes"><svg class="fleche" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg>Tous les thèmes</a></div><div class="large passer"><h1 tabindex="-1" id="atitre">Auteurs des photos</h1><p>Photos de publications médicales et de Wikimedia Commons, en licence libre. On les a recadrées et réduites ; elles gardent la licence de leur auteur.</p></div></header>
+  <main class="large"><ul id="listecredits"></ul></main>
+</div>
+<div id="question" hidden>
+  <header class="bleu"><div class="large barre"><button type="button" class="retour" id="retour"><svg class="fleche" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>Quitter</button><span class="titre" id="nomcase"></span><span id="ou"></span></div><div id="avance" aria-hidden="true"></div></header>
+  <main class="large jeu" id="jeu">
+    <div class="gauche" id="gauche"><div class="scene"><button type="button" class="cadre" id="cadre" aria-label="Voir la photo en grand"><img id="photo" alt="Photo à reconnaître"><svg class="fleche" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg></button><p class="credit" id="credit"></p></div></div>
+    <div id="cote"></div>
+  </main>
+</div>
+<div id="bilan" hidden>
+  <header class="bleu"><div class="large haut"><a class="retour" href="licence.html#themes"><svg class="fleche" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg>Tous les thèmes</a></div><div class="large passer"><h1 tabindex="-1" id="btitre"></h1><div class="score" id="scores"></div><div id="bandes" aria-hidden="true"></div><div class="agir" id="suites"></div></div></header>
+  <main class="large"><h2 class="titrevues" id="titrevues"></h2><ul class="vues" id="vues"></ul></main>
+</div>
+<dialog id="grand" aria-label="Photo en grand"><button type="button" id="ferme">Fermer</button><img id="gphoto" alt="Photo à reconnaître"></dialog>
+<script src="licence-questions.js?v=1b95ebe8"></script>
+<script src="licence-photos.js?v=4f1352a8"></script>
+<script src="licence-vignettes.js?v=9254f417"></script>
+<script src="licence.js?v=70e486f3"></script>
+<script src="compter.js?v=234d3f31" defer></script>
+<!-- Mesure d'audience anonyme, sans cookies (GoatCounter) -->
+<script data-goatcounter="https://opticonversion.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

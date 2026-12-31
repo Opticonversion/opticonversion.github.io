@@ -1,4 +1,26 @@
 /* ==============================================================
+   LES DEUX CÔTÉS DU SITE : BTS OL (jaune, index.html) et Licence pro (bleu, licence.html). Depuis le 31 déc. 2026.
+   Le site rouvre du côté où l'élève était : la clé « cote » vaut "licence", ou n'existe pas (le BTS, pour presque tous).
+   - Une page de la licence la pose ; une page qui n'est que du BTS l'enlève ; les pages communes (outils, simulateurs,
+     profil…) n'y touchent pas.
+   - L'accueil du BTS envoie vers celui de la licence si la clé est là. Sauf : le bouton « BTS OL » (index.html#bts), un lien
+     qui choisit une matière du BTS (?matiere=), et le « Retour » du navigateur, qui doit toujours ramener à la page d'avant.
+   ============================================================== */
+{
+  const racine = document.documentElement, page = location.pathname.split("/").pop() || "index.html";
+  const accueil = page === "index.html", licence = "cote" in racine.dataset, bts = accueil || /^(essentiel|histoire|qcm|definitions|traces|notions|notion-.*|pdf-.*)\.html$/.test(page);
+  const noter = () => { try { if (licence) localStorage.setItem("cote", "licence"); else if (bts) localStorage.removeItem("cote"); } catch (e) {} };
+  let ailleurs = false;
+  if (accueil) {
+    const arrivee = (performance.getEntriesByType && performance.getEntriesByType("navigation")[0] || {}).type || "navigate";
+    try { ailleurs = localStorage.getItem("cote") === "licence" && arrivee === "navigate" && location.hash !== "#bts" && !/[?&]matiere=/.test(location.search); } catch (e) {}
+    if (location.hash === "#bts") history.replaceState(null, "", location.pathname + location.search);
+  }
+  if (ailleurs) { racine.style.visibility = "hidden"; location.replace("licence.html"); }
+  else { noter(); addEventListener("pageshow", e => { if (e.persisted) noter(); }); }
+}
+
+/* ==============================================================
    FOND CLAIR OU SOMBRE · Opticonversion
    Chargé dans le <head>, avant l'affichage : une page sombre ne montre
    jamais d'éclair crème. Le site est clair pour tout le monde ; le
@@ -21,7 +43,8 @@ const Fond = (() => {
   function poser() {
     if (sombre) racine.dataset.fond = "nuit"; else delete racine.dataset.fond;
     const barre = document.querySelector('meta[name="theme-color"]'), genre = document.querySelector('meta[name="color-scheme"]');
-    if (barre) barre.content = sombre ? "#202a40" : "#edc063";
+    const bleu = racine.dataset.cote === "licence";      // le haut du navigateur suit l'en-tête : or, ou bleu pour la licence
+    if (barre) barre.content = bleu ? (sombre ? "#12294f" : "#8ec6f8") : sombre ? "#202a40" : "#edc063";
     if (genre) genre.content = sombre ? "dark" : "light";
     if (bouton) {
       bouton.setAttribute("aria-pressed", String(sombre));

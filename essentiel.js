@@ -870,3 +870,19 @@ function ajouterAideUnite(form, reponse, texteEnonce, options) {
   form.appendChild(bouton);
   return bouton;
 }
+
+// Les deux personnages de la salle (index.html, licence.html) : le compagnon de l'élève à gauche, Linouche à droite ; pour qui
+// a choisi Linouche, DioSL est à droite. Sans les dessins animés, les images de la page restent.
+function poserSalle(visage) {
+  const poser = (place, qui, visage) => {
+    if (!place || place.querySelector("svg")) return;
+    const moteur = !qui ? window.DioSL : qui === "renarde" ? window.Linouche : window.Compagnons && Compagnons.existe(qui) ? { creer: (h, o) => Compagnons.creer(qui, h, o) } : null;
+    if (!moteur) return;
+    place.replaceChildren();
+    const d = moteur.creer(place);
+    if (d) { if (visage) d.expression(visage, 0); d.tic(true); }
+  };
+  const mien = compagnon();
+  poser(document.getElementById("salle-gauche"), mien, visage);
+  poser(document.getElementById("salle-droite"), mien === "renarde" ? null : "renarde");
+}

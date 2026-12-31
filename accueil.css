@@ -8,12 +8,16 @@ main.accueil { max-width: none; padding: 0; }
 main.accueil section { margin: 0; padding: 0; background: none; border: 0; border-radius: 0; box-shadow: none; }
 main.accueil section.bloc { margin: 0 auto; padding-left: 24px; padding-right: 24px; }
 main.accueil .bande-chemin { background: var(--menthe); } main.accueil .bande-banc { background: var(--bleu-pale); } main.accueil .bande-pratique { background: var(--miel); }
-/* « Vous êtes prof ? » (ordinateur) et « Packs » (téléphone), posés par compte.js sous l'en-tête : sur l'or, sans décaler la page */
+/* « Vous êtes prof ? » (ordinateur), posé par fond.js sous l'en-tête : sur l'or, sans décaler la page. « Packs » (téléphone) est
+   ici à côté de « Choisis ton épreuve » (.ligne-packs) : les boutons des deux côtés ont pris sa place. */
 body:has(> main.accueil) { position: relative; }
-body:has(> main.accueil) > :is(.lien-prof, .lien-pack) { position: absolute; z-index: 6; top: calc(var(--tete) + 6px); right: max(24px, 50% - var(--large) / 2); margin: 0; }
+body:has(> main.accueil) > .lien-pack { display: none; }
+body:has(> main.accueil) > .lien-prof { position: absolute; z-index: 6; top: calc(var(--tete) + 6px); right: max(24px, 50% - var(--large) / 2); margin: 0; }
 main.accueil > .bandeau-passage { max-width: var(--large); margin: 0 auto; }
 .bloc { max-width: calc(var(--large) + 48px); margin: 0 auto; padding-left: 24px; padding-right: 24px; }
 .titre-bloc { margin: 0 0 22px; font-size: 2.75rem; }
+.ligne-titre { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 22px; } .ligne-titre .titre-bloc { margin: 0; }
+.ligne-packs { display: none; }
 @media (max-width: 720px) { .grand-ecran { display: none; } }
 
 /* ---------- Les séries du prof : avant tout, sur l'or de la salle ---------- */
@@ -23,8 +27,15 @@ main.accueil .a-faire-accueil > .carte { max-width: 640px; margin: 0 auto; paddi
 /* ---------- La salle ---------- */
 .salle { position: relative; overflow: hidden; background: var(--or-vif); }
 .salle::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 92px; background: var(--sol); border-top: 12px solid var(--sol-clair); box-sizing: content-box; }
-.salle-dedans { position: relative; z-index: 1; max-width: calc(var(--large) + 48px); margin: 0 auto; padding: 10px 24px 92px; }
-.salle-tel { display: none; }
+.salle-dedans { position: relative; z-index: 1; max-width: calc(var(--large) + 48px); margin: 0 auto; padding: 12px 24px 92px; }
+/* Les deux côtés du site : BTS OL en jaune (index.html), Licence pro en bleu (licence.html). Celui où l'on est est foncé. */
+.deux-cotes { position: relative; z-index: 5; display: flex; gap: 14px; max-width: 640px; margin: 0 auto 14px; }
+.deux-cotes a { --trait-cote: #1b2233; flex: 1 1 0; display: flex; align-items: center; justify-content: center; gap: 11px; min-width: 0; min-height: 64px; padding: 0 12px; box-sizing: border-box; color: #1b2233; text-decoration: none; border: 2px solid var(--trait-cote); border-bottom-width: 6px; border-radius: 18px; font-family: var(--titre); font-size: 1.5rem; line-height: 1.05; font-weight: 900; letter-spacing: -0.01em; white-space: nowrap; transition: transform var(--vite); }
+.deux-cotes svg { flex: none; width: 32px; height: 32px; }
+.deux-cotes .cote-bts { background: #ffdf8f; } .deux-cotes .cote-licence { background: #8fcaff; }
+.deux-cotes a:hover { transform: translateY(-3px); } .deux-cotes a:active { transform: translateY(2px); }
+.deux-cotes a:focus-visible { outline: 3px solid var(--encre); outline-offset: 3px; }
+.deux-cotes a[aria-current] { --trait-cote: #1b2233; color: #ffd67c; background: #1b2233; transform: none; } .deux-cotes .cote-licence[aria-current] { --trait-cote: #0f2c61; color: #a9d8ff; background: #0f2c61; }
 .salle-deco { position: absolute; width: auto; }
 .salle-deco.cadran { left: 88px; top: 44px; height: 108px; }
 .salle-deco.diplome { right: 76px; top: 46px; height: 112px; }
@@ -41,7 +52,7 @@ main.accueil .a-faire-accueil > .carte { max-width: 640px; margin: 0 auto; paddi
 html[data-perso] .salle-perso.gauche > img, html[data-perso="renarde"] .salle-perso.droite > img { visibility: hidden; }
 
 /* La planche d'acuité sur son pied : trois contenus possibles, un seul à la fois */
-.planche { position: relative; z-index: 3; display: flex; flex-direction: column; justify-content: center; width: 640px; min-height: 540px; margin: 0 auto; padding: 30px 40px 28px; text-align: center; background: var(--carte); border-radius: 26px; }
+.planche { position: relative; z-index: 3; display: flex; flex-direction: column; justify-content: center; width: 640px; min-height: 500px; margin: 0 auto; padding: 24px 40px 24px; text-align: center; background: var(--carte); border-radius: 26px; }
 .planche::before, .planche::after { content: ""; position: absolute; z-index: -1; left: 50%; background: var(--nuit); }
 .planche::before { top: 100%; width: 18px; height: 58px; margin-left: -9px; }
 .planche::after { top: calc(100% + 46px); width: 218px; height: 13px; margin-left: -109px; border-radius: 8px; }
@@ -330,15 +341,16 @@ main.accueil .reviser { padding-top: 66px; padding-bottom: 60px; }
 /* ---------- Téléphone : version courte ---------- */
 @media (max-width: 720px) {
   .bloc, main.accueil section.bloc { padding-left: 16px; padding-right: 16px; }
-  body:has(> main.accueil) > .lien-pack { top: calc(var(--tete) + 8px); right: 16px; }
   body:has(> main.accueil) > .lien-prof.espace-prof { top: calc(var(--tete) + 8px); left: 16px; right: auto; margin: 0; }
-  body:has(> .lien-prof.espace-prof) .salle-tel { visibility: hidden; }      /* « Espace prof » prend sa place */
+  body:has(> .lien-prof.espace-prof) > main > .salle > .salle-dedans { padding-top: 58px; }      /* « Espace prof » a sa ligne, au-dessus des deux boutons */
   .titre-bloc { margin-bottom: 11px; font-size: 1.75rem; }
-  .a-faire-accueil:has(> :not([hidden])) { padding: 58px 16px 4px; }
-  .a-faire-accueil:has(> :not([hidden])) + .salle > .salle-dedans { padding-top: 10px; } .a-faire-accueil:has(> :not([hidden])) + .salle .salle-tel { display: none; }
+  .a-faire-accueil:has(> :not([hidden])) { padding: 10px 16px 4px; } body:has(> .lien-prof.espace-prof) .a-faire-accueil:has(> :not([hidden])) { padding-top: 58px; }
+  body > main > .a-faire-accueil:has(> :not([hidden])) + .salle > .salle-dedans { padding-top: 10px; }
   .salle::after { height: 42px; border-top-width: 8px; }
-  .salle-dedans { padding: 6px 16px 138px; }
-  .salle-tel { display: flex; align-items: center; min-height: 40px; margin: 0 120px 8px 0; font-size: 0.98rem; font-weight: 700; }
+  .salle-dedans { padding: 8px 16px 138px; }
+  .deux-cotes { gap: 8px; margin-bottom: 10px; } .deux-cotes a { min-height: 52px; gap: 8px; padding: 0 6px; font-size: 1.12rem; border-bottom-width: 5px; border-radius: 15px; } .deux-cotes svg { width: 26px; height: 26px; }
+  .ligne-titre { margin-bottom: 11px; }
+  .ligne-packs { flex: none; display: flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 12px; color: var(--texte); font-weight: 700; font-size: 0.9rem; text-decoration: none; box-shadow: inset 0 0 0 2px var(--nuit); }
   .planche { padding: 16px 14px 14px; border-radius: 21px; }
   .planche::before { width: 12px; margin-left: -6px; height: 116px; } .planche::after { top: calc(100% + 112px); width: 112px; height: 9px; margin-left: -56px; }
   .planche h1 { font-size: 2.2rem; }
@@ -435,10 +447,12 @@ main.accueil .reviser { padding-top: 66px; padding-bottom: 60px; }
   .premiers-pas .l2 { font-size: 2.1rem; } .premiers-pas .l3 { font-size: 1.75rem; }
   .planche-jours li::before { width: 21px; height: 21px; } .planche-jours li.pause::before { width: 17px; height: 17px; }
   .carte-outil { gap: 7px; padding: 8px 8px 7px; } .carte-outil > b { font-size: 0.97rem; } .carte-outil > .dessin { width: 28px; height: 28px; }
+  .deux-cotes a { gap: 6px; font-size: 1rem; } .deux-cotes svg { width: 22px; height: 22px; }
 }
 
 /* ---------- Fond sombre (fond.js, style.css partie 17) ---------- */
 @media screen {
+html[data-fond="nuit"] .deux-cotes .cote-bts[aria-current] { --trait-cote: #e3b659; } html[data-fond="nuit"] .deux-cotes .cote-licence[aria-current] { --trait-cote: #7cc4ff; }
 html[data-fond="nuit"] .planche-jours li::before { background: #3f4c69; }
 html[data-fond="nuit"] .planche-jours li.ok::before { background: var(--nuit) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.6 10.3 16.8 18 8' fill='none' stroke='%231b2233' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
 html[data-fond="nuit"] .planche-jours li.est-aujourdhui:not(.ok)::before { background: var(--carte); }

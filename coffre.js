@@ -57,6 +57,8 @@ const Coffre = (() => {
     "skiascopie":           { efface: true,  quoi: "skiascopie : distance de travail, cas créés et réponses reçues par un lien, cas reçus déjà faits, prénom mis dans une réponse" },
     "lampe":                { efface: true,  quoi: "lampe à fente : leçons et tests faits, points de chaque patient, dernier onglet ouvert, yeux déjà notés et dernier résultat de l'entraînement aux grades" },
     "lampe-epreuve":        { efface: true,  quoi: "lampe à fente : épreuve du niveau licence en cours, ou la dernière finie" },
+    "cote":                 { efface: true,  quoi: "côté du site ouvert en dernier : « licence », ou rien pour le BTS OL (fond.js)" },
+    "licence":              { efface: true,  quoi: "page Licence pro : réponses aux QCM, photos déjà vues et photos à revoir" },
     "definitions":          { efface: true,  synchro: true, quoi: "définitions sues ou à revoir : tiroir et heure de la dernière réponse de chaque carte (definitions)" },
     "definitions-seances":  { efface: true,  quoi: "révision de définitions en cours" },
     "examen-en-cours":      { efface: true,  quoi: "examen blanc commencé" },

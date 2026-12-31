@@ -3860,6 +3860,9 @@ html.demarrage-ouvert body > :not(.demarrage) { visibility: hidden; }
 @media (max-height: 700px) { .dm-options { gap: 7px; } .dm-options:has(> :nth-child(6)) label { min-height: 46px; padding-top: 7px; padding-bottom: 7px; } .dm-options:has(> :nth-child(6)) { margin-bottom: 8px; } }
 .dm-pied .bouton { width: 100%; justify-content: center; text-align: center; }
 .dm-pied .bouton:disabled { color: var(--tres-doux); background: rgba(var(--voile), .08); box-shadow: none; opacity: 1; }
+/* « Je suis en licence pro » : premier écran seulement, dans le bleu de la licence */
+.dm-pied .dm-licence { margin: 4px 0 0; color: #10203f; background: #8fcaff; box-shadow: 0 5px 0 #3f77bd; } .dm-pied .dm-licence:hover { background: #a9d6ff; } .dm-pied .dm-licence:active { box-shadow: 0 1px 0 #3f77bd; }
+.demarrage:not([data-ecran="bonjour"]) .dm-licence { display: none; }
 .dm-liens { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0 10px; margin: 4px 0 0; color: var(--doux); font-size: .92rem; }
 .dm-liens[hidden] { display: flex; visibility: hidden; }
 .dm-liens a, .dm-connais { display: inline-flex; align-items: center; min-height: 44px; padding: 0; color: var(--doux); background: none; border: 0; font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
