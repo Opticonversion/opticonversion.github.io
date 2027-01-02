@@ -295,7 +295,7 @@
     nsp.type = "button";
     nsp.onclick = () => { annulerChoix(); repondre({ juste: false, nsp: true }, null); };
     zone.querySelector(".q-aides").append(nsp);
-    if (!q.m) poserCompagnonQuestion();
+    if (!q.m) { poserCompagnonQuestion(); window.preparerSchemas?.("LIC"); }      // les dessins de la correction, prêts avant la réponse
     if (numero === 0) {      // l'astuce clavier : à la première question seulement (et cachée au doigt)
       const aide = creer("p", "raccourcis");
       aide.innerHTML = "Astuce : réponds avec les touches <kbd>A</kbd> <kbd>B</kbd> <kbd>C</kbd> <kbd>D</kbd> (<kbd>?</kbd> si tu ne sais pas), puis <kbd>Entrée</kbd> pour continuer. <kbd>←</kbd> revoit la question précédente.";
@@ -469,6 +469,11 @@
       : "Elle reviendra " + (suite.jours === 1 ? "demain" : "dans " + suite.jours + " jours") + " dans «\u00a0À revoir\u00a0».");
     if (!verdict.children.length) verdict.remove();
 
+    // Le dessin de la question : AVANT le texte et jamais replié, que la réponse soit juste ou non. Il se construit une fois
+    // le grain de lumière arrivé (dessin-vivant.js). Une photo à reconnaître n'en a pas : elle reste affichée à côté.
+    const dessin = creerDessin(q, nom.juste || nom.nsp ? null : q.ordre["ABCD".indexOf(nom.lettre)]);
+    if (dessin) { expl.append(dessin); window.animerDessin?.(dessin, juste ? 420 : 200); }
+
     // Bonne réponse : l'explication se replie sous « Voir l'explication ». Une réponse fausse garde tout ouvert.
     const texte = creerExplication(q);
     if (juste) {
@@ -502,6 +507,8 @@
     if (mien.nom.juste) return "Le nom est juste, pas le délai";
     return nsp ? "Réponse : " + lettre : "Faux · c'était " + lettre;
   }
+  // Les dessins des questions : schemas-questions-LIC.js, chargé à la demande par schemas-questions.js. faux : le choix de l'élève
+  const creerDessin = (q, faux) => (q.x && window.creerSchemaDessine ? creerSchemaDessine({ id: q.x.id, epreuve: "LIC" }, faux) : null);
   function creerExplication(q) {
     const s = creer("span");
     if (q.x) { ecrireTexteMath(s, q.x.explication); return s; }
@@ -1036,6 +1043,12 @@
     const texte = creerExplication(e);
     texte.className = "doux";
     d.append(texte);
+    // Le même dessin que dans la correction, posé seulement quand l'élève déplie la question
+    d.addEventListener("toggle", () => {
+      if (!d.open || d.querySelector("figure")) return;
+      const dessin = creerDessin(e, null);
+      if (dessin) { texte.before(dessin); window.animerDessin?.(dessin, 60); }
+    });
     li.append(d);
     return li;
   }

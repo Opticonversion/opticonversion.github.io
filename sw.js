@@ -13,7 +13,7 @@
 // =====================================================================
 
 // <versionner> (partie écrite par versionner.py, ne pas modifier à la main)
-const VERSION = "9af5dad54f";
+const VERSION = "3888ffb831";
 const FICHIERS = [
   "accueil.css?v=2de53ba5",
   "accueil.js?v=542acf28",
@@ -335,9 +335,9 @@ const FICHIERS = [
   "licence-accueil.js?v=5721e891",
   "licence-onglets.css?v=6212bc1f",
   "licence-photos.js?v=47a72dfd",
-  "licence-qcm.css?v=7cc76033",
+  "licence-qcm.css?v=0bd9ef4f",
   "licence-qcm.html",
-  "licence-qcm.js?v=be7682e9",
+  "licence-qcm.js?v=3d973cbd",
   "licence-questions.js?v=18f51cc8",
   "licence-suivi.js?v=8ebaba2c",
   "licence-themes.html",
@@ -386,6 +386,7 @@ const FICHIERS = [
   "refracteur.js?v=bfaf4890",
   "rythme.js?v=88c6af05",
   "schemas-objets.js?v=4fdd89bd",
+  "schemas-questions-LIC.js?v=451607ff",
   "schemas-questions-U3.js?v=6f3cc630",
   "schemas-questions-U41.js?v=f4fab842",
   "schemas-questions-U42.js?v=dbd59803",

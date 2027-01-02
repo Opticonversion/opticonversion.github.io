@@ -47,6 +47,13 @@
 .l-vignette { display: block; width: 78px; height: 56px; object-fit: cover; background: #050f26; border-radius: 10px; }
 .erreurs-pliees details > span + span { margin-top: 4px; }
 
+/* ---------- 5. Le dessin de la correction (schemas-questions-LIC.js) : la phrase du bas en bleu, comme le reste ---------- */
+.schema-dessine .so-pastille:not(.so-p-vert, .so-p-rouge) { fill: #0f2c61; }
+@media screen {
+  html[data-fond="nuit"] .schema-dessine .so-pastille:not(.so-p-vert, .so-p-rouge) { fill: #8ed0ff; }
+  html[data-fond="nuit"] .schema-dessine .so text.so-dans:not(.so-d-vert, .so-d-rouge), html[data-fond="nuit"] .schema-dessine text.so-dans:not(.so-d-vert, .so-d-rouge) { fill: #10203f; }
+}
+
 @media (max-width: 959px) {
   .q-grille.avec-photo { grid-template-columns: minmax(0, 1fr); }
   .q-photo-cadre img { max-height: 44vh; }
